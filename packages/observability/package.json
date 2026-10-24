@@ -1,0 +1,23 @@
+{
+  "name": "@marsa/observability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@marsa/core": "workspace:*",
+    "pino": "10.4.0",
+    "pino-pretty": "13.2.0"
+  },
+  "devDependencies": {
+    "@marsa/config": "workspace:*",
+    "vitest": "5.0.5"
+  }
+}
