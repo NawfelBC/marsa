@@ -1,0 +1,625 @@
+/* Marsa app additions to the kit (B6). Load after marsa.css and marsa-mobile.css.
+   Only kit tokens are used here; the kit files themselves stay byte-identical to design/css. */
+
+/* ---------- base ---------- */
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+body,
+.mm-screen {
+  font-family: var(--font-manrope, 'Manrope'), system-ui, sans-serif;
+}
+.m-mono,
+.m-kbd {
+  font-family: var(--font-mono, 'JetBrains Mono'), ui-monospace, monospace;
+}
+button {
+  font: inherit;
+}
+:focus-visible {
+  outline: 2px solid rgba(242, 107, 58, 0.55);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+.m-sr {
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* ---------- responsive switch (B4): one route, two layouts ---------- */
+.only-mobile {
+  display: none !important;
+}
+@media (max-width: 767px) {
+  .only-desktop {
+    display: none !important;
+  }
+  .only-mobile {
+    display: block !important;
+  }
+}
+
+/* ---------- phone shell in production: fluid, safe areas, no mockup chrome ---------- */
+.mm-screen {
+  width: 100%;
+  max-width: 767px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: visible;
+}
+.mm-top {
+  padding-top: calc(10px + env(safe-area-inset-top));
+}
+.mm-tabbar {
+  padding-bottom: max(10px, calc(env(safe-area-inset-bottom) + 6px));
+}
+.mm-actionbar {
+  padding-bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
+}
+.mm-tabbtn {
+  min-height: 44px;
+}
+.mm-item,
+.mm-cell {
+  text-decoration: none;
+}
+a.mm-item:hover,
+a.mm-cell:hover {
+  color: var(--text);
+}
+a.mm-cell:hover,
+a.mm-item:hover {
+  background-color: var(--surface-2);
+}
+.mm-ib {
+  text-decoration: none;
+}
+a.mm-ib:hover {
+  color: var(--text);
+}
+.mm-filter {
+  text-decoration: none;
+}
+.mm-meta--accent {
+  color: var(--accent-text);
+}
+.mm-stat-note--warn {
+  color: var(--warn);
+}
+.mm-stat-note--ok {
+  color: var(--ok);
+}
+
+/* ---------- top bar extras ---------- */
+.m-brand:hover {
+  color: var(--text);
+}
+.m-iconbtn {
+  text-decoration: none;
+}
+a.m-iconbtn:hover {
+  color: var(--text);
+}
+.m-iconbtn-dot {
+  position: absolute;
+  top: 10px;
+  right: 11px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.m-crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.m-crumbs li + li::before {
+  content: '/';
+  margin-right: 8px;
+  color: var(--faint);
+}
+
+/* ---------- buttons ---------- */
+.m-btn {
+  position: relative;
+  text-decoration: none;
+}
+.m-btn--secondary,
+.m-btn--secondary:hover,
+.m-btn--ghost:hover {
+  color: var(--text);
+}
+.m-btn--primary:hover {
+  color: var(--on-accent);
+}
+.m-btn:disabled,
+.m-btn[aria-disabled='true'] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.m-btn--primary:disabled,
+.m-btn--primary[aria-disabled='true'] {
+  background: var(--accent);
+}
+.m-btn--secondary:disabled,
+.m-btn--secondary[aria-disabled='true'] {
+  background: var(--surface-2);
+}
+.m-btn--ghost:disabled,
+.m-btn--ghost[aria-disabled='true'] {
+  background: transparent;
+}
+.m-btn--block {
+  width: 100%;
+}
+.m-btn.is-loading {
+  cursor: progress;
+}
+.m-btn.is-loading > .m-btn-label {
+  visibility: hidden;
+}
+.m-btn-spinner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.m-spinner {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: m-spin 0.7s linear infinite;
+}
+@keyframes m-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- segmented control, tabs, switch rendered as real controls ---------- */
+.m-seg a {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 14px;
+}
+.m-seg a:hover,
+.m-seg button:hover {
+  color: var(--text);
+}
+.m-seg a.is-on {
+  background: var(--surface-3);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.mm-seg a:hover {
+  color: var(--text);
+}
+.m-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.m-tab {
+  background: none;
+  border-top: 0;
+  border-left: 0;
+  border-right: 0;
+  cursor: pointer;
+  white-space: nowrap;
+}
+a.m-tab:hover,
+button.m-tab:hover {
+  color: var(--text);
+}
+button.m-toggle {
+  padding: 0;
+  cursor: pointer;
+}
+button.m-toggle:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.m-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ---------- status ---------- */
+.m-tile--info {
+  background: var(--info-tint);
+  color: var(--info);
+}
+.m-check svg {
+  flex: none;
+  margin-top: 2px;
+}
+.m-check--pass svg {
+  color: var(--ok);
+}
+.m-check--warn svg {
+  color: var(--warn);
+}
+.m-check--fail svg {
+  color: var(--crit);
+}
+.m-dot--accent {
+  background: var(--accent);
+}
+.m-dot--warn {
+  background: var(--warn);
+}
+.m-dot--crit {
+  background: var(--crit);
+}
+.m-dot--ok {
+  background: var(--ok);
+}
+.m-dot--info {
+  background: var(--info);
+}
+.m-dot--muted {
+  background: var(--faint);
+}
+
+/* ---------- rows, tables, fields ---------- */
+.m-stat-value--accent {
+  color: var(--accent-text);
+}
+a.m-row {
+  color: var(--text);
+}
+.m-row-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.m-table caption {
+  text-align: left;
+}
+.m-table a {
+  color: var(--text);
+}
+.m-table a:hover {
+  color: var(--accent-text);
+}
+.m-table tr.is-on td {
+  background: var(--accent-tint);
+}
+.m-field-value--accent {
+  color: var(--accent-text);
+}
+.m-field--warn {
+  background: var(--warn-tint);
+  box-shadow: inset 0 0 0 1px rgba(235, 190, 82, 0.35);
+}
+.m-field--warn .m-field-value {
+  color: var(--warn);
+}
+.m-field-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--warn);
+}
+.m-tl-title {
+  font-size: 13.5px;
+  font-weight: 650;
+}
+.m-tl-meta {
+  font-size: 12px;
+  color: var(--faint);
+}
+.m-tl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* ---------- forms ---------- */
+.m-input::placeholder,
+.m-textarea::placeholder {
+  color: var(--faint);
+}
+.m-input[aria-invalid='true'],
+.m-select[aria-invalid='true'],
+.m-textarea[aria-invalid='true'] {
+  border-color: var(--crit);
+}
+.m-suffix:focus-within {
+  outline: 2px solid rgba(242, 107, 58, 0.55);
+  outline-offset: 1px;
+}
+.m-select {
+  appearance: none;
+  background: var(--surface-2)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%239A9EA6' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
+    no-repeat right 14px center;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 0 40px 0 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  width: 100%;
+  cursor: pointer;
+}
+.m-select:focus,
+.m-textarea:focus {
+  outline: 2px solid rgba(242, 107, 58, 0.55);
+  outline-offset: 1px;
+}
+.m-textarea {
+  background: var(--surface-2);
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  width: 100%;
+  min-height: 120px;
+  resize: vertical;
+}
+.m-input:disabled,
+.m-select:disabled,
+.m-textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.m-field-error {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--crit);
+}
+.m-field-help {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.m-search--lg {
+  min-height: 46px;
+  width: 100%;
+}
+.m-filedrop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 26px 22px;
+  text-align: center;
+  background: var(--surface-2);
+  border: 1.5px dashed var(--line-2);
+  border-radius: var(--r-md);
+  color: var(--muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.m-filedrop:hover,
+.m-filedrop.is-over {
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+  color: var(--text-2);
+}
+.m-filedrop strong {
+  color: var(--text);
+  font-size: 14px;
+}
+.m-filedrop:focus-within {
+  outline: 2px solid rgba(242, 107, 58, 0.55);
+  outline-offset: 2px;
+}
+
+/* ---------- dialog ---------- */
+.m-dialog {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  padding: 0;
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+}
+.m-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.m-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+.m-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ---------- toasts: bottom-right on desktop, above the tab bar on phones ---------- */
+.m-toasts {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.m-toast {
+  pointer-events: auto;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+}
+.m-toast-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.m-toast-title {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.m-toast-text {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.m-toast-trace {
+  font-size: 12px;
+  color: var(--faint);
+}
+.m-toast-icon--ok {
+  color: var(--ok);
+}
+.m-toast-icon--warn {
+  color: var(--warn);
+}
+.m-toast-icon--crit {
+  color: var(--crit);
+}
+.m-toast-icon--info {
+  color: var(--info);
+}
+.m-toast-icon--accent {
+  color: var(--accent-text);
+}
+.m-toast-close {
+  background: none;
+  border: 0;
+  color: var(--faint);
+  cursor: pointer;
+  padding: 2px;
+  min-width: 24px;
+  min-height: 24px;
+  border-radius: 6px;
+}
+.m-toast-close:hover {
+  color: var(--text);
+}
+@media (max-width: 767px) {
+  .m-toasts {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- loading skeletons: shown only after 150 ms ---------- */
+.m-skeleton {
+  display: block;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 50%, var(--surface-2) 100%);
+  background-size: 200% 100%;
+  opacity: 0;
+  animation:
+    m-skel-in 0.01s linear 0.15s forwards,
+    m-shimmer 1.4s ease-in-out 0.15s infinite;
+}
+@keyframes m-skel-in {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes m-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* ---------- empty, error and loading states ---------- */
+.m-state {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 6px 0;
+}
+.m-state-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.m-state-title {
+  font-size: 14.5px;
+  font-weight: 650;
+}
+.m-state-text {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.m-state-trace {
+  font-size: 12px;
+  color: var(--faint);
+}
+.m-state-action {
+  margin-top: 6px;
+}
+
+/* ---------- layout helpers (layout only; never colour) ---------- */
+.m-stack {
+  display: flex;
+  flex-direction: column;
+}
+.m-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.m-grid {
+  display: grid;
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+  .m-skeleton {
+    opacity: 1;
+  }
+}
