@@ -13,3 +13,4 @@ playwright-report/
 CLAUDE.md
 README.md
 **/AGENTS.md
+**/next-env.d.ts
