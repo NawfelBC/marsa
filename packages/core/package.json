@@ -10,7 +10,9 @@
     "./format": "./src/format/index.ts",
     "./trace": "./src/trace.ts",
     "./crew": "./src/crew.ts",
-    "./copy": "./src/copy.ts"
+    "./copy": "./src/copy.ts",
+    "./clock": "./src/clock.ts",
+    "./result": "./src/result.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

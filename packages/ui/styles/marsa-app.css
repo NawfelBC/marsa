@@ -609,6 +609,12 @@ a.m-row {
 .m-grid {
   display: grid;
 }
+/* Spans two auto-fit columns on desktop only; on phones a span would create an overflowing column. */
+@media (min-width: 768px) {
+  .m-span-2 {
+    grid-column: span 2;
+  }
+}
 
 /* ---------- reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

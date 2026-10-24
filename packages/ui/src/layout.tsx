@@ -3,7 +3,7 @@ import { cx } from './cx';
 
 // Layout-only helpers that replace the mockups' inline flex/grid styles. They never set colours.
 
-type Gap = 0 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 20 | 22 | 24;
+type Gap = 0 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 20 | 22 | 24;
 
 interface FlexProps extends HTMLAttributes<HTMLElement> {
   gap?: Gap;
