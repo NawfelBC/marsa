@@ -61,7 +61,7 @@ Nawfel runs this build unattended (often overnight) and is not there to answer. 
 - File naming: kebab-case files, PascalCase React components, `*.test.ts` next to the code, Playwright specs in `apps/web/e2e/`.
 - Server-only code imports `server-only`. Server Actions validate input with zod and check role + tenant.
 - Keep functions small and pure where possible; side effects at the edges (jobs, actions, adapters).
-- Comments explain *why*, not *what*. Each package has a short README.
+- Comments explain _why_, not _what_. Each package has a short README.
 
 ## Commands (create these in M0 and keep them working)
 

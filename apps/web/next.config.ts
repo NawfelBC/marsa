@@ -1,11 +1,13 @@
 import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadEnvConfig } from '@next/env';
 import type { NextConfig } from 'next';
 
-// One .env at the repository root for the whole monorepo (B9).
+// One .env at the repository root for the whole monorepo (B9). Variables already set in the process
+// (CI, Playwright, the container) win over the file.
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
-loadEnvConfig(repoRoot);
+const rootEnvFile = `${repoRoot}.env`;
+if (existsSync(rootEnvFile)) process.loadEnvFile(rootEnvFile);
 
 function gitCommit(): string {
   try {

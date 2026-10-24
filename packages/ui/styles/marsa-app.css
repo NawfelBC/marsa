@@ -17,6 +17,7 @@ body,
 }
 button {
   font: inherit;
+  appearance: none;
 }
 :focus-visible {
   outline: 2px solid rgba(242, 107, 58, 0.55);
@@ -97,6 +98,14 @@ a.mm-ib:hover {
 }
 
 /* ---------- top bar extras ---------- */
+/* The tools wrap instead of overflowing on narrow desktop widths (08-design-system §4). */
+.m-tools {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+.m-search {
+  min-width: 0;
+}
 .m-brand:hover {
   color: var(--text);
 }
@@ -162,11 +171,14 @@ a.m-iconbtn:hover {
 .m-btn--block {
   width: 100%;
 }
-.m-btn.is-loading {
+.m-btn.is-loading,
+.m-btn.is-loading:disabled {
   cursor: progress;
+  opacity: 1;
 }
+/* opacity (not visibility) keeps the label as the button's accessible name while loading. */
 .m-btn.is-loading > .m-btn-label {
-  visibility: hidden;
+  opacity: 0;
 }
 .m-btn-spinner {
   position: absolute;
@@ -213,10 +225,10 @@ a.m-iconbtn:hover {
   color: var(--text);
 }
 .m-tabs {
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
 }
 .m-tab {
+  appearance: none;
   background: none;
   border-top: 0;
   border-left: 0;
@@ -229,6 +241,7 @@ button.m-tab:hover {
   color: var(--text);
 }
 button.m-toggle {
+  appearance: none;
   padding: 0;
   cursor: pointer;
 }
