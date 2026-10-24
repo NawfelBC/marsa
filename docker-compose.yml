@@ -1,0 +1,48 @@
+# Local infrastructure for development and tests (04-architecture §2).
+# `docker compose up -d` then `pnpm db:migrate` and `pnpm dev`.
+name: marsa
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16
+    environment:
+      POSTGRES_USER: marsa
+      POSTGRES_PASSWORD: marsa
+      POSTGRES_DB: marsa
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U marsa -d marsa']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Throwaway database for integration and E2E tests: data lives in memory and disappears on restart.
+  postgres-test:
+    image: pgvector/pgvector:0.8.7-pg16
+    environment:
+      POSTGRES_USER: marsa
+      POSTGRES_PASSWORD: marsa
+      POSTGRES_DB: marsa_test
+    ports:
+      - '5433:5432'
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: ['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U marsa -d marsa_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Catches every email the app sends in development (SMTP 1025, web UI http://localhost:8025).
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    ports:
+      - '1025:1025'
+      - '8025:8025'
+
+volumes:
+  postgres-data:

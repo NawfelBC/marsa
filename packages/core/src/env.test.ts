@@ -1,0 +1,150 @@
+import { describe, expect, it } from 'vitest';
+import { EnvError, parseEnv } from './env';
+
+const KEY_32_BYTES = Buffer.alloc(32, 7).toString('base64');
+
+const minimal = {
+  APP_ENV: 'development',
+  DATABASE_URL: 'postgres://marsa:marsa@localhost:5432/marsa',
+  APP_URL: 'http://localhost:3000',
+  AUTH_SECRET: 'a'.repeat(32),
+  ENCRYPTION_KEY: KEY_32_BYTES,
+};
+
+function errorOf(source: Record<string, string | undefined>): EnvError {
+  try {
+    parseEnv(source);
+  } catch (err) {
+    if (err instanceof EnvError) return err;
+    throw err;
+  }
+  throw new Error('expected parseEnv to throw');
+}
+
+describe('parseEnv', () => {
+  it('accepts a minimal development environment and applies defaults', () => {
+    const env = parseEnv(minimal);
+    expect(env.APP_ENV).toBe('development');
+    expect(env.AI_PROVIDER).toBe('fake');
+    expect(env.AI_OFFLINE_MODE).toBe(false);
+    expect(env.AI_FAKE_MODE).toBe('replay');
+    expect(env.STORAGE_DRIVER).toBe('local');
+    expect(env.EMBED_DIM).toBe(768);
+    expect(env.AI_MAX_CONCURRENCY).toBe(4);
+    expect(env.SMTP_PORT).toBe(1025);
+    expect(env.LOG_LEVEL).toBe('info');
+    expect(env.GEMINI_PAID_TIER_CONFIRMED).toBe(false);
+    expect(env.DEMO_SEED).toBe(43);
+    expect(env.WORKER_HEALTH_PORT).toBe(3001);
+  });
+
+  it.each([
+    ['APP_ENV', undefined],
+    ['DATABASE_URL', undefined],
+    ['APP_URL', undefined],
+    ['AUTH_SECRET', undefined],
+    ['ENCRYPTION_KEY', undefined],
+  ])('names the missing variable %s', (name, value) => {
+    const err = errorOf({ ...minimal, [name]: value });
+    expect(err.issues.map((i) => i.variable)).toContain(name);
+    expect(err.message).toContain(name);
+  });
+
+  it.each([
+    ['APP_ENV', 'staging'],
+    ['DATABASE_URL', 'not a url'],
+    ['AUTH_SECRET', 'too-short'],
+    ['ENCRYPTION_KEY', Buffer.alloc(16).toString('base64')],
+    ['ENCRYPTION_KEY', '%%%not-base64%%%'],
+    ['AI_PROVIDER', 'openai'],
+    ['AI_OFFLINE_MODE', 'yes'],
+    ['EMBED_DIM', 'abc'],
+    ['EMBED_DIM', '-5'],
+    ['LOG_LEVEL', 'verbose'],
+    ['AI_FAKE_MODE', 'live'],
+    ['AI_PRICING_JSON', '{not json'],
+  ])('rejects an invalid %s (%s)', (name, value) => {
+    const err = errorOf({ ...minimal, [name]: value });
+    expect(err.issues.map((i) => i.variable)).toContain(name);
+  });
+
+  it('treats empty strings as unset', () => {
+    const env = parseEnv({ ...minimal, SENTRY_DSN: '', GEMINI_API_KEY: '' });
+    expect(env.SENTRY_DSN).toBeUndefined();
+    expect(env.GEMINI_API_KEY).toBeUndefined();
+  });
+
+  it('parses booleans and numbers from strings', () => {
+    const env = parseEnv({
+      ...minimal,
+      AI_OFFLINE_MODE: 'true',
+      GEMINI_PAID_TIER_CONFIRMED: 'true',
+      EMBED_DIM: '1536',
+    });
+    expect(env.AI_OFFLINE_MODE).toBe(true);
+    expect(env.GEMINI_PAID_TIER_CONFIRMED).toBe(true);
+    expect(env.EMBED_DIM).toBe(1536);
+  });
+
+  it('requires the Gemini key and model ids when the provider is gemini', () => {
+    const err = errorOf({ ...minimal, AI_PROVIDER: 'gemini' });
+    expect(err.issues.map((i) => i.variable).sort()).toEqual(
+      ['AI_MODEL_EMBED', 'AI_MODEL_FAST', 'AI_MODEL_SMART', 'GEMINI_API_KEY'].sort(),
+    );
+  });
+
+  it('accepts the gemini provider when key and models are present', () => {
+    const env = parseEnv({
+      ...minimal,
+      AI_PROVIDER: 'gemini',
+      GEMINI_API_KEY: 'k',
+      AI_MODEL_FAST: 'fast-model',
+      AI_MODEL_SMART: 'smart-model',
+      AI_MODEL_EMBED: 'embed-model',
+    });
+    expect(env.AI_PROVIDER).toBe('gemini');
+  });
+
+  it('requires the Azure connection string when the storage driver is azure', () => {
+    const err = errorOf({ ...minimal, STORAGE_DRIVER: 'azure' });
+    expect(err.issues.map((i) => i.variable)).toEqual(['AZURE_STORAGE_CONNECTION_STRING']);
+  });
+
+  it('requires mail settings in production and demo', () => {
+    for (const appEnv of ['production', 'demo']) {
+      const err = errorOf({ ...minimal, APP_ENV: appEnv, APP_URL: 'https://app.example.com' });
+      expect(err.issues.map((i) => i.variable).sort()).toEqual(['MAIL_FROM', 'SMTP_HOST']);
+    }
+  });
+
+  it('parses AI_PRICING_JSON into an object', () => {
+    const env = parseEnv({
+      ...minimal,
+      AI_PRICING_JSON: '{"m":{"inputPerMTokUsd":1,"outputPerMTokUsd":2,"cachedInputPerMTokUsd":0.5}}',
+    });
+    expect(env.AI_PRICING_JSON).toEqual({
+      m: { inputPerMTokUsd: 1, outputPerMTokUsd: 2, cachedInputPerMTokUsd: 0.5 },
+    });
+  });
+
+  it('never echoes secret values in the error message', () => {
+    const err = errorOf({ ...minimal, AUTH_SECRET: 'short-secret-value' });
+    expect(err.message).not.toContain('short-secret-value');
+  });
+});
+
+describe('loadEnv', () => {
+  it('reads process.env once and caches the result', async () => {
+    const saved = { ...process.env };
+    Object.assign(process.env, minimal);
+    try {
+      const { loadEnv } = await import('./env');
+      const first = loadEnv();
+      process.env.APP_ENV = 'production';
+      expect(loadEnv()).toBe(first);
+      expect(first.APP_ENV).toBe('development');
+    } finally {
+      process.env = saved;
+    }
+  });
+});

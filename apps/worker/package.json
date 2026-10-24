@@ -1,0 +1,27 @@
+{
+  "name": "@marsa/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/index.ts",
+    "build": "node build.mjs",
+    "start": "node --env-file-if-exists=../../.env dist/index.js",
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "test:integration": "vitest run -c vitest.int.config.ts"
+  },
+  "dependencies": {
+    "@marsa/core": "workspace:*",
+    "@marsa/db": "workspace:*",
+    "@marsa/observability": "workspace:*",
+    "pg-boss": "12.38.0"
+  },
+  "devDependencies": {
+    "@marsa/config": "workspace:*",
+    "esbuild": "0.28.2",
+    "tsx": "4.23.15",
+    "vitest": "5.0.5"
+  }
+}

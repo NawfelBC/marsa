@@ -1,0 +1,12 @@
+design/
+docs/
+pnpm-lock.yaml
+**/.next/
+**/dist/
+**/coverage/
+**/migrations/meta/
+packages/ui/styles/marsa.css
+packages/ui/styles/marsa-mobile.css
+apps/web/app/fonts/
+test-results/
+playwright-report/

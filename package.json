@@ -1,0 +1,41 @@
+{
+  "name": "marsa",
+  "private": true,
+  "packageManager": "pnpm@10.7.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@marsa/web --filter=@marsa/worker",
+    "build": "turbo run build",
+    "lint": "turbo run lint && eslint --max-warnings=0 scripts",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test && node --test scripts/",
+    "test:integration": "turbo run test:integration --concurrency=1",
+    "e2e": "pnpm --filter @marsa/web e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "env:init": "node scripts/init-env.mjs",
+    "db:migrate": "pnpm --filter @marsa/db migrate",
+    "db:seed": "pnpm --filter @marsa/db seed",
+    "eval": "node scripts/not-yet.mjs eval M3",
+    "fixtures:generate": "node scripts/not-yet.mjs fixtures:generate M5",
+    "fixtures:record": "node scripts/not-yet.mjs fixtures:record M3",
+    "seed:verify": "node scripts/not-yet.mjs seed:verify M2",
+    "demo:reset": "node scripts/not-yet.mjs demo:reset M10",
+    "demo:check": "node scripts/not-yet.mjs demo:check M13",
+    "demo:screenshots": "node scripts/not-yet.mjs demo:screenshots M2",
+    "demo:local": "node scripts/not-yet.mjs demo:local M13"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@types/node": "24.19.2",
+    "eslint": "9.39.5",
+    "globals": "17.13.0",
+    "prettier": "3.9.10",
+    "turbo": "2.11.10",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.0",
+    "eslint-config-next": "16.4.3"
+  }
+}

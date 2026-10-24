@@ -1,0 +1,24 @@
+{
+  "name": "@marsa/integrations",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@marsa/core": "workspace:*",
+    "@marsa/observability": "workspace:*",
+    "@marsa/db": "workspace:*",
+    "@marsa/ai": "workspace:*"
+  },
+  "devDependencies": {
+    "@marsa/config": "workspace:*",
+    "vitest": "5.0.5"
+  }
+}
