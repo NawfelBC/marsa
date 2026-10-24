@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Outlook side panel</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#16171A}</style>
+</head>
+<body>
+<div style="width: 380px; height: 900px; box-sizing: border-box; background: #16171A; font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; display: flex; flex-direction: column; border-left: 1px solid #2A2C31">
+  <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid #2A2C31">
+    <span class="m-brand" style="font-size: 17px"><span class="m-logo" style="width: 28px; height: 28px; box-shadow: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>Marsa</span>
+    <span class="m-chip m-chip--ok"><i></i>Quote request</span>
+  </div>
+
+  <div style="flex: 1; overflow: hidden; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px">
+    <div class="m-card" style="padding: 14px; display: flex; flex-direction: column; gap: 4px; border-radius: 16px; background: radial-gradient(140% 140% at 0% 0%, rgba(242,107,58,.22) 0%, #1E1F23 70%)">
+      <span style="font-size: 12px; font-weight: 700; color: #D2D4D8">Pricing Officer · drafted in 41 s</span>
+      <span style="font-size: 17px; font-weight: 700">Air · DXB → FRA</span>
+      <span style="font-size: 12.5px; color: #D2D4D8">Al Majid Trading · confidence 96%</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">Pieces</span><span class="m-field-value" style="font-size: 13.5px">3 pallets</span></div>
+      <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">Chargeable</span><span class="m-field-value" style="font-size: 13.5px; color: #FF8F63">480 kg</span></div>
+      <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">Commodity</span><span class="m-field-value" style="font-size: 13.5px">Spare parts</span></div>
+      <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">Ready</span><span class="m-field-value" style="font-size: 13.5px">Thu 29 Oct</span></div>
+    </div>
+
+    <span style="font-size: 12px; font-weight: 700; color: #9A9EA6; text-transform: uppercase; letter-spacing: .05em; padding-top: 4px">Options</span>
+    <div class="m-row is-on" style="padding: 12px 14px"><div class="m-row-main"><span class="m-title" style="font-size: 14px">B · via Doha, 2 days</span><span class="m-desc">margin AED 714 · 14%</span></div><span class="m-num" style="font-size: 15px; font-weight: 800; color: #FF8F63">AED 5,816</span></div>
+    <div class="m-row" style="padding: 12px 14px"><div class="m-row-main"><span class="m-title" style="font-size: 14px">A · direct, 1 day</span><span class="m-desc">margin AED 822 · 14%</span></div><span class="m-num" style="font-size: 15px; font-weight: 800">AED 6,692</span></div>
+
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <div class="m-check" style="font-size: 12.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6BD196" stroke-width="2.6" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5 9-10"/></svg><span>Rates valid to 31 Oct</span></div>
+      <div class="m-check" style="font-size: 12.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6BD196" stroke-width="2.6" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5 9-10"/></svg><span>Not hazardous</span></div>
+      <div class="m-check" style="font-size: 12.5px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6BD196" stroke-width="2.6" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M5 12l5 5 9-10"/></svg><span>Margin above the 10% floor</span></div>
+    </div>
+
+    <span style="font-size: 12px; font-weight: 700; color: #9A9EA6; text-transform: uppercase; letter-spacing: .05em; padding-top: 4px">Draft reply</span>
+    <div class="m-inset" style="padding: 12px 14px; font-size: 13px; line-height: 1.6; color: #D2D4D8; white-space: pre-line">Dear Mr. Hassan,
+For 3 pallets, 420 kg (480 kg chargeable), Dubai to Frankfurt:
+Option A, direct, 1 day: AED 6,692 all-in
+Option B, via Doha, 2 days: AED 5,816 all-in
+Valid until 31 October, subject to space.</div>
+  </div>
+
+  <div style="padding: 12px 16px 16px; border-top: 1px solid #2A2C31; display: flex; flex-direction: column; gap: 8px">
+    <button type="button" class="m-btn m-btn--primary m-btn--lg" style="width: 100%">Approve &amp; send</button>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+      <button type="button" class="m-btn m-btn--secondary">Insert into reply</button>
+      <button type="button" class="m-btn m-btn--secondary">Escalate</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

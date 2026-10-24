@@ -1,0 +1,171 @@
+# 11 — Milestones
+
+Build in this order. Where this document and `docs/DECISIONS.md` differ, DECISIONS.md wins. Do not start a milestone until the previous one passes its **gate**. Each milestone ends with the review ritual in `10-testing.md` and an entry in `docs/PROGRESS.md`.
+
+Every milestone's gate includes these standing requirements, which are not repeated below:
+
+- `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:integration`, `pnpm build` and the relevant `pnpm e2e` specs all pass locally and in CI.
+- New domain logic has unit tests, new pipelines have integration tests with the fake AI provider, new screens have Playwright tests at 1440 and 390 widths.
+- Screens match the mockups in `design/` (compare side by side; keep a screenshot of each new screen in `docs/screenshots/` for the record).
+- No hard-coded demo numbers in UI code; everything comes from the database.
+- Logs, traceIds, audit entries and ai_calls are produced for the new flows and visible in the operator console (once it exists).
+- An independent reviewer subagent has reviewed the milestone diff against the spec, and its findings are fixed or written down as accepted with reasons.
+- `docs/PROGRESS.md` updated: what was built, what was verified and how, known limitations, next steps.
+
+---
+
+## M0 — Foundation and tooling
+
+**Scope**
+- Monorepo per `04-architecture.md §3`: pnpm, Turborepo, shared tsconfig/eslint/prettier, dependency rules between packages.
+- `docker-compose.yml` (postgres+pgvector, mailpit), `.env.example`, zod env loader that fails fast.
+- `apps/web` Next.js skeleton with the CSS kit loaded, fonts (Manrope, JetBrains Mono via `next/font`), a `/dev/kit` page (dev-only) showing every `packages/ui` component in all variants.
+- `packages/ui`: implement the full component catalogue from `08-design-system.md` (buttons, chips, tiles, cards, rows, tables, fields, timeline, toggles, segmented control, tabs, stats, progress, inputs, app top bar + pill nav, mobile top bar + tab bar + action bar, empty/loading/error states).
+- `apps/worker` skeleton connected to pg-boss with a heartbeat job.
+- Logging (pino + traceId AsyncLocalStorage helpers) in a shared place.
+- GitHub Actions CI running all checks; Playwright installed with desktop and mobile projects.
+- `docs/PROGRESS.md`, `docs/DECISIONS.md` created.
+
+**Gate:** `docker compose up` + `pnpm dev` runs web and worker; `/dev/kit` renders every component and visually matches the kit at both widths; CI green.
+
+## M1 — Data model, tenancy, auth, audit
+
+**Scope**
+- Drizzle schema for all tables in `05-data-model.md` (create all now, even if used later), migrations, `sequences` helper, money/weight types, enums from `packages/core`.
+- Tenant-scoped repository helpers (`TenantContext` required), cross-tenant protection.
+- Auth.js: email/password login (`/login` page in the kit), JWT sessions with per-request user check (D23), roles, approval limit helpers, Microsoft Entra provider wired but optional by env.
+- Audit log writer and `withAudit` helper; operator impersonation (audit + banner).
+- `internalNotify` + `SystemMailer` (Mailpit in dev, fake in tests) (D4, D5); team invites and password reset emails; Settings › Team (basic).
+- RulesSchema (from `02-features.md`) with defaults, stored in `tenants.settings`.
+- Seed v1: operator user, Khaleej Cargo Services tenant, users, organizations, a handful of shipments (full seed comes in M10).
+
+**Gate:** login, invite and password reset work for each role; tenant isolation integration suite passes (two tenants, every repo function); audit entries written for login, settings change, impersonation.
+
+## M2 — App shell and read-only core screens
+
+**Scope**
+- Authenticated layout: desktop top bar with pill nav and counts, search box (wired in M12), notifications bell, settings, avatar menu; mobile shell with top bar, tab bar (Home, Approvals, Shipments, Invoices, More) and `/app/more`.
+- Mission Control, Shipments list, Shipment detail rendering from the database (metrics computed by real queries per the metric definitions in `02-features.md`; empty states when no data).
+- Responsive layouts matching both desktop and mobile mockups; same routes.
+- Authenticated file route `/api/files/[id]` with storage adapter (local driver).
+- **Seed v2 — canonical fixed points:** insert directly (without pipelines) every fixed point listed in `09-demo.md` §1.5 that these screens show (today's metrics, the 7 pending approvals incl. Q-1194, KCS-10318/10342/10377/10291 and their timelines, flagged invoices). Later milestones replace direct inserts with pipeline-produced data where possible; the seed keeps growing until M10.
+
+**Gate:** with seed v2 the three screens match the mockups (layout and the fixed-point numbers) at 1440 and 390; empty-tenant versions show proper empty states; Playwright navigation tests pass on both viewports.
+
+## M3 — AI layer and Operator Console foundation
+
+**Scope**
+- `packages/ai`: `LlmProvider` interface, `GeminiProvider` (API key), `FakeLlmProvider` with fixture record/replay, tier config, `callAi()` pipeline (prompt registry, memory injection hook, retries, schema validation + one repair attempt, cost, `ai_calls` logging), budget guard.
+- `/ops` console v1: overview, AI calls explorer with detail and replay (other prompt version/model, side-by-side diff), jobs (queued/failed, retry), trace view (`/ops/traces/[traceId]`), errors list (`error_events`), audit explorer, `request_log`, worker heartbeats, `ops.alerts_check` with alerts via `internalNotify`. `/ops/quality` is created here and filled as crew members arrive.
+- `pnpm eval` runner skeleton writing `eval_runs`/`eval_results` and a markdown report.
+- A smoke prompt (`message.classify`) end to end with both providers.
+
+**Gate:** a real Gemini call and a fake call both appear in the AI calls explorer with full detail; replay works; retry/backoff tested with MSW (429, 500, timeout, malformed JSON); offline mode works with the network disabled.
+
+## M4 — Approvals engine and outbound channels
+
+**Scope**
+- Approvals: creation API for crew members, queue page `/app/approvals` and detail `/app/approvals/[id]` exactly as the mockup (evidence panel, checks, draft editor), approve / edit-then-approve / reject with reason, approval limits by role and amount, expiry job, keyboard shortcuts, mobile review screen with sticky action bar.
+- Approval executor job (the only place that sends or posts), idempotency, retries, failure state and operator alert.
+- Adapters: `email/demo` (+ Mailpit forwarding in dev), `email/graph` send/reply (behind config), `whatsapp/simulator`, `whatsapp/cloud` send, `/ops/demo` outbox view.
+- Crew modes: `off`, `draft_only` (approve = "copied", nothing sent), `normal`.
+- In-app notifications (bell) created for approvals assigned to a user's role/department, failures and mentions.
+- Memory capture: an edited approval creates a `memory_items` example (diff of original vs final payload) with the prompt key; rules can be added manually from the crew page later.
+- Test proving no adapter `send*/post*` is reachable outside the executor.
+
+**Gate:** create a test approval → approve → message appears in the outbox (demo) or Mailpit; edit → memory item created; reject → reason stored; double-click approve sends once; manager limit enforced server-side.
+
+## M5 — Inbound email and the Operations Coordinator
+
+**Scope**
+- Mail ingestion: `email/demo` inbox + `email/graph` (OAuth connect flow in settings, delta sync + webhook subscription with renewal via `graph.subscriptions_renew`), attachments to storage, sanitised HTML. `email/gmail` adapter implemented behind config (contract-tested with MSW).
+- Operations Coordinator pipeline: deterministic reference matching (container ISO 6346 with check digit, AWB mod-7, B/L, booking, our refs, thread), AI classification and AI link fallback with confidence threshold, `needs_review` routing, organization/contact matching, shipment timeline events.
+- Shipment detail shows linked emails; a "needs review" list for unlinked messages with manual link (manual links become memory examples).
+
+**Gate:** golden set of ≥100 synthetic emails (from `packages/fixtures`) classified and linked at ≥95% accuracy with Gemini (`pnpm eval`), 100% deterministic tests for reference parsers; re-delivered webhooks never duplicate messages.
+
+## M6 — Documentation Officer and document cross-check
+
+**Scope**
+- Document type identification and page-range splitting for multi-document PDFs; extraction per document type with evidence; Arabic documents.
+- Cross-check engine in `packages/core` (fields and tolerances from rules), `checks` rows, mismatch approval (`resolve_mismatch`) with options (request amendment email draft, accept difference, mark corrected).
+- Document check screen `/app/checks/[id]` per the mockup (side-by-side values per document, highlights on the PDF viewer, resolution actions); mobile version.
+- Document requirements generated per shipment from country pack templates; status updates when documents arrive.
+
+**Gate:** extraction eval meets `10-testing.md` §4 (critical fields — weights, pieces, container numbers, parties — ≥98%) over the golden documents incl. one Arabic invoice, one scanned/rotated page and one multi-document PDF; KCS-10342 scenario reproduces the 18,400 vs 18,040 kg mismatch from real generated PDFs.
+
+## M7 — Accounts Payable Officer and Invoices
+
+**Scope**
+- Supplier invoice extraction (header, lines, totals, VAT, TRN, currency), checks (arithmetic, VAT per line category, TRN format, duplicates, currency, expected cost vs quote/rates/shipment), status flow, `post_supplier_invoice` approval.
+- Invoices list and detail per mockup (INV-20931 shows the AED 2,150 gap evidence), mobile version.
+- Accounting adapters: `accounting/zoho` (sandbox: vendors, bills, credit notes, customer invoices) and `accounting/export` (CSV/Excel), posting through the executor; daily batch approval for clean invoices (`invoices.batch_ready`, D8).
+- TMS adapters: `tms/export` (CSV/Excel + CargoWise-style XML sample) and `tms/mock`; "Open in TMS" link when `tms_ref` exists.
+
+**Gate:** invoice eval meets `10-testing.md` §4 (critical fields incl. totals/VAT/TRN ≥98%); INV-20931 and Desert Logistics INV-5521 scenarios flagged correctly from generated PDFs; posting to Zoho sandbox works when credentials are present and export works always.
+
+## M8 — Shipment Controller, Chief of Staff, Reports
+
+**Scope**
+- Requirements scan, chase drafting (email or WhatsApp, in the recipient's language), chase cadence limits, timeline entries.
+- Morning brief: metrics from code, approved WhatsApp template with single-line variables (D25) via simulator/cloud, sent through `internalNotify`; owner reply handling with the YES confirmation step (D6); brief history; `metrics.rollup` nightly.
+- Weekly/monthly report generation in English and Arabic (D30) and `/app/reports` + `/app/reports/[period]` per mockup (week 43 numbers reproduce from seed), daily `metric_snapshots`.
+- WhatsApp phone simulator page `/ops/demo/whatsapp` (matches the Owner brief mockup).
+
+**Gate:** brief at the configured local time (tested with a fake clock), content numbers equal the Mission Control numbers for the same day; owner "approve the Al Majid quote" reply approves Q-1194 only after confirmation and only within the owner's limit.
+
+## M9 — Pricing Officer and Procurement Officer
+
+**Scope**
+- Rate sheet import: upload Excel, column mapping UI with saved templates per carrier format, validation report, `rates` rows; local charges and margin rules screens in settings.
+- Pricing engine in `packages/core`: chargeable weight, rate lookup with weight breaks/minimums/validity, surcharges, local charges, margin rules and floor, VAT categories, multiple options; fully unit-tested with table tests incl. the Q-1194 numbers.
+- Pricing Officer pipeline: extract request with evidence → price → checks (rate validity, hazardous, margin floor) → draft reply in the customer's language → `send_quote` approval; `first_reply_seconds` measured.
+- Quotes list and detail per mockup; Approvals quote detail exactly as the Approvals mockup.
+- Procurement Officer: when no rate exists → choose partners for the lane → draft rate requests → after approval send → parse replies → compare → feed best into the quote.
+
+**Gate:** live scenario "new Al Majid request" produces the Q-1194 draft (AED 6,692 / 5,816 with the seeded rates) in under 60 seconds with Gemini; quote extraction eval ≥95% overall, ≥98% on weights/dimensions; a request on an unrated lane triggers procurement and later completes the quote from parsed replies.
+
+## M10 — Sales Coordinator, Customer Service Officer, full demo seed
+
+**Scope**
+- Follow-up scan and drafts, won/lost recording with reasons, dormant customer detection and check-in drafts.
+- Customer Service Officer on WhatsApp: shipment status from our data, document requests, FAQ, handover to staff with a clear message; every reply is an approval by default, with operator-locked policies `concierge.autoReplyStatus` and `concierge.instantPrices` (off and locked in v1, D7); conversation view for staff.
+- Customers screen `/app/customers` and `/app/customers/[id]` (light, built in the kit).
+- Full deterministic demo seed per `09-demo.md` (volumes, documents generated from fixtures, rate sheets, history over ~90 days, date anchor shifting).
+
+**Gate:** all mockup screens show data consistent with `09-demo.md` after a fresh seed; concierge refuses out-of-scope questions and hands over; follow-up timing respects working days and tenant timezone.
+
+## M11 — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer
+
+**Scope**
+- Cost Controller: shipment financials, unbilled costs and margin floor checks before closing, `bill_unbilled_cost` approval.
+- Credit Controller: overdue scan from customer invoices, reminder cadence with tone escalation, statement PDF attachment, escalation to staff.
+- Tender Analyst: Excel upload → AI column mapping (reviewed by user) → location normalisation → pricing per lane via the pricing engine → gaps to Procurement → output Excel in the customer's original format; `/app/tenders` screens (designed in the kit).
+- Memory rule proposals: nightly `memory.detect_patterns` → `memory.propose_rule` → confirmation by manager/operator (D20).
+- Knowledge Officer: knowledge sources upload (`knowledge.ingest`, OCR via `document.ocr_text`), chunking + embeddings, `/app/ask` chat with citations and "I don't know" behaviour, question log with helpful/not helpful.
+
+**Gate:** 150-lane demo tender priced with gaps flagged and the output file opens correctly in Excel; knowledge answers cite sources and refuse when not grounded (eval set incl. unanswerable questions); reminders never sent to customers marked as disputed.
+
+## M12 — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
+
+**Scope**
+- Crew list and crew member pages per mockups (stats, rules, what it learned, activity, mode switch).
+- All Settings sections per `02-features.md`, incl. onboarding checklist and connections.
+- Global search (Ctrl/Cmd K) across shipments, quotes, invoices, organizations, messages.
+- Outlook add-in: manifest, task pane at `/addin/outlook` per the mockup (reads the open email via Office.js, shows classification, linked shipment and draft; approve / insert into reply), sideload instructions in `docs/OUTLOOK_ADDIN.md`.
+- Landing page `/` per both landing mockups (copy fix about data location), contact links configurable.
+- PWA manifest and icons; mobile polish pass on every screen at 390 and 360 widths.
+
+**Gate:** every screen in `design/README.md` implemented and matched at both widths (visual comparison screenshots stored); add-in sideloaded in Outlook on the web against the demo tenant works; Lighthouse PWA installable; axe shows no serious accessibility violations.
+
+## M13 — Demo hardening, security, deployment, final QA
+
+**Scope**
+- `/ops/demo` controls complete: reset, date shift, every scenario in `09-demo.md`, live vs offline mode toggle, fixtures recorded for all scenarios.
+- Performance pass (budgets in `10-testing.md`), N+1 query check, indexes.
+- Security pass: authz matrix test for every route and action, file route access, webhook signatures, CSP, secrets, rate limits, dependency audit.
+- Terraform for Azure UAE North, GitHub Actions deploy, migrations job, `docs/DEPLOY.md`, deployed demo environment.
+- Full E2E suite, full eval run with live Gemini (report committed), final review by an independent reviewer subagent over the whole product against `02-features.md`.
+- Run the 20-minute demo script from `09-demo.md` end to end three times (live mode) and once fully offline, on desktop and on a phone, and record any glitch as a bug to fix.
+
+**Gate (final):** everything above passes; `docs/PROGRESS.md` contains a final verification report; known limitations listed honestly; the demo can be given without touching a terminal.

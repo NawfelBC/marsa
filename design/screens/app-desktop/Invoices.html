@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Invoices</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#16171A}</style>
+</head>
+<body>
+<div class="m-page" style="font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; background: #16171A">
+<div class="m-wrap">
+
+  <header class="m-top">
+    <a class="m-brand" href="MissionControl.html"><span class="m-logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>Marsa</a>
+    <nav class="m-pillnav" aria-label="Main">
+      <a class="m-pill" href="MissionControl.html">Mission Control</a>
+      <a class="m-pill" href="Approvals.html">Approvals <span class="m-count">7</span></a>
+      <a class="m-pill" href="Shipments.html">Shipments</a>
+      <a class="m-pill" href="Quotes.html">Quotes</a>
+      <a class="m-pill is-on" href="Invoices.html">Invoices</a>
+      <a class="m-pill" href="Crew.html">Crew</a>
+      <a class="m-pill" href="Reports.html">Reports</a>
+    </nav>
+    <div class="m-tools">
+      <label class="m-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9EA6" stroke-width="2" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg><span class="m-sr">Search</span><input type="search" placeholder="Search anything"><span class="m-kbd">Ctrl K</span></label>
+      <a class="m-iconbtn" href="Settings.html" aria-label="Rules and settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4"/></svg></a>
+      <span class="m-avatar" aria-label="Faisal Rahman">FR</span>
+    </div>
+  </header>
+
+  <div class="m-head" style="align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="m-eyebrow">Invoices · Accounts Payable Officer</span>
+      <h1 class="m-h1">Supplier invoices</h1>
+      <p class="m-sub">Every carrier, trucker and partner bill is read, checked and posted to Zoho Books after approval.</p>
+    </div>
+    <div class="m-seg" role="group" aria-label="Period"><button type="button">Today</button><button type="button" class="is-on">October</button><button type="button">Quarter</button></div>
+  </div>
+
+  <section aria-label="This month" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Invoices checked</span><span class="m-stat-value">412</span><span style="font-size: 13px; color: #AEB1B8">from 63 suppliers</span></div>
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Posted to Zoho Books</span><span class="m-stat-value">389</span><div class="m-track m-track--thin"><div class="m-fill" style="width: 94%"></div></div></div>
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Flagged for review</span><span class="m-stat-value">23</span><span style="font-size: 13px; color: #AEB1B8">9 totals · 6 VAT · 5 duplicates · 3 above quote</span></div>
+    <div class="m-card m-pad m-stat m-glow"><span class="m-stat-label" style="color: #D2D4D8">Money flagged</span><span class="m-stat-value" style="color: #FF8F63">AED 18,640</span><span style="font-size: 13px; color: #D2D4D8">before it was paid</span></div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section aria-label="Needs review" class="m-card" style="flex: 1 1 340px; max-width: 420px; min-width: 0; padding: 12px; display: flex; flex-direction: column; gap: 6px">
+      <div class="m-head" style="padding: 8px 8px 6px"><h2 class="m-h2">Needs review</h2><span class="m-chip m-chip--warn">23</span></div>
+      <div class="m-row is-on" style="align-items: flex-start"><span class="m-tile m-tile--warn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><div class="m-row-main"><span class="m-meta" style="color: #FF8F63">Total doesn't match lines</span><span class="m-title">Gulf Line Haulage</span><span class="m-desc"><span class="m-mono">INV-20931</span> · AED 5,478.50</span></div></div>
+      <div class="m-row" style="align-items: flex-start"><span class="m-tile m-tile--crit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span><div class="m-row-main"><span class="m-meta">Tax number missing</span><span class="m-title">Desert Logistics</span><span class="m-desc"><span class="m-mono">INV-5521</span> · AED 4,830.00</span></div></div>
+      <div class="m-row" style="align-items: flex-start"><span class="m-tile m-tile--warn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h10v12H8z"/><path d="M4 8h2v12h10v-2"/></svg></span><div class="m-row-main"><span class="m-meta">Possible duplicate of INV-77310</span><span class="m-title">Sino Bridge Logistics</span><span class="m-desc"><span class="m-mono">INV-77318</span> · USD 1,240.00</span></div></div>
+      <div class="m-row" style="align-items: flex-start"><span class="m-tile m-tile--warn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><div class="m-row-main"><span class="m-meta">AED 640 above the quoted cost</span><span class="m-title">MSC Gulf</span><span class="m-desc"><span class="m-mono">AEJEA-55120</span> · AED 9,820.00</span></div></div>
+      <div class="m-row" style="align-items: flex-start"><span class="m-tile m-tile--ok"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="m-row-main"><span class="m-meta">All checks passed · ready to post</span><span class="m-title">14 invoices</span><span class="m-desc">AED 61,204 in total</span></div><button type="button" class="m-btn m-btn--secondary m-btn--sm">Post all</button></div>
+    </section>
+
+    <section aria-label="Invoice INV-20931" style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div class="m-card m-pad m-glow" style="display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; align-items: flex-start">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12.5px; font-weight: 700; color: #D2D4D8">Accounts Payable Officer · assists your accounts team</span>
+          <h2 style="margin: 0; font-size: 26px; font-weight: 650; letter-spacing: -0.02em">Gulf Line Haulage · INV-20931</h2>
+          <span style="font-size: 13.5px; color: #D2D4D8">Received 09:17 by email · shipment <span class="m-mono">KCS-10305</span> · due 26 Nov</span>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap">
+          <button type="button" class="m-btn m-btn--secondary m-btn--lg">Ask supplier to correct</button>
+          <button type="button" class="m-btn m-btn--primary m-btn--lg">Post corrected total</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px">
+        <div class="m-field" style="box-shadow: inset 0 0 0 1px #5E4A1E"><span class="m-field-label" style="color: #EBBE52">Total vs lines</span><span class="m-field-value">AED 2,150 gap</span></div>
+        <div class="m-field"><span class="m-field-label">VAT 5%</span><span class="m-field-value" style="color: #6BD196">Correct</span></div>
+        <div class="m-field"><span class="m-field-label">Supplier tax number</span><span class="m-field-value" style="color: #6BD196">Present, valid format</span></div>
+        <div class="m-field"><span class="m-field-label">Duplicate</span><span class="m-field-value" style="color: #6BD196">None found</span></div>
+      </div>
+
+      <div class="m-card m-pad" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="m-head"><h3 class="m-h3">Invoice lines</h3><span style="font-size: 12px; color: #9A9EA6">Read from PDF · compared with quote Q-1101 for this shipment</span></div>
+        <div class="m-tablewrap">
+          <table class="m-table">
+            <thead><tr><th>Line</th><th class="m-right">Qty</th><th class="m-right">Rate</th><th class="m-right">Amount (AED)</th><th>Against the quote</th></tr></thead>
+            <tbody>
+              <tr><td>Haulage Jebel Ali → Al Quoz</td><td class="m-right m-num">2</td><td class="m-right m-num">1,200.00</td><td class="m-right m-num">2,400.00</td><td><span class="m-chip m-chip--ok"><i></i>As quoted</span></td></tr>
+              <tr><td>Waiting time at port</td><td class="m-right m-num">4 h</td><td class="m-right m-num">150.00</td><td class="m-right m-num">600.00</td><td><span class="m-chip m-chip--info"><i></i>Not in quote · bill to customer?</span></td></tr>
+              <tr><td>Port gate pass</td><td class="m-right m-num">2</td><td class="m-right m-num">85.00</td><td class="m-right m-num">170.00</td><td><span class="m-chip m-chip--ok"><i></i>As quoted</span></td></tr>
+              <tr><td style="color: #AEB1B8; font-weight: 500">Lines subtotal</td><td></td><td></td><td class="m-right m-num">3,170.00</td><td></td></tr>
+              <tr><td style="color: #AEB1B8; font-weight: 500">VAT 5%</td><td></td><td></td><td class="m-right m-num">158.50</td><td></td></tr>
+              <tr><td>Correct total</td><td></td><td></td><td class="m-right m-num" style="color: #F3F2EF; font-weight: 800">3,328.50</td><td></td></tr>
+              <tr><td style="color: #EBBE52">Total printed on invoice</td><td></td><td></td><td class="m-right m-num" style="color: #EBBE52; font-weight: 800">5,478.50</td><td><span class="m-chip m-chip--warn"><i></i>AED 2,150 too high</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="m-card m-pad" style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap">
+        <span class="m-tile m-tile--lg m-tile--accent"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+        <div style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 3px"><span class="m-h3">Waiting time wasn't billed to the customer</span><span style="font-size: 13px; color: #AEB1B8">AED 600 of port waiting time is a real cost on this shipment. Add it to Al Noor Trading's invoice?</span></div>
+        <button type="button" class="m-btn m-btn--secondary">Add to customer invoice</button>
+      </div>
+    </section>
+  </div>
+
+</div>
+</div>
+</body>
+</html>
