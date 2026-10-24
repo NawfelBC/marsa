@@ -15,26 +15,26 @@ The script runs Claude Code with `--dangerously-skip-permissions`, which means i
 
 ### Interactive run
 
-Open the folder with Claude Code and send: _"Read CLAUDE.md and every document it lists, look at all the designs in design/, then start Milestone M0."_ It works the same way (autonomous mode is always on), but in an interactive session Claude Code may still ask you to approve commands unless you allow them.
+Open the folder with Claude Code and send: *"Read CLAUDE.md and every document it lists, look at all the designs in design/, then start Milestone M0."* It works the same way (autonomous mode is always on), but in an interactive session Claude Code may still ask you to approve commands unless you allow them.
 
 ## Contents
 
-| Path                        | What it is                                                                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `CLAUDE.md`                 | Working rules for Claude Code: reading order, how to work, rules that must never be broken, conventions, commands  |
-| `docs/DECISIONS.md`         | Decisions that resolve ambiguities found in review (D1–D32); they override other docs                              |
-| `docs/01-product.md`        | What Marsa is, who it's for, the 13-role crew, principles, what we don't build, what "done" means                  |
-| `docs/02-features.md`       | Detailed spec of every screen, platform feature and crew member, with edge cases and acceptance criteria           |
-| `docs/03-freight-domain.md` | Freight forwarding primer: documents, reference formats, chargeable weight, charges, VAT, glossary                 |
-| `docs/04-architecture.md`   | Tech stack, repository layout, runtime components, event flow, tenancy, auth, adapters, security, deployment       |
-| `docs/05-data-model.md`     | Every table and column                                                                                             |
-| `docs/06-ai-layer.md`       | Provider-agnostic AI layer (Gemini first), prompts and schemas, evidence, memory, cost, evals, switching providers |
-| `docs/07-observability.md`  | Logging, tracing, the operator console, alerts and a debugging playbook                                            |
-| `docs/08-design-system.md`  | Design tokens, components, layout and copy rules                                                                   |
-| `docs/09-demo.md`           | Demo company seed, scenarios, demo controls, the 20-minute walk-in script                                          |
-| `docs/10-testing.md`        | Test strategy, AI evals, edge-case catalogue, quality gates and the review ritual                                  |
-| `docs/11-milestones.md`     | Build order M0–M13 with scope and gates                                                                            |
-| `design/`                   | All screens as standalone HTML and PNG (desktop and mobile), the CSS kit, and a screen → route index               |
+| Path | What it is |
+|---|---|
+| `CLAUDE.md` | Working rules for Claude Code: reading order, how to work, rules that must never be broken, conventions, commands |
+| `docs/DECISIONS.md` | Decisions that resolve ambiguities found in review (D1–D32); they override other docs |
+| `docs/01-product.md` | What Marsa is, who it's for, the 13-role crew, principles, what we don't build, what "done" means |
+| `docs/02-features.md` | Detailed spec of every screen, platform feature and crew member, with edge cases and acceptance criteria |
+| `docs/03-freight-domain.md` | Freight forwarding primer: documents, reference formats, chargeable weight, charges, VAT, glossary |
+| `docs/04-architecture.md` | Tech stack, repository layout, runtime components, event flow, tenancy, auth, adapters, security, deployment |
+| `docs/05-data-model.md` | Every table and column |
+| `docs/06-ai-layer.md` | Provider-agnostic AI layer (Gemini first), prompts and schemas, evidence, memory, cost, evals, switching providers |
+| `docs/07-observability.md` | Logging, tracing, the operator console, alerts and a debugging playbook |
+| `docs/08-design-system.md` | Design tokens, components, layout and copy rules |
+| `docs/09-demo.md` | Demo company seed, scenarios, demo controls, the 20-minute walk-in script |
+| `docs/10-testing.md` | Test strategy, AI evals, edge-case catalogue, quality gates and the review ritual |
+| `docs/11-milestones.md` | Build order M0–M13 with scope and gates |
+| `design/` | All screens as standalone HTML and PNG (desktop and mobile), the CSS kit, and a screen → route index |
 
 ## Key decisions already made
 

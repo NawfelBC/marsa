@@ -10,3 +10,6 @@ packages/ui/styles/marsa-mobile.css
 apps/web/app/fonts/
 test-results/
 playwright-report/
+CLAUDE.md
+README.md
+**/AGENTS.md
