@@ -1,16 +1,21 @@
 import { EnvError, loadEnv } from '@marsa/core/env';
-import { createLogger } from '@marsa/observability';
+import { acceptTraceId } from '@marsa/core/trace';
+import { createLogger, runWithContext, type Logger } from '@marsa/observability';
+import type { Instrumentation } from 'next';
+
+let log: Logger | undefined;
 
 // Validate the environment so a misconfigured deploy fails fast instead of serving errors.
 try {
   const env = loadEnv();
-  createLogger({
+  log = createLogger({
     service: 'web',
     env: env.APP_ENV,
     level: env.LOG_LEVEL,
     pretty: env.APP_ENV === 'development',
-  }).info(
-    { event: 'web.started', version: process.env.MARSA_VERSION, commit: process.env.MARSA_COMMIT },
+  });
+  log.info(
+    { event: 'web.started', version: env.MARSA_VERSION, commit: env.MARSA_COMMIT },
     'Marsa web started',
   );
 } catch (err) {
@@ -19,4 +24,27 @@ try {
     process.exit(1);
   }
   throw err;
+}
+
+type RequestErrorArgs = Parameters<Instrumentation.onRequestError>;
+
+export function logRequestError(
+  err: RequestErrorArgs[0],
+  request: RequestErrorArgs[1],
+  context: RequestErrorArgs[2],
+) {
+  const header = request.headers['x-trace-id'];
+  const traceId = acceptTraceId(Array.isArray(header) ? header[0] : header);
+  const digest = typeof err === 'object' && err !== null && 'digest' in err ? String(err.digest) : undefined;
+  runWithContext({ traceId }, () => {
+    log?.error({
+      event: 'web.request_error',
+      digest,
+      method: request.method,
+      path: request.path,
+      routeType: context.routeType,
+      routePath: context.routePath,
+      err,
+    });
+  });
 }

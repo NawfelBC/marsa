@@ -12,7 +12,7 @@ export interface SwitchProps {
   label: string;
   showLabel?: boolean;
   disabled?: boolean;
-  /** Tooltip explaining why it is disabled (e.g. locked policies). */
+  /** Why it is disabled (e.g. locked policies). The switch stays focusable and announces the reason. */
   disabledReason?: string;
   /** Form field name: submits "on" or "off". */
   name?: string;
@@ -33,25 +33,34 @@ export function Switch({
 }: SwitchProps) {
   const [internal, setInternal] = useState(defaultChecked);
   const isOn = checked ?? internal;
-  const labelId = `switch-${useId().replace(/:/g, '')}`;
+  const base = `switch-${useId().replace(/:/g, '')}`;
+  const explained = Boolean(disabled && disabledReason);
   return (
     <span className={cx('m-switch', className)}>
-      {showLabel ? <span id={labelId}>{label}</span> : null}
+      {showLabel ? <span id={`${base}-label`}>{label}</span> : null}
       <button
         type="button"
         role="switch"
         aria-checked={isOn}
         aria-label={showLabel ? undefined : label}
-        aria-labelledby={showLabel ? labelId : undefined}
-        disabled={disabled}
-        title={disabled && disabledReason ? disabledReason : undefined}
+        aria-labelledby={showLabel ? `${base}-label` : undefined}
+        disabled={disabled && !explained}
+        aria-disabled={explained || undefined}
+        aria-describedby={explained ? `${base}-reason` : undefined}
+        title={explained ? disabledReason : undefined}
         className={cx('m-toggle', isOn && 'is-on')}
         onClick={() => {
+          if (disabled) return;
           const next = !isOn;
           if (checked === undefined) setInternal(next);
           onChange?.(next);
         }}
       />
+      {explained ? (
+        <span id={`${base}-reason`} className="m-sr">
+          {disabledReason}
+        </span>
+      ) : null}
       {name ? <input type="hidden" name={name} value={isOn ? 'on' : 'off'} /> : null}
     </span>
   );

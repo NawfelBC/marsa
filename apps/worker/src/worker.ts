@@ -2,10 +2,10 @@ import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Server } from 'node:http';
 import { systemClock, type Clock } from '@marsa/core/clock';
-import { createDb, recordHeartbeat, type DbHandle } from '@marsa/db';
+import { createDb, heartbeatsTableExists, recordHeartbeat, type DbHandle } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
-import { startHealthServer, type HealthState } from './health';
+import { isHealthy, startHealthServer, type HealthState } from './health';
 import { wrapHandler } from './job-runner';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 
@@ -24,6 +24,7 @@ export interface WorkerOptions {
 
 export interface Worker {
   instanceId: string;
+  healthy(): boolean;
   boss: PgBoss;
   db: DbHandle;
   start(): Promise<void>;
@@ -42,6 +43,8 @@ export function createWorker(options: WorkerOptions): Worker {
   let health: Server | undefined;
 
   boss.on('error', (err: unknown) => log.error({ event: 'queue.error', err }));
+  const beatIntervalMs = options.heartbeatIntervalMs ?? 30_000;
+  const healthy = () => isHealthy(state, clock.now(), beatIntervalMs * 2 + 5_000);
 
   const beat = async () => {
     const at = clock.now();
@@ -55,9 +58,13 @@ export function createWorker(options: WorkerOptions): Worker {
 
   return {
     instanceId,
+    healthy,
     boss,
     db,
     async start() {
+      if (!(await heartbeatsTableExists(db.db))) {
+        throw new Error('The database schema is missing: run `pnpm db:migrate` before starting the worker.');
+      }
       await boss.start();
       await boss.createQueue(HEARTBEAT_JOB, { retryLimit: 0, expireInSeconds: 60 });
       await boss.schedule(HEARTBEAT_JOB, '* * * * *', {}, { tz: 'UTC' });
@@ -72,8 +79,8 @@ export function createWorker(options: WorkerOptions): Worker {
       );
       state.queueStarted = true;
       await beat();
-      interval = setInterval(() => void beat(), options.heartbeatIntervalMs ?? 30_000);
-      if (options.healthPort > 0) health = await startHealthServer(options.healthPort, () => state);
+      interval = setInterval(() => void beat(), beatIntervalMs);
+      if (options.healthPort > 0) health = await startHealthServer(options.healthPort, () => state, healthy);
       log.info({ event: 'worker.started', instanceId, version: options.version }, 'Marsa worker started');
     },
     async stop() {

@@ -15,5 +15,9 @@ describe('CSS kit', () => {
     // The only literal colour allowed is the encoded --faint (#9A9EA6) in the select chevron SVG.
     expect(new Set(hexes)).toEqual(new Set());
     expect(css).toContain('%239A9EA6');
+    // rgba() literals must be kit colours at an opacity: accent, warn, or the black backdrop.
+    const rgbas = [...css.matchAll(/rgba\((\d+),\s*(\d+),\s*(\d+),/g)].map((m) => `${m[1]},${m[2]},${m[3]}`);
+    expect(rgbas.length).toBeGreaterThan(0);
+    for (const rgb of rgbas) expect(['242,107,58', '235,190,82', '0,0,0']).toContain(rgb);
   });
 });

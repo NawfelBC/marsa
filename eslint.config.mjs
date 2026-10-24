@@ -6,36 +6,6 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-const NODE_IO_MODULES = [
-  'fs',
-  'fs/promises',
-  'net',
-  'http',
-  'https',
-  'child_process',
-  'worker_threads',
-  'async_hooks',
-  'crypto',
-  'os',
-  'path',
-  'dns',
-  'tls',
-  'cluster',
-  'stream',
-];
-const IO_LIBRARIES = ['pg', 'pg-boss', 'drizzle-orm', 'pino', 'postgres', 'exceljs', 'pdf-lib', 'nodemailer'];
-
-/** Packages each workspace package may import, in dependency order: core ← observability ← db ← ai ← integrations ← crew ← apps. */
-const ALLOWED_INTERNAL = {
-  core: [],
-  observability: ['core'],
-  db: ['core', 'observability'],
-  ai: ['core', 'observability', 'db'],
-  integrations: ['core', 'observability', 'db', 'ai'],
-  crew: ['core', 'observability', 'db', 'ai', 'integrations'],
-  ui: ['core'],
-  fixtures: ['core'],
-};
 const ALL_INTERNAL = [
   'core',
   'observability',
@@ -48,31 +18,97 @@ const ALL_INTERNAL = [
   'config',
 ];
 
-function internalRestriction(pkg) {
+/** Packages each workspace package may import, in dependency order: core ← observability ← db ← ai ← integrations ← crew ← apps. */
+const ALLOWED_INTERNAL = {
+  core: [],
+  observability: ['core'],
+  db: ['core', 'observability'],
+  ai: ['core', 'observability', 'db'],
+  integrations: ['core', 'observability', 'db', 'ai'],
+  crew: ['core', 'observability', 'db', 'ai', 'integrations'],
+  ui: ['core'],
+  fixtures: ['core'],
+};
+
+/** External modules allowed at all in the two most constrained packages (allow-lists, not deny-lists). */
+const EXTERNAL_ALLOW = {
+  core: ['zod', 'vitest', 'fast-check'],
+  ui: [
+    'react',
+    'react-dom',
+    'lucide-react',
+    'vitest',
+    '@testing-library/react',
+    '@testing-library/user-event',
+  ],
+};
+
+// Escape for a unicode-mode RegExp (ESLint compiles patterns with the u flag, which rejects escaped - and /).
+const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// A relative path that climbs out of the current package into another workspace package.
+const CROSS_PACKAGE_RELATIVE = {
+  regex: `^(\\.\\./)+(packages/|apps/)?(${[...ALL_INTERNAL, 'web', 'worker'].join('|')})/(src|app|lib|styles|test)(/|$)`,
+  message:
+    'Import other workspace packages by name (@marsa/...), never by relative path (04-architecture §3).',
+};
+
+function packageRestrictions(pkg, { allowNode = false } = {}) {
   const allowed = new Set([...ALLOWED_INTERNAL[pkg], 'config']);
-  const forbidden = ALL_INTERNAL.filter((name) => name !== pkg && !allowed.has(name));
-  return forbidden.map((name) => ({
+  const patterns = ALL_INTERNAL.filter((name) => name !== pkg && !allowed.has(name)).map((name) => ({
     group: [`@marsa/${name}`, `@marsa/${name}/*`],
     message: `packages/${pkg} must not import @marsa/${name} (dependency direction, 04-architecture §3).`,
   }));
+  patterns.push(CROSS_PACKAGE_RELATIVE);
+  const externals = EXTERNAL_ALLOW[pkg];
+  if (externals) {
+    const ok = [...externals, ...ALLOWED_INTERNAL[pkg].map((n) => `@marsa/${n}`), `@marsa/${pkg}`];
+    const alternatives = ok.map((m) => `${escape(m)}(/|$)`);
+    if (allowNode) alternatives.push('node:');
+    patterns.push({
+      regex: `^(?!\\.|${alternatives.join('|')})`,
+      message:
+        pkg === 'core'
+          ? 'packages/core is pure: only zod (and test tools) may be imported; no IO (10-testing §3.2).'
+          : 'packages/ui imports only React, lucide-react and @marsa/core (04-architecture §3).',
+    });
+  }
+  return ['error', { patterns }];
 }
 
-const packageRules = Object.keys(ALLOWED_INTERNAL).map((pkg) => {
-  const patterns = internalRestriction(pkg);
-  const paths = [];
+const packageRules = Object.keys(ALLOWED_INTERNAL).flatMap((pkg) => {
+  const rules = [
+    {
+      files: [`packages/${pkg}/**/*.{ts,tsx}`],
+      rules: { 'no-restricted-imports': packageRestrictions(pkg) },
+    },
+  ];
   if (pkg === 'core') {
-    for (const mod of NODE_IO_MODULES) {
-      paths.push({ name: mod, message: 'packages/core is pure: no IO modules.' });
-      paths.push({ name: `node:${mod}`, message: 'packages/core is pure: no IO modules.' });
-    }
-    for (const lib of IO_LIBRARIES) {
-      patterns.push({ group: [lib, `${lib}/*`], message: 'packages/core is pure: no IO libraries.' });
-    }
+    rules.push({
+      files: ['packages/core/**/*.ts'],
+      rules: {
+        'no-restricted-globals': [
+          'error',
+          ...['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'require'].map((name) => ({
+            name,
+            message: 'packages/core is pure: no network or module loading.',
+          })),
+        ],
+        'no-restricted-syntax': [
+          'error',
+          { selector: 'ImportExpression', message: 'packages/core is pure: no dynamic imports.' },
+        ],
+      },
+    });
   }
-  return {
-    files: [`packages/${pkg}/**/*.{ts,tsx}`],
-    rules: { 'no-restricted-imports': ['error', { paths, patterns }] },
-  };
+  if (pkg === 'ui') {
+    // UI tests may read the kit files from disk.
+    rules.push({
+      files: ['packages/ui/**/*.test.{ts,tsx}'],
+      rules: { 'no-restricted-imports': packageRestrictions('ui', { allowNode: true }) },
+    });
+  }
+  return rules;
 });
 
 export default tseslint.config(
@@ -119,10 +155,12 @@ export default tseslint.config(
         {
           patterns: [
             {
-              group: ['@marsa/integrations/*/*'],
+              // Concrete adapters are exported only under this subpath, for the factory and tests.
+              group: ['@marsa/integrations/adapters', '@marsa/integrations/adapters/*'],
               message:
                 'Apps get adapters from the integrations factory, never a concrete adapter (04-architecture §3).',
             },
+            CROSS_PACKAGE_RELATIVE,
           ],
         },
       ],

@@ -35,6 +35,41 @@ test.describe('/dev/kit', () => {
     }
   });
 
+  test('renders the components themselves, not just the section titles', async ({ page }) => {
+    await expect(page.getByRole('navigation', { name: 'Main' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Mission Control', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    await expect(
+      page.getByRole('progressbar', { name: 'Drafts approved without edits' }).first(),
+    ).toBeVisible();
+    await expect(page.getByRole('table', { name: 'Sample shipments' })).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Mode' })).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Draft reply' })).toBeVisible();
+    await expect(page.getByRole('switch')).toHaveCount(5);
+    await expect(page.getByRole('tablist', { name: 'Crew member sections' })).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
+    await expect(page.getByRole('figure', { name: 'Top-level phone screen' })).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Actions' })).toBeVisible();
+    await expect(page.getByText('Reference: MR-')).toBeVisible();
+  });
+
+  test('a disabled control with a reason stays focusable and announces why', async ({ page }) => {
+    const locked = page.getByRole('switch', { name: 'WhatsApp status replies without review' });
+    await expect(locked).toHaveAttribute('aria-disabled', 'true');
+    await expect(locked).toHaveAccessibleDescription(
+      'Available after your go-live review with your Marsa operator',
+    );
+    // aria-disabled keeps it focusable; activating it from the keyboard changes nothing.
+    await locked.focus();
+    await expect(locked).toBeFocused();
+    await page.keyboard.press('Space');
+    await expect(locked).toHaveAttribute('aria-checked', 'false');
+    const button = page.getByRole('button', { name: 'Disabled' }).first();
+    await expect(button).toHaveAccessibleDescription('Needs a manager');
+  });
+
   test('loads the kit fonts and tokens', async ({ page }) => {
     const body = await page.evaluate(() => {
       const style = getComputedStyle(document.body);
@@ -92,6 +127,38 @@ test.describe('/dev/kit', () => {
     const group = page.getByRole('group', { name: 'Period' }).first();
     await group.getByRole('button', { name: 'Week' }).click();
     await expect(group.getByRole('button', { name: 'Week' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('phone controls have touch targets of at least 44px', async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'phone-only rule');
+    const phone = page.getByRole('figure', { name: 'Top-level phone screen' });
+    const targets = [
+      phone.getByRole('button', { name: 'Search' }),
+      phone.getByRole('link', { name: /Needs attention/ }),
+      phone.getByRole('link', { name: 'See all 7' }),
+      phone.getByRole('switch', { name: 'Require supplier TRN' }),
+      phone.getByRole('link', { name: 'Weekly' }),
+      phone.getByRole('button', { name: 'Approve & send' }),
+    ];
+    for (const target of targets) {
+      // Centre it, so sticky bars inside the phone frame cannot cover it.
+      await target.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+      const hit = await target.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        const inside = (x: number, y: number) => {
+          const found = document.elementFromPoint(x, y);
+          return found !== null && (found === el || el.contains(found));
+        };
+        // 22px above and below the centre must still hit the control: a 44px tall target.
+        return { top: inside(cx, cy - 21.5), bottom: inside(cx, cy + 21.5) };
+      });
+      expect(hit, await target.evaluate((el) => el.outerHTML.slice(0, 80))).toEqual({
+        top: true,
+        bottom: true,
+      });
+    }
   });
 
   test('visual record of the kit', async ({ page }, testInfo) => {

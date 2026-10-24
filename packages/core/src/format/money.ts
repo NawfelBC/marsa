@@ -70,10 +70,11 @@ export function parseMoneyToMinor(text: string, currency: string): number | null
   const match = /^(-)?\s*(?:([A-Z]{3})\s*)?(-)?(\d{1,3}(?:,\d{3})*|\d+)(?:\.(\d+))?$/.exec(text.trim());
   if (!match) return null;
   const [, signBefore, code, signAfter, intPart = '', fraction = ''] = match;
+  if (signBefore && signAfter) return null;
   if (code !== undefined && code !== currency) return null;
   if (fraction.length > exponent) return null;
   const digits = intPart.replace(/,/g, '') + fraction.padEnd(exponent, '0');
   const value = Number(digits);
   if (!Number.isSafeInteger(value)) return null;
-  return signBefore || signAfter ? -value : value;
+  return (signBefore || signAfter) && value !== 0 ? -value : value;
 }

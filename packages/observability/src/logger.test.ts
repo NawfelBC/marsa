@@ -30,7 +30,8 @@ describe('logger', () => {
       level: 'info',
       msg: 'done',
     });
-    expect(String(lines[0]?.time)).toMatch(/^\d{4}-\d{2}-\d{2}T/);
+    expect(String(lines[0]?.ts)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(lines[0]).not.toHaveProperty('time');
   });
 
   it('adds the ambient context to every line', () => {
@@ -61,6 +62,31 @@ describe('logger', () => {
     for (const secret of ['hunter2', 'AIza-secret', 'faisal@khaleejcargo.ae', 'Hi, pls quote', 'abc']) {
       expect(text).not.toContain(secret);
     }
+  });
+
+  it('redacts snake_case, Capitalised and deeper variants, and HTTP-client error shapes', () => {
+    const { log, lines } = capture();
+    log.warn({
+      event: 'test.redaction.deep',
+      payload: { message: { bodyText: 'secret-body' } },
+      oauth: { access_token: 'tok-a', refresh_token: 'tok-r' },
+      row: { credentials_encrypted: 'enc' },
+      headers: { Authorization: 'Bearer abc123' },
+      err: { config: { headers: { authorization: 'Bearer xyz789' } } },
+      upstream: { 'set-cookie': 'sid=1' },
+    });
+    const text = JSON.stringify(lines[0]);
+    for (const secret of ['secret-body', 'tok-a', 'tok-r', 'enc"', 'abc123', 'xyz789', 'sid=1']) {
+      expect(text).not.toContain(secret);
+    }
+  });
+
+  it('does not override child bindings with empty context fields', () => {
+    const { log, lines } = capture();
+    runWithContext({ traceId: '01JBCDEFGHJKMNPQRS7K2Q9XH4' }, () => {
+      log.child({ crewRole: 'pricing_officer' }).info({ event: 'x' });
+    });
+    expect(lines[0]).toMatchObject({ crewRole: 'pricing_officer', traceId: '01JBCDEFGHJKMNPQRS7K2Q9XH4' });
   });
 
   it('serialises errors with type and stack', () => {

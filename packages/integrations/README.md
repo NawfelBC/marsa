@@ -5,3 +5,5 @@ Adapters for every outside service, each behind an interface with a real and a f
 Apps never import a concrete adapter; they use the factory that reads tenant connection config. External send/post methods are called only by the approval executor (D4).
 
 Built from milestone M1 (mailer) onward.
+
+Export convention (enforced by ESLint and `scripts/architecture.test.mjs`): the package root (`@marsa/integrations`) exports interfaces, the adapter factory and `internalNotify`; concrete adapters are exported only under `@marsa/integrations/adapters/*`, which apps may not import.

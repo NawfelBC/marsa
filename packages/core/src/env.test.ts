@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EnvError, parseEnv } from './env';
+import { EnvError, loadEnv, parseEnv } from './env';
 
 const KEY_32_BYTES = Buffer.alloc(32, 7).toString('base64');
 
@@ -9,6 +9,14 @@ const minimal = {
   APP_URL: 'http://localhost:3000',
   AUTH_SECRET: 'a'.repeat(32),
   ENCRYPTION_KEY: KEY_32_BYTES,
+};
+
+const gemini = {
+  AI_PROVIDER: 'gemini',
+  GEMINI_API_KEY: 'k',
+  AI_MODEL_FAST: 'fast-model',
+  AI_MODEL_SMART: 'smart-model',
+  AI_MODEL_EMBED: 'embed-model',
 };
 
 function errorOf(source: Record<string, string | undefined>): EnvError {
@@ -112,9 +120,49 @@ describe('parseEnv', () => {
 
   it('requires mail settings in production and demo', () => {
     for (const appEnv of ['production', 'demo']) {
-      const err = errorOf({ ...minimal, APP_ENV: appEnv, APP_URL: 'https://app.example.com' });
+      const err = errorOf({ ...minimal, ...gemini, APP_ENV: appEnv, APP_URL: 'https://app.example.com' });
       expect(err.issues.map((i) => i.variable).sort()).toEqual(['MAIL_FROM', 'SMTP_HOST']);
     }
+  });
+
+  it('refuses the fake AI provider in production unless offline mode is on', () => {
+    const prod = { ...minimal, APP_ENV: 'production', SMTP_HOST: 'smtp', MAIL_FROM: 'Marsa <a@b.c>' };
+    expect(errorOf(prod).issues.map((i) => i.variable)).toEqual(['AI_PROVIDER']);
+    expect(errorOf({ ...prod, AI_PROVIDER: 'fake' }).issues.map((i) => i.variable)).toEqual(['AI_PROVIDER']);
+    expect(parseEnv({ ...prod, AI_OFFLINE_MODE: 'true' }).AI_PROVIDER).toBe('fake');
+    expect(parseEnv({ ...prod, ...gemini }).AI_PROVIDER).toBe('gemini');
+    expect(parseEnv({ ...minimal, APP_ENV: 'demo', SMTP_HOST: 'smtp', MAIL_FROM: 'x' }).AI_PROVIDER).toBe(
+      'fake',
+    );
+  });
+
+  it.each([
+    ['DATABASE_URL', 'http://example.com/db'],
+    ['DATABASE_URL', 'foo:bar'],
+    ['APP_URL', 'javascript:alert(1)'],
+    ['SMTP_PORT', '99999'],
+    ['SMTP_PORT', '0'],
+    ['WORKER_HEALTH_PORT', '3001.5'],
+    ['SENTRY_DSN', 'ftp://sentry.example.com'],
+  ])('rejects %s=%s', (name, value) => {
+    expect(errorOf({ ...minimal, [name]: value }).issues.map((i) => i.variable)).toContain(name);
+  });
+
+  it('accepts postgresql:// URLs and treats whitespace-only values as unset', () => {
+    const env = parseEnv({ ...minimal, DATABASE_URL: 'postgresql://u:p@db:5432/marsa', DEMO_SEED: '   ' });
+    expect(env.DEMO_SEED).toBe(43);
+  });
+
+  it('describes invalid values instead of calling them missing', () => {
+    const err = errorOf({ ...minimal, AI_PRICING_JSON: '[1]', EMBED_DIM: 'abc' });
+    for (const issue of err.issues) expect(issue.message).not.toBe('is required');
+  });
+
+  it('reports conditional problems even when the base schema fails', () => {
+    const err = errorOf({ ...minimal, APP_ENV: undefined, AI_PROVIDER: 'gemini' });
+    expect(err.issues.map((i) => i.variable).sort()).toEqual(
+      ['AI_MODEL_EMBED', 'AI_MODEL_FAST', 'AI_MODEL_SMART', 'APP_ENV', 'GEMINI_API_KEY'].sort(),
+    );
   });
 
   it('parses AI_PRICING_JSON into an object', () => {
@@ -134,11 +182,10 @@ describe('parseEnv', () => {
 });
 
 describe('loadEnv', () => {
-  it('reads process.env once and caches the result', async () => {
+  it('reads process.env once and caches the result', () => {
     const saved = { ...process.env };
     Object.assign(process.env, minimal);
     try {
-      const { loadEnv } = await import('./env');
       const first = loadEnv();
       process.env.APP_ENV = 'production';
       expect(loadEnv()).toBe(first);

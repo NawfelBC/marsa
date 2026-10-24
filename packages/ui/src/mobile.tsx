@@ -76,8 +76,17 @@ export function MobileIconButton({
   );
 }
 
-export function MobileBody({ children, className }: { children: ReactNode; className?: string }) {
-  return <main className={cx('mm-body', className)}>{children}</main>;
+/** The phone page body. It is the page's `<main>`; pass `as="div"` when it is nested inside another main. */
+export function MobileBody({
+  children,
+  className,
+  as: Tag = 'main',
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: 'main' | 'div';
+}) {
+  return <Tag className={cx('mm-body', className)}>{children}</Tag>;
 }
 
 export function MobileHello({

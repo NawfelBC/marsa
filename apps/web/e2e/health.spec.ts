@@ -19,3 +19,12 @@ test('unknown routes show the kit-styled not-found page', async ({ page }) => {
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { name: "This page doesn't exist" })).toBeVisible();
 });
+
+test('a server error shows the MR- reference of the failed request', async ({ page }) => {
+  const response = await page.goto('/dev/boom');
+  const traceId = response?.headers()['x-trace-id'] ?? '';
+  expect(traceId).toMatch(/^[0-9A-HJKMNP-TV-Z]{26}$/);
+  const expected = `MR-${traceId.slice(-8, -4)}-${traceId.slice(-4)}`;
+  await expect(page.getByRole('alert').filter({ hasText: 'Something went wrong' })).toBeVisible();
+  await expect(page.getByText(`Reference: ${expected}`)).toBeVisible();
+});

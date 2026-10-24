@@ -3,8 +3,16 @@ import { z } from 'zod';
 // The single, validated view of process environment variables (04-architecture §10).
 // Every app calls loadEnv() at startup and refuses to start when it throws.
 
-const bool = z.enum(['true', 'false']).transform((v) => v === 'true');
-const int = (min: number) => z.coerce.number().int().min(min);
+const bool = z
+  .enum(['true', 'false'], { message: 'must be "true" or "false"' })
+  .transform((v) => v === 'true');
+const int = (min: number, max = Number.MAX_SAFE_INTEGER) =>
+  z
+    .string()
+    .regex(/^-?\d+$/, 'must be a whole number')
+    .transform(Number)
+    .pipe(z.number().int().min(min).max(max));
+const port = int(1, 65535);
 
 const base64Key32 = z.string().refine(
   (value) => {
@@ -17,6 +25,12 @@ const base64Key32 = z.string().refine(
   { message: 'must be 32 random bytes, base64-encoded (e.g. `openssl rand -base64 32`)' },
 );
 
+const postgresUrl = z.url({
+  protocol: /^postgres(ql)?$/,
+  message: 'must be a postgres:// or postgresql:// URL',
+});
+const httpUrl = z.url({ protocol: /^https?$/, message: 'must be an http:// or https:// URL' });
+
 const pricingTable = z.record(
   z.string(),
   z.object({
@@ -24,6 +38,7 @@ const pricingTable = z.record(
     outputPerMTokUsd: z.number().nonnegative(),
     cachedInputPerMTokUsd: z.number().nonnegative().optional(),
   }),
+  { message: 'must be an object keyed by model id' },
 );
 
 const jsonString = z.string().transform((value, ctx) => {
@@ -38,88 +53,72 @@ const jsonString = z.string().transform((value, ctx) => {
 export const APP_ENVS = ['development', 'test', 'demo', 'production'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
 
-const EnvSchema = z
-  .object({
-    APP_ENV: z.enum(APP_ENVS),
-    DATABASE_URL: z.url(),
-    APP_URL: z.url(),
-    AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
-    ENCRYPTION_KEY: base64Key32,
+const EnvSchema = z.object({
+  APP_ENV: z.enum(APP_ENVS, { message: `must be one of ${APP_ENVS.join(', ')}` }),
+  DATABASE_URL: postgresUrl,
+  APP_URL: httpUrl,
+  AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  ENCRYPTION_KEY: base64Key32,
 
-    STORAGE_DRIVER: z.enum(['local', 'azure']).default('local'),
-    STORAGE_LOCAL_PATH: z.string().default('./storage'),
-    AZURE_STORAGE_CONNECTION_STRING: z.string().optional(),
+  STORAGE_DRIVER: z.enum(['local', 'azure']).default('local'),
+  STORAGE_LOCAL_PATH: z.string().default('./storage'),
+  AZURE_STORAGE_CONNECTION_STRING: z.string().optional(),
 
-    AI_PROVIDER: z.enum(['gemini', 'fake']).default('fake'),
-    GEMINI_API_KEY: z.string().optional(),
-    AI_MODEL_FAST: z.string().optional(),
-    AI_MODEL_SMART: z.string().optional(),
-    AI_MODEL_EMBED: z.string().optional(),
-    AI_OFFLINE_MODE: bool.default(false),
-    AI_FAKE_MODE: z.enum(['replay', 'record', 'generic']).default('replay'),
-    GEMINI_PAID_TIER_CONFIRMED: bool.default(false),
-    GEMINI_INLINE_MAX_BYTES: int(1).default(15 * 1024 * 1024),
-    AI_MAX_PDF_PAGES_PER_CALL: int(1).default(30),
-    AI_MAX_CONCURRENCY: int(1).default(4),
-    AI_EMBED_BATCH: int(1).default(100),
-    EMBED_DIM: int(1).default(768),
-    AI_PRICING_JSON: jsonString.pipe(pricingTable).optional(),
-    AI_CALLS_RETENTION_DAYS: int(1).default(90),
-    MEMORY_EXAMPLE_MAX_CHARS: int(1).default(2000),
+  AI_PROVIDER: z.enum(['gemini', 'fake']).default('fake'),
+  GEMINI_API_KEY: z.string().optional(),
+  AI_MODEL_FAST: z.string().optional(),
+  AI_MODEL_SMART: z.string().optional(),
+  AI_MODEL_EMBED: z.string().optional(),
+  AI_OFFLINE_MODE: bool.default(false),
+  AI_FAKE_MODE: z.enum(['replay', 'record', 'generic']).default('replay'),
+  GEMINI_PAID_TIER_CONFIRMED: bool.default(false),
+  GEMINI_INLINE_MAX_BYTES: int(1).default(15 * 1024 * 1024),
+  AI_MAX_PDF_PAGES_PER_CALL: int(1).default(30),
+  AI_MAX_CONCURRENCY: int(1).default(4),
+  AI_EMBED_BATCH: int(1).default(100),
+  EMBED_DIM: int(1).default(768),
+  AI_PRICING_JSON: jsonString.pipe(pricingTable).optional(),
+  AI_CALLS_RETENTION_DAYS: int(1).default(90),
+  MEMORY_EXAMPLE_MAX_CHARS: int(1).default(2000),
 
-    MS_CLIENT_ID: z.string().optional(),
-    MS_CLIENT_SECRET: z.string().optional(),
-    MS_TENANT: z.string().optional(),
+  MS_CLIENT_ID: z.string().optional(),
+  MS_CLIENT_SECRET: z.string().optional(),
+  MS_TENANT: z.string().optional(),
 
-    META_APP_SECRET: z.string().optional(),
-    META_VERIFY_TOKEN: z.string().optional(),
-    META_WHATSAPP_TOKEN: z.string().optional(),
+  META_APP_SECRET: z.string().optional(),
+  META_VERIFY_TOKEN: z.string().optional(),
+  META_WHATSAPP_TOKEN: z.string().optional(),
 
-    ZOHO_CLIENT_ID: z.string().optional(),
-    ZOHO_CLIENT_SECRET: z.string().optional(),
-    ZOHO_REFRESH_TOKEN: z.string().optional(),
-    ZOHO_ORGANIZATION_ID: z.string().optional(),
-    ZOHO_API_DOMAIN: z.url().optional(),
+  ZOHO_CLIENT_ID: z.string().optional(),
+  ZOHO_CLIENT_SECRET: z.string().optional(),
+  ZOHO_REFRESH_TOKEN: z.string().optional(),
+  ZOHO_ORGANIZATION_ID: z.string().optional(),
+  ZOHO_API_DOMAIN: httpUrl.optional(),
 
-    SMTP_HOST: z.string().optional(),
-    SMTP_PORT: int(1).default(1025),
-    SMTP_USER: z.string().optional(),
-    SMTP_PASSWORD: z.string().optional(),
-    MAIL_FROM: z.string().optional(),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: port.default(1025),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 
-    OPERATOR_ALERT_EMAIL: z.email().optional(),
-    OPERATOR_ALERT_WHATSAPP: z.string().optional(),
+  OPERATOR_ALERT_EMAIL: z.email().optional(),
+  OPERATOR_ALERT_WHATSAPP: z.string().optional(),
 
-    DEMO_PASSWORD: z.string().min(8, 'must be at least 8 characters').optional(),
-    DEMO_SEED: int(0).default(43),
+  DEMO_PASSWORD: z.string().min(8, 'must be at least 8 characters').optional(),
+  DEMO_SEED: int(0).default(43),
 
-    SENTRY_DSN: z.url().optional(),
-    LANGFUSE_PUBLIC_KEY: z.string().optional(),
-    LANGFUSE_SECRET_KEY: z.string().optional(),
-    LANGFUSE_HOST: z.url().optional(),
+  SENTRY_DSN: httpUrl.optional(),
+  LANGFUSE_PUBLIC_KEY: z.string().optional(),
+  LANGFUSE_SECRET_KEY: z.string().optional(),
+  LANGFUSE_HOST: httpUrl.optional(),
 
-    LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
-    WORKER_HEALTH_PORT: int(1).default(3001),
-  })
-  .superRefine((env, ctx) => {
-    const requireVar = (name: keyof typeof env, reason: string) => {
-      if (env[name] === undefined) {
-        ctx.addIssue({ code: 'custom', path: [name], message: `is required ${reason}` });
-      }
-    };
-    if (env.AI_PROVIDER === 'gemini') {
-      for (const name of ['GEMINI_API_KEY', 'AI_MODEL_FAST', 'AI_MODEL_SMART', 'AI_MODEL_EMBED'] as const) {
-        requireVar(name, 'when AI_PROVIDER=gemini');
-      }
-    }
-    if (env.STORAGE_DRIVER === 'azure') {
-      requireVar('AZURE_STORAGE_CONNECTION_STRING', 'when STORAGE_DRIVER=azure');
-    }
-    if (env.APP_ENV === 'production' || env.APP_ENV === 'demo') {
-      requireVar('SMTP_HOST', `when APP_ENV=${env.APP_ENV}`);
-      requireVar('MAIL_FROM', `when APP_ENV=${env.APP_ENV}`);
-    }
-  });
+  LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
+  WORKER_HEALTH_PORT: port.default(3001),
+
+  // Injected at build time; optional everywhere.
+  MARSA_VERSION: z.string().default('0.0.0'),
+  MARSA_COMMIT: z.string().default('unknown'),
+});
 
 export type Env = z.infer<typeof EnvSchema>;
 
@@ -137,21 +136,60 @@ export class EnvError extends Error {
   }
 }
 
+/**
+ * Requirements that depend on other variables. They run on the raw input, independently of the base
+ * schema, so every problem is reported in one run (an invalid APP_ENV does not hide a missing key).
+ */
+function conditionalIssues(raw: Record<string, string>): EnvIssue[] {
+  const issues: EnvIssue[] = [];
+  const require = (name: string, reason: string) => {
+    if (raw[name] === undefined) issues.push({ variable: name, message: `is required ${reason}` });
+  };
+  if (raw.AI_PROVIDER === 'gemini') {
+    for (const name of ['GEMINI_API_KEY', 'AI_MODEL_FAST', 'AI_MODEL_SMART', 'AI_MODEL_EMBED']) {
+      require(name, 'when AI_PROVIDER=gemini');
+    }
+  }
+  if (raw.STORAGE_DRIVER === 'azure') require('AZURE_STORAGE_CONNECTION_STRING', 'when STORAGE_DRIVER=azure');
+  if (raw.APP_ENV === 'production' || raw.APP_ENV === 'demo') {
+    require('SMTP_HOST', `when APP_ENV=${raw.APP_ENV}`);
+    require('MAIL_FROM', `when APP_ENV=${raw.APP_ENV}`);
+  }
+  // Real client data must never be answered by the stub provider; offline replay is the only exception.
+  if (
+    raw.APP_ENV === 'production' &&
+    (raw.AI_PROVIDER ?? 'fake') === 'fake' &&
+    raw.AI_OFFLINE_MODE !== 'true'
+  ) {
+    issues.push({
+      variable: 'AI_PROVIDER',
+      message:
+        'must be a real provider in production (the fake provider is only for tests and offline demos)',
+    });
+  }
+  return issues;
+}
+
 /** Validates an environment source. Empty strings count as unset. Throws EnvError listing every bad variable. */
 export function parseEnv(source: Record<string, string | undefined>): Env {
   const cleaned: Record<string, string> = {};
   for (const [key, value] of Object.entries(source)) {
-    if (value !== undefined && value !== '') cleaned[key] = value;
+    if (value !== undefined && value.trim() !== '') cleaned[key] = value;
   }
   const result = EnvSchema.safeParse(cleaned);
-  if (result.success) return result.data;
-  throw new EnvError(
-    result.error.issues.map((issue) => ({
-      variable: String(issue.path[0] ?? '(root)'),
-      // Zod messages never include the received value for these checks, so secrets are not echoed.
-      message: issue.code === 'invalid_type' && issue.input === undefined ? 'is required' : issue.message,
-    })),
-  );
+  const issues: EnvIssue[] = result.success
+    ? []
+    : result.error.issues.map((issue) => {
+        const variable = String(issue.path[0] ?? '(root)');
+        // Messages describe the rule, never the received value, so secrets are not echoed.
+        return { variable, message: cleaned[variable] === undefined ? 'is required' : issue.message };
+      });
+  const seen = new Set(issues.map((i) => `${i.variable}:${i.message}`));
+  for (const issue of conditionalIssues(cleaned)) {
+    if (!seen.has(`${issue.variable}:${issue.message}`)) issues.push(issue);
+  }
+  if (issues.length > 0 || !result.success) throw new EnvError(issues);
+  return result.data;
 }
 
 let cached: Env | undefined;

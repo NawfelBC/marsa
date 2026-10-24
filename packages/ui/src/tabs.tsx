@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from './cx';
 
 export interface TabItem {
@@ -15,7 +15,7 @@ export interface TabsProps {
   value: string;
   onChange?: (id: string) => void;
   label: string;
-  /** Prefix for tab/panel ids so TabPanel can reference them (button tabs only). */
+  /** Prefix for tab/panel ids so TabPanel can reference them (button tabs only). Must be unique per page. */
   idBase?: string;
   className?: string;
 }
@@ -24,8 +24,10 @@ export interface TabsProps {
  * Page-level tabs. Link tabs render a nav with `aria-current`; button tabs implement the WAI-ARIA
  * tablist pattern (arrow keys, Home/End, roving tabindex).
  */
-export function Tabs({ items, value, onChange, label, idBase = 'tabs', className }: TabsProps) {
+export function Tabs({ items, value, onChange, label, idBase, className }: TabsProps) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const generated = `tabs-${useId().replace(/:/g, '')}`;
+  const base = idBase ?? generated;
 
   if (items.every((item) => item.href !== undefined)) {
     return (
@@ -81,9 +83,9 @@ export function Tabs({ items, value, onChange, label, idBase = 'tabs', className
             }}
             type="button"
             role="tab"
-            id={`${idBase}-tab-${item.id}`}
+            id={`${base}-tab-${item.id}`}
             aria-selected={selected}
-            aria-controls={`${idBase}-panel-${item.id}`}
+            aria-controls={`${base}-panel-${item.id}`}
             tabIndex={selected ? 0 : -1}
             className={cx('m-tab', selected && 'is-on')}
             onClick={() => onChange?.(item.id)}
@@ -97,13 +99,14 @@ export function Tabs({ items, value, onChange, label, idBase = 'tabs', className
   );
 }
 
+/** Pair with `<Tabs idBase=…>` using the same `idBase`. */
 export function TabPanel({
-  idBase = 'tabs',
+  idBase,
   id,
   active,
   children,
 }: {
-  idBase?: string;
+  idBase: string;
   id: string;
   active: boolean;
   children: ReactNode;

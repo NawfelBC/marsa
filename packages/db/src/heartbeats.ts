@@ -1,4 +1,4 @@
-import { sql } from 'drizzle-orm';
+import { lt, sql } from 'drizzle-orm';
 import type { Database } from './client';
 import { workerHeartbeats } from './schema';
 
@@ -33,4 +33,21 @@ export async function latestHeartbeat(db: Database): Promise<Date | null> {
     .from(workerHeartbeats);
   const at = rows[0]?.at;
   return at ? new Date(at) : null;
+}
+
+/** Deletes heartbeat rows of workers that stopped beating before `before` (restarts create new rows). */
+export async function pruneHeartbeats(db: Database, before: Date): Promise<number> {
+  const deleted = await db
+    .delete(workerHeartbeats)
+    .where(lt(workerHeartbeats.lastBeatAt, before))
+    .returning();
+  return deleted.length;
+}
+
+/** True when the schema the worker needs exists, i.e. `pnpm db:migrate` has run. */
+export async function heartbeatsTableExists(db: Database): Promise<boolean> {
+  const result = await db.execute<{ exists: boolean }>(
+    sql`select to_regclass('public.worker_heartbeats') is not null as exists`,
+  );
+  return Boolean(result.rows[0]?.exists);
 }

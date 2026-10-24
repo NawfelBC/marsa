@@ -75,6 +75,25 @@ describe('worker', () => {
     expect(succeeded).toMatchObject({ job: { name: HEARTBEAT_JOB, id: jobId, attempt: 1 } });
   });
 
+  it('reports healthy once heartbeats flow', () => {
+    expect(worker.healthy()).toBe(true);
+  });
+
+  it('refuses to start against a database without the schema', async () => {
+    const admin = worker.db.pool;
+    await admin.query('drop database if exists marsa_empty');
+    await admin.query('create database marsa_empty');
+    const empty = createWorker({
+      databaseUrl: TEST_DATABASE_URL.replace(/\/marsa_test$/, '/marsa_empty'),
+      log: createLogger({ service: 'test', env: 'test', level: 'fatal', destination }),
+      version: 'test',
+      healthPort: 0,
+    });
+    await expect(empty.start()).rejects.toThrow(/pnpm db:migrate/);
+    await empty.db.close();
+    await admin.query('drop database if exists marsa_empty');
+  });
+
   it('registers the heartbeat schedule', async () => {
     const schedules = await worker.boss.getSchedules();
     expect(schedules.map((s) => s.name)).toContain(HEARTBEAT_JOB);

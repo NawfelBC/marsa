@@ -20,6 +20,16 @@ describe('formatNumber', () => {
     expect(formatNumber(2.875, { decimals: 2 })).toBe('2.88');
   });
 
+  it('rounds in decimal, not binary floating point', () => {
+    expect(formatNumber(1.005, { decimals: 2 })).toBe('1.01');
+    expect(formatNumber(0.5)).toBe('1');
+    expect(formatNumber(-0.4)).toBe('0');
+  });
+
+  it('refuses numbers too large for fixed notation', () => {
+    expect(() => formatNumber(1e21)).toThrow(RangeError);
+  });
+
   it('rejects non-finite values', () => {
     expect(() => formatNumber(Number.POSITIVE_INFINITY)).toThrow(TypeError);
   });
