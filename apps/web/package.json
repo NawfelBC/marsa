@@ -16,6 +16,7 @@
     "@marsa/core": "workspace:*",
     "@marsa/observability": "workspace:*",
     "@marsa/ui": "workspace:*",
+    "@next/env": "16.4.3",
     "lucide-react": "1.61.0",
     "next": "16.4.3",
     "react": "19.3.1",

@@ -1,5 +1,6 @@
 // One ESLint config for the whole monorepo. Besides style, it enforces the architecture:
 // the dependency direction between packages (04-architecture §3), a pure `core`, and no console logging.
+import { fileURLToPath } from 'node:url';
 import js from '@eslint/js';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import globals from 'globals';
@@ -106,7 +107,9 @@ export default tseslint.config(
   ...nextVitals.map((config) => ({ ...config, files: ['apps/web/**/*.{ts,tsx,js,jsx,mjs}'] })),
   {
     files: ['apps/web/**/*.{ts,tsx}'],
-    settings: { next: { rootDir: 'apps/web' } },
+    settings: { next: { rootDir: fileURLToPath(new URL('./apps/web', import.meta.url)) } },
+    // Pages Router rule; the app uses the App Router.
+    rules: { '@next/next/no-html-link-for-pages': 'off' },
   },
   {
     files: ['apps/**/*.{ts,tsx}'],
