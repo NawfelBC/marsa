@@ -23,6 +23,10 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "@marsa/ui#test": {
+      "outputs": ["coverage/**"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/design/css/**"]
     }
   }
 }

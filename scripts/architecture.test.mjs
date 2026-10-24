@@ -5,44 +5,69 @@ import { ESLint } from 'eslint';
 
 const eslint = new ESLint();
 
-async function restrictedImportErrors(filePath, code) {
+async function messages(filePath, code) {
   const [result] = await eslint.lintText(code, { filePath });
-  return result.messages.filter((m) => m.ruleId === 'no-restricted-imports').map((m) => m.message);
+  const fatal = result.messages.find((m) => m.fatal);
+  if (fatal) throw new Error(`ESLint failed on ${filePath}: ${fatal.message}`);
+  return result.messages;
 }
 
-const cases = [
-  ['packages/core/src/x.ts', "import { createDb } from '@marsa/db';\nexport const a = createDb;\n", true],
-  [
-    'packages/core/src/x.ts',
-    "import { readFileSync } from 'node:fs';\nexport const a = readFileSync;\n",
-    true,
-  ],
-  ['packages/core/src/x.ts', "import pg from 'pg';\nexport const a = pg;\n", true],
-  ['packages/core/src/x.ts', "import { z } from 'zod';\nexport const a = z;\n", false],
-  ['packages/db/src/x.ts', "import { callAi } from '@marsa/ai';\nexport const a = callAi;\n", true],
-  ['packages/db/src/x.ts', "import { loadEnv } from '@marsa/core/env';\nexport const a = loadEnv;\n", false],
-  [
-    'packages/ui/src/x.ts',
-    "import { createLogger } from '@marsa/observability';\nexport const a = createLogger;\n",
-    true,
-  ],
-  ['packages/ui/src/x.ts', "import { CREW } from '@marsa/core/crew';\nexport const a = CREW;\n", false],
-  ['packages/ai/src/x.ts', "import { x } from '@marsa/crew';\nexport const a = x;\n", true],
-  [
-    'apps/worker/src/x.ts',
-    "import { x } from '@marsa/integrations/email/graph';\nexport const a = x;\n",
-    true,
-  ],
+/** [file, import specifier, should be forbidden] */
+const IMPORTS = [
+  // Dependency direction (04-architecture §3).
+  ['packages/core/src/x.ts', '@marsa/db', true],
+  ['packages/db/src/x.ts', '@marsa/ai', true],
+  ['packages/db/src/x.ts', '@marsa/core/env', false],
+  ['packages/ai/src/x.ts', '@marsa/crew', true],
+  ['packages/ui/src/x.ts', '@marsa/observability', true],
+  ['packages/ui/src/x.ts', '@marsa/core/crew', false],
+  // Relative imports that climb into another package.
+  ['packages/core/src/x.ts', '../../db/src/client', true],
+  ['apps/web/app/x.ts', '../../../packages/integrations/src/email', true],
+  ['packages/core/src/format/x.ts', '../crew', false],
+  ['packages/core/src/format/x.ts', './number', false],
+  // Apps never import a concrete adapter.
+  ['apps/worker/src/x.ts', '@marsa/integrations/adapters/graph', true],
+  ['apps/web/app/x.ts', '@marsa/integrations/adapters', true],
+  ['apps/web/app/x.ts', '@marsa/integrations', false],
+  // core is an allow-list: zod and test tools only, no IO.
+  ['packages/core/src/x.ts', 'node:fs', true],
+  ['packages/core/src/x.ts', 'node:http2', true],
+  ['packages/core/src/x.ts', 'node:sqlite', true],
+  ['packages/core/src/x.ts', 'pg', true],
+  ['packages/core/src/x.ts', 'axios', true],
+  ['packages/core/src/x.ts', '@google/genai', true],
+  ['packages/core/src/x.ts', 'zod', false],
+  ['packages/core/src/x.test.ts', 'fast-check', false],
+  // ui imports only React, lucide and core.
+  ['packages/ui/src/x.tsx', 'pg', true],
+  ['packages/ui/src/x.tsx', 'node:fs', true],
+  ['packages/ui/src/x.test.ts', 'node:fs', false],
+  ['packages/ui/src/x.tsx', 'lucide-react', false],
+  ['packages/ui/src/x.tsx', 'react', false],
 ];
 
-for (const [filePath, code, shouldFail] of cases) {
-  test(`${shouldFail ? 'forbids' : 'allows'} ${code.split('\n')[0]} in ${filePath}`, async () => {
-    const errors = await restrictedImportErrors(filePath, code);
-    assert.equal(errors.length > 0, shouldFail, errors.join('\n'));
+for (const [filePath, specifier, forbidden] of IMPORTS) {
+  test(`${forbidden ? 'forbids' : 'allows'} '${specifier}' in ${filePath}`, async () => {
+    const found = (await messages(filePath, `import x from '${specifier}';\nexport const a = x;\n`)).filter(
+      (m) => m.ruleId === 'no-restricted-imports',
+    );
+    assert.equal(found.length > 0, forbidden, found.map((m) => m.message).join('\n'));
   });
 }
 
+test('forbids network globals and dynamic imports in core', async () => {
+  const rules = (
+    await messages(
+      'packages/core/src/x.ts',
+      "export const a = () => fetch('https://x');\nexport const b = () => import('pg');\n",
+    )
+  ).map((m) => m.ruleId);
+  assert.ok(rules.includes('no-restricted-globals'));
+  assert.ok(rules.includes('no-restricted-syntax'));
+});
+
 test('forbids console.log in app code', async () => {
-  const [result] = await eslint.lintText("console.log('x');\n", { filePath: 'apps/worker/src/x.ts' });
-  assert.ok(result.messages.some((m) => m.ruleId === 'no-console'));
+  const rules = (await messages('apps/worker/src/x.ts', "console.log('x');\n")).map((m) => m.ruleId);
+  assert.ok(rules.includes('no-console'));
 });

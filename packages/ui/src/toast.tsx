@@ -53,23 +53,27 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="m-toasts" aria-live="polite">
+      {/* Each toast is its own live region (status or alert); the container must not be one too. */}
+      <div className="m-toasts">
         {items.map((item) => (
-          <ToastView key={item.id} item={item} onDismiss={() => dismiss(item.id)} />
+          <ToastView key={item.id} item={item} dismiss={dismiss} />
         ))}
       </div>
     </ToastContext.Provider>
   );
 }
 
-function ToastView({ item, onDismiss }: { item: ToastItem; onDismiss: () => void }) {
+function ToastView({ item, dismiss }: { item: ToastItem; dismiss: (id: number) => void }) {
   const tone = item.tone ?? 'info';
   const sticky = tone === 'crit';
+  const { id, durationMs } = item;
+  // Depends only on stable values, so other toasts appearing or closing never restart this timer.
   useEffect(() => {
     if (sticky) return;
-    const timer = setTimeout(onDismiss, item.durationMs ?? 5000);
+    const timer = setTimeout(() => dismiss(id), durationMs ?? 5000);
     return () => clearTimeout(timer);
-  }, [sticky, item.durationMs, onDismiss]);
+  }, [sticky, durationMs, id, dismiss]);
+  const onDismiss = () => dismiss(id);
   const Glyph = ICONS[tone];
   return (
     <div className="m-toast" role={sticky ? 'alert' : 'status'}>

@@ -9,7 +9,7 @@ export default function NotFound() {
           <h1 className="m-h2">This page doesn&apos;t exist</h1>
           <p className="m-sub">The link may be old, or you may not have access to it.</p>
           <div>
-            <Button href="/app">Go to Mission Control</Button>
+            <Button href="/">Go to the home page</Button>
           </div>
         </Stack>
       </Card>

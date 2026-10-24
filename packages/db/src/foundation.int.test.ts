@@ -2,7 +2,7 @@ import { sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { TEST_DATABASE_URL } from '../test/db';
 import { createDb } from './client';
-import { latestHeartbeat, recordHeartbeat } from './heartbeats';
+import { heartbeatsTableExists, latestHeartbeat, pruneHeartbeats, recordHeartbeat } from './heartbeats';
 import { runMigrations } from './migrate';
 
 const handle = createDb(TEST_DATABASE_URL, { max: 2 });
@@ -37,5 +37,25 @@ describe('database foundation', () => {
     expect(new Date(rows.rows[0]!.last_beat_at).toISOString()).toBe(later.toISOString());
     expect(new Date(rows.rows[0]!.last_job_at!).toISOString()).toBe(later.toISOString());
     expect((await latestHeartbeat(handle.db))!.getTime()).toBeGreaterThanOrEqual(later.getTime());
+  });
+
+  it('reports the schema as migrated and prunes stale heartbeats only', async () => {
+    expect(await heartbeatsTableExists(handle.db)).toBe(true);
+    const stale = `stale-${Date.now()}`;
+    const fresh = `fresh-${Date.now()}`;
+    const old = new Date('2020-01-01T00:00:00Z');
+    await recordHeartbeat(handle.db, { instanceId: stale, startedAt: old, version: 'v', at: old });
+    await recordHeartbeat(handle.db, {
+      instanceId: fresh,
+      startedAt: new Date(),
+      version: 'v',
+      at: new Date(),
+    });
+    expect(await pruneHeartbeats(handle.db, new Date('2021-01-01T00:00:00Z'))).toBeGreaterThanOrEqual(1);
+    const ids = (
+      await handle.db.execute<{ instance_id: string }>(sql`select instance_id from worker_heartbeats`)
+    ).rows.map((r) => r.instance_id);
+    expect(ids).not.toContain(stale);
+    expect(ids).toContain(fresh);
   });
 });

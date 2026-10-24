@@ -60,21 +60,23 @@ export function createLogger(options: LoggerOptions): Logger {
     {
       level: options.level ?? 'info',
       base: { service: options.service, env: options.env },
-      timestamp: pino.stdTimeFunctions.isoTime,
+      // The log schema names the timestamp `ts` (07-observability §2.1).
+      timestamp: () => `,"ts":"${new Date().toISOString()}"`,
       messageKey: 'msg',
       formatters: { level: (label) => ({ level: label }) },
       serializers: { err: pino.stdSerializers.err },
       redact: { paths: REDACT_PATHS, censor: '[redacted]' },
+      // Only fields the context actually has: emitting nulls would duplicate (and, for JSON parsers that
+      // keep the last key, override) the same fields bound on a child logger.
       mixin() {
         const ctx = getContext();
         if (!ctx) return {};
-        return {
-          traceId: ctx.traceId,
-          tenantId: ctx.tenantId ?? null,
-          userId: ctx.userId ?? null,
-          job: ctx.job ?? null,
-          crewRole: ctx.crewRole ?? null,
-        };
+        const fields: Record<string, unknown> = { traceId: ctx.traceId };
+        if (ctx.tenantId) fields.tenantId = ctx.tenantId;
+        if (ctx.userId) fields.userId = ctx.userId;
+        if (ctx.job) fields.job = ctx.job;
+        if (ctx.crewRole) fields.crewRole = ctx.crewRole;
+        return fields;
       },
     },
     destination,

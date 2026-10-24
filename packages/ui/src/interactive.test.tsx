@@ -38,10 +38,31 @@ describe('Switch', () => {
     fireEvent.click(screen.getByRole('switch'));
     expect(onChange).toHaveBeenCalledWith(true);
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('false');
-    rerender(<Switch label="x" checked disabled disabledReason="Locked" onChange={onChange} />);
+    rerender(<Switch label="x" checked disabled onChange={onChange} />);
     fireEvent.click(screen.getByRole('switch'));
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('switch').getAttribute('title')).toBe('Locked');
+    expect(screen.getByRole('switch').hasAttribute('disabled')).toBe(true);
+  });
+
+  it('with a reason, stays focusable, announces why, and ignores clicks', () => {
+    const onChange = vi.fn();
+    render(
+      <Switch
+        label="Auto-post clean invoices"
+        disabled
+        disabledReason="Locked by your operator"
+        onChange={onChange}
+      />,
+    );
+    const control = screen.getByRole('switch', { name: 'Auto-post clean invoices' });
+    expect(control.hasAttribute('disabled')).toBe(false);
+    expect(control.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(control.getAttribute('aria-describedby')!)?.textContent).toBe(
+      'Locked by your operator',
+    );
+    fireEvent.click(control);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(control.getAttribute('aria-checked')).toBe('false');
   });
 
   it('uses the visible label as its name', () => {
@@ -169,6 +190,43 @@ describe('Toast', () => {
       vi.advanceTimersByTime(5000);
     });
     expect(screen.queryByText('Sent 09:44')).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it('a new toast does not restart the timers of the others', () => {
+    vi.useFakeTimers();
+    function Two() {
+      const { toast } = useToast();
+      return (
+        <>
+          <button type="button" onClick={() => toast({ tone: 'ok', title: 'First' })}>
+            first
+          </button>
+          <button type="button" onClick={() => toast({ tone: 'ok', title: 'Second' })}>
+            second
+          </button>
+        </>
+      );
+    }
+    render(
+      <ToastProvider>
+        <Two />
+      </ToastProvider>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'first' }));
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'second' }));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.queryByText('First')).toBeNull();
+    expect(screen.getByText('Second')).toBeTruthy();
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(screen.queryByText('Second')).toBeNull();
     vi.useRealTimers();
   });
 

@@ -77,8 +77,13 @@ describe('parseMoneyToMinor', () => {
     ['abc', 'AED'],
     ['USD 10', 'AED'],
     ['1.234', 'AED'],
+    ['- AED -5', 'AED'],
   ])('returns null for %s (%s)', (text, currency) => {
     expect(parseMoneyToMinor(text, currency)).toBeNull();
+  });
+
+  it('never returns negative zero', () => {
+    expect(Object.is(parseMoneyToMinor('-AED 0', 'AED'), 0)).toBe(true);
   });
 
   it('round-trips through formatMoney for any safe integer amount', () => {

@@ -1,7 +1,8 @@
 // Trace identifiers (07-observability §1). Pure: no IO, works in Node, the browser and edge runtimes.
 
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-const ULID_RE = /^[0-9A-HJKMNP-TV-Z]{26}$/;
+// The first character carries the top 3 bits of the 48-bit timestamp, so it is at most 7.
+const ULID_RE = /^[0-7][0-9A-HJKMNP-TV-Z]{25}$/;
 const MAX_TIME = 2 ** 48 - 1;
 
 export type TraceId = string;
@@ -51,4 +52,9 @@ export function parseTraceRef(input: string): TraceRef | null {
   const match = /^MR-?([0-9A-HJKMNP-TV-Z]{4})-?([0-9A-HJKMNP-TV-Z]{4})$/.exec(value);
   if (match) return { kind: 'suffix', value: `${match[1]}${match[2]}` };
   return null;
+}
+
+/** The incoming trace id when it is a valid ULID (from our own client code), otherwise a new one. */
+export function acceptTraceId(incoming: string | null | undefined, nowMs?: number): TraceId {
+  return incoming && isUlid(incoming) ? incoming : newTraceId(nowMs);
 }

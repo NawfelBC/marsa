@@ -1,6 +1,6 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { isUlid, newTraceId, parseTraceRef, traceShortCode, ulidTime } from './trace';
+import { acceptTraceId, isUlid, newTraceId, parseTraceRef, traceShortCode, ulidTime } from './trace';
 
 describe('newTraceId', () => {
   it('produces a 26-character Crockford base32 ULID', () => {
@@ -55,6 +55,11 @@ describe('parseTraceRef', () => {
     expect(parseTraceRef(input)).toEqual(expected);
   });
 
+  it('rejects 26-character strings whose timestamp would overflow 48 bits', () => {
+    expect(isUlid('81JBCDEFGHJKMNPQRS7K2Q9XH4')).toBe(false);
+    expect(isUlid('7ZZZZZZZZZZZZZZZZZZZZZZZZZ')).toBe(true);
+  });
+
   it.each(['', 'RR-1234', 'MR-7K2Q', 'MR-7K2Q-9XHI', 'KCS-10318'])('returns null for %s', (input) => {
     expect(parseTraceRef(input)).toBeNull();
   });
@@ -67,5 +72,23 @@ describe('parseTraceRef', () => {
         return ref?.kind === 'suffix' && id.endsWith(ref.value);
       }),
     );
+  });
+});
+
+describe('acceptTraceId', () => {
+  it('keeps a valid ULID and replaces anything else', () => {
+    expect(acceptTraceId('01JBCDEFGHJKMNPQRS7K2Q9XH4')).toBe('01JBCDEFGHJKMNPQRS7K2Q9XH4');
+    for (const bad of [
+      null,
+      undefined,
+      '',
+      '<script>',
+      '01jbcdefghjkmnpqrs7k2q9xh4',
+      '81JBCDEFGHJKMNPQRS7K2Q9XH4',
+    ]) {
+      const id = acceptTraceId(bad);
+      expect(isUlid(id)).toBe(true);
+      expect(id).not.toBe(bad);
+    }
   });
 });

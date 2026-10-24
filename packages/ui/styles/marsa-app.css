@@ -97,6 +97,70 @@ a.mm-ib:hover {
   color: var(--ok);
 }
 
+/* ---------- phone touch targets: at least 44px (08-design-system §4, §9) ----------
+   The kit's 32–40px controls keep their look; an invisible ::before extends the hit area. */
+@media (max-width: 767px) {
+  .mm-ib,
+  .mm-filter,
+  .mm-seg button,
+  .mm-seg a,
+  .mm-seclink,
+  .m-seg button,
+  .m-seg a,
+  button.m-toggle,
+  .m-btn {
+    position: relative;
+  }
+  /* The chip scroller clips overflow, so it needs room for the chips' hit areas; the negative margins
+     keep the layout identical to the kit. */
+  .mm-scroll {
+    padding-top: 5px;
+    padding-bottom: 7px;
+    margin-top: -5px;
+    margin-bottom: -5px;
+  }
+  /* Insets are measured from the padding box, so each one accounts for the control's 1px border. */
+  .mm-ib::before,
+  .mm-filter::before,
+  .mm-seg button::before,
+  .mm-seg a::before,
+  .mm-seclink::before,
+  .m-seg button::before,
+  .m-seg a::before,
+  button.m-toggle::before,
+  .m-btn::before {
+    content: '';
+    position: absolute;
+  }
+  .mm-ib::before {
+    inset: -3px; /* 40px with border → 44px */
+  }
+  .mm-filter::before {
+    inset: -5px 0; /* 36px with border → 44px */
+  }
+  .mm-seg button::before,
+  .mm-seg a::before {
+    inset: -4px 0; /* 36px → 44px */
+  }
+  .m-seg button::before,
+  .m-seg a::before {
+    inset: -6px 0; /* 32px → 44px */
+  }
+  .m-btn::before {
+    inset: -4px 0; /* 38px with border → 44px; larger sizes are already 44px+ */
+  }
+  .m-btn--sm::before {
+    inset: -7px 0; /* 32px with border → 44px */
+  }
+  .mm-seclink::before {
+    inset: -13px -6px; /* 18px line → 44px */
+    z-index: 1; /* the 10px section gap is smaller than the extension; overlap the next card's padding */
+  }
+  button.m-toggle::before {
+    inset: -11px -2px; /* 42×24 with border → 44×44 */
+  }
+}
+
 /* ---------- top bar extras ---------- */
 /* The tools wrap instead of overflowing on narrow desktop widths (08-design-system §4). */
 .m-tools {
@@ -245,7 +309,8 @@ button.m-toggle {
   padding: 0;
   cursor: pointer;
 }
-button.m-toggle:disabled {
+button.m-toggle:disabled,
+button.m-toggle[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
 }

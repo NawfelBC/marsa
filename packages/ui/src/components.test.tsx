@@ -23,6 +23,7 @@ import {
   GroupedList,
   IconButton,
   IconTile,
+  Input,
   InputWithSuffix,
   KeyValue,
   Label,
@@ -137,13 +138,24 @@ describe('buttons', () => {
     expect(out).toContain('Approve &amp; send');
   });
 
-  it('disabled buttons explain why', () => {
+  it('disabled buttons with a reason stay focusable and describe why', () => {
     const out = html(
       <Button disabled disabledReason="Needs a manager">
         Approve
       </Button>,
     );
     expect(out).toContain('title="Needs a manager"');
+    expect(out).toContain('aria-disabled="true"');
+    expect(out).not.toContain('disabled=""');
+    const id = /aria-describedby="([^"]+)"/.exec(out)?.[1];
+    expect(id).toBeTruthy();
+    expect(out).toContain(`<span id="${id}" class="m-sr">Needs a manager</span>`);
+  });
+
+  it('disabled buttons without a reason use the native disabled state', () => {
+    const out = html(<Button disabled>Approve</Button>);
+    expect(out).toContain('disabled=""');
+    expect(out).not.toContain('aria-describedby');
   });
 
   it('link buttons render an anchor; disabled links lose their href', () => {
@@ -293,13 +305,31 @@ describe('data display', () => {
 });
 
 describe('forms', () => {
+  it('label describes the control with its help or error, outside the accessible name', () => {
+    const withHelp = html(
+      <Label label="Default margin" help="Markup on cost">
+        <InputWithSuffix suffix="%" defaultValue="14" />
+      </Label>,
+    );
+    const helpId = /aria-describedby="([^"]+)"/.exec(withHelp)?.[1];
+    expect(withHelp).toContain(`id="${helpId}"`);
+    expect(withHelp).toMatch(/<\/label><span class="m-field-help"/);
+    const withError = html(
+      <Label label="Minimum margin" error="Must be between 0 and 100">
+        <Input defaultValue="-2" />
+      </Label>,
+    );
+    expect(withError).toContain('aria-invalid="true"');
+    expect(withError).toMatch(/<\/label><span class="m-field-error" id="[^"]+" role="alert">/);
+  });
+
   it('label wraps text and control; errors are announced', () => {
     const out = html(
       <Label label="Default margin" error="Must be at least 0">
         <InputWithSuffix suffix="%" defaultValue="14" />
       </Label>,
     );
-    expect(out).toContain('<label class="m-label">');
+    expect(out).toContain('<div class="m-label">');
     expect(out).toContain('m-suffix');
     expect(out).toContain('role="alert"');
   });

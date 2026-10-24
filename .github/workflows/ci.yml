@@ -75,6 +75,15 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Bundle secret scan
+        # The client bundle must never contain server-only values (10-testing §6.4).
+        run: |
+          for value in "$AUTH_SECRET" "$ENCRYPTION_KEY" "$DATABASE_URL"; do
+            if grep -rqF -- "$value" apps/web/.next/static; then
+              echo "A server-only value leaked into apps/web/.next/static"; exit 1
+            fi
+          done
+
       - name: Install Playwright browser
         run: pnpm --filter @marsa/web exec playwright install --with-deps chromium
 
