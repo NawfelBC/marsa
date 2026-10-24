@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Rules and settings (mobile)</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link rel="stylesheet" href="../../css/marsa-mobile.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#16171A}</style>
+</head>
+<body>
+<div class="mm-screen" style="font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; background: #16171A">
+
+  <div class="mm-status" aria-hidden="true"><span>9:41</span><span><svg width="17" height="11" viewBox="0 0 17 11" fill="#F3F2EF"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="#F3F2EF" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#F3F2EF"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="#F3F2EF" opacity=".5"/></svg></span></div>
+
+  <header class="mm-top">
+    <a class="mm-ib mm-ib--plain" href="More.html" aria-label="Back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <div class="mm-toptitle"><strong>Rules and settings</strong><span>How your crew works</span></div>
+    <button type="button" class="m-btn m-btn--primary m-btn--sm">Save</button>
+  </header>
+
+  <main class="mm-body">
+    <p class="mm-sub">Change rules here, no code. Every change is logged and applies to the next task.</p>
+
+    <section class="mm-section" aria-label="Pricing and margins">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span class="mm-label">Pricing and margins</span><span style="font-size: 12.5px; color: #9A9EA6">Used by the Pricing Officer on every quote</span></div>
+      <div class="mm-group">
+        <label class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Default margin</span></div><span class="m-suffix" style="min-height: 36px; width: 96px; padding: 0 12px"><input type="text" value="14" aria-label="Default margin" style="text-align: right"><span>%</span></span></label>
+        <label class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Minimum margin</span></div><span class="m-suffix" style="min-height: 36px; width: 96px; padding: 0 12px"><input type="text" value="10" aria-label="Minimum margin" style="text-align: right"><span>%</span></span></label>
+        <label class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Round prices to</span></div><span class="m-suffix" style="min-height: 36px; width: 96px; padding: 0 12px"><input type="text" value="1" aria-label="Round prices to" style="text-align: right"><span>AED</span></span></label>
+        <a class="mm-cell" href="#pricing"><div class="mm-cell-main"><span class="mm-cell-title">Customer-specific rules</span><span class="mm-cell-desc">7 customers have their own margin or option order</span></div><svg class="mm-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      </div>
+    </section>
+
+    <section class="mm-section" aria-label="Approvals">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span class="mm-label">Approvals</span><span style="font-size: 12.5px; color: #9A9EA6">What needs a person before it leaves Marsa</span></div>
+      <div class="mm-group">
+        <div class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Every quote to a customer</span><span class="mm-cell-desc">Recommended while your team gets used to the crew</span></div><span class="m-toggle is-on" role="switch" aria-checked="true" aria-label="Approve every quote"></span></div>
+        <div class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Below minimum margin goes to a manager</span><span class="mm-cell-desc">Faisal Rahman, Reema Haddad</span></div><span class="m-toggle is-on" role="switch" aria-checked="true" aria-label="Manager approval below minimum margin"></span></div>
+        <div class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Document chases to shippers and partners</span><span class="mm-cell-desc">Turn off to let the Shipment Controller send routine chases itself</span></div><span class="m-toggle is-on" role="switch" aria-checked="true" aria-label="Approve document chases"></span></div>
+        <div class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Post clean invoices without review</span><span class="mm-cell-desc">Off: accounts team approves each batch</span></div><span class="m-toggle" role="switch" aria-checked="false" aria-label="Auto-post clean invoices"></span></div>
+      </div>
+    </section>
+
+    <section class="mm-section" aria-label="Invoices and VAT">
+      <div style="display: flex; flex-direction: column; gap: 2px"><span class="mm-label">Invoices and VAT</span><span style="font-size: 12.5px; color: #9A9EA6">Checks run by the Accounts Payable Officer</span></div>
+      <div class="mm-group">
+        <label class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Flag differences above</span></div><span class="m-suffix" style="min-height: 36px; width: 96px; padding: 0 12px"><input type="text" value="50" aria-label="Flag differences above, AED" style="text-align: right"><span>AED</span></span></label>
+        <label class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">or above</span></div><span class="m-suffix" style="min-height: 36px; width: 96px; padding: 0 12px"><input type="text" value="2" aria-label="Flag differences above, percent" style="text-align: right"><span>%</span></span></label>
+        <label class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">UAE VAT rate</span></div><span class="m-suffix" style="min-height: 36px; width: 96px; padding: 0 12px"><input type="text" value="5" aria-label="UAE VAT rate" style="text-align: right"><span>%</span></span></label>
+        <div class="mm-cell"><div class="mm-cell-main"><span class="mm-cell-title">Require supplier tax number (TRN)</span><span class="mm-cell-desc">Invoices without one are held for review</span></div><span class="m-toggle is-on" role="switch" aria-checked="true" aria-label="Require supplier TRN"></span></div>
+      </div>
+    </section>
+
+    <section class="mm-section" aria-label="Connections">
+      <span class="mm-label">Connections</span>
+      <div class="mm-group">
+        <div class="mm-cell"><span class="m-tile" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Microsoft 365</span><span class="mm-cell-desc">quotes@ and accounts@ mailboxes</span></div><span class="m-chip m-chip--ok"><i></i>On</span></div>
+        <div class="mm-cell"><span class="m-tile" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">WhatsApp Business</span><span class="mm-cell-desc">+971 4 ··· 2210</span></div><span class="m-chip m-chip--ok"><i></i>On</span></div>
+        <div class="mm-cell"><span class="m-tile" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Zoho Books</span><span class="mm-cell-desc">posting approved invoices</span></div><span class="m-chip m-chip--ok"><i></i>On</span></div>
+        <div class="mm-cell"><span class="m-tile" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">CargoWise</span><span class="mm-cell-desc">needs the eAdaptor module</span></div><button type="button" class="m-btn m-btn--secondary m-btn--sm">Connect</button></div>
+      </div>
+    </section>
+
+    <section class="mm-card" aria-label="Data and security" style="display: flex; flex-direction: column; gap: 14px">
+      <div style="display: flex; gap: 12px; align-items: flex-start"><span class="m-tile m-tile--ok"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></span><div style="display: flex; flex-direction: column; gap: 3px"><span class="m-h3">Your data stays in the UAE</span><span style="font-size: 12.5px; line-height: 1.5; color: #AEB1B8">Hosted in a Dubai cloud region · never used to train AI models · every action logged</span></div></div>
+      <button type="button" class="m-btn m-btn--secondary" style="width: 100%; min-height: 42px">View audit log</button>
+    </section>
+  </main>
+
+  <nav class="mm-tabbar" aria-label="Main">
+    <a class="mm-tabbtn" href="MissionControl.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg>Home</a>
+    <a class="mm-tabbtn" href="Approvals.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12l3 3 5-6"/></svg>Approvals<span class="mm-badge">7</span></a>
+    <a class="mm-tabbtn" href="Shipments.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Shipments</a>
+    <a class="mm-tabbtn" href="Invoices.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Invoices</a>
+    <a class="mm-tabbtn is-on" href="More.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</a>
+    <span class="mm-home" aria-hidden="true"></span>
+  </nav>
+</div>
+</body>
+</html>

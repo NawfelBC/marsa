@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Pricing Officer</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#16171A}</style>
+</head>
+<body>
+<div class="m-page" style="font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; background: #16171A">
+<div class="m-wrap">
+
+  <header class="m-top">
+    <a class="m-brand" href="MissionControl.html"><span class="m-logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>Marsa</a>
+    <nav class="m-pillnav" aria-label="Main">
+      <a class="m-pill" href="MissionControl.html">Mission Control</a>
+      <a class="m-pill" href="Approvals.html">Approvals <span class="m-count">7</span></a>
+      <a class="m-pill" href="Shipments.html">Shipments</a>
+      <a class="m-pill" href="Quotes.html">Quotes</a>
+      <a class="m-pill" href="Invoices.html">Invoices</a>
+      <a class="m-pill is-on" href="Crew.html">Crew</a>
+      <a class="m-pill" href="Reports.html">Reports</a>
+    </nav>
+    <div class="m-tools">
+      <label class="m-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9EA6" stroke-width="2" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg><span class="m-sr">Search</span><input type="search" placeholder="Search anything"><span class="m-kbd">Ctrl K</span></label>
+      <a class="m-iconbtn" href="Settings.html" aria-label="Rules and settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4"/></svg></a>
+      <span class="m-avatar" aria-label="Faisal Rahman">FR</span>
+    </div>
+  </header>
+
+  <nav class="m-crumbs" aria-label="Breadcrumb"><a href="Crew.html">Your crew</a><span aria-hidden="true">/</span><span>Pricing Officer</span></nav>
+
+  <section class="m-card m-pad m-glow" aria-label="Profile" style="display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between">
+    <div style="display: flex; gap: 18px; align-items: center">
+      <span class="m-tile m-tile--accent" style="width: 72px; height: 72px; border-radius: 22px; box-shadow: 0 0 0 6px rgba(242,107,58,.12)"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8l9 9z"/><path d="M7.5 7.5h.01"/></svg></span>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <h1 class="m-h1">Pricing Officer</h1>
+        <span style="font-size: 14px; color: #D2D4D8">Assists your pricing team · reads quote requests, prices them from your rate sheets, drafts the reply</span>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><span class="m-chip m-chip--ok"><i></i>Working</span><span class="m-chip m-chip--muted">Growth package</span><span class="m-chip m-chip--muted">Human approval on every quote</span></div>
+      </div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px"><span style="font-size: 13px; color: #D2D4D8">Active</span><span class="m-toggle is-on" role="switch" aria-checked="true" aria-label="Pricing Officer active"></span></div>
+  </section>
+
+  <div class="m-tabs" role="tablist"><span class="m-tab is-on" role="tab" aria-selected="true">Overview</span><span class="m-tab" role="tab" aria-selected="false">Rules it follows</span><span class="m-tab" role="tab" aria-selected="false">What it learned</span><span class="m-tab" role="tab" aria-selected="false">Activity</span></div>
+
+  <section aria-label="October performance" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px">
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Quotes drafted, October</span><span class="m-stat-value">352</span><span style="font-size: 13px; color: #AEB1B8">of 386 requests</span></div>
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Approved without edits</span><span class="m-stat-value">84%</span><div class="m-track"><div class="m-fill" style="width: 84%"></div></div></div>
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Median time to draft</span><span class="m-stat-value">41 s</span><span style="font-size: 13px; color: #AEB1B8">from email arrival</span></div>
+    <div class="m-card m-pad m-stat"><span class="m-stat-label">Handed to a person</span><span class="m-stat-value">34</span><span style="font-size: 13px; color: #AEB1B8">hazardous, oversize or no rate</span></div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section aria-label="What it learned" class="m-card m-pad" style="flex: 3 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="m-head"><div style="display: flex; flex-direction: column; gap: 4px"><h2 class="m-h2">What it learned from your team</h2><span style="font-size: 13px; color: #AEB1B8">Corrections become rules after you confirm them</span></div><span class="m-chip m-chip--accent">1 to confirm</span></div>
+      <div class="m-row is-on"><span class="m-tile m-tile--accent"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3a6 6 0 0 0-4 10.5V17h8v-3.5A6 6 0 0 0 12 3z"/><path d="M9 21h6"/></svg></span><div class="m-row-main"><span class="m-title">Put the cheapest option first for Al Majid Trading</span><span class="m-desc">Your team reordered options on 3 of their last 4 quotes</span></div><button type="button" class="m-btn m-btn--ghost m-btn--sm">Ignore</button><button type="button" class="m-btn m-btn--primary m-btn--sm">Make it a rule</button></div>
+      <div class="m-row"><span class="m-tile m-tile--ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="m-row-main"><span class="m-title">Add AED 350 origin handling to every air export from Dubai</span><span class="m-desc">Rule since 9 Oct · confirmed by Faisal</span></div></div>
+      <div class="m-row"><span class="m-tile m-tile--ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="m-row-main"><span class="m-title">Write "all-in" next to every price</span><span class="m-desc">Rule since 6 Oct · confirmed by Reema</span></div></div>
+      <div class="m-row"><span class="m-tile m-tile--ok"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><div class="m-row-main"><span class="m-title">Saudi road quotes: include Batha border clearance</span><span class="m-desc">Rule since 2 Oct · confirmed by Faisal</span></div></div>
+    </section>
+
+    <aside style="flex: 2 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <section aria-label="Rate sources" class="m-card m-pad" style="display: flex; flex-direction: column; gap: 10px">
+        <h2 class="m-h2">Rate sheets it uses</h2>
+        <div class="m-row"><div class="m-row-main"><span class="m-title" style="font-size: 14px">Air rates, October v3</span><span class="m-desc">valid to 31 Oct · 214 routes</span></div><span class="m-chip m-chip--ok">Current</span></div>
+        <div class="m-row"><div class="m-row-main"><span class="m-title" style="font-size: 14px">MSC FCL, Q4</span><span class="m-desc">expires in 6 days · 88 routes</span></div><span class="m-chip m-chip--warn">Renew soon</span></div>
+        <div class="m-row"><div class="m-row-main"><span class="m-title" style="font-size: 14px">Gulf trucking tariff</span><span class="m-desc">no expiry · 36 routes</span></div><span class="m-chip m-chip--ok">Current</span></div>
+        <button type="button" class="m-btn m-btn--secondary">Upload a new rate sheet</button>
+      </section>
+      <section aria-label="Margin rules" class="m-card m-pad" style="display: flex; flex-direction: column; gap: 10px">
+        <div class="m-head"><h2 class="m-h2">Margin rules</h2><a href="Settings.html" style="font-size: 13px; font-weight: 700">Edit</a></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13.5px"><span style="color: #AEB1B8">Default margin</span><span class="m-num" style="font-weight: 700">14%</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13.5px"><span style="color: #AEB1B8">Minimum, needs manager below</span><span class="m-num" style="font-weight: 700">10%</span></div>
+        <div style="display: flex; justify-content: space-between; font-size: 13.5px"><span style="color: #AEB1B8">Customer-specific rules</span><span class="m-num" style="font-weight: 700">7</span></div>
+      </section>
+    </aside>
+  </div>
+
+</div>
+</div>
+</body>
+</html>

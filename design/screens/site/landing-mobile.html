@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Landing page (mobile)</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link rel="stylesheet" href="../../css/marsa-mobile.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#16171A}
+.lm-sec{padding:0 20px;display:flex;flex-direction:column;gap:22px}
+.lm-eyebrow{display:inline-flex;align-self:flex-start;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#FF8F63;background:#2A1C15;border:1px solid #5E3523;border-radius:999px;padding:6px 12px;letter-spacing:.02em}
+.lm-h2{margin:0;font-size:30px;font-weight:650;letter-spacing:-.03em;line-height:1.12}
+.lm-lead{margin:0;font-size:15.5px;line-height:1.6;color:#C9CBD0}
+.lm-tick{display:flex;gap:10px;align-items:center;font-size:13.5px;color:#AEB1B8}
+.lm-li{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:#D2D4D8}
+.lm-dot{flex:none;width:6px;height:6px;border-radius:50%;background:#F26B3A;margin-top:8px}
+.lm-card{background:#1E1F23;border:1px solid #2A2C31;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.lm-steps{display:flex;flex-direction:column;position:relative}
+.lm-step{display:flex;gap:16px;position:relative;padding-bottom:22px}
+.lm-step:last-child{padding-bottom:0}
+.lm-step-line{position:absolute;left:17px;top:38px;bottom:0;width:2px;background:#34373D}
+.lm-stepnum{flex:none;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;background:#2A1C15;color:#FF8F63;border:1px solid #5E3523;position:relative;z-index:1}
+.lm-grouptitle{font-size:12px;font-weight:800;color:#9A9EA6;letter-spacing:.07em;text-transform:uppercase}
+.lm-pkg{background:#1E1F23;border:1px solid #2A2C31;border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:16px}
+.lm-chiprow{display:flex;gap:8px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="mm-screen" style="font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; background: #16171A; gap: 72px; padding-bottom: 40px">
+
+  <div style="background: radial-gradient(120% 55% at 100% 0%, rgba(242,107,58,0.24) 0%, rgba(242,107,58,0.05) 50%, transparent 75%), radial-gradient(80% 30% at 0% 30%, rgba(242,107,58,0.08), transparent 70%); display: flex; flex-direction: column">
+    <div class="mm-status" aria-hidden="true"><span>9:41</span><span><svg width="17" height="11" viewBox="0 0 17 11" fill="#F3F2EF"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="#F3F2EF" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#F3F2EF"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="#F3F2EF" opacity=".5"/></svg></span></div>
+
+    <header style="display: flex; align-items: center; gap: 10px; padding: 10px 20px 12px">
+      <a class="m-brand" href="#top" style="flex: 1; font-size: 19px"><span class="m-logo" style="width: 32px; height: 32px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>Marsa</a>
+      <a class="m-btn m-btn--primary m-btn--sm" href="#visit">Book a visit</a>
+      <button type="button" class="mm-ib" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    </header>
+
+    <section id="top" class="lm-sec" aria-label="Introduction" style="padding-top: 30px; gap: 20px">
+      <span class="lm-eyebrow">AI operations for Gulf freight forwarders</span>
+      <h1 style="margin: 0; font-size: 39px; font-weight: 700; letter-spacing: -0.04em; line-height: 1.05">Your team, with an AI crew working beside it.</h1>
+      <p class="lm-lead">Marsa reads your emails, documents and invoices, prices quotes from your own rates, and catches mistakes before they cost you. Your staff approve. We build it, run it and improve it every month.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <a class="m-btn m-btn--primary m-btn--lg" href="#visit" style="width: 100%; min-height: 50px; font-size: 15px">Book a 20-minute visit</a>
+        <a class="m-btn m-btn--secondary m-btn--lg" href="#crew" style="width: 100%; min-height: 50px; font-size: 15px">Meet the crew</a>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <span class="lm-tick"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6BD196" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Hosted in the UAE</span>
+        <span class="lm-tick"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6BD196" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Nothing sent without your approval</span>
+        <span class="lm-tick"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6BD196" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>Keeps your current systems</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 12px; padding-top: 18px">
+        <div class="m-card" style="padding: 14px; display: flex; flex-direction: column; gap: 8px; border-radius: 22px; box-shadow: 0 30px 70px -30px rgba(0,0,0,.8)">
+          <div class="m-head" style="padding: 2px 2px 4px"><span class="m-h3">Waiting for your decision</span><span class="m-chip m-chip--accent">3</span></div>
+          <div class="m-row is-on" style="padding: 12px; gap: 10px; flex-wrap: wrap"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8l9 9z"/><path d="M7.5 7.5h.01"/></svg></span><div class="m-row-main"><span class="m-meta" style="color: #FF8F63">Pricing Officer · drafted in 41 s</span><span class="m-title" style="font-size: 13.5px">Air, Dubai → Frankfurt · AED 5,816</span></div><span class="m-btn m-btn--primary m-btn--sm">Approve</span></div>
+          <div class="m-row" style="padding: 12px; gap: 10px"><span class="m-tile m-tile--warn" style="width: 36px; height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span><div class="m-row-main"><span class="m-meta">Documentation Officer</span><span class="m-title" style="font-size: 13.5px">B/L says 18,400 kg, packing list 18,040 kg</span></div></div>
+          <div class="m-row" style="padding: 12px; gap: 10px"><span class="m-tile m-tile--warn" style="width: 36px; height: 36px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><div class="m-row-main"><span class="m-meta">Accounts Payable Officer</span><span class="m-title" style="font-size: 13.5px">Invoice total AED 2,150 above its lines</span></div></div>
+        </div>
+        <div class="m-card m-glow" style="padding: 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12.5px; color: #D2D4D8; font-weight: 600">Median first reply to a quote request</span><span class="m-num" style="font-size: 32px; font-weight: 700; letter-spacing: -0.03em">14 min</span><span style="font-size: 12px; color: #9A9EA6">illustration · sample data</span></div>
+        <div class="m-card" style="padding: 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12.5px; color: #AEB1B8; font-weight: 600">07:30 · WhatsApp to the owner</span><span style="font-size: 13.5px; line-height: 1.5; color: #D2D4D8">Yesterday: 41 shipments moved, 23 quote requests, 6 won. 3 decisions need you today.</span></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="lm-sec" aria-label="Works with" style="align-items: center; gap: 14px; margin-top: -24px">
+    <span style="font-size: 13px; color: #9A9EA6; font-weight: 600; text-align: center">Works inside the tools your team already uses</span>
+    <div class="lm-chiprow" style="justify-content: center">
+      <span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">Outlook</span><span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">Gmail</span><span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">WhatsApp</span><span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">CargoWise</span><span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">Logi-Sys</span><span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">Zoho Books</span><span class="m-chip m-chip--muted" style="padding: 8px 14px; font-size: 13px">Excel</span>
+    </div>
+  </section>
+
+  <section class="lm-sec" aria-label="The problem">
+    <span class="lm-eyebrow">The problem</span>
+    <h2 class="lm-h2">Your best people spend their day copying, checking and chasing.</h2>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="lm-card"><span class="m-tile m-tile--accent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3 class="m-h3" style="font-size: 16.5px">Quotes go out hours later</h3><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #AEB1B8">Someone reads the email, opens the rate sheet, asks overseas partners, builds the price. The fastest forwarder often wins the job.</p></div>
+      <div class="lm-card"><span class="m-tile m-tile--accent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span><h3 class="m-h3" style="font-size: 16.5px">Documents are checked by eye</h3><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #AEB1B8">One swapped digit between the B/L and the packing list means amendment fees, customs holds and storage costs.</p></div>
+      <div class="lm-card"><span class="m-tile m-tile--accent"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><h3 class="m-h3" style="font-size: 16.5px">Supplier invoices are paid on trust</h3><p style="margin: 0; font-size: 14px; line-height: 1.6; color: #AEB1B8">Totals that don't add up, missing tax numbers, charges never billed to the customer. Nobody has time to check every line.</p></div>
+    </div>
+  </section>
+
+  <section id="crew" class="lm-sec" aria-label="The crew">
+    <span class="lm-eyebrow">Meet the crew</span>
+    <h2 class="lm-h2">Thirteen AI crew members, each with one clear job.</h2>
+    <p class="lm-lead">Every crew member assists one of your teams. They draft and check; your people decide.</p>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h3 class="lm-grouptitle" style="margin: 0">Operations</h3>
+      <div class="mm-group">
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 13l3-8h12l3 8v6H3v-6z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Operations Coordinator</span><span class="mm-cell-desc">Links every email and file to the right shipment</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Documentation Officer</span><span class="mm-cell-desc">Cross-checks B/Ls, invoices and packing lists</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Shipment Controller</span><span class="mm-cell-desc">Chases missing documents before they cause delays</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Accounts Payable Officer</span><span class="mm-cell-desc">Checks supplier invoices and VAT, posts them</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7h18v13H3z"/><path d="M8 7V4h8v3M3 13h18"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Chief of Staff</span><span class="mm-cell-desc">Sends the owner a brief every morning</span></div></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h3 class="lm-grouptitle" style="margin: 0">Sales</h3>
+      <div class="mm-group">
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8l9 9z"/><path d="M7.5 7.5h.01"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Pricing Officer</span><span class="mm-cell-desc">Prices quote requests from your own rate sheets</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Procurement Officer</span><span class="mm-cell-desc">Gets and compares rates from overseas partners</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Sales Coordinator</span><span class="mm-cell-desc">Follows up every quote and quiet customer</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-6.4A8 8 0 1 1 21 12z"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Customer Service Officer</span><span class="mm-cell-desc">Answers your customers on WhatsApp, day and night</span></div></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <h3 class="lm-grouptitle" style="margin: 0">Finance and more</h3>
+      <div class="mm-group">
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Cost Controller</span><span class="mm-cell-desc">Finds costs never billed to customers</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 5h18v16H3z"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Credit Controller</span><span class="mm-cell-desc">Politely chases overdue customer invoices</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Tender Analyst</span><span class="mm-cell-desc">Prices big Excel tenders in hours, not weeks</span></div></div>
+        <div class="mm-cell"><span class="m-tile m-tile--accent" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3V4z"/><path d="M18 20h2"/></svg></span><div class="mm-cell-main"><span class="mm-cell-title">Knowledge Officer</span><span class="mm-cell-desc">Answers your staff's process questions</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lm-sec" aria-label="Evidence">
+    <span class="lm-eyebrow">Trust, built in</span>
+    <h2 class="lm-h2">Every number shows where it came from.</h2>
+    <p class="lm-lead">The AI reads and writes. Prices come from your rate sheets through your margin rules, never invented. Your team sees the source of every field before approving.</p>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="lm-li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8F63" stroke-width="2.2" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg><span>The original email, with the words it used highlighted</span></div>
+      <div class="lm-li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8F63" stroke-width="2.2" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg><span>A price breakdown line by line, with rate sheet and validity</span></div>
+      <div class="lm-li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8F63" stroke-width="2.2" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg><span>Automatic checks: hazardous cargo, expired rates, margin floor</span></div>
+      <div class="lm-li"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF8F63" stroke-width="2.2" aria-hidden="true" style="flex: none; margin-top: 1px"><path d="M5 12l5 5 9-10"/></svg><span>Every correction your team makes teaches the crew</span></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 12px">
+      <div class="m-card" style="padding: 18px; display: flex; flex-direction: column; gap: 10px; border-radius: 20px"><span class="m-meta">Original request · 09:38</span><p style="margin: 0; font-size: 14px; line-height: 1.75; color: #E6E6E3">Hi, pls quote air freight <mark>DXB to Frankfurt</mark>, <mark>3 pallets 120x80x100 cm</mark>, total <mark>420 kg</mark>, <mark>spare parts</mark>, ready <mark>Thursday</mark>. Thanks</p></div>
+      <div class="m-card m-glow" style="padding: 18px; display: flex; flex-direction: column; gap: 12px; border-radius: 20px">
+        <div style="display: flex; flex-direction: column; gap: 8px"><span class="m-h3">Priced draft · 41 seconds later</span><span class="m-chip m-chip--ok" style="align-self: flex-start"><i></i>4 checks passed</span></div>
+        <div class="mm-kv"><span>Chargeable weight</span><b>480 kg</b></div>
+        <div class="mm-kv"><span>Option A · direct, 1 day</span><b>AED 6,692</b></div>
+        <div class="mm-kv"><span>Option B · via Doha, 2 days</span><b style="color: #FF8F63; font-weight: 800">AED 5,816</b></div>
+        <div style="display: flex; gap: 8px"><span class="m-btn m-btn--primary" style="flex: 1; min-height: 42px">Approve &amp; send</span><span class="m-btn m-btn--secondary" style="min-height: 42px">Edit</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="lm-sec" aria-label="How it works">
+    <span class="lm-eyebrow">How it works</span>
+    <h2 class="lm-h2">We build it, run it, and keep improving it.</h2>
+    <p class="lm-lead">No software to learn, no system to replace. The first crew member is live within 30 days of receiving your data.</p>
+    <ol class="lm-steps" style="margin: 0; padding: 0; list-style: none">
+      <li class="lm-step"><span class="lm-step-line" aria-hidden="true"></span><span class="lm-stepnum">1</span><div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><h3 class="m-h3" style="font-size: 16.5px">Free assessment</h3><span style="font-size: 13px; color: #FF8F63; font-weight: 700">20 minutes, in your office</span><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: #AEB1B8">A live demo on your own emails, and where AI would save you most.</p></div></li>
+      <li class="lm-step"><span class="lm-step-line" aria-hidden="true"></span><span class="lm-stepnum">2</span><div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><h3 class="m-h3" style="font-size: 16.5px">Diagnostic</h3><span style="font-size: 13px; color: #FF8F63; font-weight: 700">1 to 2 weeks</span><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: #AEB1B8">We sit with each team, measure your volumes and reply times, and write your AI roadmap.</p></div></li>
+      <li class="lm-step"><span class="lm-step-line" aria-hidden="true"></span><span class="lm-stepnum">3</span><div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><h3 class="m-h3" style="font-size: 16.5px">Build</h3><span style="font-size: 13px; color: #FF8F63; font-weight: 700">6 to 10 weeks</span><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: #AEB1B8">Crew members go live one by one, set up with your rates, rules and documents. Your team is trained on site.</p></div></li>
+      <li class="lm-step"><span class="lm-stepnum" style="background: #F26B3A; color: #1A0E08; border-color: #F26B3A">4</span><div style="display: flex; flex-direction: column; gap: 4px; padding-top: 6px"><h3 class="m-h3" style="font-size: 16.5px">Run and improve</h3><span style="font-size: 13px; color: #FF8F63; font-weight: 700">Every month</span><p style="margin: 2px 0 0; font-size: 14px; line-height: 1.6; color: #D2D4D8">We watch quality every week, send you a results report every month, and add improvements every quarter.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="packages" class="lm-sec" aria-label="Packages">
+    <span class="lm-eyebrow">Packages</span>
+    <h2 class="lm-h2">Start with operations. Grow from there.</h2>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <div class="lm-pkg">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Core</h3><span style="font-size: 14px; color: #AEB1B8">Operations, documents and invoices</span></div>
+        <hr class="m-divider">
+        <div style="display: flex; flex-direction: column; gap: 9px"><div class="lm-li"><span class="lm-dot"></span><span>Operations Coordinator</span></div><div class="lm-li"><span class="lm-dot"></span><span>Documentation Officer</span></div><div class="lm-li"><span class="lm-dot"></span><span>Shipment Controller</span></div><div class="lm-li"><span class="lm-dot"></span><span>Accounts Payable Officer</span></div><div class="lm-li"><span class="lm-dot"></span><span>Chief of Staff</span></div></div>
+        <a class="m-btn m-btn--secondary m-btn--lg" href="#visit" style="width: 100%">Talk to us</a>
+      </div>
+      <div class="lm-pkg" style="border-color: #5E3523; background: radial-gradient(120% 70% at 50% 0%, rgba(242,107,58,.22), #1E1F23 65%); box-shadow: 0 30px 60px -30px rgba(242,107,58,.35)">
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Growth</h3><span class="m-chip m-chip--accent">Recommended</span></div><span style="font-size: 14px; color: #D2D4D8">Everything in Core, plus sales</span></div>
+        <hr class="m-divider">
+        <div style="display: flex; flex-direction: column; gap: 9px"><div class="lm-li"><span class="lm-dot"></span><span>All 5 Core crew members</span></div><div class="lm-li"><span class="lm-dot"></span><span>Pricing Officer</span></div><div class="lm-li"><span class="lm-dot"></span><span>Procurement Officer</span></div><div class="lm-li"><span class="lm-dot"></span><span>Sales Coordinator</span></div><div class="lm-li"><span class="lm-dot"></span><span>Customer Service Officer</span></div></div>
+        <a class="m-btn m-btn--primary m-btn--lg" href="#visit" style="width: 100%">Book a visit</a>
+      </div>
+      <div class="lm-pkg">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 21px; font-weight: 700">Full</h3><span style="font-size: 14px; color: #AEB1B8">The whole crew, including finance</span></div>
+        <hr class="m-divider">
+        <div style="display: flex; flex-direction: column; gap: 9px"><div class="lm-li"><span class="lm-dot"></span><span>All 9 Growth crew members</span></div><div class="lm-li"><span class="lm-dot"></span><span>Cost Controller</span></div><div class="lm-li"><span class="lm-dot"></span><span>Credit Controller</span></div><div class="lm-li"><span class="lm-dot"></span><span>Tender Analyst</span></div><div class="lm-li"><span class="lm-dot"></span><span>Knowledge Officer and system connection</span></div></div>
+        <a class="m-btn m-btn--secondary m-btn--lg" href="#visit" style="width: 100%">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="trust" class="lm-sec" aria-label="Security">
+    <span class="lm-eyebrow">Your data</span>
+    <h2 class="lm-h2">Built for how Gulf businesses handle data.</h2>
+    <div class="mm-grid2">
+      <div class="lm-card" style="padding: 16px"><span class="m-tile m-tile--ok" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg></span><h3 class="m-h3">Hosted in the UAE</h3><span style="font-size: 12.5px; line-height: 1.5; color: #AEB1B8">Your emails and documents stay in a UAE cloud region.</span></div>
+      <div class="lm-card" style="padding: 16px"><span class="m-tile m-tile--ok" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12l3 3 5-6"/></svg></span><h3 class="m-h3">You approve everything</h3><span style="font-size: 12.5px; line-height: 1.5; color: #AEB1B8">Nothing reaches a customer, carrier or your accounts without a person's OK.</span></div>
+      <div class="lm-card" style="padding: 16px"><span class="m-tile m-tile--ok" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span><h3 class="m-h3">Every action logged</h3><span style="font-size: 12.5px; line-height: 1.5; color: #AEB1B8">Who or what did each step, when, and from which document.</span></div>
+      <div class="lm-card" style="padding: 16px"><span class="m-tile m-tile--ok" style="width: 36px; height: 36px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><h3 class="m-h3">Never used for training</h3><span style="font-size: 12.5px; line-height: 1.5; color: #AEB1B8">Your data is not used to train AI models, and leaves with you if you go.</span></div>
+    </div>
+  </section>
+
+  <section id="about" class="lm-sec" aria-label="About">
+    <div style="width: 100%; height: 220px; border-radius: 24px; background: linear-gradient(160deg, #2D2F35, #1E1F23); border: 1px solid #34373D; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #9A9EA6">[Founder photo]</div>
+    <span class="lm-eyebrow">Who's behind Marsa</span>
+    <h2 class="lm-h2">Based in Dubai. We come to your office.</h2>
+    <p class="lm-lead">Marsa was founded by Nawfel Bacha, an engineer who builds AI document systems for freight forwarders and a Google Cloud certified architect. Every Marsa client has a named person to call, not a support ticket.</p>
+    <span style="font-size: 13px; color: #AEB1B8">Marsa is a service of Altys Enterprise L.L.C-FZ, Dubai.</span>
+  </section>
+
+  <section class="lm-sec" aria-label="Questions">
+    <h2 class="lm-h2">Questions owners ask us</h2>
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="lm-card"><h3 class="m-h3" style="font-size: 15.5px">Do we have to change our system?</h3><span style="font-size: 14px; line-height: 1.6; color: #AEB1B8">No. Marsa works on top of CargoWise, Logi-Sys, Zoho Books or Excel, and inside Outlook and WhatsApp.</span></div>
+      <div class="lm-card"><h3 class="m-h3" style="font-size: 15.5px">What if the AI makes a mistake?</h3><span style="font-size: 14px; line-height: 1.6; color: #AEB1B8">Your team approves every draft and sees its sources. Prices are calculated from your rates, never made up.</span></div>
+      <div class="lm-card"><h3 class="m-h3" style="font-size: 15.5px">How fast will we see results?</h3><span style="font-size: 14px; line-height: 1.6; color: #AEB1B8">The first crew member goes live within 30 days of receiving your data, and you get a results report every month.</span></div>
+      <div class="lm-card"><h3 class="m-h3" style="font-size: 15.5px">Does it understand Arabic?</h3><span style="font-size: 14px; line-height: 1.6; color: #AEB1B8">Yes. The crew reads and writes Arabic emails and documents. The screens are in English.</span></div>
+    </div>
+  </section>
+
+  <section id="visit" class="lm-sec" aria-label="Book a visit">
+    <div class="m-card" style="padding: 28px 22px; border-radius: 26px; display: flex; flex-direction: column; gap: 16px; border-color: #5E3523; background: radial-gradient(120% 90% at 100% 0%, rgba(242,107,58,.32), rgba(242,107,58,.06) 50%, #1E1F23 80%)">
+      <h2 class="lm-h2" style="font-size: 27px">See your own emails turned into quotes, in 20 minutes.</h2>
+      <p class="lm-lead" style="color: #D2D4D8; font-size: 15px">We come to your office in Dubai, run a live demo on your real requests, and show you where your crew would save the most.</p>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px">
+        <a class="m-btn m-btn--primary m-btn--lg" href="#visit" style="width: 100%; min-height: 50px; font-size: 15px">Book a visit on WhatsApp</a>
+        <a class="m-btn m-btn--secondary m-btn--lg" href="#visit" style="width: 100%; min-height: 50px; font-size: 15px">hello@[your domain]</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="lm-sec" style="align-items: center; text-align: center; gap: 14px; font-size: 12.5px; color: #9A9EA6">
+    <span class="m-brand" style="font-size: 17px"><span class="m-logo" style="width: 28px; height: 28px; box-shadow: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>Marsa</span>
+    <div style="display: flex; gap: 18px"><a href="#trust" style="font-size: 13px; color: #C9CBD0; font-weight: 600">Privacy</a><a href="#trust" style="font-size: 13px; color: #C9CBD0; font-weight: 600">Terms</a></div>
+    <span>© 2026 Altys Enterprise L.L.C-FZ<br>Dubai, United Arab Emirates</span>
+  </footer>
+
+</div>
+</body>
+</html>

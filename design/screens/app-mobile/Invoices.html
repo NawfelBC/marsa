@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Invoices (mobile)</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link rel="stylesheet" href="../../css/marsa-mobile.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#16171A}</style>
+</head>
+<body>
+<div class="mm-screen" style="font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; background: #16171A">
+
+  <div class="mm-status" aria-hidden="true"><span>9:41</span><span><svg width="17" height="11" viewBox="0 0 17 11" fill="#F3F2EF"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg><svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.5" stroke="#F3F2EF" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="#F3F2EF"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="#F3F2EF" opacity=".5"/></svg></span></div>
+
+  <header class="mm-top">
+    <span class="m-logo"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.7" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>
+    <div class="mm-toptitle"><strong>Supplier invoices</strong><span>Accounts Payable Officer</span></div>
+    <button type="button" class="mm-ib" aria-label="Search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg></button>
+    <span class="mm-avatar" aria-label="Faisal Rahman">FR</span>
+  </header>
+
+  <main class="mm-body">
+    <p class="mm-sub" style="margin-top: -4px">Every carrier, trucker and partner bill is read, checked and posted to Zoho Books after approval.</p>
+
+    <div class="mm-seg" role="group" aria-label="Period"><button type="button">Today</button><button type="button" class="is-on">October</button><button type="button">Quarter</button></div>
+
+    <section aria-label="This month" style="display: flex; flex-direction: column; gap: 10px">
+      <div class="mm-card mm-card--glow" style="display: flex; flex-direction: column; gap: 4px">
+        <span class="mm-stat-label" style="color: #D2D4D8">Money flagged before it was paid</span>
+        <span class="m-num" style="font-size: 34px; font-weight: 650; letter-spacing: -0.03em; color: #FF8F63; line-height: 1.15">AED 18,640</span>
+        <span class="mm-stat-note">9 totals · 6 VAT · 5 duplicates · 3 above quote</span>
+      </div>
+      <div class="mm-grid2">
+        <div class="mm-stat"><span class="mm-stat-label">Checked</span><span class="mm-stat-value">412</span><span class="mm-stat-note">from 63 suppliers</span></div>
+        <div class="mm-stat"><span class="mm-stat-label">Posted to Zoho</span><span class="mm-stat-value">389</span><div class="m-track m-track--thin" style="margin-top: 4px"><div class="m-fill" style="width: 94%"></div></div></div>
+      </div>
+    </section>
+
+    <div class="mm-scroll" role="group" aria-label="Filter">
+      <button type="button" class="mm-filter is-on">Needs review <b>23</b></button>
+      <button type="button" class="mm-filter">Ready to post <b>14</b></button>
+      <button type="button" class="mm-filter">Posted</button>
+      <button type="button" class="mm-filter">All</button>
+    </div>
+
+    <section class="mm-section" aria-label="Invoice INV-20931">
+      <div class="mm-card" style="display: flex; flex-direction: column; gap: 14px; border-color: #5E3523; background: linear-gradient(180deg, rgba(242,107,58,.12), rgba(242,107,58,.02) 40%), #1E1F23">
+        <div style="display: flex; gap: 12px; align-items: flex-start">
+          <span class="m-tile m-tile--warn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>
+          <div class="mm-item-main">
+            <span class="mm-meta" style="color: #FF8F63">Total doesn't match lines</span>
+            <span class="mm-title" style="font-size: 16px">Gulf Line Haulage</span>
+            <span class="mm-desc"><span class="m-mono">INV-20931</span> · shipment <span class="m-mono">KCS-10305</span> · due 26 Nov</span>
+          </div>
+        </div>
+
+        <div class="mm-grid2">
+          <div class="m-field" style="box-shadow: inset 0 0 0 1px #5E4A1E; padding: 10px 12px"><span class="m-field-label" style="color: #EBBE52">Total vs lines</span><span class="m-field-value" style="font-size: 13.5px">AED 2,150 gap</span></div>
+          <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">VAT 5%</span><span class="m-field-value" style="font-size: 13.5px; color: #6BD196">Correct</span></div>
+          <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">Tax number</span><span class="m-field-value" style="font-size: 13.5px; color: #6BD196">Valid format</span></div>
+          <div class="m-field" style="padding: 10px 12px"><span class="m-field-label">Duplicate</span><span class="m-field-value" style="font-size: 13.5px; color: #6BD196">None found</span></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <span class="mm-label">Invoice lines · vs quote Q-1101</span>
+          <div class="m-inset" style="padding: 4px 14px">
+            <div class="mm-kv" style="padding-top: 11px"><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #F3F2EF; font-weight: 600">Haulage Jebel Ali → Al Quoz</span><span style="font-size: 12px">2 × 1,200.00 · as quoted</span></span><b>2,400.00</b></div>
+            <div class="mm-kv"><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #F3F2EF; font-weight: 600">Waiting time at port</span><span style="font-size: 12px; color: #93B6FF">4 h × 150.00 · not in quote</span></span><b>600.00</b></div>
+            <div class="mm-kv"><span style="display: flex; flex-direction: column; gap: 2px"><span style="color: #F3F2EF; font-weight: 600">Port gate pass</span><span style="font-size: 12px">2 × 85.00 · as quoted</span></span><b>170.00</b></div>
+            <div class="mm-kv"><span>Lines subtotal</span><b>3,170.00</b></div>
+            <div class="mm-kv"><span>VAT 5%</span><b>158.50</b></div>
+            <div class="mm-kv"><span style="color: #F3F2EF; font-weight: 700">Correct total</span><b style="font-weight: 800">3,328.50</b></div>
+            <div class="mm-kv" style="padding-bottom: 11px"><span style="color: #EBBE52; font-weight: 700">Total printed on invoice</span><b style="color: #EBBE52; font-weight: 800">5,478.50</b></div>
+          </div>
+          <span class="m-chip m-chip--warn" style="align-self: flex-start"><i></i>AED 2,150 too high</span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <button type="button" class="m-btn m-btn--primary m-btn--lg" style="width: 100%">Post corrected total</button>
+          <button type="button" class="m-btn m-btn--secondary m-btn--lg" style="width: 100%">Ask supplier to correct</button>
+        </div>
+      </div>
+
+      <div class="mm-item" style="align-items: flex-start">
+        <span class="m-tile m-tile--accent"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+        <div class="mm-item-main">
+          <span class="mm-title">Waiting time wasn't billed to the customer</span>
+          <span class="mm-desc">AED 600 of port waiting time is a real cost on this shipment. Add it to Al Noor Trading's invoice?</span>
+          <div class="mm-actions"><button type="button" class="m-btn m-btn--secondary">Add to customer invoice</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mm-section" aria-label="Needs review">
+      <div class="mm-sechead"><h2 class="mm-sectitle">Also needs review</h2><span class="m-chip m-chip--warn">22</span></div>
+      <div class="mm-list">
+        <a class="mm-item" href="#">
+          <span class="m-tile m-tile--crit"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+          <div class="mm-item-main"><span class="mm-meta">Tax number missing</span><div class="mm-item-top"><span class="mm-title">Desert Logistics</span><span class="mm-amount">AED 4,830.00</span></div><span class="mm-desc m-mono">INV-5521</span></div>
+        </a>
+        <a class="mm-item" href="#">
+          <span class="m-tile m-tile--warn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 4h10v12H8z"/><path d="M4 8h2v12h10v-2"/></svg></span>
+          <div class="mm-item-main"><span class="mm-meta">Possible duplicate of INV-77310</span><div class="mm-item-top"><span class="mm-title">Sino Bridge Logistics</span><span class="mm-amount">USD 1,240.00</span></div><span class="mm-desc m-mono">INV-77318</span></div>
+        </a>
+        <a class="mm-item" href="#">
+          <span class="m-tile m-tile--warn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+          <div class="mm-item-main"><span class="mm-meta">AED 640 above the quoted cost</span><div class="mm-item-top"><span class="mm-title">MSC Gulf</span><span class="mm-amount">AED 9,820.00</span></div><span class="mm-desc m-mono">AEJEA-55120</span></div>
+        </a>
+        <div class="mm-item" style="align-items: center">
+          <span class="m-tile m-tile--ok"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+          <div class="mm-item-main"><span class="mm-meta">All checks passed · ready to post</span><span class="mm-title">14 invoices</span><span class="mm-desc">AED 61,204 in total</span></div>
+          <button type="button" class="m-btn m-btn--secondary m-btn--sm">Post all</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="mm-tabbar" aria-label="Main">
+    <a class="mm-tabbtn" href="MissionControl.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z"/></svg>Home</a>
+    <a class="mm-tabbtn" href="Approvals.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M8 12l3 3 5-6"/></svg>Approvals<span class="mm-badge">7</span></a>
+    <a class="mm-tabbtn" href="Shipments.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4V7z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Shipments</a>
+    <a class="mm-tabbtn is-on" href="Invoices.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Invoices</a>
+    <a class="mm-tabbtn" href="More.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</a>
+    <span class="mm-home" aria-hidden="true"></span>
+  </nav>
+</div>
+</body>
+</html>

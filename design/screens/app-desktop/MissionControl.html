@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa — Mission Control</title>
+<link rel="stylesheet" href="../../css/marsa.css">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0;background:#16171A}</style>
+</head>
+<body>
+<div class="m-page" style="font-family: 'Manrope', system-ui, sans-serif; color: #F3F2EF; background: #16171A">
+<div class="m-wrap">
+
+  <header class="m-top">
+    <a class="m-brand" href="MissionControl.html"><span class="m-logo"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#16171A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3"/><path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55"/></svg></span>Marsa</a>
+    <nav class="m-pillnav" aria-label="Main">
+      <a class="m-pill is-on" href="MissionControl.html">Mission Control</a>
+      <a class="m-pill" href="Approvals.html">Approvals <span class="m-count">7</span></a>
+      <a class="m-pill" href="Shipments.html">Shipments</a>
+      <a class="m-pill" href="Quotes.html">Quotes</a>
+      <a class="m-pill" href="Invoices.html">Invoices</a>
+      <a class="m-pill" href="Crew.html">Crew</a>
+      <a class="m-pill" href="Reports.html">Reports</a>
+    </nav>
+    <div class="m-tools">
+      <label class="m-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9EA6" stroke-width="2" aria-hidden="true"><path d="M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3"/></svg><span class="m-sr">Search</span><input type="search" placeholder="Search anything"><span class="m-kbd">Ctrl K</span></label>
+      <button type="button" class="m-iconbtn" aria-label="Notifications"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg><span style="position: absolute; top: 10px; right: 11px; width: 8px; height: 8px; border-radius: 50%; background: #F26B3A"></span></button>
+      <a class="m-iconbtn" href="Settings.html" aria-label="Rules and settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M14 4v4M8 10v4M16 16v4"/></svg></a>
+      <span class="m-avatar" aria-label="Faisal Rahman">FR</span>
+    </div>
+  </header>
+
+  <div class="m-head" style="align-items: flex-end">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <span class="m-eyebrow">Tuesday, 27 October · Khaleej Cargo Services</span>
+      <h1 class="m-h1">Good morning, Faisal</h1>
+      <p class="m-sub">Your crew handled 571 tasks since 07:00. Seven need your decision.</p>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap">
+      <span class="m-chip m-chip--ok" style="padding: 8px 14px"><i></i>All 8 crew members working</span>
+      <a class="m-btn m-btn--primary m-btn--lg" href="Approvals.html">Review 7 approvals</a>
+    </div>
+  </div>
+
+  <section aria-label="Today at a glance" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px">
+    <div class="m-card m-pad m-glow" style="grid-column: span 2; display: flex; flex-direction: column; gap: 20px">
+      <div class="m-head">
+        <div style="display: flex; flex-direction: column; gap: 4px"><span class="m-h3">Crew output today</span><span style="font-size: 13px; color: #AEB1B8">since 07:00, all departments</span></div>
+        <div class="m-seg" role="group" aria-label="Period"><button type="button" class="is-on">Today</button><button type="button">Week</button><button type="button">Month</button></div>
+      </div>
+      <div style="display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap">
+        <span class="m-num" style="font-size: 60px; font-weight: 600; letter-spacing: -0.035em; line-height: 1">571</span>
+        <span style="font-size: 15px; color: #D2D4D8">tasks handled</span>
+        <span class="m-delta-up">+12% vs last Tuesday</span>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; justify-content: space-between; font-size: 13px; color: #AEB1B8"><span>Drafts approved without edits</span><span class="m-num" style="color: #F3F2EF; font-weight: 800">86%</span></div>
+        <div class="m-track"><div class="m-fill" style="width: 86%"></div></div>
+      </div>
+    </div>
+    <div class="m-card m-pad m-stat">
+      <span class="m-stat-label">Quote requests</span>
+      <span class="m-stat-value">23</span>
+      <span style="font-size: 13px; color: #D2D4D8">Median first reply <strong style="color: #F3F2EF">12 min</strong></span>
+      <div class="m-track m-track--thin" style="margin-top: 6px"><div class="m-fill" style="width: 74%"></div></div>
+      <span style="font-size: 12px; color: #9A9EA6">17 of 23 answered within 30 min</span>
+    </div>
+    <div class="m-card m-pad m-stat">
+      <span class="m-stat-label">Checked today</span>
+      <span class="m-stat-value">227</span>
+      <span style="font-size: 13px; color: #D2D4D8">186 documents · 41 invoices</span>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px"><span class="m-chip m-chip--warn">4 mismatches</span><span class="m-chip m-chip--warn">AED 3,120 flagged</span></div>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+    <section aria-label="Waiting for your decision" class="m-card m-pad" style="flex: 2 1 620px; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+      <div class="m-head" style="padding-bottom: 6px"><h2 class="m-h2">Waiting for your decision</h2><a href="Approvals.html" style="font-size: 13px; font-weight: 700">Open approvals</a></div>
+
+      <div class="m-row">
+        <span class="m-tile m-tile--accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8l9 9z"/><path d="M7.5 7.5h.01"/></svg></span>
+        <div class="m-row-main"><span class="m-meta">Pricing Officer · 4 min ago</span><span class="m-title">Quote ready: Air, Dubai → Frankfurt, 480 kg chargeable</span><span class="m-desc">Al Majid Trading · 2 options · best AED 5,816</span></div>
+        <a class="m-btn m-btn--secondary" href="Approvals.html">Review</a>
+        <button type="button" class="m-btn m-btn--primary">Approve &amp; send</button>
+      </div>
+      <div class="m-row">
+        <span class="m-tile m-tile--warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 3H6v18h12V7l-4-4z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></svg></span>
+        <div class="m-row-main"><span class="m-meta">Documentation Officer · 12 min ago</span><span class="m-title">Weight mismatch before the B/L is final</span><span class="m-desc">Draft B/L 18,400 kg vs packing list 18,040 kg · MSKU 4821937</span></div>
+        <a class="m-btn m-btn--secondary" href="DocumentCheck.html">Compare documents</a>
+      </div>
+      <div class="m-row">
+        <span class="m-tile m-tile--warn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2V2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg></span>
+        <div class="m-row-main"><span class="m-meta">Accounts Payable Officer · 25 min ago</span><span class="m-title">Invoice total doesn't match its lines</span><span class="m-desc">Gulf Line Haulage · INV-20931 · AED 2,150 gap</span></div>
+        <a class="m-btn m-btn--secondary" href="Invoices.html">Open invoice</a>
+      </div>
+      <div class="m-row">
+        <span class="m-tile m-tile--accent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></span>
+        <div class="m-row-main"><span class="m-meta">Shipment Controller · 31 min ago</span><span class="m-title">Commercial invoice missing, vessel arrives in 2 days</span><span class="m-desc">KCS-10318 · Ningbo → Jebel Ali · chase drafted to shipper</span></div>
+        <a class="m-btn m-btn--secondary" href="ShipmentDetail.html">Review</a>
+        <button type="button" class="m-btn m-btn--primary">Send chase</button>
+      </div>
+      <div class="m-row">
+        <span class="m-tile m-tile--crit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+        <div class="m-row-main"><span class="m-meta">Accounts Payable Officer · 1 h ago</span><span class="m-title">VAT check failed: supplier tax number missing</span><span class="m-desc">Desert Logistics · INV-5521 · AED 4,830 incl. VAT</span></div>
+        <a class="m-btn m-btn--secondary" href="Invoices.html">Open invoice</a>
+      </div>
+    </section>
+
+    <section aria-label="Crew activity" class="m-card m-pad" style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+      <div class="m-head"><h2 class="m-h2">Live crew activity</h2><a href="Crew.html" style="font-size: 13px; font-weight: 700">Your crew</a></div>
+      <div class="m-tl">
+        <div class="m-tl-item"><span class="m-tl-dot is-now"></span><span class="m-tl-line"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13.5px; font-weight: 650">Pricing Officer drafted Q-1194</span><span style="font-size: 12px; color: #9A9EA6">09:42 · Air DXB → FRA</span></div></div>
+        <div class="m-tl-item"><span class="m-tl-dot is-done"></span><span class="m-tl-line"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13.5px; font-weight: 650">Operations Coordinator linked 14 emails</span><span style="font-size: 12px; color: #9A9EA6">09:40 · 6 shipments updated</span></div></div>
+        <div class="m-tl-item"><span class="m-tl-dot is-done"></span><span class="m-tl-line"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13.5px; font-weight: 650">Documentation Officer flagged a weight mismatch</span><span style="font-size: 12px; color: #9A9EA6">09:30 · KCS-10342</span></div></div>
+        <div class="m-tl-item"><span class="m-tl-dot is-done"></span><span class="m-tl-line"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13.5px; font-weight: 650">Accounts Payable Officer posted 9 invoices</span><span style="font-size: 12px; color: #9A9EA6">09:18 · approved by Reema</span></div></div>
+        <div class="m-tl-item"><span class="m-tl-dot is-done"></span><span class="m-tl-line"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13.5px; font-weight: 650">Procurement Officer requested 4 partner rates</span><span style="font-size: 12px; color: #9A9EA6">08:55 · Nairobi door delivery</span></div></div>
+        <div class="m-tl-item"><span class="m-tl-dot is-done"></span><div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13.5px; font-weight: 650">Chief of Staff sent the morning brief</span><span style="font-size: 12px; color: #9A9EA6">07:30 · WhatsApp to owner</span></div></div>
+      </div>
+    </section>
+  </div>
+
+  <section aria-label="Shipments needing attention" class="m-card m-pad">
+    <div class="m-head" style="padding-bottom: 8px"><h2 class="m-h2">Shipments needing attention</h2><a href="Shipments.html" style="font-size: 13px; font-weight: 700">All shipments</a></div>
+    <div class="m-tablewrap">
+      <table class="m-table">
+        <thead><tr><th>Shipment</th><th>Mode</th><th>Route</th><th>Key date</th><th>Needs</th><th>Handled by</th></tr></thead>
+        <tbody>
+          <tr><td><a href="ShipmentDetail.html" style="color: #F3F2EF">KCS-10318</a></td><td>Sea · FCL</td><td>Ningbo → Jebel Ali</td><td class="m-num">Arrives 29 Oct</td><td><span class="m-chip m-chip--crit"><i></i>Commercial invoice missing</span></td><td>Shipment Controller</td></tr>
+          <tr><td>KCS-10342</td><td>Sea · FCL</td><td>Jebel Ali → Mundra</td><td class="m-num">Sails 30 Oct</td><td><span class="m-chip m-chip--warn"><i></i>Weight mismatch on B/L</span></td><td>Documentation Officer</td></tr>
+          <tr><td>KCS-10377</td><td>Air</td><td>Dubai → Frankfurt</td><td class="m-num">Ready 29 Oct</td><td><span class="m-chip m-chip--accent"><i></i>Quote awaiting approval</span></td><td>Pricing Officer</td></tr>
+          <tr><td>KCS-10291</td><td>Road</td><td>Jebel Ali → Riyadh</td><td>At Batha border</td><td><span class="m-chip m-chip--warn"><i></i>Customs papers requested</span></td><td>Shipment Controller</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+</div>
+</body>
+</html>
