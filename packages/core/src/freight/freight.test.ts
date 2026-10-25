@@ -1,0 +1,472 @@
+import { describe, expect, it } from 'vitest';
+import {
+  airChargeable,
+  lclChargeable,
+  payloadWarning,
+  pieceCm,
+  roadChargeable,
+  roundUpTo,
+} from './chargeable';
+import {
+  applyMargin,
+  buildOptions,
+  chargeSides,
+  convertMinor,
+  costLines,
+  marginFloor,
+  marginRuleFor,
+  markupPercent,
+  quoteChecks,
+  quoteValidUntil,
+  type LocalCharge,
+  type MarginRule,
+  type PricingInput,
+} from './quote';
+import { freightCharge, laneRates, surchargeCharges, type RateRow } from './rates';
+
+// 09 §1.5: the Q-1194 rate rows exactly (D3) and the AEDXB air-export local charge.
+const lufthansa: RateRow = {
+  id: 'r-lh',
+  mode: 'air',
+  originCode: 'AEDXB',
+  destinationCode: 'DEFRA',
+  viaCode: null,
+  carrierName: 'Lufthansa Cargo',
+  service: 'direct',
+  transitDays: 1,
+  unit: 'per_kg',
+  breaks: [
+    { minQty: 0, priceMinor: 1580 },
+    { minQty: 45, priceMinor: 1240 },
+    { minQty: 100, priceMinor: 1060 },
+    { minQty: 300, priceMinor: 920 },
+    { minQty: 500, priceMinor: 890 },
+    { minQty: 1000, priceMinor: 840 },
+  ],
+  minChargeMinor: 35_000,
+  currency: 'AED',
+  surcharges: [
+    { code: 'FSC', name: 'Fuel surcharge', basis: 'per_kg', amountMinor: 185, currency: 'AED' },
+    { code: 'SSC', name: 'Security surcharge', basis: 'per_kg', amountMinor: 45, currency: 'AED' },
+  ],
+  validFrom: '2026-10-01',
+  validTo: '2026-10-31',
+};
+const qatar: RateRow = {
+  ...lufthansa,
+  id: 'r-qr',
+  viaCode: 'QADOH',
+  viaName: 'Doha',
+  carrierName: 'Qatar Airways Cargo',
+  service: 'transshipment',
+  transitDays: 2,
+  breaks: [
+    { minQty: 0, priceMinor: 1390 },
+    { minQty: 45, priceMinor: 1080 },
+    { minQty: 100, priceMinor: 890 },
+    { minQty: 300, priceMinor: 760 },
+    { minQty: 500, priceMinor: 735 },
+    { minQty: 1000, priceMinor: 695 },
+  ],
+  minChargeMinor: 30_000,
+};
+const originHandling: LocalCharge = {
+  locationCode: 'AEDXB',
+  mode: 'air',
+  direction: 'export',
+  code: 'DOC',
+  name: 'Origin handling and documents',
+  basis: 'per_shipment',
+  amountMinor: 35_000,
+  currency: 'AED',
+  vatCategory: 'zero',
+  active: true,
+};
+const AL_MAJID = 'org-al-majid';
+const marginRules: MarginRule[] = [
+  {
+    scope: 'default',
+    mode: null,
+    customerId: null,
+    originCode: null,
+    destinationCode: null,
+    markupType: 'percent',
+    markupValue: 14,
+    minMarginMinor: null,
+    floorPercent: null,
+    priority: 0,
+  },
+  {
+    scope: 'customer',
+    mode: null,
+    customerId: AL_MAJID,
+    originCode: null,
+    destinationCode: null,
+    markupType: 'percent',
+    markupValue: 14,
+    minMarginMinor: null,
+    floorPercent: 10,
+    priority: 0,
+  },
+];
+const fx = { base: 'AED', rates: { USD: 3.6725, EUR: 4.0 } };
+const q1194: PricingInput = {
+  mode: 'air',
+  direction: 'export',
+  originCode: 'AEDXB',
+  destinationCode: 'DEFRA',
+  incoterm: null,
+  customerId: AL_MAJID,
+  chargeableQty: 480,
+  containers: 0,
+  volumeCbm: 2.88,
+  currency: 'AED',
+  fx,
+  localCharges: [
+    originHandling,
+    { ...originHandling, direction: 'import', code: 'THC', name: 'Terminal handling (import)' },
+  ],
+};
+
+describe('chargeable quantities (03 §5.1–5.3)', () => {
+  it.each([
+    // [label, gross, pieces, divisor, chargeable]
+    ['Q-1194: volumetric 480 beats 420 actual', 420, [{ l: 120, w: 80, h: 100, qty: 3 }], 6000, 480],
+    ['actual wins', 600, [{ l: 120, w: 80, h: 100, qty: 3 }], 6000, 600],
+    ['rounds up to the next 0.5 kg', 10, [{ l: 50, w: 40, h: 31, qty: 1 }], 6000, 10.5],
+    ['an exact half stays', 10.5, [], 6000, 10.5],
+    [
+      'two cargo lines add their volumetric weights',
+      100,
+      [
+        { l: 120, w: 80, h: 100, qty: 1 },
+        { l: 60, w: 40, h: 50, qty: 2 },
+      ],
+      6000,
+      200,
+    ],
+    ['metres convert to cm', 420, [{ l: 1.2, w: 0.8, h: 1.0, qty: 3, unit: 'm' as const }], 6000, 480],
+    ['express divisor 5000', 100, [{ l: 120, w: 80, h: 100, qty: 1 }], 5000, 192],
+  ])('%s', (_label, grossKg, pieces, divisor, expected) => {
+    expect(airChargeable({ grossKg, pieces, divisor }).chargeableKg).toBe(expected);
+  });
+
+  it('writes the check line the approval shows', () => {
+    const r = airChargeable({ grossKg: 420, pieces: [{ l: 120, w: 80, h: 100, qty: 3 }], divisor: 6000 });
+    expect(r.formula).toBe('3 × 120×80×100 cm ÷ 6,000 = 480 kg chargeable');
+    expect(r.volumeCbm).toBeCloseTo(2.88);
+    const heavy = airChargeable({
+      grossKg: 612.3,
+      pieces: [{ l: 120, w: 80, h: 100, qty: 3 }],
+      divisor: 6000,
+    });
+    expect(heavy.chargeableKg).toBe(612.5);
+    expect(heavy.formula).toBe(
+      '3 × 120×80×100 cm ÷ 6,000 = 480 kg; actual 612.3 kg is higher: 612.5 kg chargeable',
+    );
+  });
+
+  it('inches round to the nearest cm before computing', () => {
+    expect(pieceCm({ l: 48, w: 40, h: 40, qty: 1, unit: 'in' })).toEqual({ l: 122, w: 102, h: 102, qty: 1 });
+  });
+
+  it('never turns floating-point dust into the next step', () => {
+    expect(roundUpTo(480.0000000001, 0.5)).toBe(480);
+    expect(roundUpTo(480.01, 0.5)).toBe(480.5);
+  });
+
+  it.each([
+    ['volume wins', 2000, 5.2, 5.2],
+    ['weight wins', 6400, 3.1, 6.4],
+    ['the 1 W/M minimum', 300, 0.4, 1],
+    ['two decimals, rounded up', 1234, 1.231, 1.24],
+  ])('LCL W/M: %s', (_l, grossKg, volumeCbm, expected) => {
+    expect(lclChargeable({ grossKg, volumeCbm }).revenueTons).toBe(expected);
+  });
+
+  it('road part loads use the sheet divisor in whole kg', () => {
+    expect(
+      roadChargeable({ grossKg: 200, pieces: [{ l: 120, w: 100, h: 100, qty: 1 }], divisor: 3000 })
+        .chargeableKg,
+    ).toBe(400);
+  });
+
+  it('warns when a container is over its typical payload', () => {
+    expect(payloadWarning(27_000, [{ type: '20GP', count: 1 }])).toBe(
+      '27,000 kg is over 26,500 kg for 1 × 20GP: check the weight',
+    );
+    expect(payloadWarning(40_000, [{ type: '40HC', count: 2 }])).toBeNull();
+  });
+});
+
+describe('rates (03 §5.5–5.6)', () => {
+  it.each([
+    ['Q-1194 direct: +300 band, the +500 break is dearer', lufthansa, 480, 441_600, false],
+    ['Q-1194 via Doha', qatar, 480, 364_800, false],
+    ['break-point rule: 490 kg is cheaper at 500 × 8.90', lufthansa, 490, 445_000, true],
+    ['minimum charge', lufthansa, 10, 35_000, false],
+    ['normal rate under 45 kg', lufthansa, 30, 47_400, false],
+    ['top band', lufthansa, 1200, 1_008_000, false],
+  ])('%s', (_label, rate, qty, amount, pivot) => {
+    const c = freightCharge(rate, qty);
+    expect(c.amountMinor).toBe(amount);
+    expect(c.pivot).toBe(pivot);
+  });
+
+  it('describes the charge line', () => {
+    expect(freightCharge(lufthansa, 480).basis).toBe('480 kg × AED 9.20');
+    expect(freightCharge(lufthansa, 490).basis).toBe('500 kg × AED 8.90 (charged at +500 kg break)');
+    expect(freightCharge(lufthansa, 10).basis).toBe('minimum charge');
+  });
+
+  it('surcharges by basis', () => {
+    const rate: RateRow = {
+      ...lufthansa,
+      surcharges: [
+        { code: 'FSC', name: 'Fuel surcharge', basis: 'per_kg', amountMinor: 185, currency: 'AED' },
+        { code: 'BAF', name: 'Bunker', basis: 'per_container', amountMinor: 15_000, currency: 'USD' },
+        { code: 'AWB', name: 'AWB fee', basis: 'per_shipment', amountMinor: 7_500, currency: 'AED' },
+        { code: 'PSS', name: 'Peak season', basis: 'percent_freight', amountMinor: 10, currency: 'AED' },
+      ],
+    };
+    expect(
+      surchargeCharges(rate, { chargeableQty: 480, containers: 2, freightMinor: 441_600 }).map((s) => [
+        s.amountMinor,
+        s.basis,
+      ]),
+    ).toEqual([
+      [88_800, 'AED 1.85/kg'],
+      [30_000, '2 × USD 150.00'],
+      [7_500, 'per shipment'],
+      [44_160, '10% of freight'],
+    ]);
+  });
+
+  it('finds the lane, valid on the ready date; groups only without an exact rate', () => {
+    const dwc = { ...lufthansa, id: 'r-dwc', originCode: 'AEDWC' };
+    const expired = { ...lufthansa, id: 'r-old', validTo: '2026-09-30' };
+    const groups = { AEDXB: ['AEDWC'] };
+    expect(
+      laneRates(
+        [lufthansa, dwc, expired],
+        { mode: 'air', originCode: 'AEDXB', destinationCode: 'DEFRA', readyDate: '2026-10-29' },
+        groups,
+      ),
+    ).toEqual({
+      valid: [lufthansa],
+      expired: [expired],
+    });
+    expect(
+      laneRates(
+        [dwc],
+        { mode: 'air', originCode: 'AEDXB', destinationCode: 'DEFRA', readyDate: '2026-10-29' },
+        groups,
+      ).valid,
+    ).toEqual([dwc]);
+    // The ready date after the sheet ends: no valid rate, the expired one says why.
+    const late = laneRates([lufthansa], {
+      mode: 'air',
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      readyDate: '2026-11-02',
+    });
+    expect(late.valid).toEqual([]);
+    expect(late.expired.map((r) => r.validTo)).toEqual(['2026-10-31']);
+    // Validity is inclusive at both ends.
+    expect(
+      laneRates([lufthansa], {
+        mode: 'air',
+        originCode: 'AEDXB',
+        destinationCode: 'DEFRA',
+        readyDate: '2026-10-31',
+      }).valid,
+    ).toHaveLength(1);
+  });
+});
+
+describe('quote options (03 §5.7, D1, D2)', () => {
+  it('Q-1194 reproduces the mockup exactly', () => {
+    const options = buildOptions({
+      ...q1194,
+      rates: [lufthansa, qatar],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'fastest_first',
+      usualPick: 'cheapest',
+    });
+    expect(
+      options.map((o) => [o.label, o.costMinor, o.totalMinor, o.marginMinor, o.markupPercent, o.recommended]),
+    ).toEqual([
+      ['Option A · direct, 1 day', 587_000, 669_200, 82_200, 14, false],
+      ['Option B · via Doha, 2 days', 510_200, 581_600, 71_400, 14, true],
+    ]);
+    expect(options[0]!.lines.map((l) => [l.label, l.basis, l.costMinor, l.sellMinor])).toEqual([
+      ['Air freight', '480 kg × AED 9.20', 441_600, 503_444],
+      ['Fuel surcharge', 'AED 1.85/kg', 88_800, 101_232],
+      ['Security surcharge', 'AED 0.45/kg', 21_600, 24_624],
+      ['Origin handling and documents', 'per shipment', 35_000, 39_900],
+    ]);
+    // Option B: 5,816.28 → 5,816, the −0.28 absorbed by the freight line.
+    expect(options[1]!.lines[0]!.sellMinor).toBe(415_844);
+    for (const o of options) expect(o.lines.reduce((s, l) => s + l.sellMinor, 0)).toBe(o.totalMinor);
+  });
+
+  it.each([
+    [
+      'half up at .50',
+      [{ code: 'FRT', label: 'f', basis: '', costMinor: 10_000, vatCategory: 'zero' as const }],
+      0.5,
+      1,
+      10_100,
+    ],
+    [
+      'under half rounds down',
+      [{ code: 'FRT', label: 'f', basis: '', costMinor: 10_000, vatCategory: 'zero' as const }],
+      0.49,
+      1,
+      10_000,
+    ],
+    [
+      'nearest 10',
+      [{ code: 'FRT', label: 'f', basis: '', costMinor: 100_000, vatCategory: 'zero' as const }],
+      14,
+      10,
+      114_000,
+    ],
+    [
+      'nearest 50, half up',
+      [{ code: 'FRT', label: 'f', basis: '', costMinor: 102_600, vatCategory: 'zero' as const }],
+      0,
+      50,
+      105_000,
+    ],
+  ])('option total rounding: %s', (_label, lines, pct, roundTo, total) => {
+    expect(
+      applyMargin(lines, { markupType: 'percent', markupValue: pct, minMarginMinor: null }, roundTo)
+        .totalMinor,
+    ).toBe(total);
+  });
+
+  it('fixed markup and a minimum margin go on the freight line', () => {
+    const lines = [
+      { code: 'FRT', label: 'f', basis: '', costMinor: 100_000, vatCategory: 'zero' as const },
+      { code: 'DOC', label: 'd', basis: '', costMinor: 20_000, vatCategory: 'zero' as const },
+    ];
+    const fixed = applyMargin(lines, { markupType: 'fixed', markupValue: 25_000, minMarginMinor: null }, 1);
+    expect(fixed.lines.map((l) => l.sellMinor)).toEqual([125_000, 20_000]);
+    const floor = applyMargin(lines, { markupType: 'percent', markupValue: 5, minMarginMinor: 30_000 }, 1);
+    expect(floor.marginMinor).toBe(30_000);
+    expect(floor.totalMinor).toBe(150_000);
+  });
+
+  it('picks the margin rule: lane > customer > mode > default, then priority', () => {
+    const lane: MarginRule = {
+      ...marginRules[0]!,
+      scope: 'lane',
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      markupValue: 9,
+    };
+    const mode: MarginRule = { ...marginRules[0]!, scope: 'mode', mode: 'air', markupValue: 12 };
+    const q = { mode: 'air' as const, customerId: AL_MAJID, originCode: 'AEDXB', destinationCode: 'DEFRA' };
+    expect(marginRuleFor([...marginRules, mode, lane], q)?.markupValue).toBe(9);
+    expect(marginRuleFor([...marginRules, mode], q)?.scope).toBe('customer');
+    expect(marginRuleFor([marginRules[0]!, mode], q)?.markupValue).toBe(12);
+    expect(marginRuleFor([marginRules[0]!, mode], { ...q, mode: 'road' })?.scope).toBe('default');
+    expect(marginRuleFor([], q)).toBeNull();
+    expect(marginFloor(marginRules, AL_MAJID, 8)).toBe(10);
+    expect(marginFloor(marginRules, 'someone-else', 8)).toBe(8);
+  });
+
+  it('local charges follow the direction and the incoterm', () => {
+    expect(chargeSides('export', null)).toEqual({ origin: true, destination: false });
+    expect(chargeSides('export', 'DAP')).toEqual({ origin: true, destination: true });
+    expect(chargeSides('import', 'FOB')).toEqual({ origin: false, destination: true });
+    expect(chargeSides('import', 'EXW')).toEqual({ origin: true, destination: true });
+    // Q-1194: only the AEDXB air-export charge, never the import THC (09 §1.5).
+    expect(costLines(lufthansa, q1194).lines.map((l) => l.code)).toEqual(['FRT', 'FSC', 'SSC', 'DOC']);
+  });
+
+  it('converts partner currencies with the FX table and refuses an unknown one', () => {
+    expect(convertMinor(284_000, 'USD', 'AED', fx)).toBe(1_042_990);
+    expect(convertMinor(100_000, 'AED', 'USD', fx)).toBe(27_229);
+    expect(convertMinor(100, 'GBP', 'AED', fx)).toBeNull();
+    expect(() => costLines({ ...lufthansa, currency: 'GBP' }, q1194)).toThrow('No exchange rate for GBP');
+  });
+
+  it('orders options, caps them and recommends the usual pick', () => {
+    const third: RateRow = {
+      ...qatar,
+      id: 'r-ek',
+      carrierName: 'Emirates SkyCargo',
+      viaCode: null,
+      service: 'direct',
+      transitDays: 1,
+      breaks: [{ minQty: 0, priceMinor: 1000 }],
+    };
+    const base = {
+      ...q1194,
+      rates: [lufthansa, qatar, third],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      usualPick: 'cheapest' as const,
+    };
+    const cheapFirst = buildOptions({ ...base, maxOptions: 2, order: 'cheapest_first' });
+    expect(cheapFirst.map((o) => o.carrier)).toEqual(['Qatar Airways Cargo', 'Lufthansa Cargo']);
+    expect(cheapFirst.map((o) => o.id)).toEqual(['A', 'B']);
+    expect(
+      buildOptions({ ...base, maxOptions: 3, order: 'fastest_first', usualPick: 'fastest' }).find(
+        (o) => o.recommended,
+      )?.transitDays,
+    ).toBe(1);
+    expect(
+      buildOptions({ ...base, maxOptions: 3, order: 'fastest_first', usualPick: 'direct' }).find(
+        (o) => o.recommended,
+      )?.routing,
+    ).toBe('direct');
+  });
+
+  it('markup is margin over cost (D2)', () => {
+    expect(markupPercent(71_400, 510_200)).toBe(14);
+    expect(markupPercent(0, 0)).toBe(0);
+  });
+
+  it('validity is the earlier of the quote days and the rates', () => {
+    expect(quoteValidUntil('2026-10-27', 7, [{ rateValidTo: '2026-10-31' }])).toBe('2026-10-31');
+    expect(quoteValidUntil('2026-10-20', 7, [{ rateValidTo: '2026-10-31' }])).toBe('2026-10-27');
+  });
+
+  it('the four Q-1194 checks pass; problems show as warnings or failures', () => {
+    const options = buildOptions({
+      ...q1194,
+      rates: [lufthansa, qatar],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'fastest_first',
+      usualPick: 'cheapest',
+    });
+    const base = {
+      readyDate: '2026-10-29',
+      validUntil: '2026-10-31',
+      options,
+      isHazardous: false,
+      specialHandling: false,
+      chargeableFormula: '3 × 120×80×100 cm ÷ 6,000 = 480 kg chargeable',
+      floorPercent: 10,
+      customerName: 'Al Majid Trading',
+    };
+    expect(quoteChecks(base).map((c) => [c.result, c.message])).toEqual([
+      ['pass', 'Rates still valid on the ready date'],
+      ['pass', 'Not hazardous; no special handling'],
+      ['pass', '3 × 120×80×100 cm ÷ 6,000 = 480 kg chargeable'],
+      ['pass', 'Margin above this customer’s 10% floor'],
+    ]);
+    const bad = quoteChecks({ ...base, readyDate: '2026-11-02', isHazardous: true, floorPercent: 15 });
+    expect(bad.map((c) => c.result)).toEqual(['fail', 'fail', 'pass', 'warn']);
+  });
+});
