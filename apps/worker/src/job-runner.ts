@@ -1,9 +1,17 @@
 import { newTraceId } from '@marsa/core/trace';
-import { runWithContext, type Logger } from '@marsa/observability';
+import { recordErrorEvent, recordJobEvent, type JobEventInput, type SystemDb } from '@marsa/db';
+import {
+  describeError,
+  errorFingerprint,
+  getContext,
+  runWithContext,
+  type Logger,
+} from '@marsa/observability';
 import type { Job } from 'pg-boss';
 
 // Every job carries { tenantId?, traceId?, ... } (04-architecture §5). The wrapper restores the trace
-// context so logs, audit rows and AI calls made by the handler share the job's traceId.
+// context so logs, audit rows and AI calls made by the handler share the job's traceId, and records each
+// run in job_events (started, succeeded, retrying, failed) and each failure in error_events (07 §3).
 
 export interface JobPayload {
   traceId?: string;
@@ -13,25 +21,92 @@ export interface JobPayload {
 
 export type JobHandler<T extends JobPayload> = (job: Job<T>) => Promise<void>;
 
-export function wrapHandler<T extends JobPayload>(name: string, log: Logger, handler: JobHandler<T>) {
+export interface RunnerDeps {
+  log: Logger;
+  system: () => SystemDb;
+}
+
+export interface JobOptions {
+  /** The queue's retry limit: a failure below it is "retrying", at it "failed". */
+  retryLimit: number;
+  /** Frequent housekeeping jobs (the heartbeat) record failures only. */
+  recordSuccess?: boolean;
+}
+
+export function wrapHandler<T extends JobPayload>(
+  name: string,
+  deps: RunnerDeps,
+  options: JobOptions,
+  handler: JobHandler<T>,
+) {
+  const { log } = deps;
+  const record = async (event: Omit<JobEventInput, 'jobName' | 'traceId' | 'tenantId' | 'parentJobId'>) => {
+    const ctx = getContext()!;
+    try {
+      await recordJobEvent(deps.system(), {
+        ...event,
+        jobName: name,
+        traceId: ctx.traceId,
+        tenantId: ctx.tenantId ?? null,
+        parentJobId: ctx.parentJobId ?? null,
+      });
+    } catch (err) {
+      log.warn({ event: 'job_events.write_failed', err });
+    }
+  };
+  const recordError = async (err: unknown, attempt: number, final: boolean) => {
+    const ctx = getContext()!;
+    const { type, message, stack } = describeError(err);
+    try {
+      await recordErrorEvent(deps.system(), {
+        fingerprint: errorFingerprint({ type, message, stack }),
+        tenantId: ctx.tenantId ?? null,
+        traceId: ctx.traceId,
+        service: 'worker',
+        kind: 'job',
+        message: `${type}: ${message}`,
+        stack: stack ?? null,
+        context: { job: name, jobId: ctx.job?.id, attempt, final },
+      });
+    } catch (writeErr) {
+      log.warn({ event: 'error_events.write_failed', err: writeErr });
+    }
+  };
+
   return async (jobs: Job<T>[]): Promise<void> => {
     for (const job of jobs) {
       const data = (job.data ?? {}) as T;
+      const attempt = job.retryCount + 1;
       await runWithContext(
         {
           traceId: data.traceId ?? newTraceId(),
           tenantId: data.tenantId ?? null,
           parentJobId: data.parentJobId ?? null,
-          job: { name, id: job.id, attempt: job.retryCount + 1 },
+          job: { name, id: job.id, attempt },
         },
         async () => {
           const started = Date.now();
           log.debug({ event: 'job.started' });
+          if (options.recordSuccess !== false) await record({ jobId: job.id, status: 'started', attempt });
           try {
             await handler(job);
-            log.info({ event: 'job.succeeded', durationMs: Date.now() - started });
+            const durationMs = Date.now() - started;
+            log.info({ event: 'job.succeeded', durationMs });
+            if (options.recordSuccess !== false) {
+              await record({ jobId: job.id, status: 'succeeded', attempt, durationMs });
+            }
           } catch (err) {
-            log.error({ event: 'job.failed', durationMs: Date.now() - started, err });
+            const durationMs = Date.now() - started;
+            const final = job.retryCount >= options.retryLimit;
+            log[final ? 'error' : 'warn']({ event: final ? 'job.failed' : 'job.retrying', durationMs, err });
+            await record({
+              jobId: job.id,
+              status: final ? 'failed' : 'retrying',
+              attempt,
+              durationMs,
+              error: describeError(err).message,
+            });
+            await recordError(err, attempt, final);
             throw err;
           }
         },

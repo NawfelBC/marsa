@@ -3,6 +3,7 @@ import { acceptTraceId } from '@marsa/core/trace';
 import { getContext, runWithContext, type RunContext } from '@marsa/observability';
 import { headers } from 'next/headers';
 import { clientIpFrom } from './auth-policy';
+import { controlFlowStatus, logError, logRequest, shouldLog } from './observe';
 import { env } from './server';
 
 /**
@@ -19,9 +20,58 @@ export async function withRequestContext<T>(
   return runWithContext({ ...extra, traceId: acceptTraceId(incoming) }, fn);
 }
 
-/** Wraps a server action so everything it does shares the request's traceId. */
+/**
+ * Wraps a server action so everything it does shares the request's traceId, and records it in the
+ * request log (actions always mutate) and any failure in error_events.
+ */
 export function tracedAction<A extends unknown[], R>(fn: (...args: A) => Promise<R>) {
-  return async (...args: A): Promise<R> => withRequestContext(() => fn(...args));
+  return async (...args: A): Promise<R> =>
+    withRequestContext(async () => {
+      const path = (await headers()).get(PATH_HEADER) ?? 'action';
+      return observed('POST', path, 'action', async () => {
+        const result = await fn(...args);
+        return { result, status: 200 };
+      });
+    });
+}
+
+/** Wraps a route handler: trace context, request log for mutations and failures, error events. */
+export function tracedRoute<Req extends Request, A extends unknown[]>(
+  handler: (request: Req, ...rest: A) => Promise<Response>,
+) {
+  return (request: Req, ...rest: A): Promise<Response> =>
+    withRequestContext(() =>
+      observed(request.method, new URL(request.url).pathname, 'route', async () => {
+        const response = await handler(request, ...rest);
+        return { result: response, status: response.status };
+      }),
+    );
+}
+
+/** The page path the proxy saw (server actions post to the page's URL). */
+export const PATH_HEADER = 'x-marsa-path';
+
+async function observed<R>(
+  method: string,
+  path: string,
+  kind: 'action' | 'route',
+  run: () => Promise<{ result: R; status: number }>,
+): Promise<R> {
+  const started = Date.now();
+  const done = (status: number) =>
+    shouldLog(method, status)
+      ? logRequest({ method, path, status, durationMs: Date.now() - started })
+      : Promise.resolve();
+  try {
+    const { result, status } = await run();
+    await done(status);
+    return result;
+  } catch (err) {
+    const status = controlFlowStatus(err);
+    if (status === null) await logError(err, kind, { method, path });
+    await done(status ?? 500);
+    throw err;
+  }
 }
 
 /** The client IP for audit rows (see clientIpFrom). */
