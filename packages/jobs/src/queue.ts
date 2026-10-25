@@ -61,6 +61,12 @@ export function queuePolicy(name: JobName) {
   };
 }
 
+/** The policy a queue is created with (fixed at creation in pg-boss). */
+export function queueCreatePolicy(name: JobName) {
+  const def: JobDefinition = JOBS[name];
+  return { ...queuePolicy(name), ...(def.policy ? { policy: def.policy } : {}) };
+}
+
 /** pg-boss types its command results as `{}`; at runtime they report how many jobs changed. */
 function affectedOf(result: unknown): number {
   const affected = (result as { affected?: unknown } | null)?.affected;
@@ -84,7 +90,7 @@ export function createQueue(options: { connectionString: string; applicationName
     if (!created.has(name)) {
       created.set(
         name,
-        boss.createQueue(name, queuePolicy(name)).catch(() => undefined),
+        boss.createQueue(name, queueCreatePolicy(name)).catch(() => undefined),
       );
     }
     return created.get(name)!;

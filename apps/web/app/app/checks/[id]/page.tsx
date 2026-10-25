@@ -1,7 +1,7 @@
 import { AE } from '@marsa/core/country';
 import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
-import { formatContainerNumber } from '@marsa/core/shipments';
+import { documentDeadline, formatContainerNumber } from '@marsa/core/shipments';
 import { approvalsRepo, documentsRepo, organizationsRepo, shipmentsRepo, tenantsRepo } from '@marsa/db';
 import {
   Button,
@@ -119,11 +119,9 @@ export default async function DocumentCheckPage({
         ? `All ${view.fieldCount} fields match`
         : 'Nothing to fix'
       : `${open} mismatch${open === 1 ? '' : 'es'} ${draft ? `before the ${docWord} is final` : `on ${shipment.ref}`}`;
-  const deadline =
-    [shipment.direction === 'export' ? shipment.etd : shipment.eta].find((d) => d && d > now) ?? null;
-  const event =
-    shipment.direction === 'export' ? (shipment.mode === 'air' ? 'departure' : 'sailing') : 'arrival';
-  const urgency = open > 0 && deadline ? `Fix before ${shortDate(deadline, timeZone)} ${event}` : null;
+  const deadline = documentDeadline(shipment, now);
+  const urgency =
+    open > 0 && deadline ? `Fix before ${shortDate(deadline.at, timeZone)} ${deadline.event}` : null;
   const container = shipment.containers[0]?.number ?? null;
   const route = [shipment.originName, shipment.destinationName].filter(Boolean).join(' → ');
   const context = [shipment.ref, customer ? displayOrganizationName(customer.name) : null, route]
@@ -324,6 +322,7 @@ export default async function DocumentCheckPage({
                 <div className="m-cluster" style={{ gap: 8 }}>
                   <MarkCorrectButton
                     id={id}
+                    checkIds={view.openMismatches.map((r) => r.id)}
                     label={`Mark ${docWord} as correct`}
                     docLabel={`${draft ? 'draft ' : ''}${docWord}`}
                     actingAs={actingAs}
@@ -414,6 +413,7 @@ export default async function DocumentCheckPage({
                 <>
                   <MarkCorrectButton
                     id={id}
+                    checkIds={view.openMismatches.map((r) => r.id)}
                     label={`${docWord === 'B/L' ? 'B/L' : 'It'} is correct`}
                     docLabel={`${draft ? 'draft ' : ''}${docWord}`}
                     actingAs={actingAs}

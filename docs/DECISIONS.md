@@ -187,3 +187,28 @@ Format: date · decision · reason · how to reverse.
   - **Unreadable files:** a password-protected, damaged or unsupported file is a failed document with the reason, and a code-written `send_email` approval asks the sender to resend it (`resend_file:{fileId}`).
   - **Identification below the review threshold** leaves the document in `needs_review` without extraction; identified types without an extraction schema (export declaration, permit…) count for their requirement as `extracted`.
   - · 02 §3.2, §2.7, 03 §3.2. · `packages/crew/src/documentation-officer`, `packages/db/src/repos/documents.ts`.
+- **B55 (2026-10-25) · M6 review resolutions.**
+  - **Never a silent pass (H1):** a mismatch counts as corrected only when every document in it still gives a usable value. A newer version read too unclearly, or one without the field, leaves it open. Open mismatches are never dismissed because a field stopped being compared.
+  - **Unsure document types (H2):** a document identified below the review threshold only gets its shipment. It never supersedes a version or satisfies a requirement until a person confirms it.
+  - **Retry after an outage (H3):** documents left `failed` with the shared "Waiting for AI" note (`@marsa/core/copy`) are read again by a retry.
+  - **Wrong shipment (H4):** a document whose references belong to another shipment never fills this shipment's references. The check flags it with a relink hint, and no one outside is emailed about it.
+  - **Confidence (M1):** a value read below the accepted threshold softens only a disagreement it takes part in. If the clearly read values still disagree, the result is a fail.
+  - **Shipment record (M2):** when the documents agree and only the record differs, the result is a warning ("the documents say …; the shipment record says …"), not a request to the carrier.
+  - **One request per document to correct (M3):** each request goes to that document's issuer, keyed by shipment, document and the values. This refines B54's "one open request per shipment": a carrier is never asked to fix the shipper's invoice.
+  - **Concurrency (M4):** `shipment.check_documents` runs on a `stately` queue keyed by shipment (one waiting and one running check). Sends while a check waits fold into it, so two checks never overlap and the last file is always checked. "Mark as correct" takes the same per-shipment lock as a check run. The worker recreates a queue whose policy changed.
+  - **Versions (M5):** versions follow file arrival order. An older file read late becomes history at once.
+  - **Mixed PDFs (M6):** a segment whose pages lack a text layer is treated as a scan, so the quote check is skipped.
+  - **Flags (M7):** a check clears `attention`/`blocked` only when it resolved mismatches that were open before. An executed `accept_as_is` clears it too.
+  - **No re-drafting (M8):** the AI is asked for the correction email only when no approval holds that request's key.
+  - **Low-severity fixes:**
+    - "Mark as correct" accepts only the mismatches the person saw.
+    - In kilogram fields, a weight quoted in lbs or tonnes must be the converted number.
+    - PDFs that only restrict printing or copying are read; only a password to open is refused.
+    - A copy of a file already read, arriving on another shipment, is read from the first copy and counts there.
+    - The request to resend a file names the actual problem.
+    - One deadline rule everywhere (`documentDeadline`).
+    - A warning that becomes a fail raises the event.
+    - An accepted row that was set aside reappears as accepted.
+    - Grouping requires agreement with every member of a group.
+  - **Deferred:** splitting identification of files over 30 pages into chunks (06 §5). Files are capped at 60 pages and are identified in one call.
+  - · Independent M6 review (4 high, 8 medium, 9 low). · Per item in the code and `pipeline.int.test.ts` ("review fixes").

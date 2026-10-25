@@ -1,10 +1,11 @@
 import type { FieldResult } from '@marsa/core/crosscheck';
 import { mergeCheck } from '@marsa/core/crosscheck-merge';
+import { WAITING_FOR_AI_DOCUMENT } from '@marsa/core/copy';
 import { COMPARED_TYPES, unclearPaths } from '@marsa/core/crosscheck-sources';
 import type { DocType, DocumentStatus, StatusFlag } from '@marsa/core/enums';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
-import { checkDetails } from './check-details';
+import { checkDetails, otherBlocker } from './check-details';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -143,7 +144,11 @@ export async function startExtraction(scope: TenantDb, id: string): Promise<bool
         scope,
         documents.tenantId,
         eq(documents.id, id),
-        inArray(documents.status, ['received', 'extracting']),
+        or(
+          inArray(documents.status, ['received', 'extracting']),
+          // Left waiting by an AI outage: a retry reads it again (02 §4.8).
+          and(eq(documents.status, 'failed'), eq(documents.failureReason, WAITING_FOR_AI_DOCUMENT)),
+        ),
       ),
     )
     .returning({ id: documents.id });
@@ -241,13 +246,28 @@ export async function attachToShipment(
       .update(documents)
       .set({ shipmentId: shipment.id })
       .where(tenantWhere(tx, documents.tenantId, eq(documents.id, doc.id)));
-    if (doc.duplicateOfId || doc.status === 'failed' || doc.docType === 'other') {
+    // A duplicate, an unreadable file, or a document whose type is unsure (needs review, nothing read)
+    // changes nothing but its shipment: it never replaces a real version or satisfies a requirement.
+    const typeUnsure = doc.status === 'needs_review' && doc.extracted === null;
+    if (doc.duplicateOfId || doc.status === 'failed' || doc.docType === 'other' || typeUnsure) {
       return { attached: true, requirementId: null, supersededId: null };
     }
 
-    const previous = await unwrap(tx)
-      .select({ id: documents.id })
+    // Versions follow the order the files arrived, not the order they finished reading (review M5).
+    const [own] = await unwrap(tx)
+      .select({ arrived: files.createdAt })
+      .from(files)
+      .where(tenantWhere(tx, files.tenantId, eq(files.id, doc.fileId)))
+      .limit(1);
+    const versions = await unwrap(tx)
+      .select({
+        id: documents.id,
+        arrived: files.createdAt,
+        status: documents.status,
+        extracted: documents.extracted,
+      })
       .from(documents)
+      .innerJoin(files, and(eq(files.id, documents.fileId), eq(files.tenantId, documents.tenantId)))
       .where(
         tenantWhere(
           tx,
@@ -260,6 +280,19 @@ export async function attachToShipment(
           ne(documents.status, 'failed'),
         ),
       );
+    const usable = versions.filter((c) => !(c.status === 'needs_review' && c.extracted === null));
+    const newer = usable
+      .filter((c) => own && c.arrived > own.arrived)
+      .sort((a, b) => b.arrived.getTime() - a.arrived.getTime())[0];
+    if (newer) {
+      // A later version is already here: this one is history from the start.
+      await unwrap(tx)
+        .update(documents)
+        .set({ supersededById: newer.id })
+        .where(tenantWhere(tx, documents.tenantId, eq(documents.id, doc.id)));
+      return { attached: true, requirementId: null, supersededId: null };
+    }
+    const previous = usable;
     if (previous.length > 0) {
       await unwrap(tx)
         .update(documents)
@@ -416,6 +449,11 @@ export async function saveCrossCheck(
               resolution: existing.resolution,
               fingerprint:
                 typeof existing.details.fingerprint === 'string' ? existing.details.fingerprint : '',
+              docTypes: Array.isArray(existing.details.values)
+                ? (existing.details.values as Array<{ documentId: unknown; docType: string }>)
+                    .filter((v) => v.documentId !== null)
+                    .map((v) => v.docType)
+                : [],
             }
           : null,
         r,
@@ -456,6 +494,7 @@ export async function saveCrossCheck(
       if (write.reopened) raised.push(r.field);
       if (write.corrected) corrected.push(r.field);
     }
+    // Matches no longer compared (a document was replaced by one without the field) are set aside.
     const compared = input.results.map((r) => r.field);
     await unwrap(tx)
       .update(checks)
@@ -467,6 +506,8 @@ export async function saveCrossCheck(
           eq(checks.kind, 'doc_crosscheck'),
           eq(checks.subjectType, 'shipment'),
           eq(checks.subjectId, input.shipmentId),
+          // An open mismatch stays open until a readable document resolves it (review H1).
+          ne(checks.status, 'open'),
           ne(checks.status, 'dismissed'),
           compared.length ? notInArray(checks.field, compared) : undefined,
         ),
@@ -526,6 +567,10 @@ export async function acceptDifference(
   input: { shipmentId: string; checkIds: string[]; reason: string; userId: string; now: Date },
 ): Promise<string[]> {
   return inTransaction(scope, async (tx) => {
+    // The same lock as a check run, so a run in flight cannot reopen what the person just accepted.
+    await unwrap(tx).execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`crosscheck:${tx.tenantId}:${input.shipmentId}`}))`,
+    );
     const rows = await unwrap(tx)
       .update(checks)
       .set({
@@ -764,12 +809,20 @@ export async function fillShipmentRefs(
 
 /**
  * The shipment's flag after a cross-check (02 §3.2 step 8, §2.7): an open mismatch makes it `attention`,
- * or `blocked` when its deadline is within 48 hours; when none is left it goes back to `ok` unless
- * another blocker remains (another open failed check, or a required document overdue).
+ * or `blocked` when its deadline is within 48 hours; when the last one is resolved it goes back to `ok`
+ * unless another blocker remains (another open failed check, or a required document overdue). A flag
+ * raised for something else (a border hold) is left alone.
  */
 export async function applyMismatchFlag(
   scope: TenantDb,
-  input: { shipmentId: string; openFails: number; blocking: boolean; now: Date },
+  input: {
+    shipmentId: string;
+    openFails: number;
+    blocking: boolean;
+    now: Date;
+    /** Mismatches were open before: only then may the flag clear (it may have been set for other reasons). */
+    hadOpenFails: boolean;
+  },
 ): Promise<StatusFlag | null> {
   return inTransaction(scope, async (tx) => {
     const [s] = await unwrap(tx)
@@ -783,35 +836,8 @@ export async function applyMismatchFlag(
     if (input.openFails > 0) {
       if (input.blocking) next = 'blocked';
       else if (s.flag === 'ok') next = 'attention';
-    } else if (s.flag === 'attention' || s.flag === 'blocked') {
-      const [otherCheck] = await unwrap(tx)
-        .select({ id: checks.id })
-        .from(checks)
-        .where(
-          tenantWhere(
-            tx,
-            checks.tenantId,
-            eq(checks.subjectType, 'shipment'),
-            eq(checks.subjectId, input.shipmentId),
-            eq(checks.status, 'open'),
-            eq(checks.result, 'fail'),
-          ),
-        )
-        .limit(1);
-      const [overdue] = await unwrap(tx)
-        .select({ id: documentRequirements.id })
-        .from(documentRequirements)
-        .where(
-          tenantWhere(
-            tx,
-            documentRequirements.tenantId,
-            eq(documentRequirements.shipmentId, input.shipmentId),
-            eq(documentRequirements.status, 'missing'),
-            lt(documentRequirements.dueAt, input.now),
-          ),
-        )
-        .limit(1);
-      if (!otherCheck && !overdue) next = 'ok';
+    } else if (input.hadOpenFails && (s.flag === 'attention' || s.flag === 'blocked')) {
+      if (!(await otherBlocker(tx, input.shipmentId, input.now))) next = 'ok';
     }
     if (next !== s.flag) {
       await unwrap(tx)
@@ -890,4 +916,21 @@ export async function shipmentOfCheck(scope: TenantDb, id: string): Promise<stri
     )
     .limit(1);
   return check?.shipmentId ?? null;
+}
+
+/** The approval holding this natural key (live, or already sent), so nothing is drafted again. */
+export async function approvalForKey(scope: TenantDb, idempotencyKey: string): Promise<string | null> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.idempotencyKey, idempotencyKey),
+        inArray(approvals.status, ['pending', 'approved', 'executing', 'executed', 'copied', 'failed']),
+      ),
+    )
+    .limit(1);
+  return row?.id ?? null;
 }

@@ -7,6 +7,7 @@ import {
   type LlmFile,
   type PromptKey,
 } from '@marsa/ai';
+import { WAITING_FOR_AI_DOCUMENT } from '@marsa/core/copy';
 import { COMPARED_TYPES } from '@marsa/core/crosscheck-sources';
 import type { DocType } from '@marsa/core/enums';
 import { isValidAwbNumber, isValidContainerNumber } from '@marsa/core/refs';
@@ -109,7 +110,8 @@ export async function extractFile(
     await askToResend(deps, {
       fileId: file.id,
       filename: file.filename,
-      reason: prepared.error.message,
+      reason: prepared.error.reason,
+      message: prepared.error.message,
       found,
     });
     await writeAudit(scope, {
@@ -134,7 +136,26 @@ export async function extractFile(
   if (docs.length === 0) {
     // The same file sent twice (edge case 11): a duplicate version of what was read, no new checks.
     const earlier = await documentsRepo.earlierCopy(scope, { fileId: file.id, sha256: file.sha256 });
-    if (earlier.length > 0) {
+    // The same file again on another shipment (or the first copy was never linked) is read again from
+    // the first copy's extraction, so this shipment's requirement and check see it (no AI needed).
+    const sameShipment = earlier.every((d) => d.shipmentId === shipmentId || shipmentId === null);
+    if (earlier.length > 0 && !sameShipment) {
+      docs = await documentsRepo.createDocuments(scope, {
+        fileId: file.id,
+        messageId: file.messageId,
+        shipmentId,
+        segments: earlier.map((d) => ({
+          docType: d.docType,
+          docTypeConfidence: d.docTypeConfidence,
+          isDraft: d.isDraft,
+          pageStart: d.pageStart,
+          pageEnd: d.pageEnd,
+          status: d.status,
+          extracted: d.extracted,
+          overallConfidence: d.overallConfidence,
+        })),
+      });
+    } else if (earlier.length > 0) {
       const copies = await documentsRepo.createDocuments(scope, {
         fileId: file.id,
         messageId: file.messageId,
@@ -153,60 +174,63 @@ export async function extractFile(
       });
       return { kind: 'duplicate', documentIds: copies.map((c) => c.id), shipmentIds: [] };
     }
-    const identified = await callAi(deps.ai, {
-      ctx,
-      promptKey: 'document.identify_type',
-      input: { filename: file.filename, emailSubject: found.subject ?? null, pageCount: pre.pageCount },
-      files: [llmFile],
-      subject: { type: 'file', id: file.id },
-      jobId: deps.jobId,
-      memoryScope: { organizationId: found.organizationId },
-    });
-    if (!identified.ok) {
-      if (identified.error.retryable) throw new AiUnavailable(identified.error.message);
-      const [row] = await documentsRepo.createDocuments(scope, {
+    if (docs.length === 0) {
+      const identified = await callAi(deps.ai, {
+        ctx,
+        promptKey: 'document.identify_type',
+        input: { filename: file.filename, emailSubject: found.subject ?? null, pageCount: pre.pageCount },
+        files: [llmFile],
+        subject: { type: 'file', id: file.id },
+        jobId: deps.jobId,
+        memoryScope: { organizationId: found.organizationId },
+      });
+      if (!identified.ok) {
+        if (identified.error.retryable) throw new AiUnavailable(identified.error.message);
+        const [row] = await documentsRepo.createDocuments(scope, {
+          fileId: file.id,
+          messageId: file.messageId,
+          shipmentId,
+          segments: [
+            {
+              docType: 'other',
+              docTypeConfidence: null,
+              isDraft: false,
+              pageStart: 1,
+              pageEnd: pre.pageCount,
+              status: 'failed',
+              failureReason: `Could not tell what the file holds: ${identified.error.message}`,
+              aiCallId: identified.aiCallId,
+            },
+          ],
+        });
+        return { kind: 'failed', reason: 'ai', documentId: row!.id, shipmentIds: [] };
+      }
+      docs = await documentsRepo.createDocuments(scope, {
         fileId: file.id,
         messageId: file.messageId,
         shipmentId,
-        segments: [
-          {
-            docType: 'other',
-            docTypeConfidence: null,
-            isDraft: false,
-            pageStart: 1,
-            pageEnd: pre.pageCount,
-            status: 'failed',
-            failureReason: `Could not tell what the file holds: ${identified.error.message}`,
+        segments: identified.data.documents.map((d) => {
+          const readable = PROMPT_TYPE[d.docType] !== undefined;
+          const sure = d.confidence >= thresholds.review;
+          return {
+            docType: d.docType,
+            docTypeConfidence: d.confidence,
+            isDraft: d.isDraft,
+            pageStart: d.pageStart,
+            pageEnd: d.pageEnd,
+            // Types without an extraction schema count for their requirement once identified.
+            status: !sure ? 'needs_review' : readable ? 'received' : 'extracted',
             aiCallId: identified.aiCallId,
-          },
-        ],
+          };
+        }),
       });
-      return { kind: 'failed', reason: 'ai', documentId: row!.id, shipmentIds: [] };
     }
-    docs = await documentsRepo.createDocuments(scope, {
-      fileId: file.id,
-      messageId: file.messageId,
-      shipmentId,
-      segments: identified.data.documents.map((d) => {
-        const readable = PROMPT_TYPE[d.docType] !== undefined;
-        const sure = d.confidence >= thresholds.review;
-        return {
-          docType: d.docType,
-          docTypeConfidence: d.confidence,
-          isDraft: d.isDraft,
-          pageStart: d.pageStart,
-          pageEnd: d.pageEnd,
-          // Types without an extraction schema count for their requirement once identified.
-          status: !sure ? 'needs_review' : readable ? 'received' : 'extracted',
-          aiCallId: identified.aiCallId,
-        };
-      }),
-    });
   }
 
   const shipment = shipmentId ? await shipmentsRepo.getShipment(scope, shipmentId) : null;
   for (const doc of docs) {
-    if (!PROMPT_TYPE[doc.docType] || !['received', 'extracting'].includes(doc.status)) continue;
+    const waiting = doc.status === 'failed' && doc.failureReason === WAITING_FOR_AI_DOCUMENT;
+    if (!PROMPT_TYPE[doc.docType] || !(['received', 'extracting'].includes(doc.status) || waiting)) continue;
     if (!(await documentsRepo.startExtraction(scope, doc.id))) continue;
     await extractOne(deps, {
       doc,
@@ -233,7 +257,9 @@ export async function extractFile(
       now: deps.now,
     });
     if (!attached.attached) continue;
-    await fillRefs(scope, target, doc, thresholds);
+    // A document whose references belong to another shipment must not lend them to this one (review
+    // H4): the cross-check flags it instead.
+    if (!(await refsElsewhere(scope, target, doc))) await fillRefs(scope, target, doc, thresholds);
     if (COMPARED_TYPES.includes(doc.docType as (typeof COMPARED_TYPES)[number])) shipmentIds.add(target);
   }
   const read = docs.filter((d) => d.status !== 'failed');
@@ -301,7 +327,9 @@ async function extractOne(
     return;
   }
   // Evidence against this document's own pages (06 §8.2); scans and images skip the quote check.
-  const pageTexts = pre.pageTexts ? pre.pageTexts.slice(start - 1, end) : null;
+  // A scanned packing list inside a text PDF is a scan too: no usable text, no quote check (review M6).
+  const slice = pre.pageTexts ? pre.pageTexts.slice(start - 1, end) : null;
+  const pageTexts = slice && slice.every((t) => t.replace(/\s/g, '').length >= 40) ? slice : null;
   const checked = verifyEvidence(doc.docType, answer.data, pageTexts);
   const data = checked.data as Record<string, unknown>;
   const unused = lowFields(data, input.thresholds.review);
@@ -365,6 +393,18 @@ async function shipmentFromRefs(scope: TenantDb, doc: documentsRepo.DocumentRow)
   return ids.size === 1 ? [...ids][0]! : null;
 }
 
+/** Whether the document's own references point at another shipment of the tenant. */
+async function refsElsewhere(
+  scope: TenantDb,
+  shipmentId: string,
+  doc: documentsRepo.DocumentRow,
+): Promise<boolean> {
+  const refs = documentRefs(doc.extracted);
+  if (refs.length === 0) return false;
+  const hits = await inboxRepo.shipmentsByReferences(scope, refs);
+  return [...hits.values()].flat().some((id) => id !== shipmentId);
+}
+
 /** A B/L or AWB number read with confidence fills the shipment's empty reference field. */
 async function fillRefs(
   scope: TenantDb,
@@ -390,9 +430,18 @@ async function askToResend(
     fileId: string;
     filename: string;
     reason: string;
+    message: string;
     found: NonNullable<Awaited<ReturnType<typeof documentsRepo.fileForExtraction>>>;
   },
 ) {
+  const ask: Record<string, string> = {
+    encrypted: 'Could you please send it again without a password?',
+    corrupt: 'It seems damaged. Could you please send it again?',
+    too_large: 'Could you please send it again smaller than 25 MB, or in parts?',
+    too_many_pages: 'Could you please send it again split into files of at most 60 pages?',
+    unsupported: 'Could you please send it again as a PDF?',
+    empty: 'It arrived empty. Could you please send it again?',
+  };
   const to = input.found.fromAddress;
   if (!to || !input.found.file.messageId) return;
   const subject = input.found.subject?.trim();
@@ -408,13 +457,13 @@ async function askToResend(
       crewRoleKey: 'documentation_officer',
       kind: 'send_email',
       title: `Ask the sender to resend ${input.filename}`,
-      summary: input.reason,
+      summary: input.message,
       payload: {
         message: {
           channel: 'email',
           to: [{ email: to, name: null, contactId: null }],
           subject: subject ? `Re: ${subject.replace(/^re:\s*/i, '')}` : `Please resend ${input.filename}`,
-          body: `Hello,\n\nThank you for your email. We could not open the attachment ${input.filename} (${input.reason.charAt(0).toLowerCase()}${input.reason.slice(1)}). Could you please send it again as a PDF without a password?\n\nThank you.`,
+          body: `Hello,\n\nThank you for your email. We could not open the attachment ${input.filename} (${input.message.charAt(0).toLowerCase()}${input.message.slice(1)}). ${ask[input.reason] ?? ask.corrupt}\n\nThank you.`,
           inReplyToMessageId: input.found.file.messageId,
         },
       },

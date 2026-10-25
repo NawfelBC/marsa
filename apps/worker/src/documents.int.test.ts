@@ -168,7 +168,7 @@ describe('document.extract and shipment.check_documents', () => {
     expect(sent).toEqual([
       {
         name: 'shipment.check_documents',
-        options: { singletonKey: `check:${shipmentId}`, singletonSeconds: 20, startAfterSeconds: 5 },
+        options: { singletonKey: `check:${shipmentId}`, startAfterSeconds: 5 },
       },
     ]);
     await checkDocumentsJob(deps(answers, sent))(job('shipment.check_documents', { shipmentId, tenantId }));

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  documentDeadline,
   documentCounts,
   grossMarginPercent,
   documentOrder,
@@ -507,5 +508,30 @@ describe('shipmentState edge cases (M2 review)', () => {
     expect(grossMarginPercent(1_425_000, 1_198_000)).toBe(15.9);
     expect(grossMarginPercent(0, 100)).toBeNull();
     expect(grossMarginPercent(1000, 1100)).toBe(-10);
+  });
+});
+
+describe('documentDeadline', () => {
+  const now = new Date('2026-10-27T05:46:00Z');
+  it('the next of departure and arrival, with its word and the 48-hour block', () => {
+    expect(
+      documentDeadline({ mode: 'sea_fcl', etd: new Date('2026-10-30T14:00:00Z'), eta: null }, now),
+    ).toMatchObject({
+      event: 'sailing',
+      blocking: false,
+    });
+    expect(
+      documentDeadline({ mode: 'air', etd: new Date('2026-10-28T10:00:00Z'), eta: null }, now),
+    ).toMatchObject({
+      event: 'departure',
+      blocking: true,
+    });
+    expect(
+      documentDeadline(
+        { mode: 'road', etd: new Date('2026-10-20T00:00:00Z'), eta: new Date('2026-11-02T00:00:00Z') },
+        now,
+      ),
+    ).toMatchObject({ event: 'arrival', blocking: false });
+    expect(documentDeadline({ mode: 'sea_fcl', etd: null, eta: null }, now)).toBeNull();
   });
 });

@@ -114,10 +114,15 @@ function quoteNumbers(quote: string): Array<{ n: number; converted: boolean }> {
   ];
 }
 
-function numberInQuote(value: number, quote: string): boolean {
+function numberInQuote(value: number, quote: string, kilograms: boolean): boolean {
+  // A kilogram field quoted in pounds or tonnes must hold the converted number (02 §3.2 edge case 6): the
+  // raw "40,000" of "40,000 LBS" is not a weight in kilograms.
+  const otherUnit = kilograms && /\blbs?\b|pounds?|\b(mt|tonnes?|tons?)\b/i.test(quote);
   // A converted weight is rounded by the model, so it may be up to 1 kg off.
   return quoteNumbers(quote).some(
-    ({ n, converted }) => Math.abs(n - value) <= Math.max(0.01, converted ? 1 : 0, Math.abs(value) * 0.0001),
+    ({ n, converted }) =>
+      (!otherUnit || converted) &&
+      Math.abs(n - value) <= Math.max(0.01, converted ? 1 : 0, Math.abs(value) * 0.0001),
   );
 }
 
@@ -148,7 +153,7 @@ export function verifyEvidence<T>(
     if (quote && checked) {
       const inQuote =
         typeof field.value === 'number'
-          ? numberInQuote(field.value, quote)
+          ? numberInQuote(field.value, quote, /Kg/.test(path.at(-1) ?? ''))
           : valueInQuote(field.value, quote);
       if (!inQuote) {
         factor *= 0.7;

@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M6 — Documentation Officer and document cross-check** (tasks 1–4 done, task 5 in progress). M0–M5 complete.
-- **Last verified state:** all 8 document suites pass live on Gemini (identify 30/30, B/L, AWB, CI, PL, CoO, arrival notice, DO 25/25 each, reports in docs/evals); recordings replay offline; unit tests, lint and typecheck green.
-- **Next concrete step:** task 5: the Documentation Officer pipeline in `packages/crew/src/documentation-officer` (`extractFile`: preprocess → duplicate by sha256 → identify → extract → `verifyEvidence` → attach to shipment; `checkDocuments`: `crossCheck` → `documentsRepo.saveCrossCheck` → status flag → `resolve_mismatch` approval with `mismatch.draft_correction`), the `document.extract` / `shipment.check_documents` jobs, executor effects for `resolve_mismatch`, integration tests for `documentsRepo` (written, untested) and the pipeline.
+- **Current milestone:** **M7 — Accounts Payable Officer and Invoices** (starting). M0–M6 complete.
+- **Last verified state:** M6 gate passed and the independent review is fixed (see the M6 log, B53–B55); unit, integration (core coverage 96%), build and 128 e2e tests green locally.
+- **Next concrete step:** write the M7 plan (02 §3.4, §2.8; 06 §10 invoice.extract, invoice.map_charge_codes, invoice.draft_supplier_query; 09-demo invoices; 11 M7 gate), then start with the supplier invoice fixtures (INV-20931, INV-5521, INV-77318/77310, AEJEA-55120, INV-3307, 20 clean ones) and the `invoice.extract` golden set.
 
 ## M6 plan — Documentation Officer and document cross-check
 
@@ -18,10 +18,10 @@ Gate (11-milestones.md): extraction eval meets 10-testing §4 (critical fields �
 | 2 | Core: normalisation (weights and units, number conventions, dates, container/seal, ports via a UN/LOCODE alias table, party names), combined confidence (06 §8.2), cross-check engine (fields and tolerances from rules, digits swapped, suspect document, description containment, HS 6 digits, name similarity bands), confidence routing | `packages/core` | table tests incl. 0.49% / 0.51% tolerance edges | done: `crosscheck`, `crosscheck-sources`, `crosscheck-merge`, `ports` (B53) |
 | 3 | Prompts and schemas: `document.identify_type`, `document.extract.<doc_type>` (B/L incl. sea waybill, AWB, CI, PL, CoO, arrival notice, DO), `mismatch.draft_correction` with the number guard; post-checks (page ranges) | `packages/ai` | unit | done: schemas, prompts, `document-checks` (validators, page ranges, number guard, `verifyEvidence`) |
 | 4 | File preprocessing: MIME by content, page count, text layer (quote check), size/page limits, encrypted or corrupt files, images sent as images, Excel packing lists as tables, DOCX as text | `packages/integrations` or `packages/core` | unit + integration | done: `preprocessFile` (16 tests) |
-| 5 | Documents repository and the Documentation Officer pipeline: `document.extract` (identify, split, extract, normalise, link, requirements, versions, duplicates by sha256) and `shipment.check_documents` (latest version per type, checks rows, auto-resolve on corrected documents, status flag, one open `resolve_mismatch` with the AI-drafted correction); executor for `resolve_mismatch` | `packages/db`, `packages/crew`, `apps/worker` | integration with recorded AI | todo |
-| 6 | Document check screen `/app/checks/[id]` desktop and phone (comparison table, previews with highlights, suggested fix, Mark as correct with reason, Ask carrier to correct), shipment documents card, manual field correction (memory example, re-check) | `apps/web` | e2e 1440 + 390, axe | todo |
-| 7 | Golden sets (identify 30, extraction 25 per type incl. Arabic, degraded, multi-document), evals with recordings, live Gemini runs meeting thresholds; KCS-10342 end-to-end from generated PDFs | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | todo |
-| 8 | Gate verification and review ritual | | | todo |
+| 5 | Documents repository and the Documentation Officer pipeline: `document.extract` (identify, split, extract, normalise, link, requirements, versions, duplicates by sha256) and `shipment.check_documents` (latest version per type, checks rows, auto-resolve on corrected documents, status flag, one open `resolve_mismatch` with the AI-drafted correction); executor for `resolve_mismatch` | `packages/db`, `packages/crew`, `apps/worker` | integration with recorded AI | done: `documentsRepo`, `extractFile`, `checkDocuments`, jobs, executor effect, seed rows from the engine (B54) |
+| 6 | Document check screen `/app/checks/[id]` desktop and phone (comparison table, previews with highlights, suggested fix, Mark as correct with reason, Ask carrier to correct), shipment documents card, manual field correction (memory example, re-check) | `apps/web` | e2e 1440 + 390, axe | done: `/app/checks/[id]`, correct a value, needs a person, shipment card link (`e2e/m6.spec.ts`) |
+| 7 | Golden sets (identify 30, extraction 25 per type incl. Arabic, degraded, multi-document), evals with recordings, live Gemini runs meeting thresholds; KCS-10342 end-to-end from generated PDFs | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | done: 205 cases live (identify 30/30; CI, PL, B/L, AWB, CoO, AN, DO 25/25), recordings, KCS-10342 end to end |
+| 8 | Gate verification and review ritual | | | done (see the M6 log) |
 
 ## M5 plan — Inbound email and the Operations Coordinator
 
@@ -138,6 +138,19 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M6 — Documentation Officer and document cross-check · completed 2026-10-25
+
+- **Gate:** the extraction evals meet 10-testing §4 on 205 golden documents, live on Gemini (gemini-3.8-flash, gemini-3.5-flash-lite): identify 30/30 (9 multi-document PDFs); B/L, AWB, CI (3 Arabic), PL (one rotated scan), CoO (3 Arabic), arrival notice and DO 25/25 each, with a skewed and a noisy scan. Every critical field is at 100%. Reports are in docs/evals/2026-10-25-document.*. KCS-10342 from the generated multi-document PDF gives exactly one fail (gross weight, "Digits swapped on B/L") and 11 matches, live and with recorded answers (`packages/crew/src/documentation-officer/kcs-10342.int.test.ts`); the carrier's corrected draft then resolves it.
+- **Built:**
+  - `pnpm fixtures:documents`: Chromium PDFs, pdftoppm/sharp scans, golden sets, and `committed/kcs-10342` with extractions grounded in the PDFs' text.
+  - Core: cross-check engine, sources and row lifecycle; the UN/LOCODE port table; `documentDeadline`.
+  - AI: document schemas and prompts, post-checks and `verifyEvidence` (the quote check against the text layer; unit-aware numbers).
+  - File preprocessing: PDF, images, Excel as a table, Word as text; limits, encrypted, permission-only and damaged files.
+  - Data and jobs: `documentsRepo` (migration 0012); `extractFile` and `checkDocuments`; the `document.extract` and `shipment.check_documents` jobs (stately queue); the executor effect for `resolve_mismatch`. The seed computes KCS-10342's rows with the engine.
+  - Screens: `/app/checks/[id]` at 1440 and 390 (comparison, evidence lines, suggested fix with the country pack's cost hint, send correction, mark as correct, correct a value, needs a person); the cross-check line on the shipment page; Mission Control's mismatch opens the check.
+- **Verified:** lint (incl. architecture tests), typecheck, unit (core 575, coverage 96%), integration (db 257, crew 52, worker 35, ai 19), build, 128 e2e tests (`e2e/m6.spec.ts` at both widths with axe), `seed:verify` at the canonical anchor, offline replay of all suites. Screenshots `docs/screenshots/m6-document-check-{desktop,mobile}.png` match the DocumentCheck mockup. The differences are content, not layout: the preview chips show the document's own date and sender, and the evidence lines are the PDF's actual text.
+- **Review:** the independent reviewer found 4 high, 8 medium and 9 low issues. All are fixed with tests (B55), except splitting identification of files over 30 pages into chunks, which is deferred.
 
 ### M5 — Inbound email and the Operations Coordinator · completed 2026-10-25
 

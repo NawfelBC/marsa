@@ -108,10 +108,16 @@ async function preparePdf(bytes: Uint8Array): Promise<Result<PreparedFile, Prepr
     pageCount = (await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount();
   } catch (e) {
     const name = e instanceof Error ? e.constructor.name : '';
-    if (name === 'EncryptedPDFError' || /encrypt/i.test(String(e))) {
+    if (name !== 'EncryptedPDFError' && !/encrypt/i.test(String(e))) {
+      return fail('corrupt', 'The PDF is damaged and cannot be opened');
+    }
+    // Carriers often restrict printing or copying without a password to open: such a file opens and is
+    // read. Only a file that needs a password to open is refused.
+    try {
+      pageCount = (await getDocumentProxy(new Uint8Array(bytes))).numPages;
+    } catch {
       return fail('encrypted', 'The PDF is password-protected');
     }
-    return fail('corrupt', 'The PDF is damaged and cannot be opened');
   }
   if (pageCount === 0) return fail('empty', 'The PDF has no pages');
   if (pageCount > MAX_PAGES)

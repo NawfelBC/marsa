@@ -11,6 +11,8 @@ export interface StoredCheck {
   resolution: CheckResolution | null;
   /** The compared values when the row was last written. */
   fingerprint: string;
+  /** Document types that gave a value then (the shipment record excluded). */
+  docTypes?: string[];
 }
 
 export type CheckWrite =
@@ -41,6 +43,10 @@ export function mergeCheck(existing: StoredCheck | null, next: FieldResult): Che
   const wasMismatch = existing.result !== 'pass';
   if (next.result === 'pass') {
     if (existing.status === 'open' && wasMismatch) {
+      // Corrected only when every document in the mismatch still shows the value: a newer version read
+      // too unclearly (or without the field) must not make the mismatch disappear (06 §8.3).
+      const now = new Set(next.values.filter((v) => v.documentId !== null).map((v) => v.docType));
+      if ((existing.docTypes ?? []).some((t) => !now.has(t))) return { action: 'keep' };
       // The caught mismatch stays on record; the newer document fixed it.
       return {
         action: 'update',
@@ -61,18 +67,30 @@ export function mergeCheck(existing: StoredCheck | null, next: FieldResult): Che
     };
   }
   if (existing.status === 'open') {
-    // A correction already asked for stays asked for.
+    // A correction already asked for stays asked for. A warning that became a hard mismatch is raised.
     return {
       action: 'update',
       result: next.result,
       status: 'open',
       resolution: existing.resolution,
-      reopened: false,
+      reopened: existing.result === 'warn' && next.result === 'fail',
       corrected: false,
     };
   }
   const accepted = existing.resolution === 'accepted_difference' || existing.resolution === 'false_positive';
-  if (accepted && existing.fingerprint === fingerprint) return { action: 'keep' };
+  if (accepted && existing.fingerprint === fingerprint) {
+    // Still accepted; a row that was set aside while the field was not compared shows again.
+    return existing.status === 'resolved'
+      ? { action: 'keep' }
+      : {
+          action: 'update',
+          result: existing.result,
+          status: 'resolved',
+          resolution: existing.resolution,
+          reopened: false,
+          corrected: false,
+        };
+  }
   return {
     action: 'update',
     result: next.result,

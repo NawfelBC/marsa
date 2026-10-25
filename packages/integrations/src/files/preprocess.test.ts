@@ -68,6 +68,15 @@ describe('preprocessFile', () => {
     expect(r).toMatchObject({ ok: false, error: { reason: 'encrypted' } });
   });
 
+  it('a PDF that only restricts printing or copying is read; one that needs a password is refused', async () => {
+    const restricted = await preprocessFile(read('committed/files/restricted.pdf'));
+    expect(restricted).toMatchObject({ ok: true, value: { kind: 'pdf', pageCount: 1 } });
+    expect(await preprocessFile(read('committed/files/password.pdf'))).toMatchObject({
+      ok: false,
+      error: { reason: 'encrypted' },
+    });
+  });
+
   it('a damaged PDF fails as corrupt', async () => {
     const r = await preprocessFile(new TextEncoder().encode('%PDF-1.7\n1 0 obj << /Type /Catalog'));
     expect(r).toMatchObject({ ok: false, error: { reason: 'corrupt' } });
