@@ -1,0 +1,669 @@
+import { calendarWeek } from '@marsa/core/metrics';
+import {
+  ACTIVE_STAGES,
+  documentCounts,
+  journeySteps,
+  keyDate,
+  needsAttention,
+  requirementLine,
+  shipmentState,
+  type KeyDate,
+  type RequirementLike,
+  type ShipmentState,
+} from '@marsa/core/shipments';
+import type { DocType, Mode, ShipmentStage } from '@marsa/core/enums';
+import {
+  aliasedTable,
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  isNull,
+  max,
+  ne,
+  or,
+  sql,
+} from 'drizzle-orm';
+import { tenantWhere, unwrap, type TenantDb } from '../scope';
+import {
+  approvals,
+  checks,
+  documentRequirements,
+  documents,
+  files,
+  messages,
+  organizations,
+  shipmentEvents,
+  shipmentFinancials,
+  shipments,
+} from '../schema';
+import { normalizeRef } from './shipments';
+
+// What the shipment screens show (02 §2.6): rows with their computed status, the KPI cards, the
+// "needing attention" list (D13) and the detail page. Status words come from @marsa/core/shipments.
+
+export type ModeFamily = 'sea' | 'air' | 'road';
+
+const FAMILY_MODES: Record<ModeFamily, Mode[]> = {
+  sea: ['sea_fcl', 'sea_lcl'],
+  air: ['air'],
+  road: ['road'],
+};
+
+export function modeFamily(mode: Mode): ModeFamily {
+  return mode === 'air' ? 'air' : mode === 'road' ? 'road' : 'sea';
+}
+
+/** Rows per page on the Shipments list (09 §1.5: "Showing 10 of 142"). */
+export const PAGE_SIZE = 10;
+
+export interface ShipmentFilter {
+  mode?: ModeFamily;
+  stage?: ShipmentStage;
+  customerId?: string;
+  /** Only shipments that need attention (urgency 1–4, B32). */
+  attention?: boolean;
+  /** Ref, B/L, container, AWB or customer name. */
+  q?: string;
+}
+
+export interface ShipmentRow {
+  id: string;
+  ref: string;
+  stage: ShipmentStage;
+  mode: Mode;
+  containers: Array<{ number?: string | null; type: string }>;
+  packageType: string | null;
+  customerName: string | null;
+  originName: string | null;
+  destinationName: string | null;
+  keyDate: KeyDate;
+  documents: { received: number; required: number };
+  state: ShipmentState;
+  lastActivityAt: Date | null;
+}
+
+type Base = Awaited<ReturnType<typeof baseRows>>[number];
+
+async function baseRows(scope: TenantDb, where: ReturnType<typeof and>) {
+  const customer = aliasedTable(organizations, 'customer');
+  return unwrap(scope)
+    .select({
+      id: shipments.id,
+      ref: shipments.ref,
+      stage: shipments.stage,
+      statusFlag: shipments.statusFlag,
+      mode: shipments.mode,
+      direction: shipments.direction,
+      containers: shipments.containers,
+      packageType: shipments.packageType,
+      customerName: customer.name,
+      originName: shipments.originName,
+      destinationName: shipments.destinationName,
+      etd: shipments.etd,
+      eta: shipments.eta,
+      atd: shipments.atd,
+      ata: shipments.ata,
+      readyAt: shipments.readyAt,
+      currentLocation: shipments.currentLocation,
+    })
+    .from(shipments)
+    .leftJoin(customer, and(eq(customer.id, shipments.customerId), eq(customer.tenantId, scope.tenantId)))
+    .where(tenantWhere(scope, shipments.tenantId, where));
+}
+
+/** Requirements, open cross-checks, pending approvals and last activity for a set of shipments. */
+async function facts(scope: TenantDb, ids: string[]) {
+  const database = unwrap(scope);
+  if (ids.length === 0) {
+    return {
+      requirements: new Map(),
+      mismatches: new Map(),
+      pending: new Map(),
+      activity: new Map(),
+    } as const;
+  }
+  const [reqRows, checkRows, approvalRows, activityRows] = await Promise.all([
+    database
+      .select({
+        shipmentId: documentRequirements.shipmentId,
+        docType: documentRequirements.docType,
+        label: documentRequirements.label,
+        status: documentRequirements.status,
+        requiredForStage: documentRequirements.requiredForStage,
+        dueAt: documentRequirements.dueAt,
+        lastChasedAt: documentRequirements.lastChasedAt,
+      })
+      .from(documentRequirements)
+      .where(
+        tenantWhere(scope, documentRequirements.tenantId, inArray(documentRequirements.shipmentId, ids)),
+      ),
+    database
+      .select({
+        shipmentId: checks.subjectId,
+        result: checks.result,
+        field: checks.field,
+        details: checks.details,
+      })
+      .from(checks)
+      .where(
+        tenantWhere(
+          scope,
+          checks.tenantId,
+          eq(checks.kind, 'doc_crosscheck'),
+          eq(checks.subjectType, 'shipment'),
+          eq(checks.status, 'open'),
+          inArray(checks.result, ['fail', 'warn']),
+          inArray(checks.subjectId, ids),
+        ),
+      ),
+    database
+      .select({ shipmentId: approvals.shipmentId, kind: approvals.kind, crewRoleKey: approvals.crewRoleKey })
+      .from(approvals)
+      .where(
+        tenantWhere(
+          scope,
+          approvals.tenantId,
+          eq(approvals.status, 'pending'),
+          inArray(approvals.shipmentId, ids),
+        ),
+      ),
+    database
+      .select({ shipmentId: shipmentEvents.shipmentId, at: max(shipmentEvents.occurredAt) })
+      .from(shipmentEvents)
+      .where(tenantWhere(scope, shipmentEvents.tenantId, inArray(shipmentEvents.shipmentId, ids)))
+      .groupBy(shipmentEvents.shipmentId),
+  ]);
+  const group = <T extends { shipmentId: string | null }>(rows: T[]) => {
+    const map = new Map<string, T[]>();
+    for (const row of rows) {
+      if (!row.shipmentId) continue;
+      map.set(row.shipmentId, [...(map.get(row.shipmentId) ?? []), row]);
+    }
+    return map;
+  };
+  return {
+    requirements: group(reqRows),
+    mismatches: group(checkRows),
+    pending: group(approvalRows),
+    activity: new Map(activityRows.map((r) => [r.shipmentId, r.at ? new Date(r.at) : null])),
+  };
+}
+
+function toRow(base: Base, f: Awaited<ReturnType<typeof facts>>, now: Date, timeZone: string): ShipmentRow {
+  const requirements: RequirementLike[] = f.requirements.get(base.id) ?? [];
+  const state = shipmentState(
+    {
+      stage: base.stage,
+      statusFlag: base.statusFlag,
+      requirements,
+      openMismatches: (f.mismatches.get(base.id) ?? []).map(
+        (c: { result: 'fail' | 'warn'; field: string | null; details: Record<string, unknown> }) => ({
+          result: c.result,
+          field: c.field,
+          docType: typeof c.details.docType === 'string' ? (c.details.docType as DocType) : null,
+        }),
+      ),
+      pendingApprovals: f.pending.get(base.id) ?? [],
+      ata: base.ata,
+      now,
+    },
+    timeZone,
+  );
+  return {
+    id: base.id,
+    ref: base.ref,
+    stage: base.stage,
+    mode: base.mode,
+    containers: base.containers,
+    packageType: base.packageType,
+    customerName: base.customerName,
+    originName: base.originName,
+    destinationName: base.destinationName,
+    keyDate: keyDate(base, timeZone),
+    documents: documentCounts(requirements),
+    state,
+    lastActivityAt: f.activity.get(base.id) ?? null,
+  };
+}
+
+/**
+ * Default order (B32): needs attention first, by urgency; then everything else by latest activity, so
+ * what the crew just touched is on top.
+ */
+export function compareRows(a: ShipmentRow, b: ShipmentRow): number {
+  const rank = (r: ShipmentRow) => (needsAttention(r.state) ? r.state.urgency! : 9);
+  if (rank(a) !== rank(b)) return rank(a) - rank(b);
+  const at = (r: ShipmentRow) => r.lastActivityAt?.getTime() ?? 0;
+  if (at(a) !== at(b)) return at(b) - at(a);
+  return a.ref.localeCompare(b.ref);
+}
+
+function filterWhere(scope: TenantDb, filter: ShipmentFilter) {
+  const q = filter.q?.trim();
+  const customer = aliasedTable(organizations, 'customer');
+  return and(
+    inArray(shipments.stage, ACTIVE_STAGES),
+    filter.mode ? inArray(shipments.mode, FAMILY_MODES[filter.mode]) : undefined,
+    filter.stage ? eq(shipments.stage, filter.stage) : undefined,
+    filter.customerId ? eq(shipments.customerId, filter.customerId) : undefined,
+    q
+      ? or(
+          ilike(shipments.ref, `%${q}%`),
+          sql`array_to_string(${shipments.refsNormalized}, ' ') like ${`%${normalizeRef(q)}%`}`,
+          sql`exists (select 1 from ${customer} where ${customer.id} = ${shipments.customerId} and ${customer.tenantId} = ${scope.tenantId} and ${customer.name} ilike ${`%${q}%`})`,
+        )
+      : undefined,
+  );
+}
+
+export interface ShipmentPage {
+  rows: ShipmentRow[];
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+}
+
+/** Active shipments matching the filter, in the default order, one page at a time. */
+export async function listRows(
+  scope: TenantDb,
+  options: { filter?: ShipmentFilter; page?: number; pageSize?: number; now: Date; timeZone: string },
+): Promise<ShipmentPage> {
+  const filter = options.filter ?? {};
+  const pageSize = options.pageSize ?? PAGE_SIZE;
+  const bases = await baseRows(scope, filterWhere(scope, filter));
+  const f = await facts(
+    scope,
+    bases.map((b) => b.id),
+  );
+  let rows = bases.map((b) => toRow(b, f, options.now, options.timeZone)).sort(compareRows);
+  if (filter.attention) rows = rows.filter((r) => needsAttention(r.state));
+  const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+  const page = Math.min(Math.max(1, options.page ?? 1), pageCount);
+  return {
+    rows: rows.slice((page - 1) * pageSize, page * pageSize),
+    total: rows.length,
+    page,
+    pageCount,
+    pageSize,
+  };
+}
+
+/** Every active row matching a filter (export to Excel). */
+export async function allRows(
+  scope: TenantDb,
+  options: { filter?: ShipmentFilter; now: Date; timeZone: string },
+): Promise<ShipmentRow[]> {
+  const result = await listRows(scope, { ...options, page: 1, pageSize: Number.MAX_SAFE_INTEGER });
+  return result.rows;
+}
+
+/**
+ * Mission Control's "Shipments needing attention" (D13): a status flag or a pending approval tied to the
+ * shipment, ranked by urgency, then the nearest key date.
+ */
+export async function needingAttention(
+  scope: TenantDb,
+  options: { now: Date; timeZone: string; limit?: number },
+): Promise<ShipmentRow[]> {
+  const candidates = await baseRows(
+    scope,
+    and(
+      inArray(shipments.stage, ACTIVE_STAGES),
+      or(
+        ne(shipments.statusFlag, 'ok'),
+        sql`exists (select 1 from ${approvals} where ${approvals.tenantId} = ${scope.tenantId} and ${approvals.shipmentId} = ${shipments.id} and ${approvals.status} = 'pending')`,
+      ),
+    ),
+  );
+  const f = await facts(
+    scope,
+    candidates.map((c) => c.id),
+  );
+  const far = Number.MAX_SAFE_INTEGER;
+  return candidates
+    .map((c) => toRow(c, f, options.now, options.timeZone))
+    .filter((r) => r.state.urgency !== null)
+    .sort(
+      (a, b) =>
+        a.state.urgency! - b.state.urgency! ||
+        (a.keyDate.at?.getTime() ?? far) - (b.keyDate.at?.getTime() ?? far) ||
+        a.ref.localeCompare(b.ref),
+    )
+    .slice(0, options.limit ?? 4);
+}
+
+export interface ShipmentKpis {
+  active: number;
+  arriving: { total: number; sea: number; air: number; road: number };
+  departing: number;
+  documentsCompletePercent: number | null;
+  needAttention: { total: number; missingDocuments: number; mismatches: number };
+}
+
+/** The four stat cards of the Shipments page (02 §2.6). */
+export async function kpis(scope: TenantDb, options: { now: Date; timeZone: string }): Promise<ShipmentKpis> {
+  const database = unwrap(scope);
+  const week = calendarWeek(options.now, options.timeZone);
+  const active = tenantWhere(scope, shipments.tenantId, inArray(shipments.stage, ACTIVE_STAGES));
+  const [counts] = await database
+    .select({
+      active: count(),
+      arrivingSea: sql<number>`count(*) filter (where ${shipments.mode} in ('sea_fcl', 'sea_lcl') and ${shipments.eta} >= ${week.start} and ${shipments.eta} < ${week.end})::int`,
+      arrivingAir: sql<number>`count(*) filter (where ${shipments.mode} = 'air' and ${shipments.eta} >= ${week.start} and ${shipments.eta} < ${week.end})::int`,
+      arrivingRoad: sql<number>`count(*) filter (where ${shipments.mode} = 'road' and ${shipments.eta} >= ${week.start} and ${shipments.eta} < ${week.end})::int`,
+      departing: sql<number>`count(*) filter (where ${shipments.etd} >= ${week.start} and ${shipments.etd} < ${week.end})::int`,
+      flagged: sql<number>`count(*) filter (where ${shipments.statusFlag} <> 'ok')::int`,
+    })
+    .from(shipments)
+    .where(active);
+  // Flagged shipments with an open document mismatch count as "mismatches", the rest as missing papers.
+  const flaggedRows = await database
+    .select({ id: shipments.id })
+    .from(shipments)
+    .where(
+      tenantWhere(
+        scope,
+        shipments.tenantId,
+        inArray(shipments.stage, ACTIVE_STAGES),
+        ne(shipments.statusFlag, 'ok'),
+      ),
+    );
+  const mismatchRows = flaggedRows.length
+    ? await database
+        .selectDistinct({ id: checks.subjectId })
+        .from(checks)
+        .where(
+          tenantWhere(
+            scope,
+            checks.tenantId,
+            eq(checks.kind, 'doc_crosscheck'),
+            eq(checks.subjectType, 'shipment'),
+            eq(checks.status, 'open'),
+            inArray(checks.result, ['fail', 'warn']),
+            inArray(
+              checks.subjectId,
+              flaggedRows.map((r) => r.id),
+            ),
+          ),
+        )
+    : [];
+  const [docs] = await database
+    .select({
+      required: sql<number>`count(*) filter (where ${documentRequirements.status} <> 'waived')::int`,
+      received: sql<number>`count(*) filter (where ${documentRequirements.status} in ('received', 'verified'))::int`,
+    })
+    .from(documentRequirements)
+    .innerJoin(
+      shipments,
+      and(eq(shipments.id, documentRequirements.shipmentId), eq(shipments.tenantId, scope.tenantId)),
+    )
+    .where(tenantWhere(scope, documentRequirements.tenantId, inArray(shipments.stage, ACTIVE_STAGES)));
+  const sea = Number(counts?.arrivingSea ?? 0);
+  const air = Number(counts?.arrivingAir ?? 0);
+  const road = Number(counts?.arrivingRoad ?? 0);
+  const flagged = Number(counts?.flagged ?? 0);
+  const mismatches = mismatchRows.length;
+  const required = Number(docs?.required ?? 0);
+  return {
+    active: counts?.active ?? 0,
+    arriving: { total: sea + air + road, sea, air, road },
+    departing: Number(counts?.departing ?? 0),
+    documentsCompletePercent:
+      required > 0 ? Math.round((Number(docs?.received ?? 0) / required) * 100) : null,
+    needAttention: { total: flagged, missingDocuments: flagged - mismatches, mismatches },
+  };
+}
+
+/** Customers that have active shipments, for the customer filter. */
+export async function customerOptions(scope: TenantDb) {
+  return unwrap(scope)
+    .selectDistinct({ id: organizations.id, name: organizations.name })
+    .from(organizations)
+    .innerJoin(
+      shipments,
+      and(eq(shipments.customerId, organizations.id), eq(shipments.tenantId, scope.tenantId)),
+    )
+    .where(tenantWhere(scope, organizations.tenantId, inArray(shipments.stage, ACTIVE_STAGES)))
+    .orderBy(asc(organizations.name));
+}
+
+/** Everything the shipment page shows, or null when the ref is not one of this tenant's shipments. */
+export async function detail(scope: TenantDb, ref: string, options: { now: Date; timeZone: string }) {
+  const database = unwrap(scope);
+  const [shipment] = await database
+    .select()
+    .from(shipments)
+    .where(tenantWhere(scope, shipments.tenantId, eq(shipments.ref, ref.trim().toUpperCase())))
+    .limit(1);
+  if (!shipment) return null;
+
+  const partyIds = [
+    shipment.customerId,
+    shipment.shipperId,
+    shipment.consigneeId,
+    shipment.carrierId,
+    shipment.partnerAgentId,
+  ].filter((v): v is string => Boolean(v));
+  const [parties, reqRows, docRows, emailCount, emailRows, pending, financials, events, f] =
+    await Promise.all([
+      partyIds.length
+        ? database
+            .select({ id: organizations.id, name: organizations.name })
+            .from(organizations)
+            .where(tenantWhere(scope, organizations.tenantId, inArray(organizations.id, partyIds)))
+        : Promise.resolve([]),
+      database
+        .select()
+        .from(documentRequirements)
+        .where(
+          tenantWhere(scope, documentRequirements.tenantId, eq(documentRequirements.shipmentId, shipment.id)),
+        )
+        .orderBy(asc(documentRequirements.createdAt), asc(documentRequirements.label)),
+      database
+        .select({
+          id: documents.id,
+          docType: documents.docType,
+          status: documents.status,
+          extracted: documents.extracted,
+          receivedAt: documents.createdAt,
+          fileId: documents.fileId,
+          fromName: messages.fromName,
+        })
+        .from(documents)
+        .leftJoin(messages, and(eq(messages.id, documents.messageId), eq(messages.tenantId, scope.tenantId)))
+        .where(
+          tenantWhere(
+            scope,
+            documents.tenantId,
+            eq(documents.shipmentId, shipment.id),
+            isNull(documents.supersededById),
+          ),
+        )
+        .orderBy(asc(documents.createdAt)),
+      database
+        .select({ n: count() })
+        .from(messages)
+        .where(
+          tenantWhere(
+            scope,
+            messages.tenantId,
+            eq(messages.shipmentId, shipment.id),
+            eq(messages.direction, 'inbound'),
+          ),
+        ),
+      database
+        .select({
+          id: messages.id,
+          subject: messages.subject,
+          summary: messages.summary,
+          fromName: messages.fromName,
+          receivedAt: messages.receivedAt,
+        })
+        .from(messages)
+        .where(
+          tenantWhere(
+            scope,
+            messages.tenantId,
+            eq(messages.shipmentId, shipment.id),
+            eq(messages.direction, 'inbound'),
+          ),
+        )
+        .orderBy(desc(messages.receivedAt))
+        .limit(3),
+      database
+        .select({
+          id: approvals.id,
+          kind: approvals.kind,
+          crewRoleKey: approvals.crewRoleKey,
+          title: approvals.title,
+          payload: approvals.payload,
+          createdAt: approvals.createdAt,
+        })
+        .from(approvals)
+        .where(
+          tenantWhere(
+            scope,
+            approvals.tenantId,
+            eq(approvals.shipmentId, shipment.id),
+            eq(approvals.status, 'pending'),
+          ),
+        )
+        .orderBy(asc(approvals.createdAt)),
+      database
+        .select()
+        .from(shipmentFinancials)
+        .where(
+          tenantWhere(scope, shipmentFinancials.tenantId, eq(shipmentFinancials.shipmentId, shipment.id)),
+        )
+        .limit(1),
+      database
+        .select({
+          id: shipmentEvents.id,
+          kind: shipmentEvents.kind,
+          title: shipmentEvents.title,
+          body: shipmentEvents.body,
+          actorType: shipmentEvents.actorType,
+          actorRoleKey: shipmentEvents.actorRoleKey,
+          occurredAt: shipmentEvents.occurredAt,
+        })
+        .from(shipmentEvents)
+        .where(tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.shipmentId, shipment.id)))
+        .orderBy(desc(shipmentEvents.occurredAt))
+        .limit(100),
+      facts(scope, [shipment.id]),
+    ]);
+
+  const attachmentRows = emailRows.length
+    ? await database
+        .select({ messageId: files.messageId, n: count() })
+        .from(files)
+        .where(
+          tenantWhere(
+            scope,
+            files.tenantId,
+            inArray(
+              files.messageId,
+              emailRows.map((e) => e.id),
+            ),
+          ),
+        )
+        .groupBy(files.messageId)
+    : [];
+  const attachments = new Map(attachmentRows.map((r) => [r.messageId, r.n]));
+  const nameOf = (id: string | null) => parties.find((p) => p.id === id)?.name ?? null;
+  const docById = new Map(docRows.map((d) => [d.id, d]));
+  const requirements = reqRows.map((r) => {
+    const doc = r.documentId ? docById.get(r.documentId) : undefined;
+    return {
+      id: r.id,
+      docType: r.docType,
+      label: r.label,
+      status: r.status,
+      requiredForStage: r.requiredForStage,
+      dueAt: r.dueAt,
+      lastChasedAt: r.lastChasedAt,
+      documentId: doc?.id ?? null,
+      fileId: doc?.fileId ?? null,
+      line: requirementLine(
+        r,
+        doc
+          ? {
+              status: doc.status,
+              extracted: doc.extracted,
+              receivedAt: doc.receivedAt,
+              fromName: doc.fromName,
+            }
+          : null,
+        options.now,
+        options.timeZone,
+      ),
+    };
+  });
+  const usedDocs = new Set(reqRows.map((r) => r.documentId).filter(Boolean));
+  const base: Base = {
+    id: shipment.id,
+    ref: shipment.ref,
+    stage: shipment.stage,
+    statusFlag: shipment.statusFlag,
+    mode: shipment.mode,
+    direction: shipment.direction,
+    containers: shipment.containers,
+    packageType: shipment.packageType,
+    customerName: nameOf(shipment.customerId),
+    originName: shipment.originName,
+    destinationName: shipment.destinationName,
+    etd: shipment.etd,
+    eta: shipment.eta,
+    atd: shipment.atd,
+    ata: shipment.ata,
+    readyAt: shipment.readyAt,
+    currentLocation: shipment.currentLocation,
+  };
+  const row = toRow(base, f, options.now, options.timeZone);
+  return {
+    shipment,
+    row,
+    parties: {
+      customer: nameOf(shipment.customerId),
+      shipper: nameOf(shipment.shipperId),
+      consignee: nameOf(shipment.consigneeId),
+      carrier: nameOf(shipment.carrierId),
+      partner: nameOf(shipment.partnerAgentId),
+    },
+    requirements,
+    otherDocuments: docRows
+      .filter((d) => !usedDocs.has(d.id))
+      .map((d) => ({
+        id: d.id,
+        docType: d.docType,
+        fromName: d.fromName,
+        receivedAt: d.receivedAt,
+        fileId: d.fileId,
+      })),
+    emails: {
+      count: emailCount[0]?.n ?? 0,
+      latest: emailRows.map((e) => ({ ...e, attachments: attachments.get(e.id) ?? 0 })),
+    },
+    pendingApprovals: pending,
+    financials: financials[0] ?? null,
+    events,
+    journey: journeySteps(
+      {
+        ...base,
+        bookedAt: shipment.bookedAt,
+        carrierName: nameOf(shipment.carrierId),
+        deliveryPlace: shipment.deliveryPlace,
+        requirements: f.requirements.get(shipment.id) ?? [],
+        now: options.now,
+      },
+      options.timeZone,
+    ),
+  };
+}
+
+export type ShipmentDetail = NonNullable<Awaited<ReturnType<typeof detail>>>;

@@ -70,6 +70,8 @@ export const shipments = pgTable(
     viaCode: text(),
     deliveryPlace: text(),
     bookedAt: ts(),
+    /** When the cargo is ready (from the quote request); the key date while quoted. */
+    readyAt: ts(),
     etd: ts(),
     eta: ts(),
     atd: ts(),

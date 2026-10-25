@@ -1,0 +1,254 @@
+import type { AnchorOffset } from '@marsa/core/anchor';
+import { ACTIVE_STAGES } from '@marsa/core/shipments';
+import {
+  crossChecks,
+  decidedApprovals,
+  historyTasks,
+  pendingApprovals,
+  referencedQuotes,
+  supplierInvoices,
+  todaysQuotes,
+  todaysTasks,
+} from './activity';
+import { backgroundShipments } from './background';
+import { canonicalShipments } from './canonical';
+import { createRng, type Rng } from './rng';
+import { minutesOf, wallClock } from './time';
+import type { DemoDataset, SeedDocument, SeedShipment } from './types';
+
+// Assembles the demo dataset and tunes the background so every fixed point of 09 §1.5 that the M2
+// screens show holds by construction. `seed:verify` then recomputes them from the database.
+
+/** The canonical values the seed must reproduce at the canonical anchor (09 §1.5). */
+export const DEMO_CANONICAL = {
+  missionControl: {
+    tasksSinceWorkdayStart: 571,
+    tasksSameWindowLastWeek: 510,
+    tasksDeltaPercent: 12,
+    crewHired: 9,
+    crewWorking: 8,
+    approvedWithoutEditsPercent: 86,
+    quoteRequests: 23,
+    medianFirstReplySeconds: 720,
+    answeredWithin30: 17,
+    checkedDocuments: 186,
+    checkedInvoices: 41,
+    mismatches: 4,
+    moneyFlaggedMinor: 312_000,
+    moneyFlaggedInvoices: 2,
+    /** Approvals Faisal (manager) can decide. */
+    pendingForFaisal: 7,
+    activity: [
+      'Pricing Officer drafted Q-1194',
+      'Operations Coordinator linked 14 emails',
+      'Documentation Officer flagged a weight mismatch',
+      'Accounts Payable Officer posted 9 invoices',
+      'Procurement Officer requested 4 partner rates',
+      'Chief of Staff sent the morning brief',
+    ],
+    waitingForDecision: [
+      'Quote ready: Air DXB → FRA',
+      'Weight mismatch on draft B/L',
+      "Invoice total doesn't match lines",
+      'Chase: commercial invoice missing',
+      'VAT check: tax number missing',
+    ],
+    needingAttention: ['KCS-10318', 'KCS-10342', 'KCS-10377', 'KCS-10291'],
+  },
+  shipments: {
+    active: 142,
+    arriving: { total: 38, sea: 21, air: 14, road: 3 },
+    departing: 29,
+    documentsCompletePercent: 91,
+    needAttention: { total: 4, missingDocuments: 2, mismatches: 2 },
+    firstPage: [
+      'KCS-10318',
+      'KCS-10342',
+      'KCS-10377',
+      'KCS-10291',
+      'KCS-10301',
+      'KCS-10310',
+      'KCS-10322',
+      'KCS-10330',
+      'KCS-10336',
+      'KCS-10341',
+    ],
+  },
+  detail: {
+    ref: 'KCS-10318',
+    documents: { received: 5, required: 7 },
+    emails: 23,
+    billedMinor: 1_425_000,
+    costMinor: 1_198_000,
+  },
+  closed: 60,
+} as const;
+
+type Family = 'sea' | 'air' | 'road';
+const familyOf = (s: Pick<SeedShipment, 'mode'>): Family =>
+  s.mode === 'air' ? 'air' : s.mode === 'road' ? 'road' : 'sea';
+const isActive = (s: SeedShipment) => ACTIVE_STAGES.includes(s.stage);
+const inWeek = (o: AnchorOffset | undefined) => {
+  if (!o) return false;
+  const { day } = wallClock(o);
+  return day >= -1 && day <= 5;
+};
+
+export function arrivalsAndDepartures(shipments: SeedShipment[]) {
+  const active = shipments.filter(isActive);
+  const arriving = { sea: 0, air: 0, road: 0 };
+  for (const s of active) if (inWeek(s.eta)) arriving[familyOf(s)]++;
+  return { arriving, departing: active.filter((s) => inWeek(s.etd)).length };
+}
+
+export function documentsComplete(shipments: SeedShipment[]) {
+  const reqs = shipments.filter(isActive).flatMap((s) => s.requirements.filter((r) => r.status !== 'waived'));
+  const received = reqs.filter((r) => r.status === 'received' || r.status === 'verified').length;
+  return { received, required: reqs.length, percent: Math.round((received / reqs.length) * 100) };
+}
+
+/** Every document of the dataset with its shipment (requirement documents and other documents). */
+export function allDocuments(
+  shipments: SeedShipment[],
+): Array<{ shipment: SeedShipment; document: SeedDocument }> {
+  return shipments.flatMap((shipment) => [
+    ...shipment.requirements.filter((r) => r.document).map((r) => ({ shipment, document: r.document! })),
+    ...shipment.otherDocuments.map((document) => ({ shipment, document })),
+  ]);
+}
+
+const extractedToday = (d: SeedDocument) =>
+  d.extracted !== null && wallClock(d.extracted).day === 0 && minutesOf(d.extracted) <= 0;
+const beforeWorkday = (o: AnchorOffset) => wallClock(o).minuteOfDay < 7 * 60;
+
+function assignRefs(
+  rng: Rng,
+  canonical: SeedShipment[],
+  background: Array<Omit<SeedShipment, 'ref'>>,
+): SeedShipment[] {
+  const taken = new Set(canonical.map((s) => Number(s.ref.slice(4))));
+  const activePool = rng.shuffle(
+    Array.from({ length: 170 }, (_, i) => 10230 + i).filter((n) => !taken.has(n)),
+  );
+  const closedPool = rng.shuffle(Array.from({ length: 90 }, (_, i) => 10140 + i));
+  return background.map((s) => ({
+    ...s,
+    ref: `KCS-${s.stage === 'closed' ? closedPool.shift() : activePool.shift()}`,
+  }));
+}
+
+/** Flips future-due requirements of background shipments until "documents complete" rounds to 91 %. */
+function tuneDocumentsComplete(rng: Rng, shipments: SeedShipment[], background: Set<SeedShipment>) {
+  const target = DEMO_CANONICAL.shipments.documentsCompletePercent;
+  const futureDue = () =>
+    shipments
+      .filter((s) => background.has(s) && isActive(s))
+      .flatMap((s) =>
+        s.requirements.filter((r) => r.due !== null && minutesOf(r.due) > 0 && r.status !== 'waived'),
+      );
+  for (let guard = 0; guard < 2000; guard++) {
+    const { percent } = documentsComplete(shipments);
+    if (percent === target) return;
+    const candidates = futureDue().filter((r) =>
+      percent > target ? r.status !== 'missing' : r.status === 'missing',
+    );
+    if (candidates.length === 0) throw new Error('Cannot tune documents complete');
+    const r = rng.pick(candidates);
+    if (percent > target) {
+      r.status = 'missing';
+      delete r.document;
+    } else {
+      const received: AnchorOffset = { minutes: -rng.int(120, 2 * 1440) };
+      r.status = 'received';
+      r.document = {
+        docType: r.docType,
+        status: 'extracted',
+        received,
+        extracted: { minutes: minutesOf(received) + 2 },
+        filename: `${r.docType.replace(/_/g, '-')}.pdf`,
+      };
+    }
+  }
+  throw new Error('Documents complete did not converge');
+}
+
+/** Makes exactly 186 documents read today, 14 of them before 07:00 (the Documentation Officer's day). */
+function tuneDocumentsToday(rng: Rng, shipments: SeedShipment[], background: Set<SeedShipment>) {
+  const { checkedDocuments } = DEMO_CANONICAL.missionControl;
+  const overnightTarget = 14;
+  const docs = allDocuments(shipments).filter((d) => extractedToday(d.document));
+  const fixed = docs.filter((d) => !background.has(d.shipment)).map((d) => d.document);
+  const movable = docs.filter((d) => background.has(d.shipment)).map((d) => d.document);
+  // Too many: move the extra background ones to yesterday.
+  while (fixed.length + movable.length > checkedDocuments) {
+    const d = movable.pop()!;
+    d.received = { minutes: minutesOf(d.received) - 1440 };
+    d.extracted = { minutes: minutesOf(d.extracted!) - 1440 };
+  }
+  // Too few: other documents (revised paperwork, photos, certificates) on active background shipments.
+  const activeBackground = shipments.filter((s) => background.has(s) && isActive(s));
+  while (fixed.length + movable.length < checkedDocuments) {
+    const shipment = rng.pick(activeBackground);
+    const document: SeedDocument = {
+      docType: 'other',
+      status: 'extracted',
+      received: { minutes: -60 },
+      extracted: { minutes: -58 },
+      filename: 'supporting-document.pdf',
+    };
+    shipment.otherDocuments.push(document);
+    movable.push(document);
+  }
+  const fixedOvernight = fixed.filter((d) => beforeWorkday(d.extracted!)).length;
+  const overnight = overnightTarget - fixedOvernight;
+  movable.forEach((d, i) => {
+    const minuteOfDay =
+      i < overnight
+        ? 20 + Math.floor((i * (6 * 60 + 30)) / overnight)
+        : 7 * 60 + 1 + Math.floor(((i - overnight) * 150) / (movable.length - overnight));
+    const extracted: AnchorOffset = { minutes: minuteOfDay - (9 * 60 + 46), seconds: rng.int(0, 59) };
+    d.extracted = extracted;
+    d.received = { minutes: minutesOf(extracted) - 2 };
+  });
+}
+
+export function buildDemoDataset(seed = 43): DemoDataset {
+  const rng = createRng(seed);
+  const canonical = canonicalShipments();
+  const target = DEMO_CANONICAL.shipments;
+  const fixed = arrivalsAndDepartures(canonical);
+  const generated = backgroundShipments({
+    rng,
+    arrivals: {
+      sea: target.arriving.sea - fixed.arriving.sea,
+      air: target.arriving.air - fixed.arriving.air,
+      road: target.arriving.road - fixed.arriving.road,
+    },
+    departures: target.departing - fixed.departing,
+    activeTotal: target.active - canonical.filter(isActive).length,
+    closed: DEMO_CANONICAL.closed,
+  });
+  const background = assignRefs(rng, canonical, generated);
+  const shipments = [...canonical, ...background];
+  const backgroundSet = new Set(background);
+  tuneDocumentsComplete(rng, shipments, backgroundSet);
+  tuneDocumentsToday(rng, shipments, backgroundSet);
+
+  const backgroundActiveRefs = background.filter(isActive).map((s) => s.ref);
+  const invoices = supplierInvoices(rng, backgroundActiveRefs);
+  const quotes = [...todaysQuotes(rng), ...referencedQuotes()];
+  const approvals = [...pendingApprovals(), ...decidedApprovals(quotes, rng)];
+  const checks = crossChecks(backgroundActiveRefs);
+  const documentsExtracted = allDocuments(shipments)
+    .map((d) => d.document)
+    .filter(extractedToday)
+    .map((d) => d.extracted!);
+  const invoicesChecked = invoices
+    .filter((i) => wallClock(i.checked).day === 0 && minutesOf(i.checked) <= 0)
+    .map((i) => i.checked);
+  const tasks = [
+    ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes, approvals }),
+    ...historyTasks(rng),
+  ];
+  return { shipments, approvals, quotes, invoices, checks, tasks };
+}

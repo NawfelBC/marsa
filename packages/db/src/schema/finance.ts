@@ -62,6 +62,8 @@ export const supplierInvoices = pgTable(
     status: text().$type<SupplierInvoiceStatus>().notNull().default('received'),
     isCreditNote: boolean().notNull().default(false),
     receivedAt: ts(),
+    /** When the line-by-line checks finished ("invoices checked today", 02 §2.4). */
+    checkedAt: ts(),
     postingRef: text(),
     postedAt: ts(),
     createdAt: createdAt(),

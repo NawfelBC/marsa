@@ -1,0 +1,222 @@
+import type { AnchorOffset } from '@marsa/core/anchor';
+import type { CrewRoleKey } from '@marsa/core/crew';
+import type {
+  ApprovalKind,
+  ApprovalPriority,
+  ApprovalStatus,
+  CheckKind,
+  CheckResult,
+  CheckStatus,
+  Department,
+  DocType,
+  DocumentStatus,
+  MessageClassification,
+  Mode,
+  QuoteStatus,
+  RequirementStatus,
+  Severity,
+  ShipmentDirection,
+  ShipmentEventKind,
+  ShipmentStage,
+  StatusFlag,
+  SupplierInvoiceStatus,
+} from '@marsa/core/enums';
+import type { DemoUser } from './identity';
+
+// The demo dataset (09 §1.5–1.6) as plain data: organizations and users are referred to by key, every
+// time is an offset from the anchor. The database seed resolves keys to ids and offsets to instants.
+
+export type MailboxKey = 'quotes' | 'accounts' | 'operations';
+export type UserKey = DemoUser['key'];
+
+export interface SeedMessage {
+  /** Local reference for documents attached to this message. */
+  key?: string;
+  subject: string;
+  fromName: string;
+  fromAddress: string;
+  mailbox: MailboxKey;
+  received: AnchorOffset;
+  classification: MessageClassification;
+  summary?: string;
+  bodyText?: string;
+  organization?: string;
+}
+
+export interface SeedDocument {
+  docType: DocType;
+  status: DocumentStatus;
+  received: AnchorOffset;
+  /** When extraction finished; null while still being read. */
+  extracted: AnchorOffset | null;
+  fields?: Record<string, unknown>;
+  isDraft?: boolean;
+  /** Key of the shipment message that carried it. */
+  message?: string;
+  filename: string;
+}
+
+export interface SeedRequirement {
+  docType: DocType;
+  alsoAccepts: DocType[];
+  isDraft: boolean | null;
+  label: string;
+  requiredForStage: ShipmentStage;
+  due: AnchorOffset | null;
+  status: RequirementStatus;
+  waivedReason?: string;
+  lastChased?: AnchorOffset;
+  chaseCount?: number;
+  document?: SeedDocument;
+}
+
+export interface SeedEvent {
+  kind: ShipmentEventKind;
+  title: string;
+  at: AnchorOffset;
+  actor: 'system' | CrewRoleKey;
+}
+
+export interface SeedShipment {
+  ref: string;
+  mode: Mode;
+  direction: ShipmentDirection;
+  stage: ShipmentStage;
+  statusFlag: StatusFlag;
+  customer: string;
+  shipper?: string;
+  consignee?: string;
+  carrier?: string;
+  partner?: string;
+  origin: [code: string, name: string];
+  destination: [code: string, name: string];
+  deliveryPlace?: string;
+  currentLocation?: string;
+  booked?: AnchorOffset;
+  ready?: AnchorOffset;
+  etd?: AnchorOffset;
+  eta?: AnchorOffset;
+  atd?: AnchorOffset;
+  ata?: AnchorOffset;
+  closed?: AnchorOffset;
+  bookingNo?: string;
+  mblNo?: string;
+  hblNo?: string;
+  awbNo?: string;
+  containers: Array<{ number: string; type: string; seal?: string }>;
+  pieces?: number;
+  packageType?: string;
+  grossWeightKg?: number;
+  volumeCbm?: number;
+  commodity?: string;
+  incoterm?: string;
+  isInsured: boolean;
+  isHazardous: boolean;
+  isRegulated: boolean;
+  weBookedMainFreight: boolean;
+  requirements: SeedRequirement[];
+  otherDocuments: SeedDocument[];
+  events: SeedEvent[];
+  messages: SeedMessage[];
+  financials?: { billedMinor: number; costMinor: number };
+}
+
+export interface SeedApproval {
+  key: string;
+  crewRoleKey: CrewRoleKey;
+  kind: ApprovalKind;
+  title: string;
+  summary: string;
+  priority: ApprovalPriority;
+  status: ApprovalStatus;
+  created: AnchorOffset;
+  decided?: AnchorOffset;
+  decidedBy?: UserKey;
+  decisionNote?: string;
+  edited: boolean;
+  shipment?: string;
+  organization?: string;
+  amountMinor?: number;
+  currency?: string;
+  department: Department;
+  payload: Record<string, unknown>;
+  confidence?: number;
+}
+
+export interface SeedQuote {
+  number: string;
+  customer: string;
+  contactName?: string;
+  mode: Mode;
+  direction: ShipmentDirection;
+  origin: [code: string, name: string];
+  destination: [code: string, name: string];
+  status: QuoteStatus;
+  requestReceived: AnchorOffset;
+  sent?: AnchorOffset;
+  firstReplySeconds?: number;
+  shipment?: string;
+  request: SeedMessage;
+  options: Array<Record<string, unknown>>;
+  chargeableWeightKg?: number;
+  cargo: Record<string, unknown>;
+}
+
+export interface SeedInvoice {
+  invoiceNumber: string;
+  supplier: string;
+  currency: string;
+  subtotalMinor: number;
+  vatMinor: number;
+  totalMinor: number;
+  lines: Array<Record<string, unknown>>;
+  supplierTrn: string | null;
+  shipment?: string;
+  status: SupplierInvoiceStatus;
+  received: AnchorOffset;
+  checked: AnchorOffset;
+  invoiceDate: AnchorOffset;
+  dueDays: number;
+  posted?: AnchorOffset;
+  checks: Array<{
+    kind: CheckKind;
+    result: CheckResult;
+    severity: Severity;
+    status: CheckStatus;
+    message: string;
+    details: Record<string, unknown>;
+  }>;
+}
+
+export interface SeedCheck {
+  kind: CheckKind;
+  shipment: string;
+  field: string;
+  result: CheckResult;
+  severity: Severity;
+  status: CheckStatus;
+  message: string;
+  details: Record<string, unknown>;
+  created: AnchorOffset;
+}
+
+export interface SeedTask {
+  role: CrewRoleKey;
+  action: string;
+  at: AnchorOffset;
+  summary: string;
+  feed?: boolean;
+  context?: string;
+  subjectType?: string;
+  subjectRef?: string;
+}
+
+export interface DemoDataset {
+  shipments: SeedShipment[];
+  approvals: SeedApproval[];
+  quotes: SeedQuote[];
+  invoices: SeedInvoice[];
+  checks: SeedCheck[];
+  /** Crew task and activity audit rows. */
+  tasks: SeedTask[];
+}

@@ -7,7 +7,20 @@ import * as root from './index';
 import { createNotification } from './notify-store';
 import * as repos from './repos';
 import { asOperator, inTransaction, unwrap } from './scope';
-import { auditLog, notifications, organizations, sequences, shipments, tenantCrew, users } from './schema';
+import {
+  approvals,
+  auditLog,
+  checks,
+  documentRequirements,
+  notifications,
+  organizations,
+  sequences,
+  shipments,
+  tenantCrew,
+  users,
+} from './schema';
+import * as metricsModule from './metrics';
+import { DEFAULT_RULES } from '@marsa/core/rules';
 import * as seq from './sequences';
 
 // Tenant isolation (04 §6, 10-testing §3.2): two tenants, and every exported tenant-scoped repository
@@ -15,6 +28,7 @@ import * as seq from './sequences';
 // case here fails the "covers every function" test.
 
 const db = testDb();
+const TZ = 'Asia/Dubai';
 let a: TestTenant;
 let b: TestTenant;
 let aStaffId: string;
@@ -54,6 +68,48 @@ beforeAll(async () => {
         { tenantId: t.id, roleKey: 'pricing_officer', enabled: true, mode: 'normal' },
       ]);
   }
+  // Activity for tenant A only: a crew task, a pending approval and a requirement on its shipment, and an
+  // open document cross-check.
+  await unwrap(db).insert(auditLog).values({
+    tenantId: a.id,
+    actorType: 'crew',
+    actorRoleKey: 'operations_coordinator',
+    action: 'message.processed',
+    summary: 'Operations Coordinator linked an email',
+    feed: true,
+    traceId: newTraceId(),
+  });
+  await unwrap(db)
+    .insert(approvals)
+    .values({
+      tenantId: a.id,
+      crewRoleKey: 'pricing_officer',
+      kind: 'send_quote',
+      title: 'A only',
+      payload: {},
+      originalPayload: {},
+      shipmentId: aShipmentId,
+      amountMinor: 100_00,
+      idempotencyKey: `iso-${a.id}`,
+      traceId: newTraceId(),
+    });
+  await unwrap(db).insert(documentRequirements).values({
+    tenantId: a.id,
+    shipmentId: aShipmentId,
+    docType: 'commercial_invoice',
+    label: 'Commercial invoice',
+    requiredForStage: 'customs',
+    status: 'received',
+  });
+  await unwrap(db).insert(checks).values({
+    tenantId: a.id,
+    kind: 'doc_crosscheck',
+    subjectType: 'shipment',
+    subjectId: aShipmentId,
+    result: 'fail',
+    severity: 'crit',
+    message: 'A only',
+  });
   aNotificationId = (
     await createNotification(a.scope, {
       userId: aStaffId,
@@ -207,6 +263,124 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(row[0]?.readAt).toBeNull();
     },
   },
+  shipmentViewsRepo: {
+    PAGE_SIZE: async () => expect(repos.shipmentViewsRepo.PAGE_SIZE).toBe(10),
+    modeFamily: async () => expect(repos.shipmentViewsRepo.modeFamily('sea_lcl')).toBe('sea'),
+    compareRows: async () => expect(typeof repos.shipmentViewsRepo.compareRows).toBe('function'),
+    listRows: async () => {
+      const ofB = await repos.shipmentViewsRepo.listRows(b.scope, { now: new Date(), timeZone: TZ });
+      expect(ofB.rows.map((r) => r.id)).not.toContain(aShipmentId);
+      const ofA = await repos.shipmentViewsRepo.listRows(a.scope, {
+        now: new Date(),
+        timeZone: TZ,
+        pageSize: 100,
+      });
+      const mine = ofA.rows.find((r) => r.id === aShipmentId);
+      expect(mine?.documents).toEqual({ received: 1, required: 1 });
+      expect(mine?.state.label).toBe('Mismatch');
+    },
+    allRows: async () =>
+      expect(
+        (await repos.shipmentViewsRepo.allRows(b.scope, { now: new Date(), timeZone: TZ })).map((r) => r.id),
+      ).not.toContain(aShipmentId),
+    needingAttention: async () => {
+      expect(
+        (await repos.shipmentViewsRepo.needingAttention(b.scope, { now: new Date(), timeZone: TZ })).map(
+          (r) => r.id,
+        ),
+      ).not.toContain(aShipmentId);
+      expect(
+        (await repos.shipmentViewsRepo.needingAttention(a.scope, { now: new Date(), timeZone: TZ })).map(
+          (r) => r.id,
+        ),
+      ).toContain(aShipmentId);
+    },
+    kpis: async () => {
+      const ofB = await repos.shipmentViewsRepo.kpis(b.scope, { now: new Date(), timeZone: TZ });
+      const ofA = await repos.shipmentViewsRepo.kpis(a.scope, { now: new Date(), timeZone: TZ });
+      expect(ofA.active - ofB.active).not.toBe(0);
+      expect(ofB.documentsCompletePercent).toBeNull();
+      expect(ofA.documentsCompletePercent).toBe(100);
+    },
+    customerOptions: async () =>
+      expect((await repos.shipmentViewsRepo.customerOptions(b.scope)).map((o) => o.id)).not.toContain(aOrgId),
+    detail: async () => {
+      // B may hold its own shipment with the same ref (see getShipmentByRef); never A's.
+      const ofB = await repos.shipmentViewsRepo.detail(b.scope, aShipmentRef, {
+        now: new Date(),
+        timeZone: TZ,
+      });
+      expect(ofB === null || (ofB.shipment.id !== aShipmentId && ofB.pendingApprovals.length === 0)).toBe(
+        true,
+      );
+      const mine = await repos.shipmentViewsRepo.detail(a.scope, aShipmentRef, {
+        now: new Date(),
+        timeZone: TZ,
+      });
+      expect(mine?.shipment.id).toBe(aShipmentId);
+      expect(mine?.pendingApprovals.map((p) => p.title)).toEqual(['A only']);
+    },
+  },
+  approvalsRepo: {
+    pendingForUser: async () => {
+      const decider = { role: 'owner' as const, approvalLimitMinor: null };
+      expect(await repos.approvalsRepo.pendingForUser(b.scope, decider, DEFAULT_RULES)).toEqual([]);
+      expect(
+        (await repos.approvalsRepo.pendingForUser(a.scope, decider, DEFAULT_RULES)).map((p) => p.title),
+      ).toEqual(['A only']);
+    },
+  },
+  metrics: {
+    tasksHandled: async () => {
+      const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
+      expect(await metricsModule.tasksHandled(b.scope, day)).toBe(0);
+      expect(await metricsModule.tasksHandled(a.scope, day)).toBe(1);
+    },
+    tasksByCrew: async () => {
+      const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
+      expect((await metricsModule.tasksByCrew(b.scope, day)).size).toBe(0);
+      expect((await metricsModule.tasksByCrew(a.scope, day)).get('operations_coordinator')).toBe(1);
+    },
+    crewWorking: async () => {
+      expect(await metricsModule.crewWorking(b.scope, new Date(Date.now() + 1000))).toEqual({
+        hired: 2,
+        working: 0,
+      });
+      expect(await metricsModule.crewWorking(a.scope, new Date(Date.now() + 1000))).toEqual({
+        hired: 2,
+        working: 1,
+      });
+    },
+    approvedWithoutEdits: async () =>
+      expect(
+        await metricsModule.approvedWithoutEdits(b.scope, {
+          start: new Date(0),
+          end: new Date(Date.now() + 60_000),
+        }),
+      ).toEqual({ unedited: 0, decided: 0, percent: null }),
+    quoteRequestStats: async () =>
+      expect(
+        await metricsModule.quoteRequestStats(b.scope, {
+          start: new Date(0),
+          end: new Date(Date.now() + 60_000),
+        }),
+      ).toEqual({
+        requests: 0,
+        medianFirstReplySeconds: null,
+        answeredWithin30: 0,
+      }),
+    checkedStats: async () => {
+      const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
+      expect((await metricsModule.checkedStats(b.scope, day)).mismatches).toBe(0);
+      expect((await metricsModule.checkedStats(a.scope, day)).mismatches).toBe(1);
+    },
+    latestCrewActivity: async () => {
+      expect(await metricsModule.latestCrewActivity(b.scope)).toEqual([]);
+      expect((await metricsModule.latestCrewActivity(a.scope)).map((e) => e.summary)).toEqual([
+        'Operations Coordinator linked an email',
+      ]);
+    },
+  },
   auditRepo: {
     listAudit: async () => {
       const rows = await repos.auditRepo.listAudit(b.scope, { limit: 500 });
@@ -274,6 +448,9 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'shipmentViewsRepo',
+  'approvalsRepo',
+  'metrics',
   'tenantsRepo',
   'usersRepo',
   'organizationsRepo',
@@ -285,7 +462,9 @@ const TENANT_SCOPED = [
 describe('tenant isolation', () => {
   it('covers every exported tenant-scoped repository function', () => {
     for (const name of TENANT_SCOPED) {
-      expect(Object.keys(CASES[name] ?? {}).sort(), name).toEqual(Object.keys(repos[name]).sort());
+      expect(Object.keys(CASES[name] ?? {}).sort(), name).toEqual(
+        Object.keys((root as unknown as Record<string, object>)[name]!).sort(),
+      );
     }
   });
 

@@ -12,6 +12,7 @@ export {
   hashToken,
 } from './passwords';
 export * from './repos';
+export * as metrics from './metrics';
 export {
   asOperator,
   asSystem,

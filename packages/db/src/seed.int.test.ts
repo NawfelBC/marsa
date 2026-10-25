@@ -1,5 +1,5 @@
 import { CANONICAL_ANCHOR } from '@marsa/core/anchor';
-import { DEMO_TENANT } from '@marsa/fixtures';
+import { ALL_DEMO_ORGANIZATIONS, DEMO_TENANT } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { TEST_DATABASE_URL } from '../test/db';
@@ -10,6 +10,7 @@ import { forTenant } from './scope';
 import { fromHandle } from './scope';
 import * as s from './schema';
 import { seedDemo } from './seed';
+import { verifyDemoSeed } from './seed/verify';
 import { newTraceId } from '@marsa/core/trace';
 
 const handle = createDb(TEST_DATABASE_URL, { max: 2 });
@@ -36,7 +37,7 @@ async function counts(tenantId: string) {
   return out;
 }
 
-describe('demo seed v1', () => {
+describe('demo seed v2', () => {
   it('creates the demo tenant, users, crew, organizations and shipments; re-running gives the same result', async () => {
     const first = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
     const firstCounts = await counts(first.tenantId);
@@ -44,7 +45,14 @@ describe('demo seed v1', () => {
     expect(second.tenantId).toBe(first.tenantId);
     expect(second.operatorId).toBe(first.operatorId);
     expect(await counts(second.tenantId)).toEqual(firstCounts);
-    expect(firstCounts).toMatchObject({ users: 6, crew: 13, shipments: 4, mailboxes: 3, connections: 4 });
+    expect(firstCounts).toMatchObject({
+      users: 6,
+      crew: 13,
+      shipments: 202,
+      orgs: ALL_DEMO_ORGANIZATIONS.length,
+      mailboxes: 3,
+      connections: 4,
+    });
   });
 
   it('hires nine crew members in normal mode and leaves the four Full roles off', async () => {
@@ -104,5 +112,13 @@ describe('demo seed v1', () => {
     );
     const missing = withTenant.rows.map((r) => r.table_name).filter((t) => !covered.has(t));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('seed:verify (09 §1.6)', () => {
+  it('reproduces every canonical value of the M2 screens at the canonical anchor', async () => {
+    await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const { differences } = await verifyDemoSeed(handle);
+    expect(differences).toEqual([]);
   });
 });

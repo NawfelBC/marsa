@@ -30,7 +30,27 @@ services:
       - '5433:5432'
     tmpfs:
       - /var/lib/postgresql/data
-    command: ['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
+    # Small WAL and minimal logging: the data directory is in memory, so WAL must not fill it.
+    command:
+      [
+        'postgres',
+        '-c',
+        'fsync=off',
+        '-c',
+        'synchronous_commit=off',
+        '-c',
+        'full_page_writes=off',
+        '-c',
+        'wal_level=minimal',
+        '-c',
+        'max_wal_senders=0',
+        '-c',
+        'max_wal_size=64MB',
+        '-c',
+        'min_wal_size=32MB',
+        '-c',
+        'checkpoint_timeout=30s',
+      ]
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U marsa -d marsa_test']
       interval: 2s

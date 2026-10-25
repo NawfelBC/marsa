@@ -38,7 +38,7 @@ if (!env.DEMO_PASSWORD) {
 const handle = createDb(env.DATABASE_URL, { max: 2, applicationName: 'marsa-seed' });
 const started = Date.now();
 try {
-  const result = await seedDemo(handle.db, { anchor, password: env.DEMO_PASSWORD });
+  const result = await seedDemo(handle.db, { anchor, password: env.DEMO_PASSWORD, seed: env.DEMO_SEED });
   log.info(
     {
       event: 'db.seed.completed',

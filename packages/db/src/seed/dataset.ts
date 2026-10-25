@@ -1,0 +1,491 @@
+import { createHash } from 'node:crypto';
+import { requiredRoleFor } from '@marsa/core/approvals';
+import { at, type Anchor, type AnchorOffset } from '@marsa/core/anchor';
+import { normalizeOrganizationName } from '@marsa/core/names';
+import { DEFAULT_RULES } from '@marsa/core/rules';
+import { localDateString } from '@marsa/core/time';
+import { newTraceId } from '@marsa/core/trace';
+import type { DemoDataset, DemoOrganization, SeedDocument, SeedMessage, SeedShipment } from '@marsa/fixtures';
+import type { Database } from '../client';
+import { normalizeRef } from '../repos/shipments';
+import * as s from '../schema';
+
+// Inserts the generated demo dataset (09 §1.5–1.6) for one tenant: organizations, shipments with their
+// requirements, documents, emails and timelines, quotes, approvals, supplier invoices, checks and the
+// crew task rows. Keys become ids and anchor offsets become instants here.
+
+const BATCH = 500;
+
+async function insertMany<T>(rows: T[], insert: (chunk: T[]) => Promise<unknown>) {
+  for (let i = 0; i < rows.length; i += BATCH) await insert(rows.slice(i, i + BATCH));
+}
+
+export interface DatasetContext {
+  tenantId: string;
+  anchor: Anchor;
+  timeZone: string;
+  users: Record<string, string>;
+  mailboxes: Record<string, string>;
+  emailConnectionId: string;
+}
+
+export interface DatasetResult {
+  organizations: Record<string, string>;
+  shipments: Record<string, string>;
+}
+
+export async function insertDataset(
+  tx: Database,
+  ctx: DatasetContext,
+  organizationsList: DemoOrganization[],
+  data: DemoDataset,
+): Promise<DatasetResult> {
+  const { tenantId } = ctx;
+  const t = (o: AnchorOffset) => at(ctx.anchor, o);
+  const opt = (o: AnchorOffset | undefined | null) => (o ? t(o) : null);
+  const traceId = newTraceId();
+
+  // ---- organizations and contacts ----
+  const organizations: Record<string, string> = {};
+  const contacts: Record<string, string> = {};
+  for (const o of organizationsList) {
+    const emails = (o.emails ?? []).map((e) => e.toLowerCase());
+    const [row] = await tx
+      .insert(s.organizations)
+      .values({
+        tenantId,
+        name: o.name,
+        nameNormalized: normalizeOrganizationName(o.name),
+        kind: o.kind,
+        roles: [...new Set([o.kind, ...(o.roles ?? [])])],
+        flags: o.flags ?? {},
+        trn: o.trn ?? null,
+        country: o.country,
+        city: o.city ?? null,
+        emails,
+        emailDomains: [...new Set(emails.map((e) => e.split('@')[1]!))],
+        paymentTermsDays: o.paymentTermsDays ?? null,
+        preferredLanguage: o.preferredLanguage ?? 'en',
+        tags: o.tags ?? [],
+      })
+      .returning({ id: s.organizations.id });
+    organizations[o.key] = row!.id;
+    for (const [index, c] of (o.contacts ?? []).entries()) {
+      const [contact] = await tx
+        .insert(s.contacts)
+        .values({
+          tenantId,
+          organizationId: row!.id,
+          name: c.name,
+          salutation: c.salutation ?? null,
+          email: c.email ?? null,
+          whatsappPhone: c.whatsappPhone ?? null,
+          roleTitle: c.roleTitle ?? null,
+          isPrimary: index === 0,
+        })
+        .returning({ id: s.contacts.id });
+      if (index === 0) contacts[o.key] = contact!.id;
+    }
+  }
+  const org = (key: string | undefined) => (key ? (organizations[key] ?? null) : null);
+
+  // ---- shipments ----
+  const shipments: Record<string, string> = {};
+  const shipmentRows = data.shipments.map((sh) =>
+    shipmentValues(tenantId, sh, t, opt, org, ctx.users.faisal!),
+  );
+  await insertMany(shipmentRows, async (chunk) => {
+    const rows = await tx
+      .insert(s.shipments)
+      .values(chunk)
+      .returning({ id: s.shipments.id, ref: s.shipments.ref });
+    for (const r of rows) shipments[r.ref] = r.id;
+  });
+
+  // ---- messages (shipment emails, then quote requests) ----
+  let externalSeq = 0;
+  const messageValues = (m: SeedMessage, shipmentId: string | null) => ({
+    tenantId,
+    channel: 'email' as const,
+    direction: 'inbound' as const,
+    mailboxId: ctx.mailboxes[m.mailbox] ?? null,
+    connectionId: ctx.emailConnectionId,
+    externalId: `demo-${++externalSeq}`,
+    fromAddress: m.fromAddress,
+    fromName: m.fromName,
+    to: [`${m.mailbox === 'operations' ? 'ops' : m.mailbox}@khaleejcargo.ae`],
+    subject: m.subject,
+    bodyText: m.bodyText ?? null,
+    language: 'en' as const,
+    receivedAt: t(m.received),
+    classification: m.classification,
+    classificationConfidence: 0.97,
+    summary: m.summary ?? null,
+    organizationId: org(m.organization),
+    shipmentId,
+    linkMethod: shipmentId ? ('reference_match' as const) : null,
+    linkConfidence: shipmentId ? 1 : null,
+    status: 'processed' as const,
+    createdAt: t(m.received),
+  });
+  const messageIds = new Map<SeedShipment, Map<string, string>>();
+  const shipmentMessages = data.shipments.flatMap((sh) => sh.messages.map((m) => ({ sh, m })));
+  await insertMany(shipmentMessages, async (chunk) => {
+    const rows = await tx
+      .insert(s.messages)
+      .values(chunk.map(({ sh, m }) => messageValues(m, shipments[sh.ref]!)))
+      .returning({ id: s.messages.id });
+    chunk.forEach(({ sh, m }, i) => {
+      if (!m.key) return;
+      const map = messageIds.get(sh) ?? new Map<string, string>();
+      map.set(m.key, rows[i]!.id);
+      messageIds.set(sh, map);
+    });
+  });
+  const quoteMessageIds = new Map<string, string>();
+  await insertMany(data.quotes, async (chunk) => {
+    const rows = await tx
+      .insert(s.messages)
+      .values(chunk.map((q) => messageValues(q.request, q.shipment ? (shipments[q.shipment] ?? null) : null)))
+      .returning({ id: s.messages.id });
+    chunk.forEach((q, i) => quoteMessageIds.set(q.number, rows[i]!.id));
+  });
+
+  // ---- files and documents ----
+  const documentIds = new Map<SeedDocument, string>();
+  const docs = data.shipments.flatMap((sh) => [
+    ...sh.requirements.filter((r) => r.document).map((r) => ({ sh, d: r.document! })),
+    ...sh.otherDocuments.map((d) => ({ sh, d })),
+  ]);
+  let fileSeq = 0;
+  await insertMany(docs, async (chunk) => {
+    const fileRows = await tx
+      .insert(s.files)
+      .values(
+        chunk.map(({ sh, d }) => {
+          const key = `demo/${tenantId}/${sh.ref}/${++fileSeq}-${d.filename}`;
+          return {
+            tenantId,
+            storageKey: key,
+            filename: `${sh.ref}-${d.filename}`,
+            mimeType: 'application/pdf',
+            sizeBytes: 48_000,
+            sha256: createHash('sha256').update(key).digest('hex'),
+            pageCount: 1,
+            source: 'email_attachment' as const,
+            messageId: d.message ? (messageIds.get(sh)?.get(d.message) ?? null) : null,
+            createdAt: t(d.received),
+          };
+        }),
+      )
+      .returning({ id: s.files.id });
+    const docRows = await tx
+      .insert(s.documents)
+      .values(
+        chunk.map(({ sh, d }, i) => ({
+          tenantId,
+          fileId: fileRows[i]!.id,
+          shipmentId: shipments[sh.ref]!,
+          messageId: d.message ? (messageIds.get(sh)?.get(d.message) ?? null) : null,
+          docType: d.docType,
+          docTypeConfidence: 0.98,
+          isDraft: d.isDraft ?? false,
+          pageStart: 1,
+          pageEnd: 1,
+          status: d.status,
+          extracted: d.fields ?? {},
+          extractionSchemaVersion: 1,
+          overallConfidence: 0.95,
+          extractedAt: opt(d.extracted),
+          verifiedAt: d.status === 'verified' ? opt(d.extracted) : null,
+          createdAt: t(d.received),
+        })),
+      )
+      .returning({ id: s.documents.id });
+    chunk.forEach(({ d }, i) => documentIds.set(d, docRows[i]!.id));
+  });
+
+  // ---- requirements, events, financials ----
+  const requirementRows = data.shipments.flatMap((sh) =>
+    sh.requirements.map((r) => ({
+      tenantId,
+      shipmentId: shipments[sh.ref]!,
+      docType: r.docType,
+      alsoAccepts: r.alsoAccepts,
+      isDraft: r.isDraft,
+      label: r.label,
+      requiredForStage: r.requiredForStage,
+      dueAt: opt(r.due),
+      status: r.status,
+      documentId: r.document ? (documentIds.get(r.document) ?? null) : null,
+      lastChasedAt: opt(r.lastChased),
+      chaseCount: r.chaseCount ?? 0,
+      waivedReason: r.waivedReason ?? null,
+      createdAt: opt(sh.booked) ?? t({ minutes: -60 }),
+    })),
+  );
+  await insertMany(requirementRows, (chunk) => tx.insert(s.documentRequirements).values(chunk));
+  const eventRows = data.shipments.flatMap((sh) =>
+    sh.events.map((e) => ({
+      tenantId,
+      shipmentId: shipments[sh.ref]!,
+      kind: e.kind,
+      title: e.title,
+      actorType: e.actor === 'system' ? ('system' as const) : ('crew' as const),
+      actorRoleKey: e.actor === 'system' ? null : e.actor,
+      occurredAt: t(e.at),
+    })),
+  );
+  await insertMany(eventRows, (chunk) => tx.insert(s.shipmentEvents).values(chunk));
+  const financialRows = data.shipments
+    .filter((sh) => sh.financials)
+    .map((sh) => {
+      const { billedMinor, costMinor } = sh.financials!;
+      const margin = billedMinor - costMinor;
+      return {
+        tenantId,
+        shipmentId: shipments[sh.ref]!,
+        currency: 'AED',
+        billedTotalMinor: billedMinor,
+        costTotalMinor: costMinor,
+        marginMinor: margin,
+        markupPercent: costMinor > 0 ? Math.round((margin / costMinor) * 10_000) / 100 : null,
+        grossMarginPercent: billedMinor > 0 ? Math.round((margin / billedMinor) * 10_000) / 100 : null,
+        computedAt: t({ minutes: -30 }),
+      };
+    });
+  await insertMany(financialRows, (chunk) => tx.insert(s.shipmentFinancials).values(chunk));
+
+  // ---- quotes ----
+  const quoteIds = new Map<string, string>();
+  await insertMany(data.quotes, async (chunk) => {
+    const rows = await tx
+      .insert(s.quotes)
+      .values(
+        chunk.map((q) => ({
+          tenantId,
+          number: q.number,
+          customerId: org(q.customer),
+          contactId: contacts[q.customer] ?? null,
+          requestMessageId: quoteMessageIds.get(q.number)!,
+          mode: q.mode,
+          direction: q.direction,
+          originCode: q.origin[0],
+          originName: q.origin[1],
+          destinationCode: q.destination[0],
+          destinationName: q.destination[1],
+          cargo: q.cargo,
+          chargeableWeightKg: q.chargeableWeightKg ?? null,
+          options: q.options,
+          status: q.status,
+          currency: 'AED',
+          sentAt: opt(q.sent),
+          requestReceivedAt: t(q.requestReceived),
+          firstReplySeconds: q.firstReplySeconds ?? null,
+          shipmentId: q.shipment ? (shipments[q.shipment] ?? null) : null,
+          sourceChannel: 'email' as const,
+          createdAt: t(q.requestReceived),
+        })),
+      )
+      .returning({ id: s.quotes.id, number: s.quotes.number });
+    for (const r of rows) quoteIds.set(r.number, r.id);
+  });
+
+  // ---- approvals ----
+  const approvalIds = new Map<string, string>();
+  await insertMany(data.approvals, async (chunk) => {
+    const rows = await tx
+      .insert(s.approvals)
+      .values(
+        chunk.map((a) => {
+          const original = a.edited ? { ...a.payload, draft: 'original' } : a.payload;
+          const quoteId =
+            typeof a.payload.quoteNumber === 'string' ? quoteIds.get(a.payload.quoteNumber) : undefined;
+          return {
+            tenantId,
+            crewRoleKey: a.crewRoleKey,
+            kind: a.kind,
+            title: a.title,
+            summary: a.summary,
+            priority: a.priority,
+            status: a.status,
+            payload: a.payload,
+            originalPayload: original,
+            subjectType: quoteId ? 'quote' : null,
+            subjectId: quoteId ?? null,
+            shipmentId: a.shipment ? (shipments[a.shipment] ?? null) : null,
+            organizationId: org(a.organization),
+            amountMinor: a.amountMinor ?? null,
+            currency: a.currency ?? null,
+            requiredRole: requiredRoleFor(
+              {
+                kind: a.kind,
+                amountMinor: a.amountMinor ?? null,
+                belowMarginFloor: a.payload.belowMarginFloor === true,
+              },
+              DEFAULT_RULES,
+            ),
+            assignedDepartment: a.department,
+            confidence: a.confidence ?? null,
+            idempotencyKey: `demo:${a.key}`,
+            decidedBy: a.decidedBy ? (ctx.users[a.decidedBy] ?? null) : null,
+            decidedAt: opt(a.decided),
+            decisionNote: a.decisionNote ?? null,
+            edited: a.edited,
+            executedAt: a.status === 'executed' ? opt(a.decided) : null,
+            traceId,
+            createdAt: t(a.created),
+          };
+        }),
+      )
+      .returning({ id: s.approvals.id });
+    chunk.forEach((a, i) => approvalIds.set(a.key, rows[i]!.id));
+  });
+
+  // ---- supplier invoices and their checks ----
+  for (const inv of data.invoices) {
+    const received = t(inv.received);
+    const [row] = await tx
+      .insert(s.supplierInvoices)
+      .values({
+        tenantId,
+        supplierId: org(inv.supplier),
+        invoiceNumber: inv.invoiceNumber,
+        invoiceNumberNormalized: normalizeRef(inv.invoiceNumber),
+        invoiceDate: localDateString(t(inv.invoiceDate), ctx.timeZone),
+        dueDate: localDateString(
+          new Date(t(inv.invoiceDate).getTime() + inv.dueDays * 86_400_000),
+          ctx.timeZone,
+        ),
+        currency: inv.currency,
+        subtotalMinor: inv.subtotalMinor,
+        vatMinor: inv.vatMinor,
+        totalMinor: inv.totalMinor,
+        lines: inv.lines as never,
+        supplierTrn: inv.supplierTrn,
+        shipmentId: inv.shipment ? (shipments[inv.shipment] ?? null) : null,
+        status: inv.status,
+        receivedAt: received,
+        checkedAt: t(inv.checked),
+        postedAt: opt(inv.posted),
+        createdAt: received,
+      })
+      .returning({ id: s.supplierInvoices.id });
+    for (const c of inv.checks) {
+      await tx.insert(s.checks).values({
+        tenantId,
+        kind: c.kind,
+        subjectType: 'supplier_invoice',
+        subjectId: row!.id,
+        result: c.result,
+        severity: c.severity,
+        status: c.status,
+        message: c.message,
+        details: c.details,
+        createdAt: t(inv.checked),
+      });
+    }
+  }
+  for (const c of data.checks) {
+    await tx.insert(s.checks).values({
+      tenantId,
+      kind: c.kind,
+      subjectType: 'shipment',
+      subjectId: shipments[c.shipment]!,
+      field: c.field,
+      result: c.result,
+      severity: c.severity,
+      status: c.status,
+      resolution: c.status === 'resolved' ? 'corrected_document' : null,
+      resolvedAt: c.status === 'resolved' ? t({ minutes: -20 }) : null,
+      message: c.message,
+      details: c.details,
+      approvalId: c.shipment === 'KCS-10342' ? (approvalIds.get('mismatch10342') ?? null) : null,
+      createdAt: t(c.created),
+    });
+  }
+
+  // ---- crew tasks (audit rows) ----
+  const taskRows = data.tasks.map((task) => ({
+    tenantId,
+    actorType: 'crew' as const,
+    actorUserId: null,
+    actorRoleKey: task.role,
+    action: task.action,
+    subjectType: task.subjectType ?? null,
+    subjectId: task.subjectRef
+      ? (shipments[task.subjectRef] ??
+        approvalIds.get(task.subjectRef) ??
+        quoteIds.get(task.subjectRef) ??
+        task.subjectRef)
+      : null,
+    summary: task.summary,
+    details: task.context ? { context: task.context } : {},
+    feed: task.feed ?? false,
+    traceId,
+    createdAt: t(task.at),
+  }));
+  await insertMany(taskRows, (chunk) => tx.insert(s.auditLog).values(chunk));
+
+  return { organizations, shipments };
+}
+
+function shipmentValues(
+  tenantId: string,
+  sh: SeedShipment,
+  t: (o: AnchorOffset) => Date,
+  opt: (o: AnchorOffset | undefined | null) => Date | null,
+  org: (key: string | undefined) => string | null,
+  assignedUserId: string,
+) {
+  return {
+    tenantId,
+    ref: sh.ref,
+    mode: sh.mode,
+    direction: sh.direction,
+    stage: sh.stage,
+    statusFlag: sh.statusFlag,
+    currentLocation: sh.currentLocation ?? null,
+    customerId: org(sh.customer),
+    shipperId: org(sh.shipper),
+    consigneeId: org(sh.consignee),
+    carrierId: org(sh.carrier),
+    partnerAgentId: org(sh.partner),
+    originCode: sh.origin[0],
+    originName: sh.origin[1],
+    destinationCode: sh.destination[0],
+    destinationName: sh.destination[1],
+    deliveryPlace: sh.deliveryPlace ?? null,
+    bookedAt: opt(sh.booked),
+    readyAt: opt(sh.ready),
+    etd: opt(sh.etd),
+    eta: opt(sh.eta),
+    atd: opt(sh.atd),
+    ata: opt(sh.ata),
+    closedAt: opt(sh.closed),
+    bookingNo: sh.bookingNo ?? null,
+    mblNo: sh.mblNo ?? null,
+    hblNo: sh.hblNo ?? null,
+    awbNo: sh.awbNo ?? null,
+    containers: sh.containers.map((c) => ({ number: c.number, type: c.type, seal: c.seal ?? null })),
+    refsNormalized: [
+      ...new Set(
+        [sh.ref, sh.bookingNo, sh.mblNo, sh.hblNo, sh.awbNo, ...sh.containers.map((c) => c.number)]
+          .filter((v): v is string => Boolean(v))
+          .map(normalizeRef),
+      ),
+    ],
+    pieces: sh.pieces ?? null,
+    packageType: sh.packageType ?? null,
+    grossWeightKg: sh.grossWeightKg ?? null,
+    volumeCbm: sh.volumeCbm ?? null,
+    commodity: sh.commodity ?? null,
+    incoterm: sh.incoterm ?? null,
+    isHazardous: sh.isHazardous,
+    isInsured: sh.isInsured,
+    isRegulated: sh.isRegulated,
+    weBookedMainFreight: sh.weBookedMainFreight,
+    assignedUserId,
+    createdAt: opt(sh.booked) ?? t({ minutes: -60 }),
+  };
+}
