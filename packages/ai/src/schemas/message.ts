@@ -27,3 +27,35 @@ export const MessageClassification = z.object({
   notes: z.string().nullable(),
 });
 export type MessageClassification = z.infer<typeof MessageClassification>;
+
+/** message.link_shipment input (06 §10): at most 10 candidates, pre-filtered by code. */
+export const MessageLinkInput = z.object({
+  message: z.object({
+    subject: z.string().nullable(),
+    summary: z.string().nullable(),
+    from: z.object({ address: z.string().nullable(), name: z.string().nullable() }),
+    references: z.array(z.object({ kind: RefKind, value: z.string() })),
+  }),
+  candidates: z
+    .array(
+      z.object({
+        shipmentId: z.string(),
+        ref: z.string(),
+        customer: z.string().nullable(),
+        route: z.string().nullable(),
+        mode: z.string().nullable(),
+        eta: z.string().nullable(),
+        keyRefs: z.array(z.string()),
+      }),
+    )
+    .max(10),
+});
+export type MessageLinkInput = z.infer<typeof MessageLinkInput>;
+
+export const ShipmentLink = z.object({
+  /** Must be one of the candidates, or null. */
+  shipmentId: z.string().nullable(),
+  confidence: z.number().min(0).max(1),
+  reason: z.string(),
+});
+export type ShipmentLink = z.infer<typeof ShipmentLink>;

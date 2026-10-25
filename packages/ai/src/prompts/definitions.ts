@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { MessageClassification, MessageClassifyInput } from '../schemas/message';
+import { MessageClassification, MessageClassifyInput, MessageLinkInput, ShipmentLink } from '../schemas/message';
 
 // Every prompt key with its input and output schemas (06 §10, the catalogue). The prompt files'
 // front-matter names these schemas; the registry checks that they agree.
@@ -10,6 +10,12 @@ export const PROMPTS = {
     inputName: 'MessageClassifyInput',
     output: MessageClassification,
     outputName: 'MessageClassification',
+  },
+  'message.link_shipment': {
+    input: MessageLinkInput,
+    inputName: 'MessageLinkInput',
+    output: ShipmentLink,
+    outputName: 'ShipmentLink',
   },
 } as const satisfies Record<
   string,

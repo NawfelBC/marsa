@@ -21,6 +21,17 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
     );
     return { ok: true, data: { ...data, references }, confidence: data.confidence };
   },
+  // 06 §10 post-check: an id that is not one of the candidates becomes null (never a guess outside them).
+  'message.link_shipment': (data, input) => {
+    const known = data.shipmentId !== null && input.candidates.some((c) => c.shipmentId === data.shipmentId);
+    return known
+      ? { ok: true, data, confidence: data.confidence }
+      : {
+          ok: true,
+          data: { ...data, shipmentId: null },
+          confidence: data.shipmentId === null ? data.confidence : 0,
+        };
+  },
 };
 
 export function postValidate<K extends PromptKey>(
