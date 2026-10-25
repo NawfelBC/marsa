@@ -57,6 +57,13 @@
       "when": 1792927717266,
       "tag": "0007_ops_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1792930368286,
+      "tag": "0008_outbound_seq",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,2 @@
+ALTER TABLE "outbound_messages" ADD COLUMN "seq" integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "outbound_messages_sent_uq" ON "outbound_messages" USING btree ("approval_id","seq") WHERE "outbound_messages"."status" = 'sent';
