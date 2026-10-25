@@ -1,5 +1,6 @@
 import type { FieldResult } from '@marsa/core/crosscheck';
 import { fingerprintOf, mergeCheck } from '@marsa/core/crosscheck-merge';
+import { COMPARED_TYPES } from '@marsa/core/crosscheck-sources';
 import type { DocType, DocumentStatus } from '@marsa/core/enums';
 import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
@@ -20,17 +21,6 @@ import {
 
 export type DocumentRow = typeof documents.$inferSelect;
 
-/** Document types the cross-check reads (06 §10 extraction schemas). */
-export const COMPARED_TYPES: DocType[] = [
-  'bill_of_lading',
-  'sea_waybill',
-  'air_waybill',
-  'commercial_invoice',
-  'packing_list',
-  'certificate_of_origin',
-  'arrival_notice',
-  'delivery_order',
-];
 
 /** A file with the message it came with, for extraction. */
 export async function fileForExtraction(scope: TenantDb, fileId: string) {

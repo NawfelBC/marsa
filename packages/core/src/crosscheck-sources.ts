@@ -143,6 +143,18 @@ function valuesFor(docType: string, d: unknown): Partial<Record<CrossField, Sour
 const strip = (values: Partial<Record<CrossField, SourceValue | undefined>>): CrossSource['values'] =>
   Object.fromEntries(Object.entries(values).filter(([, v]) => v !== undefined)) as CrossSource['values'];
 
+/** Document types the cross-check reads (06 §10 extraction schemas). */
+export const COMPARED_TYPES = [
+  'bill_of_lading',
+  'sea_waybill',
+  'air_waybill',
+  'commercial_invoice',
+  'packing_list',
+  'certificate_of_origin',
+  'arrival_notice',
+  'delivery_order',
+] as const;
+
 export const DOC_LABELS: Record<string, string> = {
   bill_of_lading: 'Bill of Lading',
   sea_waybill: 'Sea waybill',
