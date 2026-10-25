@@ -316,7 +316,7 @@ export type KnowledgeSourceKind = (typeof KNOWLEDGE_SOURCE_KINDS)[number];
 export const KNOWLEDGE_SOURCE_STATUSES = ['processing', 'ready', 'failed'] as const;
 export type KnowledgeSourceStatus = (typeof KNOWLEDGE_SOURCE_STATUSES)[number];
 
-export const BRIEF_STATUSES = ['composed', 'sent', 'failed'] as const;
+export const BRIEF_STATUSES = ['composed', 'sending', 'sent', 'failed', 'skipped'] as const;
 export type BriefStatus = (typeof BRIEF_STATUSES)[number];
 export const REPORT_PERIOD_KINDS = ['week', 'month'] as const;
 export type ReportPeriodKind = (typeof REPORT_PERIOD_KINDS)[number];

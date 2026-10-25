@@ -12,7 +12,7 @@ import {
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb, type TestTenant } from '@marsa/db/testing';
 import type { InternalMessage, Notifier } from '@marsa/integrations';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { handleOwnerReply, type OwnerReplyDeps } from './owner-reply';
 
@@ -75,6 +75,8 @@ const reply = (text: string) => handleOwnerReply(deps(), { userId: t.owner.id, t
 
 /** Q-1194 for Al Majid Trading, AED 5,816, waiting for approval; listed first in today's brief. */
 async function quoteApproval(amountMinor = 581_600): Promise<string> {
+  // Each case starts without a question waiting (a late "YES" may have asked one again).
+  await briefsRepo.clearConfirmation(scope, t.owner.id);
   const { id } = await approvalsRepo.createApproval(
     scope,
     {
@@ -178,5 +180,91 @@ describe('the owner approves from WhatsApp (D6)', () => {
       .update(schema.users)
       .set({ approvalLimitMinor: null })
       .where(eq(schema.users.id, t.owner.id));
+  });
+
+  it('a plain YES needs no AI: it approves even when the AI is down', async () => {
+    const id = await quoteApproval();
+    await briefsRepo.setConfirmation(scope, {
+      userId: t.owner.id,
+      approvalId: id,
+      question: 'Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading.',
+      expiresAt: new Date(now.getTime() + 5 * 60_000),
+    });
+    const down = { ...deps(), ai: { ...runtime, providers: undefined as never } };
+    expect(await handleOwnerReply(down, { userId: t.owner.id, text: 'Yes.' })).toMatchObject({
+      kind: 'approved',
+    });
+    expect(await briefsRepo.pendingConfirmation(scope, t.owner.id, now)).toBeNull();
+  });
+
+  it('a failed check is never approved from WhatsApp: it needs a look in Marsa', async () => {
+    const id = await quoteApproval();
+    const [check] = await rawDb(db)
+      .insert(schema.checks)
+      .values({
+        tenantId: t.id,
+        kind: 'quote_rules',
+        subjectType: 'quote',
+        subjectId: quoteId,
+        result: 'fail',
+        severity: 'crit',
+        message: 'Rates end before the ready date',
+        details: {},
+      })
+      .returning({ id: schema.checks.id });
+    const r = await reply('Approve the Al Majid quote');
+    expect(r).toMatchObject({ kind: 'refused' });
+    expect(r.reply).toContain('Rates end before the ready date');
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('pending');
+    await rawDb(db).delete(schema.checks).where(eq(schema.checks.id, check!.id));
+  });
+
+  it('an amount in a currency without an exchange rate is decided in Marsa', async () => {
+    const id = await quoteApproval();
+    await rawDb(db)
+      .update(schema.approvals)
+      .set({ currency: 'EUR', amountMinor: 450_000 })
+      .where(eq(schema.approvals.id, id));
+    const r = await reply('Approve the Al Majid quote');
+    expect(r).toMatchObject({ kind: 'refused' });
+    expect(r.reply).toContain('no exchange rate for EUR');
+  });
+
+  it('only the brief’s recipients approve on WhatsApp', async () => {
+    const id = await quoteApproval();
+    const someoneElse = {
+      ...DEFAULT_RULES,
+      brief: { ...DEFAULT_RULES.brief, recipients: [crypto.randomUUID()] },
+    };
+    const r = await handleOwnerReply(
+      { ...deps(), rules: someoneElse },
+      { userId: t.owner.id, text: 'Approve the Al Majid quote' },
+    );
+    expect(r.kind).toBe('refused');
+    expect(r.reply).toContain('brief’s recipients');
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('pending');
+  });
+
+  it('in draft-only mode a YES approves, sends nothing and says so', async () => {
+    const id = await quoteApproval();
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'pricing_officer', enabled: true, mode: 'draft_only' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { enabled: true, mode: 'draft_only' },
+      });
+    await briefsRepo.setConfirmation(scope, {
+      userId: t.owner.id,
+      approvalId: id,
+      question: 'Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading.',
+      expiresAt: new Date(now.getTime() + 5 * 60_000),
+    });
+    const r = await reply('YES');
+    expect(r.reply).toContain('nothing was sent');
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('copied');
+    await rawDb(db)
+      .delete(schema.tenantCrew)
+      .where(and(eq(schema.tenantCrew.tenantId, t.id), eq(schema.tenantCrew.roleKey, 'pricing_officer')));
   });
 });

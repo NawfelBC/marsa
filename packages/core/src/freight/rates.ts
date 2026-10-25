@@ -14,14 +14,18 @@ export interface RateBreak {
   priceMinor: number;
 }
 
-export type SurchargeBasis = 'per_kg' | 'per_unit' | 'per_container' | 'per_shipment' | 'percent_freight';
+export type SurchargeBasis =
+  'per_kg' | 'per_cbm' | 'per_wm' | 'per_container' | 'per_shipment' | 'percent_of_freight';
 
+/** As stored in `rates.surcharges` (05-data-model). */
 export interface Surcharge {
   code: string;
   name: string;
   basis: SurchargeBasis;
-  /** Per kg / unit / container / shipment, in minor units; or the percentage for `percent_freight`. */
+  /** Per kg / cbm / W/M / container / shipment, in minor units (unused for a percentage). */
   amountMinor: number;
+  /** For `percent_of_freight`: the percentage, e.g. 12.5. */
+  percent?: number;
   currency: string;
 }
 
@@ -169,11 +173,12 @@ export function surchargeCharges(
           amountMinor: Math.round(input.chargeableQty * s.amountMinor),
           basis: `${formatMoney(s.amountMinor, s.currency)}/kg`,
         };
-      case 'per_unit':
+      case 'per_cbm':
+      case 'per_wm':
         return {
           ...s,
           amountMinor: Math.round(input.chargeableQty * s.amountMinor),
-          basis: `${per}/${UNIT_TEXT[rate.unit]}`,
+          basis: `${per}/${s.basis === 'per_cbm' ? 'cbm' : 'W/M'}`,
         };
       case 'per_container':
         return {
@@ -181,13 +186,15 @@ export function surchargeCharges(
           amountMinor: input.containers * s.amountMinor,
           basis: `${input.containers} × ${per}`,
         };
-      case 'percent_freight':
+      case 'percent_of_freight': {
+        const pct = s.percent ?? 0;
         return {
           ...s,
           currency: rate.currency,
-          amountMinor: Math.round((input.freightMinor * s.amountMinor) / 100),
-          basis: `${s.amountMinor}% of freight`,
+          amountMinor: Math.round((input.freightMinor * pct) / 100),
+          basis: `${quantityText(pct)}% of freight`,
         };
+      }
       default:
         return { ...s, basis: 'per shipment' };
     }

@@ -1,6 +1,6 @@
 import type { ReportPeriodKind } from './enums';
 import type { Rules, TaskAction } from './rules';
-import { addDays, isoWeek, zonedTime } from './time';
+import { addDays, isoWeek, weekdayOf, zonedTime } from './time';
 
 // The results report's derived numbers (02 §2.12): the hours of staff time freed (an estimate from the
 // tenant's minutes-per-task table) and the "before and after" table against the diagnostic baseline,
@@ -188,4 +188,30 @@ export function reportMetrics<F extends { measures: PeriodMeasures }>(
     baselineFrom: baseline.measuredFrom ?? null,
     baselineTo: baseline.measuredTo ?? null,
   };
+}
+
+/** "2026-W43" → the Monday of ISO week 43; "2026-10" → the 1st of October. Null when not a period. */
+export function parsePeriod(value: string): { kind: ReportPeriodKind; start: string } | null {
+  const week = /^(\d{4})-W(\d{2})$/.exec(value);
+  if (week) {
+    const year = Number(week[1]);
+    const n = Number(week[2]);
+    if (n < 1 || n > 53) return null;
+    // ISO week 1 holds 4 January.
+    const jan4 = `${year}-01-04`;
+    const offset = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(weekdayOf(jan4));
+    return { kind: 'week', start: addDays(addDays(jan4, -offset), (n - 1) * 7) };
+  }
+  const month = /^(\d{4})-(\d{2})$/.exec(value);
+  if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12)
+    return { kind: 'month', start: `${value}-01` };
+  return null;
+}
+
+/** The URL segment of a report period ("2026-W43", "2026-10"). */
+export function periodSlug(kind: ReportPeriodKind, start: string): string {
+  if (kind === 'month') return start.slice(0, 7);
+  // The ISO year: Monday 29 December 2025 starts 2026-W01.
+  const { year, week } = isoWeek(start);
+  return `${year}-W${String(week).padStart(2, '0')}`;
 }

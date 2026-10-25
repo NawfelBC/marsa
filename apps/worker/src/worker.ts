@@ -280,7 +280,7 @@ export function createWorker(options: WorkerOptions): Worker {
           REPORTS_JOB,
           { log, system },
           { retryLimit: JOBS[REPORTS_JOB].retryLimit, recordSuccess: false },
-          reportsJob(invoices),
+          reportsJob({ ...invoices, appUrl: env.APP_URL }),
         );
         handlers[REQUIREMENTS_JOB] = wrapHandler(
           REQUIREMENTS_JOB,

@@ -1,6 +1,6 @@
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { briefs } from '../schema';
+import { briefs, whatsappConfirmations } from '../schema';
 
 // The owner's morning briefs (02 §3.5): one a day per recipient, what it said, and whether it went out.
 
@@ -50,6 +50,8 @@ export async function saveBrief(
     textRendered: string;
     aiCallId: string | null;
     replace?: boolean;
+    /** `skipped`: the day was looked at and nothing was sent (a quiet tenant), so it is not looked at again. */
+    status?: 'composed' | 'skipped';
   },
 ): Promise<{ id: string; created: boolean }> {
   const values = {
@@ -61,7 +63,7 @@ export async function saveBrief(
     content: input.content,
     textRendered: input.textRendered,
     aiCallId: input.aiCallId,
-    status: 'composed' as const,
+    status: input.status ?? ('composed' as const),
   };
   const [row] = await unwrap(scope)
     .insert(briefs)
@@ -77,6 +79,29 @@ export async function saveBrief(
     .set({ ...values, sentAt: null, messageId: null })
     .where(tenantWhere(scope, briefs.tenantId, eq(briefs.id, existing.id)));
   return { id: existing.id, created: true };
+}
+
+/**
+ * Takes the brief for sending, once: a retried or overlapping job finds it taken and sends nothing, so the
+ * owner never gets the same brief twice (02 §4.5).
+ */
+export async function claimForSending(scope: TenantDb, id: string): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(briefs)
+    .set({ status: 'sending' })
+    .where(
+      tenantWhere(scope, briefs.tenantId, eq(briefs.id, id), inArray(briefs.status, ['composed', 'failed'])),
+    )
+    .returning({ id: briefs.id });
+  return rows.length > 0;
+}
+
+/** The send failed before anything went out: the brief can be tried again. */
+export async function markBriefFailed(scope: TenantDb, id: string): Promise<void> {
+  await unwrap(scope)
+    .update(briefs)
+    .set({ status: 'failed' })
+    .where(tenantWhere(scope, briefs.tenantId, eq(briefs.id, id), eq(briefs.status, 'sending')));
 }
 
 export async function markBriefSent(
@@ -125,4 +150,55 @@ export async function updateBriefContent(
     .update(briefs)
     .set({ content: { ...row.content, ...patch } })
     .where(tenantWhere(scope, briefs.tenantId, eq(briefs.id, id)));
+}
+
+export interface Confirmation {
+  approvalId: string;
+  question: string;
+  expiresAt: Date;
+}
+
+/** Waits for the user's YES to this approval (D6); a newer question replaces an older one. */
+export async function setConfirmation(
+  scope: TenantDb,
+  input: { userId: string; approvalId: string; question: string; expiresAt: Date },
+): Promise<void> {
+  await unwrap(scope)
+    .insert(whatsappConfirmations)
+    .values({ ...input, tenantId: scope.tenantId })
+    .onConflictDoUpdate({
+      target: [whatsappConfirmations.tenantId, whatsappConfirmations.userId],
+      set: { approvalId: input.approvalId, question: input.question, expiresAt: input.expiresAt },
+    });
+}
+
+/** The user's confirmation still within its time, if any. */
+export async function pendingConfirmation(
+  scope: TenantDb,
+  userId: string,
+  now: Date,
+): Promise<Confirmation | null> {
+  const [row] = await unwrap(scope)
+    .select({
+      approvalId: whatsappConfirmations.approvalId,
+      question: whatsappConfirmations.question,
+      expiresAt: whatsappConfirmations.expiresAt,
+    })
+    .from(whatsappConfirmations)
+    .where(
+      tenantWhere(
+        scope,
+        whatsappConfirmations.tenantId,
+        eq(whatsappConfirmations.userId, userId),
+        gt(whatsappConfirmations.expiresAt, now),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
+}
+
+export async function clearConfirmation(scope: TenantDb, userId: string): Promise<void> {
+  await unwrap(scope)
+    .delete(whatsappConfirmations)
+    .where(tenantWhere(scope, whatsappConfirmations.tenantId, eq(whatsappConfirmations.userId, userId)));
 }

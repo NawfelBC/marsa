@@ -47,6 +47,10 @@ describe('template variables (D25)', () => {
   it('are one line, no tabs, no long runs of spaces, never empty, capped', () => {
     expect(templateVariable('Al Majid\nquote,\tAED   5,816')).toBe('Al Majid quote, AED 5,816');
     expect(templateVariable('   ')).toBe('—');
+    // Never half a number: the cut falls on a space.
+    expect(templateVariable('Gulf Line Haulage invoice INV-20931 is over by AED 2,150', 50)).toBe(
+      'Gulf Line Haulage invoice INV-20931 is over by…',
+    );
     expect(templateVariable('x'.repeat(80), 10)).toBe('xxxxxxxxx…');
   });
   it('reply times read as the mockup', () => {

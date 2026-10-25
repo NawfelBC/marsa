@@ -5,6 +5,7 @@ import { newTraceId } from '@marsa/core/trace';
 import { asSystem, connect, forTenant, reportsRepo, systemContext, type Db } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, type TestTenant } from '@marsa/db/testing';
+import type { InternalMessage, Notifier } from '@marsa/integrations';
 import { createLogger } from '@marsa/observability';
 import { eq } from 'drizzle-orm';
 import type { Job } from 'pg-boss';
@@ -52,8 +53,23 @@ const runtime: AiRuntime = {
 };
 
 let t: TestTenant;
+const sent: InternalMessage[] = [];
+const notifier: Notifier = {
+  notify: async (m) => {
+    sent.push(m);
+    return { emailed: [], notified: [] };
+  },
+};
 const run = () =>
-  reportsJob({ db, system: () => asSystem(db, newTraceId()), ai: runtime, clock, log })({
+  reportsJob({
+    db,
+    system: () => asSystem(db, newTraceId()),
+    ai: runtime,
+    clock,
+    log,
+    notifier,
+    appUrl: 'https://app.marsa.example',
+  })({
     id: newTraceId(),
     name: 'reports.compose',
     data: { tenantId: t.id },
@@ -142,6 +158,10 @@ describe('weekly results (02 §2.12)', () => {
     const narrative = report!.narrative as { en: { headline: string }; ar: { headline: string } };
     expect(narrative.en.headline.length).toBeGreaterThan(10);
     expect(narrative.ar.headline).toMatch(/\p{Script=Arabic}/u);
+    // It reaches the owner once, with the link to the page (02 §3.5).
+    expect(sent).toHaveLength(1);
+    expect(sent[0]!.body).toContain('Week 43 · 19 to 25 October');
+    expect(sent[0]!.body).toContain('https://app.marsa.example/app/reports/2026-W43');
     // Yesterday's snapshot is kept (metrics.rollup).
     expect((await reportsRepo.snapshotOn(scope, '2026-10-25'))?.metrics).toMatchObject({ tasks: 0 });
   });
@@ -151,5 +171,6 @@ describe('weekly results (02 §2.12)', () => {
     await run();
     const rows = await rawDb(db).select().from(schema.reports).where(eq(schema.reports.tenantId, t.id));
     expect(rows).toHaveLength(1);
+    expect(sent).toHaveLength(1);
   });
 });

@@ -1,4 +1,3 @@
-import { isoWeek } from '@marsa/core/time';
 import { reportsRepo, tenantsRepo } from '@marsa/db';
 import { reportPdf } from '@/lib/report-pdf';
 import { requireAppUser } from '@/lib/session';
@@ -19,7 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ period:
     company: tenant.name,
     kind: period.kind,
   });
-  const slug = periodSlug(period.kind, period.start, isoWeek(period.start).week);
+  const slug = periodSlug(period.kind, period.start);
   return new Response(new Uint8Array(bytes).buffer as ArrayBuffer, {
     headers: {
       'content-type': 'application/pdf',

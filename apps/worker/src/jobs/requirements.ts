@@ -7,6 +7,7 @@ import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
+import { eachTenant } from './each-tenant';
 
 // requirements.scan (02 §3.3): hourly over every tenant whose Shipment Controller works, or one shipment
 // when the payload names it (a stage change, "Advance time" in the demo). Chases are drafted for approval;
@@ -37,7 +38,7 @@ export function requirementsScanJob(deps: RequirementsJobDeps) {
     const targets = data.tenantId
       ? [{ tenantId: data.tenantId }]
       : await crewSystemRepo.crewTenants(system, 'shipment_controller');
-    for (const t of targets) {
+    await eachTenant(targets, deps.log, 'requirements.scan', async (t) => {
       const scope = forTenant(
         deps.db,
         systemContext(t.tenantId, data.traceId ?? system.traceId, 'shipment_controller'),
@@ -48,7 +49,7 @@ export function requirementsScanJob(deps: RequirementsJobDeps) {
         tenantsRepo.getTenant(scope),
         tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow),
       ]);
-      if (mode === 'off') continue;
+      if (mode === 'off') return;
       const outcome = await scanRequirements(
         { scope, ai: deps.ai, notifier: deps.notifier, rules, now, jobId: job.id, log: deps.log },
         { timeZone: tenant.timezone, ...(data.shipmentId ? { shipmentId: data.shipmentId } : {}) },
@@ -56,6 +57,6 @@ export function requirementsScanJob(deps: RequirementsJobDeps) {
       if (outcome.drafted.length || outcome.escalated.length) {
         deps.log.info({ event: 'requirements.scanned', tenantId: t.tenantId, ...outcome });
       }
-    }
+    });
   };
 }

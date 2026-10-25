@@ -86,7 +86,10 @@ export function templateVariable(value: string, max = 60): string {
     .replace(/[\r\n\t]+/g, ' ')
     .replace(/ {2,}/g, ' ')
     .trim();
-  const capped = line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
+  // Cut at a space so a number is never cut in half ("AED 5,8…" would state a wrong amount).
+  const head = line.slice(0, max - 1);
+  const space = head.lastIndexOf(' ');
+  const capped = line.length > max ? `${(space > 0 ? head.slice(0, space) : head).trimEnd()}…` : line;
   return capped === '' ? '—' : capped;
 }
 

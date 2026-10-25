@@ -138,6 +138,15 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
       if (mode === 'draft_only') {
         await approvalsRepo.markCopiedAtExecution(scope, approval.id, deps.clock.now());
         deps.log.info({ event: 'approval.execute.copied', approvalId: approval.id });
+        if (approval.decisionNote === 'via WhatsApp' && approval.decidedBy) {
+          await tellOwner(
+            deps,
+            scope,
+            data,
+            approval.decidedBy,
+            'Nothing was sent: this crew member now works in draft-only mode. The draft is ready to copy in Marsa.',
+          );
+        }
         return;
       }
       if (mode === 'off') throw new PermanentFailure('This crew member is switched off: nothing was sent');
@@ -314,7 +323,7 @@ async function tellOwner(
       kind: 'system',
       title: 'Marsa',
       body: text,
-      whatsapp: { text, key: `executed:${data.traceId}:${scope.tenantId}` },
+      whatsapp: { text, key: `executed:${data.traceId}:${scope.tenantId}:${text.slice(0, 12)}` },
       traceId: data.traceId,
     });
   } catch (error) {

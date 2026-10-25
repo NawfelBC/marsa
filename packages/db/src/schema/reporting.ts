@@ -6,7 +6,7 @@ import {
 } from '@marsa/core/enums';
 import { date, index, jsonb, pgTable, text, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 import { createdAt, enumCheck, id, ts } from './columns';
-import { outboundMessages } from './approvals';
+import { approvals, outboundMessages } from './approvals';
 import { aiCalls } from './observability';
 import { tenants, users } from './tenancy';
 
@@ -75,4 +75,28 @@ export const metricSnapshots = pgTable(
     uniqueIndex('metric_snapshots_uq').on(t.tenantId, t.date),
     index('metric_snapshots_idx').on(t.tenantId, t.date),
   ],
+);
+
+/**
+ * A "Reply YES to send …" waiting for its YES (D6): one per user, kept apart from the briefs so a YES works
+ * whether or not a brief exists for the day, and taken once.
+ */
+export const whatsappConfirmations = pgTable(
+  'whatsapp_confirmations',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id),
+    approvalId: uuid()
+      .notNull()
+      .references(() => approvals.id),
+    question: text().notNull(),
+    expiresAt: ts().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('whatsapp_confirmations_user_uq').on(t.tenantId, t.userId)],
 );

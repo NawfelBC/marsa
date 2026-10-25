@@ -14,6 +14,7 @@ const ORDER: TenantTable[] = [
   s.knowledgeQuestions,
   s.knowledgeChunks,
   s.knowledgeSources,
+  s.whatsappConfirmations,
   s.briefs,
   s.reports,
   s.metricSnapshots,

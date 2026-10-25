@@ -73,7 +73,10 @@ export async function scanRequirements(
   // A stable order (the soonest needed first, then by reference): the same chase reads the same way on
   // every run, and the AI's input does not depend on how the database returned the rows.
   const rows = (
-    await chasesRepo.chaseCandidates(scope, input.shipmentId ? { shipmentId: input.shipmentId } : {})
+    await chasesRepo.chaseCandidates(scope, {
+      now: deps.now,
+      ...(input.shipmentId ? { shipmentId: input.shipmentId } : {}),
+    })
   ).sort(
     (a, b) =>
       (neededBy({ dueAt: a.dueAt }, shipmentOf(a))?.getTime() ?? Infinity) -

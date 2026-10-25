@@ -1,6 +1,6 @@
 'use server';
 
-import { asSystem, forTenant, writeAudit, writeSystemAudit } from '@marsa/db';
+import { asSystem, authRepo, forTenant, writeAudit, writeSystemAudit } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import { AuthError, CredentialsSignin } from 'next-auth';
 import { z } from 'zod';
@@ -37,11 +37,16 @@ export const loginAction = tracedAction(
     const email = String(formData.get('email') ?? '');
     if (!parsed.success)
       return { error: parsed.error.issues[0]?.message ?? 'Enter your email and password.', email };
+    // Operators work in the console: they land there directly (a client page would only send them on).
+    const next = safeNextPath(parsed.data.next);
+    const isOperator =
+      (await authRepo.findUserByEmail(asSystem(db()), parsed.data.email))?.role === 'operator';
+    const redirectTo = isOperator && !next.startsWith('/ops') ? '/ops' : next;
     try {
       await signIn('credentials', {
         email: parsed.data.email,
         password: parsed.data.password,
-        redirectTo: safeNextPath(parsed.data.next),
+        redirectTo,
       });
     } catch (err) {
       if (err instanceof CredentialsSignin) return { error: MESSAGES[err.code] ?? MESSAGES.invalid!, email };

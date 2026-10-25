@@ -48,6 +48,13 @@ export type BriefOutcome =
 /** A brief delayed past this local time is skipped: never a morning brief at noon or at night. */
 const LATEST = '11:00';
 
+/** "13:30" + 120 → "15:30" (capped at 23:59). */
+function addMinutesToClock(time: string, minutes: number): string {
+  const [h, m] = time.split(':').map(Number) as [number, number];
+  const total = Math.min(23 * 60 + 59, h * 60 + m + minutes);
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 export async function composeAndSendBrief(
   deps: ChiefDeps,
   input: {
@@ -67,7 +74,9 @@ export async function composeAndSendBrief(
     if (!brief.enabled) return { kind: 'skipped', reason: 'disabled' };
     if (!brief.days.includes(weekdayOf(today))) return { kind: 'skipped', reason: 'not_a_brief_day' };
     if (rules.general.publicHolidays.includes(today)) return { kind: 'skipped', reason: 'holiday' };
-    if (clockTime(now, tz) > LATEST) return { kind: 'skipped', reason: 'too_late' };
+    // Never a morning brief at noon; a brief set later than 11:00 gets two hours of slack instead.
+    const latest = brief.time > LATEST ? addMinutesToClock(brief.time, 120) : LATEST;
+    if (clockTime(now, tz) > latest) return { kind: 'skipped', reason: 'too_late' };
   }
 
   const team = (await usersRepo.listUsers(scope)).filter((u) => u.isActive && u.role !== 'operator');
@@ -80,10 +89,14 @@ export async function composeAndSendBrief(
 
   const tenant = await tenantsRepo.getTenant(scope);
   let sent = 0;
+  let quietAlerted = false;
   let last: { briefId: string; text: string } | null = null;
   for (const user of recipients) {
-    if (!input.demoNow && (await briefsRepo.briefOn(scope, { userId: user.id, forDate: today }))?.sentAt)
-      continue;
+    // Once a day: a brief composed, being sent, sent or skipped for today is not looked at again.
+    const existing = input.demoNow
+      ? null
+      : await briefsRepo.briefOn(scope, { userId: user.id, forDate: today });
+    if (existing && ['sending', 'sent', 'skipped'].includes(existing.status)) continue;
     const previous = await briefsRepo.latestBrief(scope, user.id);
     const period: BriefPeriod = input.demoNow
       ? { ...localDay(now, tz), end: now, label: 'Yesterday' }
@@ -97,7 +110,20 @@ export async function composeAndSendBrief(
         figures.delivered ===
       0;
     if (quiet && !input.demoNow) {
-      // A tenant with nothing yet: no empty brief, the operator hears about it instead.
+      // A tenant with nothing yet: no empty brief, the operator hears about it instead, once that day (the
+      // skipped row stops the next runs).
+      await briefsRepo.saveBrief(scope, {
+        forDate: today,
+        periodStart: period.start,
+        periodEnd: period.end,
+        recipientUserId: user.id,
+        content: { figures, periodLabel: period.label, skipped: 'no_activity' },
+        textRendered: '',
+        aiCallId: null,
+        status: 'skipped',
+      });
+      if (quietAlerted) continue;
+      quietAlerted = true;
       await deps.notifier
         .notify({
           tenantId: null,
@@ -109,7 +135,7 @@ export async function composeAndSendBrief(
           traceId: scope.ctx.traceId,
         })
         .catch((error: unknown) => deps.log?.warn({ event: 'brief.alert_failed', err: error }));
-      return { kind: 'skipped', reason: 'no_activity' };
+      continue;
     }
 
     // Up to three decisions the recipient can make, the most pressing first: priority, then the amount.
@@ -184,6 +210,7 @@ export async function composeAndSendBrief(
       aiCallId,
       replace: input.demoNow === true,
     });
+    if (!(await briefsRepo.claimForSending(scope, saved.id))) continue;
     if (input.demoNow) {
       deps.log?.info({
         event: 'brief.demo_override',
@@ -192,27 +219,35 @@ export async function composeAndSendBrief(
       });
     }
     const channels = brief.channel === 'whatsapp' ? (['whatsapp'] as const) : (['email'] as const);
-    const result = await deps.notifier.notify({
-      tenantId: scope.tenantId,
-      recipients: [{ userId: user.id }],
-      channels: [...channels],
-      kind: 'system',
-      title: `Morning brief · ${period.label}`,
-      body: text,
-      link: '/app',
-      email: {
-        subject: `Morning brief · ${period.label}`,
-        heading: `Good morning, ${salutation}`,
-        paragraphs: text.split('\n').slice(1),
-        action: { label: 'Open Mission Control', url: '/app' },
-      },
-      whatsapp: {
-        template: { name: template.template, language: 'en', params: template.params },
-        text,
-        key: `brief:${saved.id}:${now.getTime()}`,
-      },
-      traceId: scope.ctx.traceId,
-    });
+    // A stable key: a retry reaches the same stored message instead of a second one.
+    const key = `brief:${scope.tenantId}:${today}:${input.demoNow ? now.getTime() : 'daily'}`;
+    const result = await deps.notifier
+      .notify({
+        tenantId: scope.tenantId,
+        recipients: [{ userId: user.id }],
+        channels: [...channels],
+        kind: 'system',
+        title: `Morning brief · ${period.label}`,
+        body: text,
+        link: '/app',
+        email: {
+          subject: `Morning brief · ${period.label}`,
+          heading: `Good morning, ${salutation}`,
+          paragraphs: text.split('\n').slice(1),
+          action: { label: 'Open Mission Control', url: '/app' },
+        },
+        whatsapp: {
+          template: { name: template.template, language: 'en', params: template.params },
+          text,
+          key,
+        },
+        traceId: scope.ctx.traceId,
+      })
+      .catch(async (error: unknown) => {
+        // Nothing went out: the next run may try again.
+        await briefsRepo.markBriefFailed(scope, saved.id);
+        throw error;
+      });
     const viaWhatsApp = result.whatsapp?.[0];
     await briefsRepo.markBriefSent(scope, {
       id: saved.id,
@@ -237,5 +272,5 @@ export async function composeAndSendBrief(
   }
   return last
     ? { kind: 'sent', briefId: last.briefId, recipients: sent, text: last.text }
-    : { kind: 'skipped', reason: 'already_sent' };
+    : { kind: 'skipped', reason: quietAlerted ? 'no_activity' : 'already_sent' };
 }

@@ -190,3 +190,90 @@ describe('morning brief at the brief time (M8 gate)', () => {
     expect(sent).toHaveLength(1);
   });
 });
+
+describe('once a day, whatever happens (02 §4.5)', () => {
+  const runFor = (tenantId: string, n: Notifier) =>
+    briefJob({ db, system: () => asSystem(db, newTraceId()), ai: runtime, notifier: n, clock, log })({
+      id: newTraceId(),
+      name: 'brief.compose_and_send',
+      data: { tenantId },
+    } as unknown as Job<unknown>);
+  const tenantWith = async (activity: boolean) => {
+    const tt = await createTestTenant(db, { name: 'Quiet Cargo' });
+    await rawDb(db)
+      .update(schema.users)
+      .set({ salutation: 'Ms. Noor', whatsappPhone: '+971501119999' })
+      .where(eq(schema.users.id, tt.owner.id));
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: tt.id, roleKey: 'chief_of_staff', enabled: true, mode: 'normal' });
+    if (activity) {
+      const [s] = await rawDb(db)
+        .insert(schema.shipments)
+        .values({ tenantId: tt.id, ref: 'QC-1', mode: 'air', direction: 'export', stage: 'in_transit' })
+        .returning({ id: schema.shipments.id });
+      await rawDb(db)
+        .insert(schema.shipmentEvents)
+        .values({
+          tenantId: tt.id,
+          shipmentId: s!.id,
+          kind: 'stage_changed',
+          title: 'Departed Dubai',
+          toStage: 'in_transit',
+          actorType: 'crew',
+          occurredAt: new Date('2026-10-26T08:00:00Z'),
+        });
+    }
+    return tt;
+  };
+
+  it('two runs at the same moment send one brief', async () => {
+    current = new Date('2026-10-27T03:31:00Z');
+    const tt = await tenantWith(true);
+    const got: InternalMessage[] = [];
+    const n: Notifier = {
+      notify: async (m) => {
+        got.push(m);
+        await new Promise((r) => setTimeout(r, 30));
+        return { emailed: [], notified: [] };
+      },
+    };
+    await Promise.all([runFor(tt.id, n), runFor(tt.id, n)]);
+    expect(got).toHaveLength(1);
+    expect(got[0]!.whatsapp?.key).toBe(`brief:${tt.id}:2026-10-27:daily`);
+  });
+
+  it('a send that fails is tried again by the next run, then not again', async () => {
+    current = new Date('2026-10-27T03:31:00Z');
+    const tt = await tenantWith(true);
+    let calls = 0;
+    const flaky: Notifier = {
+      notify: async () => {
+        calls++;
+        if (calls === 1) throw new Error('WhatsApp is down');
+        return { emailed: [], notified: [] };
+      },
+    };
+    await expect(runFor(tt.id, flaky)).rejects.toThrow('WhatsApp is down');
+    await runFor(tt.id, flaky);
+    await runFor(tt.id, flaky);
+    expect(calls).toBe(2);
+  });
+
+  it('a quiet tenant: no brief, and the operator hears about it once that day', async () => {
+    current = new Date('2026-10-27T03:31:00Z');
+    const tt = await tenantWith(false);
+    const got: InternalMessage[] = [];
+    const n: Notifier = {
+      notify: async (m) => {
+        got.push(m);
+        return { emailed: [], notified: [] };
+      },
+    };
+    await runFor(tt.id, n);
+    current = new Date('2026-10-27T03:36:00Z');
+    await runFor(tt.id, n);
+    expect(got).toHaveLength(1);
+    expect(got[0]!.recipients).toEqual([{ operatorAlert: true }]);
+  });
+});

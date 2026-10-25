@@ -226,7 +226,14 @@ describe('rates (03 §5.5–5.6)', () => {
         { code: 'FSC', name: 'Fuel surcharge', basis: 'per_kg', amountMinor: 185, currency: 'AED' },
         { code: 'BAF', name: 'Bunker', basis: 'per_container', amountMinor: 15_000, currency: 'USD' },
         { code: 'AWB', name: 'AWB fee', basis: 'per_shipment', amountMinor: 7_500, currency: 'AED' },
-        { code: 'PSS', name: 'Peak season', basis: 'percent_freight', amountMinor: 10, currency: 'AED' },
+        {
+          code: 'PSS',
+          name: 'Peak season',
+          basis: 'percent_of_freight',
+          amountMinor: 0,
+          percent: 10,
+          currency: 'AED',
+        },
       ],
     };
     expect(
@@ -387,6 +394,60 @@ describe('quote options (03 §5.7, D1, D2)', () => {
     expect(chargeSides('import', 'EXW')).toEqual({ origin: true, destination: true });
     // Q-1194: only the AEDXB air-export charge, never the import THC (09 §1.5).
     expect(costLines(lufthansa, q1194).lines.map((l) => l.code)).toEqual(['FRT', 'FSC', 'SSC', 'DOC']);
+  });
+
+  it('local charges: per container by size and a minimum charge', () => {
+    const thc: LocalCharge = {
+      locationCode: 'AEJEA',
+      mode: 'sea_fcl',
+      direction: 'import',
+      code: 'THC',
+      name: 'Terminal handling',
+      basis: 'per_container',
+      amountMinor: 65_000,
+      amountByContainer: { '20': 65_000, '40': 95_000 },
+      currency: 'AED',
+      vatCategory: 'standard',
+      active: true,
+    };
+    const doc: LocalCharge = {
+      ...thc,
+      code: 'DO',
+      name: 'Delivery order',
+      basis: 'per_kg',
+      amountMinor: 1,
+      minChargeMinor: 25_000,
+      amountByContainer: null,
+    };
+    const sea: RateRow = {
+      ...lufthansa,
+      mode: 'sea_fcl',
+      unit: 'per_40',
+      originCode: 'CNSHA',
+      destinationCode: 'AEJEA',
+      breaks: [{ minQty: 0, priceMinor: 120_000 }],
+      surcharges: [],
+      minChargeMinor: null,
+    };
+    const lines = costLines(sea, {
+      ...q1194,
+      mode: 'sea_fcl',
+      direction: 'import',
+      originCode: 'CNSHA',
+      destinationCode: 'AEJEA',
+      chargeableQty: 3,
+      containers: 3,
+      containerSizes: [
+        { size: '20', count: 1 },
+        { size: '40', count: 2 },
+      ],
+      localCharges: [thc, doc],
+    }).lines;
+    expect(lines.map((l) => [l.code, l.basis, l.costMinor])).toEqual([
+      ['FRT', '3 × 40′ × AED 1,200.00', 360_000],
+      ['THC', '1 × 20′ + 2 × 40′', 255_000],
+      ['DO', 'minimum charge', 25_000],
+    ]);
   });
 
   it('converts partner currencies with the FX table and refuses an unknown one', () => {

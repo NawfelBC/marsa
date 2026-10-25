@@ -8,6 +8,7 @@ import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
+import { eachTenant } from './each-tenant';
 
 // brief.compose_and_send (02 §3.5): every 5 minutes, each tenant whose Chief of Staff works gets its brief
 // once its local brief time has come (DST-safe: the time is compared in the tenant's zone). The demo's
@@ -41,7 +42,7 @@ export function briefJob(deps: BriefJobDeps) {
     const targets = data.tenantId
       ? [{ tenantId: data.tenantId }]
       : await crewSystemRepo.crewTenants(system, 'chief_of_staff');
-    for (const t of targets) {
+    await eachTenant(targets, deps.log, 'brief.compose_and_send', async (t) => {
       const scope = forTenant(
         deps.db,
         systemContext(t.tenantId, data.traceId ?? system.traceId, 'chief_of_staff'),
@@ -52,15 +53,15 @@ export function briefJob(deps: BriefJobDeps) {
         tenantsRepo.getTenant(scope),
         tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow),
       ]);
-      if (mode === 'off' && !data.demoNow) continue;
-      if (!data.demoNow && clockTime(now, tenant.timezone) < rules.brief.time) continue;
+      if (mode === 'off' && !data.demoNow) return;
+      if (!data.demoNow && clockTime(now, tenant.timezone) < rules.brief.time) return;
       const outcome = await composeAndSendBrief(
         { scope, ai: deps.ai, notifier: deps.notifier, rules, now, jobId: job.id, log: deps.log },
         { timeZone: tenant.timezone, ...(data.demoNow ? { demoNow: true } : {}) },
       );
       if (outcome.kind === 'sent')
         deps.log.info({ event: 'brief.sent', tenantId: t.tenantId, recipients: outcome.recipients });
-    }
+    });
   };
 }
 
