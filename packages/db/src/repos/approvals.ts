@@ -287,7 +287,11 @@ export async function approveApproval(
         return { ok: true, status: a.status === 'copied' ? 'copied' : 'approved', repeat: true, diff: [] };
       }
       const [by] = a.decidedBy
-        ? await unwrap(tx).select({ name: users.name }).from(users).where(eq(users.id, a.decidedBy)).limit(1)
+        ? await unwrap(tx)
+            .select({ name: users.name })
+            .from(users)
+            .where(tenantWhere(tx, users.tenantId, eq(users.id, a.decidedBy)))
+            .limit(1)
         : [];
       const verb =
         a.status === 'rejected'
