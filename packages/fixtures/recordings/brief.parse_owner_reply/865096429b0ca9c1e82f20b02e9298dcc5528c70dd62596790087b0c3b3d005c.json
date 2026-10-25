@@ -1,0 +1,22 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "865096429b0ca9c1e82f20b02e9298dcc5528c70dd62596790087b0c3b3d005c",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"KCS-10318 invoice still missing, ship arrives Thursday\"},{\"index\":3,\"title\":\"Desert Logistics invoice has no tax number\"}],\"language\":\"en\",\"message\":\"How many shipments arrive tomorrow?\",\"pendingConfirmation\":null",
+  "response": {
+    "data": {
+      "intent": "question",
+      "decisionIndex": null,
+      "question": "How many shipments arrive tomorrow?",
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"question\",\n  \"decisionIndex\": null,\n  \"question\": \"How many shipments arrive tomorrow?\",\n  \"confidence\": 1,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 728,
+    "outputTokens": 45
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:03:12.189Z"
+}

@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "MSC Gulf",
+    "contactName": null,
+    "role": "carrier",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10342",
+      "route": "Jebel Ali → Mundra",
+      "keyDate": "sails from Jebel Ali on Friday 30 October",
+      "keyRefs": ["booking MEDU8810342"],
+      "missingDocs": ["final bill of lading"],
+      "reason": "for the shipper to pay and release the cargo"
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "decisionTitles.0": {
+      "value": ["KCS-10318"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "decisionTitles.1": {
+      "value": ["Desert Logistics"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

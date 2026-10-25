@@ -1,0 +1,51 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "652fd2860a104ef075e03642a44a0bcd23eb7d2f41c4f6f1ba37a2f35515fed1",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 1,100\",\"median first reply to a quote request\":\"17 min\",\"staff time freed (estimated)\":\"~130 h\",\"tasks handled\":\"2,410\"},\"notableItems\":[\"sho",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply to quote requests dropped to 17 min, down from the baseline of 3 h 20 min.",
+        "paragraphs": [
+          "During Week 48 · 23 to 29 November, the median first reply to a quote request reached 17 min, compared to the diagnostic baseline of 3 h 20 min.",
+          "The crew handled 2,410 tasks to assist the team, freeing an estimated ~130 h of staff time and catching AED 1,100 in errors before payment.",
+          "Given the shorter working hours recorded for the period, we recommend continuing to route incoming quote requests promptly through the crew to maintain response speeds."
+        ],
+        "highlights": [
+          "Tasks handled: 2,410",
+          "Staff time freed (estimated): ~130 h",
+          "Errors caught before payment: AED 1,100",
+          "Median first reply to a quote request: 17 min (baseline: 3 h 20 min)",
+          "Operations Coordinator tasks: 1,840",
+          "Documentation Officer tasks: 864"
+        ]
+      },
+      "ar": {
+        "headline": "انخفض متوسط وقت الرد الأول على طلبات الأسعار إلى 17 min مقارنة بأساس 3 h 20 min.",
+        "paragraphs": [
+          "خلال Week 48 · 23 to 29 November، وصل وسيط أول رد على طلبات عروض الأسعار إلى 17 min مقابل 3 h 20 min في خط الأساس التشخيصي.",
+          "أنجز الطاقم المساعد 2,410 مهمة لمعاونة الفريق، مما أتاح نحو ~130 h من وقت الموظفين واكتشف أخطاء بقيمة AED 1,100 قبل السداد.",
+          "في ظل shorter working hours، نوصي باستمرار توجيه طلبات التسعير مباشرة عبر الطاقم للحفاظ على سرعة الردود."
+        ],
+        "highlights": [
+          "المهام المنجزة: 2,410",
+          "الوقت الموفر للموظفين (تقديري): ~130 h",
+          "أخطاء جرى رصدها قبل الدفع: AED 1,100",
+          "وسيط أول رد على طلب عرض سعر: 17 min",
+          "مهام منسق العمليات: 1,840",
+          "مهام ضابط التوثيق: 864"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"Median first reply to quote requests dropped to 17 min, down from the baseline of 3 h 20 min.\",\"paragraphs\":[\"During Week 48 · 23 to 29 November, the median first reply to a quote request reached 17 min, compared to the diagnostic baseline of 3 h 20 min.\",\"The crew handled 2,410 tasks to assist the team, freeing an estimated ~130 h of staff time and catching AED 1,100 in errors before payment.\",\"Given the shorter working hours recorded for the period, we recommend continuing to route incoming quote requests promptly through the crew to maintain response speeds.\"],\"highlights\":[\"Tasks handled: 2,410\",\"Staff time freed (estimated): ~130 h\",\"Errors caught before payment: AED 1,100\",\"Median first reply to a quote request: 17 min (baseline: 3 h 20 min)\",\"Operations Coordinator tasks: 1,840\",\"Documentation Officer tasks: 864\"]},\"ar\":{\"headline\":\"انخفض متوسط وقت الرد الأول على طلبات الأسعار إلى 17 min مقارنة بأساس 3 h 20 min.\",\"paragraphs\":[\"خلال Week 48 · 23 to 29 November، وصل وسيط أول رد على طلبات عروض الأسعار إلى 17 min مقابل 3 h 20 min في خط الأساس التشخيصي.\",\"أنجز الطاقم المساعد 2,410 مهمة لمعاونة الفريق، مما أتاح نحو ~130 h من وقت الموظفين واكتشف أخطاء بقيمة AED 1,100 قبل السداد.\",\"في ظل shorter working hours، نوصي باستمرار توجيه طلبات التسعير مباشرة عبر الطاقم للحفاظ على سرعة الردود.\"],\"highlights\":[\"المهام المنجزة: 2,410\",\"الوقت الموفر للموظفين (تقديري): ~130 h\",\"أخطاء جرى رصدها قبل الدفع: AED 1,100\",\"وسيط أول رد على طلب عرض سعر: 17 min\",\"مهام منسق العمليات: 1,840\",\"مهام ضابط التوثيق: 864\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 935,
+    "outputTokens": 505,
+    "thinkingTokens": 1329
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T20:02:22.272Z"
+}

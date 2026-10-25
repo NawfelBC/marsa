@@ -1,0 +1,24 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "89d8da810969bcde346ec9ea510f42d2ee02218b7a1771c01c211ba5c1ff94d5",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"KCS-10318: signed commercial invoice still missing; the vessel arrives in Jebel Ali on Thursday 29 October\",\"index\":1},{\"facts\":\"Desert Logistics invoice INV-5521 (AED 4,830.00): tax invoice without a TRN\",\"index\":2}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "KCS-10318 invoice missing, arrives Thursday 29 October",
+        "Desert Logistics INV-5521 tax invoice without a TRN"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"KCS-10318 invoice missing, arrives Thursday 29 October\",\"Desert Logistics INV-5521 tax invoice without a TRN\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 796,
+    "outputTokens": 45,
+    "thinkingTokens": 2945
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:46:37.680Z"
+}

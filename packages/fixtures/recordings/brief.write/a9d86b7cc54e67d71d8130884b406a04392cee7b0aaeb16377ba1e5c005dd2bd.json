@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "a9d86b7cc54e67d71d8130884b406a04392cee7b0aaeb16377ba1e5c005dd2bd",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"KCS-10291: customs papers requested from the shipper yesterday, no answer yet; arrives Saturday 31 October\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\"",
+  "response": {
+    "data": {
+      "decisionTitles": ["KCS-10291 customs papers no answer, arrives Saturday"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"KCS-10291 customs papers no answer, arrives Saturday\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 747,
+    "outputTokens": 28,
+    "thinkingTokens": 6147
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:48:47.594Z"
+}

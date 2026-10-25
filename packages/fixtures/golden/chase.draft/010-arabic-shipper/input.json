@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "مؤسسة الفجر لمواد البناء",
+    "contactName": "السيد خالد",
+    "role": "shipper",
+    "language": "ar"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10310",
+      "route": "جبل علي ← الدمام",
+      "keyDate": "تصل إلى جبل علي يوم الخميس 29 أكتوبر",
+      "keyRefs": ["الحاوية MSCU5502917"],
+      "missingDocs": ["الفاتورة التجارية"],
+      "reason": "للتخليص الجمركي"
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

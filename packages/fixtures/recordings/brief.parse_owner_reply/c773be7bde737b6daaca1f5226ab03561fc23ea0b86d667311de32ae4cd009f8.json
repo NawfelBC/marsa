@@ -1,0 +1,22 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "c773be7bde737b6daaca1f5226ab03561fc23ea0b86d667311de32ae4cd009f8",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"KCS-10318 invoice still missing, ship arrives Thursday\"},{\"index\":3,\"title\":\"Desert Logistics invoice has no tax number\"}],\"language\":\"en\",\"message\":\"Thanks, good morning\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "other",
+      "decisionIndex": null,
+      "question": null,
+      "confidence": 1,
+      "notes": "The message is a greeting and thanks, so intent is other."
+    },
+    "rawText": "{\n  \"intent\": \"other\",\n  \"decisionIndex\": null,\n  \"question\": null,\n  \"confidence\": 1,\n  \"notes\": \"The message is a greeting and thanks, so intent is other.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 727,
+    "outputTokens": 53
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:03:15.765Z"
+}

@@ -1,0 +1,43 @@
+{
+  "period": {
+    "kind": "month",
+    "label": "October 2026"
+  },
+  "metrics": {
+    "tasks handled": "13,880",
+    "staff time freed (estimated)": "~752 h",
+    "errors caught before payment": "AED 18,640",
+    "median first reply to a quote request": "14 min"
+  },
+  "previousMetrics": {
+    "tasks handled": "12,410",
+    "errors caught before payment": "AED 11,200"
+  },
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": []
+}

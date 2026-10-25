@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "dc370b83b7b54f3e46ad1ae02c5824be23c3176c8d56bcc85d5a5fd20aa008dc",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"chaseNumber\":2,\"recipient\":{\"contactName\":null,\"language\":\"ar\",\"name\":\"شركة الواحة للمستلزمات الطبية\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"تغادر دبي يوم السبت 31 أكتوبر\",\"keyRefs\":[\"رقم الحجز RYD-55120\"],\"missingDocs\":[\"قائمة التعبئة\",\"شهادة المنشأ\"],\"reason\":null,\"ref\":",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "شركة الواحة للمستلزمات الطبية، نلفت انتباهكم إلى أنه قد سبق وتم طلب المستندات المفقودة للشحنة KCS-10288 والتي تغادر دبي يوم السبت 31 أكتوبر (رقم الحجز RYD-55120). نرجو إرسال المستندات التالية المطلوبة بشدة: قائمة التعبئة، شهادة المنشأ.",
+      "tone": "firm",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"شركة الواحة للمستلزمات الطبية، نلفت انتباهكم إلى أنه قد سبق وتم طلب المستندات المفقودة للشحنة KCS-10288 والتي تغادر دبي يوم السبت 31 أكتوبر (رقم الحجز RYD-55120). نرجو إرسال المستندات التالية المطلوبة بشدة: قائمة التعبئة، شهادة المنشأ.\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 829,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:56:01.035Z"
+}

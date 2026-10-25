@@ -1,0 +1,40 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 47 · 16 to 22 November"
+  },
+  "metrics": {
+    "tasks handled": "3,190",
+    "staff time freed (estimated)": "~174 h",
+    "errors caught before payment": "AED 9,450",
+    "median first reply to a quote request": "15 min"
+  },
+  "previousMetrics": null,
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": ["9 supplier invoices flagged", "VAT at risk AED 1,412 shown separately"]
+}

@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "abb10bace9ea04870e8647b37c4f160952f926e2915dd7d2f1313a195d2ef939",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Gulf Line Haulage invoice INV-20931: printed total AED 5,478.50, lines and VAT add up to AED 3,328.50 (AED 2,150 gap)\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quo",
+  "response": {
+    "data": {
+      "decisionTitles": ["Gulf Line Haulage invoice INV-20931 has AED 2,150 gap"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Gulf Line Haulage invoice INV-20931 has AED 2,150 gap\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 773,
+    "outputTokens": 35,
+    "thinkingTokens": 627
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:46:44.808Z"
+}

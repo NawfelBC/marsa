@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "ead33fbb7a5e9a9829b70dcfa1cacd2026ee6ff01083618311cc0910733ee252",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Quote Q-1210 for Al Fajr Building Materials (6 × 40HC Jebel Ali → Dar es Salaam), AED 61,800, above Faisal’s limit\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteR",
+  "response": {
+    "data": {
+      "decisionTitles": ["Al Fajr Building Materials quote Q-1210, AED 61,800"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Al Fajr Building Materials quote Q-1210, AED 61,800\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 762,
+    "outputTokens": 34,
+    "thinkingTokens": 846
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:48:02.796Z"
+}

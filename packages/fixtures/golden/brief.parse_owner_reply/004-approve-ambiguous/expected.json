@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "intent": {
+      "value": "approve",
+      "scorer": "exact",
+      "critical": true
+    },
+    "decisionIndex": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["approve", "en"]
+}

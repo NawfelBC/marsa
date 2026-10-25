@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "a2c966a7cbc44fd021e9e7143a38cd50ee4e69d916f19500c54d1298544c7f0c",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"MSC Gulf invoice AEJEA-55120: ocean freight AED 640 above the quoted cost\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\":23,\"quotesWon\":6,\"shipmentsMoved",
+  "response": {
+    "data": {
+      "decisionTitles": ["MSC Gulf invoice AEJEA-55120, AED 640 above quoted cost"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"MSC Gulf invoice AEJEA-55120, AED 640 above quoted cost\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 744,
+    "outputTokens": 34,
+    "thinkingTokens": 583
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:22.570Z"
+}

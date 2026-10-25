@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "شركة الواحة للمستلزمات الطبية",
+    "contactName": null,
+    "role": "shipper",
+    "language": "ar"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10288",
+      "route": "دبي ← الرياض",
+      "keyDate": "تغادر دبي يوم السبت 31 أكتوبر",
+      "keyRefs": ["رقم الحجز RYD-55120"],
+      "missingDocs": ["قائمة التعبئة", "شهادة المنشأ"],
+      "reason": null
+    }
+  ],
+  "chaseNumber": 2,
+  "channel": "whatsapp",
+  "signature": "Khaleej Cargo Services"
+}

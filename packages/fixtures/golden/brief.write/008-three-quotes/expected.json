@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "decisionTitles.0": {
+      "value": ["Zenith"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "decisionTitles.1": {
+      "value": ["Desert Rose"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "decisionTitles.2": {
+      "value": ["Gulf Steel"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

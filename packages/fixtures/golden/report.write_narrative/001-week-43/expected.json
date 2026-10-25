@@ -1,0 +1,23 @@
+{
+  "fields": {
+    "en.headline#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "ar.headline#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    },
+    "ar.paragraphs#language": {
+      "value": "ar",
+      "scorer": "language"
+    },
+    "en#figure": {
+      "value": ["3,412"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["week"]
+}

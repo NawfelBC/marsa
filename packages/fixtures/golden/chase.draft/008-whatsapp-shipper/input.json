@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Al Noor Trading",
+    "contactName": "Mr. Saeed",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10377",
+      "route": "Jebel Ali → Mombasa",
+      "keyDate": "sails from Jebel Ali on Thursday 29 October",
+      "keyRefs": ["booking ONEYJEA8834977"],
+      "missingDocs": ["commercial invoice", "packing list"],
+      "reason": "for the export declaration"
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "whatsapp",
+  "signature": "Khaleej Cargo Services"
+}

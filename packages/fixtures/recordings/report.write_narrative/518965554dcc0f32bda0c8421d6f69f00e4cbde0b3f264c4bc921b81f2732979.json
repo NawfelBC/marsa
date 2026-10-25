@@ -1,0 +1,51 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "518965554dcc0f32bda0c8421d6f69f00e4cbde0b3f264c4bc921b81f2732979",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 760\",\"median first reply to a quote request\":\"25 min\",\"staff time freed (estimated)\":\"~151 h\",\"tasks handled\":\"2,750\"},\"notableItems\":[\"386 q",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "In Week 37 · 7 to 13 September, median first reply to a quote request reached 25 min compared to the baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The median first reply to a quote request reached 25 min, showing a notable reduction from the baseline of 3 h 20 min.",
+          "Across Week 37 · 7 to 13 September, the crew handled 2,750 tasks and freed ~151 h of staff time, with Operations Coordinator processing 1,840 tasks and Documentation Officer completing 864 tasks. In addition, Accounts Payable Officer caught AED 760 in errors caught before payment across 212 tasks.",
+          "With 386 quote requests in the month so far, we recommend monitoring Pricing Officer capacity as it handled 94 tasks."
+        ],
+        "highlights": [
+          "2,750 tasks handled by the crew",
+          "~151 h of staff time freed",
+          "AED 760 in errors caught before payment",
+          "Median first reply to a quote request at 25 min versus baseline of 3 h 20 min",
+          "Operations Coordinator handled 1,840 tasks and Documentation Officer handled 864",
+          "386 quote requests in the month so far"
+        ]
+      },
+      "ar": {
+        "headline": "خلال الأسبوع 37 · 7 إلى 13 سبتمبر، وصل الوسيط الزمني لأول رد على طلب تسعير إلى 25 min مقارنة بـ 3 h 20 min في خط الأساس.",
+        "paragraphs": [
+          "بلغ الوسيط الزمني لأول رد على طلب تسعير 25 min، مسجلا تحسنا مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "أنجز الفريق 2,750 مهمة وساعد في توفير ~151 h من وقت الموظفين، حيث عالج منسق العمليات 1,840 مهمة وأتم مسؤول الوثائق 864 مهمة. كما رصد مسؤول الحسابات الدائنة ما قيمته AED 760 ضمن أخطاء تم رصدها قبل الدفع عبر 212 مهمة.",
+          "نظرا لوجود 386 quote requests in the month so far، نوصي بمتابعة مهام مسؤول التسعير الذي تعامل مع 94 مهمة."
+        ],
+        "highlights": [
+          "معالجة 2,750 مهمة بواسطة الفريق المعاون",
+          "توفير ~151 h من وقت الموظفين",
+          "رصد AED 760 من الأخطاء قبل الدفع",
+          "وسيط زمني للرد الأول قدره 25 min مقارنة بـ 3 h 20 min لخط الأساس",
+          "أنجز منسق العمليات 1,840 مهمة ومسؤول الوثائق 864 مهمة",
+          "386 quote requests in the month so far"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"In Week 37 · 7 to 13 September, median first reply to a quote request reached 25 min compared to the baseline of 3 h 20 min.\",\"paragraphs\":[\"The median first reply to a quote request reached 25 min, showing a notable reduction from the baseline of 3 h 20 min.\",\"Across Week 37 · 7 to 13 September, the crew handled 2,750 tasks and freed ~151 h of staff time, with Operations Coordinator processing 1,840 tasks and Documentation Officer completing 864 tasks. In addition, Accounts Payable Officer caught AED 760 in errors caught before payment across 212 tasks.\",\"With 386 quote requests in the month so far, we recommend monitoring Pricing Officer capacity as it handled 94 tasks.\"],\"highlights\":[\"2,750 tasks handled by the crew\",\"~151 h of staff time freed\",\"AED 760 in errors caught before payment\",\"Median first reply to a quote request at 25 min versus baseline of 3 h 20 min\",\"Operations Coordinator handled 1,840 tasks and Documentation Officer handled 864\",\"386 quote requests in the month so far\"]},\"ar\":{\"headline\":\"خلال الأسبوع 37 · 7 إلى 13 سبتمبر، وصل الوسيط الزمني لأول رد على طلب تسعير إلى 25 min مقارنة بـ 3 h 20 min في خط الأساس.\",\"paragraphs\":[\"بلغ الوسيط الزمني لأول رد على طلب تسعير 25 min، مسجلا تحسنا مقارنة بخط الأساس البالغ 3 h 20 min.\",\"أنجز الفريق 2,750 مهمة وساعد في توفير ~151 h من وقت الموظفين، حيث عالج منسق العمليات 1,840 مهمة وأتم مسؤول الوثائق 864 مهمة. كما رصد مسؤول الحسابات الدائنة ما قيمته AED 760 ضمن أخطاء تم رصدها قبل الدفع عبر 212 مهمة.\",\"نظرا لوجود 386 quote requests in the month so far، نوصي بمتابعة مهام مسؤول التسعير الذي تعامل مع 94 مهمة.\"],\"highlights\":[\"معالجة 2,750 مهمة بواسطة الفريق المعاون\",\"توفير ~151 h من وقت الموظفين\",\"رصد AED 760 من الأخطاء قبل الدفع\",\"وسيط زمني للرد الأول قدره 25 min مقارنة بـ 3 h 20 min لخط الأساس\",\"أنجز منسق العمليات 1,840 مهمة ومسؤول الوثائق 864 مهمة\",\"386 quote requests in the month so far\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 938,
+    "outputTokens": 627,
+    "thinkingTokens": 1193
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T20:00:31.441Z"
+}

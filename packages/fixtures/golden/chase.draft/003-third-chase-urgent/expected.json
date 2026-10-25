@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["TGHU8812340", "commercial invoice"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject#ref": {
+      "value": ["KCS-10336"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["email", "en", "chase-3"]
+}

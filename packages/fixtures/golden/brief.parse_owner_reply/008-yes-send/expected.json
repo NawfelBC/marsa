@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "intent": {
+      "value": "confirm_yes",
+      "scorer": "exact",
+      "critical": true
+    },
+    "decisionIndex": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["confirm_yes", "en"]
+}

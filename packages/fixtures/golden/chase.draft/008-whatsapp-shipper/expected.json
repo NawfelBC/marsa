@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["KCS-10377", "commercial invoice"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject": {
+      "value": null,
+      "scorer": "exact"
+    }
+  },
+  "tags": ["whatsapp", "en", "chase-1"]
+}

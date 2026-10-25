@@ -1,0 +1,42 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 42 · 12 to 18 October"
+  },
+  "metrics": {
+    "tasks handled": "3,105",
+    "staff time freed (estimated)": "~171 h",
+    "errors caught before payment": "AED 4,220",
+    "median first reply to a quote request": "16 min"
+  },
+  "previousMetrics": {
+    "tasks handled": "2,980"
+  },
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": []
+}

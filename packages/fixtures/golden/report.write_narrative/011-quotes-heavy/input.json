@@ -1,0 +1,40 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 37 · 7 to 13 September"
+  },
+  "metrics": {
+    "tasks handled": "2,750",
+    "staff time freed (estimated)": "~151 h",
+    "errors caught before payment": "AED 760",
+    "median first reply to a quote request": "25 min"
+  },
+  "previousMetrics": null,
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": ["386 quote requests in the month so far"]
+}

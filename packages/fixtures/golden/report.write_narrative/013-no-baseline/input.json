@@ -1,0 +1,37 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 46 · 9 to 15 November"
+  },
+  "metrics": {
+    "tasks handled": "3,330",
+    "staff time freed (estimated)": "~180 h",
+    "errors caught before payment": "AED 2,600",
+    "median first reply to a quote request": "13 min"
+  },
+  "previousMetrics": null,
+  "baseline": null,
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": []
+}

@@ -1,0 +1,51 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "6496f05244d931c0162114436e396e89ea0e3a5dcf1f5480b846195a5982bbe9",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 18,400\",\"median first reply to a quote request\":\"19 min\",\"staff time freed (estimated)\":\"~140 h\",\"tasks handled\":\"2,640\"},\"notableItems\":[\"a ",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "The team handled 2,640 tasks and brought quote reply times to 19 min in Week 39 · 21 to 27 September.",
+        "paragraphs": [
+          "Median first reply to a quote request reached 19 min, down from the diagnostic baseline of 3 h 20 min.",
+          "The crew assisted the team across 2,640 tasks, freeing an estimated ~140 h of staff time and catching AED 18,400 in errors before payment.",
+          "With Operations Coordinator handling 1,840 tasks, we recommend continuing the automated pre-check on carrier invoices."
+        ],
+        "highlights": [
+          "Tasks handled: 2,640",
+          "Staff time freed (estimated): ~140 h",
+          "Errors caught before payment: AED 18,400",
+          "Median first reply to a quote request: 19 min (baseline: 3 h 20 min)",
+          "A duplicate carrier invoice of AED 12,900 stopped before payment",
+          "Operations Coordinator tasks: 1,840"
+        ]
+      },
+      "ar": {
+        "headline": "أنجز الفريق 2,640 مهمة مع تقليص زمن أول رد على طلبات التسعير إلى 19 min في الأسبوع 39.",
+        "paragraphs": [
+          "انخفض وسيط زمن أول رد على طلبات عروض الأسعار إلى 19 min مقارنة بأساس القياس البالغ 3 h 20 min.",
+          "ساند الطاقم الموظفين في معالجة 2,640 مهمة، مما وفّر نحو ~140 h لفرق العمل وكشف AED 18,400 من الأخطاء قبل السداد.",
+          "أنجز منسق العمليات 1,840 مهمة، ونوصي بمواصلة الاعتماد على التدقيق الاستباقي لفواتير الناقلين."
+        ],
+        "highlights": [
+          "المهام المنجزة: 2,640",
+          "الوقت الموفر للموظفين (تقديري): ~140 h",
+          "الأخطاء المكتشفة قبل السداد: AED 18,400",
+          "وسيط أول رد على طلب التسعير: 19 min (خط الأساس: 3 h 20 min)",
+          "إيقاف فاتورة مكررة من ناقل بقيمة AED 12,900 قبل الصرف",
+          "مهام منسق العمليات: 1,840"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"The team handled 2,640 tasks and brought quote reply times to 19 min in Week 39 · 21 to 27 September.\",\"paragraphs\":[\"Median first reply to a quote request reached 19 min, down from the diagnostic baseline of 3 h 20 min.\",\"The crew assisted the team across 2,640 tasks, freeing an estimated ~140 h of staff time and catching AED 18,400 in errors before payment.\",\"With Operations Coordinator handling 1,840 tasks, we recommend continuing the automated pre-check on carrier invoices.\"],\"highlights\":[\"Tasks handled: 2,640\",\"Staff time freed (estimated): ~140 h\",\"Errors caught before payment: AED 18,400\",\"Median first reply to a quote request: 19 min (baseline: 3 h 20 min)\",\"A duplicate carrier invoice of AED 12,900 stopped before payment\",\"Operations Coordinator tasks: 1,840\"]},\"ar\":{\"headline\":\"أنجز الفريق 2,640 مهمة مع تقليص زمن أول رد على طلبات التسعير إلى 19 min في الأسبوع 39.\",\"paragraphs\":[\"انخفض وسيط زمن أول رد على طلبات عروض الأسعار إلى 19 min مقارنة بأساس القياس البالغ 3 h 20 min.\",\"ساند الطاقم الموظفين في معالجة 2,640 مهمة، مما وفّر نحو ~140 h لفرق العمل وكشف AED 18,400 من الأخطاء قبل السداد.\",\"أنجز منسق العمليات 1,840 مهمة، ونوصي بمواصلة الاعتماد على التدقيق الاستباقي لفواتير الناقلين.\"],\"highlights\":[\"المهام المنجزة: 2,640\",\"الوقت الموفر للموظفين (تقديري): ~140 h\",\"الأخطاء المكتشفة قبل السداد: AED 18,400\",\"وسيط أول رد على طلب التسعير: 19 min (خط الأساس: 3 h 20 min)\",\"إيقاف فاتورة مكررة من ناقل بقيمة AED 12,900 قبل الصرف\",\"مهام منسق العمليات: 1,840\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 931,
+    "outputTokens": 526,
+    "thinkingTokens": 1011
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:58:00.315Z"
+}

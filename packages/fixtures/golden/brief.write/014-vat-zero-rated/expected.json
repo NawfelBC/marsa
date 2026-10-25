@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "decisionTitles.0": {
+      "value": ["Emirates Port"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

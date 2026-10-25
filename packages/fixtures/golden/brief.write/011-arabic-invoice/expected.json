@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "decisionTitles.0": {
+      "value": ["INV-5521"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["ar"]
+}

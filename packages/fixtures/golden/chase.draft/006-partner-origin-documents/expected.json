@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["MRKU2290815", "packing list"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject#ref": {
+      "value": ["KCS-10322"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["email", "en", "chase-1"]
+}

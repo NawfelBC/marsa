@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Shenzhen Bright Lighting Ltd",
+    "contactName": "Mr. Liu",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10291",
+      "route": "Shenzhen → Jebel Ali",
+      "keyDate": "arrives in Jebel Ali on Saturday 31 October",
+      "keyRefs": ["B/L COSU6634401"],
+      "missingDocs": ["packing list", "certificate of origin"],
+      "reason": "to file the customs declaration"
+    }
+  ],
+  "chaseNumber": 2,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

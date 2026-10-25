@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Hapag-Lloyd",
+    "contactName": "Import desk",
+    "role": "carrier",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10301",
+      "route": "Hamburg → Jebel Ali",
+      "keyDate": "arrived in Jebel Ali on Monday 26 October",
+      "keyRefs": ["container HLXU4471023", "B/L HLCUHAM2610044"],
+      "missingDocs": ["delivery order"],
+      "reason": "to collect the container from the port"
+    }
+  ],
+  "chaseNumber": 2,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

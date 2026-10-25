@@ -1,0 +1,51 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "75af9948b9059366c6bf326ad52b20c5b2525c6191dd8ae9791a722eb312eb7f",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 1,040\",\"median first reply to a quote request\":\"20 min\",\"staff time freed (estimated)\":\"~158 h\",\"tasks handled\":\"2,900\"},\"notableItems\":[],\"p",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "The median first reply to a quote request reached 20 min during Week 38, compared to the diagnostic baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The median first reply to a quote request stood at 20 min for Week 38 · 14 to 20 September, down from the diagnostic baseline of 3 h 20 min.",
+          "During the week, the crew assisted with 2,900 tasks and freed ~158 h of staff time, including 1,320 tasks handled by the Documentation Officer and 1,100 by the Operations Coordinator, while identifying AED 1,040 in errors before payment.",
+          "We recommend continuing to monitor quotation intake channels to help maintain rapid responses alongside the baseline rate of 61% answered the same day."
+        ],
+        "highlights": [
+          "Tasks handled: 2,900",
+          "Staff time freed (estimated): ~158 h",
+          "Errors caught before payment: AED 1,040",
+          "Median first reply to a quote request: 20 min (baseline: 3 h 20 min)",
+          "Documentation Officer tasks: 1,320",
+          "Operations Coordinator tasks: 1,100"
+        ]
+      },
+      "ar": {
+        "headline": "بلغ الوسيط الزمني لأول رد على طلب تسعير 20 min خلال الأسبوع 38 مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+        "paragraphs": [
+          "سجل الوسيط الزمني لأول رد على طلب تسعير 20 min في الأسبوع 38 · 14 to 20 September، مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "ساند الفريق طاقم العمل في إنجاز 2,900 مهمة وتوفير ما يقدر بنحو ~158 h من وقت الموظفين، شملت 1,320 مهمة لمسؤول الوثائق و1,100 مهمة لمنسق العمليات، إضافة إلى رصد AED 1,040 من الأخطاء قبل السداد.",
+          "نوصي بمتابعة تدفق طلبات الأسعار لضمان الحفاظ على سرعة الاستجابة مقارنة بالنسبة المرجعية البالغة 61% للرد في اليوم نفسه."
+        ],
+        "highlights": [
+          "المهام المنجزة: 2,900",
+          "الوقت الموفر للموظفين (تقديري): ~158 h",
+          "أخطاء رصدت قبل الدفع: AED 1,040",
+          "الوسيط الزمني لأول رد على طلب تسعير: 20 min",
+          "مهام مسؤول الوثائق: 1,320",
+          "مهام منسق العمليات: 1,100"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"The median first reply to a quote request reached 20 min during Week 38, compared to the diagnostic baseline of 3 h 20 min.\",\"paragraphs\":[\"The median first reply to a quote request stood at 20 min for Week 38 · 14 to 20 September, down from the diagnostic baseline of 3 h 20 min.\",\"During the week, the crew assisted with 2,900 tasks and freed ~158 h of staff time, including 1,320 tasks handled by the Documentation Officer and 1,100 by the Operations Coordinator, while identifying AED 1,040 in errors before payment.\",\"We recommend continuing to monitor quotation intake channels to help maintain rapid responses alongside the baseline rate of 61% answered the same day.\"],\"highlights\":[\"Tasks handled: 2,900\",\"Staff time freed (estimated): ~158 h\",\"Errors caught before payment: AED 1,040\",\"Median first reply to a quote request: 20 min (baseline: 3 h 20 min)\",\"Documentation Officer tasks: 1,320\",\"Operations Coordinator tasks: 1,100\"]},\"ar\":{\"headline\":\"بلغ الوسيط الزمني لأول رد على طلب تسعير 20 min خلال الأسبوع 38 مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\"paragraphs\":[\"سجل الوسيط الزمني لأول رد على طلب تسعير 20 min في الأسبوع 38 · 14 to 20 September، مقارنة بخط الأساس البالغ 3 h 20 min.\",\"ساند الفريق طاقم العمل في إنجاز 2,900 مهمة وتوفير ما يقدر بنحو ~158 h من وقت الموظفين، شملت 1,320 مهمة لمسؤول الوثائق و1,100 مهمة لمنسق العمليات، إضافة إلى رصد AED 1,040 من الأخطاء قبل السداد.\",\"نوصي بمتابعة تدفق طلبات الأسعار لضمان الحفاظ على سرعة الاستجابة مقارنة بالنسبة المرجعية البالغة 61% للرد في اليوم نفسه.\"],\"highlights\":[\"المهام المنجزة: 2,900\",\"الوقت الموفر للموظفين (تقديري): ~158 h\",\"أخطاء رصدت قبل الدفع: AED 1,040\",\"الوسيط الزمني لأول رد على طلب تسعير: 20 min\",\"مهام مسؤول الوثائق: 1,320\",\"مهام منسق العمليات: 1,100\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 850,
+    "outputTokens": 597,
+    "thinkingTokens": 1237
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:59:59.894Z"
+}

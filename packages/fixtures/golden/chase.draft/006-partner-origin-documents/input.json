@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Western Ghats Logistics",
+    "contactName": "Mr. Rao",
+    "role": "partner_agent",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10322",
+      "route": "Nhava Sheva → Jebel Ali",
+      "keyDate": "arrives in Jebel Ali on Sunday 1 November",
+      "keyRefs": ["container MRKU2290815"],
+      "missingDocs": ["house bill of lading copy", "packing list"],
+      "reason": null
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

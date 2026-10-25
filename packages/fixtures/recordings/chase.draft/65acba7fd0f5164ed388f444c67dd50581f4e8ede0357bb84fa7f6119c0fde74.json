@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "65acba7fd0f5164ed388f444c67dd50581f4e8ede0357bb84fa7f6119c0fde74",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"MSC Gulf\",\"role\":\"carrier\"},\"shipments\":[{\"keyDate\":\"sails from Jebel Ali on Friday 30 October\",\"keyRefs\":[\"booking MEDU8810342\"],\"missingDocs\":[\"final bill of lading\"],\"reason\":\"for the shipper to pay and rel",
+  "response": {
+    "data": {
+      "subject": "KCS-10342: final bill of lading needed",
+      "body": "Dear MSC Gulf team,\n\nWe are writing regarding shipment KCS-10342 on booking MEDU8810342, which sails from Jebel Ali on Friday 30 October. Please send us the final bill of lading so for the shipper to pay and release the cargo.\n\nThank you for your assistance.\n\nKhaleej Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10342: final bill of lading needed\",\n  \"body\": \"Dear MSC Gulf team,\\n\\nWe are writing regarding shipment KCS-10342 on booking MEDU8810342, which sails from Jebel Ali on Friday 30 October. Please send us the final bill of lading so for the shipper to pay and release the cargo.\\n\\nThank you for your assistance.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 820,
+    "outputTokens": 128
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:51.425Z"
+}

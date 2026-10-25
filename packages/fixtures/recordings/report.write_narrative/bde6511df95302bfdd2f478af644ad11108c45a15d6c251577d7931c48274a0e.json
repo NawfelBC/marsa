@@ -1,0 +1,49 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "bde6511df95302bfdd2f478af644ad11108c45a15d6c251577d7931c48274a0e",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\"},\"metrics\":{\"errors caught before payment\":\"AED 300\",\"median first reply to a quote request\":\"41 min\",\"staff time freed (estimated)\":\"~51 h\",\"tasks handled\":\"980\"},\"notableItems\":[\"first week with the crew\"],\"perCrew\":[{\"crew\":\"Operat",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "In the first week with the crew, median first reply to a quote request reached 41 min compared to the diagnostic baseline of 3 h 20 min.",
+        "paragraphs": [
+          "During this first week with the crew, the median first reply to a quote request improved to 41 min against the diagnostic baseline of 3 h 20 min.",
+          "The crew assisted the team across 980 tasks handled, helping free an estimated ~51 h of staff time and identifying AED 300 in errors before payment. Operations Coordinator supported 1,840 tasks, Documentation Officer handled 864, Accounts Payable Officer assisted with 212, Customer Service Officer covered 196, and Pricing Officer handled 94.",
+          "We recommend continuing to monitor quote response patterns to maintain this response standard as request volumes develop."
+        ],
+        "highlights": [
+          "Median first reply to a quote request dropped to 41 min from the diagnostic baseline of 3 h 20 min",
+          "980 tasks handled, freeing an estimated ~51 h of staff time",
+          "AED 300 in errors caught before payment",
+          "1,840 tasks supported by Operations Coordinator and 864 by Documentation Officer",
+          "Completed the first week with the crew"
+        ]
+      },
+      "ar": {
+        "headline": "في أول أسبوع مع الفريق المساعد، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 41 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+        "paragraphs": [
+          "خلال هذا الأسبوع الأول مع الفريق المساعد، انخفض الوسيط الزمني للرد الأول على طلب عرض السعر إلى 41 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+          "ساند الفريق المساعد الموظفين في 980 من المهام المنجزة، مما ساهم في توفير نحو ~51 h من وقت الموظفين ورصد أخطاء بقيمة AED 300 قبل الدفع. وقدم منسق العمليات الدعم في 1,840 مهمة، ومسؤول التوثيق في 864 مهمة، ومسؤول الحسابات الدائنة في 212 مهمة، ومسؤول خدمة العملاء في 196 مهمة، ومسؤول التسعير في 94 مهمة.",
+          "نوصي بالاستمرار في متابعة مسار الرد على عروض الأسعار للحفاظ على هذه الاستجابة مع نمو حجم الطلبات."
+        ],
+        "highlights": [
+          "انخفاض الوسيط الزمني للرد الأول على طلب عرض السعر إلى 41 min مقارنة بخط الأساس 3 h 20 min",
+          "إنجاز 980 مهمة وتوفير نحو ~51 h من وقت الموظفين",
+          "رصد أخطاء بقيمة AED 300 قبل الدفع",
+          "مساندة 1,840 مهمة عبر منسق العمليات و 864 مهمة عبر مسؤول التوثيق",
+          "اكتمال أول أسبوع مع الفريق المساعد"
+        ]
+      },
+      "notes": "Tasks handled in metrics (980) is lower than individual crew breakdown items (e.g. Operations Coordinator lists 1,840 tasks)."
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"In the first week with the crew, median first reply to a quote request reached 41 min compared to the diagnostic baseline of 3 h 20 min.\",\n    \"paragraphs\": [\n      \"During this first week with the crew, the median first reply to a quote request improved to 41 min against the diagnostic baseline of 3 h 20 min.\",\n      \"The crew assisted the team across 980 tasks handled, helping free an estimated ~51 h of staff time and identifying AED 300 in errors before payment. Operations Coordinator supported 1,840 tasks, Documentation Officer handled 864, Accounts Payable Officer assisted with 212, Customer Service Officer covered 196, and Pricing Officer handled 94.\",\n      \"We recommend continuing to monitor quote response patterns to maintain this response standard as request volumes develop.\"\n    ],\n    \"highlights\": [\n      \"Median first reply to a quote request dropped to 41 min from the diagnostic baseline of 3 h 20 min\",\n      \"980 tasks handled, freeing an estimated ~51 h of staff time\",\n      \"AED 300 in errors caught before payment\",\n      \"1,840 tasks supported by Operations Coordinator and 864 by Documentation Officer\",\n      \"Completed the first week with the crew\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"في أول أسبوع مع الفريق المساعد، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 41 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\n    \"paragraphs\": [\n      \"خلال هذا الأسبوع الأول مع الفريق المساعد، انخفض الوسيط الزمني للرد الأول على طلب عرض السعر إلى 41 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\n      \"ساند الفريق المساعد الموظفين في 980 من المهام المنجزة، مما ساهم في توفير نحو ~51 h من وقت الموظفين ورصد أخطاء بقيمة AED 300 قبل الدفع. وقدم منسق العمليات الدعم في 1,840 مهمة، ومسؤول التوثيق في 864 مهمة، ومسؤول الحسابات الدائنة في 212 مهمة، ومسؤول خدمة العملاء في 196 مهمة، ومسؤول التسعير في 94 مهمة.\",\n      \"نوصي بالاستمرار في متابعة مسار الرد على عروض الأسعار للحفاظ على هذه الاستجابة مع نمو حجم الطلبات.\"\n    ],\n    \"highlights\": [\n      \"انخفاض الوسيط الزمني للرد الأول على طلب عرض السعر إلى 41 min مقارنة بخط الأساس 3 h 20 min\",\n      \"إنجاز 980 مهمة وتوفير نحو ~51 h من وقت الموظفين\",\n      \"رصد أخطاء بقيمة AED 300 قبل الدفع\",\n      \"مساندة 1,840 مهمة عبر منسق العمليات و 864 مهمة عبر مسؤول التوثيق\",\n      \"اكتمال أول أسبوع مع الفريق المساعد\"\n    ]\n  },\n  \"notes\": \"Tasks handled in metrics (980) is lower than individual crew breakdown items (e.g. Operations Coordinator lists 1,840 tasks).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 869,
+    "outputTokens": 772,
+    "thinkingTokens": 1913
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T20:00:51.850Z"
+}

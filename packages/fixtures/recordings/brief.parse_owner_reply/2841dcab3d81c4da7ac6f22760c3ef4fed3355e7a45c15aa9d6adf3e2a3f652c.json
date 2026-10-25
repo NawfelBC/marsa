@@ -1,0 +1,22 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "2841dcab3d81c4da7ac6f22760c3ef4fed3355e7a45c15aa9d6adf3e2a3f652c",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"KCS-10318 invoice still missing, ship arrives Thursday\"},{\"index\":3,\"title\":\"Desert Logistics invoice has no tax number\"}],\"language\":\"en\",\"message\":\"yes\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "other",
+      "decisionIndex": null,
+      "question": null,
+      "confidence": 0.3,
+      "notes": "The message 'yes' is ambiguous without a pendingConfirmation or specified decision index."
+    },
+    "rawText": "{\n  \"intent\": \"other\",\n  \"decisionIndex\": null,\n  \"question\": null,\n  \"confidence\": 0.3,\n  \"notes\": \"The message 'yes' is ambiguous without a pendingConfirmation or specified decision index.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 724,
+    "outputTokens": 58
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:03:20.483Z"
+}

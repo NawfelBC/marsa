@@ -1,6 +1,15 @@
 // Eval scorers (06 §14): each compares an expected value with the model's, field by field. Pure.
 
-export type ScorerName = 'exact' | 'normalizedId' | 'numeric' | 'fuzzyText' | 'setMatch';
+export type ScorerName =
+  | 'exact'
+  | 'normalizedId'
+  | 'numeric'
+  | 'fuzzyText'
+  | 'setMatch'
+  /** Drafts (10-testing §4.3): the text is in the expected language ("en" or "ar"). */
+  | 'language'
+  /** Drafts: every expected snippet appears in the text (references, documents, the ask). */
+  | 'contains';
 
 export interface FieldExpectation {
   value: unknown;
@@ -54,6 +63,28 @@ export function tokenSetRatio(a: unknown, b: unknown): number {
   return shared / Math.min(x.size, y.size);
 }
 
+/** "ar" when most letters are Arabic, else "en" (the drafts' only two languages). */
+export function detectLanguage(text: unknown): 'ar' | 'en' {
+  const letters = String(text ?? '').match(/\p{L}/gu) ?? [];
+  const arabic = letters.filter((l) => /\p{Script=Arabic}/u.test(l)).length;
+  return letters.length > 0 && arabic / letters.length >= 0.5 ? 'ar' : 'en';
+}
+
+/** A draft's text: strings as they are, lists and objects (a narrative) joined. */
+const textOf = (v: unknown): string =>
+  typeof v === 'string'
+    ? v
+    : Array.isArray(v)
+      ? v.map(textOf).join(' ')
+      : v && typeof v === 'object'
+        ? Object.values(v).map(textOf).join(' ')
+        : '';
+
+const squash = (v: unknown) =>
+  String(v ?? '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
 /** Precision, recall and F1 of two lists compared after id normalisation. */
 export function setMatch(
   expected: unknown[],
@@ -103,6 +134,16 @@ export function scoreField(field: string, expectation: FieldExpectation, actual:
     case 'fuzzyText': {
       const ratio = tokenSetRatio(expectation.value, actual);
       return result(ratio >= 0.9, ratio);
+    }
+    case 'language': {
+      const text = textOf(actual);
+      return result(text.trim() !== '' && detectLanguage(text) === expectation.value);
+    }
+    case 'contains': {
+      const wanted = Array.isArray(expectation.value) ? expectation.value : [expectation.value];
+      const text = squash(textOf(actual));
+      const found = wanted.filter((w) => text.includes(squash(w))).length;
+      return result(found === wanted.length, wanted.length ? found / wanted.length : 1);
     }
     case 'setMatch': {
       const m = setMatch(

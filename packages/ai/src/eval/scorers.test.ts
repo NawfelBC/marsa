@@ -63,3 +63,26 @@ describe('scorers (06 §14)', () => {
     expect(c.matrix.other).toEqual({ other: 1, '(none)': 1 });
   });
 });
+
+describe('draft scorers', () => {
+  it('language and contains', () => {
+    expect(
+      scoreField('body', { value: 'ar', scorer: 'language' }, 'عزيزي السيد حسن، نرجو إرسال الفاتورة').passed,
+    ).toBe(true);
+    expect(scoreField('body', { value: 'en', scorer: 'language' }, 'Dear Ms. Chen, KCS-10318').passed).toBe(
+      true,
+    );
+    expect(scoreField('body', { value: 'ar', scorer: 'language' }, 'Dear Ms. Chen').passed).toBe(false);
+    expect(
+      scoreField(
+        'body',
+        { value: ['KCS-10318', 'commercial invoice'], scorer: 'contains' },
+        'KCS-10318: the Commercial  invoice',
+      ).passed,
+    ).toBe(true);
+    expect(scoreField('body', { value: ['MSCU6612083'], scorer: 'contains' }, 'nothing').score).toBe(0);
+    expect(
+      scoreField('t', { value: ['5,816'], scorer: 'contains' }, ['Al Majid quote, AED 5,816']).passed,
+    ).toBe(true);
+  });
+});

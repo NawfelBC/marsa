@@ -1,0 +1,29 @@
+{
+  "recipient": {
+    "name": "Ningbo Hengda Export Co.",
+    "contactName": "Ms. Chen",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10318",
+      "route": "Ningbo → Jebel Ali",
+      "keyDate": "arrives in Jebel Ali on Thursday 29 October",
+      "keyRefs": ["container MSCU6612083"],
+      "missingDocs": ["signed commercial invoice"],
+      "reason": "to clear customs"
+    },
+    {
+      "ref": "KCS-10330",
+      "route": "Ningbo → Jebel Ali",
+      "keyDate": "arrives in Jebel Ali on Monday 2 November",
+      "keyRefs": ["container MSCU7781120"],
+      "missingDocs": ["packing list"],
+      "reason": "to clear customs"
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

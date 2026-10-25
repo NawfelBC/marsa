@@ -14,6 +14,16 @@ import {
   PackingListExtraction,
 } from '../schemas/documents';
 import {
+  BriefDraft,
+  BriefWriteInput,
+  ChaseDraft,
+  ChaseDraftInput,
+  OwnerReplyInput,
+  OwnerReplyIntent,
+  ReportNarrative,
+  ReportNarrativeInput,
+} from '../schemas/chief';
+import {
   ChargeCodeInput,
   ChargeCodeMapping,
   InvoiceExtraction,
@@ -115,6 +125,30 @@ export const PROMPTS = {
     inputName: 'SupplierQueryInput',
     output: SupplierQueryDraft,
     outputName: 'SupplierQueryDraft',
+  },
+  'chase.draft': {
+    input: ChaseDraftInput,
+    inputName: 'ChaseDraftInput',
+    output: ChaseDraft,
+    outputName: 'ChaseDraft',
+  },
+  'brief.write': {
+    input: BriefWriteInput,
+    inputName: 'BriefWriteInput',
+    output: BriefDraft,
+    outputName: 'BriefDraft',
+  },
+  'brief.parse_owner_reply': {
+    input: OwnerReplyInput,
+    inputName: 'OwnerReplyInput',
+    output: OwnerReplyIntent,
+    outputName: 'OwnerReplyIntent',
+  },
+  'report.write_narrative': {
+    input: ReportNarrativeInput,
+    inputName: 'ReportNarrativeInput',
+    output: ReportNarrative,
+    outputName: 'ReportNarrative',
   },
 } as const satisfies Record<
   string,

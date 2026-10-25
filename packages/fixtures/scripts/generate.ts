@@ -3,6 +3,16 @@ import { join } from 'node:path';
 import { aiRefKind } from '@marsa/core/linking';
 import { extractReferences, stripQuotedHistory } from '@marsa/core/ref-extract';
 import { CLASSIFY_EMAILS } from '../src/golden/classify';
+import {
+  BRIEF_CASES,
+  BRIEF_METRICS,
+  CHASE_CASES,
+  CHASE_SIGNATURE,
+  NARRATIVE_CASES,
+  OWNER_DECISIONS,
+  OWNER_PENDING_QUESTION,
+  OWNER_REPLY_CASES,
+} from '../src/golden/chief';
 import { LINK_CASES, LINK_SHIPMENTS } from '../src/golden/link';
 
 // `pnpm fixtures:generate`: writes the generated golden cases (10-testing §4.1) from the data in
@@ -106,10 +116,114 @@ function link() {
   return LINK_CASES.length;
 }
 
+/** A suite generated whole from data: the folder is rewritten on every run. */
+function suite(
+  key: string,
+  cases: Array<{ slug: string; input: unknown; fields: Record<string, unknown>; tags: string[] }>,
+) {
+  const dir = join(GOLDEN, key);
+  rmSync(dir, { recursive: true, force: true });
+  cases.forEach((c, i) => {
+    const folder = join(dir, `${String(i + 1).padStart(3, '0')}-${c.slug}`);
+    mkdirSync(folder, { recursive: true });
+    write(join(folder, 'input.json'), c.input);
+    write(join(folder, 'expected.json'), { fields: c.fields, tags: c.tags });
+  });
+  return cases.length;
+}
+
+// Drafts (10-testing §4.3): the facts, the language and the ask are scored; invented numbers fail the
+// number guard inside callAi().
+function chief() {
+  const chases = suite(
+    'chase.draft',
+    CHASE_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        recipient: c.recipient,
+        shipments: c.shipments,
+        chaseNumber: c.chaseNumber,
+        channel: c.channel,
+        signature: CHASE_SIGNATURE,
+      },
+      fields: {
+        'body#language': { value: c.recipient.language, scorer: 'language', critical: true },
+        'body#facts': { value: c.mustContain, scorer: 'contains', critical: true },
+        ...(c.channel === 'email'
+          ? { 'subject#ref': { value: [c.shipments[0]!.ref], scorer: 'contains' } }
+          : { subject: { value: null, scorer: 'exact' } }),
+      },
+      tags: [c.channel, c.recipient.language, `chase-${c.chaseNumber}`],
+    })),
+  );
+  const briefs = suite(
+    'brief.write',
+    BRIEF_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        ownerSalutation: c.language === 'ar' ? 'السيد خالد' : 'Mr. Khalid',
+        language: c.language,
+        periodLabel: c.periodLabel,
+        metrics: BRIEF_METRICS,
+        decisions: c.decisions.map((facts, i) => ({ index: i + 1, facts })),
+        highlights: [],
+      },
+      fields: Object.fromEntries(
+        c.mustContain.map((snippet, i) => [
+          `decisionTitles.${i}`,
+          { value: [snippet], scorer: 'contains', critical: true },
+        ]),
+      ),
+      tags: [c.language],
+    })),
+  );
+  const replies = suite(
+    'brief.parse_owner_reply',
+    OWNER_REPLY_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        message: c.message,
+        language: c.language,
+        briefDecisions: OWNER_DECISIONS,
+        pendingConfirmation: c.pending ? { question: OWNER_PENDING_QUESTION } : null,
+      },
+      fields: {
+        intent: { value: c.intent, scorer: 'exact', critical: true },
+        decisionIndex: { value: c.decisionIndex, scorer: 'exact', critical: true },
+      },
+      tags: [c.intent, c.language],
+    })),
+  );
+  const narratives = suite(
+    'report.write_narrative',
+    NARRATIVE_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        period: { kind: c.kind, label: c.label },
+        metrics: c.metrics,
+        previousMetrics: c.previousMetrics,
+        baseline: c.baseline,
+        perCrew: c.perCrew,
+        notableItems: c.notableItems,
+      },
+      fields: {
+        'en.headline#language': { value: 'en', scorer: 'language', critical: true },
+        'ar.headline#language': { value: 'ar', scorer: 'language', critical: true },
+        'ar.paragraphs#language': { value: 'ar', scorer: 'language' },
+        'en#figure': { value: [c.mustUse], scorer: 'contains' },
+      },
+      tags: [c.kind],
+    })),
+  );
+  return { chases, briefs, replies, narratives };
+}
+
 const c = classify();
 const l = link();
+const m = chief();
 const share = Math.round((c.arabicOrMixed / c.total) * 1000) / 10;
 process.stdout.write(
   `message.classify: ${c.total} cases, ${c.arabicOrMixed} Arabic or mixed (${share}%, at least 15% required)\n` +
-    `message.link_shipment: ${l} cases\n`,
+    `message.link_shipment: ${l} cases\n` +
+    `chase.draft ${m.chases}, brief.write ${m.briefs}, brief.parse_owner_reply ${m.replies}, report.write_narrative ${m.narratives} cases\n`,
 );

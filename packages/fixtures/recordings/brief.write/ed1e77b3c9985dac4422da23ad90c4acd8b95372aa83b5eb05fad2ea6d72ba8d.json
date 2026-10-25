@@ -1,0 +1,24 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "ed1e77b3c9985dac4422da23ad90c4acd8b95372aa83b5eb05fad2ea6d72ba8d",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Quote Q-1194 for Al Majid Trading, AED 5,816, waiting for approval\",\"index\":1},{\"facts\":\"Gulf Line Haulage invoice INV-20931: AED 2,150 above its lines\",\"index\":2}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "Quote Q-1194 for Al Majid Trading, AED 5,816",
+        "Gulf Line Haulage INV-20931: AED 2,150 above its lines"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Quote Q-1194 for Al Majid Trading, AED 5,816\",\"Gulf Line Haulage INV-20931: AED 2,150 above its lines\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 789,
+    "outputTokens": 56,
+    "thinkingTokens": 1551
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:49:12.846Z"
+}
