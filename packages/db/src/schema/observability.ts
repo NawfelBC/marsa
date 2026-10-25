@@ -46,6 +46,8 @@ export const auditLog = pgTable(
     subjectId: text(),
     summary: text().notNull(),
     details: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** Shown in "Live crew activity": one entry per unit of work a person cares about (B32). */
+    feed: boolean().notNull().default(false),
     aiCallId: uuid().references((): AnyPgColumn => aiCalls.id),
     traceId: text().notNull(),
     ip: text(),
@@ -56,6 +58,9 @@ export const auditLog = pgTable(
     index('audit_log_tenant_action_idx').on(t.tenantId, t.actorType, t.action, t.createdAt),
     index('audit_log_subject_idx').on(t.tenantId, t.subjectType, t.subjectId),
     index('audit_log_trace_idx').on(t.traceId),
+    index('audit_log_feed_idx')
+      .on(t.tenantId, t.createdAt)
+      .where(sql`${t.feed}`),
     enumCheck('audit_log_actor_check', t.actorType, AUDIT_ACTOR_TYPES),
   ],
 );

@@ -12,6 +12,8 @@ export interface AuditEntry {
   subjectId?: string | null;
   details?: Record<string, unknown>;
   aiCallId?: string | null;
+  /** Also shown in "Live crew activity" (B32). */
+  feed?: boolean;
 }
 
 /** Writes one audit row as the scope's actor. Operators acting as a client user are recorded as operators. */
@@ -34,6 +36,7 @@ export async function writeAudit(scope: TenantDb, entry: AuditEntry): Promise<st
       subjectId: entry.subjectId ?? null,
       summary: entry.summary,
       details,
+      feed: entry.feed ?? false,
       aiCallId: entry.aiCallId ?? null,
       traceId: scope.ctx.traceId,
       ip: scope.ctx.ip ?? null,

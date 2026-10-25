@@ -9,7 +9,7 @@ import type {
   ShipmentStage,
   StatusFlag,
 } from './enums';
-import { sameLocalDay, shortDate } from './metrics';
+import { clockTime, sameLocalDay, shortDate } from './metrics';
 
 // How a shipment is described on screen (02 §2.6, 09 §1.5): labels, the status chip, who handles it and
 // how urgent it is. Pure: the database supplies the facts, this decides the words.
@@ -115,7 +115,7 @@ export function keyDate(input: KeyDateInput, timeZone: string): KeyDate {
     const d = shortDate(input.readyAt, timeZone);
     return { kind: 'ready', at: input.readyAt, label: `Ready ${d}`, phrase: `Ready ${d}` };
   }
-  if (input.mode === 'road' && input.currentLocation && input.stage === 'in_transit') {
+  if (input.mode === 'road' && input.currentLocation && ['in_transit', 'customs'].includes(input.stage)) {
     return {
       kind: 'location',
       at: null,
@@ -253,8 +253,8 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     const words = APPROVAL_STATE[approval.kind]!;
     return { ...words, tone: 'accent', handledBy: approval.crewRoleKey, urgency: 3 };
   }
-  if (input.statusFlag !== 'ok' && missing.length > 0) {
-    const customs = missing.some((r) => CUSTOMS_DOCS.has(r.docType) || r.requiredForStage === 'customs');
+  if (input.statusFlag !== 'ok' && pressing.length > 0) {
+    const customs = pressing.some((r) => CUSTOMS_DOCS.has(r.docType) || r.requiredForStage === 'customs');
     return {
       label: customs ? 'Customs papers' : 'Documents missing',
       needs: customs ? 'Customs papers requested' : 'Documents requested',
@@ -487,4 +487,64 @@ export function journeySteps(input: JourneyInput, timeZone: string): JourneyStep
     ...step,
     state: index < currentIndex ? 'done' : index === currentIndex ? 'current' : 'upcoming',
   }));
+}
+
+export interface RequirementDocument {
+  status: 'received' | 'extracting' | 'extracted' | 'needs_review' | 'failed' | 'verified';
+  extracted: Record<string, unknown> | null;
+  receivedAt: Date;
+  fromName: string | null;
+}
+
+export interface RequirementLine {
+  text: string;
+  tone: ChipTone;
+  state: 'checked' | 'received' | 'missing' | 'pending' | 'waived';
+}
+
+const num = (v: unknown) => (typeof v === 'number' ? v.toLocaleString('en-US') : null);
+
+/** Facts read from a document's extracted fields, never AI wording ("1,240 cartons, 18,900 kg"). */
+function documentFacts(docType: DocType, extracted: Record<string, unknown> | null): string | null {
+  if (!extracted) return null;
+  if (docType === 'packing_list') {
+    const packages = num(extracted.packages);
+    const weight = num(extracted.grossWeightKg);
+    const unit = typeof extracted.packageUnit === 'string' ? extracted.packageUnit : 'packages';
+    return [packages && `${packages} ${unit}`, weight && `${weight} kg`].filter(Boolean).join(', ') || null;
+  }
+  if (docType === 'certificate_of_origin' && typeof extracted.originCountryName === 'string') {
+    return `${extracted.originCountryName} origin`;
+  }
+  if ((docType === 'bill_of_lading' || docType === 'sea_waybill') && extracted.bookingMatched === true) {
+    return 'matches booking';
+  }
+  return null;
+}
+
+/** The status line of one requirement on the shipment page. */
+export function requirementLine(
+  requirement: Pick<RequirementLike, 'docType' | 'status' | 'requiredForStage' | 'dueAt'>,
+  document: RequirementDocument | null,
+  now: Date,
+  timeZone: string,
+): RequirementLine {
+  if (requirement.status === 'waived') return { text: 'Not needed', tone: 'muted', state: 'waived' };
+  if (requirement.status === 'missing') {
+    const overdue = requirement.dueAt !== null && requirement.dueAt <= now;
+    return overdue
+      ? { text: `Missing · ${neededFor(requirement.requiredForStage)}`, tone: 'crit', state: 'missing' }
+      : { text: `Not due yet · ${neededFor(requirement.requiredForStage)}`, tone: 'muted', state: 'pending' };
+  }
+  const facts = documentFacts(requirement.docType, document?.extracted ?? null);
+  if (requirement.status === 'verified') {
+    return { text: facts ? `Checked · ${facts}` : 'Checked', tone: 'ok', state: 'checked' };
+  }
+  const when = document
+    ? sameLocalDay(document.receivedAt, now, timeZone)
+      ? `today ${clockTime(document.receivedAt, timeZone)}`
+      : shortDate(document.receivedAt, timeZone)
+    : null;
+  const from = document?.fromName ? `Received from ${document.fromName}` : 'Received';
+  return { text: [from, facts ?? when].filter(Boolean).join(' · '), tone: 'ok', state: 'received' };
 }

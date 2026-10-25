@@ -60,6 +60,8 @@ export const documents = pgTable(
     extracted: jsonb().$type<Record<string, unknown>>(),
     extractionSchemaVersion: integer(),
     overallConfidence: real(),
+    /** When extraction finished ("documents checked today", 02 §2.4). */
+    extractedAt: ts(),
     /** Set when a later file with the same sha256 duplicates this document (02 §3.2 edge case 11). */
     duplicateOfId: uuid().references((): AnyPgColumn => documents.id),
     supersededById: uuid().references((): AnyPgColumn => documents.id),

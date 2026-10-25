@@ -12,6 +12,7 @@ import {
   shipmentState,
   type JourneyInput,
   type KeyDateInput,
+  requirementLine,
   type RequirementLike,
   type ShipmentStateInput,
 } from './shipments';
@@ -77,6 +78,9 @@ describe('keyDate', () => {
       kind: 'ready',
       label: 'Ready 29 Oct',
     });
+    expect(
+      keyDate({ ...base, mode: 'road', stage: 'customs', currentLocation: 'Batha border' }, TZ).kind,
+    ).toBe('location');
     expect(keyDate({ ...base, mode: 'road', currentLocation: 'Batha border' }, TZ)).toMatchObject({
       kind: 'location',
       label: 'Batha border',
@@ -192,13 +196,30 @@ describe('shipmentState (09 §1.5 page 1)', () => {
   });
 
   it('KCS-10291: customs papers requested; other missing papers', () => {
-    const missing = req({ docType: 'export_declaration', label: 'Export declaration', status: 'missing' });
+    const missing = req({
+      docType: 'export_declaration',
+      label: 'Export declaration',
+      status: 'missing',
+      dueAt: d('2026-10-25'),
+    });
+    // Papers not due yet do not make a flagged shipment urgent (KCS-10349 stays a low-severity mismatch).
+    expect(
+      shipmentState(
+        { ...base, statusFlag: 'attention', requirements: [{ ...missing, dueAt: d('2026-11-05') }] },
+        TZ,
+      ).urgency,
+    ).toBeNull();
     expect(shipmentState({ ...base, statusFlag: 'attention', requirements: [missing] }, TZ)).toMatchObject({
       label: 'Customs papers',
       needs: 'Customs papers requested',
       urgency: 4,
     });
-    const other = req({ docType: 'packing_list', status: 'missing', requiredForStage: 'documents_pending' });
+    const other = req({
+      docType: 'packing_list',
+      status: 'missing',
+      requiredForStage: 'documents_pending',
+      dueAt: d('2026-10-25'),
+    });
     expect(shipmentState({ ...base, statusFlag: 'attention', requirements: [other] }, TZ).label).toBe(
       'Documents missing',
     );
@@ -299,5 +320,76 @@ describe('journeySteps (KCS-10318 tracker)', () => {
     expect(booked[0]!.state).toBe('current');
     expect(booked[1]!.label).toBe('Loaded, origin');
     expect(journeySteps({ ...input, stage: 'booked' }, TZ)[1]!.state).toBe('current');
+  });
+});
+
+describe('requirementLine (KCS-10318 documents)', () => {
+  const doc = (
+    extracted: Record<string, unknown> | null,
+    receivedAt = d('2026-10-14'),
+    fromName: string | null = null,
+  ) => ({
+    status: 'verified' as const,
+    extracted,
+    receivedAt,
+    fromName,
+  });
+
+  it('describes checked, received, missing, pending and waived rows', () => {
+    expect(
+      requirementLine(
+        req({ status: 'verified' }),
+        doc({ packages: 1240, packageUnit: 'cartons', grossWeightKg: 18900 }),
+        now,
+        TZ,
+      ),
+    ).toEqual({ text: 'Checked · 1,240 cartons, 18,900 kg', tone: 'ok', state: 'checked' });
+    expect(
+      requirementLine(
+        req({ docType: 'certificate_of_origin', status: 'verified' }),
+        doc({ originCountryName: 'China' }),
+        now,
+        TZ,
+      ).text,
+    ).toBe('Checked · China origin');
+    expect(
+      requirementLine(
+        req({ docType: 'bill_of_lading', status: 'verified' }),
+        doc({ bookingMatched: true }),
+        now,
+        TZ,
+      ).text,
+    ).toBe('Checked · matches booking');
+    expect(
+      requirementLine(req({ docType: 'insurance_certificate', status: 'verified' }), doc(null), now, TZ).text,
+    ).toBe('Checked');
+    expect(
+      requirementLine(
+        req({ docType: 'arrival_notice', status: 'received' }),
+        doc({}, d('2026-10-27', '08:12'), 'MSC'),
+        now,
+        TZ,
+      ).text,
+    ).toBe('Received from MSC · today 08:12');
+    expect(requirementLine(req({ status: 'received' }), doc({}, d('2026-10-14')), now, TZ).text).toBe(
+      'Received · 14 Oct',
+    );
+    expect(requirementLine(req({ status: 'received' }), null, now, TZ).text).toBe('Received');
+    expect(
+      requirementLine(
+        req({ status: 'missing', dueAt: d('2026-10-26', '06:00'), requiredForStage: 'customs' }),
+        null,
+        now,
+        TZ,
+      ),
+    ).toEqual({ text: 'Missing · needed for customs', tone: 'crit', state: 'missing' });
+    expect(requirementLine(req({ status: 'missing', dueAt: null }), null, now, TZ)).toMatchObject({
+      text: 'Not due yet · needed for customs',
+      state: 'pending',
+    });
+    expect(requirementLine(req({ status: 'waived' }), null, now, TZ).state).toBe('waived');
+    expect(requirementLine(req({ status: 'verified' }), doc({ packages: 'x' }), now, TZ).text).toBe(
+      'Checked',
+    );
   });
 });

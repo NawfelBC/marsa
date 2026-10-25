@@ -1,0 +1,267 @@
+import { TASK_ACTIONS } from '@marsa/core/rules';
+import { median, type Period } from '@marsa/core/metrics';
+import type { CrewRoleKey } from '@marsa/core/crew';
+import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
+import { tenantWhere, unwrap, type TenantDb } from './scope';
+import { approvals, auditLog, checks, documents, quotes, supplierInvoices, tenantCrew } from './schema';
+
+// Metric queries (02 §2.4): one definition each, used by Mission Control, the brief, reports and
+// `seed:verify`. Periods are half-open [start, end) instants computed by @marsa/core/metrics.
+
+const within = (column: Parameters<typeof gte>[0], period: Period) =>
+  and(gte(column, period.start), lt(column, period.end));
+
+/** Tasks handled: crew audit rows whose action is a task action (§2.8). */
+export async function tasksHandled(scope: TenantDb, period: Period): Promise<number> {
+  const rows = await unwrap(scope)
+    .select({ n: count() })
+    .from(auditLog)
+    .where(
+      tenantWhere(
+        scope,
+        auditLog.tenantId,
+        eq(auditLog.actorType, 'crew'),
+        inArray(auditLog.action, [...TASK_ACTIONS]),
+        within(auditLog.createdAt, period),
+      ),
+    );
+  return rows[0]?.n ?? 0;
+}
+
+/** Tasks per crew member in a period (crew cards, reports). */
+export async function tasksByCrew(scope: TenantDb, period: Period): Promise<Map<CrewRoleKey, number>> {
+  const rows = await unwrap(scope)
+    .select({ role: auditLog.actorRoleKey, n: count() })
+    .from(auditLog)
+    .where(
+      tenantWhere(
+        scope,
+        auditLog.tenantId,
+        eq(auditLog.actorType, 'crew'),
+        inArray(auditLog.action, [...TASK_ACTIONS]),
+        within(auditLog.createdAt, period),
+      ),
+    )
+    .groupBy(auditLog.actorRoleKey);
+  return new Map(rows.filter((r) => r.role).map((r) => [r.role!, r.n]));
+}
+
+/**
+ * Crew members working (D12): hired (enabled, mode not off) with at least one task in the last 60
+ * minutes before `now`.
+ */
+export async function crewWorking(scope: TenantDb, now: Date): Promise<{ hired: number; working: number }> {
+  const hired = await unwrap(scope)
+    .select({ role: tenantCrew.roleKey })
+    .from(tenantCrew)
+    .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')));
+  if (hired.length === 0) return { hired: 0, working: 0 };
+  const recent = await tasksByCrew(scope, { start: new Date(now.getTime() - 60 * 60_000), end: now });
+  return { hired: hired.length, working: hired.filter((h) => (recent.get(h.role) ?? 0) > 0).length };
+}
+
+/** Statuses of an approval that a person approved (in any later state) or rejected (D15). */
+const DECIDED = ['approved', 'executing', 'executed', 'failed', 'copied', 'rejected'] as const;
+
+/**
+ * Drafts approved without edits (D15): decided in the period with status executed or copied and no edit,
+ * over all approvals decided in the period (approved in any state + rejected).
+ */
+export async function approvedWithoutEdits(
+  scope: TenantDb,
+  period: Period,
+  crewRoleKey?: CrewRoleKey,
+): Promise<{ unedited: number; decided: number; percent: number | null }> {
+  const rows = await unwrap(scope)
+    .select({
+      decided: count(),
+      unedited: sql<number>`count(*) filter (where ${approvals.status} in ('executed', 'copied') and not ${approvals.edited})::int`,
+    })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        inArray(approvals.status, [...DECIDED]),
+        isNotNull(approvals.decidedAt),
+        within(approvals.decidedAt, period),
+        crewRoleKey ? eq(approvals.crewRoleKey, crewRoleKey) : undefined,
+      ),
+    );
+  const decided = rows[0]?.decided ?? 0;
+  const unedited = Number(rows[0]?.unedited ?? 0);
+  return { unedited, decided, percent: decided > 0 ? Math.round((unedited / decided) * 100) : null };
+}
+
+export interface QuoteRequestStats {
+  /** Requests received in the period (from an email or WhatsApp). */
+  requests: number;
+  /** Median first reply of quotes sent in the period, in seconds. */
+  medianFirstReplySeconds: number | null;
+  /** Requests of the period answered within 30 minutes. */
+  answeredWithin30: number;
+}
+
+export async function quoteRequestStats(scope: TenantDb, period: Period): Promise<QuoteRequestStats> {
+  const database = unwrap(scope);
+  const fromRequest = or(isNotNull(quotes.requestMessageId), eq(quotes.sourceChannel, 'whatsapp'));
+  const [counts] = await database
+    .select({
+      requests: count(),
+      fast: sql<number>`count(*) filter (where ${quotes.sentAt} is not null and ${quotes.firstReplySeconds} <= 1800)::int`,
+    })
+    .from(quotes)
+    .where(tenantWhere(scope, quotes.tenantId, fromRequest, within(quotes.createdAt, period)));
+  const sent = await database
+    .select({ seconds: quotes.firstReplySeconds })
+    .from(quotes)
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        fromRequest,
+        isNotNull(quotes.firstReplySeconds),
+        within(quotes.sentAt, period),
+      ),
+    );
+  return {
+    requests: counts?.requests ?? 0,
+    medianFirstReplySeconds: median(sent.map((r) => r.seconds!)),
+    answeredWithin30: Number(counts?.fast ?? 0),
+  };
+}
+
+export interface CheckedStats {
+  documents: number;
+  invoices: number;
+  /** Document cross-checks that failed or warned, created in the period. */
+  mismatches: number;
+  /** Money at stake on open invoice checks created in the period, AED minor units (D14). */
+  moneyFlaggedMinor: number;
+  /** Supplier invoices carrying that money. */
+  moneyFlaggedInvoices: number;
+  /** VAT amounts on open VAT/TRN checks created in the period (not part of money flagged). */
+  vatAtRiskMinor: number;
+}
+
+const MONEY_CHECKS = ['invoice_arithmetic', 'invoice_vs_expected_cost', 'invoice_duplicate'] as const;
+const VAT_CHECKS = ['invoice_vat', 'invoice_trn'] as const;
+
+/** "Checked today" (from 00:00 local, D11) with its mismatch and money-flagged chips. */
+export async function checkedStats(scope: TenantDb, period: Period): Promise<CheckedStats> {
+  const database = unwrap(scope);
+  const [docs] = await database
+    .select({ n: count() })
+    .from(documents)
+    .where(
+      tenantWhere(
+        scope,
+        documents.tenantId,
+        isNotNull(documents.extractedAt),
+        within(documents.extractedAt, period),
+      ),
+    );
+  const [invoices] = await database
+    .select({ n: count() })
+    .from(supplierInvoices)
+    .where(
+      tenantWhere(
+        scope,
+        supplierInvoices.tenantId,
+        isNotNull(supplierInvoices.checkedAt),
+        within(supplierInvoices.checkedAt, period),
+      ),
+    );
+  const [mismatches] = await database
+    .select({ n: count() })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.kind, 'doc_crosscheck'),
+        inArray(checks.result, ['fail', 'warn']),
+        within(checks.createdAt, period),
+      ),
+    );
+  const [money] = await database
+    .select({
+      minor: sql<string>`coalesce(sum((${checks.details}->>'amountAtStakeMinor')::bigint), 0)`,
+      invoices: sql<number>`count(distinct ${checks.subjectId})::int`,
+    })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.subjectType, 'supplier_invoice'),
+        inArray(checks.kind, [...MONEY_CHECKS]),
+        eq(checks.status, 'open'),
+        within(checks.createdAt, period),
+      ),
+    );
+  const [vat] = await database
+    .select({ minor: sql<string>`coalesce(sum((${checks.details}->>'vatAtRiskMinor')::bigint), 0)` })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.subjectType, 'supplier_invoice'),
+        inArray(checks.kind, [...VAT_CHECKS]),
+        eq(checks.status, 'open'),
+        within(checks.createdAt, period),
+      ),
+    );
+  return {
+    documents: docs?.n ?? 0,
+    invoices: invoices?.n ?? 0,
+    mismatches: mismatches?.n ?? 0,
+    moneyFlaggedMinor: Number(money?.minor ?? 0),
+    moneyFlaggedInvoices: Number(money?.invoices ?? 0),
+    vatAtRiskMinor: Number(vat?.minor ?? 0),
+  };
+}
+
+export interface ActivityEntry {
+  id: string;
+  roleKey: CrewRoleKey | null;
+  summary: string;
+  context: string | null;
+  at: Date;
+}
+
+/** Live crew activity: the latest crew entries marked for the feed (B32), newest first. */
+export async function latestCrewActivity(
+  scope: TenantDb,
+  limit = 6,
+  before?: Date,
+): Promise<ActivityEntry[]> {
+  const rows = await unwrap(scope)
+    .select({
+      id: auditLog.id,
+      roleKey: auditLog.actorRoleKey,
+      summary: auditLog.summary,
+      details: auditLog.details,
+      at: auditLog.createdAt,
+    })
+    .from(auditLog)
+    .where(
+      tenantWhere(
+        scope,
+        auditLog.tenantId,
+        eq(auditLog.actorType, 'crew'),
+        eq(auditLog.feed, true),
+        before ? lte(auditLog.createdAt, before) : undefined,
+      ),
+    )
+    .orderBy(desc(auditLog.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    id: r.id,
+    roleKey: r.roleKey,
+    summary: r.summary,
+    context: typeof r.details.context === 'string' ? r.details.context : null,
+    at: r.at,
+  }));
+}
