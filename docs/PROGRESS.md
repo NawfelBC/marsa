@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M8 — Shipment Controller, Chief of Staff, Reports** (tasks 1–5 done; gate passed). M0–M7 complete.
+- **Current milestone:** **M8 — Shipment Controller, Chief of Staff, Reports** (tasks 1–8 done; gate passed). M0–M7 complete.
 - **Last verified state:** M7 complete (see the M7 log, B56–B58). M8 core rules for chases and the brief are committed (`packages/core/src/chases.ts`, `brief.ts`).
-- **Next concrete step:** M8 task 6, Reports: `metrics.rollup` nightly into `metric_snapshots`, `report.weekly` (Monday 06:00) and monthly with `report.write_narrative` (en + ar), hours freed from `timeSaved`, errors caught, before/after from `baseline`; then `/app/reports` and `/app/reports/[period]` per the Reports mockup.
+- **Next concrete step:** M8 task 9: the review ritual (all checks incl. e2e, spec re-read, independent reviewer on the M8 diff since `fix(invoices): M7 review fixes`), then the M8 log, push, CI; then M9.
 
 ## M8 plan — Shipment Controller, Chief of Staff, Reports
 
@@ -19,9 +19,9 @@ Gate (11-milestones.md): the brief goes out at the configured local time (tested
 | 3 | Shipment Controller: `requirements.scan` (hourly) and after document changes; contacts (last sender first); `send_chase` approvals (urgent within 48 h, "Add a recipient" blocker); executor effect (`last_chased_at`, `chase_count`, timeline `chase_sent`); auto-cancel on document arrival (D10); snooze on "will send tomorrow"; escalation (`attention` + notification); KCS-10318 chase to Ningbo Hengda | `packages/db`, `packages/crew`, `apps/worker` | integration (recorded AI) | done: `scanRequirements`, `chasesRepo` (migration 0014), `requirements.scan` hourly, combined chases, D10 withdrawal, escalation; `scan.int.test.ts` (recorded) |
 | 4 | Chief of Staff brief: `brief.compose_and_send` per tenant at `brief.time` on `brief.days` (skip holidays, quiet hours, no activity → operator alert), figures from the shared metrics, `briefs` row, WhatsApp template through `internalNotify` (simulator/cloud) with email fallback; "Send brief now" (demo) | `packages/crew`, `packages/integrations`, `apps/worker` | integration with a fake clock | done: `composeAndSendBrief`, `briefsRepo`, WhatsApp channel in `internalNotify`, `brief.compose_and_send`; gate test `apps/worker/src/brief.int.test.ts` |
 | 5 | Owner replies: inbound WhatsApp from a tenant user routed to the Chief of Staff; intent parsing; resolve to one pending approval; allow-list and limit; "Reply YES" confirmation within 10 minutes (D6); execution reply; numbered clarification | `packages/crew`, `apps/worker` | integration + gate test | done: `handleOwnerReply` (D6), `brief.owner_reply` job, executor "Done." replies; gate test `owner-reply.int.test.ts` |
-| 6 | Reports: `report.weekly` (Monday 06:00) and monthly; `metrics.rollup` nightly into `metric_snapshots`; hours freed from `timeSaved`; errors caught; before/after from `baseline`; narrative en + ar (D30); `/app/reports`, `/app/reports/[period]` (Weekly/Monthly, language toggle, Download PDF, Send to owner) | `packages/db`, `packages/crew`, `apps/web` | e2e 1440 + 390, axe | todo |
-| 7 | WhatsApp simulator `/ops/demo/whatsapp` (OwnerBrief mockup): brief history, owner conversation, inject a reply | `apps/web` | e2e | todo |
-| 8 | Seed: week 43 (3,412 tasks, per day and per crew), today's brief figures (41 moved, 3 delivered, 6 won AED 18,400), the seeded 07:30 brief, 30 days of briefs, baseline, 9 chases today; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | todo |
+| 6 | Reports: `report.weekly` (Monday 06:00) and monthly; `metrics.rollup` nightly into `metric_snapshots`; hours freed from `timeSaved`; errors caught; before/after from `baseline`; narrative en + ar (D30); `/app/reports`, `/app/reports/[period]` (Weekly/Monthly, language toggle, Download PDF, Send to owner) | `packages/db`, `packages/crew`, `apps/web` | e2e 1440 + 390, axe | done: `reports.compose`, `composeReport`, `/app/reports` (`e2e/m8.spec.ts`), PDF (English, B61) |
+| 7 | WhatsApp simulator `/ops/demo/whatsapp` (OwnerBrief mockup): brief history, owner conversation, inject a reply | `apps/web` | e2e | done: simulator, `receiveWhatsApp`, Send brief now (kiosk mode with M12) |
+| 8 | Seed: week 43 (3,412 tasks, per day and per crew), today's brief figures (41 moved, 3 delivered, 6 won AED 18,400), the seeded 07:30 brief, 30 days of briefs, baseline, 9 chases today; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | done: quote history, `seed/reporting.ts`, `seed:verify` report and brief checks |
 | 9 | Gate verification and review ritual | | | todo |
 
 ## M7 plan — Accounts Payable Officer and Invoices
