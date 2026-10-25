@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 1,
+  "key": "e51c5a8f7dd6c143de2118ce7a4df54318195bae5881f91e879dfa40eb4042aa",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, Please quote ocean freight for 2 x 40HC, FOB Shanghai to Jebel Ali, ready 5 Nov. Cargo is ceramic tableware, approx 18 tons per container. We also need customs clearance and delivery to our warehouse in Al Quoz. Best regards, Rashid\",\"channel\":\"email\",\"from\":",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests a quote for ocean freight, customs clearance, and delivery for 2x40HC containers from Shanghai to Jebel Ali.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a quote for ocean freight, customs clearance, and delivery for 2x40HC containers from Shanghai to Jebel Ali.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 878,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T10:41:22.879Z"
+}

@@ -1,6 +1,6 @@
 import { asc, count, eq, sql } from 'drizzle-orm';
 import type { AuditEntry } from '../audit';
-import { unwrap, type OperatorDb } from '../scope';
+import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { auditLog, tenants, users } from '../schema';
 
 // Explicitly cross-tenant queries for the operator console (04-architecture §6). OperatorDb can only be
@@ -19,6 +19,16 @@ export async function listTenantsForOps(op: OperatorDb) {
     })
     .from(tenants)
     .orderBy(asc(tenants.name));
+}
+
+/** Scripts and system jobs address a tenant by its slug (the AI smoke check, fixture recording). */
+export async function tenantIdBySlug(handle: SystemDb | OperatorDb, slug: string): Promise<string | null> {
+  const [row] = await unwrap(handle)
+    .select({ id: tenants.id })
+    .from(tenants)
+    .where(eq(tenants.slug, slug))
+    .limit(1);
+  return row?.id ?? null;
 }
 
 export async function getTenantForOps(op: OperatorDb, tenantId: string) {

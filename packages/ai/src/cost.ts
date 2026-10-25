@@ -13,7 +13,14 @@ export interface ModelPrice {
 export type PricingTable = Record<string, ModelPrice>;
 
 /** Defaults; see DECISIONS for the date and source of these prices. */
-export const DEFAULT_PRICING: PricingTable = {};
+export const DEFAULT_PRICING: PricingTable = {
+  // Gemini paid-tier list prices on 2026-10-25 (ai.google.dev/gemini-api/docs/pricing). 3.8 Flash
+  // doubles on 2027-01-01; update with B42 then.
+  'gemini-3.8-flash': { inputPerMTokUsd: 0.75, outputPerMTokUsd: 3.75, cachedInputPerMTokUsd: 0.075 },
+  'gemini-3.5-flash-lite': { inputPerMTokUsd: 0.3, outputPerMTokUsd: 2.5, cachedInputPerMTokUsd: 0.03 },
+  'gemini-3.1-flash-lite': { inputPerMTokUsd: 0.25, outputPerMTokUsd: 1.5, cachedInputPerMTokUsd: 0.025 },
+  'gemini-embedding-2': { inputPerMTokUsd: 0.2, outputPerMTokUsd: 0 },
+};
 
 /** Strips a provider prefix or a version suffix the API reports ("gemini-x-001" → "gemini-x"). */
 function lookup(table: PricingTable, model: string): ModelPrice | null {

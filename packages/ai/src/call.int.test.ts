@@ -8,10 +8,11 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { SpendCache } from './budget';
 import { fixtureKey } from './hash';
 import { callAi, type AiRuntime } from './call';
-import { MemoryFixtureStore } from './provider/fake';
+import { DirectoryFixtureStore, MemoryFixtureStore } from './provider/fake';
 import { ProviderSet, type AiEnv } from './provider/factory';
 import { LlmError, type LlmProvider, type LlmResult } from './provider/types';
 import { promptRegistry } from './prompts/registry';
+import { SMOKE_CASES } from './smoke';
 
 // callAi end to end against the test database (06-ai-layer §6): fake and Gemini (mocked with MSW).
 
@@ -466,5 +467,31 @@ describe('callAi with Gemini (mocked, 10-testing §1)', () => {
       input,
     });
     expect(outcome).toMatchObject({ ok: true, model: 'fake:gemini-fast-test' });
+  });
+
+  it('replays every smoke case from the committed recordings with the network blocked', async () => {
+    server.use(
+      http.all('*', () => {
+        throw new Error('network must not be used offline');
+      }),
+    );
+    const offline = runtime({
+      providers: new ProviderSet(
+        { ...baseEnv, AI_PROVIDER: 'gemini', GEMINI_API_KEY: 'k', AI_OFFLINE_MODE: true },
+        {
+          fixtureStore: new DirectoryFixtureStore(
+            new URL('../../fixtures/recordings', import.meta.url).pathname,
+          ),
+        },
+      ),
+    });
+    for (const c of SMOKE_CASES) {
+      const outcome = await callAi(offline, {
+        ctx: { tenantId: null, traceId: newTraceId() },
+        promptKey: 'message.classify',
+        input: c.input,
+      });
+      expect(outcome.ok, c.name).toBe(true);
+    }
   });
 });

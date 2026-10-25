@@ -21,3 +21,5 @@ export {
   type Recording,
 } from './provider/fake';
 export { LlmError, type LlmErrorKind, type LlmFile, type Tier } from './provider/types';
+export { createAiRuntime } from './runtime';
+export { SMOKE_CASES, type SmokeCase } from './smoke';
