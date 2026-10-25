@@ -1,4 +1,7 @@
 import { TASK_ACTIONS } from '@marsa/core/rules';
+import { at, CANONICAL_ANCHOR, type AnchorOffset } from '@marsa/core/anchor';
+import { flagCategory, moneyAtStake } from '@marsa/core/invoices';
+import { agrees, invoiceChecks } from './invoice-checks';
 import { describe, expect, it } from 'vitest';
 import {
   allDocuments,
@@ -11,6 +14,7 @@ import { containerCheckDigit } from '@marsa/core/refs';
 import { minutesOf, wallClock } from './time';
 
 const data = buildDemoDataset(43);
+const engine = invoiceChecks(data, (o: AnchorOffset) => at(CANONICAL_ANCHOR, o).toISOString().slice(0, 10));
 const today = (o: Parameters<typeof wallClock>[0]) => wallClock(o).day === 0 && minutesOf(o) <= 0;
 const sinceWorkday = (o: Parameters<typeof wallClock>[0]) => today(o) && wallClock(o).minuteOfDay >= 7 * 60;
 const isTask = (action: string) => (TASK_ACTIONS as readonly string[]).includes(action);
@@ -123,14 +127,49 @@ describe('demo dataset (09 §1.5–1.6)', () => {
   it('flags AED 3,120 on two invoices received today', () => {
     const money = data.invoices
       .filter((i) => today(i.checked))
-      .flatMap((i) =>
-        i.checks.filter((c) => c.status === 'open' && typeof c.details.amountAtStakeMinor === 'number'),
-      )
+      .flatMap((i) => engine.get(i)?.checks ?? [])
+      .filter((c) => c.result === 'fail' && typeof c.details.amountAtStakeMinor === 'number')
       .reduce((sum, c) => sum + (c.details.amountAtStakeMinor as number), 0);
     expect(money).toBe(DEMO_CANONICAL.missionControl.moneyFlaggedMinor);
     const ready = data.invoices.filter((i) => i.status === 'ready_to_post');
     expect(ready).toHaveLength(14);
     expect(ready.reduce((a, i) => a + i.totalMinor, 0)).toBe(6_120_400);
+  });
+
+  it('gives every seeded invoice the status its checks give', () => {
+    for (const [i, result] of engine) {
+      expect([i.invoiceNumber, agrees(i.status, result.status)]).toEqual([i.invoiceNumber, true]);
+    }
+    const numbers = data.invoices.map((i) => `${i.supplier}|${i.invoiceNumber}`);
+    expect(new Set(numbers).size).toBe(numbers.length);
+  });
+
+  it("reproduces October's invoice figures (09 §1.5)", () => {
+    const october = (o: AnchorOffset | undefined) => {
+      if (!o) return false;
+      const { day } = wallClock(o);
+      return day >= -26 && day <= 0;
+    };
+    const checked = data.invoices.filter((i) => october(i.checked));
+    const c = DEMO_CANONICAL.invoices.month;
+    expect(checked).toHaveLength(c.checked);
+    expect(new Set(checked.map((i) => i.supplier)).size).toBe(c.suppliers);
+    expect(data.invoices.filter((i) => october(i.posted))).toHaveLength(c.posted);
+    const flagged = checked.filter((i) => flagCategory(engine.get(i)?.checks ?? []) !== null);
+    const by = (k: string) => flagged.filter((i) => flagCategory(engine.get(i)!.checks) === k).length;
+    expect({
+      totals: by('totals'),
+      vat: by('vat'),
+      duplicate: by('duplicate'),
+      above_quote: by('above_quote'),
+    }).toEqual(c.flaggedByCategory);
+    const money = moneyAtStake(flagged.flatMap((i) => engine.get(i)!.checks));
+    expect(money).toEqual({ flaggedMinor: c.moneyFlaggedMinor, vatAtRiskMinor: c.vatAtRiskMinor });
+    const september = data.invoices.filter((i) => {
+      const { day } = wallClock(i.checked);
+      return day >= -56 && day < -26;
+    });
+    expect(september).toHaveLength(DEMO_CANONICAL.invoices.previousMonthChecked);
   });
 
   it('keeps the six on-track rows as the latest activity among unflagged shipments', () => {

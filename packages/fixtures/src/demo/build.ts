@@ -12,6 +12,7 @@ import {
   todaysTasks,
 } from './activity';
 import { backgroundShipments } from './background';
+import { invoiceHistory } from './invoice-history';
 import { canonicalShipments } from './canonical';
 import { createRng, type Rng } from './rng';
 import { minutesOf, wallClock } from './time';
@@ -83,6 +84,21 @@ export const DEMO_CANONICAL = {
     costMinor: 1_198_000,
   },
   closed: 60,
+  invoices: {
+    /** October to the anchor (the Invoices screen's KPIs, D14 money flagged, VAT at risk apart). */
+    month: {
+      checked: 412,
+      suppliers: 63,
+      posted: 389,
+      flagged: 23,
+      flaggedByCategory: { totals: 9, vat: 6, duplicate: 5, above_quote: 3 },
+      moneyFlaggedMinor: 1_864_000,
+      vatAtRiskMinor: 141_200,
+    },
+    previousMonthChecked: 380,
+    needsReview: ['INV-20931', 'INV-5521', 'INV-77318', 'AEJEA-55120'],
+    readyToPost: { count: 14, totalMinor: 6_120_400 },
+  },
 } as const;
 
 type Family = 'sea' | 'air' | 'road';
@@ -237,6 +253,15 @@ export function buildDemoDataset(seed = 43): DemoDataset {
 
   const backgroundActiveRefs = background.filter(isActive).map((s) => s.ref);
   const invoices = supplierInvoices(rng, backgroundActiveRefs);
+  // The months of invoices behind the Invoices screen's figures, on their own random stream so the
+  // story's data stays the same.
+  invoices.push(
+    ...invoiceHistory(
+      createRng(seed + 101),
+      invoices,
+      background.map((s) => s.ref),
+    ),
+  );
   const recent = [...todaysQuotes(rng), ...referencedQuotes()];
   const quotes = [...recent, ...customerHistory(recent)];
   // Today's decisions and crew tasks come from today's quotes only; the history only feeds statistics.
