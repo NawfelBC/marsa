@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Server } from 'node:http';
 import { systemClock, type Clock } from '@marsa/core/clock';
-import { createDb, heartbeatsTableExists, recordHeartbeat, type DbHandle } from '@marsa/db';
+import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
@@ -26,7 +26,7 @@ export interface Worker {
   instanceId: string;
   healthy(): boolean;
   boss: PgBoss;
-  db: DbHandle;
+  db: Db;
   start(): Promise<void>;
   stop(): Promise<void>;
 }
@@ -35,7 +35,8 @@ export function createWorker(options: WorkerOptions): Worker {
   const clock = options.clock ?? systemClock;
   const instanceId = `${hostname()}-${process.pid}-${randomUUID().slice(0, 8)}`;
   const startedAt = clock.now();
-  const db = createDb(options.databaseUrl, { max: 5, applicationName: 'marsa-worker' });
+  const db = connect(options.databaseUrl, { max: 5, applicationName: 'marsa-worker' });
+  const system = () => asSystem(db);
   const boss = new PgBoss({ connectionString: options.databaseUrl, application_name: 'marsa-worker-queue' });
   const log = options.log;
   const state: HealthState = { instanceId, version: options.version, queueStarted: false, lastBeatAt: null };
@@ -49,7 +50,7 @@ export function createWorker(options: WorkerOptions): Worker {
   const beat = async () => {
     const at = clock.now();
     try {
-      await recordHeartbeat(db.db, { instanceId, startedAt, version: options.version, at });
+      await recordHeartbeat(system(), { instanceId, startedAt, version: options.version, at });
       state.lastBeatAt = at;
     } catch (err) {
       log.warn({ event: 'worker.heartbeat.failed', err });
@@ -62,7 +63,7 @@ export function createWorker(options: WorkerOptions): Worker {
     boss,
     db,
     async start() {
-      if (!(await heartbeatsTableExists(db.db))) {
+      if (!(await heartbeatsTableExists(system()))) {
         throw new Error('The database schema is missing: run `pnpm db:migrate` before starting the worker.');
       }
       await boss.start();
@@ -74,7 +75,7 @@ export function createWorker(options: WorkerOptions): Worker {
         wrapHandler(
           HEARTBEAT_JOB,
           log,
-          heartbeatJob({ db: db.db, clock, instanceId, startedAt, version: options.version }),
+          heartbeatJob({ system, clock, instanceId, startedAt, version: options.version }),
         ),
       );
       state.queueStarted = true;

@@ -15,6 +15,20 @@
       "when": 1792877952428,
       "tag": "0001_worker_heartbeats",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792911080605,
+      "tag": "0002_data_model",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1792911103486,
+      "tag": "0003_audit_append_only",
+      "breakpoints": true
     }
   ]
 }

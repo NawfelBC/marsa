@@ -1,4 +1,29 @@
-export * from './client';
-export * from './heartbeats';
-export * from './migrate';
-export * as schema from './schema';
+// Public API of @marsa/db for apps and crew code: tenant-scoped repositories behind opaque handles.
+// Raw database access is in `@marsa/db/admin` (migrations, seed, tests) and is not importable by apps.
+export { writeAudit, withAudit, type AuditEntry } from './audit';
+export { connect, type ConnectOptions } from './client';
+export { heartbeatsTableExists, latestHeartbeat, pruneHeartbeats, recordHeartbeat } from './heartbeats';
+export {
+  hashPassword,
+  passwordProblems,
+  PASSWORD_MIN_LENGTH,
+  verifyPassword,
+  newToken,
+  hashToken,
+} from './passwords';
+export * from './repos';
+export {
+  asOperator,
+  asSystem,
+  forTenant,
+  inTransaction,
+  systemContext,
+  type Actor,
+  type Db,
+  type OperatorDb,
+  type SystemDb,
+  type TenantContext,
+  type TenantDb,
+} from './scope';
+export { bumpSequenceTo, nextSequenceValue } from './sequences';
+export { writeSystemAudit } from './audit';

@@ -1,6 +1,7 @@
 import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
 import * as schema from './schema';
+import { fromHandle, type Db } from './scope';
 
 export type Database = NodePgDatabase<typeof schema>;
 
@@ -10,11 +11,13 @@ export interface DbHandle {
   close(): Promise<void>;
 }
 
-/** Opens a connection pool. Callers own the handle and must close it on shutdown. */
-export function createDb(
-  databaseUrl: string,
-  options: { max?: number; applicationName?: string } = {},
-): DbHandle {
+export interface ConnectOptions {
+  max?: number;
+  applicationName?: string;
+}
+
+/** Raw pool + drizzle instance. Admin use only (migrations, seed, tests); apps use `connect`. */
+export function createDb(databaseUrl: string, options: ConnectOptions = {}): DbHandle {
   const pool = new pg.Pool({
     connectionString: databaseUrl,
     max: options.max ?? 10,
@@ -22,4 +25,9 @@ export function createDb(
   });
   const db = drizzle(pool, { schema, casing: 'snake_case' });
   return { db, pool, close: () => pool.end() };
+}
+
+/** Opens a pool and returns the opaque handle apps pass to forTenant / asSystem / asOperator. */
+export function connect(databaseUrl: string, options: ConnectOptions = {}): Db {
+  return fromHandle(createDb(databaseUrl, options));
 }

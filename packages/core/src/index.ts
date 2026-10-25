@@ -7,6 +7,7 @@ export * from './crew';
 export * from './enums';
 export * from './env';
 export * from './format';
+export * from './names';
 export * from './result';
 export * from './roles';
 export * from './rules';

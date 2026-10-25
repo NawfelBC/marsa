@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./admin": "./src/admin.ts",
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
@@ -19,6 +20,7 @@
   "dependencies": {
     "@marsa/core": "workspace:*",
     "@marsa/observability": "workspace:*",
+    "@node-rs/argon2": "2.2.2",
     "drizzle-orm": "0.45.4",
     "pg": "8.23.1"
   },
