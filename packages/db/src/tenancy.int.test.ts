@@ -571,6 +571,8 @@ const NOT_TENANT_SCOPED = [
   'asSystem',
   'authRepo',
   'connect',
+  'databaseReadiness',
+  'EXPECTED_MIGRATION',
   'evalsRepo',
   'forTenant',
   'hashPassword',
