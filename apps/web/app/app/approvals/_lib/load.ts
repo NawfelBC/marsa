@@ -138,8 +138,13 @@ export async function loadDetail(queue: Queue, id: string) {
     approval.status === 'pending' && approval.organizationId
       ? await approvalContextRepo.customerMessageSince(scope, approval.organizationId, approval.createdAt)
       : null;
+  const failedChecks =
+    approval.status === 'pending' || approval.status === 'failed'
+      ? await approvalsRepo.failedChecksOf(scope, approval)
+      : [];
   const position = queue.visible.findIndex((a) => a.id === id);
   return {
+    failedChecks,
     approval,
     payload,
     payloadValid: parsed.ok,

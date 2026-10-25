@@ -117,5 +117,42 @@ test('only the approval executor obtains outbound adapters', async () => {
   };
   walk('apps');
   walk('packages');
-  assert.deepEqual(offenders, [], `createOutboundAdapters is used outside the executor: ${offenders.join(', ')}`);
+  assert.deepEqual(
+    offenders,
+    [],
+    `createOutboundAdapters is used outside the executor: ${offenders.join(', ')}`,
+  );
+});
+
+// D4 (review M4): no source outside @marsa/integrations reaches a concrete sender, so the factory (and
+// with it the executor) stays the only path to one. Covers packages too, not only apps (ESLint covers
+// apps), so a crew pipeline cannot construct an adapter and call .send itself.
+test('no code outside integrations touches a concrete outbound adapter', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const forbidden = [
+    '@marsa/integrations/adapters',
+    'GraphEmailAdapter',
+    'DemoEmailAdapter',
+    'WhatsAppCloudAdapter',
+    'WhatsAppSimulatorAdapter',
+  ];
+  const offenders = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name === '.next' || name === 'dist' || name.startsWith('.')) continue;
+      const path = join(dir, name);
+      if (path === join('packages', 'integrations')) continue;
+      if (statSync(path).isDirectory()) {
+        if (name === 'e2e' || name === 'test') continue;
+        walk(path);
+      } else if (/\.(ts|tsx|mjs)$/.test(name) && !/\.test\.(ts|tsx|mjs)$/.test(name)) {
+        const text = readFileSync(path, 'utf8');
+        for (const f of forbidden) if (text.includes(f)) offenders.push(`${path} (${f})`);
+      }
+    }
+  };
+  walk('apps');
+  walk('packages');
+  assert.deepEqual(offenders, [], `concrete adapters used outside integrations: ${offenders.join(', ')}`);
 });

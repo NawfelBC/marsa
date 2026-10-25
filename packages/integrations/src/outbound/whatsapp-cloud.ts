@@ -2,7 +2,19 @@ import { err, ok } from '@marsa/core/result';
 import { httpError, type WhatsAppSender } from './types';
 
 // WhatsApp Cloud API text messages (04 §8). Outside the 24-hour customer window only templates are
-// allowed; Meta answers 131047 then, reported as rejected.
+// allowed; Meta answers 131047 then, reported as rejected. The API has no idempotency key and no way to
+// look up what was sent, so an unclear outcome (a timeout, a 200 without a message id) is final: a
+// person checks WhatsApp and decides on Retry, rather than the customer getting the message twice.
+// Errors before the request left (DNS, refused connection) are safe to retry.
+
+const NOT_SENT = new Set(['ECONNREFUSED', 'ENOTFOUND', 'EAI_AGAIN', 'EHOSTUNREACH']);
+
+function causeCode(e: unknown): string | null {
+  const cause = (e as { cause?: { code?: unknown } } | null)?.cause;
+  return typeof cause?.code === 'string' ? cause.code : null;
+}
+
+const UNCLEAR = 'WhatsApp did not confirm the message: check the chat before retrying, it may have arrived';
 
 export interface WhatsAppCloudConfig {
   phoneNumberId: string;
@@ -30,20 +42,24 @@ export class WhatsAppCloudAdapter implements WhatsAppSender {
       });
       const raw = await res.text();
       if (!res.ok) return err(httpError('WhatsApp', res.status, raw));
-      const id = (JSON.parse(raw) as { messages?: Array<{ id?: string }> }).messages?.[0]?.id;
-      if (!id)
-        return err({
-          kind: 'unavailable' as const,
-          message: 'WhatsApp returned no message id',
-          retryable: true,
-        });
+      let id: string | undefined;
+      try {
+        id = (JSON.parse(raw) as { messages?: Array<{ id?: string }> }).messages?.[0]?.id;
+      } catch {
+        id = undefined;
+      }
+      if (!id) return err({ kind: 'unavailable' as const, message: UNCLEAR, retryable: false });
       return ok({ externalId: id, messageId: null });
     } catch (e) {
-      return err({
-        kind: 'unavailable' as const,
-        message: e instanceof Error ? e.message : 'WhatsApp unreachable',
-        retryable: true,
-      });
+      const code = causeCode(e);
+      if (code && NOT_SENT.has(code)) {
+        return err({
+          kind: 'unavailable' as const,
+          message: `WhatsApp unreachable (${code})`,
+          retryable: true,
+        });
+      }
+      return err({ kind: 'unavailable' as const, message: UNCLEAR, retryable: false });
     }
   }
 }

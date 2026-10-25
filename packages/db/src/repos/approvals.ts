@@ -1,5 +1,7 @@
 import {
   expiresAtFor,
+  mergeEdit,
+  outboundMessages as draftsOf,
   parsePayload,
   payloadDiff,
   priorityFor,
@@ -13,18 +15,22 @@ import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from '@
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import type { Rules } from '@marsa/core/rules';
-import { eq, inArray, sql } from 'drizzle-orm';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
+  checks,
   customerInvoices,
+  documentRequirements,
+  files,
   memoryItems,
   outboundMessages,
   quotes,
   rateRequests,
+  shipmentEvents,
   shipments,
   supplierInvoices,
   tenantCrew,
@@ -153,10 +159,14 @@ async function subjectVersion(
   return row ? row.updatedAt.toISOString() : null;
 }
 
+/** Statuses that hold a natural key: a live approval, or one that sent (or tried to send) its effect. */
+const KEY_HOLDING = ['pending', 'approved', 'executing', 'executed', 'copied', 'failed'] as const;
+
 /**
  * Creates an approval for a crew member's draft. Idempotent: while an approval with the same natural key
- * is live (pending, approved, executing), the existing one is returned and nothing is created.
- * An invalid payload is a programming error in the crew pipeline: it throws.
+ * is live, or already executed, copied or failed (02 §4.5: a webhook delivered twice must never send a
+ * quote twice), the existing one is returned and nothing is created. Only rejected, expired or cancelled
+ * approvals free their key for a new draft. An invalid payload is a programming error: it throws.
  */
 export async function createApproval(
   scope: TenantDb,
@@ -176,6 +186,23 @@ export async function createApproval(
   );
   const version = await subjectVersion(scope, input.subjectType, input.subjectId);
   return inTransaction(scope, async (tx) => {
+    // Serialises drafts of the same key, so the check below and the insert see the same state.
+    await unwrap(tx).execute(
+      sql`select pg_advisory_xact_lock(hashtext(${`approval:${tx.tenantId}:${input.idempotencyKey}`}))`,
+    );
+    const [held] = await unwrap(tx)
+      .select({ id: approvals.id })
+      .from(approvals)
+      .where(
+        tenantWhere(
+          tx,
+          approvals.tenantId,
+          eq(approvals.idempotencyKey, input.idempotencyKey),
+          inArray(approvals.status, [...KEY_HOLDING]),
+        ),
+      )
+      .limit(1);
+    if (held) return { id: held.id, created: false };
     const [row] = await unwrap(tx)
       .insert(approvals)
       .values({
@@ -204,26 +231,8 @@ export async function createApproval(
             : input.expiresAt,
         traceId: tx.ctx.traceId,
       })
-      .onConflictDoNothing({
-        target: [approvals.tenantId, approvals.idempotencyKey],
-        where: sql`${approvals.status} in ('pending', 'approved', 'executing')`,
-      })
       .returning({ id: approvals.id });
-    if (!row) {
-      const [existing] = await unwrap(tx)
-        .select({ id: approvals.id })
-        .from(approvals)
-        .where(
-          tenantWhere(
-            tx,
-            approvals.tenantId,
-            eq(approvals.idempotencyKey, input.idempotencyKey),
-            inArray(approvals.status, ['pending', 'approved', 'executing']),
-          ),
-        )
-        .limit(1);
-      return { id: existing!.id, created: false };
-    }
+    if (!row) throw new Error('approval insert returned no row');
     await writeAudit(tx, {
       action: 'approval.created',
       summary: input.auditSummary ?? `${CREW[input.crewRoleKey].title} drafted “${input.title}”`,
@@ -300,12 +309,118 @@ export type DecisionResult =
         | 'invalid'
         | 'changed'
         | 'reason_required'
-        | 'rates_expired';
+        | 'rates_expired'
+        | 'confirm_checks';
       message: string;
       errors?: Array<{ path: string; message: string }>;
     };
 
 const time = (d: Date | null, tz: string) => (d ? clockTime(d, tz) : '');
+
+type Refusal = Extract<DecisionResult, { ok: false }>;
+
+/**
+ * Everything checked before an approval may send, on approve and again on Retry (02 §2.5.3): the user's
+ * role and limit (the margin flag always from the drafted payload, never from an edit), checks the user
+ * must confirm, a quote's rates still valid, the subject unchanged since drafting, attachments still
+ * stored, and a chosen shipment for a link.
+ */
+async function sendChecks(
+  tx: TenantDb,
+  a: typeof approvals.$inferSelect,
+  payload: Record<string, unknown>,
+  input: { user: ApprovingUser; rules: Rules; now: Date; timeZone: string; checksConfirmed?: boolean },
+): Promise<Refusal | null> {
+  const check = canDecide(
+    input.user,
+    { kind: a.kind, amountMinor: a.amountMinor, belowMarginFloor: a.payload.belowMarginFloor === true },
+    input.rules,
+  );
+  if (!check.allowed) return { ok: false, code: 'not_allowed', message: check.reason };
+  const failed = await failedChecksOf(tx, { ...a, payload });
+  if (failed.length > 0 && !input.checksConfirmed) {
+    return { ok: false, code: 'confirm_checks', message: `${failed.join('; ')}. Approve anyway?` };
+  }
+  if (a.kind === 'link_message' && typeof payload.chosenShipmentId !== 'string') {
+    return { ok: false, code: 'invalid', message: 'Pick the shipment this email belongs to.' };
+  }
+  // A quote's rates can expire while it waits (02 §2.5.3 edge case): it is re-priced, never sent stale.
+  if (a.kind === 'send_quote' && a.subjectType === 'quote' && a.subjectId) {
+    const [q] = await unwrap(tx)
+      .select({ validUntil: quotes.validUntil })
+      .from(quotes)
+      .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, a.subjectId)))
+      .limit(1);
+    const today = localDateString(input.now, input.timeZone);
+    if (q?.validUntil && q.validUntil < today) {
+      return {
+        ok: false,
+        code: 'rates_expired',
+        message: `Rates expired on ${shortDate(new Date(`${q.validUntil}T12:00:00Z`), input.timeZone)}. Re-price?`,
+      };
+    }
+  }
+  const drafted = typeof a.evidence.subjectVersion === 'string' ? a.evidence.subjectVersion : null;
+  if (drafted) {
+    const current = await subjectVersion(tx, a.subjectType, a.subjectId);
+    if (current && current > drafted) {
+      return {
+        ok: false,
+        code: 'changed',
+        message: 'This changed since it was drafted. Refresh to see the new version.',
+      };
+    }
+  }
+  const attachmentIds = draftsOf(a.kind, payload).flatMap((m) =>
+    m.channel === 'email' ? m.attachments.map((x) => x.fileId) : [],
+  );
+  if (attachmentIds.length > 0) {
+    const stored = await unwrap(tx)
+      .select({ id: files.id })
+      .from(files)
+      .where(tenantWhere(tx, files.tenantId, inArray(files.id, attachmentIds)));
+    if (stored.length < new Set(attachmentIds).size) {
+      return {
+        ok: false,
+        code: 'invalid',
+        message: 'An attachment is no longer stored. Remove it and try again.',
+      };
+    }
+  }
+  return null;
+}
+
+/**
+ * Open failed checks on what the approval sends (the quote, the invoices), which a person must confirm
+ * with "Approve anyway?" (02 §2.5.2). A mismatch resolution is about its failed checks: nothing to confirm.
+ */
+export async function failedChecksOf(
+  scope: TenantDb,
+  a: Pick<typeof approvals.$inferSelect, 'kind' | 'subjectType' | 'subjectId' | 'payload'>,
+): Promise<string[]> {
+  const subjects: Array<{ type: 'quote' | 'supplier_invoice'; id: string }> = [];
+  if ((a.kind === 'send_quote' || a.kind === 'send_followup') && typeof a.payload.quoteId === 'string') {
+    subjects.push({ type: 'quote', id: a.payload.quoteId });
+  }
+  if (a.kind === 'post_supplier_invoice' && Array.isArray(a.payload.invoiceIds)) {
+    for (const id of a.payload.invoiceIds)
+      if (typeof id === 'string') subjects.push({ type: 'supplier_invoice', id });
+  }
+  if (subjects.length === 0) return [];
+  const rows = await unwrap(scope)
+    .select({ message: checks.message })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.result, 'fail'),
+        eq(checks.status, 'open'),
+        or(...subjects.map((x) => and(eq(checks.subjectType, x.type), eq(checks.subjectId, x.id)))),
+      ),
+    );
+  return rows.map((r) => r.message);
+}
 
 /**
  * Approve (or edit then approve) a pending approval (02 §2.5.3). Under a row lock: still pending and not
@@ -322,6 +437,10 @@ export async function approveApproval(
     now: Date;
     timeZone: string;
     editedPayload?: unknown;
+    /** The user confirmed "Approve anyway?" for failed checks (02 §2.5.2). */
+    checksConfirmed?: boolean;
+    /** A one-click "Approve & send" from a list: refused when it could not send (draft-only mode). */
+    quick?: boolean;
   },
 ): Promise<DecisionResult> {
   return inTransaction(scope, async (tx) => {
@@ -366,56 +485,32 @@ export async function approveApproval(
     let payload = a.payload;
     let diff: Array<{ path: string; before: unknown; after: unknown }> = [];
     if (input.editedPayload !== undefined) {
-      const parsed = parsePayload(a.kind, input.editedPayload);
-      if (!parsed.ok)
+      const merged = mergeEdit(a.kind, a.payload, input.editedPayload);
+      if (!merged.ok)
         return {
           ok: false,
           code: 'invalid',
           message: 'Fix the draft before approving.',
-          errors: parsed.errors,
+          errors: merged.errors,
         };
-      payload = parsed.payload as Record<string, unknown>;
+      payload = merged.payload as Record<string, unknown>;
       diff = payloadDiff(a.payload, payload);
     }
-    const check = canDecide(
-      input.user,
-      { kind: a.kind, amountMinor: a.amountMinor, belowMarginFloor: payload.belowMarginFloor === true },
-      input.rules,
-    );
-    if (!check.allowed) return { ok: false, code: 'not_allowed', message: check.reason };
-    // A quote's rates can expire while it waits (02 §2.5.3 edge case): it is re-priced, never sent stale.
-    if (a.kind === 'send_quote' && a.subjectType === 'quote' && a.subjectId) {
-      const [q] = await unwrap(tx)
-        .select({ validUntil: quotes.validUntil })
-        .from(quotes)
-        .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, a.subjectId)))
-        .limit(1);
-      const today = localDateString(input.now, input.timeZone);
-      if (q?.validUntil && q.validUntil < today) {
-        return {
-          ok: false,
-          code: 'rates_expired',
-          message: `Rates expired on ${shortDate(new Date(`${q.validUntil}T12:00:00Z`), input.timeZone)}. Re-price?`,
-        };
-      }
-    }
-    const drafted = typeof a.evidence.subjectVersion === 'string' ? a.evidence.subjectVersion : null;
-    if (drafted) {
-      const current = await subjectVersion(tx, a.subjectType, a.subjectId);
-      if (current && current > drafted) {
-        return {
-          ok: false,
-          code: 'changed',
-          message: 'This changed since it was drafted. Refresh to see the new version.',
-        };
-      }
-    }
+    const blocked = await sendChecks(tx, a, payload, input);
+    if (blocked) return blocked;
     const [crew] = await unwrap(tx)
       .select({ mode: tenantCrew.mode })
       .from(tenantCrew)
       .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, a.crewRoleKey)))
       .limit(1);
     const status = crew?.mode === 'draft_only' ? 'copied' : 'approved';
+    if (status === 'copied' && input.quick) {
+      return {
+        ok: false,
+        code: 'not_allowed',
+        message: 'This crew member is in draft-only mode: open it to copy the text.',
+      };
+    }
     const edited = a.edited || diff.length > 0;
     await unwrap(tx)
       .update(approvals)
@@ -536,27 +631,90 @@ export async function cancelApproval(scope: TenantDb, id: string, note: string, 
 // ---------- Execution (the approval executor job, 04 §5) ----------
 
 /**
- * Claims an approved approval for execution under a row lock: `approved` (or a stale `executing` left by
- * a crashed run) becomes `executing` with one more attempt. Anything else is not executed (null).
+ * Claims an approved approval for execution under a row lock: `approved` becomes `executing` with one
+ * more attempt. Anything else is not executed (null). An execution left `executing` by a dead worker is
+ * never re-claimed here: recovery marks it failed, because a message may already have gone out.
  */
-export async function claimForExecution(scope: TenantDb, id: string, now: Date, staleAfterMs = 10 * 60_000) {
+export async function claimForExecution(scope: TenantDb, id: string, now: Date) {
   return inTransaction(scope, async (tx) => {
-    const [a] = await unwrap(tx)
-      .select()
-      .from(approvals)
-      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id)))
-      .for('update')
-      .limit(1);
-    if (!a) return null;
-    const stale = a.status === 'executing' && a.updatedAt.getTime() < now.getTime() - staleAfterMs;
-    if (a.status !== 'approved' && !stale) return null;
     const [claimed] = await unwrap(tx)
       .update(approvals)
-      .set({ status: 'executing', attempts: a.attempts + 1, updatedAt: now })
-      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id)))
+      .set({ status: 'executing', attempts: sql`${approvals.attempts} + 1`, updatedAt: now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'approved')))
       .returning();
-    return claimed!;
+    return claimed ?? null;
   });
+}
+
+/**
+ * What a sent approval changes besides itself (04 §5): the quote becomes sent, a chase or reminder is
+ * counted, rate requests go out, and the shipment's timeline shows it. Same transaction as "executed".
+ */
+async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSelect, now: Date) {
+  const p = a.payload;
+  const id = (v: unknown) => (typeof v === 'string' ? v : null);
+  if (a.kind === 'send_quote' && id(p.quoteId)) {
+    await unwrap(tx)
+      .update(quotes)
+      .set({ status: 'sent', sentAt: now, updatedAt: now })
+      .where(
+        tenantWhere(
+          tx,
+          quotes.tenantId,
+          eq(quotes.id, id(p.quoteId)!),
+          inArray(quotes.status, ['draft', 'pending_approval']),
+        ),
+      );
+  }
+  if (a.kind === 'send_followup' && id(p.quoteId)) {
+    await unwrap(tx)
+      .update(quotes)
+      .set({ followupCount: sql`${quotes.followupCount} + 1`, lastFollowupAt: now })
+      .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, id(p.quoteId)!)));
+  }
+  if (a.kind === 'send_chase' && id(p.requirementId)) {
+    await unwrap(tx)
+      .update(documentRequirements)
+      .set({ chaseCount: sql`${documentRequirements.chaseCount} + 1`, lastChasedAt: now })
+      .where(
+        tenantWhere(tx, documentRequirements.tenantId, eq(documentRequirements.id, id(p.requirementId)!)),
+      );
+  }
+  if (a.kind === 'send_payment_reminder' && Array.isArray(p.invoiceIds) && p.invoiceIds.length > 0) {
+    await unwrap(tx)
+      .update(customerInvoices)
+      .set({ reminderCount: sql`${customerInvoices.reminderCount} + 1`, lastReminderAt: now })
+      .where(
+        tenantWhere(tx, customerInvoices.tenantId, inArray(customerInvoices.id, p.invoiceIds as string[])),
+      );
+  }
+  if (a.kind === 'send_rate_requests' && id(p.rateRequestId)) {
+    await unwrap(tx)
+      .update(rateRequests)
+      .set({ status: 'sent' })
+      .where(
+        tenantWhere(
+          tx,
+          rateRequests.tenantId,
+          eq(rateRequests.id, id(p.rateRequestId)!),
+          eq(rateRequests.status, 'drafted'),
+        ),
+      );
+  }
+  if (a.shipmentId && a.kind !== 'link_message') {
+    await unwrap(tx)
+      .insert(shipmentEvents)
+      .values({
+        tenantId: tx.tenantId,
+        shipmentId: a.shipmentId,
+        kind: a.kind === 'send_quote' ? 'quote_sent' : a.kind === 'send_chase' ? 'chase_sent' : 'note',
+        title: `Sent: ${a.title}`,
+        actorType: 'crew',
+        actorRoleKey: a.crewRoleKey,
+        approvalId: a.id,
+        occurredAt: now,
+      });
+  }
 }
 
 export async function markExecuted(
@@ -567,7 +725,7 @@ export async function markExecuted(
   summary: string,
 ) {
   await inTransaction(scope, async (tx) => {
-    await unwrap(tx)
+    const [a] = await unwrap(tx)
       .update(approvals)
       .set({
         status: 'executed',
@@ -576,13 +734,36 @@ export async function markExecuted(
         executionError: null,
         updatedAt: now,
       })
-      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id)));
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id)))
+      .returning();
+    if (a) await applyExecutionEffects(tx, a, now);
     await writeAudit(tx, {
       action: 'approval.executed',
       summary,
       subjectType: 'approval',
       subjectId: id,
       feed: true,
+    });
+  });
+}
+
+/**
+ * The crew member was switched to draft-only after the approval: nothing is sent, the approval becomes
+ * "copied" like a draft-only decision (04 §5: the executor checks the crew mode).
+ */
+export async function markCopiedAtExecution(scope: TenantDb, id: string, now: Date) {
+  await inTransaction(scope, async (tx) => {
+    const rows = await unwrap(tx)
+      .update(approvals)
+      .set({ status: 'copied', updatedAt: now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'executing')))
+      .returning({ title: approvals.title });
+    if (rows.length === 0) return;
+    await writeAudit(tx, {
+      action: 'approval.copied',
+      summary: `“${rows[0]!.title}” was not sent: the crew member is in draft-only mode`,
+      subjectType: 'approval',
+      subjectId: id,
     });
   });
 }
@@ -616,27 +797,44 @@ export async function markExecutionFailed(
   });
 }
 
-/** A user retries a failed approval: it goes back to approved and is executed again. */
+/**
+ * A user retries a failed approval (02 §2.5.3): the same checks as approving (role and limit, failed
+ * checks, rates, subject unchanged, attachments), then it goes back to approved and is executed again.
+ */
 export async function retryFailed(
   scope: TenantDb,
-  id: string,
-  user: ApprovingUser,
-  now: Date,
-): Promise<boolean> {
+  input: {
+    id: string;
+    user: ApprovingUser;
+    rules: Rules;
+    now: Date;
+    timeZone: string;
+    checksConfirmed?: boolean;
+  },
+): Promise<{ ok: true } | Refusal> {
   return inTransaction(scope, async (tx) => {
-    const rows = await unwrap(tx)
+    const [a] = await unwrap(tx)
+      .select()
+      .from(approvals)
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, input.id)))
+      .for('update')
+      .limit(1);
+    if (!a) return { ok: false, code: 'not_found', message: 'This approval no longer exists.' };
+    if (a.status !== 'failed')
+      return { ok: false, code: 'decided', message: 'Only a failed approval can be retried.' };
+    const blocked = await sendChecks(tx, a, a.payload, input);
+    if (blocked) return blocked;
+    await unwrap(tx)
       .update(approvals)
-      .set({ status: 'approved', updatedAt: now })
-      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'failed')))
-      .returning({ title: approvals.title });
-    if (rows.length === 0) return false;
+      .set({ status: 'approved', executionError: null, updatedAt: input.now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
     await writeAudit(tx, {
       action: 'approval.retried',
-      summary: `${user.name} retried “${rows[0]!.title}”`,
+      summary: `${input.user.name} retried “${a.title}”`,
       subjectType: 'approval',
-      subjectId: id,
+      subjectId: a.id,
     });
-    return true;
+    return { ok: true };
   });
 }
 

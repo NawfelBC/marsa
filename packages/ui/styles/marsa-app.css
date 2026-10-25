@@ -486,6 +486,10 @@ a.m-row {
 .m-table tr.is-on td {
   background: var(--accent-tint);
 }
+/* A highlighted column (the recommended quote option, 02 §2.5.2). */
+.m-table .m-col-on {
+  background: var(--accent-tint);
+}
 .m-field-value--accent {
   color: var(--accent-text);
 }

@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { GraphEmailAdapter } from './graph';
+import { GraphEmailAdapter, MARSA_KEY_PROPERTY } from './graph';
 import { WhatsAppCloudAdapter } from './whatsapp-cloud';
 import type { OutboundEmail } from './types';
 
@@ -60,6 +60,70 @@ describe('Microsoft Graph email', () => {
       { emailAddress: { address: 'hassan@almajidtrading.ae', name: 'Hassan Al Majid' } },
     ]);
     expect((message.attachments as Array<{ contentBytes: string }>)[0]!.contentBytes).toBe('JVBERg==');
+    // Our key travels with the message, so a retry can find it in Sent Items (02 §4.5).
+    expect(message.internetMessageHeaders).toEqual([{ name: 'x-marsa-approval-id', value: 'appr-1:0' }]);
+    expect(message.singleValueExtendedProperties).toEqual([{ id: MARSA_KEY_PROPERTY, value: 'appr-1:0' }]);
+  });
+
+  it('sends from the mailbox the draft names', async () => {
+    let url = '';
+    server.use(
+      http.post('https://graph.microsoft.com/v1.0/users/:user/sendMail', ({ request }) => {
+        url = request.url;
+        return new HttpResponse(null, { status: 202 });
+      }),
+    );
+    await graph().send({ ...email, fromAddress: 'ops@khaleejcargo.ae' }, 'k');
+    expect(url).toContain('/users/ops%40khaleejcargo.ae/sendMail');
+  });
+
+  it('on a retry, a message already in Sent Items is not sent again', async () => {
+    let sends = 0;
+    let filter = '';
+    server.use(
+      http.get(
+        'https://graph.microsoft.com/v1.0/users/:user/mailFolders/SentItems/messages',
+        ({ request }) => {
+          filter = new URL(request.url).searchParams.get('$filter') ?? '';
+          return HttpResponse.json({ value: [{ id: 'AAMkSent=' }] });
+        },
+      ),
+      http.post('https://graph.microsoft.com/v1.0/users/:user/sendMail', () => {
+        sends++;
+        return new HttpResponse(null, { status: 202 });
+      }),
+    );
+    expect(await graph().send(email, 'appr-3:0', { checkSent: true })).toEqual({
+      ok: true,
+      value: { externalId: 'AAMkSent=', messageId: null },
+    });
+    expect(sends).toBe(0);
+    expect(filter).toContain("ep/value eq 'appr-3:0'");
+  });
+
+  it('sends on a retry when Sent Items has nothing, and waits when the lookup fails', async () => {
+    let sends = 0;
+    server.use(
+      http.get('https://graph.microsoft.com/v1.0/users/:user/mailFolders/SentItems/messages', () =>
+        HttpResponse.json({ value: [] }),
+      ),
+      http.post('https://graph.microsoft.com/v1.0/users/:user/sendMail', () => {
+        sends++;
+        return new HttpResponse(null, { status: 202 });
+      }),
+    );
+    expect(await graph().send(email, 'k', { checkSent: true })).toMatchObject({ ok: true });
+    expect(sends).toBe(1);
+    server.use(
+      http.get('https://graph.microsoft.com/v1.0/users/:user/mailFolders/SentItems/messages', () =>
+        HttpResponse.text('busy', { status: 503 }),
+      ),
+    );
+    expect(await graph().send(email, 'k', { checkSent: true })).toMatchObject({
+      ok: false,
+      error: { retryable: true },
+    });
+    expect(sends).toBe(1);
   });
 
   it('replies in the thread when the draft answers a message', async () => {
@@ -123,6 +187,30 @@ describe('WhatsApp Cloud API', () => {
       to: '971501234567',
       type: 'text',
       text: { body: 'Your shipment arrived' },
+    });
+  });
+
+  it('an unclear outcome is final, never resent', async () => {
+    server.use(
+      http.post('https://graph.facebook.com/v21.0/1234567890/messages', () =>
+        HttpResponse.json({ messages: [] }),
+      ),
+    );
+    expect(await wa().sendText('+971501234567', 'x', 'k')).toMatchObject({
+      ok: false,
+      error: { retryable: false, message: expect.stringContaining('check the chat') },
+    });
+    server.use(
+      http.post('https://graph.facebook.com/v21.0/1234567890/messages', () => HttpResponse.text('<html>')),
+    );
+    expect(await wa().sendText('+971501234567', 'x', 'k')).toMatchObject({
+      ok: false,
+      error: { retryable: false },
+    });
+    server.use(http.post('https://graph.facebook.com/v21.0/1234567890/messages', () => HttpResponse.error()));
+    expect(await wa().sendText('+971501234567', 'x', 'k')).toMatchObject({
+      ok: false,
+      error: { retryable: false },
     });
   });
 

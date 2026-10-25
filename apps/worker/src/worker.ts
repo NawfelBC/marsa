@@ -2,25 +2,25 @@ import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Server } from 'node:http';
 import { systemClock, type Clock } from '@marsa/core/clock';
-import {
-  approvalExpiryRepo,
-  asSystem,
-  connect,
-  heartbeatsTableExists,
-  recordHeartbeat,
-  type Db,
-} from '@marsa/db';
+import { newTraceId } from '@marsa/core/trace';
+import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
 import type { Env } from '@marsa/core/env';
 import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
 import { createNotifier, createStorage } from '@marsa/integrations';
-import { JOBS, type JobDefinition, type JobName } from '@marsa/jobs';
+import { JOBS, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload } from './job-runner';
 import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
 import { approvalExecuteJob, EXECUTE_JOB } from './jobs/approval-execute';
+import {
+  approvalsExpireJob,
+  approvalsRecoverJob,
+  EXPIRE_JOB,
+  RECOVER_JOB,
+} from './jobs/approvals-housekeeping';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 
 export interface WorkerOptions {
@@ -110,14 +110,33 @@ export function createWorker(options: WorkerOptions): Worker {
             appUrl: env.APP_URL,
           }),
         );
-        handlers['approvals.expire'] = wrapHandler(
-          'approvals.expire',
+        const housekeeping = { db, system, clock, log, appNow: env.APP_NOW };
+        handlers[EXPIRE_JOB] = wrapHandler(
+          EXPIRE_JOB,
           { log, system },
-          { retryLimit: JOBS['approvals.expire'].retryLimit },
-          async () => {
-            const expired = await approvalExpiryRepo.expireDueApprovals(system(), clock.now());
-            if (expired > 0) log.info({ event: 'approvals.expired', count: expired });
-          },
+          { retryLimit: JOBS[EXPIRE_JOB].retryLimit },
+          approvalsExpireJob(housekeeping),
+        );
+        handlers[RECOVER_JOB] = wrapHandler(
+          RECOVER_JOB,
+          { log, system },
+          { retryLimit: JOBS[RECOVER_JOB].retryLimit, recordSuccess: false },
+          approvalsRecoverJob({
+            ...housekeeping,
+            notifier,
+            requeue: async (a) => {
+              await boss.send(
+                EXECUTE_JOB,
+                {
+                  approvalId: a.id,
+                  tenantId: a.tenantId,
+                  traceId: a.traceId ?? newTraceId(),
+                  parentJobId: null,
+                },
+                queuePolicy(EXECUTE_JOB),
+              );
+            },
+          }),
         );
         handlers[EXECUTE_JOB] = wrapHandler(
           EXECUTE_JOB,
@@ -136,7 +155,7 @@ export function createWorker(options: WorkerOptions): Worker {
       }
       // Every queue exists, so the web app can send to it, even before its handler arrives.
       for (const [name, def] of Object.entries(JOBS) as Array<[JobName, JobDefinition]>) {
-        await boss.createQueue(name, { retryLimit: def.retryLimit, expireInSeconds: def.expireInSeconds });
+        await boss.createQueue(name, queuePolicy(name));
         const handler = handlers[name];
         if (!handler) continue;
         if (def.cron) await boss.schedule(name, def.cron, {}, { tz: 'UTC' });

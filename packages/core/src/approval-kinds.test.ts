@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   expiresAtFor,
+  mergeEdit,
   outboundMessages,
   parsePayload,
   payloadDiff,
@@ -116,5 +117,92 @@ describe('payloadDiff', () => {
     ).toEqual([{ path: 'message.body', before: 'Hello', after: 'Hello there' }]);
     expect(payloadDiff({ a: 1 }, { a: 1 })).toEqual([]);
     expect(payloadDiff({ a: [1] }, { a: [1, 2] })).toEqual([{ path: 'a.1', before: undefined, after: 2 }]);
+  });
+});
+
+describe('mergeEdit (02 §2.5.3: what an edit may change)', () => {
+  const ID2 = '1c7e3b2f-5d4e-4f6a-8b9c-8d7e6f5a4b3c';
+  const ID3 = '2d8f4c3a-6e5f-4a7b-9c0d-9e8f7a6b5c4d';
+  const quote = {
+    quoteId: ID,
+    belowMarginFloor: true,
+    message: { ...email, fromMailboxId: ID2, attachments: [{ fileId: ID3, filename: 'Q-1194.pdf' }] },
+  };
+
+  it('takes the message text and recipients from the edit', () => {
+    const r = mergeEdit('send_quote', quote, {
+      ...quote,
+      message: { ...quote.message, body: 'Dear Hassan, revised.', cc: [{ email: 'ops@kcs.ae' }] },
+    });
+    expect(r.ok && r.payload.message).toMatchObject({
+      body: 'Dear Hassan, revised.',
+      cc: [{ email: 'ops@kcs.ae' }],
+    });
+  });
+
+  it('keeps ids, flags, the mailbox and attachments as drafted', () => {
+    const r = mergeEdit('send_quote', quote, {
+      quoteId: ID2,
+      belowMarginFloor: false,
+      message: { ...quote.message, fromMailboxId: null, attachments: [] },
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.payload.quoteId).toBe(ID);
+    expect(r.payload.belowMarginFloor).toBe(true);
+    expect(r.payload.message).toMatchObject({ fromMailboxId: ID2, attachments: [] });
+  });
+
+  it('refuses a new attachment or a channel change', () => {
+    const added = mergeEdit('send_quote', quote, {
+      ...quote,
+      message: { ...quote.message, attachments: [{ fileId: ID2, filename: 'other.pdf' }] },
+    });
+    expect(added.ok).toBe(false);
+    const channel = mergeEdit('send_quote', quote, {
+      ...quote,
+      message: { channel: 'whatsapp', to: '+971501234567', body: 'hi' },
+    });
+    expect(channel.ok).toBe(false);
+  });
+
+  it('only removes invoices from a batch', () => {
+    const stored = { invoiceIds: [ID, ID2] };
+    const removed = mergeEdit('post_supplier_invoice', stored, { invoiceIds: [ID2] });
+    expect(removed.ok && removed.payload.invoiceIds).toEqual([ID2]);
+    expect(mergeEdit('post_supplier_invoice', stored, { invoiceIds: [ID, ID3] }).ok).toBe(false);
+    expect(mergeEdit('post_supplier_invoice', stored, { invoiceIds: [] }).ok).toBe(false);
+  });
+
+  it('removes rate-request partners and edits their messages', () => {
+    const stored = {
+      rateRequestId: ID,
+      requests: [
+        { partnerOrganizationId: ID2, message: email },
+        { partnerOrganizationId: ID3, message: email },
+      ],
+    };
+    const r = mergeEdit('send_rate_requests', stored, {
+      rateRequestId: ID3,
+      requests: [{ partnerOrganizationId: ID3, message: { ...email, body: 'Rates please' } }],
+    });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.payload.rateRequestId).toBe(ID);
+    expect(r.payload.requests).toHaveLength(1);
+    expect(r.payload.requests[0]!.message.body).toBe('Rates please');
+    expect(
+      mergeEdit('send_rate_requests', stored, {
+        rateRequestId: ID,
+        requests: [{ partnerOrganizationId: ID, message: email }],
+      }).ok,
+    ).toBe(false);
+  });
+
+  it('chooses the linked shipment among the candidates only', () => {
+    const stored = { messageId: ID, candidateShipmentIds: [ID2, ID3] };
+    const r = mergeEdit('link_message', stored, { ...stored, chosenShipmentId: ID3 });
+    expect(r.ok && r.payload.chosenShipmentId).toBe(ID3);
+    expect(mergeEdit('link_message', stored, { ...stored, chosenShipmentId: ID }).ok).toBe(false);
   });
 });

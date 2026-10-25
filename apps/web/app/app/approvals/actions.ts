@@ -16,6 +16,8 @@ import { requireAppUser } from '@/lib/session';
 export interface DecisionState {
   error: string | null;
   fieldErrors?: Array<{ path: string; message: string }>;
+  /** Failed checks the user must confirm ("Approve anyway?", 02 §2.5.2) before trying again. */
+  confirmChecks?: string;
 }
 
 const nextPath = z
@@ -41,8 +43,9 @@ async function decider() {
 }
 
 async function execute(approvalId: string) {
-  // One queued execution per approval at a time; the executor's row lock makes extra ones no-ops.
-  await queue().send('approval.execute', { approvalId }, { singletonKey: `execute:${approvalId}` });
+  // A duplicate execution is harmless: the executor claims under a row lock. If queueing fails after the
+  // decision committed, the recovery job queues it again (approvals.recover).
+  await queue().send('approval.execute', { approvalId });
 }
 
 export const approveAction = tracedAction(
@@ -69,8 +72,13 @@ export const approveAction = tracedAction(
       now: d.now,
       timeZone: d.timeZone,
       editedPayload: edited,
+      checksConfirmed: formData.get('checksConfirmed') === 'true',
+      quick: formData.get('quick') === 'true',
     });
-    if (!result.ok) return { error: result.message, fieldErrors: result.errors };
+    if (!result.ok) {
+      if (result.code === 'confirm_checks') return { error: null, confirmChecks: result.message };
+      return { error: result.message, fieldErrors: result.errors };
+    }
     if (result.status === 'approved') await execute(id.data);
     redirect(nextPath.parse(formData.get('next')));
   },
@@ -108,8 +116,20 @@ export const retryAction = tracedAction(
     const id = z.uuid().safeParse(formData.get('id'));
     if (!id.success) return { error: 'This approval no longer exists.' };
     const d = await decider();
-    if (!(await approvalsRepo.retryFailed(d.scope, id.data, d.approving, d.now))) {
-      return { error: 'Only a failed approval can be retried.' };
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true') {
+      return { error: `Confirm that you are sending as ${d.user.name}.` };
+    }
+    const result = await approvalsRepo.retryFailed(d.scope, {
+      id: id.data,
+      user: d.approving,
+      rules: d.rules,
+      now: d.now,
+      timeZone: d.timeZone,
+      checksConfirmed: formData.get('checksConfirmed') === 'true',
+    });
+    if (!result.ok) {
+      if (result.code === 'confirm_checks') return { error: null, confirmChecks: result.message };
+      return { error: result.message };
     }
     await execute(id.data);
     redirect(`/app/approvals/${id.data}`);

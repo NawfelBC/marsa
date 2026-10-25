@@ -220,6 +220,10 @@ const CASES: Record<string, Record<string, Case>> = {
       // Non-demo tenants have no demo clock, whatever another tenant's seed recorded.
       expect(await repos.tenantsRepo.demoClockOffsetMs(b.scope)).toBeNull();
     },
+    businessNow: async () => {
+      const real = new Date('2026-10-27T05:00:00Z');
+      expect(await repos.tenantsRepo.businessNow(b.scope, real)).toEqual(real);
+    },
   },
   usersRepo: {
     listUsers: async () => {
@@ -648,13 +652,29 @@ const CASES: Record<string, Record<string, Case>> = {
       await repos.approvalsRepo.markExecuted(b.scope, aApprovalId, {}, new Date(), 'x');
       expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
     },
+    markCopiedAtExecution: async () => {
+      await repos.approvalsRepo.markCopiedAtExecution(b.scope, aApprovalId, new Date());
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
+    failedChecksOf: async () => {
+      const approval = await repos.approvalsRepo.getApproval(a.scope, aApprovalId);
+      expect(await repos.approvalsRepo.failedChecksOf(b.scope, approval!)).toEqual([]);
+    },
     markExecutionFailed: async () => {
       await repos.approvalsRepo.markExecutionFailed(b.scope, aApprovalId, 'x', true, new Date());
       expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
     },
     retryFailed: async () => {
       const user = { id: b.owner.id, name: 'B', role: 'owner' as const, approvalLimitMinor: null };
-      expect(await repos.approvalsRepo.retryFailed(b.scope, aApprovalId, user, new Date())).toBe(false);
+      expect(
+        await repos.approvalsRepo.retryFailed(b.scope, {
+          id: aApprovalId,
+          user,
+          rules: DEFAULT_RULES,
+          now: new Date(),
+          timeZone: 'Asia/Dubai',
+        }),
+      ).toMatchObject({ ok: false, code: 'not_found' });
     },
     sentMessages: async () =>
       expect(await repos.approvalsRepo.sentMessages(b.scope, aApprovalId)).toEqual([]),

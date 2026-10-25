@@ -9,7 +9,8 @@ import { WhatsAppCloudAdapter } from './whatsapp-cloud';
 
 // The outbound adapters of one tenant, for the approval executor only (D4; an architecture test keeps
 // every other caller out). A demo tenant only ever gets the demo adapters (09: enforced and tested), so
-// nothing it approves can reach a real customer.
+// nothing it approves can reach a real customer. A real tenant only ever gets real adapters: a broken
+// Outlook connection fails with "reconnect" instead of quietly "sending" into a demo outbox.
 
 export type OutboundEnv = Pick<
   Env,
@@ -90,10 +91,12 @@ export async function createOutboundAdapters(deps: {
         traceId: scope.ctx.traceId,
       });
     }
-  } else if (demoEmail) {
-    adapters.email = new DemoEmailAdapter(scope, demoEmail.id, deps.now, mailpit(env));
   }
-  if (!adapters.email) adapters.missing.email = 'No mailbox is connected (Settings → Connections)';
+  if (!adapters.email) {
+    adapters.missing.email = outlook
+      ? 'Reconnect Outlook (Settings → Connections): its stored sign-in could not be used'
+      : 'No mailbox is connected (Settings → Connections)';
+  }
 
   const whatsapp = connected.find((c) => c.kind === 'whatsapp');
   const waCreds = whatsapp ? credentials(env, whatsapp.credentialsEncrypted) : null;
@@ -106,11 +109,12 @@ export async function createOutboundAdapters(deps: {
       phoneNumberId: whatsapp.config.phoneNumberId,
       accessToken: waCreds.accessToken,
     });
-  } else if (simulator) {
-    const from = typeof simulator.config.phoneNumber === 'string' ? simulator.config.phoneNumber : null;
-    adapters.whatsapp = new WhatsAppSimulatorAdapter(scope, simulator.id, from, deps.now);
   }
-  if (!adapters.whatsapp) adapters.missing.whatsapp = 'WhatsApp is not connected (Settings → Connections)';
+  if (!adapters.whatsapp) {
+    adapters.missing.whatsapp = whatsapp
+      ? 'Reconnect WhatsApp (Settings → Connections): its stored sign-in could not be used'
+      : 'WhatsApp is not connected (Settings → Connections)';
+  }
 
   return adapters;
 }

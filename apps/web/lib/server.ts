@@ -52,10 +52,7 @@ export const clock: Clock = systemClock;
  * demo tenant by its seed's clock offset (09 §1.3 "pretend today is a working day").
  */
 export async function businessNow(scope: TenantDb): Promise<Date> {
-  const pinned = env().APP_NOW;
-  if (pinned) return new Date(pinned);
-  const offset = await tenantsRepo.demoClockOffsetMs(scope);
-  return new Date(clock.now().getTime() + (offset ?? 0));
+  return tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
 }
 
 export { env, logger };

@@ -88,7 +88,20 @@ async function company() {
             )
           ).id,
       );
-    return { tenantId: t.id, owner, staff, password, create };
+    /** An open failed check on the company's quote ("Approve anyway?", 02 §2.5.2). */
+    const failCheck = (message: string) =>
+      withDb((db2) =>
+        rawDb(db2).insert(schema.checks).values({
+          tenantId: t.id,
+          kind: 'margin_floor',
+          subjectType: 'quote',
+          subjectId: quote!.id,
+          result: 'fail',
+          severity: 'warn',
+          message,
+        }),
+      );
+    return { tenantId: t.id, owner, staff, password, create, failCheck };
   });
 }
 
@@ -268,5 +281,35 @@ test.describe('Decisions (M4 gate)', () => {
       rawDb(db).select().from(schema.approvals).where(eq(schema.approvals.id, id)),
     );
     expect(a!.status).toBe('pending');
+  });
+});
+
+test.describe('Review fixes (M4)', () => {
+  test('a failed check asks "Approve anyway?" before sending; quick approve sends to the detail', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    const c = await company();
+    await c.failCheck('Below the 10% minimum margin');
+    const id = await c.create('Quote with a thin margin', 100_000, 'send_quote');
+    await signedIn(page, c.owner.email, '/app', c.password);
+    // The company's only approval, on Mission Control.
+    const row = main(page);
+    await expect(row).toContainText('Quote with a thin margin');
+    await row.getByRole('button', { name: 'Approve & send' }).click();
+    await expect(row.getByRole('alert')).toContainText('Below the 10% minimum margin. Approve anyway?');
+    await row.getByRole('link', { name: 'Open to decide' }).click();
+    await expect(page).toHaveURL(new RegExp(id));
+    await main(page).getByRole('button', { name: 'Approve & send' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Approve anyway?' });
+    await expect(dialog).toContainText('Below the 10% minimum margin');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    expect(await outbound(id)).toEqual([]);
+    await main(page).getByRole('button', { name: 'Approve & send' }).click();
+    await dialog.getByRole('button', { name: 'Approve anyway' }).click();
+    await expect(page).not.toHaveURL(new RegExp(id));
+    await expect
+      .poll(async () => (await outbound(id)).filter((r) => r.status === 'sent').length, { timeout: 20_000 })
+      .toBe(1);
   });
 });

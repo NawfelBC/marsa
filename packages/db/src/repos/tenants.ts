@@ -161,6 +161,17 @@ export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null>
   return anchorNow(anchor).getTime() - row.at.getTime();
 }
 
+/**
+ * The business "now" of a tenant (09 §1.3): the pinned instant (APP_NOW, never in production) or real
+ * time, shifted for a demo tenant by its seed's clock offset. Web and worker use the same rule, so a
+ * demo approval is decided, sent and expired on one clock.
+ */
+export async function businessNow(scope: TenantDb, realNow: Date, pinned?: string | null): Promise<Date> {
+  if (pinned) return new Date(pinned);
+  const offset = await demoClockOffsetMs(scope);
+  return new Date(realNow.getTime() + (offset ?? 0));
+}
+
 /** A crew member's mode for the tenant, or null when it is not hired. */
 export async function crewMode(scope: TenantDb, roleKey: CrewRoleKey): Promise<CrewMode | null> {
   const [row] = await unwrap(scope)

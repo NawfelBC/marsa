@@ -3,7 +3,7 @@ import { Writable } from 'node:stream';
 import { fixedClock } from '@marsa/core/clock';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
-import { approvalsRepo, connect, forTenant, systemContext, type Db } from '@marsa/db';
+import { approvalsRepo, asSystem, connect, forTenant, systemContext, type Db } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import { encryptCredentials, type InternalMessage, type Notifier } from '@marsa/integrations';
 import { FakeStorage } from '@marsa/integrations/adapters';
@@ -12,6 +12,7 @@ import { and, eq } from 'drizzle-orm';
 import type { Job } from 'pg-boss';
 import { afterAll, describe, expect, it } from 'vitest';
 import { approvalExecuteJob } from './jobs/approval-execute';
+import { approvalsRecoverJob } from './jobs/approvals-housekeeping';
 
 // The approval executor (02 §2.5.3, 09): sends once, through the demo adapters for a demo tenant, and
 // fails visibly when it cannot.
@@ -226,5 +227,101 @@ describe('approval.execute', () => {
       .where(eq(schema.messages.id, message!.id));
     expect(linked).toMatchObject({ shipmentId: shipment!.id, linkMethod: 'manual' });
     expect((await approvalsRepo.getApproval(t.scope, id))!.status).toBe('executed');
+  });
+
+  const crewMode = (t: T, mode: 'off' | 'draft_only' | 'normal') =>
+    rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'operations_coordinator', enabled: true, mode })
+      .onConflictDoUpdate({ target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey], set: { mode } });
+
+  it('checks the crew mode at sending time: draft-only copies, off fails (04 §5)', async () => {
+    const t = await tenant({ isDemo: true, demoEmail: true });
+    const copied = await approved(t);
+    await crewMode(t, 'draft_only');
+    await execute(job(t, copied));
+    expect((await approvalsRepo.getApproval(t.scope, copied))!.status).toBe('copied');
+    expect(await outbound(copied)).toEqual([]);
+
+    await crewMode(t, 'normal');
+    const off = await approved(t);
+    await crewMode(t, 'off');
+    await execute(job(t, off));
+    expect(await approvalsRepo.getApproval(t.scope, off)).toMatchObject({
+      status: 'failed',
+      executionError: 'This crew member is switched off: nothing was sent',
+    });
+    expect(await outbound(off)).toEqual([]);
+  });
+
+  it('a real tenant with a broken Outlook connection never falls back to the demo outbox', async () => {
+    const t = await tenant({ isDemo: false, demoEmail: true });
+    await rawDb(db)
+      .insert(schema.connections)
+      .values({
+        tenantId: t.id,
+        kind: 'outlook',
+        status: 'connected',
+        displayName: 'Outlook',
+        config: { mailbox: 'ops@client.test' },
+        credentialsEncrypted: encryptCredentials(randomBytes(32).toString('base64'), { accessToken: 'x' }),
+      });
+    const id = await approved(t);
+    await execute(job(t, id));
+    expect(await approvalsRepo.getApproval(t.scope, id)).toMatchObject({
+      status: 'failed',
+      executionError: 'Reconnect Outlook (Settings → Connections): its stored sign-in could not be used',
+    });
+    expect(await outbound(id)).toEqual([]);
+  });
+
+  it('records the send on the business clock (APP_NOW pins it, like the decision)', async () => {
+    const pinned = '2026-10-27T05:44:00.000Z';
+    const pinnedExecute = approvalExecuteJob({
+      db,
+      env: { ...env, APP_NOW: pinned },
+      storage: new FakeStorage(),
+      notifier,
+      clock,
+      log,
+      retryLimit: 3,
+    });
+    const t = await tenant({ isDemo: true, demoEmail: true });
+    const id = await approved(t);
+    await pinnedExecute(job(t, id));
+    const [row] = await outbound(id);
+    expect(row!.sentAt!.toISOString()).toBe(pinned);
+    expect((await approvalsRepo.getApproval(t.scope, id))!.executedAt!.toISOString()).toBe(pinned);
+  });
+
+  it('recovery re-queues an approval left without a job and fails an interrupted send', async () => {
+    const t = await tenant({ isDemo: true, demoEmail: true });
+    const waiting = await approved(t);
+    const interrupted = await approved(t);
+    await approvalsRepo.claimForExecution(t.scope, interrupted, clock.now());
+    const old = new Date(clock.now().getTime() - 20 * 60_000);
+    await rawDb(db)
+      .update(schema.approvals)
+      .set({ updatedAt: old })
+      .where(and(eq(schema.approvals.tenantId, t.id)));
+    const requeued: string[] = [];
+    await approvalsRecoverJob({
+      db,
+      system: () => asSystem(db),
+      clock,
+      log,
+      notifier,
+      requeue: async (a) => void requeued.push(a.id),
+    })();
+    expect(requeued).toContain(waiting);
+    expect(requeued).not.toContain(interrupted);
+    expect(await approvalsRepo.getApproval(t.scope, interrupted)).toMatchObject({
+      status: 'failed',
+      executionError: expect.stringContaining('Check the outbox before retrying'),
+    });
+    expect(notified.find((n) => n.link === `/app/approvals/${interrupted}`)).toMatchObject({
+      kind: 'approval_failed',
+      recipients: [{ userId: t.owner.id }],
+    });
   });
 });
