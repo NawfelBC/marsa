@@ -1,5 +1,10 @@
 import type { z } from 'zod';
-import { MessageClassification, MessageClassifyInput, MessageLinkInput, ShipmentLink } from '../schemas/message';
+import {
+  MessageClassification,
+  MessageClassifyInput,
+  MessageLinkInput,
+  ShipmentLink,
+} from '../schemas/message';
 
 // Every prompt key with its input and output schemas (06 §10, the catalogue). The prompt files'
 // front-matter names these schemas; the registry checks that they agree.
