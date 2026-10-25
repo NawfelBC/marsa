@@ -117,6 +117,16 @@ export const JOBS = {
     expireInSeconds: 300,
     crewRoleKey: 'chief_of_staff',
   },
+  // 02 §2.12, §3.5: hourly per tenant: last week's report on the report day after 06:00, last month's on the
+  // 1st, and yesterday's metric snapshot (metrics.rollup). A payload with a period composes that one now.
+  'reports.compose': {
+    retryLimit: 2,
+    retryDelay: 120,
+    expireInSeconds: 900,
+    cron: '10 * * * *',
+    quiet: true,
+    crewRoleKey: 'chief_of_staff',
+  },
   // 02 §3.3: the hourly scan of missing documents (every tenant), or one shipment's when a payload names it.
   'requirements.scan': {
     retryLimit: 2,

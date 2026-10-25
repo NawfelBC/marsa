@@ -40,7 +40,8 @@
     "./crosscheck-merge": "./src/crosscheck-merge.ts",
     "./invoices": "./src/invoices.ts",
     "./chases": "./src/chases.ts",
-    "./brief": "./src/brief.ts"
+    "./brief": "./src/brief.ts",
+    "./reports": "./src/reports.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

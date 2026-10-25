@@ -727,6 +727,38 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.documentsRepo.approvalForKey(a.scope, `iso-${a.id}`)).toBe(aApprovalId);
     },
   },
+  reportsRepo: {
+    saveReport: async () => {
+      const id = await repos.reportsRepo.saveReport(a.scope, {
+        periodKind: 'week',
+        periodStart: '2031-01-06',
+        periodEnd: '2031-01-12',
+        metrics: { tasks: 1 },
+        narrative: null,
+        aiCallId: null,
+      });
+      expect((await repos.reportsRepo.listReports(b.scope, 'week')).map((r) => r.id)).not.toContain(id);
+    },
+    getReport: async () => {
+      expect(
+        await repos.reportsRepo.getReport(b.scope, { periodKind: 'week', periodStart: '2031-01-06' }),
+      ).toBeNull();
+    },
+    latestReport: async () => {
+      const latest = await repos.reportsRepo.latestReport(b.scope, 'week');
+      expect(latest === null || latest.tenantId === b.id).toBe(true);
+    },
+    saveSnapshot: async () => {
+      await repos.reportsRepo.saveSnapshot(a.scope, { date: '2031-02-01', metrics: { tasks: 5 } });
+      expect(await repos.reportsRepo.snapshotOn(b.scope, '2031-02-01')).toBeNull();
+    },
+    snapshotOn: async () => {
+      expect((await repos.reportsRepo.snapshotOn(a.scope, '2031-02-01'))?.metrics.tasks).toBe(5);
+    },
+    listReports: async () => {
+      expect((await repos.reportsRepo.listReports(b.scope, 'month')).length).toBe(0);
+    },
+  },
   briefsRepo: {
     saveBrief: async () => {
       const day = `2030-01-${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}`;
@@ -1569,6 +1601,14 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await metricsModule.checkedStats(b.scope, day)).mismatches).toBe(0);
       expect((await metricsModule.checkedStats(a.scope, day)).mismatches).toBe(1);
     },
+    reportFigures: async () => {
+      const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
+      const r = await metricsModule.reportFigures(b.scope, all, {
+        timeZone: 'Asia/Dubai',
+        minutesPerTask: DEFAULT_RULES.timeSaved.minutesPerTask,
+      });
+      expect(r).toMatchObject({ tasks: 0, errorsCaughtMinor: 0 });
+    },
     arrivalsBetween: async () => {
       const all = { start: new Date(0), end: new Date(Date.now() + 365 * 86_400_000) };
       expect(await metricsModule.arrivalsBetween(b.scope, all)).toBe(0);
@@ -1793,6 +1833,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'reportsRepo',
   'briefsRepo',
   'chasesRepo',
   'supplierInvoicesRepo',
