@@ -28,11 +28,9 @@ export function inAppFrames(stack: string | undefined, count = 3): string[] {
     const match = /^\s*at (?:(.+?) \()?(.+?)(?::\d+)?(?::\d+)?\)?$/.exec(line);
     if (!match) continue;
     const file = match[2]!;
-    if (
-      /node_modules|node:|internal\/|<anonymous>|\.next\/server\/chunks\/(?:ssr\/)?\[turbopack\]/.test(file)
-    ) {
-      continue;
-    }
+    // Next's build output (content-hashed chunks, minified names) changes with every deploy: grouping on
+    // it would split one bug into a new group per release.
+    if (/node_modules|node:|internal\/|<anonymous>|\/\.next\//.test(file)) continue;
     const name = (match[1] ?? '<anonymous>').replace(/^async /, '');
     const shortFile = file.replace(/^.*?(?=(?:apps|packages)\/)/, '').replace(/^file:\/\//, '');
     frames.push(`${name} (${shortFile})`);

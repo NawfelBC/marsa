@@ -43,6 +43,8 @@ export const rerunJobAction = tracedAction(async (formData: FormData) => {
   const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
   const job = await opsConsoleRepo.getQueueJob(op, jobId.data);
   if (!job || !isJobName(job.name)) notFound();
+  // Finished jobs only: re-running a queued or running job would run the same work twice.
+  if (!['completed', 'failed', 'cancelled'].includes(job.state)) notFound();
   // Never for the approval executor: a re-run could send twice (07 §4.2).
   if (jobDefinition(job.name)?.noRerun) notFound();
   const oldTrace = typeof job.data.traceId === 'string' ? job.data.traceId : null;
@@ -50,10 +52,15 @@ export const rerunJobAction = tracedAction(async (formData: FormData) => {
   const payload = Object.fromEntries(Object.entries(job.data).filter(([key]) => !CONTEXT_KEYS.has(key)));
   const traceId = newTraceId();
   const name = job.name;
+  let queued = false;
   await runWithContext({ traceId, tenantId }, async () => {
-    await queue().send(name, payload, {
-      newTrace: { traceId, causedByTraceId: oldTrace ?? job.id },
+    const sent = await queue().send(name, payload, {
+      // One re-run of a job at a time: a double-click queues it once.
+      singletonKey: `rerun:${job.id}`,
+      newTrace: { traceId, causedByTraceId: oldTrace ?? '' },
     });
+    if (!sent) return;
+    queued = true;
     await opsRepo.writeOperatorAudit(
       asOperator(db(), { userId: operator.id, role: operator.role }, traceId),
       {
@@ -67,5 +74,6 @@ export const rerunJobAction = tracedAction(async (formData: FormData) => {
       },
     );
   });
-  redirect(`/ops/traces/${traceId}`);
+  // A duplicate (double-click) lands back on the original trace.
+  redirect(queued ? `/ops/traces/${traceId}` : oldTrace ? `/ops/traces/${oldTrace}` : '/ops/jobs');
 });

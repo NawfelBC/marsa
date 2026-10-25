@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { zonedTime } from '../time';
 import { DEFAULT_OPS_THRESHOLDS } from './alerts';
-import { evaluateAlerts, planAlerts, type AlertSnapshot, type TenantAlertSnapshot } from './evaluate';
+import {
+  evaluateAlerts,
+  planAlerts,
+  refireMinutesFor,
+  type AlertSnapshot,
+  type TenantAlertSnapshot,
+} from './evaluate';
 
 const TZ = 'Asia/Dubai';
 const at = (date: string, time: string) => zonedTime(date, time, TZ);
@@ -128,7 +134,7 @@ describe('planAlerts (dedupe, 30 min)', () => {
       ],
       [cond('a'), cond('b'), cond('new')],
       now,
-      30,
+      () => 30,
     );
     expect(plan.notify.map((c) => c.key)).toEqual(['b', 'new']);
     expect(plan.quiet.map((c) => c.key)).toEqual(['a']);
@@ -143,8 +149,37 @@ describe('planAlerts (dedupe, 30 min)', () => {
       ],
       [cond('budget', 'critical'), cond('unsent')],
       now,
-      30,
+      () => 30,
     );
     expect(plan.notify.map((c) => c.key)).toEqual(['budget', 'unsent']);
+  });
+});
+
+describe('refireMinutesFor (06 §12)', () => {
+  const c = (alertKey: 'ai.budget' | 'connection.error', severity: 'warning' | 'critical') =>
+    ({
+      key: 'k',
+      alertKey,
+      tenantId: 't',
+      severity,
+      message: '',
+      value: '',
+      threshold: '',
+      link: '',
+    }) as const;
+  it('sends the budget warning once, the overrun hourly, others every 30 minutes', () => {
+    expect(refireMinutesFor(c('ai.budget', 'warning'), DEFAULT_OPS_THRESHOLDS)).toBeNull();
+    expect(refireMinutesFor(c('ai.budget', 'critical'), DEFAULT_OPS_THRESHOLDS)).toBe(60);
+    expect(refireMinutesFor(c('connection.error', 'critical'), DEFAULT_OPS_THRESHOLDS)).toBe(30);
+  });
+
+  it('a warning that is never re-sent still escalates to critical at once', () => {
+    const plan = planAlerts(
+      [{ key: 'k', severity: 'warning', lastNotifiedAt: minutesAgo(600) }],
+      [{ ...c('ai.budget', 'warning') }],
+      now,
+      (x) => refireMinutesFor(x, DEFAULT_OPS_THRESHOLDS),
+    );
+    expect(plan.notify).toEqual([]);
   });
 });

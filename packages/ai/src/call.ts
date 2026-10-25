@@ -1,3 +1,4 @@
+import { DEFAULT_MONTHLY_AI_BUDGET_USD } from '@marsa/core/ops/alerts';
 import type { CrewRoleKey } from '@marsa/core/crew';
 import {
   aiCallsRepo,
@@ -37,6 +38,8 @@ export interface AiRuntime {
   timeouts?: Partial<Record<Tier, number>>;
   memoryExampleMaxChars?: number;
   spendCache?: SpendCache;
+  /** Production without GEMINI_PAID_TIER_CONFIRMED: Gemini calls for client tenants are refused (06 §3). */
+  requirePaidTier?: boolean;
 }
 
 export interface CallContext {
@@ -103,20 +106,22 @@ export async function callAi<K extends PromptKey>(
   const scope: TenantDb | null = args.ctx.tenantId
     ? forTenant(runtime.db, systemContext(args.ctx.tenantId, args.ctx.traceId, args.ctx.crewRoleKey ?? null))
     : null;
-  const tenantConfig = scope ? parseTenantAiConfig((await tenantsRepo.getTenant(scope)).aiConfig) : {};
+  const tenantRow = scope ? await tenantsRepo.getTenant(scope) : null;
+  const tenantConfig = tenantRow ? parseTenantAiConfig(tenantRow.aiConfig) : {};
   const sleep = runtime.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const now = runtime.now();
   let attemptNo = 0;
 
   const record = async (a: AttemptRecord): Promise<string> => {
-    // Recorded and generic answers cost nothing: offline demos must not eat into a tenant's budget (B44).
-    const isFake = a.resolved.provider.id.startsWith('fake');
-    const cost = a.result ? (isFake ? 0 : costUsd(a.result.usage, a.result.model, runtime.pricing)) : null;
-    if (cost === null && a.result && !isFake) {
-      runtime.log?.warn(
-        { event: 'ai.unknown_model_price', model: a.result.model },
-        'No price for this model',
-      );
+    // Replayed and generic answers cost nothing: offline demos must not eat into a tenant's budget (B44).
+    // Record mode calls Gemini and returns its real model id, so it is costed like a live call.
+    const billed = a.result
+      ? { usage: a.result.usage, rawText: a.result.rawText, model: a.result.model }
+      : (a.error?.billed ?? null);
+    const isFake = billed ? billed.model.startsWith('fake:') : a.resolved.provider.id.startsWith('fake');
+    const cost = billed ? (isFake ? 0 : costUsd(billed.usage, billed.model, runtime.pricing)) : null;
+    if (cost === null && billed && !isFake) {
+      runtime.log?.warn({ event: 'ai.unknown_model_price', model: billed.model }, 'No price for this model');
     }
     const row: aiCallsRepo.AiCallRecord = {
       crewRoleKey: args.ctx.crewRoleKey ?? null,
@@ -126,14 +131,14 @@ export async function callAi<K extends PromptKey>(
       model: a.result?.model ?? a.resolved.model,
       tier: a.resolved.tier,
       input: a.input,
-      outputRaw: a.result?.rawText ?? null,
+      outputRaw: billed?.rawText ?? null,
       outputParsed: a.schemaValid ? (a.parsed ?? null) : null,
       schemaValid: a.schemaValid,
       repairAttempted: a.repairAttempted,
       errorKind: a.error ? (a.error.kind === 'max_tokens' ? 'provider_error' : a.error.kind) : null,
       errorMessage: a.error?.message ?? null,
-      tokensIn: a.result?.usage.inputTokens ?? null,
-      tokensOut: a.result ? a.result.usage.outputTokens + (a.result.usage.thinkingTokens ?? 0) : null,
+      tokensIn: billed?.usage.inputTokens ?? null,
+      tokensOut: billed ? billed.usage.outputTokens + (billed.usage.thinkingTokens ?? 0) : null,
       costUsd: cost,
       latencyMs: a.latencyMs ?? a.result?.latencyMs ?? null,
       confidence: a.confidence ?? null,
@@ -168,14 +173,40 @@ export async function callAi<K extends PromptKey>(
 
   const run = async (tier: Tier, escalated: boolean): Promise<AiOutcome<PromptOutput<K>>> => {
     // 3. Provider, model and tier.
-    const resolved = runtime.providers.resolve(tier, tenantConfig, args.overrides);
+    // A model override applies to the first tier only, so escalation still moves to a stronger model.
+    const resolved = runtime.providers.resolve(
+      tier,
+      tenantConfig,
+      escalated ? { ...args.overrides, model: undefined } : args.overrides,
+    );
+
+    // 06 §3: client data reaches Gemini only once the paid tier is confirmed (free-tier data may be used
+    // for training). Demo tenants and system calls are exempt.
+    if (runtime.requirePaidTier && resolved.provider.id === 'gemini' && tenantRow && !tenantRow.isDemo) {
+      const error = new LlmError(
+        'auth',
+        'Gemini paid tier not confirmed (GEMINI_PAID_TIER_CONFIRMED): calls for client tenants are refused',
+        false,
+      );
+      attemptNo++;
+      const id = await record({
+        resolved,
+        prompt,
+        input,
+        schemaValid: false,
+        repairAttempted: false,
+        error,
+        attempt: attemptNo,
+      });
+      return { ok: false, error, aiCallId: id };
+    }
 
     // 4. Budget guard.
     if (scope) {
       const spent = await (runtime.spendCache ?? sharedSpend).get(scope.tenantId, now.getTime(), () =>
         aiCallsRepo.spendSince(scope, startOfMonth(now)),
       );
-      const state = budgetState(spent, tenantConfig.monthlyBudgetUsd ?? null);
+      const state = budgetState(spent, tenantConfig.monthlyBudgetUsd ?? DEFAULT_MONTHLY_AI_BUDGET_USD);
       const lifted = tenantConfig.holdLiftedUntil ? new Date(tenantConfig.holdLiftedUntil) > now : false;
       if (!mayRun(state, prompt.priority, lifted)) {
         const error = new LlmError('budget_hold', 'Waiting for budget', true);
@@ -266,7 +297,7 @@ export async function callAi<K extends PromptKey>(
           lastId = await record({
             resolved,
             prompt,
-            input: loggedInput,
+            input: repairNote ? { ...loggedInput, repairNote } : loggedInput,
             result,
             schemaValid: false,
             repairAttempted: repairNote !== null,
@@ -289,7 +320,7 @@ export async function callAi<K extends PromptKey>(
           lastId = await record({
             resolved,
             prompt,
-            input: loggedInput,
+            input: repairNote ? { ...loggedInput, repairNote } : loggedInput,
             result,
             parsed: parsed.data,
             schemaValid: false,

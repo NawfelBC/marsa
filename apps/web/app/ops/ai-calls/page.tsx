@@ -20,7 +20,7 @@ export default async function AiCallsPage({ searchParams }: { searchParams: Sear
     tenantId,
     crewRoleKey: role && Object.hasOwn(CREW, role) ? (role as CrewRoleKey) : null,
     promptKey: param(sp, 'prompt') ?? null,
-    promptVersion: numberParam(sp, 'version'),
+    promptVersion: numberParam(sp, 'version', { integer: true }),
     model: param(sp, 'model') ?? null,
     errorKind:
       errorParam === 'any'
@@ -29,8 +29,8 @@ export default async function AiCallsPage({ searchParams }: { searchParams: Sear
           ? (errorParam as AiErrorKind)
           : null,
     schemaInvalidOnly: param(sp, 'invalid') === '1',
-    minLatencyMs: numberParam(sp, 'minLatency'),
-    minCostUsd: numberParam(sp, 'minCost'),
+    minLatencyMs: numberParam(sp, 'minLatency', { integer: true }),
+    minCostUsd: numberParam(sp, 'minCost', { max: 9999 }),
     from: dateParam(sp, 'from'),
     to: dateParam(sp, 'to') ? new Date(dateParam(sp, 'to')!.getTime() + 86_400_000) : null,
     subjectType: param(sp, 'subject') ?? null,

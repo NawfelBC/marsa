@@ -35,7 +35,7 @@ export function jobContext(options: SendOptions = {}): JobContext {
   if (options.newTrace) {
     return {
       traceId: options.newTrace.traceId,
-      causedByTraceId: options.newTrace.causedByTraceId,
+      ...(options.newTrace.causedByTraceId ? { causedByTraceId: options.newTrace.causedByTraceId } : {}),
       tenantId: ctx.tenantId ?? null,
       parentJobId: null,
     };

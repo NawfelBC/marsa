@@ -1,19 +1,4 @@
-import {
-  and,
-  asc,
-  desc,
-  eq,
-  gt,
-  gte,
-  ilike,
-  inArray,
-  isNotNull,
-  lt,
-  lte,
-  or,
-  sql,
-  type SQL,
-} from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, lt, lte, sql, type SQL } from 'drizzle-orm';
 import type { AiErrorKind, AuditActorType, ErrorGroupStatus } from '@marsa/core/enums';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
 import type { CrewRoleKey } from '@marsa/core/crew';
@@ -70,11 +55,20 @@ export function encodeCursor(at: Date, id: string): string {
 
 type CursorColumns = { createdAt: AnyPgColumn; id: AnyPgColumn };
 
+/**
+ * Lists order and page on created_at truncated to milliseconds: the cursor carries a JS Date
+ * (milliseconds), and rows written in one transaction share a microsecond timestamp that a millisecond
+ * cursor could not tell apart (M3 review).
+ */
+const ms = (column: AnyPgColumn) => sql`date_trunc('milliseconds', ${column})`;
+
 function before(table: CursorColumns, cursor: string | null | undefined): SQL | undefined {
   const c = decodeCursor(cursor);
   if (!c) return undefined;
-  return or(lt(table.createdAt, c.at), and(eq(table.createdAt, c.at), lt(table.id, c.id)));
+  return sql`(${ms(table.createdAt)} < ${c.at} or (${ms(table.createdAt)} = ${c.at} and ${table.id} < ${c.id}))`;
 }
+
+const newestFirst = (table: CursorColumns) => [sql`${ms(table.createdAt)} desc`, desc(table.id)];
 
 function page<T extends { createdAt: Date; id: string }>(rows: T[], limit: number): Page<T> {
   const more = rows.length > limit;
@@ -130,8 +124,10 @@ export async function queueByTenant(
 ): Promise<Map<string | null, { depth: number; oldestAt: Date | null }>> {
   if (!(await queueTableExists(op))) return new Map();
   const result = await unwrap(op).execute<{ tenant_id: string | null; depth: number; oldest: Date | null }>(
-    sql`select data->>'tenantId' as tenant_id, count(*)::int as depth, min(created_on) as oldest
-        from pgboss.job where state in ('created', 'retry') group by 1`,
+    // Due jobs only, aged from when they became due: delayed and backing-off jobs are not a backlog.
+    sql`select data->>'tenantId' as tenant_id, count(*)::int as depth,
+          min(greatest(created_on, start_after)) as oldest
+        from pgboss.job where state in ('created', 'retry') and start_after <= now() group by 1`,
   );
   return new Map(
     result.rows.map((r) => [r.tenant_id, { depth: r.depth, oldestAt: r.oldest ? new Date(r.oldest) : null }]),
@@ -183,9 +179,9 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
       .select({
         tenantId: aiCalls.tenantId,
         calls24h: sql<number>`count(*)::int`,
-        errors24h: sql<number>`count(*) filter (where ${aiCalls.errorKind} is not null)::int`,
+        errors24h: sql<number>`count(*) filter (where ${aiCalls.errorKind} is not null and ${aiCalls.errorKind} <> 'budget_hold')::int`,
         calls15m: sql<number>`count(*) filter (where ${aiCalls.createdAt} >= ${quarter})::int`,
-        errors15m: sql<number>`count(*) filter (where ${aiCalls.createdAt} >= ${quarter} and ${aiCalls.errorKind} is not null)::int`,
+        errors15m: sql<number>`count(*) filter (where ${aiCalls.createdAt} >= ${quarter} and ${aiCalls.errorKind} is not null and ${aiCalls.errorKind} <> 'budget_hold')::int`,
       })
       .from(aiCalls)
       .where(gte(aiCalls.createdAt, day))
@@ -319,7 +315,7 @@ export async function recentProblems(
       union all
       (select 'ai', created_at, tenant_id, trace_id, prompt_key || ' v' || prompt_version,
               error_kind || coalesce(': ' || error_message, '')
-         from ai_calls where error_kind is not null ${tenantFilter(sql`tenant_id`)}
+         from ai_calls where error_kind is not null and error_kind <> 'budget_hold' ${tenantFilter(sql`tenant_id`)}
          order by created_at desc limit ${limit})
       union all
       (select 'error', created_at, tenant_id, trace_id, kind, message
@@ -425,7 +421,7 @@ export async function listAiCalls(
     .from(aiCalls)
     .leftJoin(tenants, eq(tenants.id, aiCalls.tenantId))
     .where(and(aiWhere(filter), before(aiCalls, options.cursor)))
-    .orderBy(desc(aiCalls.createdAt), desc(aiCalls.id))
+    .orderBy(...newestFirst(aiCalls))
     .limit(limit + 1);
   return page(rows, limit);
 }
@@ -898,7 +894,7 @@ export async function searchAuditForOps(
     .leftJoin(tenants, eq(tenants.id, auditLog.tenantId))
     .leftJoin(users, eq(users.id, auditLog.actorUserId))
     .where(and(auditWhere(filter), before(auditLog, options.cursor)))
-    .orderBy(desc(auditLog.createdAt), desc(auditLog.id))
+    .orderBy(...newestFirst(auditLog))
     .limit(limit + 1);
   return page(rows, limit);
 }
@@ -954,7 +950,7 @@ export async function listRequests(
         before(requestLog, options.cursor),
       ),
     )
-    .orderBy(desc(requestLog.createdAt), desc(requestLog.id))
+    .orderBy(...newestFirst(requestLog))
     .limit(limit + 1);
   return page(rows, limit);
 }

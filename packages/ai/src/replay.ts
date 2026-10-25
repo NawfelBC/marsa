@@ -83,21 +83,28 @@ export async function replayAiCall(
   }
   const traceId = newTraceId();
   const key: PromptKey = source.promptKey;
-  const outcome = await callAi(runtime, {
-    ctx: { tenantId: source.tenantId, traceId, crewRoleKey: source.crewRoleKey },
-    promptKey: key,
-    // Validated again by callAi against the prompt's input schema.
-    input: logged.data.promptInput as never,
-    files,
-    memoryScope: logged.data.memoryScope,
-    subject: { type: 'replay', id: source.id },
-    replayOfId: source.id,
-    overrides: {
-      promptVersion: options.promptVersion,
-      model: options.model,
-      tier: options.tier,
-      provider: options.provider,
-    },
-  });
+  let outcome: AiOutcome<unknown>;
+  try {
+    outcome = await callAi(runtime, {
+      ctx: { tenantId: source.tenantId, traceId, crewRoleKey: source.crewRoleKey },
+      promptKey: key,
+      // Validated again by callAi against the prompt's input schema.
+      input: logged.data.promptInput as never,
+      files,
+      memoryScope: logged.data.memoryScope,
+      subject: { type: 'replay', id: source.id },
+      replayOfId: source.id,
+      overrides: {
+        promptVersion: options.promptVersion,
+        model: options.model,
+        tier: options.tier,
+        provider: options.provider,
+      },
+    });
+  } catch (err) {
+    // A missing recording (offline, another version) or an unconfigured provider is a message for the
+    // operator, not a crash.
+    return { ok: false, reason: err instanceof Error ? err.message : 'The replay failed' };
+  }
   return { ok: true, outcome, traceId };
 }

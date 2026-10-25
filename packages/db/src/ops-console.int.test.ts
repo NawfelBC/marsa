@@ -1,4 +1,5 @@
 import { newTraceId, traceShortCode } from '@marsa/core/trace';
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import { recordErrorEvent, recordJobEvent, recordRequest } from './observability';
@@ -148,8 +149,12 @@ beforeAll(async () => {
     .insert(shipments)
     .values({ tenantId: a.id, ref: REF, mode: 'sea_fcl', direction: 'import' });
   await unwrap(db).insert(quotes).values({ tenantId: a.id, number: QUOTE, sourceChannel: 'email' });
-  // Tenant B: one successful call.
+  // Tenant B: one successful call, and a call held by the budget guard (not an AI error).
   await aiCallsRepo.recordAiCall(b.scope, aiRecord(newTraceId(), { costUsd: 0.5 }));
+  await aiCallsRepo.recordAiCall(
+    b.scope,
+    aiRecord(newTraceId(), { errorKind: 'budget_hold', errorMessage: 'Waiting for budget', costUsd: null }),
+  );
 });
 
 describe('overview', () => {
@@ -171,7 +176,7 @@ describe('overview', () => {
     });
     expect(alpha.spendMonthUsd).toBeCloseTo(0.001);
     expect(alpha.oldestPendingAt?.getTime()).toBe(ago(60).getTime());
-    expect(beta).toMatchObject({ failedJobs24h: 0, ai24h: { calls: 1, errors: 0 }, pendingApprovals: 0 });
+    expect(beta).toMatchObject({ failedJobs24h: 0, ai24h: { calls: 2, errors: 0 }, pendingApprovals: 0 });
     expect(beta.spendMonthUsd).toBeCloseTo(0.5);
   });
 
@@ -273,6 +278,24 @@ describe('errors, audit and requests', () => {
     expect(byPrefix.rows[0]!.actorName).toBeTruthy();
     expect((await ops.searchAuditForOps(op, { tenantId: b.id, text: 'OPS-1' })).rows).toEqual([]);
     expect((await ops.searchAuditForOps(op, { tenantId: a.id, action: 'shipment' })).rows).toEqual([]);
+  });
+
+  it('pages through rows that share one microsecond timestamp without skipping any', async () => {
+    const t = await createTestTenant(db);
+    // One statement: every row gets the same now(), with microseconds a millisecond cursor cannot hold.
+    await unwrap(db).execute(sql`
+      insert into audit_log (tenant_id, actor_type, action, summary, trace_id, created_at)
+      select ${t.id}, 'system', 'test.paging', 'row ' || g, ${newTraceId()}, now() - interval '0.000123 seconds'
+      from generate_series(1, 5) g`);
+    const seen: string[] = [];
+    let cursor: string | null = null;
+    for (let i = 0; i < 10; i++) {
+      const page = await ops.searchAuditForOps(op, { tenantId: t.id }, { limit: 2, cursor });
+      seen.push(...page.rows.map((r) => r.summary));
+      cursor = page.nextCursor;
+      if (!cursor) break;
+    }
+    expect(seen.sort()).toEqual(['row 1', 'row 2', 'row 3', 'row 4', 'row 5']);
   });
 
   it('filters the request log by status class and path', async () => {

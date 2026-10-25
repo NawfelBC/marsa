@@ -12,7 +12,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Sea
   const sp = await searchParams;
   const { op, tenantId } = await opsContext(sp);
   const method = param(sp, 'method');
-  const statusClass = numberParam(sp, 'status');
+  const statusClass = numberParam(sp, 'status', { integer: true, max: 5 });
   const to = dateParam(sp, 'to');
   const list = await opsConsoleRepo.listRequests(
     op,

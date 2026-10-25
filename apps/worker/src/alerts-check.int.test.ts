@@ -84,7 +84,8 @@ describe('ops.alerts_check', () => {
       severity: 'warning',
     });
 
-    clock.advanceMs(10 * 60_000);
+    // The 80 % warning is sent once, not every 30 minutes (06 §12).
+    clock.advanceMs(45 * 60_000);
     await job();
     expect(mine()).toHaveLength(1);
 
@@ -93,7 +94,11 @@ describe('ops.alerts_check', () => {
     await job();
     expect(mine().at(-1)?.title).toBe(`Alert: ${tenant!.name}: 105% of this month's AI budget spent`);
 
+    // Over budget: reminded hourly.
     clock.advanceMs(31 * 60_000);
+    await job();
+    expect(mine()).toHaveLength(2);
+    clock.advanceMs(30 * 60_000);
     await job();
     expect(mine()).toHaveLength(3);
 
@@ -118,7 +123,7 @@ describe('ops.alerts_check', () => {
         refPrefix: 'ALU',
         aiConfig: { monthlyBudgetUsd: 1 },
       })
-      .returning({ id: schema.tenants.id });
+      .returning({ id: schema.tenants.id, name: schema.tenants.name });
     await rawDb(db).insert(schema.aiCalls).values({
       tenantId: tenant!.id,
       promptKey: 'message.classify',
@@ -142,6 +147,24 @@ describe('ops.alerts_check', () => {
     expect(await opsAlertsRepo.getAlert(asSystem(db), `ai.budget:${tenant!.id}`)).toMatchObject({
       active: true,
       lastNotifiedAt: null,
+    });
+    // Cleared before the operator ever received it: no "Resolved" message either.
+    await rawDb(db)
+      .update(schema.tenants)
+      .set({ aiConfig: { monthlyBudgetUsd: 1000 } })
+      .where(eq(schema.tenants.id, tenant!.id));
+    const sent: InternalMessage[] = [];
+    await alertsCheckJob({
+      system: () => asSystem(db),
+      clock: fixedClock(new Date()),
+      notifier: { notify: async (m) => (sent.push(m), { emailed: [], notified: [] }) },
+      thresholds: DEFAULT_OPS_THRESHOLDS,
+      appUrl: 'https://marsa.test',
+      log,
+    })();
+    expect(sent.filter((m) => m.title.includes('Resolved') && m.title.includes(tenant!.name))).toEqual([]);
+    expect(await opsAlertsRepo.getAlert(asSystem(db), `ai.budget:${tenant!.id}`)).toMatchObject({
+      active: false,
     });
   });
 });

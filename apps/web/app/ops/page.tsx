@@ -1,6 +1,7 @@
 import { opsAlertsRepo, opsConsoleRepo } from '@marsa/db';
 import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui';
 import type { Metadata } from 'next';
+import { env } from '@/lib/server';
 import { opsContext } from './_lib/context';
 import { opsAgo, opsTime, percent, shortTrace, usd } from './_lib/format';
 import { LEVEL_LABEL, LEVEL_TONE, tenantCards, thresholds, type TenantCard } from './_lib/overview';
@@ -137,6 +138,12 @@ export default async function OpsOverview() {
         title="Overview"
         sub={`${cards.length} ${cards.length === 1 ? 'tenant' : 'tenants'} · ${counts.bad} with problems · ${counts.warn} to look at`}
       />
+      {env().APP_ENV === 'production' && !env().GEMINI_PAID_TIER_CONFIRMED ? (
+        <div className="m-ops-banner" role="alert" style={{ marginBottom: 16 }}>
+          The Gemini paid tier is not confirmed (GEMINI_PAID_TIER_CONFIRMED). AI calls for client tenants are
+          refused; demo tenants still work.
+        </div>
+      ) : null}
       {workerSilent ? (
         <div className="m-ops-banner" role="alert" style={{ marginBottom: 16 }}>
           No worker heartbeat {latestBeat ? `since ${opsTime(latestBeat)}` : 'yet'}. Jobs are not running:

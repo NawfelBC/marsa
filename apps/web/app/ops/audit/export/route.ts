@@ -53,6 +53,8 @@ export const GET = tracedRoute(async (request: NextRequest) => {
       .map(csvCell)
       .join(','),
   );
+  // A cut-off export says so on its last line instead of looking complete.
+  if (rows.length === MAX_ROWS) lines.push(csvCell(`Truncated at ${MAX_ROWS} rows: narrow the filter`));
   return new Response(`${header.join(',')}\n${lines.join('\n')}\n`, {
     headers: {
       'content-type': 'text/csv; charset=utf-8',

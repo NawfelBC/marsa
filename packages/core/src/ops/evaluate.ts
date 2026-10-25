@@ -241,12 +241,22 @@ export interface AlertPlan {
   resolve: StoredAlert[];
 }
 
-/** Deduplication (07 §5): an active alert re-fires at most once per refire window. */
+/**
+ * How often an active alert is sent again: every 30 minutes by default (07 §5); the budget warning
+ * once, and the budget overrun hourly (06 §12). null means never again while it stays active.
+ */
+export function refireMinutesFor(c: AlertCondition, t: OpsThresholds): number | null {
+  if (c.alertKey === 'ai.budget')
+    return c.severity === 'warning' ? null : t.alerts.aiBudget.criticalRefireMinutes;
+  return t.alerts.refireMinutes;
+}
+
+/** Deduplication (07 §5): an active alert re-fires at most once per its refire window. */
 export function planAlerts(
   active: StoredAlert[],
   conditions: AlertCondition[],
   now: Date,
-  refireMinutes: number,
+  refireMinutes: (c: AlertCondition) => number | null,
 ): AlertPlan {
   const byKey = new Map(active.map((a) => [a.key, a]));
   const current = new Set(conditions.map((c) => c.key));
@@ -254,11 +264,12 @@ export function planAlerts(
   for (const c of conditions) {
     const stored = byKey.get(c.key);
     const escalated = stored?.severity === 'warning' && c.severity === 'critical';
+    const every = refireMinutes(c);
     const due =
       !stored ||
       !stored.lastNotifiedAt ||
       escalated ||
-      now.getTime() - stored.lastNotifiedAt.getTime() >= refireMinutes * 60_000;
+      (every !== null && now.getTime() - stored.lastNotifiedAt.getTime() >= every * 60_000);
     (due ? plan.notify : plan.quiet).push(c);
   }
   return plan;
