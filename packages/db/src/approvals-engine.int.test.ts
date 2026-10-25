@@ -188,6 +188,37 @@ describe('approveApproval', () => {
     });
   });
 
+  it('refuses a quote whose rates expired while it waited', async () => {
+    const [q] = await unwrap(db)
+      .insert(quotes)
+      .values({
+        tenantId: t.id,
+        number: `Q-${newTraceId().slice(-5)}`,
+        sourceChannel: 'email',
+        validUntil: '2020-01-31',
+      })
+      .returning({ id: quotes.id });
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Stale quote',
+        payload: { quoteId: q!.id, message: email() },
+        subjectType: 'quote',
+        subjectId: q!.id,
+        amountMinor: 1000,
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    expect(await decide(id, staff)).toMatchObject({
+      ok: false,
+      code: 'rates_expired',
+      message: 'Rates expired on 31 Jan. Re-price?',
+    });
+  });
+
   it('a draft-only crew member makes the decision "copied"', async () => {
     const other = await createTestTenant(db);
     await unwrap(db)

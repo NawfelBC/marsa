@@ -6,7 +6,7 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** **M4 — Approvals engine and outbound channels** (starting). M0–M3 complete.
 - **Last verified state:** M3 gate passed and the independent review is fixed (see the M3 log); all checks green locally and in CI; `pnpm eval` on live Gemini meets thresholds (docs/evals/2026-10-25-message.classify.md).
-- **Next concrete step:** M4 task 1 (approval kinds with payload schemas, `createApproval` with priority, required role and idempotency).
+- **Next concrete step:** M4 gate check and review ritual (task 10), then M5 (inbound email and the Operations Coordinator).
 
 ## M4 plan — Approvals engine and outbound channels
 
@@ -14,15 +14,15 @@ Gate (11-milestones.md): create a test approval → approve → message appears 
 
 | # | Task | Where | Tests | Status |
 |---|---|---|---|---|
-| 1 | Approval kinds: zod payload schema per kind (02 §2.5.2), `createApproval` (idempotency key, priority rules 02 §2.5.1, required role from rules and amount, department), cancellation (D10) | `packages/core/src/approvals`, `packages/db` | unit + integration | todo |
-| 2 | Decisions: approve (role and limit, pending, not expired, optimistic lock on the subject, idempotent repeat by the same user), edit then approve (schema validation, `original_payload`, diff, `edited`), reject with reason chips, `draft_only` → copied, concurrency (two approves, one execution) | `apps/web/app/app/approvals/actions.ts`, `packages/db` | integration + e2e | todo |
-| 3 | Executor `approval.execute`: `SELECT … FOR UPDATE`, `executing`, adapter call with `approval.id` as idempotency key, `executed`/`failed`, 3 retries with backoff, final failure → notification + operator alert, audit + timeline; architecture test: external send methods only in the executor | `apps/worker/src/jobs`, `packages/integrations` | integration + architecture | todo |
-| 4 | Outbound adapters: email demo outbox (+ Mailpit forwarding in dev), Graph send/reply behind config, WhatsApp simulator and Cloud API send, `outbound_messages` records; `/ops/demo` outbox view | `packages/integrations/src/adapters/*`, `apps/web/app/ops/demo` | contract + e2e | todo |
-| 5 | Approvals screens: queue (department pills with counts, locked items "Needs {role}", priority order, keyboard j/k/a/e/r and /, legend), detail frame per kind with evidence, checks and draft editor; send_quote as designed (Q-1194); mobile one per screen with sticky action bar; "Sending… / Sent 09:44" | `apps/web/app/app/approvals` | e2e 1440 + 390, axe | todo |
-| 6 | Notifications: approvals assigned to a role/department, failures, mentions (bell) | `packages/db`, web shell | integration + e2e | todo |
-| 7 | Memory capture: an edited approval creates a `memory_items` example (original vs final diff, prompt key); "wrong" reject reasons create candidates | `packages/db/src/repos/memory.ts` | integration | todo |
-| 8 | `approvals.expire` hourly; expired cannot be approved | worker | integration | todo |
-| 9 | Operator WhatsApp alerts through the simulator (B45 follow-up) | worker | integration | todo |
+| 1 | Approval kinds: zod payload schema per kind (02 §2.5.2), `createApproval` (idempotency key, priority rules 02 §2.5.1, required role from rules and amount, department), cancellation (D10) | `packages/core/src/approvals`, `packages/db` | unit + integration | done: `approval-kinds`, `createApproval`, isolation cases |
+| 2 | Decisions: approve (role and limit, pending, not expired, optimistic lock on the subject, idempotent repeat by the same user), edit then approve (schema validation, `original_payload`, diff, `edited`), reject with reason chips, `draft_only` → copied, concurrency (two approves, one execution) | `apps/web/app/app/approvals/actions.ts`, `packages/db` | integration + e2e | done: engine tests (concurrency, limits, edits, expiry, subject lock, expired rates), actions, e2e |
+| 3 | Executor `approval.execute`: `SELECT … FOR UPDATE`, `executing`, adapter call with `approval.id` as idempotency key, `executed`/`failed`, 3 retries with backoff, final failure → notification + operator alert, audit + timeline; architecture test: external send methods only in the executor | `apps/worker/src/jobs`, `packages/integrations` | integration + architecture | done: `approval-execute`, sent-once guarantee, architecture test |
+| 4 | Outbound adapters: email demo outbox (+ Mailpit forwarding in dev), Graph send/reply behind config, WhatsApp simulator and Cloud API send, `outbound_messages` records; `/ops/demo` outbox view | `packages/integrations/src/adapters/*`, `apps/web/app/ops/demo` | contract + e2e | done: demo email (+ Mailpit forwarding), simulator, Graph, WhatsApp Cloud (MSW contract tests), `/ops/demo/outbox` |
+| 5 | Approvals screens: queue (department pills with counts, locked items "Needs {role}", priority order, keyboard j/k/a/e/r and /, legend), detail frame per kind with evidence, checks and draft editor; send_quote as designed (Q-1194); mobile one per screen with sticky action bar; "Sending… / Sent 09:44" | `apps/web/app/app/approvals` | e2e 1440 + 390, axe | done: `e2e/m4.spec.ts`, seed drafts and Q-1194 evidence |
+| 6 | Notifications: approvals assigned to a role/department, failures, mentions (bell) | `packages/db`, web shell | integration + e2e | done: `proposeApproval` (assigned), executor (failed); mentions deferred (B47) |
+| 7 | Memory capture: an edited approval creates a `memory_items` example (original vs final diff, prompt key); "wrong" reject reasons create candidates | `packages/db/src/repos/memory.ts` | integration | done: in the decision transaction |
+| 8 | `approvals.expire` hourly; expired cannot be approved | worker | integration | done: `approvals.expire` |
+| 9 | Operator WhatsApp alerts through the simulator (B45 follow-up) | worker | integration | deferred to M10 (B47) |
 | 10 | Gate verification and review ritual | | | todo |
 
 ## M3 plan — AI layer and Operator Console foundation
