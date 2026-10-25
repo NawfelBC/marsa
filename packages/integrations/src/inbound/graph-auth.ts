@@ -14,13 +14,110 @@ export interface GraphAppCredentials {
 
 const AUTHORITY = 'https://login.microsoftonline.com';
 
-export function adminConsentUrl(input: { clientId: string; redirectUri: string; state: string }): string {
+/** Step 2 of connecting (B52): the administrator grants the app permissions for their own directory. */
+export function adminConsentUrl(input: {
+  clientId: string;
+  redirectUri: string;
+  state: string;
+  directoryId: string;
+}): string {
   const q = new URLSearchParams({
     client_id: input.clientId,
     redirect_uri: input.redirectUri,
     state: input.state,
+    scope: 'https://graph.microsoft.com/.default',
   });
-  return `${AUTHORITY}/organizations/v2.0/adminconsent?${q}&scope=${encodeURIComponent('https://graph.microsoft.com/.default')}`;
+  return `${AUTHORITY}/${encodeURIComponent(input.directoryId)}/v2.0/adminconsent?${q}`;
+}
+
+/** Step 1 of connecting (B52): a Microsoft sign-in, which proves which directory the person belongs to. */
+export function signInUrl(input: {
+  clientId: string;
+  redirectUri: string;
+  state: string;
+  nonce: string;
+}): string {
+  const q = new URLSearchParams({
+    client_id: input.clientId,
+    response_type: 'code',
+    response_mode: 'query',
+    redirect_uri: input.redirectUri,
+    scope: 'openid profile email',
+    state: input.state,
+    nonce: input.nonce,
+    prompt: 'select_account',
+  });
+  return `${AUTHORITY}/organizations/oauth2/v2.0/authorize?${q}`;
+}
+
+export interface VerifiedSignIn {
+  directoryId: string;
+  name: string | null;
+  username: string | null;
+}
+
+/**
+ * Redeems the sign-in code at Microsoft's token endpoint and reads the id token. The token comes straight
+ * from Microsoft over TLS in exchange for our client secret, so its issuer is proven by the connection
+ * itself (OpenID Connect Core 3.1.3.7, item 6); the audience, nonce, expiry and issuer are still checked.
+ * The directory id (`tid`) is the one the person really signed in to: never taken from a URL.
+ */
+export async function redeemSignIn(
+  creds: GraphAppCredentials,
+  input: { code: string; redirectUri: string; nonce: string; now: Date },
+): Promise<VerifiedSignIn> {
+  const base = creds.authorityBase ?? AUTHORITY;
+  const res = await fetch(`${base}/organizations/oauth2/v2.0/token`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'authorization_code',
+      client_id: creds.clientId,
+      client_secret: creds.clientSecret,
+      code: input.code,
+      redirect_uri: input.redirectUri,
+      scope: 'openid profile email',
+    }),
+    signal: AbortSignal.timeout(15_000),
+  });
+  const body = (await res.json().catch(() => ({}))) as { id_token?: string; error?: string };
+  if (!res.ok || !body.id_token)
+    throw new GraphAuthError(`Microsoft sign-in failed (${res.status} ${body.error ?? ''})`, true);
+  const part = body.id_token.split('.')[1];
+  if (!part) throw new GraphAuthError('Microsoft returned a malformed id token', true);
+  const claims = JSON.parse(Buffer.from(part, 'base64url').toString('utf8')) as Record<string, unknown>;
+  const tid = typeof claims.tid === 'string' ? claims.tid : '';
+  const valid =
+    claims.aud === creds.clientId &&
+    claims.nonce === input.nonce &&
+    typeof claims.exp === 'number' &&
+    claims.exp * 1000 > input.now.getTime() &&
+    /^[0-9a-f-]{36}$/i.test(tid) &&
+    claims.iss === `https://login.microsoftonline.com/${tid}/v2.0`;
+  if (!valid)
+    throw new GraphAuthError('Microsoft returned an id token that does not match this sign-in', true);
+  return {
+    directoryId: tid.toLowerCase(),
+    name: typeof claims.name === 'string' ? claims.name : null,
+    username: typeof claims.preferred_username === 'string' ? claims.preferred_username : null,
+  };
+}
+
+/** The directory's verified domains (Graph `/organization`), which bound the mailboxes Marsa may read. */
+export async function verifiedDomains(
+  token: string,
+  baseUrl = 'https://graph.microsoft.com/v1.0',
+): Promise<string[]> {
+  const res = await fetch(`${baseUrl}/organization?$select=verifiedDomains`, {
+    headers: { authorization: `Bearer ${token}` },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok)
+    throw new GraphAuthError(`Microsoft Graph refused /organization (${res.status})`, res.status === 403);
+  const body = (await res.json()) as { value?: Array<{ verifiedDomains?: Array<{ name?: string }> }> };
+  return (body.value ?? []).flatMap((o) =>
+    (o.verifiedDomains ?? []).map((d) => d.name?.toLowerCase()).filter((d): d is string => !!d),
+  );
 }
 
 export class GraphAuthError extends Error {

@@ -55,10 +55,8 @@ describe('ingestEmail', () => {
     const again = await ingestEmail({ scope: t.scope, storage }, { connectionId, mailboxId: null }, mail);
     const third = await ingestEmail({ scope: t.scope, storage }, { connectionId, mailboxId: null }, mail);
     expect(first.created).toBe(true);
-    expect([again, third]).toEqual([
-      { id: first.id, created: false },
-      { id: first.id, created: false },
-    ]);
+    for (const repeat of [again, third])
+      expect(repeat).toMatchObject({ id: first.id, created: false, status: 'new' });
     const [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, first.id));
     expect(m).toMatchObject({
       fromAddress: 'sana@bluewave-logistics.in',
@@ -179,5 +177,51 @@ describe('ingestEmail', () => {
     expect(m).toMatchObject({ connectionId, subject: 'Rates please' });
     const other = await createTestTenant(db);
     expect(await deliverDemoEmail({ scope: other.scope, storage: new FakeStorage() }, email())).toBeNull();
+  });
+
+  it('an attachment that cannot be downloaded never blocks the email (B52)', async () => {
+    const reader = {
+      adapter: 'test',
+      listNewMessages: async () => ({
+        ok: true as const,
+        value: { messages: [], nextCursor: '', more: false },
+      }),
+      getAttachment: async () => ({
+        ok: false as const,
+        error: { kind: 'rejected' as const, message: 'Graph refused the item (400)', retryable: false },
+      }),
+    };
+    const { id, created } = await ingestEmail(
+      { scope: t.scope, storage: new FakeStorage(), reader },
+      { connectionId, mailboxId: null },
+      email({
+        attachments: [
+          {
+            id: 'event',
+            filename: 'Meeting.eml',
+            contentType: 'message/rfc822',
+            sizeBytes: 900,
+            isInline: false,
+            contentId: null,
+            bytes: null,
+          },
+          {
+            id: null,
+            filename: 'invoice.pdf',
+            contentType: 'application/pdf',
+            sizeBytes: 4,
+            isInline: false,
+            contentId: null,
+            bytes: bytes('%PDF'),
+          },
+        ],
+      }),
+    );
+    expect(created).toBe(true);
+    expect((await filesOf(id)).map((f) => f.filename)).toEqual(['invoice.pdf']);
+    const [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, id));
+    expect(m!.ingestNotes).toEqual([
+      'Meeting.eml could not be downloaded: Attachment Meeting.eml: Graph refused the item (400)',
+    ]);
   });
 });

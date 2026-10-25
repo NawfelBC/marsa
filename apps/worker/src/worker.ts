@@ -27,6 +27,8 @@ import {
   BATCH_JOB,
   batchSummaryJob,
   mailSyncJob,
+  messagesRecoverJob,
+  RECOVER_MESSAGES_JOB,
   RENEW_JOB,
   subscriptionsRenewJob,
   SYNC_JOB,
@@ -181,6 +183,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[RENEW_JOB].retryLimit },
           subscriptionsRenewJob(mail),
+        );
+        handlers[RECOVER_MESSAGES_JOB] = wrapHandler(
+          RECOVER_MESSAGES_JOB,
+          { log, system },
+          { retryLimit: JOBS[RECOVER_MESSAGES_JOB].retryLimit, recordSuccess: false },
+          messagesRecoverJob(mail),
         );
         handlers[BATCH_JOB] = wrapHandler(
           BATCH_JOB,

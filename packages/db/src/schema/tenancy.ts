@@ -173,6 +173,10 @@ export const connections = pgTable(
   },
   (t) => [
     index('connections_tenant_idx').on(t.tenantId, t.kind),
+    // One Marsa tenant per Microsoft directory (B52): another tenant can never claim it.
+    uniqueIndex('connections_outlook_directory_uq')
+      .on(sql`(${t.config}->>'directoryId')`)
+      .where(sql`${t.kind} = 'outlook' and ${t.config} ? 'directoryId'`),
     enumCheck('connections_kind_check', t.kind, CONNECTION_KINDS),
     enumCheck('connections_status_check', t.status, CONNECTION_STATUSES),
   ],

@@ -10,7 +10,7 @@ import type { InboundEmail } from './types';
 export async function deliverDemoEmail(
   deps: { scope: TenantDb; storage: FileStorage },
   email: InboundEmail,
-): Promise<{ id: string; created: boolean } | null> {
+): Promise<{ id: string; created: boolean; duplicate: boolean; status: string } | null> {
   const [connection] = await messagesRepo.connectionsOf(deps.scope, ['demo_email']);
   if (!connection) return null;
   return ingestEmail(deps, { connectionId: connection.id, mailboxId: null }, email);

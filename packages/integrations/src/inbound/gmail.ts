@@ -87,13 +87,15 @@ export class GmailMailboxReader implements MailboxReader {
       const profile = (await r.value.json()) as { historyId: string };
       return ok({ messages: [], nextCursor: profile.historyId, more: false });
     }
+    // The cursor is a history id, or "historyId|pageToken" while a long history is read page by page.
+    const [startHistoryId, startPage] = cursor.split('|') as [string, string | undefined];
     const ids: Array<{ id: string; threadId: string | null }> = [];
-    let pageToken: string | undefined;
-    let historyId = cursor;
+    let pageToken: string | undefined = startPage;
+    let historyId = startHistoryId;
     const maxPages = this.config.maxPages ?? 10;
     for (let page = 0; page < maxPages; page++) {
       const q = new URLSearchParams({
-        startHistoryId: cursor,
+        startHistoryId,
         historyTypes: 'messageAdded',
         labelId: 'INBOX',
         maxResults: '100',
@@ -137,8 +139,12 @@ export class GmailMailboxReader implements MailboxReader {
       }
       messages.push(parsed);
     }
-    // Pages left over (very busy mailbox) are read next run from the same history id.
-    return ok({ messages, nextCursor: pageToken ? cursor : historyId, more: Boolean(pageToken) });
+    // Pages left over (a very busy mailbox): the next run continues from the next page, never from the start.
+    return ok({
+      messages,
+      nextCursor: pageToken ? `${startHistoryId}|${pageToken}` : historyId,
+      more: Boolean(pageToken),
+    });
   }
 
   async getAttachment(): Promise<Result<Uint8Array, IntegrationError>> {

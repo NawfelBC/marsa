@@ -41,6 +41,8 @@ export class DemoEmailAdapter implements EmailSender {
         connectionId: this.connectionId,
         channel: 'email',
         externalId,
+        // A reply quoting this Message-ID inherits the shipment, as with a real mailbox.
+        internetMessageId: `<${externalId.replace(/[^A-Za-z0-9.:-]/g, '-')}@demo.marsa.local>`,
         fromAddress: email.fromAddress,
         to: email.to.map((r) => r.email),
         cc: email.cc.map((r) => r.email),

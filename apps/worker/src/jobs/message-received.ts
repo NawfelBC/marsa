@@ -1,7 +1,7 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { AiUnavailable, processMessage, type Downstream } from '@marsa/crew';
-import { forTenant, inboxRepo, systemContext, tenantsRepo, type Db } from '@marsa/db';
+import { forTenant, inboxRepo, mailSyncRepo, systemContext, tenantsRepo, type Db } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import { isJobName, type JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
@@ -40,6 +40,14 @@ export function messageReceivedJob(deps: MessageJobDeps) {
     const data = Payload.parse(job.data);
     const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'operations_coordinator'));
     if ((await tenantsRepo.crewMode(scope, 'operations_coordinator')) === 'off') {
+      // Visible, and picked up again by messages.recover once the coordinator is on (B52).
+      await inboxRepo.applyProcessing(
+        scope,
+        data.messageId,
+        { status: 'new', processingError: mailSyncRepo.CREW_OFF_NOTE },
+        undefined,
+        { onlyIfNew: true },
+      );
       deps.log.info({ event: 'message.skipped', reason: 'crew_off', messageId: data.messageId });
       return;
     }
@@ -55,11 +63,21 @@ export function messageReceivedJob(deps: MessageJobDeps) {
       );
       if (outcome.kind === 'processed') downstream = outcome.downstream;
     } catch (error) {
-      if (error instanceof AiUnavailable && job.retryCount >= deps.retryLimit) {
-        await inboxRepo.applyProcessing(scope, data.messageId, {
-          status: 'new',
-          processingError: WAITING_FOR_AI,
-        });
+      if (job.retryCount >= deps.retryLimit) {
+        // The last attempt: the message shows why it waits, in the inbox and on Mission Control.
+        const reason =
+          error instanceof AiUnavailable
+            ? WAITING_FOR_AI
+            : `Processing failed: ${error instanceof Error ? error.message : String(error)}`.slice(0, 500);
+        await inboxRepo.applyProcessing(
+          scope,
+          data.messageId,
+          { status: 'new', processingError: reason },
+          undefined,
+          {
+            onlyIfNew: true,
+          },
+        );
       }
       throw error;
     }

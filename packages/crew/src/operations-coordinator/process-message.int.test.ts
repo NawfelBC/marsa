@@ -225,14 +225,14 @@ describe('reference and thread links (steps 4–5)', () => {
       bodyText: 'New booking for this customer: KCS-10342 departs Friday.',
     });
     const { message } = await run(moved, { classify: classification() });
-    // Both refs are tenant refs (same strength), so the thread settles the tie for KCS-10318…
-    expect(message.shipmentId).toBe(s1);
+    // The subject keeps the old reference; the new text names the new booking, which wins (B52).
+    expect(message.shipmentId).toBe(s2);
     const forwarded = await receive({
       threadExternalId: thread,
       subject: 'Fwd: docs',
       bodyText: 'Please file under B/L MEDU7724519.',
     });
-    // …while a strong reference to another shipment wins over the thread.
+    // A strong reference to another shipment wins over the thread.
     expect((await run(forwarded, { classify: classification() })).message).toMatchObject({
       shipmentId: s2,
       linkMethod: 'reference_match',
@@ -407,5 +407,70 @@ describe('classification and the AI link fallback (steps 6–7)', () => {
       classify: classification({ classification: 'document_submission' }),
     });
     expect(outcome).toMatchObject({ downstream: [{ job: 'document.extract' }] });
+  });
+});
+
+describe('review fixes (B52)', () => {
+  it('an AI pick among other customers’ shipments is only a suggestion', async () => {
+    const id = await receive({
+      fromAddress: 'someone@unknown-co.test',
+      fromName: 'Unknown',
+      subject: 'Status?',
+      bodyText: 'Any news?',
+    });
+    const { outcome, message } = await run(id, {
+      classify: classification({ classification: 'customer_query' }),
+      link: { shipmentId: s2, confidence: 0.95, reason: 'Looks similar' },
+    });
+    expect(message).toMatchObject({ status: 'needs_review', shipmentId: null });
+    if (outcome.kind !== 'processed') throw new Error('expected processed');
+    const approval = await approvalsRepo.getApproval(t.scope, outcome.approvalId!);
+    expect(approval!.payload.chosenShipmentId).toBe(s2);
+  });
+
+  it('an unsure "automatic reply" does not hide the email', async () => {
+    const id = await receive({
+      subject: 'Re: arrival',
+      bodyText: 'This is not an automatic reply, we need the DO today!',
+    });
+    const { message } = await run(id, { classify: classification({ isAutoReply: true, confidence: 0.5 }) });
+    expect(message.status).toBe('needs_review');
+  });
+
+  it('ignores delivery failures and copies of Marsa’s own emails without asking the AI', async () => {
+    const ndr = await receive({ fromAddress: 'mailer-daemon@kcs.test', subject: 'Undeliverable: KCS-10318' });
+    const own = await receive({ headers: { 'x-marsa-approval-id': 'appr:0' }, subject: 'Chase KCS-10342' });
+    const a = await run(ndr, {});
+    const b = await run(own, {});
+    expect(a.outcome).toMatchObject({ kind: 'ignored', reason: 'delivery_failure' });
+    expect(a.message.classification).toBe('other');
+    expect(b.outcome).toMatchObject({ kind: 'ignored', reason: 'sent_by_marsa', shipmentId: s2 });
+    expect([...a.calls, ...b.calls]).toEqual([]);
+  });
+
+  it('an unsure classification goes to a person even when a reference placed it', async () => {
+    const id = await receive({ subject: 'KCS-10318' });
+    const { message } = await run(id, { classify: classification({ confidence: 0.4 }) });
+    expect(message).toMatchObject({ status: 'needs_review', shipmentId: s1, classification: 'other' });
+  });
+
+  it('a person who linked the email while the AI worked keeps the link', async () => {
+    const id = await receive({ subject: 'Slow AI', bodyText: 'Where is our cargo?' });
+    const slow = provider({
+      classify: classification({ classification: 'customer_query' }),
+      link: { shipmentId: null, confidence: 0.1, reason: '' },
+    });
+    const p = {
+      ...slow.p,
+      generateStructured: async (req: StructuredRequest<unknown>) => {
+        await inboxRepo.linkManually(t.scope, { messageId: id, shipmentId: s2, userId: t.owner.id, now });
+        return slow.p.generateStructured(req);
+      },
+    } as LlmProvider;
+    const scope = forTenant(db, systemContext(t.id, newTraceId(), 'operations_coordinator'));
+    const outcome = await processMessage({ scope, ai: runtime(p), notifier, rules: DEFAULT_RULES, now }, id);
+    expect(outcome).toEqual({ kind: 'skipped', reason: 'already_processed' });
+    const [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, id));
+    expect(m).toMatchObject({ status: 'processed', shipmentId: s2, linkMethod: 'manual' });
   });
 });

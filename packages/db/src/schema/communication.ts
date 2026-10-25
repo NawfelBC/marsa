@@ -83,6 +83,11 @@ export const messages = pgTable(
     headers: jsonb().$type<Record<string, string>>().notNull().default({}),
     /** Why the Operations Coordinator ignored it (auto-reply, newsletter, sent by Marsa). */
     ignoredReason: text(),
+    /** What ingestion could not do (an attachment that could not be downloaded), shown on the email page. */
+    ingestNotes: text()
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
     rawStorageKey: text(),
     aiCallIds: uuid()
       .array()

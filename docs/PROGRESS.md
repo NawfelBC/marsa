@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M5 — Inbound email and the Operations Coordinator** (in progress). M0–M4 complete.
-- **Last verified state:** M4 gate passed and the independent review is fixed (see the M4 log, B48); all checks green locally.
-- **Next concrete step:** M5 task 8: gate verification and review ritual (all checks, spec re-read, independent reviewer, walkthrough at 1440/390).
+- **Current milestone:** **M6 — Documentation Officer and document cross-check** (starting). M0–M5 complete.
+- **Last verified state:** M5 gate passed and the independent review is fixed (see the M5 log, B52); all checks green locally.
+- **Next concrete step:** write the M6 plan (02 §3.2, §2.7; 11 M6 gate), then start with the document fixtures generator (PDFs for the golden sets and KCS-10342).
 
 ## M5 plan — Inbound email and the Operations Coordinator
 
@@ -21,7 +21,7 @@ Gate (11-milestones.md): a golden set of ≥ 100 synthetic emails classified and
 | 5 | Mail ingestion: `email/demo` inbox, `email/graph` (OAuth connect, delta sync, webhook with validation and subscription renewal), `email/gmail` behind config; attachments to storage; sanitised HTML; `mail.sync` and `graph.subscriptions_renew` jobs | `packages/integrations/src/inbound`, `apps/web/app/api/webhooks`, worker | MSW contract + integration (webhook twice → one message) | done: readers (Graph, Gmail), `ingestEmail`, `mail.sync` / `graph.subscriptions_renew` / `mail.batch_summary`, webhook, admin-consent connect, Settings › Connections (B50) |
 | 6 | Needs-review list with manual link (a manual link becomes a memory example); shipment detail linked emails; link approval picker | `apps/web/app/app/inbox` | e2e 1440 + 390 | done: `/app/inbox` (emails to sort), `/app/inbox/[id]` (email, link, relink, dismiss, retry), Mission Control chip, shipment emails link to the email page |
 | 7 | Golden set ≥ 100 emails (≥ 15% Arabic or mixed) for classify and link; `message.link_shipment` eval suite; live run ≥ 95% | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | done: 122 classify cases (100% live, v2), 41 link cases (97.6% live, v2), recordings, generator (B51) |
-| 8 | Gate verification and review ritual | | | todo |
+| 8 | Gate verification and review ritual | | | done (see the M5 log) |
 
 ## M4 plan — Approvals engine and outbound channels
 
@@ -118,10 +118,59 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - Nothing blocking. Pushing to GitHub is authorised (B8).
 - **Operator alerts:** set `OPERATOR_ALERT_EMAIL` (and later `OPERATOR_ALERT_WHATSAPP`) in production; without it alerts are stored and shown on /ops but not sent.
 - **Microsoft 365 mail (B50):** in the Entra app registration (the one behind `MS_CLIENT_ID`), make it multi-tenant, add the application permissions `Mail.ReadWrite` and `Mail.Send` (Microsoft Graph), and add the redirect URI `{APP_URL}/api/connect/microsoft/callback`. Webhooks need a public https `APP_URL` (production); until then the 2-minute poll reads mail. Live check pending credentials.
+- **Microsoft 365 hardening (B52):** consider an Exchange `ApplicationAccessPolicy` per client, restricting the app to the shared mailboxes Marsa reads; without it, the app's permissions cover every mailbox in the client's directory, although Marsa only reads the mailboxes added in Settings, on verified domains.
 - **Gmail (optional):** `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for an OAuth client with the `gmail.readonly` scope; no connect screen yet (contract-tested only).
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M5 — Inbound email and the Operations Coordinator · completed 2026-10-25
+
+**Built**
+
+- `@marsa/core`: reference extraction (tenant refs, ISO 6346, AWB mod 7, B/L and booking by keyword or stored value, quotes, custom patterns, Arabic digits, forwarded and reply history), inbound rules (auto-replies, delivery failures, bulk mail, free-mail domains, noise attachments, truncation), link decision and thresholds.
+- `inboxRepo` and `mailSyncRepo`: messages stored once (and copies from a second mailbox ignored), attachments, threads, references, link candidates, senders, guarded processing writes, needs-review list, manual links with memory examples, sync state, subscriptions, Microsoft 365 connections (one tenant per directory, verified domains).
+- Operations Coordinator (`processMessage`, `message.received`): 02 §3.1 steps 2–8 with link approvals for uncertain links; `messages.recover`.
+- Mail ingestion: Graph (verified sign-in plus admin consent, app-only tokens, delta sync with a 7-day first window, webhook subscriptions with renewal), Gmail behind configuration, `ingestEmail` (raw message and attachments to storage, sanitised HTML, attached emails unpacked once, failed attachments noted), demo inbox; `mail.sync`, `graph.subscriptions_renew`, `mail.batch_summary`.
+- Screens: Settings › Connections (connect, mailboxes, status), emails to sort, the email page (link, relink, not about a shipment, retry), Mission Control chip, shipment emails linked to the email page.
+- Golden sets and prompts: 122 `message.classify` cases (19.7% Arabic or mixed), 41 `message.link_shipment` cases, both prompts at v2 (B51), `pnpm fixtures:generate`.
+
+**Verified**
+
+- Gate:
+  - `message.classify` 100% and `message.link_shipment` 97.6% on live Gemini (docs/evals/2026-10-25-*.md);
+  - reference parsers fully covered by deterministic tests;
+  - a webhook delivered three times stores one message (worker test and E2E with three deliveries and one queued sync).
+- Checks: lint (incl. architecture tests), typecheck, unit, integration (db 233, worker 32, crew 23, …), build, 123 E2E tests, offline eval replay of both suites.
+- Walkthrough at 1440 and 390 (docs/screenshots/m5-*.png). Fixed: Mission Control showed the "connect a mailbox" empty state while emails waited to be sorted, and a placeholder showed a demo reference.
+
+**Independent review (20 findings), all fixed except as noted (B52):**
+
+- Fixed:
+  - another company's directory id could be claimed from the query string (verified sign-in, unique directory, verified domains);
+  - messages stranded as `new` (queued whenever still new, recovery job, visible notes);
+  - one bad attachment or message blocked a mailbox;
+  - the first sync read the whole mailbox;
+  - Gmail looped on long histories;
+  - an email cc'd to two mailboxes was processed twice;
+  - Marsa's own copies were not recognised (header);
+  - AI links to other customers' shipments;
+  - old subject references beat new body references (edge case 3);
+  - link approvals were "copied" in draft-only mode;
+  - processing raced with people (guarded writes, unique events);
+  - unsure auto-replies hid emails;
+  - unsure classifications ended as processed;
+  - no truncation note for the AI, and unbounded inputs;
+  - delivery failures were not ignored;
+  - relinking left old timeline events;
+  - Arabic Outlook reply history was kept;
+  - server misconfiguration was reported to the client as "reconnect".
+- Also found while testing: the candidate query failed for unknown senders (`order by 0`); recovered jobs could delay an approval a person was waiting on (priority).
+- Deferred:
+  - entity-based link candidates and thread linking of real Graph sends and quotes (M8);
+  - unsupported formats and protected PDFs (M6);
+  - a logo content-hash list;
+  - reading folders other than Inbox (documented).
 
 ### M4 — Approvals engine and outbound channels · completed 2026-10-25
 

@@ -33,15 +33,27 @@ export async function ingestEmail(
   deps: IngestDeps,
   target: IngestTarget,
   email: InboundEmail,
-): Promise<{ id: string; created: boolean }> {
+): Promise<inboxRepo.StoredMessage> {
   const folder = `tenants/${deps.scope.tenantId}/mail/${sha256(`${target.connectionId}:${email.externalId}`).slice(0, 32)}`;
   let bodyText = email.bodyText ?? htmlToText(email.bodyHtml);
   const attachments: InboundAttachment[] = [];
+  // One attachment that cannot be downloaded never blocks the email, nor the mailbox behind it (B52).
+  const notes: string[] = [];
+  const fetchBytes = async (a: InboundAttachment) => {
+    try {
+      return await bytesOf(deps, email, a);
+    } catch (e) {
+      notes.push(
+        `${a.filename} could not be downloaded: ${e instanceof Error ? e.message : String(e)}`.slice(0, 300),
+      );
+      return null;
+    }
+  };
   for (const a of email.attachments) {
     const handling = attachmentHandling({ filename: a.filename, contentType: a.contentType });
     if (handling === 'skip' || isNoiseAttachment(a)) continue;
     if (handling === 'unpack') {
-      const bytes = await bytesOf(deps, email, a);
+      const bytes = await fetchBytes(a);
       if (!bytes) continue;
       try {
         const inner = await parseMime(bytes, {
@@ -63,7 +75,7 @@ export async function ingestEmail(
 
   const stored: inboxRepo.StoredAttachment[] = [];
   for (const [index, a] of attachments.entries()) {
-    const bytes = await bytesOf(deps, email, a);
+    const bytes = await fetchBytes(a);
     if (!bytes) continue;
     const hash = sha256(bytes);
     const storageKey = `${folder}/${index}-${hash.slice(0, 16)}`;
@@ -102,6 +114,7 @@ export async function ingestEmail(
       receivedAt: email.receivedAt,
       headers: email.headers,
       rawStorageKey,
+      ingestNotes: notes,
     },
     stored,
   );

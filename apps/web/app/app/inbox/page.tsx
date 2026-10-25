@@ -1,5 +1,5 @@
 import { agoLabel } from '@marsa/core/metrics';
-import { inboxRepo } from '@marsa/db';
+import { inboxRepo, mailSyncRepo } from '@marsa/db';
 import {
   Card,
   CardHeader,
@@ -25,7 +25,11 @@ export const metadata: Metadata = { title: 'Emails to sort' };
 type Row = Awaited<ReturnType<typeof inboxRepo.needsReview>>[number];
 
 function reason(m: Row): { tone: 'warn' | 'muted' | 'crit'; text: string } {
-  if (m.status === 'new') return { tone: 'muted', text: 'Waiting for AI' };
+  if (m.status === 'new')
+    return {
+      tone: 'muted',
+      text: m.processingError === mailSyncRepo.CREW_OFF_NOTE ? 'Coordinator switched off' : 'Waiting for AI',
+    };
   if (m.status === 'failed') return { tone: 'crit', text: 'Could not be read' };
   if (m.classification === 'other' || !m.classification) return { tone: 'warn', text: 'Unsure what it is' };
   return { tone: 'warn', text: 'Which shipment?' };

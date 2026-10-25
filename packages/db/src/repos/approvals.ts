@@ -1,4 +1,5 @@
 import {
+  EXTERNAL_KINDS,
   expiresAtFor,
   mergeEdit,
   outboundMessages as draftsOf,
@@ -503,7 +504,8 @@ export async function approveApproval(
       .from(tenantCrew)
       .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, a.crewRoleKey)))
       .limit(1);
-    const status = crew?.mode === 'draft_only' ? 'copied' : 'approved';
+    // Draft-only is about what leaves the building (02 §2.5): an internal decision (a link) still applies.
+    const status = crew?.mode === 'draft_only' && EXTERNAL_KINDS.includes(a.kind) ? 'copied' : 'approved';
     if (status === 'copied' && input.quick) {
       return {
         ok: false,

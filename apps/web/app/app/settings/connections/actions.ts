@@ -47,7 +47,9 @@ export const addMailboxAction = tracedAction(
         message:
           result.reason === 'duplicate'
             ? 'This mailbox is already connected.'
-            : 'Connect Microsoft 365 first.',
+            : result.reason === 'domain'
+              ? 'This address is not on one of your Microsoft 365 domains.'
+              : 'Connect Microsoft 365 first.',
       };
     }
     revalidatePath('/app/settings/connections');

@@ -1,8 +1,8 @@
 import type { MailboxPurpose } from '@marsa/core/enums';
-import { and, eq, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { withAudit, writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type SystemDb, type TenantDb } from '../scope';
-import { connections, mailboxes } from '../schema';
+import { connections, mailboxes, messages, tenantCrew } from '../schema';
 
 // Mailboxes and their sync state (02 §3.1 step 1, 04 §5 mail.sync): which mailboxes to sync, the
 // delta cursor (advanced only after a batch is stored), Graph subscriptions, connection health, and the
@@ -25,6 +25,37 @@ export async function activeMailboxes(system: SystemDb) {
         inArray(connections.kind, [...MAIL_KINDS]),
       ),
     );
+}
+
+/** Shown on emails stored while the Operations Coordinator is off; they are processed once it is on. */
+export const CREW_OFF_NOTE =
+  'The Operations Coordinator is switched off: this email waits until it is switched on';
+
+/**
+ * Inbound messages still `new` after `before` that no job will pick up (a sync interrupted between
+ * storing and queueing, a coordinator switched back on, B52), oldest first. Messages waiting for the AI
+ * after their last retry are left to a person's "Try again".
+ */
+export async function newMessagesToRetry(system: SystemDb, before: Date, limit = 200) {
+  // cross-tenant: recovery covers every tenant.
+  return unwrap(system)
+    .select({ id: messages.id, tenantId: messages.tenantId })
+    .from(messages)
+    .leftJoin(
+      tenantCrew,
+      and(eq(tenantCrew.tenantId, messages.tenantId), eq(tenantCrew.roleKey, 'operations_coordinator')),
+    )
+    .where(
+      and(
+        eq(messages.direction, 'inbound'),
+        eq(messages.status, 'new'),
+        lte(messages.createdAt, before),
+        or(isNull(messages.processingError), eq(messages.processingError, CREW_OFF_NOTE)),
+        or(isNull(tenantCrew.mode), ne(tenantCrew.mode, 'off')),
+      ),
+    )
+    .orderBy(asc(messages.createdAt))
+    .limit(limit);
 }
 
 /** The mailbox a Graph notification is for (the webhook knows only the subscription id). */
@@ -180,60 +211,83 @@ export async function listMailConnections(scope: TenantDb) {
   return conns.map((c) => ({ ...c, mailboxes: boxes.filter((b) => b.connectionId === c.id) }));
 }
 
+export type ConnectResult = { ok: true; id: string } | { ok: false; reason: 'taken' };
+
+const isUniqueViolation = (e: unknown): boolean => {
+  const err = e as { code?: unknown; cause?: { code?: unknown } } | null;
+  return err?.code === '23505' || err?.cause?.code === '23505';
+};
+
 /**
- * Microsoft 365 connected by an administrator's consent (B50): one Outlook connection per tenant, keyed
- * by the client's directory id. Reconnecting the same directory heals an `error` connection.
+ * Microsoft 365 connected for the directory a verified sign-in proved (B52): one Outlook connection per
+ * tenant, keyed by the client's directory id, and one tenant per directory (a unique index refuses a
+ * second tenant, `taken`). The directory's verified domains bound the mailboxes that may be added.
+ * Reconnecting the same directory heals an `error` connection.
  */
 export async function connectMicrosoft(
   scope: TenantDb,
-  input: { directoryId: string; displayName: string; at: Date },
-): Promise<string> {
-  return withAudit(
-    scope,
-    (id: string) => ({
-      action: 'connection.connected',
-      summary: `Connected ${input.displayName}`,
-      subjectType: 'connection',
-      subjectId: id,
-      details: { kind: 'outlook', directoryId: input.directoryId },
-    }),
-    async (tx) => {
-      const [existing] = await unwrap(tx)
-        .select({ id: connections.id })
-        .from(connections)
-        .where(tenantWhere(tx, connections.tenantId, eq(connections.kind, 'outlook')))
-        .limit(1);
-      if (existing) {
-        await unwrap(tx)
-          .update(connections)
-          .set({
+  input: { directoryId: string; displayName: string; verifiedDomains: string[]; at: Date },
+): Promise<ConnectResult> {
+  const config = {
+    directoryId: input.directoryId,
+    verifiedDomains: [...new Set(input.verifiedDomains.map((d) => d.toLowerCase()))],
+  };
+  try {
+    const id = await withAudit(
+      scope,
+      (connectionId: string) => ({
+        action: 'connection.connected',
+        summary: `Connected ${input.displayName}`,
+        subjectType: 'connection',
+        subjectId: connectionId,
+        details: { kind: 'outlook', ...config },
+      }),
+      async (tx) => {
+        const [existing] = await unwrap(tx)
+          .select({ id: connections.id })
+          .from(connections)
+          .where(tenantWhere(tx, connections.tenantId, eq(connections.kind, 'outlook')))
+          .limit(1);
+        if (existing) {
+          await unwrap(tx)
+            .update(connections)
+            .set({
+              status: 'connected',
+              lastError: null,
+              config,
+              displayName: input.displayName,
+              updatedAt: input.at,
+            })
+            .where(tenantWhere(tx, connections.tenantId, eq(connections.id, existing.id)));
+          return existing.id;
+        }
+        const [row] = await unwrap(tx)
+          .insert(connections)
+          .values({
+            tenantId: tx.tenantId,
+            kind: 'outlook',
             status: 'connected',
-            lastError: null,
-            config: { directoryId: input.directoryId },
             displayName: input.displayName,
-            updatedAt: input.at,
+            config,
           })
-          .where(tenantWhere(tx, connections.tenantId, eq(connections.id, existing.id)));
-        return existing.id;
-      }
-      const [row] = await unwrap(tx)
-        .insert(connections)
-        .values({
-          tenantId: tx.tenantId,
-          kind: 'outlook',
-          status: 'connected',
-          displayName: input.displayName,
-          config: { directoryId: input.directoryId },
-        })
-        .returning({ id: connections.id });
-      return row!.id;
-    },
-  );
+          .returning({ id: connections.id });
+        return row!.id;
+      },
+    );
+    return { ok: true, id };
+  } catch (e) {
+    if (isUniqueViolation(e)) return { ok: false, reason: 'taken' };
+    throw e;
+  }
 }
 
 export type AddMailboxResult =
-  { ok: true; id: string } | { ok: false; reason: 'no_connection' | 'duplicate' };
+  { ok: true; id: string } | { ok: false; reason: 'no_connection' | 'duplicate' | 'domain' };
 
+/**
+ * Adds a mailbox to read. On Microsoft 365 the address must be on one of the directory's verified
+ * domains (B52): an owner cannot point Marsa at a mailbox of another company.
+ */
 export async function addMailbox(
   scope: TenantDb,
   input: { kind: MailKind; address: string; purpose: MailboxPurpose },
@@ -241,11 +295,17 @@ export async function addMailbox(
   const address = input.address.trim().toLowerCase();
   return inTransaction(scope, async (tx): Promise<AddMailboxResult> => {
     const [conn] = await unwrap(tx)
-      .select({ id: connections.id })
+      .select({ id: connections.id, config: connections.config })
       .from(connections)
       .where(tenantWhere(tx, connections.tenantId, eq(connections.kind, input.kind)))
       .limit(1);
     if (!conn) return { ok: false, reason: 'no_connection' };
+    if (input.kind === 'outlook') {
+      const domains = Array.isArray(conn.config.verifiedDomains)
+        ? (conn.config.verifiedDomains as unknown[])
+        : [];
+      if (!domains.includes(address.split('@')[1] ?? '')) return { ok: false, reason: 'domain' };
+    }
     const [row] = await unwrap(tx)
       .insert(mailboxes)
       .values({ tenantId: tx.tenantId, connectionId: conn.id, address, purpose: input.purpose })
