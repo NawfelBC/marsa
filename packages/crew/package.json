@@ -9,7 +9,8 @@
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:integration": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
     "@marsa/core": "workspace:*",

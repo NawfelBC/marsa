@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canDecide, requiredRoleFor } from './approvals';
+import { approvalRecipients, canDecide, requiredRoleFor } from './approvals';
 import { canEditSettings, canManageTeam, canUseOperatorConsole, hasAtLeast } from './roles';
 import { DEFAULT_RULES, parseRules } from './rules';
 
@@ -125,5 +125,60 @@ describe('roles', () => {
     expect(canEditSettings({ role: 'owner', department: null }, 'all')).toBe(true);
     expect(canUseOperatorConsole('operator')).toBe(true);
     expect(canUseOperatorConsole('owner')).toBe(false);
+  });
+});
+
+describe('approvalRecipients', () => {
+  const member = (
+    id: string,
+    role: 'staff' | 'manager' | 'owner',
+    department: 'sales' | 'operations' | null,
+    isActive = true,
+  ) => ({
+    id,
+    role,
+    department,
+    isActive,
+    approvalLimitMinor: null,
+  });
+  const team = [
+    member('sara', 'staff', 'sales'),
+    member('imran', 'staff', 'operations'),
+    member('reema', 'manager', 'sales'),
+    member('khalid', 'owner', null),
+    member('gone', 'staff', 'sales', false),
+  ];
+
+  it('notifies the department members who may decide', () => {
+    expect(
+      approvalRecipients(team, { kind: 'send_quote', amountMinor: 1000, department: 'sales' }, DEFAULT_RULES),
+    ).toEqual(['sara', 'reema']);
+  });
+
+  it('above the staff limit, only those who may decide', () => {
+    expect(
+      approvalRecipients(
+        team,
+        { kind: 'send_quote', amountMinor: 6_000_000, department: 'sales' },
+        DEFAULT_RULES,
+      ),
+    ).toEqual(['reema']);
+  });
+
+  it('when nobody in the department can decide, the managers and owner who can', () => {
+    expect(
+      approvalRecipients(
+        team,
+        { kind: 'send_quote', amountMinor: 30_000_000, department: 'sales' },
+        DEFAULT_RULES,
+      ),
+    ).toEqual(['khalid']);
+    expect(
+      approvalRecipients(
+        team,
+        { kind: 'post_supplier_invoice', amountMinor: 1000, department: 'finance' as never },
+        DEFAULT_RULES,
+      ),
+    ).toEqual(['reema', 'khalid']);
   });
 });

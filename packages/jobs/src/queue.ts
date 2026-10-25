@@ -67,7 +67,10 @@ export function createQueue(options: { connectionString: string; applicationName
       created.set(
         name,
         boss
-          .createQueue(name, { retryLimit: JOBS[name].retryLimit, expireInSeconds: JOBS[name].expireInSeconds })
+          .createQueue(name, {
+            retryLimit: JOBS[name].retryLimit,
+            expireInSeconds: JOBS[name].expireInSeconds,
+          })
           .catch(() => undefined),
       );
     }
