@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkArithmetic,
+  flagCategory,
   checkCurrency,
   checkDuplicate,
   checkExpectedCost,
@@ -331,7 +332,7 @@ describe('checkExpectedCost', () => {
     });
   });
 
-  it('INV-3307: a line charged twice, with or without a quote', () => {
+  it('INV-3307: a line charged twice is a totals issue, with or without a quote', () => {
     const port = invoice({
       lines: [
         line('Delivery order fee', 1, 450, 0, 'DO'),
@@ -339,7 +340,8 @@ describe('checkExpectedCost', () => {
         line('Delivery order extension', 1, 970, 0, 'DO'),
       ],
     });
-    expect(checkExpectedCost(port, null, t)).toMatchObject({
+    expect(checkArithmetic(port, t)).toMatchObject({
+      kind: 'invoice_arithmetic',
       result: 'fail',
       message: 'Delivery order extension charged twice (AED 970.00)',
       details: { amountAtStakeMinor: 97_000 },
@@ -353,6 +355,7 @@ describe('checkExpectedCost', () => {
       message: 'As quoted',
     });
     expect(checkExpectedCost(near, null, t)).toBeNull();
+    expect(checkExpectedCost(near, [], t)).toBeNull();
   });
 });
 
@@ -481,5 +484,26 @@ describe('invoice checks: more shapes', () => {
         t,
       ).result,
     ).toBe('fail');
+  });
+});
+
+describe('flagCategory', () => {
+  it('names the first failing check in the order totals, VAT, duplicate, above quote', () => {
+    expect(flagCategory([])).toBeNull();
+    expect(flagCategory([{ kind: 'invoice_arithmetic', result: 'pass' }])).toBeNull();
+    expect(
+      flagCategory([
+        { kind: 'invoice_vs_expected_cost', result: 'fail' },
+        { kind: 'invoice_trn', result: 'fail' },
+      ]),
+    ).toBe('vat');
+    expect(
+      flagCategory([
+        { kind: 'invoice_duplicate', result: 'fail' },
+        { kind: 'invoice_arithmetic', result: 'fail' },
+      ]),
+    ).toBe('totals');
+    expect(flagCategory([{ kind: 'invoice_vs_expected_cost', result: 'fail' }])).toBe('above_quote');
+    expect(flagCategory([{ kind: 'invoice_currency', result: 'warn' }])).toBeNull();
   });
 });

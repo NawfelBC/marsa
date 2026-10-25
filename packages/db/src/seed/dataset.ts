@@ -8,7 +8,15 @@ import { normalizeOrganizationName } from '@marsa/core/names';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { newTraceId } from '@marsa/core/trace';
-import type { DemoDataset, DemoOrganization, SeedDocument, SeedMessage, SeedShipment } from '@marsa/fixtures';
+import {
+  agrees,
+  invoiceChecks,
+  type DemoDataset,
+  type DemoOrganization,
+  type SeedDocument,
+  type SeedMessage,
+  type SeedShipment,
+} from '@marsa/fixtures';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../client';
 import { checkDetails } from '../repos/check-details';
@@ -376,49 +384,75 @@ export async function insertDataset(
   });
 
   // ---- supplier invoices and their checks ----
-  for (const inv of data.invoices) {
-    const received = t(inv.received);
-    const [row] = await tx
+  // The engine's checks (the same rows a live run writes); each seeded status must be a later state of
+  // the status the checks give. Open while the invoice is still being decided, resolved after.
+  const engine = invoiceChecks(data, (o) => localDateString(t(o), ctx.timeZone));
+  for (const [inv, result] of engine) {
+    if (!agrees(inv.status, result.status)) {
+      throw new Error(
+        `Seed invoice ${inv.invoiceNumber} is ${inv.status} but its checks make it ${result.status}`,
+      );
+    }
+  }
+  await insertMany(data.invoices, async (chunk) => {
+    const rows = await tx
       .insert(s.supplierInvoices)
-      .values({
-        tenantId,
-        supplierId: org(inv.supplier),
-        invoiceNumber: inv.invoiceNumber,
-        invoiceNumberNormalized: normalizeRef(inv.invoiceNumber),
-        invoiceDate: localDateString(t(inv.invoiceDate), ctx.timeZone),
-        dueDate: localDateString(
-          new Date(t(inv.invoiceDate).getTime() + inv.dueDays * 86_400_000),
-          ctx.timeZone,
-        ),
-        currency: inv.currency,
-        subtotalMinor: inv.subtotalMinor,
-        vatMinor: inv.vatMinor,
-        totalMinor: inv.totalMinor,
-        lines: inv.lines as never,
-        supplierTrn: inv.supplierTrn,
-        shipmentId: inv.shipment ? (shipments[inv.shipment] ?? null) : null,
-        status: inv.status,
-        receivedAt: received,
-        checkedAt: t(inv.checked),
-        postedAt: opt(inv.posted),
-        createdAt: received,
-      })
+      .values(
+        chunk.map((inv) => ({
+          tenantId,
+          supplierId: org(inv.supplier),
+          invoiceNumber: inv.invoiceNumber,
+          invoiceNumberNormalized: normalizeRef(inv.invoiceNumber),
+          invoiceDate: localDateString(t(inv.invoiceDate), ctx.timeZone),
+          dueDate: localDateString(
+            new Date(t(inv.invoiceDate).getTime() + inv.dueDays * 86_400_000),
+            ctx.timeZone,
+          ),
+          currency: inv.currency,
+          subtotalMinor: inv.subtotalMinor,
+          vatMinor: inv.vatMinor,
+          totalMinor: inv.totalMinor,
+          lines: inv.lines.map((l) => ({
+            description: l.description,
+            qty: l.quantity,
+            unitPriceMinor: l.unitPriceMinor,
+            amountMinor: l.amountMinor,
+            vatRate: l.vatRate,
+            vatMinor: l.vatRate === null ? null : Math.round((l.amountMinor * l.vatRate) / 100),
+            chargeCode: l.chargeCode,
+            shipmentRef: null,
+          })),
+          quoteId: inv.quote ? (quoteIds.get(inv.quote) ?? null) : null,
+          supplierTrn: inv.supplierTrn,
+          shipmentId: inv.shipment ? (shipments[inv.shipment] ?? null) : null,
+          status: inv.status,
+          rejectedReason: inv.rejectedReason ?? null,
+          receivedAt: t(inv.received),
+          checkedAt: t(inv.checked),
+          postedAt: opt(inv.posted),
+          createdAt: t(inv.received),
+        })),
+      )
       .returning({ id: s.supplierInvoices.id });
-    for (const c of inv.checks) {
-      await tx.insert(s.checks).values({
+    const checkRows = chunk.flatMap((inv, index) =>
+      (engine.get(inv)?.checks ?? []).map((c) => ({
         tenantId,
         kind: c.kind,
-        subjectType: 'supplier_invoice',
-        subjectId: row!.id,
+        subjectType: 'supplier_invoice' as const,
+        subjectId: rows[index]!.id,
         result: c.result,
         severity: c.severity,
-        status: c.status,
+        status:
+          c.result !== 'pass' && (inv.status === 'flagged' || inv.status === 'ready_to_post')
+            ? ('open' as const)
+            : ('resolved' as const),
         message: c.message,
         details: c.details,
         createdAt: t(inv.checked),
-      });
-    }
-  }
+      })),
+    );
+    if (checkRows.length) await tx.insert(s.checks).values(checkRows);
+  });
   for (const c of data.checks) {
     await tx.insert(s.checks).values({
       tenantId,

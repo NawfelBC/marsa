@@ -1,4 +1,5 @@
 import { TASK_ACTIONS } from '@marsa/core/rules';
+import { flagCategory, moneyAtStake, type FlagCategory } from '@marsa/core/invoices';
 import { median, type Period } from '@marsa/core/metrics';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
@@ -272,6 +273,91 @@ export async function checkedStats(scope: TenantDb, period: Period): Promise<Che
     moneyFlaggedMinor: Number(money?.minor ?? 0),
     moneyFlaggedInvoices: Number(money?.invoices ?? 0),
     vatAtRiskMinor: Number(vat?.minor ?? 0),
+  };
+}
+
+export interface InvoiceStats {
+  /** Invoices checked in the period (exact re-sends included: they were read and checked too). */
+  checked: number;
+  /** Distinct suppliers of those invoices. */
+  suppliers: number;
+  /** Invoices posted to the accounting system in the period, whenever they were checked. */
+  posted: number;
+  /** Checked invoices with a failed check, by the check that names the problem. */
+  flagged: number;
+  flaggedByCategory: Record<FlagCategory, number>;
+  /** D14: money at stake on those invoices' failed checks, whatever happened after (AED minor). */
+  moneyFlaggedMinor: number;
+  /** VAT amounts on failed VAT/TRN checks, counted apart. */
+  vatAtRiskMinor: number;
+}
+
+/** The Invoices screen's period figures and the Accounts Payable Officer's "flagged this month". */
+export async function invoiceStats(scope: TenantDb, period: Period): Promise<InvoiceStats> {
+  const database = unwrap(scope);
+  const [counts] = await database
+    .select({
+      checked: count(),
+      suppliers: sql<number>`count(distinct ${supplierInvoices.supplierId})::int`,
+    })
+    .from(supplierInvoices)
+    .where(
+      tenantWhere(
+        scope,
+        supplierInvoices.tenantId,
+        isNotNull(supplierInvoices.checkedAt),
+        within(supplierInvoices.checkedAt, period),
+      ),
+    );
+  const [posted] = await database
+    .select({ n: count() })
+    .from(supplierInvoices)
+    .where(
+      tenantWhere(
+        scope,
+        supplierInvoices.tenantId,
+        isNotNull(supplierInvoices.postedAt),
+        within(supplierInvoices.postedAt, period),
+      ),
+    );
+  const failed = await database
+    .select({
+      invoiceId: checks.subjectId,
+      kind: checks.kind,
+      result: checks.result,
+      details: checks.details,
+    })
+    .from(checks)
+    .innerJoin(
+      supplierInvoices,
+      and(eq(supplierInvoices.id, checks.subjectId), eq(supplierInvoices.tenantId, checks.tenantId)),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.subjectType, 'supplier_invoice'),
+        eq(checks.result, 'fail'),
+        ne(checks.status, 'dismissed'),
+        within(supplierInvoices.checkedAt, period),
+      ),
+    );
+  const byInvoice = new Map<string, typeof failed>();
+  for (const row of failed) byInvoice.set(row.invoiceId, [...(byInvoice.get(row.invoiceId) ?? []), row]);
+  const flaggedByCategory: Record<FlagCategory, number> = { totals: 0, vat: 0, duplicate: 0, above_quote: 0 };
+  for (const rows of byInvoice.values()) {
+    const category = flagCategory(rows);
+    if (category) flaggedByCategory[category]++;
+  }
+  const money = moneyAtStake(failed.map((r) => ({ result: 'fail' as const, details: r.details })));
+  return {
+    checked: counts?.checked ?? 0,
+    suppliers: counts?.suppliers ?? 0,
+    posted: posted?.n ?? 0,
+    flagged: byInvoice.size,
+    flaggedByCategory,
+    moneyFlaggedMinor: money.flaggedMinor,
+    vatAtRiskMinor: money.vatAtRiskMinor,
   };
 }
 

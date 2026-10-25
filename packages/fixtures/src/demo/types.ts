@@ -202,6 +202,16 @@ export interface SeedQuote {
   }>;
 }
 
+export interface SeedInvoiceLine {
+  description: string;
+  quantity: number;
+  unitPriceMinor: number;
+  amountMinor: number;
+  /** Percent (5 = 5%); null when VAT shows only in the total. */
+  vatRate: number | null;
+  chargeCode: string | null;
+}
+
 export interface SeedInvoice {
   invoiceNumber: string;
   supplier: string;
@@ -209,7 +219,7 @@ export interface SeedInvoice {
   subtotalMinor: number;
   vatMinor: number;
   totalMinor: number;
-  lines: Array<Record<string, unknown>>;
+  lines: SeedInvoiceLine[];
   supplierTrn: string | null;
   shipment?: string;
   status: SupplierInvoiceStatus;
@@ -218,14 +228,12 @@ export interface SeedInvoice {
   invoiceDate: AnchorOffset;
   dueDays: number;
   posted?: AnchorOffset;
-  checks: Array<{
-    kind: CheckKind;
-    result: CheckResult;
-    severity: Severity;
-    status: CheckStatus;
-    message: string;
-    details: Record<string, unknown>;
-  }>;
+  /** Why a flagged invoice was rejected (the October history's resolved flags). */
+  rejectedReason?: string;
+  /** The quote whose cost lines the invoice is compared with (Q-1101 for INV-20931). */
+  quote?: string;
+  /** Expected cost lines given directly, when no seeded quote carries them. */
+  expected?: Array<{ chargeCode: string | null; description: string; amountMinor: number; currency: string }>;
 }
 
 export interface SeedCheck {

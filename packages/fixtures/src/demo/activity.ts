@@ -1,9 +1,10 @@
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { CrewRoleKey } from '@marsa/core/crew';
+import { DEMO_INVOICES, type SupplierInvoiceDoc } from '../documents/invoices';
 import { ALL_DEMO_ORGANIZATIONS, BACKGROUND_CUSTOMER_KEYS } from './organizations';
 import type { Rng } from './rng';
 import { ago, minutesOf, when } from './time';
-import type { SeedApproval, SeedCheck, SeedInvoice, SeedQuote, SeedTask } from './types';
+import type { SeedApproval, SeedCheck, SeedInvoice, SeedInvoiceLine, SeedQuote, SeedTask } from './types';
 
 // Today's work and its history (09 §1.5): the 7 pending approvals and the 72 decided today, today's 23
 // quote requests, the invoices checked today, the document cross-checks, and the crew task rows behind
@@ -472,7 +473,23 @@ export function referencedQuotes(): SeedQuote[] {
       firstReplySeconds: 1200,
       shipment: 'KCS-10305',
       request: requestFor('al_noor', when(-36, '10:00'), haulage),
-      options: [{ label: 'Haulage Jebel Ali → Al Quoz', totalMinor: 257_000, currency: 'AED' }],
+      options: [
+        {
+          label: 'Haulage Jebel Ali → Al Quoz',
+          totalMinor: 257_000,
+          currency: 'AED',
+          // The costs the Accounts Payable Officer compares Gulf Line Haulage's INV-20931 with.
+          costLines: [
+            {
+              chargeCode: 'TRANSPORT_LOCAL',
+              description: 'Haulage Jebel Ali → Al Quoz',
+              amountMinor: 240_000,
+              currency: 'AED',
+            },
+            { chargeCode: 'PORT_FEES', description: 'Port gate pass', amountMinor: 17_000, currency: 'AED' },
+          ],
+        },
+      ],
       cargo: {},
     },
   ];
@@ -720,21 +737,71 @@ export function decidedApprovals(quotes: SeedQuote[], rng: Rng): SeedApproval[] 
 
 const vatOf = (total: number) => total - Math.round(total / 1.05);
 
-function invoiceLine(description: string, quantity: number, unitMinor: number, note?: string) {
+function invoiceLine(
+  description: string,
+  quantity: number,
+  unitMinor: number,
+  vatRate: number | null = 5,
+  chargeCode: string | null = null,
+): SeedInvoiceLine {
   return {
     description,
     quantity,
     unitPriceMinor: unitMinor,
     amountMinor: quantity * unitMinor,
-    vatRate: 5,
-    note,
+    vatRate,
+    chargeCode,
+  };
+}
+
+// The demo invoices' lines carry the charge codes the Accounts Payable Officer maps them to.
+const DEMO_CHARGE_CODES: Record<string, string> = {
+  'Haulage Jebel Ali → Al Quoz': 'TRANSPORT_LOCAL',
+  'Waiting time at port': 'WAITING',
+  'Port gate pass': 'PORT_FEES',
+  'Warehouse handling': 'WAREHOUSE',
+  'Delivery order fee': 'DO',
+  'Delivery order extension': 'DO',
+  'Documentation fee': 'DOC',
+  'Origin handling and export customs, Shanghai': 'ORIGIN_HANDLING',
+  'Documentation and telex release': 'DOC',
+  'Ocean freight': 'FREIGHT',
+  'Terminal handling charge 40ft': 'THC',
+};
+
+/** A demo invoice with the numbers of its generated PDF (packages/fixtures/committed/invoices). */
+function fromFixture(
+  doc: SupplierInvoiceDoc,
+  rest: Omit<
+    SeedInvoice,
+    'invoiceNumber' | 'currency' | 'subtotalMinor' | 'vatMinor' | 'totalMinor' | 'lines' | 'supplierTrn'
+  >,
+): SeedInvoice {
+  const minor = (n: number) => Math.round(n * 100);
+  return {
+    invoiceNumber: doc.invoiceNumber,
+    currency: doc.currency,
+    subtotalMinor: minor(doc.subtotal),
+    vatMinor: minor(doc.vatTotal),
+    totalMinor: minor(doc.total),
+    lines: doc.lines.map((l) => ({
+      description: l.description,
+      quantity: l.quantity,
+      unitPriceMinor: minor(l.unitPrice),
+      amountMinor: minor(l.amount),
+      vatRate: l.vatRate,
+      chargeCode: DEMO_CHARGE_CODES[l.description] ?? null,
+    })),
+    supplierTrn: doc.supplier.trn,
+    ...rest,
   };
 }
 
 export function supplierInvoices(rng: Rng, backgroundRefs: string[]): SeedInvoice[] {
   const invoices: SeedInvoice[] = [];
+  // Clean invoices come from suppliers that can issue them: a UAE supplier needs its TRN (02 §3.4).
   const supplierKeys = ALL_DEMO_ORGANIZATIONS.filter(
-    (o) => o.kind === 'supplier' || o.roles?.includes('supplier'),
+    (o) => (o.kind === 'supplier' || o.roles?.includes('supplier')) && (o.country !== 'AE' || o.trn),
   ).map((o) => o.key);
   const clean = (
     number: string,
@@ -753,7 +820,7 @@ export function supplierInvoices(rng: Rng, backgroundRefs: string[]): SeedInvoic
       subtotalMinor: total - vat,
       vatMinor: vat,
       totalMinor: total,
-      lines: [invoiceLine('Services', 1, total - vat)],
+      lines: [invoiceLine('Services', 1, total - vat, org.country === 'AE' ? 5 : null)],
       supplierTrn: org.trn ?? null,
       shipment: rng.pick(backgroundRefs),
       status,
@@ -761,99 +828,46 @@ export function supplierInvoices(rng: Rng, backgroundRefs: string[]): SeedInvoic
       checked: at(received, 120),
       invoiceDate: { minutes: minutesOf(received) - 1440 },
       dueDays: 30,
-      checks: [],
       ...extra,
     };
   };
 
-  // The three flagged today (money flagged AED 3,120 = 2,150 + 970; INV-5521 is VAT at risk).
-  invoices.push({
-    invoiceNumber: 'INV-20931',
-    supplier: 'gulf_line',
-    currency: 'AED',
-    subtotalMinor: 317_000,
-    vatMinor: 15_850,
-    totalMinor: 547_850,
-    lines: [
-      invoiceLine('Haulage Jebel Ali → Al Quoz', 2, 120_000, 'as quoted'),
-      invoiceLine('Waiting time at port (hours)', 4, 15_000, 'not in quote'),
-      invoiceLine('Port gate pass', 2, 8_500, 'as quoted'),
-    ],
-    supplierTrn: '100234567800003',
-    shipment: 'KCS-10305',
-    status: 'flagged',
-    received: when(0, '09:17'),
-    checked: when(0, '09:19'),
-    invoiceDate: when(-1, '12:00'),
-    dueDays: 30,
-    checks: [
-      {
-        kind: 'invoice_arithmetic',
-        result: 'fail',
-        severity: 'crit',
-        status: 'open',
-        message: 'Printed total AED 5,478.50; lines and VAT add up to AED 3,328.50',
-        details: { printedTotalMinor: 547_850, correctTotalMinor: 332_850, amountAtStakeMinor: 215_000 },
-      },
-    ],
-  });
-  invoices.push({
-    invoiceNumber: 'INV-3307',
-    supplier: 'emirates_port',
-    currency: 'AED',
-    subtotalMinor: 328_571,
-    vatMinor: 16_429,
-    totalMinor: 345_000,
-    lines: [
-      invoiceLine('Delivery order fee', 1, 131_571),
-      invoiceLine('Delivery order extension', 1, 97_000),
-      invoiceLine('Delivery order extension', 1, 97_000, 'charged twice'),
-      invoiceLine('Documentation', 1, 3_000),
-    ],
-    supplierTrn: '100456789100003',
-    shipment: backgroundRefs[3],
-    status: 'flagged',
-    received: when(0, '08:05'),
-    checked: when(0, '08:07'),
-    invoiceDate: when(-1, '15:00'),
-    dueDays: 30,
-    checks: [
-      {
-        kind: 'invoice_vs_expected_cost',
-        result: 'fail',
-        severity: 'warn',
-        status: 'open',
-        message: 'Delivery order extension charged twice (AED 970)',
-        details: { amountAtStakeMinor: 97_000 },
-      },
-    ],
-  });
-  invoices.push({
-    invoiceNumber: 'INV-5521',
-    supplier: 'desert_logistics',
-    currency: 'AED',
-    subtotalMinor: 460_000,
-    vatMinor: 23_000,
-    totalMinor: 483_000,
-    lines: [invoiceLine('Warehouse handling', 1, 460_000)],
-    supplierTrn: null,
-    shipment: backgroundRefs[5],
-    status: 'flagged',
-    received: when(0, '08:40'),
-    checked: when(0, '08:42'),
-    invoiceDate: when(-2, '10:00'),
-    dueDays: 45,
-    checks: [
-      {
-        kind: 'invoice_trn',
-        result: 'fail',
-        severity: 'crit',
-        status: 'open',
-        message: 'Tax invoice without the supplier TRN',
-        details: { vatAtRiskMinor: 23_000 },
-      },
-    ],
-  });
+  // The three flagged today (money flagged AED 3,120 = 2,150 + 970; INV-5521 is VAT at risk). Their
+  // checks are computed by the engine when seeding, from these numbers (the same as their PDFs).
+  invoices.push(
+    fromFixture(DEMO_INVOICES.inv20931, {
+      supplier: 'gulf_line',
+      shipment: 'KCS-10305',
+      quote: 'Q-1101',
+      status: 'flagged',
+      received: when(0, '09:17'),
+      checked: when(0, '09:19'),
+      invoiceDate: when(-1, '12:00'),
+      dueDays: 30,
+    }),
+  );
+  invoices.push(
+    fromFixture(DEMO_INVOICES.inv3307, {
+      supplier: 'emirates_port',
+      shipment: backgroundRefs[3],
+      status: 'flagged',
+      received: when(0, '08:05'),
+      checked: when(0, '08:07'),
+      invoiceDate: when(-1, '15:00'),
+      dueDays: 30,
+    }),
+  );
+  invoices.push(
+    fromFixture(DEMO_INVOICES.inv5521, {
+      supplier: 'desert_logistics',
+      shipment: backgroundRefs[5],
+      status: 'flagged',
+      received: when(0, '08:40'),
+      checked: when(0, '08:42'),
+      invoiceDate: when(-2, '10:00'),
+      dueDays: 45,
+    }),
+  );
 
   // 14 clean ones ready to post: AED 61,204.00 in total.
   const target = 6_120_400;
@@ -871,48 +885,53 @@ export function supplierInvoices(rng: Rng, backgroundRefs: string[]): SeedInvoic
     );
   }
   // Flagged earlier and still waiting for the supplier (not part of today's figures).
-  invoices.push({
-    ...clean('INV-77318', 124_000, when(-5, '10:40'), 'flagged'),
-    supplier: 'sino_bridge',
-    currency: 'USD',
-    subtotalMinor: 124_000,
-    vatMinor: 0,
-    totalMinor: 124_000,
-    supplierTrn: null,
-    checks: [
-      {
-        kind: 'invoice_duplicate',
-        result: 'fail',
-        severity: 'warn',
-        status: 'open',
-        message: 'Possible duplicate of INV-77310',
-        details: { duplicateOf: 'INV-77310', amountAtStakeMinor: 455_390 },
-      },
-    ],
-  });
-  invoices.push({
-    ...clean('INV-77310', 124_000, when(-12, '09:00'), 'posted', { posted: when(-10, '16:20') }),
-    supplier: 'sino_bridge',
-    currency: 'USD',
-    vatMinor: 0,
-    subtotalMinor: 124_000,
-    supplierTrn: null,
-  });
-  invoices.push({
-    ...clean('AEJEA-55120', 982_000, when(-4, '09:50'), 'flagged'),
-    supplier: 'msc_gulf',
-    supplierTrn: '100567891200003',
-    checks: [
-      {
-        kind: 'invoice_vs_expected_cost',
-        result: 'fail',
-        severity: 'warn',
-        status: 'open',
-        message: 'AED 640 above the quoted cost',
-        details: { amountAtStakeMinor: 64_000 },
-      },
-    ],
-  });
+  invoices.push(
+    fromFixture(DEMO_INVOICES.inv77318, {
+      supplier: 'sino_bridge',
+      shipment: backgroundRefs[7],
+      status: 'flagged',
+      received: when(-5, '10:40'),
+      checked: when(-5, '10:42'),
+      // Re-issued the day after INV-77310 with the same total: the duplicate check's near match.
+      invoiceDate: when(-12, '12:00'),
+      dueDays: 30,
+    }),
+  );
+  invoices.push(
+    fromFixture(DEMO_INVOICES.inv77310, {
+      supplier: 'sino_bridge',
+      shipment: backgroundRefs[7],
+      status: 'posted',
+      received: when(-12, '09:00'),
+      checked: when(-12, '09:02'),
+      invoiceDate: when(-13, '12:00'),
+      dueDays: 30,
+      posted: when(-10, '16:20'),
+    }),
+  );
+  invoices.push(
+    fromFixture(DEMO_INVOICES.aejea55120, {
+      supplier: 'msc_gulf',
+      shipment: backgroundRefs[9],
+      status: 'flagged',
+      received: when(-4, '09:50'),
+      checked: when(-4, '09:52'),
+      invoiceDate: when(-5, '12:00'),
+      dueDays: 30,
+      // The quoted cost: ocean freight AED 6,630 (invoiced 7,270), the rest as quoted.
+      expected: [
+        { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 663_000, currency: 'AED' },
+        {
+          chargeCode: 'THC',
+          description: 'Terminal handling charge 40ft',
+          amountMinor: 190_000,
+          currency: 'AED',
+        },
+        { chargeCode: 'DO', description: 'Delivery order fee', amountMinor: 45_000, currency: 'AED' },
+        { chargeCode: 'DOC', description: 'Documentation fee', amountMinor: 20_000, currency: 'AED' },
+      ],
+    }),
+  );
   // Yesterday's batch: checked yesterday, posted today at 09:18.
   for (let i = 0; i < 9; i++) {
     invoices.push(

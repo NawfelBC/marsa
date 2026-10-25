@@ -1371,6 +1371,14 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await metricsModule.checkedStats(b.scope, day)).mismatches).toBe(0);
       expect((await metricsModule.checkedStats(a.scope, day)).mismatches).toBe(1);
     },
+    invoiceStats: async () => {
+      const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
+      expect(await metricsModule.invoiceStats(b.scope, all)).toMatchObject({
+        checked: 0,
+        posted: 0,
+        flagged: 0,
+      });
+    },
     crewNeedingAttention: async () => {
       await unwrap(db).insert(jobEvents).values({
         tenantId: a.id,

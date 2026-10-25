@@ -57,7 +57,7 @@ export interface ExpectedCostLine {
   currency: string;
 }
 
-export type LineVerdict = 'as_quoted' | 'above_quote' | 'not_in_quote' | 'charged_twice' | 'below_quote';
+export type LineVerdict = 'as_quoted' | 'above_quote' | 'not_in_quote' | 'below_quote';
 
 export interface InvoiceCheck {
   kind: InvoiceCheckKind;
@@ -128,6 +128,12 @@ const pass = (
 
 // ---------- Checks ----------
 
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
 /**
  * Totals: each line's quantity × unit price, the lines against the subtotal, and subtotal + VAT against
  * the printed total, within `arithmeticToleranceMinor` (a few fils of rounding pass, edge 35).
@@ -160,6 +166,29 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
       severity: 'warn',
       message: 'No total printed on the invoice',
       details,
+    };
+  }
+  // The same charge twice on one invoice (same description and amount) asks for more than it should:
+  // a totals issue (INV-3307, the delivery order extension charged twice), whatever the quote says.
+  const seen = new Set<string>();
+  const twice = inv.lines.find((l) => {
+    const key = `${norm(l.description)}|${l.amountMinor}`;
+    if (seen.has(key)) return true;
+    seen.add(key);
+    return false;
+  });
+  if (twice) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'fail',
+      severity: 'crit',
+      message: `${twice.description} charged twice (${money(twice.amountMinor, c)})`,
+      details: {
+        ...details,
+        printedTotalMinor: inv.totalMinor,
+        duplicateLine: twice.description,
+        amountAtStakeMinor: toBase(twice.amountMinor, c, t.fx),
+      },
     };
   }
   const differenceMinor = inv.totalMinor - correctTotalMinor;
@@ -425,17 +454,10 @@ export function checkCurrency(inv: InvoiceInput, expectedCurrency: string | null
   return null;
 }
 
-const norm = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
-
 /**
  * Against the expected cost (02 §3.4): each line matched to the quote's cost lines by charge code (or the
  * same description): as quoted, above the quote beyond `expectedCostThreshold` (fail), not in the quote
- * (warn, with an unbilled-cost hint when rebillable), and a line charged twice on one invoice (fail).
- * Without a quote only the repeated lines are checked.
+ * (warn, with an unbilled-cost hint when rebillable). Without a quote there is nothing to compare.
  */
 export function checkExpectedCost(
   inv: InvoiceInput,
@@ -443,21 +465,11 @@ export function checkExpectedCost(
   t: Tolerances,
 ): InvoiceCheck | null {
   const c = inv.currency;
-  const seen = new Map<string, number>();
   const rebillable = new Set(t.chargeCodes.filter((cc) => cc.rebillable).map((cc) => cc.code));
-  const pool = (expected ?? []).map((e) => ({ ...e, used: false }));
+  // A quote without cost lines says nothing about the cost either.
+  if (!expected || expected.length === 0) return null;
+  const pool = expected.map((e) => ({ ...e, used: false }));
   const lines = inv.lines.map((l, index) => {
-    const key = `${norm(l.description)}|${l.amountMinor}`;
-    const repeat = seen.has(key);
-    seen.set(key, index);
-    if (repeat)
-      return {
-        index,
-        verdict: 'charged_twice' as LineVerdict,
-        expectedMinor: null,
-        differenceMinor: l.amountMinor,
-      };
-    if (!expected) return null;
     const match =
       pool.find((e) => !e.used && l.chargeCode !== null && e.chargeCode === l.chargeCode) ??
       pool.find((e) => !e.used && norm(e.description) === norm(l.description));
@@ -475,11 +487,8 @@ export function checkExpectedCost(
       difference > allowed ? 'above_quote' : difference < -allowed ? 'below_quote' : 'as_quoted';
     return { index, verdict, expectedMinor, differenceMinor: difference };
   });
-  const judged = lines.filter((l): l is NonNullable<typeof l> => l !== null);
-  if (judged.length === 0) return null;
-  const twice = judged.filter((l) => l.verdict === 'charged_twice');
-  const above = judged.filter((l) => l.verdict === 'above_quote');
-  const missing = judged.filter((l) => l.verdict === 'not_in_quote');
+  const above = lines.filter((l) => l.verdict === 'above_quote');
+  const missing = lines.filter((l) => l.verdict === 'not_in_quote');
   const unbilled = missing.filter((l) => {
     const line = inv.lines[l.index]!;
     return (
@@ -488,14 +497,9 @@ export function checkExpectedCost(
       toBase(line.amountMinor, c, t.fx) >= t.unbilledMinimumMinor
     );
   });
-  const atStake =
-    toBase(
-      twice.reduce((s, l) => s + l.differenceMinor!, 0),
-      c,
-      t.fx,
-    ) + above.reduce((s, l) => s + l.differenceMinor!, 0);
+  const atStake = above.reduce((s, l) => s + l.differenceMinor!, 0);
   const details = {
-    lines: judged,
+    lines,
     amountAtStakeMinor: atStake,
     unbilled: unbilled.map((l) => ({
       index: l.index,
@@ -503,16 +507,6 @@ export function checkExpectedCost(
       chargeCode: inv.lines[l.index]!.chargeCode,
     })),
   };
-  if (twice.length > 0) {
-    const l = inv.lines[twice[0]!.index]!;
-    return {
-      kind: 'invoice_vs_expected_cost',
-      result: 'fail',
-      severity: 'warn',
-      message: `${l.description} charged twice (${money(l.amountMinor, c)})`,
-      details,
-    };
-  }
   if (above.length > 0) {
     const total = above.reduce((s, l) => s + l.differenceMinor!, 0);
     return {
@@ -577,4 +571,21 @@ export function moneyAtStake(checks: Array<Pick<InvoiceCheck, 'result' | 'detail
     if (typeof c.details.vatAtRiskMinor === 'number') vatAtRiskMinor += c.details.vatAtRiskMinor;
   }
   return { flaggedMinor, vatAtRiskMinor };
+}
+
+/** The headline a flagged invoice is counted under (09 §1.5: "9 totals · 6 VAT · 5 duplicates · 3 above quote"). */
+export type FlagCategory = 'totals' | 'vat' | 'duplicate' | 'above_quote';
+
+// The first failing check in this order names the problem: a wrong total hides everything below it.
+const FLAG_ORDER: Array<[InvoiceCheckKind, FlagCategory]> = [
+  ['invoice_arithmetic', 'totals'],
+  ['invoice_vat', 'vat'],
+  ['invoice_trn', 'vat'],
+  ['invoice_duplicate', 'duplicate'],
+  ['invoice_vs_expected_cost', 'above_quote'],
+];
+
+export function flagCategory(checks: Array<{ kind: string; result: string }>): FlagCategory | null {
+  const failed = new Set<string>(checks.filter((c) => c.result === 'fail').map((c) => c.kind));
+  return FLAG_ORDER.find(([kind]) => failed.has(kind))?.[1] ?? null;
 }

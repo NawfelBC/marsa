@@ -1,6 +1,13 @@
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
 import { parsePayload } from '@marsa/core/approval-kinds';
-import { calendarWeek, deltaPercent, localDay, previousPeriod, workdaySoFar } from '@marsa/core/metrics';
+import {
+  calendarWeek,
+  deltaPercent,
+  localDay,
+  periodSoFar,
+  previousPeriod,
+  workdaySoFar,
+} from '@marsa/core/metrics';
 import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
@@ -84,6 +91,24 @@ export async function verifyDemoSeed(
   check('money flagged (minor)', c.missionControl.moneyFlaggedMinor, checked.moneyFlaggedMinor);
   check('money flagged invoices', c.missionControl.moneyFlaggedInvoices, checked.moneyFlaggedInvoices);
   check('VAT at risk today (minor)', 23_000, checked.vatAtRiskMinor);
+
+  // Supplier invoices: October so far and September (09 §1.5).
+  const month = periodSoFar('month', now, tz, rules.general.workdayStart);
+  const invoices = await metrics.invoiceStats(scope, month);
+  const m = c.invoices.month;
+  check('invoices checked this month', m.checked, invoices.checked);
+  check('suppliers this month', m.suppliers, invoices.suppliers);
+  check('invoices posted this month', m.posted, invoices.posted);
+  check('invoices flagged this month', m.flagged, invoices.flagged);
+  check('flagged by category', m.flaggedByCategory, invoices.flaggedByCategory);
+  check('money flagged this month (minor)', m.moneyFlaggedMinor, invoices.moneyFlaggedMinor);
+  check('VAT at risk this month (minor)', m.vatAtRiskMinor, invoices.vatAtRiskMinor);
+  const september = { start: previousPeriod('month', month, tz).start, end: month.start };
+  check(
+    'invoices checked last month (whole month)',
+    c.invoices.previousMonthChecked,
+    (await metrics.invoiceStats(scope, september)).checked,
+  );
   const [faisal] = await database
     .select({ role: s.users.role, approvalLimitMinor: s.users.approvalLimitMinor })
     .from(s.users)

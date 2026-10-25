@@ -188,6 +188,42 @@ const GENERATED_SUPPLIERS: DemoOrganization[] = [
   supplier('s_shj_clear', 'Sharjah Clearing Agency', 'Sharjah', '100445678900003', ['customs']),
   supplier('s_coldchain', 'Gulf Cold Chain', 'Dubai', '100456789000003', ['warehouse', 'reefer']),
   supplier('s_border', 'Batha Border Services', 'Ghuwaifat', '100467890100003', ['customs', 'road']),
+  // The rest of the 63 suppliers billing in October (09 §1.6): truckers, brokers, warehouses and services.
+  supplier('s_sahel_trucking', 'Sahel Trucking', 'Dubai', '100510471100003', ['trucking']),
+  supplier('s_mirdif_movers', 'Mirdif Cargo Movers', 'Dubai', '100511471113703', ['trucking']),
+  supplier('s_hatta_road', 'Hatta Road Carriers', 'Dubai', '100512471127403', ['trucking']),
+  supplier('s_khor_fakkan', 'Khor Fakkan Haulage', 'Khor Fakkan', '100513471141103', ['trucking']),
+  supplier('s_ajman_lift', 'Ajman Heavy Lift', 'Ajman', '100514471154803', ['trucking']),
+  supplier('s_fujairah_link', 'Fujairah Port Link', 'Fujairah', '100515471168503', ['trucking']),
+  supplier('s_liwa_transport', 'Liwa Transport', 'Abu Dhabi', '100516471182203', ['trucking']),
+  supplier('s_musaffah_fleet', 'Musaffah Fleet Services', 'Abu Dhabi', '100517471195903', ['trucking']),
+  supplier('s_alain_express', 'Al Ain Express Cargo', 'Al Ain', '100518471209603', ['trucking']),
+  supplier('s_dhow_wharf', 'Dhow Wharf Logistics', 'Dubai', '100519471223303', ['trucking']),
+  supplier('s_deira_customs', 'Deira Customs Services', 'Dubai', '100520471237003', ['customs']),
+  supplier('s_portrashid_clear', 'Port Rashid Clearing', 'Dubai', '100521471250703', ['customs']),
+  supplier('s_khalifa_brokers', 'Khalifa Port Brokers', 'Abu Dhabi', '100522471264403', ['customs']),
+  supplier('s_dwc_clear', 'DWC Clearance Centre', 'Dubai', '100523471278103', ['customs']),
+  supplier('s_hamriyah_customs', 'Hamriyah Customs Agency', 'Sharjah', '100524471291803', ['customs']),
+  supplier('s_silicon_store', 'Silicon Oasis Storage', 'Dubai', '100525471305503', ['warehouse']),
+  supplier('s_kizad_wh', 'KIZAD Warehousing', 'Abu Dhabi', '100526471319203', ['warehouse']),
+  supplier('s_alqusais_wh', 'Al Qusais Warehouse Co.', 'Dubai', '100527471332903', ['warehouse']),
+  supplier('s_techno_store', 'Technopark Storage', 'Dubai', '100528471346603', ['warehouse']),
+  supplier('s_saif_zone', 'SAIF Zone Logistics Park', 'Sharjah', '100529471360303', ['warehouse']),
+  supplier('s_pallet_pro', 'Pallet Pro Packaging', 'Dubai', '100530471374003', ['packing']),
+  supplier('s_crate_works', 'Emirates Crate Works', 'Sharjah', '100531471387703', ['packing']),
+  supplier('s_secure_seal', 'Secure Seal Supplies', 'Dubai', '100532471401403', ['packing']),
+  supplier('s_ramp_air', 'Ramp Air Services', 'Dubai', '100533471415103', ['handling']),
+  supplier('s_dnata_ground', 'Desert Ground Handling', 'Dubai', '100534471428803', ['handling']),
+  supplier('s_auh_cargo', 'Capital Air Cargo Handling', 'Abu Dhabi', '100535471442503', ['handling']),
+  supplier('s_gulf_survey', 'Gulf Marine Surveyors', 'Dubai', '100536471456203', ['survey']),
+  supplier('s_cargo_insure', 'Arabian Cargo Insurance Brokers', 'Dubai', '100537471469903', ['insurance']),
+  supplier('s_lashing', 'Jebel Ali Lashing Services', 'Jebel Ali', '100538471483603', ['stevedoring']),
+  supplier('s_container_rep', 'Container Repair Gulf', 'Jebel Ali', '100539471497303', ['depot']),
+  supplier('s_empty_depot', 'Al Mina Empty Depot', 'Dubai', '100540471511003', ['depot']),
+  supplier('s_reefer_plug', 'Reefer Plug Services', 'Jebel Ali', '100541471524703', ['reefer']),
+  supplier('s_fumigate', 'Emirates Fumigation Services', 'Sharjah', '100542471538403', ['fumigation']),
+  supplier('s_courier_docs', 'Rapid Docs Courier', 'Dubai', '100543471552103', ['courier']),
+  supplier('s_gen_set', 'Gulf Genset Rentals', 'Jebel Ali', '100544471565803', ['reefer']),
 ];
 
 /** Every demo organization: the named ones first, then the background. */
@@ -199,6 +235,11 @@ export const ALL_DEMO_ORGANIZATIONS: DemoOrganization[] = [
   ...GENERATED_PARTNERS,
   ...GENERATED_SUPPLIERS,
 ];
+
+/** Organisations that send supplier invoices: local suppliers and the overseas partner agents (63). */
+export const INVOICING_SUPPLIER_KEYS = ALL_DEMO_ORGANIZATIONS.filter(
+  (o) => o.kind === 'supplier' || o.kind === 'partner_agent' || o.roles?.includes('supplier'),
+).map((o) => o.key);
 
 export const BACKGROUND_CUSTOMER_KEYS = [
   ...DEMO_ORGANIZATIONS.filter((o) => o.kind === 'customer').map((o) => o.key),
