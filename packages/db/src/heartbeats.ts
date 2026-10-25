@@ -1,13 +1,13 @@
 import { lt, sql } from 'drizzle-orm';
-import type { Database } from './client';
+import { unwrap, type SystemDb } from './scope';
 import { workerHeartbeats } from './schema';
 
 /** Upserts the heartbeat row of one worker instance. */
 export async function recordHeartbeat(
-  db: Database,
+  system: SystemDb,
   beat: { instanceId: string; startedAt: Date; version: string; at: Date; jobRan?: boolean },
 ): Promise<void> {
-  await db
+  await unwrap(system)
     .insert(workerHeartbeats)
     .values({
       instanceId: beat.instanceId,
@@ -18,17 +18,13 @@ export async function recordHeartbeat(
     })
     .onConflictDoUpdate({
       target: workerHeartbeats.instanceId,
-      set: {
-        lastBeatAt: beat.at,
-        version: beat.version,
-        ...(beat.jobRan ? { lastJobAt: beat.at } : {}),
-      },
+      set: { lastBeatAt: beat.at, version: beat.version, ...(beat.jobRan ? { lastJobAt: beat.at } : {}) },
     });
 }
 
 /** Most recent heartbeat across all workers, or null if none ever ran. */
-export async function latestHeartbeat(db: Database): Promise<Date | null> {
-  const rows = await db
+export async function latestHeartbeat(system: SystemDb): Promise<Date | null> {
+  const rows = await unwrap(system)
     .select({ at: sql<Date | null>`max(${workerHeartbeats.lastBeatAt})` })
     .from(workerHeartbeats);
   const at = rows[0]?.at;
@@ -36,8 +32,8 @@ export async function latestHeartbeat(db: Database): Promise<Date | null> {
 }
 
 /** Deletes heartbeat rows of workers that stopped beating before `before` (restarts create new rows). */
-export async function pruneHeartbeats(db: Database, before: Date): Promise<number> {
-  const deleted = await db
+export async function pruneHeartbeats(system: SystemDb, before: Date): Promise<number> {
+  const deleted = await unwrap(system)
     .delete(workerHeartbeats)
     .where(lt(workerHeartbeats.lastBeatAt, before))
     .returning();
@@ -45,8 +41,8 @@ export async function pruneHeartbeats(db: Database, before: Date): Promise<numbe
 }
 
 /** True when the schema the worker needs exists, i.e. `pnpm db:migrate` has run. */
-export async function heartbeatsTableExists(db: Database): Promise<boolean> {
-  const result = await db.execute<{ exists: boolean }>(
+export async function heartbeatsTableExists(system: SystemDb): Promise<boolean> {
+  const result = await unwrap(system).execute<{ exists: boolean }>(
     sql`select to_regclass('public.worker_heartbeats') is not null as exists`,
   );
   return Boolean(result.rows[0]?.exists);

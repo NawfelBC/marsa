@@ -1,5 +1,6 @@
 import { Writable } from 'node:stream';
 import { createLogger } from '@marsa/observability';
+import { handleOf, rawDb } from '@marsa/db/admin';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { HEARTBEAT_JOB } from './jobs/heartbeat';
@@ -34,7 +35,7 @@ afterAll(async () => {
 });
 
 async function heartbeatRow() {
-  const result = await worker.db.db.execute<{ last_beat_at: Date; last_job_at: Date | null }>(
+  const result = await rawDb(worker.db).execute<{ last_beat_at: Date; last_job_at: Date | null }>(
     sql`select last_beat_at, last_job_at from worker_heartbeats where instance_id = ${worker.instanceId}`,
   );
   return result.rows[0];
@@ -80,7 +81,7 @@ describe('worker', () => {
   });
 
   it('refuses to start against a database without the schema', async () => {
-    const admin = worker.db.pool;
+    const admin = handleOf(worker.db).pool;
     await admin.query('drop database if exists marsa_empty');
     await admin.query('create database marsa_empty');
     const empty = createWorker({

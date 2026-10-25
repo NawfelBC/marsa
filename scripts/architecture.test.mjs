@@ -30,6 +30,10 @@ const IMPORTS = [
   ['apps/worker/src/x.ts', '@marsa/integrations/adapters/graph', true],
   ['apps/web/app/x.ts', '@marsa/integrations/adapters', true],
   ['apps/web/app/x.ts', '@marsa/integrations', false],
+  // Raw database access stays in migrations, the seed and tests.
+  ['apps/web/app/x.ts', '@marsa/db/admin', true],
+  ['packages/crew/src/x.ts', '@marsa/db/admin', true],
+  ['apps/web/app/x.ts', '@marsa/db', false],
   // core is an allow-list: zod and test tools only, no IO.
   ['packages/core/src/x.ts', 'node:fs', true],
   ['packages/core/src/x.ts', 'node:http2', true],

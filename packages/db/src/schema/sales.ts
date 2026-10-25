@@ -1,0 +1,389 @@
+import {
+  CHARGE_BASES,
+  MARGIN_SCOPES,
+  MARKUP_TYPES,
+  MODES,
+  QUOTE_SOURCE_CHANNELS,
+  QUOTE_STATUSES,
+  RATE_RECIPIENT_STATUSES,
+  RATE_REQUEST_STATUSES,
+  RATE_SHEET_STATUSES,
+  RATE_UNITS,
+  SHIPMENT_DIRECTIONS,
+  TENDER_LANE_SOURCES,
+  TENDER_STATUSES,
+  VAT_CATEGORIES,
+  type ChargeBasis,
+  type MarginScope,
+  type MarkupType,
+  type Mode,
+  type QuoteSourceChannel,
+  type QuoteStatus,
+  type RateRecipientStatus,
+  type RateRequestStatus,
+  type RateSheetStatus,
+  type RateUnit,
+  type ShipmentDirection,
+  type TenderLaneSource,
+  type TenderStatus,
+  type VatCategory,
+} from '@marsa/core/enums';
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  date,
+  index,
+  integer,
+  jsonb,
+  numeric,
+  pgTable,
+  real,
+  text,
+  uniqueIndex,
+  uuid,
+  type AnyPgColumn,
+} from 'drizzle-orm/pg-core';
+import { createdAt, enumCheck, id, measure, money, ts, updatedAt } from './columns';
+import { files, messages } from './communication';
+import { contacts, organizations } from './parties';
+import { shipments } from './shipments';
+import { tenants, users } from './tenancy';
+
+export const rateMappingTemplates = pgTable('rate_mapping_templates', {
+  id: id(),
+  tenantId: uuid()
+    .notNull()
+    .references(() => tenants.id),
+  name: text().notNull(),
+  carrierId: uuid().references(() => organizations.id),
+  headerSignature: text(),
+  mapping: jsonb().$type<Record<string, unknown>>().notNull(),
+  createdAt: createdAt(),
+});
+
+export const rateSheets = pgTable(
+  'rate_sheets',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    carrierId: uuid().references(() => organizations.id),
+    name: text().notNull(),
+    mode: text().$type<Mode>().notNull(),
+    direction: text().$type<ShipmentDirection>(),
+    currency: text().notNull(),
+    validFrom: date({ mode: 'string' }),
+    validTo: date({ mode: 'string' }),
+    fileId: uuid().references(() => files.id),
+    mappingTemplateId: uuid().references(() => rateMappingTemplates.id),
+    status: text().$type<RateSheetStatus>().notNull().default('importing'),
+    rowCount: integer().notNull().default(0),
+    routeCount: integer().notNull().default(0),
+    importErrors: jsonb().$type<Array<{ row: number; message: string }>>().notNull().default([]),
+    uploadedBy: uuid().references(() => users.id),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('rate_sheets_tenant_idx').on(t.tenantId, t.status),
+    enumCheck('rate_sheets_mode_check', t.mode, MODES),
+    enumCheck('rate_sheets_direction_check', t.direction, SHIPMENT_DIRECTIONS),
+    enumCheck('rate_sheets_status_check', t.status, RATE_SHEET_STATUSES),
+  ],
+);
+
+export interface RateBreak {
+  /** Break threshold in the rate unit (kg for air): 0 = normal/–45, 45, 100, 300, 500, 1000. */
+  minQty: number;
+  priceMinor: number;
+}
+export interface RateSurcharge {
+  code: string;
+  name: string;
+  basis: 'per_kg' | 'per_container' | 'per_shipment' | 'percent_of_freight' | 'per_cbm' | 'per_wm';
+  amountMinor: number;
+  /** For percent_of_freight: the percentage (e.g. 12.5). */
+  percent?: number;
+  currency: string;
+}
+
+export const rates = pgTable(
+  'rates',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    rateSheetId: uuid()
+      .notNull()
+      .references(() => rateSheets.id),
+    mode: text().$type<Mode>().notNull(),
+    originCode: text().notNull(),
+    destinationCode: text().notNull(),
+    viaCode: text(),
+    carrierId: uuid().references(() => organizations.id),
+    service: text().notNull().default('direct'),
+    routing: text(),
+    transitDays: integer(),
+    unit: text().$type<RateUnit>().notNull(),
+    breaks: jsonb().$type<RateBreak[]>().notNull(),
+    minChargeMinor: money(),
+    currency: text().notNull(),
+    surcharges: jsonb().$type<RateSurcharge[]>().notNull().default([]),
+    validFrom: date({ mode: 'string' }).notNull(),
+    validTo: date({ mode: 'string' }).notNull(),
+    notes: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('rates_lane_idx').on(t.tenantId, t.mode, t.originCode, t.destinationCode),
+    index('rates_sheet_idx').on(t.tenantId, t.rateSheetId),
+    enumCheck('rates_mode_check', t.mode, MODES),
+    enumCheck('rates_unit_check', t.unit, RATE_UNITS),
+  ],
+);
+
+export const localCharges = pgTable(
+  'local_charges',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    locationCode: text().notNull(),
+    mode: text().$type<Mode>().notNull(),
+    direction: text().$type<ShipmentDirection>().notNull(),
+    code: text().notNull(),
+    name: text().notNull(),
+    basis: text().$type<ChargeBasis>().notNull(),
+    amountMinor: money().notNull(),
+    minChargeMinor: money(),
+    /** For per-container charges that differ by size, e.g. { "20": 65000, "40": 95000 }. */
+    amountByContainer: jsonb().$type<Record<string, number>>(),
+    currency: text().notNull(),
+    vatCategory: text().$type<VatCategory>().notNull(),
+    active: boolean().notNull().default(true),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('local_charges_lookup_idx').on(t.tenantId, t.locationCode, t.mode, t.direction),
+    enumCheck('local_charges_mode_check', t.mode, MODES),
+    enumCheck('local_charges_direction_check', t.direction, SHIPMENT_DIRECTIONS),
+    enumCheck('local_charges_basis_check', t.basis, CHARGE_BASES),
+    enumCheck('local_charges_vat_check', t.vatCategory, VAT_CATEGORIES),
+  ],
+);
+
+export const marginRules = pgTable(
+  'margin_rules',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    scope: text().$type<MarginScope>().notNull(),
+    mode: text().$type<Mode>(),
+    customerId: uuid().references(() => organizations.id),
+    originCode: text(),
+    destinationCode: text(),
+    markupType: text().$type<MarkupType>().notNull().default('percent'),
+    /** Percent (e.g. 14) for `percent`; minor units for `fixed`. */
+    markupValue: numeric({ precision: 12, scale: 4, mode: 'number' }).notNull(),
+    minMarginMinor: money(),
+    floorPercent: numeric({ precision: 6, scale: 2, mode: 'number' }),
+    priority: integer().notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('margin_rules_tenant_idx').on(t.tenantId, t.scope),
+    enumCheck('margin_rules_scope_check', t.scope, MARGIN_SCOPES),
+    enumCheck('margin_rules_mode_check', t.mode, MODES),
+    enumCheck('margin_rules_markup_check', t.markupType, MARKUP_TYPES),
+  ],
+);
+
+export const quotes = pgTable(
+  'quotes',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    number: text().notNull(),
+    customerId: uuid().references(() => organizations.id),
+    contactId: uuid().references(() => contacts.id),
+    requestMessageId: uuid().references(() => messages.id),
+    mode: text().$type<Mode>(),
+    direction: text().$type<ShipmentDirection>(),
+    originCode: text(),
+    originName: text(),
+    destinationCode: text(),
+    destinationName: text(),
+    cargo: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    extractedEvidence: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    chargeableWeightKg: measure(),
+    options: jsonb().$type<Array<Record<string, unknown>>>().notNull().default([]),
+    selectedOptionIndex: integer(),
+    status: text().$type<QuoteStatus>().notNull().default('extracting'),
+    currency: text().notNull().default('AED'),
+    validUntil: date({ mode: 'string' }),
+    sentAt: ts(),
+    requestReceivedAt: ts(),
+    firstReplySeconds: integer(),
+    outcomeReason: text(),
+    outcomeAt: ts(),
+    shipmentId: uuid().references((): AnyPgColumn => shipments.id),
+    followupCount: integer().notNull().default(0),
+    lastFollowupAt: ts(),
+    parentQuoteId: uuid().references((): AnyPgColumn => quotes.id),
+    sourceChannel: text().$type<QuoteSourceChannel>().notNull().default('email'),
+    handedToPersonReason: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('quotes_number_uq').on(t.tenantId, t.number),
+    index('quotes_status_idx').on(t.tenantId, t.status, t.createdAt),
+    index('quotes_customer_idx').on(t.tenantId, t.customerId),
+    index('quotes_number_trgm').using('gin', sql`${t.number} gin_trgm_ops`),
+    enumCheck('quotes_mode_check', t.mode, MODES),
+    enumCheck('quotes_direction_check', t.direction, SHIPMENT_DIRECTIONS),
+    enumCheck('quotes_status_check', t.status, QUOTE_STATUSES),
+    enumCheck('quotes_source_check', t.sourceChannel, QUOTE_SOURCE_CHANNELS),
+  ],
+);
+
+export const rateRequests = pgTable(
+  'rate_requests',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    ref: text().notNull(),
+    quoteId: uuid().references(() => quotes.id),
+    lane: jsonb().$type<Record<string, unknown>>().notNull(),
+    cargo: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    status: text().$type<RateRequestStatus>().notNull().default('drafted'),
+    deadlineAt: ts(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex('rate_requests_ref_uq').on(t.tenantId, t.ref),
+    enumCheck('rate_requests_status_check', t.status, RATE_REQUEST_STATUSES),
+  ],
+);
+
+export const rateRequestRecipients = pgTable(
+  'rate_request_recipients',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    rateRequestId: uuid()
+      .notNull()
+      .references(() => rateRequests.id),
+    partnerId: uuid()
+      .notNull()
+      .references(() => organizations.id),
+    messageId: uuid().references(() => messages.id),
+    status: text().$type<RateRecipientStatus>().notNull().default('pending'),
+    chasedAt: ts(),
+  },
+  (t) => [
+    uniqueIndex('rate_request_recipients_uq').on(t.tenantId, t.rateRequestId, t.partnerId),
+    enumCheck('rate_request_recipients_status_check', t.status, RATE_RECIPIENT_STATUSES),
+  ],
+);
+
+export const rateResponses = pgTable(
+  'rate_responses',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    rateRequestId: uuid()
+      .notNull()
+      .references(() => rateRequests.id),
+    partnerId: uuid()
+      .notNull()
+      .references(() => organizations.id),
+    messageId: uuid().references(() => messages.id),
+    priceLines: jsonb().$type<Array<Record<string, unknown>>>().notNull().default([]),
+    totalMinor: money(),
+    currency: text(),
+    validUntil: date({ mode: 'string' }),
+    transitDays: integer(),
+    conditions: text(),
+    confidence: real(),
+    isBest: boolean().notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index('rate_responses_request_idx').on(t.tenantId, t.rateRequestId)],
+);
+
+export const tenders = pgTable(
+  'tenders',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    customerId: uuid().references(() => organizations.id),
+    name: text().notNull(),
+    fileId: uuid()
+      .notNull()
+      .references(() => files.id),
+    outputFileId: uuid().references(() => files.id),
+    status: text().$type<TenderStatus>().notNull().default('uploaded'),
+    sheetMapping: jsonb().$type<Record<string, unknown>>(),
+    laneCount: integer().notNull().default(0),
+    pricedCount: integer().notNull().default(0),
+    gapCount: integer().notNull().default(0),
+    deadlineAt: ts(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index('tenders_tenant_idx').on(t.tenantId, t.status),
+    enumCheck('tenders_status_check', t.status, TENDER_STATUSES),
+  ],
+);
+
+export const tenderLanes = pgTable(
+  'tender_lanes',
+  {
+    id: id(),
+    tenantId: uuid()
+      .notNull()
+      .references(() => tenants.id),
+    tenderId: uuid()
+      .notNull()
+      .references(() => tenders.id),
+    rowIndex: integer().notNull(),
+    originText: text().notNull(),
+    destinationText: text().notNull(),
+    originCode: text(),
+    destinationCode: text(),
+    mode: text().$type<Mode>(),
+    equipment: text(),
+    volume: numeric({ precision: 14, scale: 3, mode: 'number' }),
+    volumeUnit: text(),
+    sellPriceMinor: money(),
+    costPriceMinor: money(),
+    currency: text(),
+    source: text().$type<TenderLaneSource>(),
+    rateId: uuid().references(() => rates.id),
+    gapReason: text(),
+    edited: boolean().notNull().default(false),
+    notes: text(),
+  },
+  (t) => [
+    uniqueIndex('tender_lanes_row_uq').on(t.tenantId, t.tenderId, t.rowIndex),
+    enumCheck('tender_lanes_mode_check', t.mode, MODES),
+    enumCheck('tender_lanes_source_check', t.source, TENDER_LANE_SOURCES),
+  ],
+);

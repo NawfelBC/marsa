@@ -83,6 +83,22 @@ const packageRules = Object.keys(ALLOWED_INTERNAL).flatMap((pkg) => {
       rules: { 'no-restricted-imports': packageRestrictions(pkg) },
     },
   ];
+  if (['ai', 'integrations', 'crew'].includes(pkg)) {
+    const [level, options] = packageRestrictions(pkg);
+    rules[0].rules['no-restricted-imports'] = [
+      level,
+      {
+        patterns: [
+          ...options.patterns,
+          {
+            group: ['@marsa/db/admin'],
+            message:
+              'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
+          },
+        ],
+      },
+    ];
+  }
   if (pkg === 'core') {
     rules.push({
       files: ['packages/core/**/*.ts'],
@@ -161,10 +177,20 @@ export default tseslint.config(
                 'Apps get adapters from the integrations factory, never a concrete adapter (04-architecture §3).',
             },
             CROSS_PACKAGE_RELATIVE,
+            {
+              group: ['@marsa/db/admin'],
+              message:
+                'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
+            },
           ],
         },
       ],
     },
+  },
+  {
+    // Tests may use raw database access to arrange and inspect state.
+    files: ['**/*.test.{ts,tsx}', '**/*.int.test.ts', '**/test/**'],
+    rules: { 'no-restricted-imports': 'off' },
   },
   {
     // Command-line scripts print to the terminal on purpose.

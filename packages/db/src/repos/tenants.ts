@@ -1,0 +1,105 @@
+import {
+  diffSettings,
+  isOperatorOnlyPath,
+  parseRules,
+  type FieldError,
+  type Rules,
+  type SettingsChange,
+} from '@marsa/core/rules';
+import { eq } from 'drizzle-orm';
+import { withAudit } from '../audit';
+import { unwrap, type TenantDb } from '../scope';
+import { connections, tenantCrew, tenants } from '../schema';
+
+export type Tenant = typeof tenants.$inferSelect;
+
+export async function getTenant(scope: TenantDb): Promise<Tenant> {
+  const rows = await unwrap(scope).select().from(tenants).where(eq(tenants.id, scope.tenantId)).limit(1);
+  if (!rows[0]) throw new Error(`Tenant ${scope.tenantId} not found`);
+  return rows[0];
+}
+
+/** The tenant's rules with defaults applied, read fresh every time (no cache longer than one job). */
+export async function getRules(scope: TenantDb): Promise<Rules> {
+  const tenant = await getTenant(scope);
+  const parsed = parseRules(tenant.settings);
+  if (!parsed.ok)
+    throw new Error(
+      `Stored settings for tenant ${scope.tenantId} are invalid: ${JSON.stringify(parsed.errors)}`,
+    );
+  return parsed.rules;
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Deep merge for settings patches: objects merge, arrays and scalars replace. */
+export function mergeSettings(base: unknown, patch: unknown): unknown {
+  if (!isPlainObject(base) || !isPlainObject(patch)) return patch === undefined ? base : patch;
+  const out: Record<string, unknown> = { ...base };
+  for (const [key, value] of Object.entries(patch)) out[key] = mergeSettings(base[key], value);
+  return out;
+}
+
+export type UpdateSettingsResult =
+  { ok: true; rules: Rules; changes: SettingsChange[] } | { ok: false; errors: FieldError[] };
+
+/**
+ * Saves a settings patch (02 §2.2): validated by RulesSchema, nothing saved on error, operator-only
+ * sections refused for client roles, and exactly one `settings.updated` audit entry with the diff.
+ * Only the tenant's overrides are stored, so improved defaults reach tenants that never changed them.
+ */
+export async function updateSettings(
+  scope: TenantDb,
+  patch: Record<string, unknown>,
+): Promise<UpdateSettingsResult> {
+  const tenant = await getTenant(scope);
+  const before = parseRules(tenant.settings);
+  if (!before.ok) throw new Error('Stored settings are invalid');
+  const merged = mergeSettings(tenant.settings, patch) as Record<string, unknown>;
+  const after = parseRules(merged);
+  if (!after.ok) return after;
+  const changes = diffSettings(before.rules, after.rules);
+  const isOperator = scope.ctx.actor.type === 'operator' || Boolean(scope.ctx.actor.operatorId);
+  const forbidden = isOperator ? [] : changes.filter((c) => isOperatorOnlyPath(c.path));
+  if (forbidden.length > 0) {
+    return {
+      ok: false,
+      errors: forbidden.map((c) => ({ path: c.path, message: 'Only your Marsa operator can change this.' })),
+    };
+  }
+  await withAudit(
+    scope,
+    {
+      action: 'settings.updated',
+      summary: changes.length === 1 ? `Changed ${changes[0]!.path}` : `Changed ${changes.length} settings`,
+      subjectType: 'tenant',
+      subjectId: scope.tenantId,
+      details: { changes },
+    },
+    async (tx) => {
+      await unwrap(tx).update(tenants).set({ settings: merged }).where(eq(tenants.id, scope.tenantId));
+    },
+  );
+  return { ok: true, rules: after.rules, changes };
+}
+
+export async function listCrew(scope: TenantDb) {
+  return unwrap(scope).select().from(tenantCrew).where(eq(tenantCrew.tenantId, scope.tenantId));
+}
+
+export async function listConnections(scope: TenantDb) {
+  return unwrap(scope)
+    .select({
+      id: connections.id,
+      kind: connections.kind,
+      status: connections.status,
+      displayName: connections.displayName,
+      config: connections.config,
+      lastSyncAt: connections.lastSyncAt,
+      lastError: connections.lastError,
+    })
+    .from(connections)
+    .where(eq(connections.tenantId, scope.tenantId));
+}
