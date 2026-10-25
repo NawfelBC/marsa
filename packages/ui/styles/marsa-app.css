@@ -1444,3 +1444,101 @@ a.m-row {
 .rp-tip:focus-within .rp-tip-pop {
   display: flex;
 }
+
+/* Settings (02 §2.11, Settings mockup): section nav beside the section's cards; the nav hides on a phone. */
+.st-layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.st-nav {
+  flex: 1 1 240px;
+  max-width: 280px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.st-nav .m-pill {
+  border-radius: 12px;
+  justify-content: flex-start;
+}
+.st-main {
+  flex: 999 1 600px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.st-main > .m-card > .m-head + * {
+  margin-top: 20px;
+}
+.st-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+}
+@media (max-width: 767px) {
+  .st-nav {
+    display: none;
+  }
+  /* The top bar names the section; the heading stays for screen readers. */
+  .st-head .m-eyebrow {
+    display: none;
+  }
+  .st-head .m-h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  /* Settings tables become rows on a phone (Settings mobile mockup): the name on top, the values below. */
+  .st-rows thead th {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .st-rows thead tr {
+    display: block;
+    height: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .st-rows td[data-label]::before {
+    content: attr(data-label) ' ';
+    color: var(--faint);
+  }
+  .st-rows tbody tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: var(--surface-2);
+  }
+  .st-rows tbody td,
+  .st-rows td:first-child,
+  .st-rows td:last-child {
+    display: block;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    white-space: normal;
+  }
+  .st-rows tr:hover td {
+    background: transparent;
+  }
+  .st-rows td:first-child {
+    flex: 1 1 100%;
+  }
+  .st-rows td:last-child {
+    margin-left: auto;
+  }
+}

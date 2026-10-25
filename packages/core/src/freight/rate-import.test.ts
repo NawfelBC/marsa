@@ -1,0 +1,238 @@
+import { describe, expect, it } from 'vitest';
+import { headerSignature, parseRateRows, proposeMapping } from './rate-import';
+
+const AIR_HEADERS = [
+  'Origin',
+  'Destination',
+  'Via',
+  'Carrier',
+  'Transit days',
+  'Currency',
+  'MIN',
+  '-45',
+  '+45',
+  '+100',
+  '+300',
+  '+500',
+  '+1000',
+  'FSC',
+  'SSC',
+  'Valid from',
+  'Valid to',
+];
+const sheet = {
+  mode: 'air' as const,
+  currency: 'AED',
+  validFrom: '2026-10-01',
+  validTo: '2026-10-31',
+  headerRow: 1,
+};
+
+describe('rate sheet import (02 §2.11.2)', () => {
+  it('proposes the mapping of a Format A air sheet', () => {
+    expect(proposeMapping(AIR_HEADERS)).toEqual({
+      0: 'origin',
+      1: 'destination',
+      2: 'via',
+      3: 'carrier',
+      4: 'transitDays',
+      5: 'currency',
+      6: 'min',
+      7: 'break:0',
+      8: 'break:45',
+      9: 'break:100',
+      10: 'break:300',
+      11: 'break:500',
+      12: 'break:1000',
+      13: 'fsc',
+      14: 'ssc',
+      15: 'validFrom',
+      16: 'validTo',
+    });
+  });
+
+  it('container columns and unknown headers', () => {
+    expect(proposeMapping(['POL', 'POD', "20'", "40'", '40HC', 'Remarks'])).toEqual({
+      0: 'origin',
+      1: 'destination',
+      2: 'per_20',
+      3: 'per_40',
+      4: 'per_40hc',
+      5: null,
+    });
+    // A header used twice keeps its first column.
+    expect(proposeMapping(['Origin', 'From'])).toEqual({ 0: 'origin', 1: null });
+  });
+
+  it('the signature ignores case and punctuation', () => {
+    expect(headerSignature(['Origin ', 'Dest.', '+45 kg'])).toBe(
+      headerSignature(['origin', 'DEST', '+45 KG']),
+    );
+  });
+
+  it('parses the Q-1194 rows into rates with surcharges', () => {
+    const r = parseRateRows(
+      [
+        [
+          'DXB',
+          'FRA',
+          'direct',
+          'Lufthansa Cargo',
+          '1',
+          'AED',
+          '350',
+          '15.80',
+          '12.40',
+          '10.60',
+          '9.20',
+          '8.90',
+          '8.40',
+          '1.85',
+          '0.45',
+          '',
+          '',
+        ],
+        [
+          'DXB',
+          'FRA',
+          'Doha',
+          'Qatar Airways Cargo',
+          '2',
+          'AED',
+          '300',
+          '13.90',
+          '10.80',
+          '8.90',
+          '7.60',
+          '7.35',
+          '6.95',
+          '1.85',
+          '0.45',
+          '2026-10-01',
+          '2026-10-31',
+        ],
+      ],
+      proposeMapping(AIR_HEADERS),
+      sheet,
+    );
+    expect(r.errors).toEqual([]);
+    expect(r.lanes).toBe(1);
+    expect(r.rates[0]).toMatchObject({
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      viaCode: null,
+      routing: 'direct',
+      unit: 'per_kg',
+      minChargeMinor: 35_000,
+      breaks: [
+        { minQty: 0, priceMinor: 1580 },
+        { minQty: 45, priceMinor: 1240 },
+        { minQty: 100, priceMinor: 1060 },
+        { minQty: 300, priceMinor: 920 },
+        { minQty: 500, priceMinor: 890 },
+        { minQty: 1000, priceMinor: 840 },
+      ],
+      surcharges: [
+        { code: 'FSC', basis: 'per_kg', amountMinor: 185 },
+        { code: 'SSC', basis: 'per_kg', amountMinor: 45 },
+      ],
+    });
+    expect(r.rates[1]).toMatchObject({
+      viaCode: 'QADOH',
+      routing: 'via Doha',
+      service: 'transshipment',
+      transitDays: 2,
+    });
+  });
+
+  it('reports bad rows with their spreadsheet row number and keeps the rest', () => {
+    const r = parseRateRows(
+      [
+        ['Atlantis', 'FRA', '', '', '', '', '', '', '', '', '9.20', '', '', '', '', '', ''],
+        ['DXB', 'FRA', '', '', '', 'XX', '', '', '', '', '9.20', '', '', '', '', '', ''],
+        ['DXB', 'FRA', '', '', '', '', '', '', '', '', '-1', '', '', '', '', '', ''],
+        ['DXB', 'FRA', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+        ['DXB', 'FRA', '', '', '', '', '', '', '8.00', '', '9.20', '', '', '', '', '', ''],
+        ['DXB', 'FRA', '', '', '', '', '', '', '', '', '9.20', '', '', '', '', '2026-11-30', '2026-11-01'],
+        ['DXB', 'LHR', '', '', '', '', '', '', '', '', '7.10', '', '', '', '', '01/10/2026', '31/10/2026'],
+        ['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', ''],
+      ],
+      proposeMapping(AIR_HEADERS),
+      sheet,
+    );
+    expect(r.errors).toEqual([
+      { row: 3, message: 'Unknown place: Atlantis' },
+      { row: 4, message: 'Unknown currency: XX' },
+      { row: 5, message: 'Price not a positive number at +300' },
+      { row: 6, message: 'No price on this row' },
+      { row: 7, message: 'Weight-break prices must not rise with the weight' },
+      { row: 8, message: 'Valid to is before valid from' },
+    ]);
+    expect(r.rates.map((x) => [x.destinationCode, x.validFrom, x.validTo])).toEqual([
+      ['GBLHR', '2026-10-01', '2026-10-31'],
+    ]);
+  });
+
+  it('FCL: one rate per container size, in the row currency', () => {
+    const r = parseRateRows(
+      [['Shanghai', 'Jebel Ali', '1,450', '2,320', '2,436', 'USD']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40', 4: 'per_40hc', 5: 'currency' },
+      { ...sheet, mode: 'sea_fcl', currency: 'AED' },
+    );
+    expect(r.rates.map((x) => [x.unit, x.breaks[0]!.priceMinor, x.currency])).toEqual([
+      ['per_20', 145_000, 'USD'],
+      ['per_40', 232_000, 'USD'],
+      ['per_40hc', 243_600, 'USD'],
+    ]);
+  });
+
+  it('LCL per W/M, prefixed amounts, empty and broken cells', () => {
+    expect(proposeMapping(['From', 'To', 'N', '+45 kg', 'Days'])).toEqual({
+      0: 'origin',
+      1: 'destination',
+      2: 'break:0',
+      3: 'break:45',
+      4: 'transitDays',
+    });
+    const mapping = {
+      0: 'origin',
+      1: 'destination',
+      2: 'break:0',
+      3: 'break:45',
+      4: 'transitDays',
+      5: 'min',
+      6: 'fsc',
+    } as const;
+    const r = parseRateRows(
+      [
+        ['Shanghai', 'Jebel Ali', 'USD 42', '-', 'about a week', 'n/a', 'x'],
+        ['Shanghai', '', '40', '', '', '', ''],
+        ['Shanghai', 'Jebel Ali', 'abc', '', '', '', ''],
+      ],
+      mapping,
+      { ...sheet, mode: 'sea_lcl' },
+    );
+    expect(r.rates).toHaveLength(1);
+    expect(r.rates[0]).toMatchObject({
+      unit: 'per_wm',
+      breaks: [{ minQty: 0, priceMinor: 4200 }],
+      transitDays: null,
+      minChargeMinor: null,
+      surcharges: [],
+    });
+    expect(r.errors).toEqual([
+      { row: 4, message: 'Unknown place: (empty)' },
+      { row: 5, message: 'Price not a positive number at +0' },
+    ]);
+  });
+
+  it('a container price that is not a number fails the row', () => {
+    const r = parseRateRows(
+      [['Shanghai', 'Jebel Ali', 'TBA', '2,320']],
+      { 0: 'origin', 1: 'destination', 2: 'per_20', 3: 'per_40' },
+      { ...sheet, mode: 'sea_fcl' },
+    );
+    expect(r.rates).toEqual([]);
+    expect(r.errors).toEqual([{ row: 3, message: 'Price not a positive number (20)' }]);
+  });
+});

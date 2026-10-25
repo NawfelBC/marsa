@@ -1843,6 +1843,203 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.pricingRepo.marginRulesOf(b.scope)).toEqual([]);
       expect((await repos.pricingRepo.marginRulesOf(a.scope)).length).toBeGreaterThan(0);
     },
+    listRateSheets: async () => {
+      await repos.pricingRepo.createRateSheet(a.scope, {
+        name: 'A list sheet',
+        carrierId: null,
+        mode: 'road',
+        currency: 'AED',
+        validFrom: '2026-10-01',
+        validTo: null,
+        fileId: null,
+        uploadedBy: null,
+      });
+      expect((await repos.pricingRepo.listRateSheets(b.scope)).map((s) => s.name)).not.toContain(
+        'A list sheet',
+      );
+      expect((await repos.pricingRepo.listRateSheets(a.scope)).map((s) => s.name)).toContain('A list sheet');
+    },
+    getRateSheet: async () => {
+      const id = await repos.pricingRepo.createRateSheet(a.scope, {
+        name: 'A get sheet',
+        carrierId: null,
+        mode: 'air',
+        currency: 'AED',
+        validFrom: '2026-10-01',
+        validTo: null,
+        fileId: null,
+        uploadedBy: null,
+      });
+      expect(await repos.pricingRepo.getRateSheet(b.scope, id)).toBeNull();
+      expect((await repos.pricingRepo.getRateSheet(a.scope, id))?.name).toBe('A get sheet');
+    },
+    createRateSheet: async () => {
+      const [carrier] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A carrier', nameNormalized: 'a carrier', kind: 'carrier' })
+        .returning({ id: organizations.id });
+      // B cannot point its sheet at A's carrier.
+      expect(
+        await dbErrorText(
+          repos.pricingRepo.createRateSheet(b.scope, {
+            name: 'B sheet',
+            carrierId: carrier!.id,
+            mode: 'air',
+            currency: 'AED',
+            validFrom: '2026-10-01',
+            validTo: null,
+            fileId: null,
+            uploadedBy: null,
+          }),
+        ),
+      ).toMatch(/foreign key/);
+    },
+    activateRateSheet: async () => {
+      const id = await repos.pricingRepo.createRateSheet(a.scope, {
+        name: 'A activate sheet',
+        carrierId: null,
+        mode: 'air',
+        currency: 'AED',
+        validFrom: '2026-10-01',
+        validTo: null,
+        fileId: null,
+        uploadedBy: null,
+      });
+      const input = { rates: [], errors: [], routeCount: 0, mappingTemplateId: null };
+      await expect(repos.pricingRepo.activateRateSheet(b.scope, id, input)).rejects.toThrow(/not found/);
+      expect((await repos.pricingRepo.getRateSheet(a.scope, id))?.status).toBe('importing');
+      await repos.pricingRepo.activateRateSheet(a.scope, id, input);
+      expect((await repos.pricingRepo.getRateSheet(a.scope, id))?.status).toBe('active');
+    },
+    templateBySignature: async () => {
+      await repos.pricingRepo.saveTemplate(a.scope, {
+        name: 'A format',
+        carrierId: null,
+        headerSignature: 'a-only|signature',
+        mapping: { 0: 'origin' },
+      });
+      expect(await repos.pricingRepo.templateBySignature(b.scope, 'a-only|signature')).toBeNull();
+      expect((await repos.pricingRepo.templateBySignature(a.scope, 'a-only|signature'))?.name).toBe(
+        'A format',
+      );
+    },
+    saveTemplate: async () => {
+      await repos.pricingRepo.saveTemplate(b.scope, {
+        name: 'B format',
+        carrierId: null,
+        headerSignature: 'b-only|signature',
+        mapping: {},
+      });
+      expect(await repos.pricingRepo.templateBySignature(a.scope, 'b-only|signature')).toBeNull();
+    },
+    listLocalCharges: async () => {
+      await repos.pricingRepo.saveLocalCharge(a.scope, null, {
+        locationCode: 'AESHJ',
+        mode: 'road',
+        direction: 'export',
+        code: 'AONLY',
+        name: 'A only charge',
+        basis: 'per_shipment',
+        amountMinor: 10_000,
+        minChargeMinor: null,
+        currency: 'AED',
+        vatCategory: 'standard',
+        active: true,
+      });
+      expect((await repos.pricingRepo.listLocalCharges(b.scope)).map((c) => c.code)).not.toContain('AONLY');
+      expect((await repos.pricingRepo.listLocalCharges(a.scope)).map((c) => c.code)).toContain('AONLY');
+    },
+    saveLocalCharge: async () => {
+      const charge = {
+        locationCode: 'AEAUH',
+        mode: 'air' as const,
+        direction: 'import' as const,
+        code: 'ASAVE',
+        name: 'A charge',
+        basis: 'per_shipment' as const,
+        amountMinor: 20_000,
+        minChargeMinor: null,
+        currency: 'AED',
+        vatCategory: 'standard' as const,
+        active: true,
+      };
+      const id = await repos.pricingRepo.saveLocalCharge(a.scope, null, charge);
+      await expect(
+        repos.pricingRepo.saveLocalCharge(b.scope, id, { ...charge, amountMinor: 1 }),
+      ).rejects.toThrow(/not found/);
+      const mine = (await repos.pricingRepo.listLocalCharges(a.scope)).find((c) => c.id === id);
+      expect(mine?.amountMinor).toBe(20_000);
+    },
+    deleteLocalCharge: async () => {
+      const id = await repos.pricingRepo.saveLocalCharge(a.scope, null, {
+        locationCode: 'AEAUH',
+        mode: 'air',
+        direction: 'export',
+        code: 'ADEL',
+        name: 'A charge to keep',
+        basis: 'per_shipment',
+        amountMinor: 5_000,
+        minChargeMinor: null,
+        currency: 'AED',
+        vatCategory: 'standard',
+        active: true,
+      });
+      expect(await repos.pricingRepo.deleteLocalCharge(b.scope, id)).toBe(false);
+      expect((await repos.pricingRepo.listLocalCharges(a.scope)).some((c) => c.id === id)).toBe(true);
+    },
+    listMarginRules: async () => {
+      await unwrap(db)
+        .insert(marginRules)
+        .values({ tenantId: a.id, scope: 'mode', mode: 'road', markupValue: 21 });
+      expect((await repos.pricingRepo.listMarginRules(b.scope)).some((r) => r.markupValue === 21)).toBe(
+        false,
+      );
+      expect((await repos.pricingRepo.listMarginRules(a.scope)).some((r) => r.markupValue === 21)).toBe(true);
+    },
+    saveMarginRule: async () => {
+      const rule = {
+        scope: 'mode' as const,
+        mode: 'sea_lcl' as const,
+        customerId: null,
+        originCode: null,
+        destinationCode: null,
+        markupType: 'percent' as const,
+        markupValue: 17,
+        floorPercent: null,
+        minMarginMinor: null,
+        priority: 0,
+      };
+      const id = await repos.pricingRepo.saveMarginRule(a.scope, null, rule);
+      await expect(
+        repos.pricingRepo.saveMarginRule(b.scope, id, { ...rule, markupValue: 1 }),
+      ).rejects.toThrow(/not found/);
+      // B cannot give A's customer a rule.
+      const [customer] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A customer', nameNormalized: 'a customer', kind: 'customer' })
+        .returning({ id: organizations.id });
+      expect(
+        await dbErrorText(
+          repos.pricingRepo.saveMarginRule(b.scope, null, {
+            ...rule,
+            scope: 'customer',
+            mode: null,
+            customerId: customer!.id,
+          }),
+        ),
+      ).toMatch(/foreign key/);
+      expect((await repos.pricingRepo.listMarginRules(a.scope)).find((r) => r.id === id)?.markupValue).toBe(
+        17,
+      );
+    },
+    deleteMarginRule: async () => {
+      const [rule] = await unwrap(db)
+        .insert(marginRules)
+        .values({ tenantId: a.id, scope: 'mode', mode: 'air', markupValue: 19 })
+        .returning({ id: marginRules.id });
+      expect(await repos.pricingRepo.deleteMarginRule(b.scope, rule!.id)).toBe(false);
+      expect((await repos.pricingRepo.listMarginRules(a.scope)).some((r) => r.id === rule!.id)).toBe(true);
+    },
   },
   approvalContextRepo: {
     supplierInvoicesByIds: async () => {

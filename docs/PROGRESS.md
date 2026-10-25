@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M9 — Pricing Officer and Procurement Officer** (tasks 1–5 done: engine, seeded prices, prompts, both pipelines). M0–M8 complete.
+- **Current milestone:** **M9 — Pricing Officer and Procurement Officer** (tasks 1–6 done: engine, seeded prices, prompts, both pipelines, Settings › Pricing). M0–M8 complete.
 - **Last verified state:** M8 complete (see the M8 log, B61–B62). The pricing engine `packages/core/src/freight` reproduces Q-1194 exactly.
-- **Next concrete step:** M9 task 6: Settings › Pricing (rate sheet import with column mapping, local charges, margin rules); then task 7, the Quotes pipeline and quote detail screens; then the gate and review.
+- **Next concrete step:** M9 task 7: the Quotes pipeline `/app/quotes` and quote detail `/app/quotes/[id]`, New quote, and the Approvals quote detail; then task 8, the gate and review.
 
 ## M9 plan — Pricing Officer and Procurement Officer
 
@@ -19,7 +19,7 @@ Gate (11-milestones.md): the live scenario "new Al Majid request" produces the Q
 | 3 | Prompts: `quote.extract_request` (evidence per field), `quote.draft_question`, `quote.draft_reply` (placeholders, language, number guard, one regeneration then code template), `rates.draft_request`, `rates.parse_reply`; golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | done: five prompts; live evals 100% (extract 40, reply 15, question 13 v2, rate request 13, parse reply 20 v3) |
 | 4 | Pricing Officer pipeline `quote.price`: quote row, extraction, completeness → ask customer, hand-to-person rules, pricing, needs rates → procurement, draft, `send_quote` approval; executor sends in thread, `first_reply_seconds`; repeat-request and "can you do better" | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `priceQuoteRequest`, `quote.price`, Q-1194 from the rates, ask customer, hand to person, needs rates (`price-quote.int.test.ts`) |
 | 5 | Procurement Officer: partner selection, `send_rate_requests` approval (untick partners), `[RR-id]` tags, deadline in business hours, chase at the threshold, `rates.parse_reply`, compare in AED, feed the best into the quote; Horizon Foods 3 of 4 | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `requestRates`, `parseRateReply`, `priceFromPartnerRates`, jobs `rates.request`, `rates.parse_reply`, `rates.deadline_check` (`procurement.int.test.ts`) |
-| 6 | Rate sheet import (Excel upload, column mapping with saved templates, validation report), local charges and margin rules screens in Settings › Pricing | `apps/web` | e2e 1440 + 390 | todo |
+| 6 | Rate sheet import (Excel upload, column mapping with saved templates, validation report), local charges and margin rules screens in Settings › Pricing | `apps/web` | e2e 1440 + 390 | done: `/app/settings/{pricing,rate-sheets,local-charges}`, `readTables`, `proposeMapping`/`parseRateRows` (heuristic mapping, saved templates by header signature), row report; phone rows (`st-rows`); `e2e/m9.spec.ts`, screenshots `m9-settings-*` |
 | 7 | Quotes pipeline `/app/quotes` (stats, win rate by speed, kanban, lost reasons, customers gone quiet), quote detail `/app/quotes/[id]` (timeline, options, conversation, Mark won / lost), New quote; Approvals quote detail exactly as the mockup | `apps/web` | e2e 1440 + 390, axe | todo |
 | 8 | Gate verification and review ritual | | | todo |
 
