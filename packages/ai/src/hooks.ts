@@ -1,0 +1,33 @@
+import { quoteFound, valueInQuote } from './evidence';
+import type { PromptInput, PromptKey, PromptOutput } from './prompts/definitions';
+
+// Prompt-specific post-validation (06-ai-layer §6 step 10). A hook may clean the output (drop what is
+// not grounded), compute the combined confidence, or reject the answer (which triggers one repair).
+
+export type PostValidation<T> = { ok: true; data: T; confidence: number } | { ok: false; reason: string };
+
+type Hook<K extends PromptKey> = (
+  data: PromptOutput<K>,
+  input: PromptInput<K>,
+  now: Date,
+) => PostValidation<PromptOutput<K>>;
+
+const HOOKS: { [K in PromptKey]: Hook<K> } = {
+  'message.classify': (data, input) => {
+    const source = `${input.subject ?? ''}\n${input.bodyText}`;
+    // A reference must come from the message: its quote is in the text and its value in its quote.
+    const references = data.references.filter(
+      (r) => quoteFound(source, r.quote) && valueInQuote(r.value, r.quote),
+    );
+    return { ok: true, data: { ...data, references }, confidence: data.confidence };
+  },
+};
+
+export function postValidate<K extends PromptKey>(
+  key: K,
+  data: PromptOutput<K>,
+  input: PromptInput<K>,
+  now: Date,
+): PostValidation<PromptOutput<K>> {
+  return (HOOKS[key] as Hook<K>)(data, input, now);
+}

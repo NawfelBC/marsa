@@ -1,2 +1,23 @@
-// Implemented from a later milestone; see README.md.
-export {};
+// @marsa/ai (06-ai-layer): callAi() is the only entry point crew code uses. Providers, the registry and
+// the cost table are exported for the runtime set-up in the apps and for the operator console.
+export { callAi, type AiOutcome, type AiRuntime, type CallArgs, type CallContext } from './call';
+export { budgetState, mayRun, SpendCache, type BudgetState } from './budget';
+export { costUsd, pricingFrom, DEFAULT_PRICING, type PricingTable } from './cost';
+export {
+  PROMPTS,
+  isPromptKey,
+  type PromptInput,
+  type PromptKey,
+  type PromptOutput,
+} from './prompts/definitions';
+export { PromptRegistry, promptRegistry, type PromptVersion } from './prompts/registry';
+export { COMMON_SYSTEM_RULES, renderPrompt } from './prompts/render';
+export { parseTenantAiConfig, ProviderSet, type AiEnv, type TenantAiConfig } from './provider/factory';
+export {
+  FixtureMissingError,
+  MemoryFixtureStore,
+  DirectoryFixtureStore,
+  type FixtureStore,
+  type Recording,
+} from './provider/fake';
+export { LlmError, type LlmErrorKind, type LlmFile, type Tier } from './provider/types';
