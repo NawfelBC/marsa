@@ -1,0 +1,168 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "0c6fc435b941ba113feae8bb6850210e80fdb1d354a75efb54bbe2d9f1f03bf4",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Need rates for 1 x 40HC Jebel Ali to Nhava Sheva, general cargo, not hazardous.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@pearlhome.ae\",\"name\":\"Rania Saeed\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"40HC Nhava Sheva\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 1,
+        "source": {
+          "quote": "1 x 40HC",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Nhava Sheva",
+        "confidence": 1,
+        "source": {
+          "quote": "Nhava Sheva",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40HC",
+            "confidence": 1,
+            "source": {
+              "quote": "40HC",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 x 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "general cargo",
+        "confidence": 1,
+        "source": {
+          "quote": "general cargo",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 1,
+        "source": {
+          "quote": "not hazardous",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the service scope (e.g., port-to-port or door-to-port)?",
+        "What is the gross weight of the cargo?",
+        "When is the cargo ready?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1 x 40HC\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Nhava Sheva\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Nhava Sheva\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1 x 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"general cargo\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"general cargo\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"not hazardous\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the service scope (e.g., port-to-port or door-to-port)?\",\n    \"What is the gross weight of the cargo?\",\n    \"When is the cargo ready?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1177,
+    "outputTokens": 957,
+    "cachedTokens": 751
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:09.993Z"
+}

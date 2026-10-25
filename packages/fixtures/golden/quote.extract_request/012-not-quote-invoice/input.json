@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "accounts@gulflinehaulage.ae",
+    "name": "Accounts"
+  },
+  "subject": "Invoice October",
+  "bodyText": "Please find attached our invoice for October. Kindly arrange payment within 30 days.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

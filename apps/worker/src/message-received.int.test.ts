@@ -125,8 +125,8 @@ describe('message.received', () => {
     await run(job(tenantId, messageId));
     const [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, messageId));
     expect(m).toMatchObject({ status: 'processed', classification: 'quote_request' });
-    // quote.price arrives with the Pricing Officer (M8): nothing is queued to a queue that does not exist.
-    expect(sent).toEqual([]);
+    // The Pricing Officer prices it next (02 §3.6).
+    expect(sent).toEqual(['quote.price']);
   });
 
   it('after the last retry the message waits for AI, still new', async () => {

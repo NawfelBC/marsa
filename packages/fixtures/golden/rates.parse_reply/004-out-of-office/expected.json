@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "quoted": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "isOutOfOffice": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["not_quoted"]
+}

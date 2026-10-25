@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "supply@zenithelectronics.ae",
+    "name": "Kevin Lau"
+  },
+  "subject": "Air DXB to Singapore",
+  "bodyText": "Air DXB to Singapore: 2 boxes 50x40x30 cm and 1 box 80x60x50 cm, total 95 kg. Ready Thursday.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

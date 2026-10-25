@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Lake Victoria Cargo",
+    "contactName": null,
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Mombasa",
+    "destination": "Kampala",
+    "scope": "port to door"
+  },
+  "cargo": "1 × 20GP, machinery, 14,000 kg",
+  "service": "transit trucking to Uganda",
+  "deadline": "14:00 Dubai time tomorrow",
+  "requestRef": "[RR-1048]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

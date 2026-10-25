@@ -288,7 +288,7 @@ const SEA_PORTS: Array<[string, number]> = [
   ['CNSHA', 18],
   ['CNNGB', 19],
   ['CNSHK', 16],
-  ['CNQIN', 21],
+  ['CNTAO', 21],
   ['CNTXG', 23],
   ['CNXMN', 17],
   ['KRPUS', 22],

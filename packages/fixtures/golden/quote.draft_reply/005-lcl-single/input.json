@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  "channel": "email",
+  "customer": {
+    "name": "Al Noor Trading LLC",
+    "contactName": "Mr. Samir"
+  },
+  "request": "Sea LCL Jebel Ali → Mombasa, 6 cartons, 4.2 cbm, 1,850 kg",
+  "options": [
+    {
+      "label": "Option A · direct, 12 days",
+      "routing": "direct",
+      "transitDays": "12 days",
+      "sellTotal": "AED 2,480",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Tue 3 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "Sea LCL Jebel Ali → Mombasa, 6 cartons, 4.2 cbm, 1,850 kg",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1042]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "otieno@savannafreight.ke",
+    "subject": "RE: [RR-1042] Rate request",
+    "bodyText": "Dear Reema,\nOur all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC, valid until 30 November 2026. Transit 3 days from discharge.\nRegards, Otieno"
+  },
+  "attachmentsText": null
+}

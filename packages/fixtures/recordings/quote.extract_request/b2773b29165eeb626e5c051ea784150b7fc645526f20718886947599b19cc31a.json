@@ -1,0 +1,186 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "b2773b29165eeb626e5c051ea784150b7fc645526f20718886947599b19cc31a",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote 1 x 20GP and 2 x 40GP Qingdao to Jebel Ali, ceramic tiles.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"export@alfajrbm.ae\",\"name\":\"Yousef Karim\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Tiles from Qingdao\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.95,
+        "source": {
+          "quote": "1 x 20GP and 2 x 40GP",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Qingdao",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Qingdao",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jebel Ali",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20GP",
+            "confidence": 0.95,
+            "source": {
+              "quote": "20GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.95,
+            "source": {
+              "quote": "1",
+              "page": null
+            }
+          }
+        },
+        {
+          "type": {
+            "value": "40GP",
+            "confidence": 0.95,
+            "source": {
+              "quote": "40GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 2,
+            "confidence": 0.95,
+            "source": {
+              "quote": "2",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "ceramic tiles",
+        "confidence": 0.95,
+        "source": {
+          "quote": "ceramic tiles",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "ceramic tiles",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "ceramic tiles",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the cargo gross weight per container?",
+        "What is the ready date?",
+        "What is the service scope (e.g., port to port or door to port)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"1 x 20GP and 2 x 40GP\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Qingdao\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Qingdao\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 2,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"ceramic tiles\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"ceramic tiles\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"ceramic tiles\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"ceramic tiles\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the cargo gross weight per container?\",\n    \"What is the ready date?\",\n    \"What is the service scope (e.g., port to port or door to port)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1179,
+    "outputTokens": 1090,
+    "cachedTokens": 752
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:37:51.804Z"
+}

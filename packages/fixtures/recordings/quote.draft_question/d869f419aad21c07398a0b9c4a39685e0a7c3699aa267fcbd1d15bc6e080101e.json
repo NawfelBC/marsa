@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 1,
+  "key": "d869f419aad21c07398a0b9c4a39685e0a7c3699aa267fcbd1d15bc6e080101e",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"customer\":{\"contactName\":null,\"name\":\"Khalid Trading\"},\"language\":\"ar\",\"missingInfo\":[{\"field\":\"total weight\",\"why\":\"needed to choose the truck\"}],\"originalMessageExcerpt\":\"مطلوب سعر شاحنة من جبل علي إلى الرياض، 12 طبلية\",\"originalSubject\":null,\"requestSummary\":\"شاحنة جبل علي ",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "مرحباً فريق خالد Trading. شكراً لطلبكم نقل 12 طبلية من جبل علي إلى الرياض. يرجى تزويدنا بالوزن الإجمالي لنتمكن من إرسال السعر فور توفره.",
+      "notes": "Missing total weight to provide truck pricing."
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"مرحباً فريق خالد Trading. شكراً لطلبكم نقل 12 طبلية من جبل علي إلى الرياض. يرجى تزويدنا بالوزن الإجمالي لنتمكن من إرسال السعر فور توفره.\",\n  \"notes\": \"Missing total weight to provide truck pricing.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 657,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:41:05.228Z"
+}

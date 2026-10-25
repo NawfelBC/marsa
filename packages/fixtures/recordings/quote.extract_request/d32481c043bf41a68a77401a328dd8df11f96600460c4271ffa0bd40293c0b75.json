@@ -1,0 +1,191 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "d32481c043bf41a68a77401a328dd8df11f96600460c4271ffa0bd40293c0b75",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air freight for 2.5 tons of machinery from Dubai to Frankfurt, 2 crates 200x120x150 cm.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@gulfsteel.ae\",\"name\":\"Faris Nasser\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Machinery to Frankfurt\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "Air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Frankfurt",
+        "confidence": 1,
+        "source": {
+          "quote": "Frankfurt",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 2,
+        "confidence": 1,
+        "source": {
+          "quote": "2 crates",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "crates",
+        "confidence": 1,
+        "source": {
+          "quote": "crates",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 200,
+            "confidence": 1,
+            "source": {
+              "quote": "200x120x150 cm",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 120,
+            "confidence": 1,
+            "source": {
+              "quote": "200x120x150 cm",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 150,
+            "confidence": 1,
+            "source": {
+              "quote": "200x120x150 cm",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 1,
+            "source": {
+              "quote": "200x120x150 cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "quote": "2 crates",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 2.5,
+        "confidence": 1,
+        "source": {
+          "quote": "2.5 tons",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "t",
+        "confidence": 1,
+        "source": {
+          "quote": "tons",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "machinery",
+        "confidence": 1,
+        "source": {
+          "quote": "machinery",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "machinery",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "machinery",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the service scope (e.g., door-to-door, airport-to-airport)?",
+        "What is the ready date?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Frankfurt\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Frankfurt\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2 crates\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"crates\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"crates\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 200,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"200x120x150 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"200x120x150 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 150,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"200x120x150 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"200x120x150 cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2 crates\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 2.5,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2.5 tons\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"t\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"tons\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"machinery\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"machinery\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"machinery\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"machinery\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the service scope (e.g., door-to-door, airport-to-airport)?\",\n    \"What is the ready date?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1182,
+    "outputTokens": 1137,
+    "cachedTokens": 754
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:16.539Z"
+}

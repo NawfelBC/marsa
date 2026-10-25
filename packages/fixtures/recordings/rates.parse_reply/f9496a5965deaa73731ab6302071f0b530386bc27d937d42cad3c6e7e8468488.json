@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 2,
+  "key": "f9496a5965deaa73731ab6302071f0b530386bc27d937d42cad3c6e7e8468488",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1061]\"},\"reply\":{\"bodyText\":\"Delivery within Nairobi KES 45,000 all inclusive, valid 14 days.\",\"from\":\"ops@nairobiexpress.ke\",\"subject\":\"RE: [RR-1061]\"}}",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Delivery within Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "Delivery within Nairobi KES 45,000 all inclusive",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 45000,
+            "confidence": 1,
+            "source": {
+              "quote": "KES 45,000",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "KES",
+            "confidence": 1,
+            "source": {
+              "quote": "KES 45,000",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 0.8,
+            "source": {
+              "quote": "Delivery within Nairobi KES 45,000 all inclusive",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 45000,
+        "confidence": 1,
+        "source": {
+          "quote": "KES 45,000 all inclusive",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "KES",
+        "confidence": 1,
+        "source": {
+          "quote": "KES 45,000",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": ["all inclusive", "valid 14 days"],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Delivery within Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Delivery within Nairobi KES 45,000 all inclusive\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 45000,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"KES 45,000\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"KES\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"KES 45,000\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Delivery within Nairobi KES 45,000 all inclusive\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 45000,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"KES 45,000 all inclusive\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"KES\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"KES 45,000\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"all inclusive\",\n    \"valid 14 days\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 808,
+    "outputTokens": 539
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:08:30.021Z"
+}

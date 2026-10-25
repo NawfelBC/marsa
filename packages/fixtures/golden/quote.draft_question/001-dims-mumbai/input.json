@@ -1,0 +1,22 @@
+{
+  "language": "en",
+  "customer": {
+    "name": "Bluewave Textiles",
+    "contactName": "Mr. Anil"
+  },
+  "missingInfo": [
+    {
+      "field": "dimensions",
+      "why": "air price depends on volume"
+    },
+    {
+      "field": "pieces",
+      "why": "to compute the volume"
+    }
+  ],
+  "requestSummary": "Air Dubai → Mumbai, 350 kg garments",
+  "originalSubject": "Garments to Mumbai",
+  "originalMessageExcerpt": "Can you quote air freight Dubai to Mumbai for 350 kg of garments?",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "email"
+}

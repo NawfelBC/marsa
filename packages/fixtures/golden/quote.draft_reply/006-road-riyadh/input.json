@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  "channel": "email",
+  "customer": {
+    "name": "Bluewave Textiles",
+    "contactName": "Mr. Anil"
+  },
+  "request": "Road Jebel Ali → Riyadh, 18 pallets, 9,600 kg, ready Wed 28 Oct",
+  "options": [
+    {
+      "label": "Option A · via Batha border, 3 days",
+      "routing": "via Batha border",
+      "transitDays": "3 days",
+      "sellTotal": "AED 6,320",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Tue 3 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": ["Saudi road quotes: mention 1–2 days for Batha border clearance in the reply"],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "Road Jebel Ali → Riyadh, 18 pallets, 9,600 kg, ready Wed 28 Oct",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

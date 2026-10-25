@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "5029d8724f9b19557e6206cd9ad3755a50336990c2792058f4dec693c2c5573c",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1051]\"},\"reply\":{\"bodyText\":\"All-in USD 3,050, transit 5-6 days, valid 2 weeks.\",\"from\":\"ops@kilimanjaro.tz\",\"subject\":\"RE: [RR-1051]\"}}",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "All-in",
+            "confidence": 0.9,
+            "source": {
+              "quote": "All-in USD 3,050",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 3050,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 0.8,
+            "source": {
+              "quote": "All-in USD 3,050",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 3050,
+        "confidence": 1,
+        "source": {
+          "quote": "All-in USD 3,050",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 3,050",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 6,
+        "confidence": 0.9,
+        "source": {
+          "quote": "transit 5-6 days",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.95
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"All-in\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"All-in USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3050.0,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"All-in USD 3,050\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3050.0,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 6,\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"transit 5-6 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
+  },
+  "usage": {
+    "inputTokens": 824,
+    "outputTokens": 534
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:06.794Z"
+}

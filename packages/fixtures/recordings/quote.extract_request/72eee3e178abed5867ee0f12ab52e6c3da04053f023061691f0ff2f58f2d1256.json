@@ -1,0 +1,235 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "72eee3e178abed5867ee0f12ab52e6c3da04053f023061691f0ff2f58f2d1256",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air DXB to Singapore: 2 boxes 50x40x30 cm and 1 box 80x60x50 cm, total 95 kg. Ready Thursday.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"supply@zenithelectronics.ae\",\"name\":\"Kevin Lau\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Air DXB to Singapor",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Air",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "DXB",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DXB",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Singapore",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Singapore",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 0.95,
+        "source": {
+          "quote": "2 boxes 50x40x30 cm and 1 box 80x60x50 cm",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "boxes",
+        "confidence": 0.95,
+        "source": {
+          "quote": "boxes",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 50,
+            "confidence": 0.99,
+            "source": {
+              "quote": "50",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 40,
+            "confidence": 0.99,
+            "source": {
+              "quote": "40",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 30,
+            "confidence": 0.99,
+            "source": {
+              "quote": "30",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2",
+              "page": null
+            }
+          }
+        },
+        {
+          "l": {
+            "value": 80,
+            "confidence": 0.99,
+            "source": {
+              "quote": "80",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 60,
+            "confidence": 0.99,
+            "source": {
+              "quote": "60",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 50,
+            "confidence": 0.99,
+            "source": {
+              "quote": "50",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 95,
+        "confidence": 0.99,
+        "source": {
+          "quote": "total 95 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.99,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.6,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-29",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Thursday",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the commodity description?",
+        "Is the shipment hazardous or does it contain lithium batteries?",
+        "Do you require airport-to-airport or door delivery?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Singapore\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Singapore\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"2 boxes 50x40x30 cm and 1 box 80x60x50 cm\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"boxes\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"boxes\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 50,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"50\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 40,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 30,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"30\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"l\": {\n        \"value\": 80,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"80\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 60,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"60\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 50,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"50\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 95,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"total 95 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-29\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Thursday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the commodity description?\",\n    \"Is the shipment hazardous or does it contain lithium batteries?\",\n    \"Do you require airport-to-airport or door delivery?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1194,
+    "outputTokens": 1422,
+    "thinkingTokens": 1538,
+    "cachedTokens": 812
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:36:50.207Z"
+}

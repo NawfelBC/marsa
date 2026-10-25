@@ -1,0 +1,68 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "air",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "DXB",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "Singapore",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 3,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 95,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "dimensions.*.l.value": {
+      "value": [50, 80],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.w.value": {
+      "value": [40, 60],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.h.value": {
+      "value": [30, 50],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.qty.value": {
+      "value": [2, 1],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.unit.value": {
+      "value": ["cm", "cm"],
+      "scorer": "exact"
+    },
+    "readyDate.value": {
+      "value": "2026-10-29",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "air"]
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 1,
+  "key": "2fcccda16e49e78eecfef18f48994c9ac3c2fc34ab55b75274011780b8dfae03",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Kevin\",\"name\":\"Zenith Electronics\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"ready date\",\"why\":\"rates depend on the shipping date\"}],\"originalMessageExcerpt\":\"Please quote air freight Shenzhen to Dubai, 8 pallets.\",\"originalSubject\":\"Import from Shenzhen",
+  "response": {
+    "data": {
+      "subject": "Re: Import from Shenzhen",
+      "body": "Dear Kevin,\n\nThank you for your request. We understand you need a quote for air freight from Shenzhen to Dubai for 8 pallets weighing 1.2 tons.\n\nCould you please provide the following missing detail:\n- ready date\n\nWe will send the price as soon as we have these details.\n\nBest regards,\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Import from Shenzhen\",\n  \"body\": \"Dear Kevin,\\n\\nThank you for your request. We understand you need a quote for air freight from Shenzhen to Dubai for 8 pallets weighing 1.2 tons.\\n\\nCould you please provide the following missing detail:\\n- ready date\\n\\nWe will send the price as soon as we have these details.\\n\\nBest regards,\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 653,
+    "outputTokens": 117
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:41:03.966Z"
+}

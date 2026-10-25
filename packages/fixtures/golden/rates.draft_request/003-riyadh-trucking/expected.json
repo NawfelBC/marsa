@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "subject#ref": {
+      "value": ["[RR-1044]"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "body#deadline": {
+      "value": ["17:00"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

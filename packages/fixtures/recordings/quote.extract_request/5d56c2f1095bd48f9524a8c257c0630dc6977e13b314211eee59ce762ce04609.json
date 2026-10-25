@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "5d56c2f1095bd48f9524a8c257c0630dc6977e13b314211eee59ce762ce04609",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air Dubai to Amman, vaccines to be kept at 2-8°C, 2 boxes 60x40x40 cm, 30 kg.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"purchasing@oasismedical.ae\",\"name\":\"Dr. Paul Martin\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Cold chain Amman\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Air",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Amman",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Amman",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 2,
+        "confidence": 0.95,
+        "source": {
+          "quote": "2 boxes",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "boxes",
+        "confidence": 0.95,
+        "source": {
+          "quote": "boxes",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 60,
+            "confidence": 0.95,
+            "source": {
+              "quote": "60x40x40 cm",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 40,
+            "confidence": 0.95,
+            "source": {
+              "quote": "60x40x40 cm",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 40,
+            "confidence": 0.95,
+            "source": {
+              "quote": "60x40x40 cm",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 0.95,
+            "source": {
+              "quote": "60x40x40 cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 2,
+            "confidence": 0.95,
+            "source": {
+              "quote": "2 boxes",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 30,
+        "confidence": 0.95,
+        "source": {
+          "quote": "30 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.95,
+        "source": {
+          "quote": "30 kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "vaccines",
+        "confidence": 0.95,
+        "source": {
+          "quote": "vaccines",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "yes",
+        "confidence": 0.95,
+        "source": {
+          "quote": "2-8°C",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Amman\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Amman\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"2 boxes\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"boxes\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"boxes\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 60,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"60x40x40 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 40,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"60x40x40 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 40,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"60x40x40 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"60x40x40 cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"2 boxes\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 30,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"30 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"30 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"vaccines\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"vaccines\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"yes\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"2-8°C\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1189,
+    "outputTokens": 1121,
+    "cachedTokens": 757
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:37:48.639Z"
+}

@@ -1,0 +1,169 @@
+import { z } from 'zod';
+import { F, Lang } from './common';
+
+// Schemas of the Pricing Officer's and the Procurement Officer's prompts (06 §10: quote.extract_request,
+// quote.draft_question, quote.draft_reply, rates.draft_request, rates.parse_reply). The AI reads and
+// writes; every number used as a fact (weights, prices, dates) is checked against the input by code.
+
+export const QuoteExtractInput = z.object({
+  channel: z.enum(['email', 'whatsapp']),
+  from: z.object({ address: z.string().nullable(), name: z.string().nullable() }),
+  subject: z.string().nullable(),
+  bodyText: z.string(),
+  /** Text layer of small attachments (a packing list in the email), if any. */
+  attachmentsText: z.string().nullable(),
+  /** The message's local date and weekday, so "ready Thursday" resolves ("2026-10-27 (Tuesday)"). */
+  messageDate: z.string(),
+  customer: z.object({ name: z.string(), preferredLanguage: z.enum(['en', 'ar']).nullable() }).nullable(),
+});
+export type QuoteExtractInput = z.infer<typeof QuoteExtractInput>;
+
+export const QuoteRequestExtraction = z.object({
+  isQuoteRequest: z.boolean(),
+  mode: F(z.enum(['air', 'sea_fcl', 'sea_lcl', 'road', 'unknown'])),
+  /** As written ("DXB", "Frankfurt", "Jebel Ali"); code resolves the UN/LOCODE. */
+  origin: F(z.string()),
+  destination: F(z.string()),
+  serviceScope: F(z.enum(['port_to_port', 'door_to_port', 'port_to_door', 'door_to_door', 'unknown'])),
+  incoterm: F(z.string()),
+  pieces: F(z.number().int()),
+  packageType: F(z.string()),
+  dimensions: z.array(
+    z.object({
+      l: F(z.number()),
+      w: F(z.number()),
+      h: F(z.number()),
+      unit: F(z.enum(['cm', 'in', 'm'])),
+      qty: F(z.number().int()),
+    }),
+  ),
+  /** The total gross weight; `grossWeightIsPerPiece` when the message gave it per piece. */
+  grossWeight: F(z.number()),
+  grossWeightUnit: F(z.enum(['kg', 'lb', 't'])),
+  grossWeightIsPerPiece: z.boolean(),
+  volumeCbm: F(z.number()),
+  containers: z.array(z.object({ type: F(z.string()), count: F(z.number().int()) })),
+  commodity: F(z.string()),
+  isHazardous: F(z.enum(['yes', 'no', 'unknown'])),
+  unNumber: F(z.string()),
+  temperatureControlled: F(z.enum(['yes', 'no', 'unknown'])),
+  /** YYYY-MM-DD resolved against messageDate, or "asap"; the source quotes the words used. */
+  readyDate: F(z.string()),
+  /** What a person must ask before pricing, in English (code decides what is required). */
+  missingInfo: z.array(z.string()),
+  language: Lang,
+  notes: z.string().nullable(),
+});
+export type QuoteRequestExtraction = z.infer<typeof QuoteRequestExtraction>;
+
+export const QuestionInput = z.object({
+  language: z.enum(['en', 'ar']),
+  customer: z.object({ name: z.string(), contactName: z.string().nullable() }),
+  missingInfo: z.array(z.object({ field: z.string(), why: z.string() })).min(1),
+  requestSummary: z.string(),
+  originalSubject: z.string().nullable(),
+  originalMessageExcerpt: z.string(),
+  signature: z.string(),
+  channel: z.enum(['email', 'whatsapp']),
+});
+export type QuestionInput = z.infer<typeof QuestionInput>;
+
+export const QuestionDraft = z.object({
+  subject: z.string().nullable(),
+  body: z.string(),
+  notes: z.string().nullable(),
+});
+
+export const QuoteReplyInput = z.object({
+  language: z.enum(['en', 'ar']),
+  channel: z.enum(['email', 'whatsapp']),
+  customer: z.object({ name: z.string(), contactName: z.string().nullable() }),
+  /** "Air freight DXB → Frankfurt, 3 pallets 120 × 80 × 100 cm, 420 kg (480 kg chargeable), ready Thu 29 Oct". */
+  request: z.string(),
+  /** Already formatted by code: "AED 5,816", "Thu 29 Oct", "1 day". */
+  options: z
+    .array(
+      z.object({
+        label: z.string(),
+        routing: z.string(),
+        transitDays: z.string().nullable(),
+        sellTotal: z.string(),
+        keyInclusions: z.array(z.string()),
+        keyExclusions: z.array(z.string()),
+      }),
+    )
+    .min(1),
+  validUntil: z.string(),
+  assumptions: z.array(z.string()),
+  missingInfo: z.array(z.string()),
+  /** The tenant's learned rules and tone ("Write 'all-in' next to every price"). */
+  styleRules: z.array(z.string()),
+  tone: z.enum(['formal', 'friendly']),
+  originalSubject: z.string().nullable(),
+  originalMessageExcerpt: z.string(),
+  signature: z.string(),
+});
+export type QuoteReplyInput = z.infer<typeof QuoteReplyInput>;
+
+export const QuoteReplyDraft = z.object({
+  subject: z.string().nullable(),
+  body: z.string(),
+  language: Lang,
+  usedOptionLabels: z.array(z.string()),
+  notes: z.string().nullable(),
+});
+
+export const RateRequestInput = z.object({
+  partner: z.object({ name: z.string(), contactName: z.string().nullable(), language: z.enum(['en', 'ar']) }),
+  lane: z.object({ origin: z.string(), destination: z.string(), scope: z.string() }),
+  /** "1 × 40HC, foodstuff, 18,000 kg, ready Thu 29 Oct". */
+  cargo: z.string(),
+  service: z.string(),
+  /** "14:00 Dubai time today". */
+  deadline: z.string(),
+  /** "[RR-1042]": must appear in the subject (D28). */
+  requestRef: z.string(),
+  signature: z.string(),
+});
+export type RateRequestInput = z.infer<typeof RateRequestInput>;
+
+export const RateRequestDraft = z.object({
+  subject: z.string(),
+  body: z.string(),
+  notes: z.string().nullable(),
+});
+
+export const RateReplyInput = z.object({
+  originalRequest: z.object({ ref: z.string(), lane: z.string(), cargo: z.string() }),
+  reply: z.object({ from: z.string().nullable(), subject: z.string().nullable(), bodyText: z.string() }),
+  /** Text of the reply's attachments (a PDF or Excel rate), if any. */
+  attachmentsText: z.string().nullable(),
+});
+export type RateReplyInput = z.infer<typeof RateReplyInput>;
+
+const Basis = z.enum(['per_shipment', 'per_kg', 'per_cbm', 'per_container', 'per_wm', 'unknown']);
+
+export const RateReplyParse = z.object({
+  /** False when the partner declines or only asks questions. */
+  quoted: z.boolean(),
+  declinedReason: z.string().nullable(),
+  questions: z.array(z.string()),
+  lines: z.array(
+    z.object({
+      description: F(z.string()),
+      amount: F(z.number()),
+      currency: F(z.string()),
+      basis: F(Basis),
+    }),
+  ),
+  total: F(z.number()),
+  currency: F(z.string()),
+  /** YYYY-MM-DD. */
+  validUntil: F(z.string()),
+  transitDays: F(z.number().int()),
+  conditions: z.array(z.string()),
+  exclusions: z.array(z.string()),
+  isOutOfOffice: z.boolean(),
+  confidence: z.number().min(0).max(1),
+});
+export type RateReplyParse = z.infer<typeof RateReplyParse>;

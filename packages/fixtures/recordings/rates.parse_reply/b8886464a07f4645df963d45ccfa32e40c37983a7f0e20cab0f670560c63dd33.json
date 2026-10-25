@@ -1,0 +1,93 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 1,
+  "key": "b8886464a07f4645df963d45ccfa32e40c37983a7f0e20cab0f670560c63dd33",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1042]\"},\"reply\":{\"bodyText\":\"Dear Reema, Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC, valid until 30 November 2026. Tr",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "clearance and delivery to Nairobi",
+            "confidence": 0.95,
+            "source": {
+              "quote": "clearance and delivery to Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2840,
+            "confidence": 0.98,
+            "source": {
+              "quote": "2,840.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.95,
+            "source": {
+              "quote": "per 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2840,
+        "confidence": 0.98,
+        "source": {
+          "quote": "all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.98,
+        "source": {
+          "quote": "USD",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 0.98,
+        "source": {
+          "quote": "30 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 3,
+        "confidence": 0.95,
+        "source": {
+          "quote": "3 days",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.98
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"clearance and delivery to Nairobi\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"clearance and delivery to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2840,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"2,840.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2840,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 3,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"3 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.98\n}"
+  },
+  "usage": {
+    "inputTokens": 850,
+    "outputTokens": 552,
+    "thinkingTokens": 827
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:41:38.366Z"
+}

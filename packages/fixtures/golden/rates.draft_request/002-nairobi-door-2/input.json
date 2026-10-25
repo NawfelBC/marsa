@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Rift Valley Logistics",
+    "contactName": null,
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Mombasa",
+    "destination": "Nairobi",
+    "scope": "port to door"
+  },
+  "cargo": "1 × 40HC, foodstuff, 18,000 kg",
+  "service": "door delivery",
+  "deadline": "14:00 Dubai time today",
+  "requestRef": "[RR-1043]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "trade@lagoslink.ng",
+    "name": "Chinedu Obi"
+  },
+  "subject": "Air to Lagos",
+  "bodyText": "Air freight Dubai to Lagos, 10 cartons, 3.5 cbm, 520 kg. Please quote.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

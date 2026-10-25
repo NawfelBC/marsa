@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "71afbc95a94439c3528f14597e720ea7b729bb510bbc89ff3a9355603b84b170",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"{\\\"pieces\\\":null,\\\"incoterm\\\":null,\\\"unNumber\\\":null,\\\"commodity\\\":\\\"foodstuff\\\",\\\"readyDate\\\":\\\"2026-11-02\\\",\\\"volumeCbm\\\":null,\\\"containers\\\":[{\\\"type\\\":\\\"40HC\\\",\\\"unit\\\":\\\"per_40hc\\\",\\\"count\\\":1}],\\\"dimensions\\\":[],\\\"assumptions\\\":[],\\\"isHazardo",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "40HC to Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "All-in USD 3,050 per 40HC to Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 3050,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,050",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 3050,
+        "confidence": 1,
+        "source": {
+          "quote": "All-in USD 3,050",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "All-in USD 3,050",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 1,
+        "source": {
+          "quote": "valid until 30 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 5,
+        "confidence": 1,
+        "source": {
+          "quote": "transit 5 days",
+          "page": null
+        }
+      },
+      "conditions": ["All-in"],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"40HC to Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"All-in USD 3,050 per 40HC to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3050.0,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3050.0,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 5,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"transit 5 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"All-in\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 552
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:11:14.536Z"
+}

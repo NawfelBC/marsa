@@ -1,0 +1,67 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "air",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "Dubai",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "New York",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 2,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 600,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "grossWeightUnit.value": {
+      "value": "lb",
+      "scorer": "exact"
+    },
+    "dimensions.*.l.value": {
+      "value": [48],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.w.value": {
+      "value": [40],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.h.value": {
+      "value": [45],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.qty.value": {
+      "value": [2],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.unit.value": {
+      "value": ["in"],
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "air"]
+}

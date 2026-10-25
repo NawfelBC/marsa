@@ -1,0 +1,39 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "road",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "جبل علي",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "الرياض",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 12,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 7200,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["whatsapp", "road", "ar"]
+}

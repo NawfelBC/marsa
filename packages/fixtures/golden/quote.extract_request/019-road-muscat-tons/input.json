@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "ops@gulfsteel.ae",
+    "name": "Faris Nasser"
+  },
+  "subject": "Truck Muscat",
+  "bodyText": "Truck from Jebel Ali to Muscat, 1 x 40ft flatbed, steel beams 22 tons, ready Wednesday.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

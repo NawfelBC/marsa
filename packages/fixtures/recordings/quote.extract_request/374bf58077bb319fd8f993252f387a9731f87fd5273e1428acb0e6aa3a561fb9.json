@@ -1,0 +1,149 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "374bf58077bb319fd8f993252f387a9731f87fd5273e1428acb0e6aa3a561fb9",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air freight Dubai to Lagos, 10 cartons, 3.5 cbm, 520 kg. Please quote.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"trade@lagoslink.ng\",\"name\":\"Chinedu Obi\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Air to Lagos\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "Air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Lagos",
+        "confidence": 1,
+        "source": {
+          "quote": "Lagos",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 10,
+        "confidence": 1,
+        "source": {
+          "quote": "10 cartons",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "cartons",
+        "confidence": 1,
+        "source": {
+          "quote": "cartons",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 520,
+        "confidence": 1,
+        "source": {
+          "quote": "520 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": 3.5,
+        "confidence": 1,
+        "source": {
+          "quote": "3.5 cbm",
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What are the dimensions of the cartons?",
+        "What is the commodity?",
+        "What is the service scope (e.g., door-to-airport, door-to-door)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Lagos\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Lagos\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 10,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"10 cartons\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"cartons\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"cartons\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 520,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"520 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": 3.5,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"3.5 cbm\",\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions of the cartons?\",\n    \"What is the commodity?\",\n    \"What is the service scope (e.g., door-to-airport, door-to-door)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1177,
+    "outputTokens": 846,
+    "cachedTokens": 751
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:37:43.171Z"
+}

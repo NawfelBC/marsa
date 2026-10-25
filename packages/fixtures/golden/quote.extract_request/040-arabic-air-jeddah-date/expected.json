@@ -1,0 +1,68 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "air",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "دبي",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "جدة",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 3,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 35,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "dimensions.*.l.value": {
+      "value": [50],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.w.value": {
+      "value": [40],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.h.value": {
+      "value": [40],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.qty.value": {
+      "value": [3],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.unit.value": {
+      "value": ["cm"],
+      "scorer": "exact"
+    },
+    "readyDate.value": {
+      "value": "2026-11-04",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["whatsapp", "air", "ar"]
+}

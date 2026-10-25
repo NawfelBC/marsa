@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "697b31ad5d39f157b889fcd338f98d26456f41392a121730ea3e8079dfafd16c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"السيدة ليلى\",\"name\":\"Desert Rose Cosmetics\"},\"language\":\"ar\",\"missingInfo\":[{\"field\":\"dimensions\",\"why\":\"air price depends on volume\"}],\"originalMessageExcerpt\":\"نرجو تسعيرة شحن جوي من دبي إلى القاهرة، الوزن 110 كغ\",\"originalSubject\":\"طلب تسعيرة\",\"reques",
+  "response": {
+    "data": {
+      "subject": "Re: طلب تسعيرة",
+      "body": "السيدة ليلى المحترمة،\n\nشكراً لطلبك. لقد فهمنا أنكِ ترغبين في شحن جوي من دبي إلى القاهرة بوزن 110 كغ.\n\nنرجو تزويدنا بالمعلومات التالية:\n- أبعاد الشحنة\n\nسنقوم بإرسال السعر فور استلامنا هذه التفاصيل.\n\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: طلب تسعيرة\",\n  \"body\": \"السيدة ليلى المحترمة،\\n\\nشكراً لطلبك. لقد فهمنا أنكِ ترغبين في شحن جوي من دبي إلى القاهرة بوزن 110 كغ.\\n\\nنرجو تزويدنا بالمعلومات التالية:\\n- أبعاد الشحنة\\n\\nسنقوم بإرسال السعر فور استلامنا هذه التفاصيل.\\n\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 670,
+    "outputTokens": 134
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:20.873Z"
+}

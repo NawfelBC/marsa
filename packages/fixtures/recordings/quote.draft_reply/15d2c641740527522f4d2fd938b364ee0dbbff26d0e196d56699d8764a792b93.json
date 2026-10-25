@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "15d2c641740527522f4d2fd938b364ee0dbbff26d0e196d56699d8764a792b93",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"whatsapp\",\"customer\":{\"contactName\":\"Faris\",\"name\":\"Gulf Steel Works LLC\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · direct, 2 days\",\"routing\":\"direct\",\"sellTotal\":\"",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Dear Faris,\n\nThank you for reaching out. Regarding your request for Road Jebel Ali → Muscat, 1 × 40ft flatbed, 22 t, please find our quotation below:\n\nOption A · direct, 2 days\nRouting: direct\nTransit time: 2 days\nPrice: AED 3,310\n\nRate is valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease confirm if you would like to proceed with this option.",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 2 days"],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Dear Faris,\\n\\nThank you for reaching out. Regarding your request for Road Jebel Ali → Muscat, 1 × 40ft flatbed, 22 t, please find our quotation below:\\n\\nOption A · direct, 2 days\\nRouting: direct\\nTransit time: 2 days\\nPrice: AED 3,310\\n\\nRate is valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease confirm if you would like to proceed with this option.\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 2 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 888,
+    "outputTokens": 169,
+    "thinkingTokens": 775
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:40:53.698Z"
+}

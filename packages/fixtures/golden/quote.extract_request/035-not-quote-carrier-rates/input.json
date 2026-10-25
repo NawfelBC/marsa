@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "sales@cmacgm.example",
+    "name": "CMA CGM Sales"
+  },
+  "subject": "November rate update",
+  "bodyText": "Dear partner, please find attached our new FAK rates for November. Bookings open now.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

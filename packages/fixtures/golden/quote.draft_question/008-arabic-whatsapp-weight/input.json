@@ -1,0 +1,18 @@
+{
+  "language": "ar",
+  "customer": {
+    "name": "Khalid Trading",
+    "contactName": null
+  },
+  "missingInfo": [
+    {
+      "field": "total weight",
+      "why": "needed to choose the truck"
+    }
+  ],
+  "requestSummary": "شاحنة جبل علي ← الرياض، 12 طبلية",
+  "originalSubject": null,
+  "originalMessageExcerpt": "مطلوب سعر شاحنة من جبل علي إلى الرياض، 12 طبلية",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "whatsapp"
+}

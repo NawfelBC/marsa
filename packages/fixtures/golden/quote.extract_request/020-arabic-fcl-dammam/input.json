@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "export@alfajrbm.ae",
+    "name": "يوسف كريم"
+  },
+  "subject": "عرض سعر حاوية",
+  "bodyText": "نحتاج عرض سعر لحاوية 40 قدم من جبل علي إلى الدمام، مواد بناء، جاهزة الأسبوع القادم.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

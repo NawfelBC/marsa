@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "ops@gulfsteel.ae",
+    "name": "Faris Nasser"
+  },
+  "subject": "URGENT air Doha",
+  "bodyText": "Urgent! Air freight Dubai to Doha, 1 pallet 120x100x150, 300kg, ready ASAP.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

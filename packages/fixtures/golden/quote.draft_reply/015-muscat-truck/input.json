@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "Gulf Steel Works LLC",
+    "contactName": "Faris"
+  },
+  "request": "Road Jebel Ali → Muscat, 1 × 40ft flatbed, 22 t",
+  "options": [
+    {
+      "label": "Option A · direct, 2 days",
+      "routing": "direct",
+      "transitDays": "2 days",
+      "sellTotal": "AED 3,310",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Tue 3 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": null,
+  "originalMessageExcerpt": "Road Jebel Ali → Muscat, 1 × 40ft flatbed, 22 t",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "0bc0fee7972f33a873a52a0095de29838531e52820dda3b6c3831ac296094cef",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Rania\",\"name\":\"Pearl Home Furnishings\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"incoterm\",\"why\":\"who pays origin and destination charges\"}],\"originalMessageExcerpt\":\"Please quote 1x40HC Ningbo to Jebel Ali, furniture.\",\"originalSubject\":\"Ningbo 40HC",
+  "response": {
+    "data": {
+      "subject": "Re: Ningbo 40HC",
+      "body": "Dear Ms. Rania,\n\nThank you for your request. We understand you need a quote for Sea FCL Ningbo to Jebel Ali for 1 × 40HC furniture.\n\nPlease provide us with the following missing detail:\n- Incoterm\n\nWe will send the price as soon as we receive these details.\n\nBest regards,\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Ningbo 40HC\",\n  \"body\": \"Dear Ms. Rania,\\n\\nThank you for your request. We understand you need a quote for Sea FCL Ningbo to Jebel Ali for 1 × 40HC furniture.\\n\\nPlease provide us with the following missing detail:\\n- Incoterm\\n\\nWe will send the price as soon as we receive these details.\\n\\nBest regards,\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 672,
+    "outputTokens": 125
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:28.661Z"
+}

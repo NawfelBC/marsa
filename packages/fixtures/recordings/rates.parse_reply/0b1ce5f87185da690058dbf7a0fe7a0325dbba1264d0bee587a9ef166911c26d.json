@@ -1,0 +1,57 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "0b1ce5f87185da690058dbf7a0fe7a0325dbba1264d0bee587a9ef166911c26d",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"{}\",\"lane\":\"Mombasa → Kampala\",\"ref\":\"[RR-1002]\"},\"reply\":{\"bodyText\":\"I am out of the office until 3 November with limited access to email.\",\"from\":\"rates@mombasalink.example\",\"subject\":\"Automatic reply: [RR-1002] Rate request\"}}",
+  "response": {
+    "data": {
+      "quoted": false,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": true,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": false,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": true,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 792,
+    "outputTokens": 245
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:11:24.676Z"
+}

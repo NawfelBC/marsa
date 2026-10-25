@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#prices": {
+      "value": ["1,240"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["email", "ar"]
+}

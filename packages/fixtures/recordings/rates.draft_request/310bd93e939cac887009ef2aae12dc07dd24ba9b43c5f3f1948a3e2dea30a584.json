@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "310bd93e939cac887009ef2aae12dc07dd24ba9b43c5f3f1948a3e2dea30a584",
+  "inputPreview": "{\"cargo\":\"1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02\",\"deadline\":\"12:55 Dubai time today\",\"lane\":{\"destination\":\"Nairobi\",\"origin\":\"Jebel Ali\",\"scope\":\"port to door\"},\"partner\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Nairobi Freight Partners\"},\"requestRef\":\"[RR-1001]\",\"service\":\"customs cle",
+  "response": {
+    "data": {
+      "subject": "[RR-1001] Rate request: Jebel Ali to Nairobi port to door",
+      "body": "Dear Nairobi Freight Partners,\n\nPlease provide your rate for the lane from Jebel Ali to Nairobi, port to door. The cargo is 1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02. The service needed is customs clearance and door delivery. Please reply by 12:55 Dubai time today.\n\nKindly provide an all-in price or a breakdown, the currency, the validity, and the transit time.\n\nBahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Nairobi port to door\",\n  \"body\": \"Dear Nairobi Freight Partners,\\n\\nPlease provide your rate for the lane from Jebel Ali to Nairobi, port to door. The cargo is 1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02. The service needed is customs clearance and door delivery. Please reply by 12:55 Dubai time today.\\n\\nKindly provide an all-in price or a breakdown, the currency, the validity, and the transit time.\\n\\nBahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 652,
+    "outputTokens": 156
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:52.831Z"
+}

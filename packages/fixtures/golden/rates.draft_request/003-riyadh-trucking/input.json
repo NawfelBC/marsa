@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Najd Transport",
+    "contactName": "Mr. Faisal",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Batha",
+    "destination": "Riyadh",
+    "scope": "border to door"
+  },
+  "cargo": "18 pallets, 9,600 kg",
+  "service": "Saudi customs and delivery",
+  "deadline": "17:00 Dubai time tomorrow",
+  "requestRef": "[RR-1044]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

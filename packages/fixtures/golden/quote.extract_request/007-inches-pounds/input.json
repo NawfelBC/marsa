@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "purchasing@oasismedical.ae",
+    "name": "Dr. Paul Martin"
+  },
+  "subject": "Air freight to New York",
+  "bodyText": "Could you quote air freight Dubai to New York for 2 crates, 48x40x45 in each, 600 lbs total?",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

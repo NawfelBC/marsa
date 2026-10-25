@@ -1,0 +1,168 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "83e4233a442320d4040153f53827862ac52ddb62403035df4a6ccf5fa0cf7aa6",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Sea FCL 1x20GP Jebel Ali to Mombasa, paint, class 3 DG. Please quote.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"export@alfajrbm.ae\",\"name\":\"Yousef Karim\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Paint to Mombasa\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 1,
+        "source": {
+          "quote": "Sea FCL",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Mombasa",
+        "confidence": 1,
+        "source": {
+          "quote": "Mombasa",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20GP",
+            "confidence": 1,
+            "source": {
+              "quote": "20GP",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1x20GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "paint",
+        "confidence": 1,
+        "source": {
+          "quote": "paint",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "yes",
+        "confidence": 1,
+        "source": {
+          "quote": "class 3 DG",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross weight?",
+        "What is the UN number for the paint?",
+        "What is the ready date?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Sea FCL\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Mombasa\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Mombasa\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1x20GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"paint\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"paint\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"yes\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"class 3 DG\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross weight?\",\n    \"What is the UN number for the paint?\",\n    \"What is the ready date?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1176,
+    "outputTokens": 933,
+    "cachedTokens": 750
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:30.822Z"
+}

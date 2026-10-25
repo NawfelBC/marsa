@@ -45,6 +45,15 @@ import {
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
 import { REPORTS_JOB, reportsJob } from './jobs/reports';
+import { PRICE_JOB, priceQuoteJob } from './jobs/quotes';
+import {
+  RATES_DEADLINE_JOB,
+  RATES_REPLY_JOB,
+  RATES_REQUEST_JOB,
+  ratesDeadlineJob,
+  ratesReplyJob,
+  ratesRequestJob,
+} from './jobs/rates';
 import { BRIEF_JOB, briefJob, OWNER_REPLY_JOB, ownerReplyJob } from './jobs/brief';
 
 export interface WorkerOptions {
@@ -275,6 +284,30 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[OWNER_REPLY_JOB].retryLimit },
           ownerReplyJob(invoices),
+        );
+        handlers[PRICE_JOB] = wrapHandler(
+          PRICE_JOB,
+          { log, system },
+          { retryLimit: JOBS[PRICE_JOB].retryLimit },
+          priceQuoteJob(invoices),
+        );
+        handlers[RATES_REQUEST_JOB] = wrapHandler(
+          RATES_REQUEST_JOB,
+          { log, system },
+          { retryLimit: JOBS[RATES_REQUEST_JOB].retryLimit },
+          ratesRequestJob(invoices),
+        );
+        handlers[RATES_REPLY_JOB] = wrapHandler(
+          RATES_REPLY_JOB,
+          { log, system },
+          { retryLimit: JOBS[RATES_REPLY_JOB].retryLimit },
+          ratesReplyJob(invoices),
+        );
+        handlers[RATES_DEADLINE_JOB] = wrapHandler(
+          RATES_DEADLINE_JOB,
+          { log, system },
+          { retryLimit: JOBS[RATES_DEADLINE_JOB].retryLimit, recordSuccess: false },
+          ratesDeadlineJob(invoices),
         );
         handlers[REPORTS_JOB] = wrapHandler(
           REPORTS_JOB,

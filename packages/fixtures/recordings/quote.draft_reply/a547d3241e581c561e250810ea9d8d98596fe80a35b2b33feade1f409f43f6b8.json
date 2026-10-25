@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "a547d3241e581c561e250810ea9d8d98596fe80a35b2b33feade1f409f43f6b8",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"السيد يوسف\",\"name\":\"Al Fajr Building Materials\"},\"language\":\"ar\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · direct, 3 days\",\"routing\":\"direct\",\"sell",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request",
+      "body": "عزيزي السيد يوسف،\n\nنشكركم على تواصلكم معنا. بالإشارة إلى طلبكم بخصوص شحن حاوية 40 قدم جبل علي ← الدمام، مواد بناء، يسعدنا أن نقدم لكم عرض الأسعار التالي:\n\nOption A · direct, 3 days\n- المسار: direct\n- مدة العبور: 3 days\n- السعر: USD 1,240\n\nالأسعار صالحة حتى: Mon 2 Nov\nملاحظات وشروط:\n- Rates subject to space and final dimensions\n\nيرجى التكرم بتأكيد الخيار المفضل لديكم لمتابعة الإجراءات.\n\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "language": "ar",
+      "usedOptionLabels": ["Option A · direct, 3 days"],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Rate request\",\n  \"body\": \"عزيزي السيد يوسف،\\n\\nنشكركم على تواصلكم معنا. بالإشارة إلى طلبكم بخصوص شحن حاوية 40 قدم جبل علي ← الدمام، مواد بناء، يسعدنا أن نقدم لكم عرض الأسعار التالي:\\n\\nOption A · direct, 3 days\\n- المسار: direct\\n- مدة العبور: 3 days\\n- السعر: USD 1,240\\n\\nالأسعار صالحة حتى: Mon 2 Nov\\nملاحظات وشروط:\\n- Rates subject to space and final dimensions\\n\\nيرجى التكرم بتأكيد الخيار المفضل لديكم لمتابعة الإجراءات.\\n\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"language\": \"ar\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 3 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 883,
+    "outputTokens": 231,
+    "thinkingTokens": 465
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:40:45.749Z"
+}

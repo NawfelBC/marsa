@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1050]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "quotes@riftvalley.ke",
+    "subject": "RE: [RR-1050] Rate request",
+    "bodyText": "Please see attached our offer."
+  },
+  "attachmentsText": "RIFT VALLEY LOGISTICS — QUOTATION\nRef RR-1050\nMombasa to Nairobi door delivery 1x40HC\nTOTAL: USD 2,915.00\nValid until: 25/11/2026\nTransit time: 4 days"
+}

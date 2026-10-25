@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Coastal Tanzania Freight",
+    "contactName": "Mr. Juma",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Dar es Salaam",
+    "destination": "Arusha",
+    "scope": "port to door"
+  },
+  "cargo": "1 × 40HC, tiles, 24,000 kg",
+  "service": "clearance and delivery",
+  "deadline": "15:00 Dubai time today",
+  "requestRef": "[RR-1051]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

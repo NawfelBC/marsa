@@ -14,6 +14,15 @@ import {
   OWNER_REPLY_CASES,
 } from '../src/golden/chief';
 import { LINK_CASES, LINK_SHIPMENTS } from '../src/golden/link';
+import {
+  QUESTION_CASES,
+  QUOTE_MESSAGE_DATE,
+  QUOTE_REPLY_CASES,
+  QUOTE_REQUEST_CASES,
+  RATE_REPLY_CASES,
+  RATE_REPLY_LANE,
+  RATE_REQUEST_CASES,
+} from '../src/golden/quotes';
 
 // `pnpm fixtures:generate`: writes the generated golden cases (10-testing §4.1) from the data in
 // src/golden. Deterministic: the same data always writes the same files. The regex references in each
@@ -218,12 +227,210 @@ function chief() {
   return { chases, briefs, replies, narratives };
 }
 
+// Pricing and Procurement (10-testing §4.1, §4.3): quote requests' critical fields exact (origin and
+// destination, pieces, dimensions, weight, ready date, hazardous); drafts by facts and language.
+const QUOTE_SIGNATURE = 'Faisal Rahman\nOperations Manager, Khaleej Cargo Services';
+const PROCUREMENT_SIGNATURE = 'Reema Haddad\nProcurement, Khaleej Cargo Services';
+function quotes() {
+  const requests = suite(
+    'quote.extract_request',
+    QUOTE_REQUEST_CASES.map((c) => {
+      const e = c.expect;
+      const fields: Record<string, unknown> = {
+        isQuoteRequest: { value: e.isQuoteRequest, scorer: 'exact', critical: true },
+      };
+      if (e.isQuoteRequest) {
+        fields['mode.value'] = { value: e.mode, scorer: 'exact', critical: true };
+        fields['origin.value'] =
+          e.origin === null
+            ? { value: null, scorer: 'exact', critical: true }
+            : { value: e.origin, scorer: 'fuzzyText', critical: true };
+        fields['destination.value'] = { value: e.destination, scorer: 'fuzzyText', critical: true };
+        if (e.pieces !== undefined)
+          fields['pieces.value'] = { value: e.pieces, scorer: 'exact', critical: true };
+        if (e.grossWeight !== undefined)
+          fields['grossWeight.value'] = { value: e.grossWeight, scorer: 'numeric', critical: true };
+        if (e.grossWeightUnit)
+          fields['grossWeightUnit.value'] = { value: e.grossWeightUnit, scorer: 'exact' };
+        if (e.perPiece !== undefined)
+          fields.grossWeightIsPerPiece = { value: e.perPiece, scorer: 'exact', critical: true };
+        if (e.dims) {
+          fields['dimensions.*.l.value'] = {
+            value: e.dims.map((d) => d[0]),
+            scorer: 'exact',
+            critical: true,
+          };
+          fields['dimensions.*.w.value'] = {
+            value: e.dims.map((d) => d[1]),
+            scorer: 'exact',
+            critical: true,
+          };
+          fields['dimensions.*.h.value'] = {
+            value: e.dims.map((d) => d[2]),
+            scorer: 'exact',
+            critical: true,
+          };
+          fields['dimensions.*.qty.value'] = {
+            value: e.dims.map((d) => d[3]),
+            scorer: 'exact',
+            critical: true,
+          };
+          // A unit the customer did not write stays null (code assumes cm, 03 §5.1).
+          const written = /\d\s*(cm|m|in|inch|سم)\b|\d\s*(cm|m|in|سم)(\s|$|[,.،])/i.test(c.body);
+          fields['dimensions.*.unit.value'] = {
+            value: e.dims.map((d) => (written ? d[4] : null)),
+            scorer: 'exact',
+          };
+        }
+        if (e.containers) {
+          fields['containers.*.count.value'] = {
+            value: e.containers.map((k) => k[1]),
+            scorer: 'exact',
+            critical: true,
+          };
+          if (e.containers.every((k) => k[0] !== null))
+            fields['containers.*.type.value'] = { value: e.containers.map((k) => k[0]), scorer: 'setMatch' };
+        }
+        if (e.volumeCbm !== undefined) fields['volumeCbm.value'] = { value: e.volumeCbm, scorer: 'numeric' };
+        if (e.readyDate !== undefined)
+          fields['readyDate.value'] = { value: e.readyDate, scorer: 'exact', critical: true };
+        if (e.hazardous)
+          fields['isHazardous.value'] = { value: e.hazardous, scorer: 'exact', critical: true };
+        if (e.unNumber) fields['unNumber.value'] = { value: e.unNumber, scorer: 'normalizedId' };
+        if (e.temperature) fields['temperatureControlled.value'] = { value: e.temperature, scorer: 'exact' };
+        if (e.incoterm) fields['incoterm.value'] = { value: e.incoterm, scorer: 'normalizedId' };
+        if (e.language) fields.language = { value: e.language, scorer: 'exact' };
+      }
+      return {
+        slug: c.slug,
+        input: {
+          channel: c.channel,
+          from: { address: c.from[0], name: c.from[1] },
+          subject: c.subject,
+          bodyText: c.body,
+          attachmentsText: null,
+          messageDate: QUOTE_MESSAGE_DATE,
+          customer: null,
+        },
+        fields,
+        tags: [
+          c.channel,
+          e.isQuoteRequest ? e.mode : 'not_a_request',
+          ...(e.isQuoteRequest && e.language === 'ar' ? ['ar'] : []),
+        ],
+      };
+    }),
+  );
+  const replies = suite(
+    'quote.draft_reply',
+    QUOTE_REPLY_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        language: c.language,
+        channel: c.channel,
+        customer: c.customer,
+        request: c.request,
+        options: c.options.map((o) => ({ ...o, keyInclusions: [], keyExclusions: [] })),
+        validUntil: c.validUntil,
+        assumptions: ['Rates subject to space and final dimensions'],
+        missingInfo: [],
+        styleRules: c.styleRules ?? [],
+        tone: 'formal',
+        originalSubject: c.channel === 'email' ? 'Rate request' : null,
+        originalMessageExcerpt: c.request,
+        signature: QUOTE_SIGNATURE,
+      },
+      fields: {
+        'body#language': { value: c.language, scorer: 'language', critical: true },
+        'body#prices': { value: c.mustContain, scorer: 'contains', critical: true },
+        ...(c.channel === 'whatsapp' ? { subject: { value: null, scorer: 'exact' } } : {}),
+      },
+      tags: [c.channel, c.language],
+    })),
+  );
+  const questions = suite(
+    'quote.draft_question',
+    QUESTION_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        language: c.language,
+        customer: c.customer,
+        missingInfo: c.missingInfo,
+        requestSummary: c.requestSummary,
+        originalSubject: c.subject,
+        originalMessageExcerpt: c.excerpt,
+        signature: QUOTE_SIGNATURE,
+        channel: c.channel,
+      },
+      fields: {
+        'body#language': { value: c.language, scorer: 'language', critical: true },
+        ...(c.mustContain.length
+          ? { 'body#asks': { value: c.mustContain, scorer: 'contains', critical: true } }
+          : {}),
+      },
+      tags: [c.channel, c.language],
+    })),
+  );
+  const rateRequests = suite(
+    'rates.draft_request',
+    RATE_REQUEST_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        partner: c.partner,
+        lane: c.lane,
+        cargo: c.cargo,
+        service: c.service,
+        deadline: c.deadline,
+        requestRef: c.requestRef,
+        signature: PROCUREMENT_SIGNATURE,
+      },
+      fields: {
+        'subject#ref': { value: [c.requestRef], scorer: 'contains', critical: true },
+        'body#deadline': { value: c.mustContain, scorer: 'contains', critical: true },
+        'body#language': { value: c.partner.language, scorer: 'language', critical: true },
+      },
+      tags: [c.partner.language],
+    })),
+  );
+  const rateReplies = suite(
+    'rates.parse_reply',
+    RATE_REPLY_CASES.map((c) => {
+      const e = c.expect;
+      const fields: Record<string, unknown> = {
+        quoted: { value: e.quoted, scorer: 'exact', critical: true },
+      };
+      if (e.total !== undefined)
+        fields['total.value'] = { value: e.total, scorer: 'numeric', critical: true };
+      if (e.currency !== undefined)
+        fields['currency.value'] = { value: e.currency, scorer: 'normalizedId', critical: true };
+      if (e.transitDays !== undefined)
+        fields['transitDays.value'] = { value: e.transitDays, scorer: 'exact' };
+      if (e.validUntil !== undefined) fields['validUntil.value'] = { value: e.validUntil, scorer: 'exact' };
+      if (e.outOfOffice !== undefined)
+        fields.isOutOfOffice = { value: e.outOfOffice, scorer: 'exact', critical: true };
+      return {
+        slug: c.slug,
+        input: {
+          originalRequest: { ref: c.ref, lane: RATE_REPLY_LANE, cargo: '1 × 40HC, foodstuff, 18,000 kg' },
+          reply: { from: c.from, subject: c.subject, bodyText: c.body },
+          attachmentsText: c.attachmentsText ?? null,
+        },
+        fields,
+        tags: [e.quoted ? 'quoted' : 'not_quoted'],
+      };
+    }),
+  );
+  return { requests, replies, questions, rateRequests, rateReplies };
+}
+
 const c = classify();
 const l = link();
 const m = chief();
+const q = quotes();
 const share = Math.round((c.arabicOrMixed / c.total) * 1000) / 10;
 process.stdout.write(
   `message.classify: ${c.total} cases, ${c.arabicOrMixed} Arabic or mixed (${share}%, at least 15% required)\n` +
     `message.link_shipment: ${l} cases\n` +
-    `chase.draft ${m.chases}, brief.write ${m.briefs}, brief.parse_owner_reply ${m.replies}, report.write_narrative ${m.narratives} cases\n`,
+    `chase.draft ${m.chases}, brief.write ${m.briefs}, brief.parse_owner_reply ${m.replies}, report.write_narrative ${m.narratives} cases\n` +
+    `quote.extract_request ${q.requests}, quote.draft_reply ${q.replies}, quote.draft_question ${q.questions}, rates.draft_request ${q.rateRequests}, rates.parse_reply ${q.rateReplies} cases\n`,
 );

@@ -1,0 +1,232 @@
+import type { z } from 'zod';
+import { fieldsAt } from './document-checks';
+import { checkField, numbersIn, overallConfidence, quoteFound } from './evidence';
+import type {
+  QuestionDraft,
+  QuestionInput,
+  QuoteExtractInput,
+  QuoteReplyDraft,
+  QuoteReplyInput,
+  QuoteRequestExtraction,
+  RateReplyInput,
+  RateReplyParse,
+  RateRequestDraft,
+  RateRequestInput,
+} from './schemas/quotes';
+
+// Post-checks of the Pricing and Procurement prompts (06 §6 step 10, §8, §4.6 number guard): extracted
+// values must be grounded in the message (an ungrounded number loses its confidence), and drafts may only
+// state numbers that code supplied.
+
+type Guard = { ok: true } | { ok: false; reason: string };
+
+function numberGuard(written: string, given: string): Guard {
+  const allowed = new Set(numbersIn(given));
+  const unknown = numbersIn(written).filter((n) => !allowed.has(n));
+  return unknown.length
+    ? { ok: false, reason: `Numbers not in the input: ${[...new Set(unknown)].join(', ')}` }
+    : { ok: true };
+}
+
+const UNIT_WORDS: Record<'cm' | 'm' | 'in', RegExp> = {
+  cm: /cm|centimet|سم|سنتيمتر/i,
+  m: /(^|[\d\s])m\b|metre|meter|متر/i,
+  in: /(^|[\d\s])in\b|inch|"|بوصة|إنش/i,
+};
+
+const quoteFoundIn = (source: string, quote: string) => quote !== '' && quoteFound(source, quote);
+
+/** Fields whose values are words the model chose (an enum), not text from the message. */
+const CHOSEN = new Set(['mode', 'serviceScope', 'isHazardous', 'temperatureControlled', 'grossWeightUnit']);
+/** The fields pricing depends on (10-testing §4.3: origin, destination, pieces, dimensions, weight, ready date, hazardous). */
+const CRITICAL = [
+  'mode',
+  'origin',
+  'destination',
+  'pieces',
+  'grossWeight',
+  'dimensions.*.l',
+  'dimensions.*.w',
+  'dimensions.*.h',
+  'dimensions.*.qty',
+  'containers.*.count',
+  'readyDate',
+];
+const PATHS = [
+  ...CRITICAL,
+  'serviceScope',
+  'incoterm',
+  'packageType',
+  'grossWeightUnit',
+  'volumeCbm',
+  'containers.*.type',
+  'commodity',
+  'isHazardous',
+  'unNumber',
+  'temperatureControlled',
+];
+
+/**
+ * Grounds every extracted value in the message: the evidence must be found in the text and a number in
+ * its evidence (06 §8.2). A ready date is a resolved ISO date (or "asap") with the words as evidence.
+ * Returns the extraction's confidence: the minimum over the critical fields that have a value.
+ */
+export function checkQuoteExtraction(
+  data: z.infer<typeof QuoteRequestExtraction>,
+  input: z.input<typeof QuoteExtractInput>,
+  now: Date,
+): { data: z.infer<typeof QuoteRequestExtraction>; confidence: number } {
+  const copy = structuredClone(data);
+  const sourceText = [input.subject ?? '', input.bodyText, input.attachmentsText ?? ''].join('\n');
+  for (const path of PATHS) {
+    for (const f of fieldsAt(copy, path)) {
+      if (f.value === null) continue;
+      if (CHOSEN.has(path.split('.')[0]!)) continue;
+      if (path === 'readyDate') {
+        const ok = f.value === 'asap' || /^\d{4}-\d{2}-\d{2}$/.test(String(f.value));
+        const checked = checkField({ ...f, value: 'grounded' }, { sourceText, now });
+        // The words ("Thursday") are the evidence, the value a resolved date: only the quote is checked.
+        f.confidence = ok
+          ? checked.flags.includes('evidence_not_found')
+            ? f.confidence * 0.5
+            : f.confidence
+          : 0;
+        continue;
+      }
+      f.confidence = checkField(f, { sourceText, now }).confidence;
+    }
+  }
+  // A unit the customer did not write is not read into the message: code assumes cm (03 §5.1).
+  for (const d of copy.dimensions) {
+    const q = d.unit.source.quote ?? '';
+    if (d.unit.value !== null && !(quoteFoundIn(sourceText, q) && UNIT_WORDS[d.unit.value].test(q))) {
+      d.unit = { value: null, confidence: 0, source: { quote: null, page: null } };
+    }
+  }
+  // UN numbers as "UN" and four digits, however written ("1266", "UN 1266").
+  const un = copy.unNumber.value?.replace(/\s/g, '').toUpperCase().replace(/^UN/, '');
+  if (un !== undefined) copy.unNumber.value = /^\d{4}$/.test(un) ? `UN${un}` : copy.unNumber.value;
+  if (!copy.isQuoteRequest) return { data: copy, confidence: 0.9 };
+  const critical = CRITICAL.flatMap((p) => fieldsAt(copy, p)).filter((f) => f.value !== null);
+  return {
+    data: copy,
+    confidence: critical.length ? overallConfidence(critical.map((f) => f.confidence)) : 0.5,
+  };
+}
+
+export function checkQuestionDraft(
+  data: z.infer<typeof QuestionDraft>,
+  input: z.input<typeof QuestionInput>,
+): Guard {
+  const given = [
+    input.customer.name,
+    input.customer.contactName ?? '',
+    input.requestSummary,
+    input.originalSubject ?? '',
+    input.originalMessageExcerpt,
+    input.signature,
+    ...input.missingInfo.flatMap((m) => [m.field, m.why]),
+  ].join(' ');
+  return numberGuard(`${data.subject ?? ''}\n${data.body}`, given);
+}
+
+/**
+ * The quote reply: every number from the input (prices, dates, transit, weights), the options it names
+ * among those given, and nothing about cost or margin (02 §3.6 step 12, 06 §10).
+ */
+export function checkQuoteReply(
+  data: z.infer<typeof QuoteReplyDraft>,
+  input: z.input<typeof QuoteReplyInput>,
+): Guard {
+  const given = [
+    input.customer.name,
+    input.customer.contactName ?? '',
+    input.request,
+    input.validUntil,
+    input.originalSubject ?? '',
+    input.originalMessageExcerpt,
+    input.signature,
+    ...input.assumptions,
+    ...input.missingInfo,
+    ...input.styleRules,
+    ...input.options.flatMap((o) => [
+      o.label,
+      o.routing,
+      o.transitDays ?? '',
+      o.sellTotal,
+      ...o.keyInclusions,
+      ...o.keyExclusions,
+    ]),
+  ].join(' ');
+  const guard = numberGuard(`${data.subject ?? ''}\n${data.body}`, given);
+  if (!guard.ok) return guard;
+  const labels = new Set(input.options.map((o) => o.label));
+  const unknown = data.usedOptionLabels.filter((l) => !labels.has(l));
+  if (unknown.length) return { ok: false, reason: `Options not in the input: ${unknown.join(', ')}` };
+  if (/\b(cost|margin|markup|buy rate)\b/i.test(data.body)) {
+    return { ok: false, reason: 'The reply mentions cost or margin' };
+  }
+  if (input.channel === 'whatsapp' && data.body.length > 1000) {
+    return { ok: false, reason: 'The WhatsApp reply is longer than 1,000 characters' };
+  }
+  return { ok: true };
+}
+
+export function checkRateRequest(
+  data: z.infer<typeof RateRequestDraft>,
+  input: z.input<typeof RateRequestInput>,
+): Guard {
+  if (!data.subject.includes(input.requestRef)) {
+    return { ok: false, reason: `The subject must include ${input.requestRef}` };
+  }
+  const given = [
+    input.partner.name,
+    input.partner.contactName ?? '',
+    input.lane.origin,
+    input.lane.destination,
+    input.lane.scope,
+    input.cargo,
+    input.service,
+    input.deadline,
+    input.requestRef,
+    input.signature,
+  ].join(' ');
+  return numberGuard(`${data.subject}\n${data.body}`, given);
+}
+
+/**
+ * A partner's reply: amounts must be found in the reply (body or attachments); a line whose amount is
+ * not there is dropped, an ungrounded total loses its confidence. Out-of-office replies quote nothing.
+ */
+export function checkRateReply(
+  data: z.infer<typeof RateReplyParse>,
+  input: z.input<typeof RateReplyInput>,
+  now: Date,
+): { data: z.infer<typeof RateReplyParse>; confidence: number } {
+  const copy = structuredClone(data);
+  const sourceText = [input.reply.subject ?? '', input.reply.bodyText, input.attachmentsText ?? ''].join(
+    '\n',
+  );
+  copy.lines = copy.lines.filter(
+    (l) => l.amount.value === null || checkField(l.amount, { sourceText, now }).flags.length === 0,
+  );
+  for (const path of ['total', 'transitDays', 'currency']) {
+    for (const f of fieldsAt(copy, path)) {
+      if (f.value !== null) f.confidence = checkField(f, { sourceText, now }).confidence;
+    }
+  }
+  // No total: the currency is the lines' own when they all share one.
+  const lineCurrencies = [...new Set(copy.lines.map((l) => l.currency.value?.toUpperCase()).filter(Boolean))];
+  if (copy.currency.value === null && lineCurrencies.length === 1) {
+    const from = copy.lines.find((l) => l.currency.value)!.currency;
+    copy.currency = { ...from, value: lineCurrencies[0]! };
+  }
+  if (copy.isOutOfOffice) {
+    copy.quoted = false;
+    copy.lines = [];
+  }
+  const confidence = copy.quoted
+    ? Math.min(copy.confidence, copy.total.value === null ? 0.5 : copy.total.confidence)
+    : copy.confidence;
+  return { data: copy, confidence: Math.round(confidence * 1000) / 1000 };
+}

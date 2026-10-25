@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 1,
+  "key": "3890bb6282a48783a36deb24f7544488d8bc35a4ce57125a68330368ba704acc",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Rania\",\"name\":\"Pearl Home Furnishings\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"total weight\",\"why\":\"needed for the chargeable weight\"}],\"originalMessageExcerpt\":\"We have 4 pallets 120x80x110 cm, air Dubai to Paris.\",\"originalSubject\":\"Air to Paris\"",
+  "response": {
+    "data": {
+      "subject": "Re: Air to Paris",
+      "body": "Dear Ms. Rania,\n\nThank you for your request. We understand you need to ship 4 pallets 120 × 80 × 110 cm by air from Dubai to Paris.\n\nCould you please provide the total weight?\n\nWe will send the price as soon as we have these details.\n\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air to Paris\",\n  \"body\": \"Dear Ms. Rania,\\n\\nThank you for your request. We understand you need to ship 4 pallets 120 × 80 × 110 cm by air from Dubai to Paris.\\n\\nCould you please provide the total weight?\\n\\nWe will send the price as soon as we have these details.\\n\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 676,
+    "outputTokens": 116
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:40:59.815Z"
+}

@@ -1,0 +1,18 @@
+{
+  "language": "ar",
+  "customer": {
+    "name": "شركة الخليج",
+    "contactName": "السيد أحمد"
+  },
+  "missingInfo": [
+    {
+      "field": "origin",
+      "why": "where the cargo is collected"
+    }
+  ],
+  "requestSummary": "شحن جوي إلى عمّان، 30 كغ",
+  "originalSubject": "طلب سعر",
+  "originalMessageExcerpt": "نرجو تسعيرة شحن جوي إلى عمان، 30 كغ",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "email"
+}

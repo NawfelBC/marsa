@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M9 — Pricing Officer and Procurement Officer** (tasks 1–2 done: the freight engine, seeded prices). M0–M8 complete.
+- **Current milestone:** **M9 — Pricing Officer and Procurement Officer** (tasks 1–5 done: engine, seeded prices, prompts, both pipelines). M0–M8 complete.
 - **Last verified state:** M8 complete (see the M8 log, B61–B62). The pricing engine `packages/core/src/freight` reproduces Q-1194 exactly.
-- **Next concrete step:** M9 task 3: prompts `quote.extract_request`, `quote.draft_question`, `quote.draft_reply`, `rates.draft_request`, `rates.parse_reply` with golden sets and live evals; then the Pricing Officer pipeline (task 4).
+- **Next concrete step:** M9 task 6: Settings › Pricing (rate sheet import with column mapping, local charges, margin rules); then task 7, the Quotes pipeline and quote detail screens; then the gate and review.
 
 ## M9 plan — Pricing Officer and Procurement Officer
 
@@ -16,9 +16,9 @@ Gate (11-milestones.md): the live scenario "new Al Majid request" produces the Q
 |---|---|---|---|---|
 | 1 | Pricing engine: chargeable quantity (air 0.5 kg up, LCL W/M min 1, FCL, road), rate lookup (location groups, validity, breaks + pivot, min charge, surcharge bases), local charges by incoterm, margin rule priority, sell in fils with the option total rounded half up (D1), markup % (D2), options and the recommended one, quote checks, validity | `packages/core/src/freight` | table tests incl. Q-1194 | done: 38 table tests, Q-1194 exact |
 | 2 | Seed: "Air rates, October v3" (D3 rows), local charges, margin rules (Al Majid floor 10%), other lanes' sheets; Q-1194 options from the engine; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | done: `demo/pricing.ts` (214 / 88 / 36 routes, 39 local charges, 8 margin rules), `pricingRepo`, the engine over the seeded rates gives Q-1194 (`pricing.test.ts`, `seed:verify`) |
-| 3 | Prompts: `quote.extract_request` (evidence per field), `quote.draft_question`, `quote.draft_reply` (placeholders, language, number guard, one regeneration then code template), `rates.draft_request`, `rates.parse_reply`; golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | todo |
-| 4 | Pricing Officer pipeline `quote.price`: quote row, extraction, completeness → ask customer, hand-to-person rules, pricing, needs rates → procurement, draft, `send_quote` approval; executor sends in thread, `first_reply_seconds`; repeat-request and "can you do better" | `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
-| 5 | Procurement Officer: partner selection, `send_rate_requests` approval (untick partners), `[RR-id]` tags, deadline in business hours, chase at the threshold, `rates.parse_reply`, compare in AED, feed the best into the quote; Horizon Foods 3 of 4 | `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
+| 3 | Prompts: `quote.extract_request` (evidence per field), `quote.draft_question`, `quote.draft_reply` (placeholders, language, number guard, one regeneration then code template), `rates.draft_request`, `rates.parse_reply`; golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | done: five prompts; live evals 100% (extract 40, reply 15, question 13 v2, rate request 13, parse reply 20 v3) |
+| 4 | Pricing Officer pipeline `quote.price`: quote row, extraction, completeness → ask customer, hand-to-person rules, pricing, needs rates → procurement, draft, `send_quote` approval; executor sends in thread, `first_reply_seconds`; repeat-request and "can you do better" | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `priceQuoteRequest`, `quote.price`, Q-1194 from the rates, ask customer, hand to person, needs rates (`price-quote.int.test.ts`) |
+| 5 | Procurement Officer: partner selection, `send_rate_requests` approval (untick partners), `[RR-id]` tags, deadline in business hours, chase at the threshold, `rates.parse_reply`, compare in AED, feed the best into the quote; Horizon Foods 3 of 4 | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `requestRates`, `parseRateReply`, `priceFromPartnerRates`, jobs `rates.request`, `rates.parse_reply`, `rates.deadline_check` (`procurement.int.test.ts`) |
 | 6 | Rate sheet import (Excel upload, column mapping with saved templates, validation report), local charges and margin rules screens in Settings › Pricing | `apps/web` | e2e 1440 + 390 | todo |
 | 7 | Quotes pipeline `/app/quotes` (stats, win rate by speed, kanban, lost reasons, customers gone quiet), quote detail `/app/quotes/[id]` (timeline, options, conversation, Mark won / lost), New quote; Approvals quote detail exactly as the mockup | `apps/web` | e2e 1440 + 390, axe | todo |
 | 8 | Gate verification and review ritual | | | todo |

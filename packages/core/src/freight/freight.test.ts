@@ -706,3 +706,25 @@ describe('quote checks, the other outcomes', () => {
     ]);
   });
 });
+
+describe('overlapping rates (10-testing #29)', () => {
+  it('the newer row for the same carrier and routing wins, even when dearer', () => {
+    const newer: RateRow = {
+      ...lufthansa,
+      id: 'r-new',
+      validFrom: '2026-10-15',
+      breaks: lufthansa.breaks.map((b) => ({ ...b, priceMinor: b.priceMinor + 50 })),
+    };
+    const options = buildOptions({
+      ...q1194,
+      rates: [lufthansa, newer],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'cheapest_first',
+      usualPick: 'cheapest',
+    });
+    expect(options.map((o) => o.rateRefs)).toEqual([['r-new']]);
+  });
+});

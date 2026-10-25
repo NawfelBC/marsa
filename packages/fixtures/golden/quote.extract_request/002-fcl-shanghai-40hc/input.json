@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "logistics@pearlhome.ae",
+    "name": "Rania Saeed"
+  },
+  "subject": "Rate request 2x40HC",
+  "bodyText": "Dear team,\nPlease quote 2 x 40HC from Shanghai to Jebel Ali, furniture, cargo ready 5 Nov.\nRegards, Rania",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

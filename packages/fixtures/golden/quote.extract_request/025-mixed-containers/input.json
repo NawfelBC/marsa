@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "export@alfajrbm.ae",
+    "name": "Yousef Karim"
+  },
+  "subject": "Tiles from Qingdao",
+  "bodyText": "Please quote 1 x 20GP and 2 x 40GP Qingdao to Jebel Ali, ceramic tiles.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

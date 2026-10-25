@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "7075f7a4f3e0446875cd4c8a95fb22df90a3daa8d76f6b60cf8bc8b0a98d2f65",
+  "inputPreview": "{\"cargo\":\"حاوية 40 قدم، مواد بناء\",\"deadline\":\"15:00 بتوقيت دبي اليوم\",\"lane\":{\"destination\":\"الجبيل\",\"origin\":\"الدمام\",\"scope\":\"ميناء إلى باب\"},\"partner\":{\"contactName\":\"الأستاذ سعد\",\"language\":\"ar\",\"name\":\"شركة الشرقية للنقل\"},\"requestRef\":\"[RR-1045]\",\"service\":\"تخليص وتوصيل\",\"signature\":\"Reema Ha",
+  "response": {
+    "data": {
+      "subject": "[RR-1045] طلب تسعير: الدمام إلى الجبيل",
+      "body": "الأستاذ سعد، المحترم\n\nنرجو تزويدنا بسعركم لنقل حاوية 40 قدم، مواد بناء، مع خدمة تخليص وتوصيل من الدمام إلى الجبيل (ميناء إلى باب).\n\nيرجى موافاتنا بسعر إجمالي أو مفصل، والعملة المستخدمة، وصلاحية السعر، ووقت العبور. يرجى الرد قبل 15:00 بتوقيت دبي اليوم.\n\nReema Haddad\nProcurement, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1045] طلب تسعير: الدمام إلى الجبيل\",\n  \"body\": \"الأستاذ سعد، المحترم\\n\\nنرجو تزويدنا بسعركم لنقل حاوية 40 قدم، مواد بناء، مع خدمة تخليص وتوصيل من الدمام إلى الجبيل (ميناء إلى باب).\\n\\nيرجى موافاتنا بسعر إجمالي أو مفصل، والعملة المستخدمة، وصلاحية السعر، ووقت العبور. يرجى الرد قبل 15:00 بتوقيت دبي اليوم.\\n\\nReema Haddad\\nProcurement, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 652,
+    "outputTokens": 165
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:39.556Z"
+}

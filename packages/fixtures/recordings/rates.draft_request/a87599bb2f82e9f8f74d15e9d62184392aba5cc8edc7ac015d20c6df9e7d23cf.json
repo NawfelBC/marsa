@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "a87599bb2f82e9f8f74d15e9d62184392aba5cc8edc7ac015d20c6df9e7d23cf",
+  "inputPreview": "{\"cargo\":\"1 × 40HC, tiles, 24,000 kg\",\"deadline\":\"15:00 Dubai time today\",\"lane\":{\"destination\":\"Arusha\",\"origin\":\"Dar es Salaam\",\"scope\":\"port to door\"},\"partner\":{\"contactName\":\"Mr. Juma\",\"language\":\"en\",\"name\":\"Coastal Tanzania Freight\"},\"requestRef\":\"[RR-1051]\",\"service\":\"clearance and delivery\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1051] Rate request: Dar es Salaam to Arusha port to door",
+      "body": "Dear Mr. Juma,\n\nCould you please provide your rate for the following shipment?\n\nLane & Scope: Dar es Salaam to Arusha, port to door\nCargo: 1 × 40HC, tiles, 24,000 kg\nService: clearance and delivery\n\nPlease reply by 15:00 Dubai time today. Kindly provide an all-in price or a breakdown, the currency, the validity, and the transit time.\n\nBest regards,\nReema Haddad\nProcurement, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1051] Rate request: Dar es Salaam to Arusha port to door\",\n  \"body\": \"Dear Mr. Juma,\\n\\nCould you please provide your rate for the following shipment?\\n\\nLane & Scope: Dar es Salaam to Arusha, port to door\\nCargo: 1 × 40HC, tiles, 24,000 kg\\nService: clearance and delivery\\n\\nPlease reply by 15:00 Dubai time today. Kindly provide an all-in price or a breakdown, the currency, the validity, and the transit time.\\n\\nBest regards,\\nReema Haddad\\nProcurement, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 650,
+    "outputTokens": 167
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:49.594Z"
+}

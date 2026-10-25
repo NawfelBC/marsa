@@ -1,0 +1,43 @@
+{
+  "language": "en",
+  "channel": "email",
+  "customer": {
+    "name": "Oasis Medical Supplies",
+    "contactName": "Dr. Martin"
+  },
+  "request": "Air Dubai → New York, 2 crates, 600 lb",
+  "options": [
+    {
+      "label": "Option A · direct, 1 day",
+      "routing": "direct",
+      "transitDays": "1 day",
+      "sellTotal": "AED 4,890",
+      "keyInclusions": [],
+      "keyExclusions": []
+    },
+    {
+      "label": "Option B · via Frankfurt, 2 days",
+      "routing": "via Frankfurt",
+      "transitDays": "2 days",
+      "sellTotal": "AED 4,310",
+      "keyInclusions": [],
+      "keyExclusions": []
+    },
+    {
+      "label": "Option C · via Istanbul, 3 days",
+      "routing": "via Istanbul",
+      "transitDays": "3 days",
+      "sellTotal": "AED 3,990",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Sat 31 Oct",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "Air Dubai → New York, 2 crates, 600 lb",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

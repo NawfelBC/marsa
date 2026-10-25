@@ -1,0 +1,18 @@
+{
+  "language": "en",
+  "customer": {
+    "name": "Pearl Home Furnishings",
+    "contactName": "Ms. Rania"
+  },
+  "missingInfo": [
+    {
+      "field": "total weight",
+      "why": "needed for the chargeable weight"
+    }
+  ],
+  "requestSummary": "Air Dubai → Paris, 4 pallets 120 × 80 × 110 cm",
+  "originalSubject": "Air to Paris",
+  "originalMessageExcerpt": "We have 4 pallets 120x80x110 cm, air Dubai to Paris.",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "email"
+}

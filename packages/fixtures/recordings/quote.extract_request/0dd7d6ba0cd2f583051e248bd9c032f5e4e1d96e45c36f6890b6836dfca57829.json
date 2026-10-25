@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "0dd7d6ba0cd2f583051e248bd9c032f5e4e1d96e45c36f6890b6836dfca57829",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Urgent! Air freight Dubai to Doha, 1 pallet 120x100x150, 300kg, ready ASAP.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@gulfsteel.ae\",\"name\":\"Faris Nasser\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"URGENT air Doha\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "Air",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Doha",
+        "confidence": 1,
+        "source": {
+          "quote": "Doha",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 1,
+        "confidence": 1,
+        "source": {
+          "quote": "1",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallet",
+        "confidence": 1,
+        "source": {
+          "quote": "pallet",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 120,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x150",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 100,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x150",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 150,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x150",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 pallet",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 300,
+        "confidence": 1,
+        "source": {
+          "quote": "300kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "asap",
+        "confidence": 1,
+        "source": {
+          "quote": "ASAP",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Doha\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Doha\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 1,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallet\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallet\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x100x150\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x100x150\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 150,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x100x150\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1 pallet\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 300,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"300kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"asap\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"ASAP\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1185,
+    "outputTokens": 1072,
+    "cachedTokens": 755
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:36:53.534Z"
+}

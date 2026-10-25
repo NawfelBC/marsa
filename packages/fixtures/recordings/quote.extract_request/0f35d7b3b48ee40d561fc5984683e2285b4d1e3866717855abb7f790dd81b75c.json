@@ -1,0 +1,169 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "0f35d7b3b48ee40d561fc5984683e2285b4d1e3866717855abb7f790dd81b75c",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"hi need price 20ft jebel ali to karachi used tyres\",\"channel\":\"whatsapp\",\"customer\":null,\"from\":{\"address\":\"+971555012345\",\"name\":\"Imtiaz\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":null}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.95,
+        "source": {
+          "quote": "20ft",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "jebel ali",
+        "confidence": 0.95,
+        "source": {
+          "quote": "jebel ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "karachi",
+        "confidence": 0.95,
+        "source": {
+          "quote": "karachi",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "20ft",
+            "confidence": 0.95,
+            "source": {
+              "quote": "20ft",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.85,
+            "source": {
+              "quote": "20ft",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "used tyres",
+        "confidence": 0.95,
+        "source": {
+          "quote": "used tyres",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.7,
+        "source": {
+          "quote": "used tyres",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total weight of the cargo?",
+        "When is the cargo ready for shipment?",
+        "Is this port-to-port or do you require pickup or delivery services?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"20ft\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"jebel ali\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"jebel ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"karachi\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"karachi\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"20ft\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"20ft\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.85,\n        \"source\": {\n          \"quote\": \"20ft\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"used tyres\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"used tyres\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"used tyres\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total weight of the cargo?\",\n    \"When is the cargo ready for shipment?\",\n    \"Is this port-to-port or do you require pickup or delivery services?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1167,
+    "outputTokens": 981,
+    "thinkingTokens": 1006,
+    "cachedTokens": 792
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:37:11.794Z"
+}

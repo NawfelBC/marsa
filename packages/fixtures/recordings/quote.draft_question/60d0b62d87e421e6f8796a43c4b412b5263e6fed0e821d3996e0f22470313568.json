@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "60d0b62d87e421e6f8796a43c4b412b5263e6fed0e821d3996e0f22470313568",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"customer\":{\"contactName\":null,\"name\":\"Mona\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"number of pieces\",\"why\":\"the weight was given per piece\"}],\"originalMessageExcerpt\":\"price air dxb to cairo, 20 kg each box, 40x30x30\",\"originalSubject\":null,\"requestSummary\":\"Air Dubai → Cai",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Hi Mona,\n\nThank you for your request. We understand you need an air shipment from Dubai to Cairo for 20 kg per box.\n\nCould you please let us know the number of pieces?\n\nWe will send the price as soon as we receive these details.",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Hi Mona,\\n\\nThank you for your request. We understand you need an air shipment from Dubai to Cairo for 20 kg per box.\\n\\nCould you please let us know the number of pieces?\\n\\nWe will send the price as soon as we receive these details.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 659,
+    "outputTokens": 83
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:29.808Z"
+}

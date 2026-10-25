@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "quoted": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "total.value": {
+      "value": 45000,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "currency.value": {
+      "value": "KES",
+      "scorer": "normalizedId",
+      "critical": true
+    }
+  },
+  "tags": ["quoted"]
+}

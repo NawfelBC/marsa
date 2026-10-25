@@ -1,0 +1,35 @@
+{
+  "language": "en",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "Al Majid Trading",
+    "contactName": "Mr. Hassan"
+  },
+  "request": "Air freight DXB → Frankfurt, 480 kg chargeable, ready Thu 29 Oct",
+  "options": [
+    {
+      "label": "Option A · direct, 1 day",
+      "routing": "direct",
+      "transitDays": "1 day",
+      "sellTotal": "AED 6,692",
+      "keyInclusions": [],
+      "keyExclusions": []
+    },
+    {
+      "label": "Option B · via Doha, 2 days",
+      "routing": "via Doha",
+      "transitDays": "2 days",
+      "sellTotal": "AED 5,816",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Sat 31 Oct",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": null,
+  "originalMessageExcerpt": "Air freight DXB → Frankfurt, 480 kg chargeable, ready Thu 29 Oct",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

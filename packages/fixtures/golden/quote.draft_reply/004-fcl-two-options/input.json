@@ -1,0 +1,35 @@
+{
+  "language": "en",
+  "channel": "email",
+  "customer": {
+    "name": "Pearl Home Furnishings",
+    "contactName": "Ms. Rania"
+  },
+  "request": "Sea FCL Shanghai → Jebel Ali, 2 × 40HC, furniture, ready Thu 5 Nov",
+  "options": [
+    {
+      "label": "Option A · direct, 18 days",
+      "routing": "direct",
+      "transitDays": "18 days",
+      "sellTotal": "USD 4,960",
+      "keyInclusions": [],
+      "keyExclusions": []
+    },
+    {
+      "label": "Option B · via Singapore, 22 days",
+      "routing": "via Singapore",
+      "transitDays": "22 days",
+      "sellTotal": "USD 4,420",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Mon 2 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "Sea FCL Shanghai → Jebel Ali, 2 × 40HC, furniture, ready Thu 5 Nov",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

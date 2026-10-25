@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 2,
+  "key": "4b9e18d1dc22779304bf0625f7cce1abeb033e1ed6c3b08086d6d86dd9128c4c",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1048]\"},\"reply\":{\"bodyText\":\"Total EUR 1,350 all in, pickup and export customs. Offer valid until 20.11.2026.\",\"from\":\"rates@balticline.eu\",\"subject\":\"RE",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Total all in, pickup and export customs",
+            "confidence": 0.9,
+            "source": {
+              "quote": "Total EUR 1,350 all in, pickup and export customs.",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1350,
+            "confidence": 1,
+            "source": {
+              "quote": "Total EUR 1,350 all in, pickup and export customs.",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "EUR",
+            "confidence": 1,
+            "source": {
+              "quote": "Total EUR 1,350 all in, pickup and export customs.",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0.5,
+            "source": {
+              "quote": "Total EUR 1,350 all in, pickup and export customs.",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 1350,
+        "confidence": 1,
+        "source": {
+          "quote": "Total EUR 1,350 all in, pickup and export customs.",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 1,
+        "source": {
+          "quote": "Total EUR 1,350 all in, pickup and export customs.",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-20",
+        "confidence": 1,
+        "source": {
+          "quote": "Offer valid until 20.11.2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Total all in, pickup and export customs\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1350,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"EUR\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.5,\n        \"source\": {\n          \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 1350,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-20\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Offer valid until 20.11.2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 820,
+    "outputTokens": 575
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:01:53.363Z"
+}

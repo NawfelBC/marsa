@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "omar@khaleejcargo.ae",
+    "name": "Omar (Sales)"
+  },
+  "subject": "Fwd: quote request",
+  "bodyText": "Omar here, customer asks below, can you price it?\n\n---------- Forwarded message ---------\nFrom: Aigerim <buy@steppe-trade.kz>\nHi, please quote air Dubai to Almaty, 6 cartons 50x50x50 cm, 140 kg, ready Friday.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

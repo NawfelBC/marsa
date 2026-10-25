@@ -1,0 +1,12 @@
+{
+  "channel": "whatsapp",
+  "from": {
+    "address": "+966501234567",
+    "name": "خالد"
+  },
+  "subject": null,
+  "bodyText": "مطلوب سعر شاحنة من جبل علي إلى الرياض، 12 طبلية، 7,200 كغ",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

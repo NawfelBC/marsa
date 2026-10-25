@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "3781ec7691bfb021f1a310c4bd3e24f5bf4785af951698e1c829e9162b3ebb26",
+  "inputPreview": "{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"deadline\":\"14:00 Dubai time today\",\"lane\":{\"destination\":\"Nairobi\",\"origin\":\"Mombasa\",\"scope\":\"port to door\"},\"partner\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Rift Valley Logistics\"},\"requestRef\":\"[RR-1043]\",\"service\":\"door delivery\",\"signature\":\"Reema",
+  "response": {
+    "data": {
+      "subject": "[RR-1043] Rate request: Mombasa to Nairobi port to door",
+      "body": "Dear Rift Valley Logistics Team,\n\nPlease provide your rate for the following lane and scope: Mombasa to Nairobi port to door. Cargo details: 1 × 40HC, foodstuff, 18,000 kg. Service needed: door delivery. \n\nPlease provide an all-in price or a breakdown, the currency, the validity, and the transit time. please reply by 14:00 Dubai time today.\n\nBest regards,\nReema Haddad\nProcurement, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1043] Rate request: Mombasa to Nairobi port to door\",\n  \"body\": \"Dear Rift Valley Logistics Team,\\n\\nPlease provide your rate for the following lane and scope: Mombasa to Nairobi port to door. Cargo details: 1 × 40HC, foodstuff, 18,000 kg. Service needed: door delivery. \\n\\nPlease provide an all-in price or a breakdown, the currency, the validity, and the transit time. please reply by 14:00 Dubai time today.\\n\\nBest regards,\\nReema Haddad\\nProcurement, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 645,
+    "outputTokens": 153
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:35.015Z"
+}

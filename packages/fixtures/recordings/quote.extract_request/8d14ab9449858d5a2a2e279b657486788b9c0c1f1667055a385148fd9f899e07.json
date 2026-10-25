@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "8d14ab9449858d5a2a2e279b657486788b9c0c1f1667055a385148fd9f899e07",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Quote sea LCL from Hamburg to Jebel Ali, 2 crates 2.1 x 1.1 x 1.3 m, 1,600 kg, ready 10 November.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@gulfsteel.ae\",\"name\":\"Faris Nasser\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"LCL Hamburg\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_lcl",
+        "confidence": 1,
+        "source": {
+          "quote": "LCL",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Hamburg",
+        "confidence": 1,
+        "source": {
+          "quote": "Hamburg",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 2,
+        "confidence": 1,
+        "source": {
+          "quote": "2 crates",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "crates",
+        "confidence": 1,
+        "source": {
+          "quote": "crates",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 2.1,
+            "confidence": 1,
+            "source": {
+              "quote": "2.1 x 1.1 x 1.3 m",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 1.1,
+            "confidence": 1,
+            "source": {
+              "quote": "2.1 x 1.1 x 1.3 m",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 1.3,
+            "confidence": 1,
+            "source": {
+              "quote": "2.1 x 1.1 x 1.3 m",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "m",
+            "confidence": 1,
+            "source": {
+              "quote": "2.1 x 1.1 x 1.3 m",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 2,
+            "confidence": 1,
+            "source": {
+              "quote": "2 crates",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 1600,
+        "confidence": 1,
+        "source": {
+          "quote": "1,600 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "1,600 kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-11-10",
+        "confidence": 1,
+        "source": {
+          "quote": "10 November",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_lcl\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"LCL\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Hamburg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Hamburg\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2 crates\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"crates\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"crates\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 2.1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2.1 x 1.1 x 1.3 m\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 1.1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2.1 x 1.1 x 1.3 m\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 1.3,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2.1 x 1.1 x 1.3 m\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"m\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2.1 x 1.1 x 1.3 m\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2 crates\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 1600,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1,600 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1,600 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-10\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"10 November\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1193,
+    "outputTokens": 1119,
+    "cachedTokens": 759
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:04.254Z"
+}

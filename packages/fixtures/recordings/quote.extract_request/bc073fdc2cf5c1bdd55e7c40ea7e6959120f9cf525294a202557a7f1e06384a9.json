@@ -1,0 +1,145 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "bc073fdc2cf5c1bdd55e7c40ea7e6959120f9cf525294a202557a7f1e06384a9",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hi, need a truck Jebel Ali to Riyadh, 18 pallets, 9,600 kg, ready tomorrow. Thanks\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@bluewavetextiles.ae\",\"name\":\"Anil Kumar\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Truck to Riyadh\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "road",
+        "confidence": 1,
+        "source": {
+          "quote": "truck",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Riyadh",
+        "confidence": 1,
+        "source": {
+          "quote": "Riyadh",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 18,
+        "confidence": 1,
+        "source": {
+          "quote": "18 pallets",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 1,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 9600,
+        "confidence": 1,
+        "source": {
+          "quote": "9,600 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "textiles",
+        "confidence": 0.9,
+        "source": {
+          "quote": "bluewavetextiles",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "textiles",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-28",
+        "confidence": 1,
+        "source": {
+          "quote": "tomorrow",
+          "page": null
+        }
+      },
+      "missingInfo": ["What are the dimensions of the pallets?"],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"road\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"truck\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Riyadh\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Riyadh\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 18,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"18 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 9600,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"9,600 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"textiles\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"bluewavetextiles\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"textiles\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-28\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"tomorrow\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions of the pallets?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1181,
+    "outputTokens": 837,
+    "cachedTokens": 753
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:35:58.423Z"
+}

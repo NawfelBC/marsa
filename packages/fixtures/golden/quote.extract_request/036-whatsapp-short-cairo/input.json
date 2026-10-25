@@ -1,0 +1,12 @@
+{
+  "channel": "whatsapp",
+  "from": {
+    "address": "+201001234567",
+    "name": "Mona"
+  },
+  "subject": null,
+  "bodyText": "price air dxb to cairo 20kg 1 box 40x30x30",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

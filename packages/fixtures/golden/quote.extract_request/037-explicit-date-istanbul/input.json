@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "sales@desertrose.ae",
+    "name": "Layla Mansour"
+  },
+  "subject": "Air Istanbul",
+  "bodyText": "Air Dubai to Istanbul, ready 2 Nov, 3 cartons 60x40x40 cm, 48 kg.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

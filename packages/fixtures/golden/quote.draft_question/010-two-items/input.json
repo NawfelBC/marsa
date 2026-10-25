@@ -1,0 +1,22 @@
+{
+  "language": "en",
+  "customer": {
+    "name": "Gulf Steel Works LLC",
+    "contactName": null
+  },
+  "missingInfo": [
+    {
+      "field": "dimensions",
+      "why": "air price depends on volume"
+    },
+    {
+      "field": "ready date",
+      "why": "rates depend on the date"
+    }
+  ],
+  "requestSummary": "Air DXB → London, 250 kg machine part",
+  "originalSubject": "DXB-London air",
+  "originalMessageExcerpt": "Air DXB-London please, 250 kg, machine part.",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "email"
+}

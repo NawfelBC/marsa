@@ -1,0 +1,184 @@
+import { describe, expect, it } from 'vitest';
+import { containerUnit, nextWorkingDay, prepareRequest, type RequestFacts } from './request';
+
+const WORKING = ['mon', 'tue', 'wed', 'thu', 'fri'] as const;
+const ctx = {
+  today: '2026-10-27',
+  workingDays: [...WORKING],
+  maxPieceCm: { l: 300, w: 200, h: 160 },
+  formatDate: (d: string) => d,
+};
+const q1194: RequestFacts = {
+  mode: 'air',
+  origin: 'DXB',
+  destination: 'Frankfurt',
+  incoterm: null,
+  pieces: 3,
+  dimensions: [{ l: 120, w: 80, h: 100, unit: 'cm', qty: 3 }],
+  grossWeight: 420,
+  grossWeightUnit: 'kg',
+  grossWeightIsPerPiece: false,
+  volumeCbm: null,
+  containers: [],
+  isHazardous: 'no',
+  temperatureControlled: null,
+  readyDate: '2026-10-29',
+};
+
+describe('prepareRequest (02 §3.6 steps 3–5)', () => {
+  it('Q-1194: complete, an export from DXB, nothing to ask or assume', () => {
+    const r = prepareRequest(q1194, ctx);
+    expect(r.missing).toEqual([]);
+    expect(r.handToPerson).toBeNull();
+    expect(r.assumptions).toEqual([]);
+    expect(r.request).toMatchObject({
+      mode: 'air',
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      direction: 'export',
+      grossKg: 420,
+      pieceCount: 3,
+      readyDate: '2026-10-29',
+    });
+    expect(r.request!.pieces).toEqual([{ l: 120, w: 80, h: 100, unit: 'cm', qty: 3 }]);
+  });
+
+  it('missing sizes and weight: questions, no price', () => {
+    const r = prepareRequest({ ...q1194, dimensions: [], grossWeight: null }, ctx);
+    expect(r.request).toBeNull();
+    expect(r.missing.map((m) => m.field)).toEqual(['total weight', 'dimensions of each piece']);
+  });
+
+  it('missing origin or mode', () => {
+    expect(prepareRequest({ ...q1194, origin: null }, ctx).missing.map((m) => m.field)).toEqual(['origin']);
+    expect(prepareRequest({ ...q1194, mode: 'unknown' }, ctx).missing.map((m) => m.field)).toEqual([
+      'transport mode',
+    ]);
+  });
+
+  it('an unknown place goes to a person', () => {
+    const r = prepareRequest({ ...q1194, destination: 'Atlantis' }, ctx);
+    expect(r.handToPerson).toBe('Location not recognised: Atlantis');
+    expect(r.request).toBeNull();
+  });
+
+  it('units: pounds, tonnes, per-piece weights, inches', () => {
+    expect(prepareRequest({ ...q1194, grossWeight: 600, grossWeightUnit: 'lb' }, ctx).request!.grossKg).toBe(
+      272.16,
+    );
+    expect(prepareRequest({ ...q1194, grossWeight: 1.2, grossWeightUnit: 't' }, ctx).request!.grossKg).toBe(
+      1200,
+    );
+    expect(
+      prepareRequest({ ...q1194, grossWeight: 180, grossWeightIsPerPiece: true, pieces: 4 }, ctx).request!
+        .grossKg,
+    ).toBe(720);
+    const perPieceNoCount = prepareRequest(
+      { ...q1194, grossWeight: 180, grossWeightIsPerPiece: true, pieces: null, dimensions: [] },
+      ctx,
+    );
+    expect(perPieceNoCount.missing.map((m) => m.field)).toContain('number of pieces');
+  });
+
+  it('pieces of one size without a count take the piece count; a volume replaces sizes for air', () => {
+    const r = prepareRequest(
+      { ...q1194, dimensions: [{ l: 120, w: 80, h: 100, unit: null, qty: null }] },
+      ctx,
+    );
+    expect(r.request!.pieces).toEqual([{ l: 120, w: 80, h: 100, unit: 'cm', qty: 3 }]);
+    const v = prepareRequest({ ...q1194, dimensions: [], volumeCbm: 3.5 }, ctx);
+    expect(v.request!.pieces).toEqual([{ l: 100, w: 100, h: 350, unit: 'cm', qty: 1 }]);
+  });
+
+  it('LCL with a volume, road without sizes', () => {
+    expect(
+      prepareRequest(
+        {
+          ...q1194,
+          mode: 'sea_lcl',
+          origin: 'Jebel Ali',
+          destination: 'Mombasa',
+          dimensions: [],
+          volumeCbm: 4.2,
+        },
+        ctx,
+      ).request,
+    ).not.toBeNull();
+    expect(
+      prepareRequest(
+        { ...q1194, mode: 'road', origin: 'Jebel Ali', destination: 'Riyadh', dimensions: [] },
+        ctx,
+      ).request,
+    ).not.toBeNull();
+  });
+
+  it('FCL: container types to rate units; a missing type is asked; a reefer goes to a person', () => {
+    const fcl = {
+      ...q1194,
+      mode: 'sea_fcl' as const,
+      origin: 'Shanghai',
+      destination: 'Jebel Ali',
+      dimensions: [],
+      grossWeight: null,
+    };
+    expect(
+      prepareRequest({ ...fcl, containers: [{ type: '40HC', count: 2 }] }, ctx).request!.containers,
+    ).toEqual([{ type: '40HC', count: 2, unit: 'per_40hc' }]);
+    expect(
+      prepareRequest({ ...fcl, containers: [{ type: null, count: 1 }] }, ctx).missing.map((m) => m.field),
+    ).toEqual(['container type']);
+    expect(prepareRequest({ ...fcl, containers: [] }, ctx).missing.map((m) => m.field)).toEqual([
+      'container type and number',
+    ]);
+    expect(prepareRequest({ ...fcl, containers: [{ type: '40RF', count: 1 }] }, ctx).handToPerson).toBe(
+      'Temperature-controlled cargo',
+    );
+  });
+
+  it.each([
+    ['hazardous', { isHazardous: 'yes' as const }, 'Hazardous cargo'],
+    ['temperature', { temperatureControlled: 'yes' as const }, 'Temperature-controlled cargo'],
+    [
+      'oversize',
+      { dimensions: [{ l: 400, w: 120, h: 100, unit: 'cm' as const, qty: 1 }] },
+      'Oversize piece (400 × 120 × 100 cm)',
+    ],
+  ])('hand to a person: %s', (_l, over, reason) => {
+    expect(prepareRequest({ ...q1194, ...over }, ctx).handToPerson).toBe(reason);
+  });
+
+  it('manual destinations and always-manual customers', () => {
+    expect(prepareRequest(q1194, { ...ctx, manualDestinations: ['DEFRA'] }).handToPerson).toBe(
+      'Destination priced by a person',
+    );
+    expect(prepareRequest(q1194, { ...ctx, alwaysManual: true }).handToPerson).toBe(
+      'This customer is always priced by a person',
+    );
+  });
+
+  it('ASAP, missing and past ready dates are priced for the next working day and say so', () => {
+    expect(prepareRequest({ ...q1194, readyDate: 'asap' }, ctx)).toMatchObject({
+      request: { readyDate: '2026-10-28' },
+      assumptions: ['Ready as soon as possible: priced for 2026-10-28'],
+    });
+    expect(prepareRequest({ ...q1194, readyDate: null }, ctx).assumptions).toEqual([
+      'Ready date not given: priced for 2026-10-28',
+    ]);
+    expect(prepareRequest({ ...q1194, readyDate: '2026-10-01' }, ctx).assumptions).toEqual([
+      'Ready date already past: priced for 2026-10-28',
+    ]);
+    expect(nextWorkingDay('2026-10-30', [...WORKING])).toBe('2026-11-02');
+  });
+
+  it.each([
+    ['20GP', 'per_20'],
+    ['20ft', 'per_20'],
+    ["40'", 'per_40'],
+    ['40 HC', 'per_40hc'],
+    ['40HQ', 'per_40hc'],
+    ['40 قدم', 'per_40'],
+    ['45HC', null],
+  ])('container %s → %s', (type, unit) => {
+    expect(containerUnit(type)).toBe(unit);
+  });
+});

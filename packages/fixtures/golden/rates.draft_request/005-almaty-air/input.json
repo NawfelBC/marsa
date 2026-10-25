@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Steppe Logistics",
+    "contactName": "Ms. Aigerim",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Almaty airport",
+    "destination": "Almaty city",
+    "scope": "airport to door"
+  },
+  "cargo": "6 cartons, 140 kg",
+  "service": "customs clearance and delivery",
+  "deadline": "12:00 Dubai time Thursday",
+  "requestRef": "[RR-1046]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

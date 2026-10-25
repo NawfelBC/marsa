@@ -1,0 +1,730 @@
+import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@marsa/ai';
+import {
+  airChargeable,
+  buildOptions,
+  lclChargeable,
+  laneRates,
+  marginFloor,
+  prepareRequest,
+  PricingError,
+  quoteChecks,
+  quoteValidUntil,
+  roadChargeable,
+  type PreparedRequest,
+  type PricingRequest,
+  type QuoteCheck,
+  type QuoteOption,
+  type RequestFacts,
+} from '@marsa/core/freight';
+import { formatMoney, formatNumber } from '@marsa/core/format';
+import { LOCATION_GROUPS } from '@marsa/core/locations';
+import type { Rules } from '@marsa/core/rules';
+import { localDateString, weekdayOf } from '@marsa/core/time';
+import {
+  inboxRepo,
+  organizationsRepo,
+  pricingRepo,
+  quotesRepo,
+  tenantsRepo,
+  usersRepo,
+  writeAudit,
+  type TenantDb,
+} from '@marsa/db';
+import type { Notifier } from '@marsa/integrations';
+import type { Logger } from '@marsa/observability';
+import { proposeApproval } from '../shared/propose';
+
+// The Pricing Officer (02 §3.6): a quote request becomes a priced draft reply waiting for a person. The AI
+// reads the request (with evidence) and words the reply; code converts units, resolves places, prices from
+// the tenant's own rates, local charges and margin rules (D1–D3), checks the result, and proposes a
+// `send_quote` approval. Nothing is sent from here.
+
+export interface PricingDeps {
+  scope: TenantDb;
+  ai: AiRuntime;
+  notifier: Notifier;
+  rules: Rules;
+  now: Date;
+  timeZone: string;
+  anchor?: Date | null;
+  jobId?: string;
+  log?: Logger;
+  /** Queues follow-up work (the Procurement Officer's rate requests). */
+  send?: (job: 'rates.request', payload: Record<string, unknown>) => Promise<void>;
+}
+
+export type PricingOutcome =
+  | { kind: 'not_found' | 'not_a_request'; quoteId: string | null }
+  | { kind: 'exists'; quoteId: string }
+  | { kind: 'asked_customer'; quoteId: string; approvalId: string }
+  | { kind: 'handed_to_person'; quoteId: string; reason: string }
+  | { kind: 'needs_rates'; quoteId: string; note: string | null }
+  | { kind: 'drafted'; quoteId: string; approvalId: string };
+
+type Extraction = PromptOutput<'quote.extract_request'>;
+
+const v = <T>(f: { value: T | null }) => f.value;
+
+/** The extraction's values, as the request normaliser takes them. */
+export function factsOf(e: Extraction): RequestFacts {
+  return {
+    mode: v(e.mode),
+    origin: v(e.origin),
+    destination: v(e.destination),
+    incoterm: v(e.incoterm),
+    pieces: v(e.pieces),
+    dimensions: e.dimensions.map((d) => ({
+      l: v(d.l),
+      w: v(d.w),
+      h: v(d.h),
+      unit: v(d.unit),
+      qty: v(d.qty),
+    })),
+    grossWeight: v(e.grossWeight),
+    grossWeightUnit: v(e.grossWeightUnit),
+    grossWeightIsPerPiece: e.grossWeightIsPerPiece,
+    volumeCbm: v(e.volumeCbm),
+    containers: e.containers.map((c) => ({ type: v(c.type), count: v(c.count) })),
+    isHazardous: v(e.isHazardous),
+    temperatureControlled: v(e.temperatureControlled),
+    readyDate: v(e.readyDate),
+  };
+}
+
+const DAY = new Intl.DateTimeFormat('en-GB', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC',
+});
+/** "Thu 29 Oct" for a YYYY-MM-DD date. */
+export const dayText = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`)).replace(',', '');
+
+const MODE_TEXT = {
+  air: 'Air freight',
+  sea_fcl: 'Sea freight (FCL)',
+  sea_lcl: 'Sea freight (LCL)',
+  road: 'Road freight',
+} as const;
+
+/** The chargeable quantity for the mode, with the check line (02 §3.6 step 5). */
+export function chargeableFor(
+  req: PricingRequest,
+  rules: Rules,
+): { qty: number; containers: number; volumeCbm: number; formula: string; chargeableKg: number | null } {
+  if (req.mode === 'sea_fcl') {
+    const count = req.containers.reduce((s, c) => s + c.count, 0);
+    const what = req.containers.map((c) => `${c.count} × ${c.type}`).join(' + ');
+    return { qty: count, containers: count, volumeCbm: 0, formula: what, chargeableKg: null };
+  }
+  if (req.mode === 'sea_lcl') {
+    const lcl = lclChargeable({
+      grossKg: req.grossKg ?? 0,
+      pieces: req.pieces,
+      ...(req.volumeCbm !== null && req.pieces.length === 0 ? { volumeCbm: req.volumeCbm } : {}),
+    });
+    return {
+      qty: lcl.revenueTons,
+      containers: 0,
+      volumeCbm: lcl.volumeCbm,
+      formula: lcl.formula,
+      chargeableKg: null,
+    };
+  }
+  const calc = req.mode === 'air' ? airChargeable : roadChargeable;
+  const divisor =
+    req.mode === 'air' ? rules.pricing.airVolumetricDivisor : rules.pricing.roadVolumetricDivisor;
+  const c = calc({ grossKg: req.grossKg ?? 0, pieces: req.pieces, divisor });
+  return {
+    qty: req.mode === 'road' ? 1 : c.chargeableKg,
+    containers: 0,
+    volumeCbm: c.volumeCbm,
+    formula: c.formula,
+    chargeableKg: c.chargeableKg,
+  };
+}
+
+/** "Air freight DXB → Frankfurt, 3 pallets 120 × 80 × 100 cm, 420 kg (480 kg chargeable), ready Thu 29 Oct". */
+function requestSummary(req: PricingRequest, e: Extraction, chargeableKg: number | null): string {
+  const pieces = req.pieces.map((p) => `${p.qty} × ${p.l} × ${p.w} × ${p.h} ${p.unit ?? 'cm'}`).join(' + ');
+  const parts = [
+    `${MODE_TEXT[req.mode]} ${v(e.origin) ?? req.originCode} → ${v(e.destination) ?? req.destinationCode}`,
+    req.containers.length ? req.containers.map((c) => `${c.count} × ${c.type}`).join(' + ') : null,
+    pieces || null,
+    req.grossKg !== null
+      ? `${formatNumber(req.grossKg)} kg${chargeableKg !== null && chargeableKg !== req.grossKg ? ` (${formatNumber(chargeableKg)} kg chargeable)` : ''}`
+      : null,
+    v(e.commodity),
+    `ready ${dayText(req.readyDate)}`,
+  ];
+  return parts.filter(Boolean).join(', ');
+}
+
+export async function priceQuoteRequest(
+  deps: PricingDeps,
+  input: { messageId: string },
+): Promise<PricingOutcome> {
+  const { scope, rules, now } = deps;
+  const message = await inboxRepo.getForProcessing(scope, input.messageId);
+  if (!message) return { kind: 'not_found', quoteId: null };
+  const existing = await quotesRepo.quoteForMessage(scope, message.id);
+  // A retried job continues a quote still being read; one further along is not redone.
+  if (existing && existing.status !== 'extracting') return { kind: 'exists', quoteId: existing.id };
+  const tenant = await tenantsRepo.getTenant(scope);
+  const customer = message.organizationId
+    ? await organizationsRepo.getOrganization(scope, message.organizationId)
+    : null;
+  const quote =
+    existing ??
+    (await quotesRepo.createQuote(scope, {
+      customerId: customer?.kind === 'customer' ? customer.id : null,
+      contactId: message.contactId,
+      requestMessageId: message.id,
+      requestReceivedAt: message.receivedAt ?? message.createdAt,
+      shipmentId: message.shipmentId,
+      sourceChannel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
+      currency: tenant.currency,
+      now,
+    }));
+  const today = localDateString(now, deps.timeZone);
+  const ctx = {
+    tenantId: scope.tenantId,
+    traceId: scope.ctx.traceId,
+    crewRoleKey: 'pricing_officer' as const,
+    anchor: deps.anchor ?? null,
+  };
+  const extracted = await callAi(deps.ai, {
+    ctx,
+    promptKey: 'quote.extract_request',
+    input: {
+      channel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
+      from: { address: message.fromAddress, name: message.fromName },
+      subject: message.subject,
+      bodyText: (message.bodyText ?? '').slice(0, 12_000),
+      attachmentsText: null,
+      messageDate: `${today} (${dayName(today)})`,
+      customer: customer
+        ? {
+            name: customer.name,
+            preferredLanguage:
+              customer.preferredLanguage === 'ar' ? 'ar' : customer.preferredLanguage === 'en' ? 'en' : null,
+          }
+        : null,
+    },
+    subject: { type: 'quote', id: quote.id },
+    memoryScope: { organizationId: customer?.id ?? null },
+    ...(deps.jobId ? { jobId: deps.jobId } : {}),
+  });
+  if (!extracted.ok) {
+    // A passing outage is retried by the job; anything else goes to a person.
+    if (extracted.error.retryable) throw new Error(`quote.extract_request: ${extracted.error.message}`);
+    return handToPerson(deps, quote, message, 'The request could not be read automatically');
+  }
+  const e = extracted.data;
+  if (!e.isQuoteRequest) {
+    await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'cancelled', now });
+    return { kind: 'not_a_request', quoteId: quote.id };
+  }
+  const prepared = prepareRequest(factsOf(e), {
+    today,
+    workingDays: rules.general.workingDays,
+    maxPieceCm: rules.pricing.oversize.maxPieceCm,
+    alwaysManual: customer?.flags?.alwaysManualQuotes === true,
+    formatDate: dayText,
+  });
+  await saveRequest(deps, quote.id, e, prepared);
+  const language = e.language === 'ar' || customer?.preferredLanguage === 'ar' ? 'ar' : 'en';
+  if (prepared.handToPerson) return handToPerson(deps, quote, message, prepared.handToPerson);
+  if (!prepared.request)
+    return askCustomer(deps, {
+      quote,
+      message,
+      e,
+      prepared,
+      language,
+      customerName: customer?.name ?? message.fromName ?? 'the customer',
+    });
+
+  const req = prepared.request;
+  if (req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1) {
+    return handToPerson(deps, quote, message, 'Several container sizes in one request');
+  }
+  const groups = (code: string) => [code, ...(LOCATION_GROUPS[code] ?? [])];
+  const rows = await pricingRepo.ratesForLane(scope, {
+    mode: req.mode,
+    origins: groups(req.originCode),
+    destinations: groups(req.destinationCode),
+  });
+  const lane = laneRates(
+    rows,
+    {
+      mode: req.mode,
+      originCode: req.originCode,
+      destinationCode: req.destinationCode,
+      readyDate: req.readyDate,
+      ...(req.containers[0] ? { unit: req.containers[0].unit } : {}),
+    },
+    LOCATION_GROUPS,
+  );
+  if (lane.valid.length === 0) {
+    const ends = lane.expired
+      .map((r) => r.validTo)
+      .sort()
+      .at(-1);
+    const note = ends ? `Rates for this lane expire ${dayText(ends)}` : null;
+    await quotesRepo.setQuoteStatus(scope, quote.id, {
+      status: 'needs_rates',
+      handedToPersonReason: note ?? 'No rate for this lane',
+      now,
+    });
+    if (deps.send && (await tenantsRepo.crewMode(scope, 'procurement_officer')) === 'normal') {
+      await deps.send('rates.request', { quoteId: quote.id });
+    }
+    await writeAudit(scope, {
+      action: 'quote.needs_rates',
+      summary: `Pricing Officer found no rate for ${quote.number}${note ? ` (${note})` : ''}`,
+      subjectType: 'quote',
+      subjectId: quote.id,
+      feed: true,
+    });
+    return { kind: 'needs_rates', quoteId: quote.id, note };
+  }
+
+  const chargeable = chargeableFor(req, rules);
+  const [charges, marginRules, stats] = await Promise.all([
+    pricingRepo.localChargesAt(scope, { mode: req.mode, locations: [req.originCode, req.destinationCode] }),
+    pricingRepo.marginRulesOf(scope),
+    customer ? quotesRepo.customerQuoteStats(scope, customer.id, { now, timeZone: deps.timeZone }) : null,
+  ]);
+  let options: QuoteOption[];
+  try {
+    options = buildOptions({
+      mode: req.mode,
+      direction: req.direction,
+      originCode: req.originCode,
+      destinationCode: req.destinationCode,
+      incoterm: req.incoterm,
+      customerId: customer?.id ?? null,
+      chargeableQty: chargeable.qty,
+      containers: chargeable.containers,
+      volumeCbm: chargeable.volumeCbm,
+      currency: tenant.currency,
+      fx: rules.invoices.fx,
+      localCharges: charges,
+      rates: lane.valid,
+      marginRules,
+      defaultMarkupPercent: rules.pricing.defaultMarkupPercent,
+      roundSellTo: rules.pricing.roundSellTo,
+      maxOptions: rules.pricing.maxOptions,
+      order: rules.pricing.defaultOptionOrder,
+      usualPick: stats?.usuallyPicks ?? 'no_history',
+    });
+  } catch (error) {
+    if (error instanceof PricingError) return handToPerson(deps, quote, message, error.message);
+    throw error;
+  }
+  const validUntil = quoteValidUntil(today, rules.pricing.quoteValidityDays, options);
+  const floor = marginFloor(marginRules, customer?.id ?? null, rules.pricing.minimumMarginPercent);
+  const checks = quoteChecks({
+    readyDate: req.readyDate,
+    validUntil,
+    options,
+    isHazardous: false,
+    specialHandling: false,
+    chargeableFormula: chargeable.formula,
+    floorPercent: floor,
+    customerName: customer?.name ?? null,
+  });
+  return proposeQuote(deps, {
+    quote,
+    message,
+    customer: customer ? { id: customer.id, name: customer.name } : null,
+    language,
+    tenantName: tenant.name,
+    mode: req.mode,
+    originCode: req.originCode,
+    destinationCode: req.destinationCode,
+    summary: requestSummary(req, e, chargeable.chargeableKg),
+    options,
+    validUntil,
+    checks,
+    chargeable,
+    assumptions: prepared.assumptions,
+    evidence: { promptKey: 'quote.extract_request' },
+    confidence: extracted.confidence ?? null,
+    fallbackAiCallId: extracted.aiCallId,
+  });
+}
+
+export interface QuoteProposal {
+  quote: QuoteRef;
+  message: Message;
+  customer: { id: string; name: string } | null;
+  language: 'en' | 'ar';
+  tenantName: string;
+  mode: PricingRequest['mode'];
+  originCode: string;
+  destinationCode: string;
+  summary: string;
+  options: QuoteOption[];
+  validUntil: string;
+  checks: QuoteCheck[];
+  chargeable: { formula: string; chargeableKg: number | null };
+  assumptions: string[];
+  evidence: Record<string, unknown>;
+  confidence: number | null;
+  fallbackAiCallId: string | null;
+}
+
+/**
+ * Stores the priced options and checks, has the AI word the reply (numbers checked against the input,
+ * §4.6), and proposes the `send_quote` approval (02 §3.6 steps 11–13). Shared by the rate-sheet path and
+ * the partner-rates path (02 §3.7 step 7).
+ */
+export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise<PricingOutcome> {
+  const { scope, rules, now } = deps;
+  const { quote, message, customer, language, options, validUntil, checks, chargeable } = p;
+  const ctx = {
+    tenantId: scope.tenantId,
+    traceId: scope.ctx.traceId,
+    crewRoleKey: 'pricing_officer' as const,
+    anchor: deps.anchor ?? null,
+  };
+  await quotesRepo.replaceQuoteChecks(scope, quote.id, checks);
+  await quotesRepo.saveQuotePricing(scope, quote.id, {
+    options: options.map((o) => ({ ...o })),
+    chargeableWeightKg: chargeable.chargeableKg,
+    validUntil,
+    status: 'draft',
+    now,
+  });
+
+  // The reply, worded by the AI from what code priced; numbers checked against the input (§4.6).
+  const recommended = options.find((o) => o.recommended) ?? options[0]!;
+  const summary = p.summary;
+  const contactName = message.fromName;
+  const signature = await signatureOf(scope, rules, p.tenantName);
+  const channel = message.channel === 'whatsapp' ? 'whatsapp' : 'email';
+  const replyInput: PromptInput<'quote.draft_reply'> = {
+    language,
+    channel,
+    customer: { name: customer?.name ?? message.fromName ?? 'Customer', contactName },
+    request: summary,
+    options: options.map((o) => ({
+      label: o.label,
+      routing: o.routing,
+      transitDays: o.transitDays === null ? null : o.transitDays === 1 ? '1 day' : `${o.transitDays} days`,
+      sellTotal: formatMoney(o.totalMinor, o.currency),
+      keyInclusions: o.lines.map((l) => l.label),
+      keyExclusions: ['Duties and taxes'],
+    })),
+    validUntil: dayText(validUntil),
+    assumptions: ['Rates subject to space and final dimensions', ...p.assumptions],
+    missingInfo: [],
+    styleRules: [],
+    tone: 'formal',
+    originalSubject: message.subject,
+    originalMessageExcerpt: (message.bodyText ?? '').slice(0, 1_500),
+    signature,
+  };
+  const drafted = await callAi(deps.ai, {
+    ctx,
+    promptKey: 'quote.draft_reply',
+    input: replyInput,
+    subject: { type: 'quote', id: quote.id },
+    memoryScope: { organizationId: customer?.id ?? null },
+    ...(deps.jobId ? { jobId: deps.jobId } : {}),
+  });
+  // Without a draft that passes the number guard, the code's own plain wording goes to the person.
+  const simplified = !drafted.ok;
+  const subject = drafted.ok
+    ? drafted.data.subject
+    : channel === 'email'
+      ? `Re: ${message.subject ?? 'Your quote request'}`
+      : null;
+  const body = drafted.ok ? drafted.data.body : plainReply(replyInput);
+  const belowFloor = checks.some((c) => c.kind === 'margin_floor' && c.result !== 'pass');
+  const result = await proposeApproval(
+    { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+    {
+      crewRoleKey: 'pricing_officer',
+      kind: 'send_quote',
+      title: `Quote ready: ${MODE_TEXT[p.mode].replace(' freight', '').replace(' (FCL)', ' FCL').replace(' (LCL)', ' LCL')} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)}`,
+      summary: `${customer?.name ?? message.fromName ?? 'Customer'} · ${options.length === 1 ? formatMoney(recommended.totalMinor, recommended.currency) : `best ${formatMoney(Math.min(...options.map((o) => o.totalMinor)), recommended.currency)}`}`,
+      payload: {
+        quoteId: quote.id,
+        recommendedOptionId: recommended.id,
+        belowMarginFloor: belowFloor,
+        message:
+          channel === 'whatsapp'
+            ? {
+                channel: 'whatsapp',
+                to: message.fromAddress ?? '',
+                contactId: message.contactId,
+                body,
+                language,
+              }
+            : {
+                channel: 'email',
+                fromMailboxId: message.mailboxId,
+                to: [{ email: message.fromAddress ?? '', name: contactName, contactId: message.contactId }],
+                subject: subject ?? `Re: ${message.subject ?? 'Your quote request'}`,
+                body,
+                language,
+                inReplyToMessageId: message.id,
+              },
+      },
+      evidence: {
+        ...p.evidence,
+        quoteNumber: quote.number,
+        chargeable: chargeable.formula,
+        assumptions: p.assumptions,
+        draftSimplified: simplified,
+      },
+      subjectType: 'quote',
+      subjectId: quote.id,
+      shipmentId: message.shipmentId,
+      organizationId: customer?.id ?? null,
+      amountMinor: recommended.totalMinor,
+      currency: recommended.currency,
+      confidence: p.confidence,
+      idempotencyKey: `send_quote:${quote.id}`,
+      aiCallId: drafted.ok ? drafted.aiCallId : p.fallbackAiCallId,
+      auditSummary: `Pricing Officer drafted ${quote.number} (${MODE_TEXT[p.mode]} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)})`,
+    },
+  );
+  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'pending_approval', now });
+  await quotesRepo.recordQuoteDrafted(scope, {
+    shipmentId: message.shipmentId,
+    approvalId: result.id,
+    title: `Quote ${quote.number} drafted`,
+    now,
+  });
+  await writeAudit(scope, {
+    action: 'quote.drafted',
+    summary: `Pricing Officer drafted ${quote.number}`,
+    subjectType: 'quote',
+    subjectId: quote.id,
+    details: { approvalId: result.id, options: options.length, simplified },
+    feed: true,
+  });
+  return { kind: 'drafted', quoteId: quote.id, approvalId: result.id };
+}
+
+const DAYS = {
+  mon: 'Monday',
+  tue: 'Tuesday',
+  wed: 'Wednesday',
+  thu: 'Thursday',
+  fri: 'Friday',
+  sat: 'Saturday',
+  sun: 'Sunday',
+} as const;
+const dayName = (date: string) => DAYS[weekdayOf(date)];
+
+type QuoteRef = { id: string; number: string };
+type Message = NonNullable<Awaited<ReturnType<typeof inboxRepo.getForProcessing>>>;
+
+async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, prepared: PreparedRequest) {
+  const req = prepared.request;
+  await quotesRepo.saveQuoteRequest(deps.scope, quoteId, {
+    mode: req?.mode ?? (e.mode.value && e.mode.value !== 'unknown' ? e.mode.value : null),
+    direction: req?.direction ?? null,
+    originCode: req?.originCode ?? null,
+    originName: e.origin.value,
+    destinationCode: req?.destinationCode ?? null,
+    destinationName: e.destination.value,
+    cargo: {
+      pieces: req?.pieceCount ?? e.pieces.value,
+      packageType: e.packageType.value,
+      dimensions: req?.pieces ?? [],
+      grossWeightKg: req?.grossKg ?? null,
+      volumeCbm: e.volumeCbm.value,
+      containers: req?.containers ?? [],
+      commodity: e.commodity.value,
+      isHazardous: e.isHazardous.value === 'yes',
+      unNumber: e.unNumber.value,
+      temperatureControlled: e.temperatureControlled.value === 'yes',
+      readyDate: req?.readyDate ?? null,
+      incoterm: req?.incoterm ?? null,
+      serviceScope: e.serviceScope.value,
+      assumptions: prepared.assumptions,
+    },
+    // The highlighted words in the approval come from these quotes (02 §2.5.2).
+    extractedEvidence: Object.fromEntries(
+      (['mode', 'origin', 'destination', 'pieces', 'grossWeight', 'commodity', 'readyDate'] as const)
+        .filter((k) => e[k].value !== null)
+        .map((k) => [k, { value: e[k].value, quote: e[k].source.quote, confidence: e[k].confidence }]),
+    ),
+    status: 'pricing',
+    now: deps.now,
+  });
+}
+
+/** The approval's sign-off: the sales lead named in the settings, else the company (memory rules may say whom). */
+async function signatureOf(scope: TenantDb, rules: Rules, company: string): Promise<string> {
+  const id = rules.escalation.salesUserId ?? rules.escalation.operationsUserId;
+  const user = id ? (await usersRepo.listUsers(scope)).find((u) => u.id === id) : null;
+  return user ? `${user.name}\n${company}` : company;
+}
+
+async function handToPerson(
+  deps: PricingDeps,
+  quote: QuoteRef,
+  message: Message,
+  reason: string,
+): Promise<PricingOutcome> {
+  await quotesRepo.setQuoteStatus(deps.scope, quote.id, {
+    status: 'draft',
+    handedToPersonReason: reason,
+    now: deps.now,
+  });
+  await writeAudit(deps.scope, {
+    action: 'quote.handed_to_person',
+    summary: `Pricing Officer handed ${quote.number} to a person: ${reason}`,
+    subjectType: 'quote',
+    subjectId: quote.id,
+    details: { reason, messageId: message.id },
+    feed: true,
+  });
+  const team = (await usersRepo.listUsers(deps.scope)).filter(
+    (u) => u.isActive && u.role !== 'operator' && (u.department === 'sales' || u.role === 'owner'),
+  );
+  if (team.length) {
+    await deps.notifier
+      .notify({
+        tenantId: deps.scope.tenantId,
+        recipients: team.map((u) => ({ userId: u.id })),
+        channels: ['in_app'],
+        kind: 'system',
+        title: `${quote.number} needs a person: ${reason}`,
+        body: message.subject ?? null,
+        link: '/app/quotes',
+        traceId: deps.scope.ctx.traceId,
+      })
+      .catch((error: unknown) => deps.log?.warn({ event: 'quote.handover_notify_failed', err: error }));
+  }
+  return { kind: 'handed_to_person', quoteId: quote.id, reason };
+}
+
+async function askCustomer(
+  deps: PricingDeps,
+  input: {
+    quote: QuoteRef;
+    message: Message;
+    e: Extraction;
+    prepared: PreparedRequest;
+    language: 'en' | 'ar';
+    customerName: string;
+  },
+): Promise<PricingOutcome> {
+  const { scope, rules, now } = deps;
+  const { quote, message, prepared, language } = input;
+  const tenant = await tenantsRepo.getTenant(scope);
+  const signature = await signatureOf(scope, rules, tenant.name);
+  const channel = message.channel === 'whatsapp' ? 'whatsapp' : 'email';
+  const missing = prepared.missing;
+  const summary = [input.e.mode.value, input.e.origin.value, input.e.destination.value]
+    .filter(Boolean)
+    .join(' ');
+  const drafted = await callAi(deps.ai, {
+    ctx: {
+      tenantId: scope.tenantId,
+      traceId: scope.ctx.traceId,
+      crewRoleKey: 'pricing_officer',
+      anchor: deps.anchor ?? null,
+    },
+    promptKey: 'quote.draft_question',
+    input: {
+      language,
+      customer: { name: input.customerName, contactName: message.fromName },
+      missingInfo: missing,
+      requestSummary: summary || (message.subject ?? 'Your quote request'),
+      originalSubject: message.subject,
+      originalMessageExcerpt: (message.bodyText ?? '').slice(0, 1_500),
+      signature,
+      channel,
+    },
+    subject: { type: 'quote', id: quote.id },
+    ...(deps.jobId ? { jobId: deps.jobId } : {}),
+  });
+  const body = drafted.ok
+    ? drafted.data.body
+    : [
+        `Dear ${message.fromName ?? input.customerName},`,
+        '',
+        'Thank you for your request. To price it, could you tell us:',
+        ...missing.map((m) => `- the ${m.field}`),
+        '',
+        'We will send the price as soon as we receive these details.',
+        '',
+        signature,
+      ].join('\n');
+  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'draft', now });
+  const result = await proposeApproval(
+    { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+    {
+      crewRoleKey: 'pricing_officer',
+      kind: channel === 'whatsapp' ? 'send_whatsapp' : 'send_email',
+      title: `Ask ${input.customerName} for the missing details`,
+      summary: missing.map((m) => m.field).join(', '),
+      payload: {
+        message:
+          channel === 'whatsapp'
+            ? {
+                channel: 'whatsapp',
+                to: message.fromAddress ?? '',
+                contactId: message.contactId,
+                body,
+                language,
+              }
+            : {
+                channel: 'email',
+                fromMailboxId: message.mailboxId,
+                to: [
+                  { email: message.fromAddress ?? '', name: message.fromName, contactId: message.contactId },
+                ],
+                subject:
+                  (drafted.ok ? drafted.data.subject : null) ??
+                  `Re: ${message.subject ?? 'Your quote request'}`,
+                body,
+                language,
+                inReplyToMessageId: message.id,
+              },
+      },
+      evidence: { quoteNumber: quote.number, missing: missing.map((m) => m.field) },
+      subjectType: 'quote',
+      subjectId: quote.id,
+      shipmentId: message.shipmentId,
+      organizationId: message.organizationId,
+      idempotencyKey: `ask_customer:${quote.id}`,
+      aiCallId: drafted.ok ? drafted.aiCallId : null,
+      auditSummary: `Pricing Officer asked for the missing details of ${quote.number}`,
+    },
+  );
+  return { kind: 'asked_customer', quoteId: quote.id, approvalId: result.id };
+}
+
+/** The code's own reply when the AI's draft is not usable (02 §3.6 edge case 15): the same facts, plainly. */
+function plainReply(input: {
+  customer: { name: string; contactName: string | null };
+  request: string;
+  options: Array<{ label: string; sellTotal: string }>;
+  validUntil: string;
+  assumptions: string[];
+  signature: string;
+}): string {
+  return [
+    `Dear ${input.customer.contactName ?? input.customer.name},`,
+    '',
+    `Thank you for your request: ${input.request}.`,
+    '',
+    ...input.options.map((o) => `${o.label}: ${o.sellTotal}`),
+    '',
+    `Valid until ${input.validUntil}. ${input.assumptions.join('. ')}.`,
+    '',
+    'Please confirm the option you prefer.',
+    '',
+    input.signature,
+  ].join('\n');
+}

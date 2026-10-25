@@ -1,0 +1,27 @@
+{
+  "language": "ar",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "Khalid Trading",
+    "contactName": "الأستاذ خالد"
+  },
+  "request": "شاحنة جبل علي ← الرياض، 12 طبلية، 7,200 كغ",
+  "options": [
+    {
+      "label": "Option A · via Batha border, 3 days",
+      "routing": "via Batha border",
+      "transitDays": "3 days",
+      "sellTotal": "AED 5,880",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Tue 3 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": null,
+  "originalMessageExcerpt": "شاحنة جبل علي ← الرياض، 12 طبلية، 7,200 كغ",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

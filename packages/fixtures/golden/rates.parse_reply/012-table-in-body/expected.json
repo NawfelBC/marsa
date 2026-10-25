@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "quoted": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "total.value": {
+      "value": 2350,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "currency.value": {
+      "value": "USD",
+      "scorer": "normalizedId",
+      "critical": true
+    },
+    "transitDays.value": {
+      "value": 3,
+      "scorer": "exact"
+    }
+  },
+  "tags": ["quoted"]
+}

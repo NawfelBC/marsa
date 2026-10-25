@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["email", "ar"]
+}

@@ -1,0 +1,34 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "sea_fcl",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "جبل علي",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "الدمام",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.count.value": {
+      "value": [1],
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "sea_fcl", "ar"]
+}

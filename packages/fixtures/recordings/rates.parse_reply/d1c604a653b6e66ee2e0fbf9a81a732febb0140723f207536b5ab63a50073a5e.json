@@ -1,0 +1,126 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "d1c604a653b6e66ee2e0fbf9a81a732febb0140723f207536b5ab63a50073a5e",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1053]\"},\"reply\":{\"bodyText\":\"Charge | Amount Customs clearance | USD 400 Delivery Nairobi | USD 1,950 Total | USD 2,350 Transit: 3 days\",\"from\":\"quotes@s",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Customs clearance",
+            "confidence": 1,
+            "source": {
+              "quote": "Customs clearance",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 400,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 400",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 400",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 1,
+            "source": {
+              "quote": "Customs clearance | USD 400",
+              "page": null
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "Delivery Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1950,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 1,950",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 1,950",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 1,
+            "source": {
+              "quote": "Delivery Nairobi | USD 1,950",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2350,
+        "confidence": 1,
+        "source": {
+          "quote": "Total | USD 2,350",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 2,350",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit: 3 days",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Customs clearance\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Customs clearance\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 400,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 400\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 400\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Customs clearance | USD 400\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Delivery Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1950,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 1,950\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 1,950\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Delivery Nairobi | USD 1,950\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2350,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Total | USD 2,350\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 2,350\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit: 3 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 847,
+    "outputTokens": 719
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:11.338Z"
+}

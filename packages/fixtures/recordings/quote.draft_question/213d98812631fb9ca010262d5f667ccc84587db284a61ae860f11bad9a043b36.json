@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 1,
+  "key": "213d98812631fb9ca010262d5f667ccc84587db284a61ae860f11bad9a043b36",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"customer\":{\"contactName\":null,\"name\":\"Imtiaz\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"container type\",\"why\":\"20GP or 20 reefer changes the price\"}],\"originalMessageExcerpt\":\"hi need price 20ft jebel ali to karachi used tyres\",\"originalSubject\":null,\"requestSummary\":\"Sea FCL ",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Hi Imtiaz, thanks for the request. We understand you need a quote for Sea FCL from Jebel Ali to Karachi for used tyres. Please let us know the container type. We will send the price as soon as we have these details.",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Hi Imtiaz, thanks for the request. We understand you need a quote for Sea FCL from Jebel Ali to Karachi for used tyres. Please let us know the container type. We will send the price as soon as we have these details.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 656,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:40:58.591Z"
+}

@@ -1,0 +1,208 @@
+import type { Mode, Weekday } from '../enums';
+import { laneDirection, resolveLocation } from '../locations';
+import { addDays, weekdayOf } from '../time';
+import { lbsToKg, pieceCm, type Piece } from './chargeable';
+import type { RateUnit } from './rates';
+
+// From what the customer wrote to what pricing needs (02 §3.6 steps 3–5): units converted, places
+// resolved, the questions to ask when something required is missing, the reasons a person must price it,
+// and the assumptions the reply states ("ready date not given: priced for Thu 29 Oct").
+
+export interface RequestFacts {
+  mode: Mode | 'unknown' | null;
+  origin: string | null;
+  destination: string | null;
+  incoterm: string | null;
+  pieces: number | null;
+  dimensions: Array<{
+    l: number | null;
+    w: number | null;
+    h: number | null;
+    unit: 'cm' | 'm' | 'in' | null;
+    qty: number | null;
+  }>;
+  grossWeight: number | null;
+  grossWeightUnit: 'kg' | 'lb' | 't' | null;
+  grossWeightIsPerPiece: boolean;
+  volumeCbm: number | null;
+  containers: Array<{ type: string | null; count: number | null }>;
+  isHazardous: 'yes' | 'no' | 'unknown' | null;
+  temperatureControlled: 'yes' | 'no' | 'unknown' | null;
+  /** YYYY-MM-DD, "asap" or null. */
+  readyDate: string | null;
+}
+
+export interface PricingRequest {
+  mode: Mode;
+  originCode: string;
+  destinationCode: string;
+  direction: 'export' | 'import' | 'cross_trade';
+  incoterm: string | null;
+  pieces: Piece[];
+  pieceCount: number | null;
+  grossKg: number | null;
+  volumeCbm: number | null;
+  containers: Array<{ type: string; count: number; unit: RateUnit }>;
+  readyDate: string;
+}
+
+export interface MissingItem {
+  field: string;
+  why: string;
+}
+
+export interface PreparedRequest {
+  request: PricingRequest | null;
+  missing: MissingItem[];
+  /** Why a person prices it (02 §3.6 step 4), or null. */
+  handToPerson: string | null;
+  assumptions: string[];
+}
+
+const UNIT_OF: Array<[RegExp, RateUnit]> = [
+  [/^40\s*(hc|hq|high\s*cube)/i, 'per_40hc'],
+  [/^40/i, 'per_40'],
+  [/^20/i, 'per_20'],
+];
+
+/** The rate unit of a container type ("40HC" → per_40hc, "20ft" → per_20), or null when unknown. */
+export function containerUnit(type: string): RateUnit | null {
+  const t = type.replace(/['′’\s-]/g, '').replace(/ft|foot|feet|قدم/gi, '');
+  return UNIT_OF.find(([re]) => re.test(t))?.[1] ?? null;
+}
+
+const REEFER = /rf|reefer|rh/i;
+
+/** The next working day after `today` ("ready ASAP" and dates in the past are priced for it). */
+export function nextWorkingDay(today: string, workingDays: Weekday[]): string {
+  let d = addDays(today, 1);
+  for (let i = 0; i < 7 && !workingDays.includes(weekdayOf(d)); i++) d = addDays(d, 1);
+  return d;
+}
+
+const KG: Record<'kg' | 'lb' | 't', (v: number) => number> = {
+  kg: (v) => v,
+  lb: lbsToKg,
+  t: (v) => v * 1000,
+};
+const round2 = (v: number) => Math.round(v * 100) / 100;
+
+export function prepareRequest(
+  facts: RequestFacts,
+  ctx: {
+    today: string;
+    workingDays: Weekday[];
+    maxPieceCm: { l: number; w: number; h: number };
+    /** Destinations always priced by a person (UN/LOCODEs). */
+    manualDestinations?: string[];
+    /** The customer is flagged "always manual". */
+    alwaysManual?: boolean;
+    formatDate: (date: string) => string;
+  },
+): PreparedRequest {
+  const missing: MissingItem[] = [];
+  const assumptions: string[] = [];
+  let hand: string | null = null;
+
+  const mode = facts.mode && facts.mode !== 'unknown' ? facts.mode : null;
+  if (!mode) missing.push({ field: 'transport mode', why: 'air, sea or road changes the price' });
+  if (!facts.origin) missing.push({ field: 'origin', why: 'where the cargo is collected' });
+  if (!facts.destination) missing.push({ field: 'destination', why: 'where the cargo goes' });
+  const originCode = mode && facts.origin ? resolveLocation(facts.origin, mode) : null;
+  const destinationCode = mode && facts.destination ? resolveLocation(facts.destination, mode) : null;
+  if (mode && facts.origin && !originCode) hand = `Location not recognised: ${facts.origin}`;
+  if (mode && facts.destination && !destinationCode) hand ??= `Location not recognised: ${facts.destination}`;
+
+  // Pieces, sizes and weight.
+  const sized = facts.dimensions.filter((d) => d.l !== null && d.w !== null && d.h !== null);
+  const pieces: Piece[] = sized.map((d) => ({
+    l: d.l!,
+    w: d.w!,
+    h: d.h!,
+    unit: d.unit ?? 'cm',
+    qty: d.qty ?? (sized.length === 1 ? (facts.pieces ?? 1) : 1),
+  }));
+  const pieceCount = facts.pieces ?? (pieces.length ? pieces.reduce((s, p) => s + p.qty, 0) : null);
+  let grossKg: number | null = null;
+  if (facts.grossWeight !== null) {
+    const kg = KG[facts.grossWeightUnit ?? 'kg'](facts.grossWeight);
+    if (facts.grossWeightIsPerPiece) {
+      if (pieceCount === null)
+        missing.push({ field: 'number of pieces', why: 'the weight was given per piece' });
+      else grossKg = round2(kg * pieceCount);
+    } else grossKg = round2(kg);
+  }
+  const containers: PricingRequest['containers'] = [];
+  if (mode === 'sea_fcl') {
+    if (facts.containers.length === 0)
+      missing.push({ field: 'container type and number', why: 'FCL is priced per container' });
+    for (const c of facts.containers) {
+      const unit = c.type ? containerUnit(c.type) : null;
+      if (!c.type || !unit)
+        missing.push({ field: 'container type', why: '20′, 40′ or 40′ high cube changes the price' });
+      else if (REEFER.test(c.type)) hand ??= 'Temperature-controlled cargo';
+      else containers.push({ type: c.type, count: c.count ?? 1, unit });
+    }
+  } else if (mode) {
+    if (grossKg === null && !facts.grossWeightIsPerPiece)
+      missing.push({ field: 'total weight', why: 'needed for the chargeable weight' });
+    // Sizes give the volume; a stated volume stands in for them, except a truck priced per truck.
+    if (pieces.length === 0 && facts.volumeCbm !== null && mode === 'air') {
+      pieces.push({ l: 100, w: 100, h: round2(facts.volumeCbm * 100), qty: 1, unit: 'cm' });
+    }
+    if (pieces.length === 0 && facts.volumeCbm === null && mode !== 'road') {
+      missing.push({ field: 'dimensions of each piece', why: 'the price depends on the volume' });
+    }
+  }
+
+  // People price these (02 §3.6 step 4).
+  if (facts.isHazardous === 'yes') hand = 'Hazardous cargo';
+  if (facts.temperatureControlled === 'yes') hand ??= 'Temperature-controlled cargo';
+  const limits = [ctx.maxPieceCm.l, ctx.maxPieceCm.w, ctx.maxPieceCm.h].sort((a, b) => b - a);
+  for (const p of pieces) {
+    const cm = pieceCm(p);
+    const sides = [cm.l, cm.w, cm.h].sort((a, b) => b - a);
+    if (sides.some((s, i) => s > limits[i]!)) {
+      hand ??= `Oversize piece (${cm.l} × ${cm.w} × ${cm.h} cm)`;
+      break;
+    }
+  }
+  if (destinationCode && ctx.manualDestinations?.includes(destinationCode))
+    hand ??= 'Destination priced by a person';
+  if (ctx.alwaysManual) hand ??= 'This customer is always priced by a person';
+
+  // The ready date: never in the past, ASAP or missing priced for the next working day (edge case 4).
+  let readyDate = facts.readyDate && facts.readyDate !== 'asap' ? facts.readyDate : null;
+  if (readyDate === null || readyDate < ctx.today) {
+    const was =
+      facts.readyDate === 'asap'
+        ? 'Ready as soon as possible'
+        : readyDate
+          ? 'Ready date already past'
+          : 'Ready date not given';
+    readyDate = nextWorkingDay(ctx.today, ctx.workingDays);
+    assumptions.push(`${was}: priced for ${ctx.formatDate(readyDate)}`);
+  }
+
+  const complete = mode !== null && originCode !== null && destinationCode !== null && missing.length === 0;
+  return {
+    request: complete
+      ? {
+          mode,
+          originCode,
+          destinationCode,
+          direction: laneDirection(originCode, destinationCode),
+          incoterm: facts.incoterm?.toUpperCase() ?? null,
+          pieces,
+          pieceCount,
+          grossKg,
+          volumeCbm: facts.volumeCbm,
+          containers,
+          readyDate,
+        }
+      : null,
+    missing,
+    handToPerson: hand,
+    assumptions,
+  };
+}

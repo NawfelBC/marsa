@@ -1,0 +1,192 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "919b597828fc2dab37c5f35ac92fdeba02ccfddcb2120b85d723315ab464de06",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.\",\"channel\":\"email\",\"customer\":{\"name\":\"Al Majid Trading\",\"preferredLanguage\":\"en\"},\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\"",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "Air DXB to Tbilisi",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "DXB",
+        "confidence": 1,
+        "source": {
+          "quote": "DXB",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Tbilisi",
+        "confidence": 1,
+        "source": {
+          "quote": "Tbilisi",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 4,
+        "confidence": 1,
+        "source": {
+          "quote": "4 cartons",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "cartons",
+        "confidence": 1,
+        "source": {
+          "quote": "cartons",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 55,
+            "confidence": 1,
+            "source": {
+              "quote": "55x45x40",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 45,
+            "confidence": 1,
+            "source": {
+              "quote": "55x45x40",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 40,
+            "confidence": 1,
+            "source": {
+              "quote": "55x45x40",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 4,
+            "confidence": 1,
+            "source": {
+              "quote": "4 cartons",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 60,
+        "confidence": 1,
+        "source": {
+          "quote": "60 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-30",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Friday",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the unit for the dimensions?",
+        "What is the commodity description?",
+        "What is the service scope (e.g. door-to-door, airport-to-airport)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air DXB to Tbilisi\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Tbilisi\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Tbilisi\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 4,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"4 cartons\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"cartons\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"cartons\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 55,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"55x45x40\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 45,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"55x45x40\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 40,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"55x45x40\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 4,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"4 cartons\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 60,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"60 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-30\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"Friday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the unit for the dimensions?\",\n    \"What is the commodity description?\",\n    \"What is the service scope (e.g. door-to-door, airport-to-airport)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 1125,
+    "cachedTokens": 763
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:57:13.710Z"
+}

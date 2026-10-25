@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "imports@alnoortrading.ae",
+    "name": "Samir Haddad"
+  },
+  "subject": "Ningbo to Dubai door",
+  "bodyText": "Please quote sea freight 1x20GP Ningbo to Dubai with door delivery to Al Quoz, terms EXW, ready 3 Nov.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

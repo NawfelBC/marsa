@@ -1,0 +1,18 @@
+{
+  "language": "en",
+  "customer": {
+    "name": "Mona",
+    "contactName": null
+  },
+  "missingInfo": [
+    {
+      "field": "number of pieces",
+      "why": "the weight was given per piece"
+    }
+  ],
+  "requestSummary": "Air Dubai → Cairo, 20 kg per box",
+  "originalSubject": null,
+  "originalMessageExcerpt": "price air dxb to cairo, 20 kg each box, 40x30x30",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "whatsapp"
+}

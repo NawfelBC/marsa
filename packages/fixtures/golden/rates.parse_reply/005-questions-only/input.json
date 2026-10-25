@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1046]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "otieno@savannafreight.ke",
+    "subject": "RE: [RR-1046]",
+    "bodyText": "Before we quote: is the cargo reefer or dry? And do you need the container returned to Mombasa?"
+  },
+  "attachmentsText": null
+}

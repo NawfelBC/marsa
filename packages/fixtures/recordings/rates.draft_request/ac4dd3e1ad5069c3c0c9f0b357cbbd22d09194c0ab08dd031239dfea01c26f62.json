@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "ac4dd3e1ad5069c3c0c9f0b357cbbd22d09194c0ab08dd031239dfea01c26f62",
+  "inputPreview": "{\"cargo\":\"1 × 20GP, machinery, 14,000 kg\",\"deadline\":\"14:00 Dubai time tomorrow\",\"lane\":{\"destination\":\"Kampala\",\"origin\":\"Mombasa\",\"scope\":\"port to door\"},\"partner\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Lake Victoria Cargo\"},\"requestRef\":\"[RR-1048]\",\"service\":\"transit trucking to Uganda\",\"sig",
+  "response": {
+    "data": {
+      "subject": "[RR-1048] Rate request: Mombasa to Kampala port to door",
+      "body": "Dear Lake Victoria Cargo team,\n\nPlease provide your rate for the following lane and scope: Mombasa to Kampala, port to door. Cargo details: 1 × 20GP, machinery, 14,000 kg. Service needed: transit trucking to Uganda. Please reply by 14:00 Dubai time tomorrow.\n\nKindly include an all-in price or a breakdown, the currency, the validity, and the transit time.\n\nReema Haddad\nProcurement, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1048] Rate request: Mombasa to Kampala port to door\",\n  \"body\": \"Dear Lake Victoria Cargo team,\\n\\nPlease provide your rate for the following lane and scope: Mombasa to Kampala, port to door. Cargo details: 1 × 20GP, machinery, 14,000 kg. Service needed: transit trucking to Uganda. Please reply by 14:00 Dubai time tomorrow.\\n\\nKindly include an all-in price or a breakdown, the currency, the validity, and the transit time.\\n\\nReema Haddad\\nProcurement, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 645,
+    "outputTokens": 151
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:43.813Z"
+}
