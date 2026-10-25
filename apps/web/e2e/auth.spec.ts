@@ -250,7 +250,10 @@ test.describe('operator impersonation (02 §2.1)', () => {
         .where(
           and(
             eq(schema.auditLog.actorType, 'operator'),
-            inArray(schema.auditLog.action, ['operator.impersonation_started', 'operator.impersonation_ended']),
+            inArray(schema.auditLog.action, [
+              'operator.impersonation_started',
+              'operator.impersonation_ended',
+            ]),
             gte(schema.auditLog.createdAt, started),
           ),
         )

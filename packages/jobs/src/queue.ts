@@ -90,3 +90,10 @@ export function createQueue(options: { connectionString: string; applicationName
     },
   };
 }
+
+/** Creates or upgrades the queue schema (the worker does this on start; tests and setup scripts too). */
+export async function ensureQueueSchema(connectionString: string): Promise<void> {
+  const boss = new PgBoss({ connectionString, supervise: false, schedule: false, max: 1 });
+  await boss.start();
+  await boss.stop({ graceful: false, timeout: 2000 });
+}
