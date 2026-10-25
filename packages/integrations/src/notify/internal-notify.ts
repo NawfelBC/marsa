@@ -40,6 +40,8 @@ export interface NotifyDeps {
   mailer: SystemMailer;
   /** OPERATOR_ALERT_EMAIL: the operator alert address. */
   operatorAlertEmail?: string | null;
+  /** APP_URL: an email's button needs the whole address, not the app path. */
+  appUrl?: string;
   /** The tenant's WhatsApp sender (Cloud API, or the simulator for the demo), when one is connected. */
   whatsappFor?: (tenantId: string, traceId: string) => Promise<WhatsAppSender | null>;
   log?: Logger;
@@ -126,13 +128,18 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
   for (const recipient of message.recipients) resolved.push(await resolveRecipient(deps, message, recipient));
 
   const result: NotifyResult = { emailed: [], notified: [] };
+  const content = message.email ?? {
+    subject: message.title,
+    heading: message.title,
+    paragraphs: message.body ? [message.body] : [],
+    action: message.link ? { label: 'Open Marsa', url: message.link } : undefined,
+  };
+  const absolute = (url: string) =>
+    deps.appUrl && url.startsWith('/') ? `${deps.appUrl.replace(/\/$/, '')}${url}` : url;
   const mail = renderSystemEmail(
-    message.email ?? {
-      subject: message.title,
-      heading: message.title,
-      paragraphs: message.body ? [message.body] : [],
-      action: message.link ? { label: 'Open Marsa', url: message.link } : undefined,
-    },
+    content.action
+      ? { ...content, action: { ...content.action, url: absolute(content.action.url) } }
+      : content,
   );
   for (const r of resolved) {
     if (message.channels.includes('in_app') && r.kind === 'user' && r.tenantId) {

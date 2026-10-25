@@ -14,6 +14,7 @@ export type NotifierEnv = Pick<
   | 'SMTP_PASSWORD'
   | 'MAIL_FROM'
   | 'OPERATOR_ALERT_EMAIL'
+  | 'APP_URL'
   | 'ENCRYPTION_KEY'
 >;
 
@@ -30,6 +31,7 @@ export function createNotifier(options: { db: Db; env: NotifierEnv; log?: Logger
     db: options.db,
     mailer: createSystemMailer(options.env),
     operatorAlertEmail: options.env.OPERATOR_ALERT_EMAIL ?? null,
+    appUrl: options.env.APP_URL,
     log: options.log,
     // The tenant's own WhatsApp number sends its users' messages (the brief); the demo uses the simulator.
     whatsappFor: async (tenantId: string, traceId: string) => {

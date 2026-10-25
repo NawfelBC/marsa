@@ -164,3 +164,17 @@ test('record the M7 screens', async ({ page }, info) => {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${DIR}m7-invoice-duplicate-${width}.png`, fullPage: true });
 });
+
+test('record the M8 screens', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  await signedIn(page, DEMO.khalid, '/app/reports');
+  for (const [name, path] of [
+    ['reports', '/app/reports'],
+    ['reports-monthly', '/app/reports/2026-09'],
+  ] as const) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${DIR}m8-${name}-${width}.png`, fullPage: true });
+  }
+});
