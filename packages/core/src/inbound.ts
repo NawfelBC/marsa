@@ -1,0 +1,108 @@
+// Deterministic rules for inbound email (02 §3.1 steps 1–3): which messages are ignored, which
+// attachments are noise, and how a sender is identified. Pure: the Operations Coordinator applies them
+// before any AI call.
+
+/** Free-mail providers: a domain match never identifies an organization (edge case 7). */
+export const FREE_MAIL_DOMAINS = [
+  'gmail.com',
+  'googlemail.com',
+  'hotmail.com',
+  'outlook.com',
+  'live.com',
+  'msn.com',
+  'yahoo.com',
+  'ymail.com',
+  'icloud.com',
+  'me.com',
+  'aol.com',
+  'gmx.com',
+  'proton.me',
+  'protonmail.com',
+  'zoho.com',
+  'mail.com',
+  'yandex.com',
+  'qq.com',
+  '163.com',
+  '126.com',
+] as const;
+
+export function emailDomain(address: string | null | undefined): string | null {
+  const at = address?.lastIndexOf('@') ?? -1;
+  if (!address || at < 0) return null;
+  const domain = address
+    .slice(at + 1)
+    .trim()
+    .toLowerCase();
+  return domain.includes('.') ? domain : null;
+}
+
+export function isFreeMailDomain(domain: string | null, extra: string[] = []): boolean {
+  if (!domain) return false;
+  const list = new Set<string>([...FREE_MAIL_DOMAINS, ...extra.map((d) => d.toLowerCase())]);
+  // Regional variants: yahoo.co.uk, hotmail.fr, outlook.sa.
+  return list.has(domain) || /^(yahoo|hotmail|outlook|live)\.[a-z.]{2,6}$/.test(domain);
+}
+
+export type Headers = Record<string, string | undefined>;
+
+const header = (headers: Headers, name: string) =>
+  Object.entries(headers).find(([k]) => k.toLowerCase() === name.toLowerCase())?.[1];
+
+/** Out-of-office and other automatic replies (rule 2): headers first, then the subject. */
+export function isAutoReply(headers: Headers, subject: string | null): boolean {
+  const auto = header(headers, 'Auto-Submitted');
+  if (auto && auto.toLowerCase() !== 'no') return true;
+  if (header(headers, 'X-Autoreply') || header(headers, 'X-Autorespond')) return true;
+  const precedence = header(headers, 'Precedence')?.toLowerCase();
+  if (precedence === 'auto_reply') return true;
+  // \b is ASCII-only, so the Arabic phrase is matched without it.
+  return /^\s*(?:(?:out of (?:the )?office|automatic reply|auto(?:matic)?[- ]?reply|autoreply|abwesenheit|réponse automatique)\b|رد تلقائي)/i.test(
+    subject ?? '',
+  );
+}
+
+/** A newsletter: a List-Unsubscribe header and no reference numbers in it (rule 2). */
+export function isNewsletter(headers: Headers, referenceCount: number): boolean {
+  return Boolean(header(headers, 'List-Unsubscribe')) && referenceCount === 0;
+}
+
+export interface AttachmentInfo {
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+  isInline: boolean;
+  contentId?: string | null;
+}
+
+/**
+ * Noise attachments (step 1): inline images under 10 KB and signature logos are not stored as
+ * documents. Real images (a photo of a damaged carton) are kept.
+ */
+export function isNoiseAttachment(a: AttachmentInfo): boolean {
+  const image = a.contentType.toLowerCase().startsWith('image/');
+  if (!image) return false;
+  if (a.isInline && a.sizeBytes < 10 * 1024) return true;
+  return (
+    /^(image\d{3}|outlook-|logo|signature|sig[_-]|linkedin|facebook|twitter|instagram|whatsapp)/i.test(
+      a.filename,
+    ) && a.sizeBytes < 50 * 1024
+  );
+}
+
+/** Calendar invites are skipped; an attached .eml is unpacked once (edge case 10). */
+export function attachmentHandling(
+  a: Pick<AttachmentInfo, 'filename' | 'contentType'>,
+): 'store' | 'unpack' | 'skip' {
+  const name = a.filename.toLowerCase();
+  const type = a.contentType.toLowerCase();
+  if (name.endsWith('.ics') || type === 'text/calendar') return 'skip';
+  if (name.endsWith('.eml') || type === 'message/rfc822') return 'unpack';
+  return 'store';
+}
+
+/** AI input limit for a message body (06 §10: the first 8,000 characters); flags the truncation. */
+export function truncateForAi(body: string, max = 8000): { text: string; truncated: boolean } {
+  return body.length <= max
+    ? { text: body, truncated: false }
+    : { text: body.slice(0, max), truncated: true };
+}
