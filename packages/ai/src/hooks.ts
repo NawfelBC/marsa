@@ -1,3 +1,4 @@
+import { checkBriefDraft, checkChaseDraft, checkOwnerReply, checkReportNarrative } from './chief-checks';
 import { checkCorrectionDraft, checkExtraction, checkIdentification } from './document-checks';
 import { quoteFound, valueInQuote } from './evidence';
 import { checkChargeCodes, checkInvoiceExtraction, checkSupplierQuery } from './invoice-checks';
@@ -71,6 +72,19 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
   'invoice.map_charge_codes': (data, input) => ({ ok: true, ...checkChargeCodes(data, input) }),
   'invoice.draft_supplier_query': (data, input) => {
     const guard = checkSupplierQuery(data, input);
+    return guard.ok ? { ok: true, data, confidence: 1 } : guard;
+  },
+  'chase.draft': (data, input) => {
+    const checked = checkChaseDraft(data, input);
+    return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;
+  },
+  'brief.write': (data, input) => ({ ok: true, data: checkBriefDraft(data, input), confidence: 1 }),
+  'brief.parse_owner_reply': (data, input) => {
+    const checked = checkOwnerReply(data, input);
+    return { ok: true, data: checked, confidence: checked.confidence };
+  },
+  'report.write_narrative': (data, input) => {
+    const guard = checkReportNarrative(data, input);
     return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
 };

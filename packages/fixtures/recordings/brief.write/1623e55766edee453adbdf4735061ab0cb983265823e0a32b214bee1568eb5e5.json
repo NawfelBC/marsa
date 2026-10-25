@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "1623e55766edee453adbdf4735061ab0cb983265823e0a32b214bee1568eb5e5",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"فاتورة Desert Logistics رقم INV-5521 بقيمة 4,830.00 درهم: فاتورة ضريبية بدون رقم ضريبي\",\"index\":1}],\"highlights\":[],\"language\":\"ar\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\":23,\"quotesWon\":6,\"s",
+  "response": {
+    "data": {
+      "decisionTitles": ["فاتورة Desert Logistics رقم INV-5521 بدون رقم ضريبي"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"فاتورة Desert Logistics رقم INV-5521 بدون رقم ضريبي\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 757,
+    "outputTokens": 28,
+    "thinkingTokens": 422
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:54.921Z"
+}

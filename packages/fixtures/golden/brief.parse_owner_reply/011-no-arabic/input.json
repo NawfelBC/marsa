@@ -1,0 +1,21 @@
+{
+  "message": "لا، انتظر",
+  "language": "ar",
+  "briefDecisions": [
+    {
+      "index": 1,
+      "title": "Al Majid quote, AED 5,816"
+    },
+    {
+      "index": 2,
+      "title": "KCS-10318 invoice still missing, ship arrives Thursday"
+    },
+    {
+      "index": 3,
+      "title": "Desert Logistics invoice has no tax number"
+    }
+  ],
+  "pendingConfirmation": {
+    "question": "Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading."
+  }
+}

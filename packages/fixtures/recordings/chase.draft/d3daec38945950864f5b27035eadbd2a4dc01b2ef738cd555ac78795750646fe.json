@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "d3daec38945950864f5b27035eadbd2a4dc01b2ef738cd555ac78795750646fe",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":2,\"recipient\":{\"contactName\":\"Mr. Fahad\",\"language\":\"en\",\"name\":\"Najd Express Freight\",\"role\":\"partner_agent\"},\"shipments\":[{\"keyDate\":\"reaches the Batha border on Friday 30 October\",\"keyRefs\":[\"truck DXB 48213\"],\"missingDocs\":[\"Saudi customs declaration copy\"],\"reas",
+  "response": {
+    "data": {
+      "subject": "KCS-10363: Saudi customs declaration copy needed",
+      "body": "Dear Mr. Fahad,\n\nWe are following up on our previous request regarding shipment KCS-10363, truck DXB 48213, which reaches the Batha border on Friday 30 October. As previously requested, we still need the Saudi customs declaration copy to cross the border without waiting. Please provide this document at your earliest convenience.\n\nSincerely,\nKhaleej Cargo Services",
+      "tone": "firm",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10363: Saudi customs declaration copy needed\",\n  \"body\": \"Dear Mr. Fahad,\\n\\nWe are following up on our previous request regarding shipment KCS-10363, truck DXB 48213, which reaches the Batha border on Friday 30 October. As previously requested, we still need the Saudi customs declaration copy to cross the border without waiting. Please provide this document at your earliest convenience.\\n\\nSincerely,\\nKhaleej Cargo Services\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 823,
+    "outputTokens": 135
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:56:03.742Z"
+}

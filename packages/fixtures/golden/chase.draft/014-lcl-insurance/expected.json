@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["CMAU4471190", "insurance certificate"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject#ref": {
+      "value": ["KCS-10369"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["email", "en", "chase-1"]
+}

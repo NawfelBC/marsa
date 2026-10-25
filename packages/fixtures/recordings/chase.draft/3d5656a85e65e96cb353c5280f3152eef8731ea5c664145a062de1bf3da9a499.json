@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "3d5656a85e65e96cb353c5280f3152eef8731ea5c664145a062de1bf3da9a499",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":2,\"recipient\":{\"contactName\":\"Import desk\",\"language\":\"en\",\"name\":\"Hapag-Lloyd\",\"role\":\"carrier\"},\"shipments\":[{\"keyDate\":\"arrived in Jebel Ali on Monday 26 October\",\"keyRefs\":[\"container HLXU4471023\",\"B/L HLCUHAM2610044\"],\"missingDocs\":[\"delivery order\"],\"reason\":\"t",
+  "response": {
+    "data": {
+      "subject": "KCS-10301: delivery order needed",
+      "body": "Dear Import desk,\n\nRegarding shipment KCS-10301 (container HLXU4471023, B/L HLCUHAM2610044) which arrived in Jebel Ali on Monday 26 October, we still require the delivery order to collect the container from the port. As previously requested, please provide this document at your earliest convenience.\n\nKhaleej Cargo Services",
+      "tone": "firm",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10301: delivery order needed\",\n  \"body\": \"Dear Import desk,\\n\\nRegarding shipment KCS-10301 (container HLXU4471023, B/L HLCUHAM2610044) which arrived in Jebel Ali on Monday 26 October, we still require the delivery order to collect the container from the port. As previously requested, please provide this document at your earliest convenience.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 838,
+    "outputTokens": 136
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:52.735Z"
+}

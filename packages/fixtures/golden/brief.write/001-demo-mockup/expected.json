@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "decisionTitles.0": {
+      "value": ["Al Majid"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "decisionTitles.1": {
+      "value": ["KCS-10318"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "decisionTitles.2": {
+      "value": ["Desert Logistics"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

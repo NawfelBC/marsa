@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Emirates SkyCargo",
+    "contactName": null,
+    "role": "carrier",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10356",
+      "route": "Dubai → Frankfurt",
+      "keyDate": "departs Dubai on Wednesday 28 October",
+      "keyRefs": ["AWB 176-12345605"],
+      "missingDocs": ["master air waybill"],
+      "reason": "for the export declaration"
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

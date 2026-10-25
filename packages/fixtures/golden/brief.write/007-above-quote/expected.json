@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "decisionTitles.0": {
+      "value": ["MSC"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,19 @@
+{
+  "message": "ok go ahead with 1",
+  "language": "en",
+  "briefDecisions": [
+    {
+      "index": 1,
+      "title": "Al Majid quote, AED 5,816"
+    },
+    {
+      "index": 2,
+      "title": "KCS-10318 invoice still missing, ship arrives Thursday"
+    },
+    {
+      "index": 3,
+      "title": "Desert Logistics invoice has no tax number"
+    }
+  ],
+  "pendingConfirmation": null
+}

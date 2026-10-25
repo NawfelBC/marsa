@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Anatolia Textiles A.S.",
+    "contactName": "Ms. Demir",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10336",
+      "route": "Mersin → Jebel Ali",
+      "keyDate": "arrives in Jebel Ali tomorrow, Wednesday 28 October",
+      "keyRefs": ["container TGHU8812340"],
+      "missingDocs": ["commercial invoice"],
+      "reason": "to clear customs before the free days end"
+    }
+  ],
+  "chaseNumber": 3,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

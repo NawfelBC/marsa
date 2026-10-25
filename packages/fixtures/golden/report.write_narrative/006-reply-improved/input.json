@@ -1,0 +1,42 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 44 · 26 October to 1 November"
+  },
+  "metrics": {
+    "tasks handled": "3,560",
+    "staff time freed (estimated)": "~192 h",
+    "errors caught before payment": "AED 3,300",
+    "median first reply to a quote request": "11 min"
+  },
+  "previousMetrics": {
+    "median first reply to a quote request": "14 min"
+  },
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": []
+}

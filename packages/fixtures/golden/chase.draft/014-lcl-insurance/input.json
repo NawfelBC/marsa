@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Pearl Home Furnishings",
+    "contactName": "Ms. Aisha",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10369",
+      "route": "Jebel Ali → Mombasa",
+      "keyDate": "sails from Jebel Ali on Monday 2 November",
+      "keyRefs": ["booking CMAU4471190"],
+      "missingDocs": ["insurance certificate"],
+      "reason": "before the cargo is loaded"
+    }
+  ],
+  "chaseNumber": 1,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

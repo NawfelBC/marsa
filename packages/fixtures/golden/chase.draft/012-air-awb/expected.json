@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["176-12345605", "air waybill"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject#ref": {
+      "value": ["KCS-10356"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["email", "en", "chase-1"]
+}

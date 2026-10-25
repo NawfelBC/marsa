@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Gulf Steel Works LLC",
+    "contactName": "Mr. Faris",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10342",
+      "route": "Jebel Ali → Mundra",
+      "keyDate": "sails from Jebel Ali on Friday 30 October",
+      "keyRefs": ["container MSKU4821930"],
+      "missingDocs": ["certificate of origin"],
+      "reason": "for the consignee in India"
+    }
+  ],
+  "chaseNumber": 2,
+  "channel": "whatsapp",
+  "signature": "Khaleej Cargo Services"
+}

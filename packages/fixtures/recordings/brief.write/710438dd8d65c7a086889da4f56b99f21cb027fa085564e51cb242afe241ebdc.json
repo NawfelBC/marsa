@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "710438dd8d65c7a086889da4f56b99f21cb027fa085564e51cb242afe241ebdc",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Horizon Foods quote (Sea Jebel Ali → Nairobi door): 3 of 4 partner rates in, best so far USD 2,840\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\":23,\"quo",
+  "response": {
+    "data": {
+      "decisionTitles": ["Horizon Foods quote, best so far USD 2,840"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Horizon Foods quote, best so far USD 2,840\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 751,
+    "outputTokens": 27,
+    "thinkingTokens": 575
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:02.743Z"
+}

@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "intent": {
+      "value": "open_app",
+      "scorer": "exact",
+      "critical": true
+    },
+    "decisionIndex": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["open_app", "en"]
+}

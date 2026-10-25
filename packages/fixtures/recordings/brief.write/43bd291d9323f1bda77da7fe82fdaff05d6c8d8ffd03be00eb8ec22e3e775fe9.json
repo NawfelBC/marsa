@@ -1,0 +1,25 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "43bd291d9323f1bda77da7fe82fdaff05d6c8d8ffd03be00eb8ec22e3e775fe9",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Quote Q-1201 for Zenith Electronics (Air Shenzhen → DXB, 1.2 t), USD 4,960, below the minimum margin: needs a manager\",\"index\":1},{\"facts\":\"Quote Q-1203 for Desert Rose Cosmetics (Air DXB → Almaty), AED 3,140\",\"index\":2},{\"facts\":\"Quote Q-1205 for Gulf Steel Works (Breakbulk ",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "Zenith Electronics quote Q-1201, USD 4,960",
+        "Desert Rose Cosmetics quote Q-1203, AED 3,140",
+        "Gulf Steel Works quote Q-1205, second option requested"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Zenith Electronics quote Q-1201, USD 4,960\",\"Desert Rose Cosmetics quote Q-1203, AED 3,140\",\"Gulf Steel Works quote Q-1205, second option requested\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 851,
+    "outputTokens": 65,
+    "thinkingTokens": 1016
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:31.873Z"
+}

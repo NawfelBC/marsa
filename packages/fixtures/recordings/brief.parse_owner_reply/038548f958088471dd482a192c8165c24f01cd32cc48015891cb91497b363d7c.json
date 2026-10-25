@@ -1,0 +1,22 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "038548f958088471dd482a192c8165c24f01cd32cc48015891cb91497b363d7c",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"KCS-10318 invoice still missing, ship arrives Thursday\"},{\"index\":3,\"title\":\"Desert Logistics invoice has no tax number\"}],\"language\":\"en\",\"message\":\"approve it\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": null,
+      "question": null,
+      "confidence": 0.5,
+      "notes": "The owner said 'approve it', but there are multiple decisions in the brief, so decisionIndex cannot be uniquely determined from 'it'."
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": null,\n  \"question\": null,\n  \"confidence\": 0.5,\n  \"notes\": \"The owner said 'approve it', but there are multiple decisions in the brief, so decisionIndex cannot be uniquely determined from 'it'.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 725,
+    "outputTokens": 69
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:03:02.981Z"
+}

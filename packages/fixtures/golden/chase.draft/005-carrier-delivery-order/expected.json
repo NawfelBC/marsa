@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["HLXU4471023", "delivery order"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject#ref": {
+      "value": ["KCS-10301"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["email", "en", "chase-2"]
+}

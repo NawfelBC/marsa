@@ -1,0 +1,24 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "3add76115846f797fb0d59d1f5069fd74afbd4e85723e6f0f12ac05b88eb53a8",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"عرض السعر Q-1194 لشركة الماجد للتجارة، أفضل خيار 5,816 درهم، بانتظار الموافقة\",\"index\":1},{\"facts\":\"KCS-10318: الفاتورة التجارية الموقعة ما زالت ناقصة، السفينة تصل يوم الخميس 29 أكتوبر\",\"index\":2}],\"highlights\":[],\"language\":\"ar\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagge",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "عرض Q-1194 لشركة الماجد للتجارة، 5,816 درهم",
+        "فاتورة KCS-10318 ناقصة، السفينة تصل الخميس 29 أكتوبر"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"عرض Q-1194 لشركة الماجد للتجارة، 5,816 درهم\",\"فاتورة KCS-10318 ناقصة، السفينة تصل الخميس 29 أكتوبر\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 810,
+    "outputTokens": 59,
+    "thinkingTokens": 742
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:49.499Z"
+}

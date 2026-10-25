@@ -1,0 +1,25 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "434308317a102926271639b7d7a43cad5d6e8ac49f7706df1b76dd6372126f48",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Quote Q-1194 for Al Majid Trading (Air DXB → FRA, 480 kg), best option AED 5,816, waiting for approval\",\"index\":1},{\"facts\":\"KCS-10318: signed commercial invoice still missing; the vessel arrives in Jebel Ali on Thursday 29 October\",\"index\":2},{\"facts\":\"Desert Logistics invoi",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "Al Majid quote Q-1194, AED 5,816",
+        "KCS-10318 invoice still missing, vessel arrives Thursday",
+        "Desert Logistics invoice INV-5521 without a TRN"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Al Majid quote Q-1194, AED 5,816\",\"KCS-10318 invoice still missing, vessel arrives Thursday\",\"Desert Logistics invoice INV-5521 without a TRN\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 854,
+    "outputTokens": 60,
+    "thinkingTokens": 1182
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:46:14.180Z"
+}

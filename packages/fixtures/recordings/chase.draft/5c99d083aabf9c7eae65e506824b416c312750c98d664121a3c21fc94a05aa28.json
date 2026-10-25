@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "5c99d083aabf9c7eae65e506824b416c312750c98d664121a3c21fc94a05aa28",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":2,\"recipient\":{\"contactName\":\"Mr. Liu\",\"language\":\"en\",\"name\":\"Shenzhen Bright Lighting Ltd\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on Saturday 31 October\",\"keyRefs\":[\"B/L COSU6634401\"],\"missingDocs\":[\"packing list\",\"certificate of origin\"],\"",
+  "response": {
+    "data": {
+      "subject": "KCS-10291: packing list and certificate of origin needed",
+      "body": "Dear Mr. Liu,\n\nWe are following up on shipment KCS-10291 (B/L COSU6634401), which arrives in Jebel Ali on Saturday 31 October. As previously requested, we still need the packing list and certificate of origin to file the customs declaration.\n\nCould you please send these documents as soon as possible?\n\nKhaleej Cargo Services",
+      "tone": "firm",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10291: packing list and certificate of origin needed\",\n  \"body\": \"Dear Mr. Liu,\\n\\nWe are following up on shipment KCS-10291 (B/L COSU6634401), which arrives in Jebel Ali on Saturday 31 October. As previously requested, we still need the packing list and certificate of origin to file the customs declaration.\\n\\nCould you please send these documents as soon as possible?\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 830,
+    "outputTokens": 138
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:48.825Z"
+}

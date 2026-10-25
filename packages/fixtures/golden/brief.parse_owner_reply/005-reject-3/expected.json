@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "intent": {
+      "value": "reject",
+      "scorer": "exact",
+      "critical": true
+    },
+    "decisionIndex": {
+      "value": 3,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["reject", "en"]
+}

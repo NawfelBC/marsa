@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["KCS-10310", "MSCU5502917"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject#ref": {
+      "value": ["KCS-10310"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["email", "ar", "chase-1"]
+}

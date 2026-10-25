@@ -1,0 +1,51 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "5aa715c698580ae1b6f8bdc9da7ccf93195d80c53908d4f6b7cef3804323b388",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 9,450\",\"median first reply to a quote request\":\"15 min\",\"staff time freed (estimated)\":\"~174 h\",\"tasks handled\":\"3,190\"},\"notableItems\":[\"9 s",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "The crew handled 3,190 tasks, freed ~174 h of staff time, and lowered median quote reply time to 15 min.",
+        "paragraphs": [
+          "The median first reply to a quote request dropped to 15 min, improving substantially from the baseline of 3 h 20 min.",
+          "To support the team, the crew handled 3,190 tasks this week, led by the Operations Coordinator with 1,840 tasks and the Documentation Officer with 864 tasks, while catching AED 9,450 in errors before payment.",
+          "We recommend reviewing the 9 supplier invoices flagged by Accounts Payable, where VAT at risk AED 1,412 shown separately requires attention."
+        ],
+        "highlights": [
+          "Tasks handled: 3,190",
+          "Staff time freed (estimated): ~174 h",
+          "Errors caught before payment: AED 9,450",
+          "Median first reply to a quote request: 15 min (baseline: 3 h 20 min)",
+          "Operations Coordinator tasks: 1,840",
+          "9 supplier invoices flagged (VAT at risk AED 1,412 shown separately)"
+        ]
+      },
+      "ar": {
+        "headline": "أنجز الفريق 3,190 مهمة موفراً ~174 h لفرق العمل، وتقلص زمن الرد على عروض الأسعار إلى 15 min.",
+        "paragraphs": [
+          "انخفض الوسيط الزمني للرد الأول على طلبات عروض الأسعار إلى 15 min مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "ساند الفريق الزملاء عبر تولي 3,190 مهمة، تصدرها منسق العمليات بنحو 1,840 مهمة ومسؤول التوثيق بنحو 864 مهمة، مع رصد أخطاء بقيمة AED 9,450 قبل الصرف.",
+          "نوصي بمراجعة 9 فواتير موردين تم الإبلاغ عنها من قِبل مسؤول الحسابات الدائنة، حيث تبلغ ضريبة القيمة المضافة المعرضة للمخاطر AED 1,412 وهي مبينة بشكل منفصل."
+        ],
+        "highlights": [
+          "إجمالي المهام المنجزة: 3,190",
+          "الوقت المقدر الذي توفر للموظفين: ~174 h",
+          "أخطاء تم اكتشافها قبل السداد: AED 9,450",
+          "الوسيط الزمني للرد الأول على طلب التسعير: 15 min (خط الأساس: 3 h 20 min)",
+          "مهام منسق العمليات: 1,840",
+          "فواتير الموردين التي تم رصدها: 9 (ضريبة القيمة المضافة المعرضة للخطر: AED 1,412)"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"The crew handled 3,190 tasks, freed ~174 h of staff time, and lowered median quote reply time to 15 min.\",\n    \"paragraphs\": [\n      \"The median first reply to a quote request dropped to 15 min, improving substantially from the baseline of 3 h 20 min.\",\n      \"To support the team, the crew handled 3,190 tasks this week, led by the Operations Coordinator with 1,840 tasks and the Documentation Officer with 864 tasks, while catching AED 9,450 in errors before payment.\",\n      \"We recommend reviewing the 9 supplier invoices flagged by Accounts Payable, where VAT at risk AED 1,412 shown separately requires attention.\"\n    ],\n    \"highlights\": [\n      \"Tasks handled: 3,190\",\n      \"Staff time freed (estimated): ~174 h\",\n      \"Errors caught before payment: AED 9,450\",\n      \"Median first reply to a quote request: 15 min (baseline: 3 h 20 min)\",\n      \"Operations Coordinator tasks: 1,840\",\n      \"9 supplier invoices flagged (VAT at risk AED 1,412 shown separately)\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"أنجز الفريق 3,190 مهمة موفراً ~174 h لفرق العمل، وتقلص زمن الرد على عروض الأسعار إلى 15 min.\",\n    \"paragraphs\": [\n      \"انخفض الوسيط الزمني للرد الأول على طلبات عروض الأسعار إلى 15 min مقارنة بخط الأساس البالغ 3 h 20 min.\",\n      \"ساند الفريق الزملاء عبر تولي 3,190 مهمة، تصدرها منسق العمليات بنحو 1,840 مهمة ومسؤول التوثيق بنحو 864 مهمة، مع رصد أخطاء بقيمة AED 9,450 قبل الصرف.\",\n      \"نوصي بمراجعة 9 فواتير موردين تم الإبلاغ عنها من قِبل مسؤول الحسابات الدائنة، حيث تبلغ ضريبة القيمة المضافة المعرضة للمخاطر AED 1,412 وهي مبينة بشكل منفصل.\"\n    ],\n    \"highlights\": [\n      \"إجمالي المهام المنجزة: 3,190\",\n      \"الوقت المقدر الذي توفر للموظفين: ~174 h\",\n      \"أخطاء تم اكتشافها قبل السداد: AED 9,450\",\n      \"الوسيط الزمني للرد الأول على طلب التسعير: 15 min (خط الأساس: 3 h 20 min)\",\n      \"مهام منسق العمليات: 1,840\",\n      \"فواتير الموردين التي تم رصدها: 9 (ضريبة القيمة المضافة المعرضة للخطر: AED 1,412)\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 951,
+    "outputTokens": 701,
+    "thinkingTokens": 1846
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T20:01:48.137Z"
+}

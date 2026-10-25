@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["KCS-10288", "RYD-55120"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject": {
+      "value": null,
+      "scorer": "exact"
+    }
+  },
+  "tags": ["whatsapp", "ar", "chase-2"]
+}

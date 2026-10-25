@@ -9,7 +9,7 @@ import type { FieldExpectation } from './scorers';
 
 const Expectation = z.object({
   value: z.unknown(),
-  scorer: z.enum(['exact', 'normalizedId', 'numeric', 'fuzzyText', 'setMatch']),
+  scorer: z.enum(['exact', 'normalizedId', 'numeric', 'fuzzyText', 'setMatch', 'language', 'contains']),
   critical: z.boolean().optional(),
   tolerance: z.object({ absolute: z.number().optional(), relative: z.number().optional() }).optional(),
 });
@@ -98,7 +98,8 @@ export function actualValue(output: unknown, path: string): unknown {
     if (current === null || typeof current !== 'object') return undefined;
     return walk((current as Record<string, unknown>)[key], rest);
   };
-  const current = walk(output, path.split('.'));
+  // "body#lang", "body#refs": several expectations on one field, the label after # ignored.
+  const current = walk(output, path.split('#')[0]!.split('.'));
   if (Array.isArray(current) && current.every((v) => v && typeof v === 'object' && 'value' in v)) {
     return current.map((v) => (v as { value: unknown }).value);
   }

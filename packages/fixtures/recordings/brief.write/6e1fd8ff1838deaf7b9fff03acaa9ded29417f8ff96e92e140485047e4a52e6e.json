@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "6e1fd8ff1838deaf7b9fff03acaa9ded29417f8ff96e92e140485047e4a52e6e",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Emirates Port Services invoice: VAT charged on a zero-rated delivery order fee (AED 300 at risk)\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\":23,\"quote",
+  "response": {
+    "data": {
+      "decisionTitles": ["Emirates Port Services invoice VAT charged, AED 300 at risk"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"decisionTitles\": [\n    \"Emirates Port Services invoice VAT charged, AED 300 at risk\"\n  ],\n  \"highlight\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 745,
+    "outputTokens": 46,
+    "thinkingTokens": 1387
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:48:59.918Z"
+}

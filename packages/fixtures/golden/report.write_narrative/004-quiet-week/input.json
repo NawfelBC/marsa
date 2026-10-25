@@ -1,0 +1,40 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 40 · 28 September to 4 October"
+  },
+  "metrics": {
+    "tasks handled": "1,204",
+    "staff time freed (estimated)": "~62 h",
+    "errors caught before payment": "AED 0",
+    "median first reply to a quote request": "22 min"
+  },
+  "previousMetrics": null,
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": ["public holiday on Thursday"]
+}

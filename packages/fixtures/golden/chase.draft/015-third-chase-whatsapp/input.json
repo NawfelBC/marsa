@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Bluewave Textiles",
+    "contactName": "Mr. Imran",
+    "role": "shipper",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10347",
+      "route": "Karachi → Jebel Ali",
+      "keyDate": "arrives in Jebel Ali tomorrow, Wednesday 28 October",
+      "keyRefs": ["container OOLU8823411"],
+      "missingDocs": ["commercial invoice", "packing list"],
+      "reason": "to clear customs"
+    }
+  ],
+  "chaseNumber": 3,
+  "channel": "whatsapp",
+  "signature": "Khaleej Cargo Services"
+}

@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "2426ef9da8f08ad576f5e8a2b9e6bd2b060153aae51603ac5e3369dd9ed9070c",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"KCS-10336: commercial invoice still missing after 3 chases; the container arrives tomorrow\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\":23,\"quotesWon\":",
+  "response": {
+    "data": {
+      "decisionTitles": ["KCS-10336 invoice missing, container arrives tomorrow"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"KCS-10336 invoice missing, container arrives tomorrow\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 742,
+    "outputTokens": 27,
+    "thinkingTokens": 1032
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:41.713Z"
+}

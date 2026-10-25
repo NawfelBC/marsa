@@ -1,0 +1,24 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "e97fb54767593e3f6d6f4cfbe4c7fa1a46ec698bfec58ecfbd0e292b1918d4d1",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"KCS-10342: draft B/L gross weight 18,400 kg, packing list and invoice 18,040 kg; correction request to MSC ready\",\"index\":1},{\"facts\":\"Quote Q-1182 for Bluewave Textiles: no reply in 2 days, follow-up drafted\",\"index\":2}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":2",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "KCS-10342 draft B/L weight mismatch, MSC correction ready",
+        "Quote Q-1182 for Bluewave Textiles, follow-up drafted"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"decisionTitles\": [\n    \"KCS-10342 draft B/L weight mismatch, MSC correction ready\",\n    \"Quote Q-1182 for Bluewave Textiles, follow-up drafted\"\n  ],\n  \"highlight\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 807,
+    "outputTokens": 69,
+    "thinkingTokens": 1414
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:46:56.985Z"
+}

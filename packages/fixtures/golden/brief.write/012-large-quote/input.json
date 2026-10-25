@@ -1,0 +1,23 @@
+{
+  "ownerSalutation": "Mr. Khalid",
+  "language": "en",
+  "periodLabel": "Yesterday",
+  "metrics": {
+    "shipmentsMoved": 41,
+    "delivered": 3,
+    "quoteRequests": 23,
+    "medianFirstReply": "12 min",
+    "quotesWon": 6,
+    "wonValue": "AED 18,400",
+    "checked": 227,
+    "flagged": "AED 3,120",
+    "flaggedInvoices": 2
+  },
+  "decisions": [
+    {
+      "index": 1,
+      "facts": "Quote Q-1210 for Al Fajr Building Materials (6 × 40HC Jebel Ali → Dar es Salaam), AED 61,800, above Faisal’s limit"
+    }
+  ],
+  "highlights": []
+}

@@ -1,0 +1,40 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 39 · 21 to 27 September"
+  },
+  "metrics": {
+    "tasks handled": "2,640",
+    "staff time freed (estimated)": "~140 h",
+    "errors caught before payment": "AED 18,400",
+    "median first reply to a quote request": "19 min"
+  },
+  "previousMetrics": null,
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,840"
+    },
+    {
+      "crew": "Documentation Officer",
+      "tasks": "864"
+    },
+    {
+      "crew": "Accounts Payable Officer",
+      "tasks": "212"
+    },
+    {
+      "crew": "Customer Service Officer",
+      "tasks": "196"
+    },
+    {
+      "crew": "Pricing Officer",
+      "tasks": "94"
+    }
+  ],
+  "notableItems": ["a duplicate carrier invoice of AED 12,900 stopped before payment"]
+}

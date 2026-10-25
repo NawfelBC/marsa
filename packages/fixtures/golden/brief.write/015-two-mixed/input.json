@@ -1,0 +1,27 @@
+{
+  "ownerSalutation": "Mr. Khalid",
+  "language": "en",
+  "periodLabel": "Since Friday",
+  "metrics": {
+    "shipmentsMoved": 41,
+    "delivered": 3,
+    "quoteRequests": 23,
+    "medianFirstReply": "12 min",
+    "quotesWon": 6,
+    "wonValue": "AED 18,400",
+    "checked": 227,
+    "flagged": "AED 3,120",
+    "flaggedInvoices": 2
+  },
+  "decisions": [
+    {
+      "index": 1,
+      "facts": "Quote Q-1194 for Al Majid Trading, AED 5,816, waiting for approval"
+    },
+    {
+      "index": 2,
+      "facts": "Gulf Line Haulage invoice INV-20931: AED 2,150 above its lines"
+    }
+  ],
+  "highlights": []
+}

@@ -1,0 +1,28 @@
+{
+  "period": {
+    "kind": "week",
+    "label": "Week 38 · 14 to 20 September"
+  },
+  "metrics": {
+    "tasks handled": "2,900",
+    "staff time freed (estimated)": "~158 h",
+    "errors caught before payment": "AED 1,040",
+    "median first reply to a quote request": "20 min"
+  },
+  "previousMetrics": null,
+  "baseline": {
+    "median first reply to a quote request": "3 h 20 min",
+    "quote requests answered the same day": "61%"
+  },
+  "perCrew": [
+    {
+      "crew": "Documentation Officer",
+      "tasks": "1,320"
+    },
+    {
+      "crew": "Operations Coordinator",
+      "tasks": "1,100"
+    }
+  ],
+  "notableItems": []
+}

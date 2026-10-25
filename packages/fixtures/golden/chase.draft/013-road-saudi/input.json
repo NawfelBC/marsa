@@ -1,0 +1,21 @@
+{
+  "recipient": {
+    "name": "Najd Express Freight",
+    "contactName": "Mr. Fahad",
+    "role": "partner_agent",
+    "language": "en"
+  },
+  "shipments": [
+    {
+      "ref": "KCS-10363",
+      "route": "Jebel Ali → Riyadh",
+      "keyDate": "reaches the Batha border on Friday 30 October",
+      "keyRefs": ["truck DXB 48213"],
+      "missingDocs": ["Saudi customs declaration copy"],
+      "reason": "to cross the border without waiting"
+    }
+  ],
+  "chaseNumber": 2,
+  "channel": "email",
+  "signature": "Khaleej Cargo Services"
+}

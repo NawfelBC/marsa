@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "6738190a49dbc91e7e0626a18cb240d4051a125791e5b398eebf89b4dbf57baa",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Sino Bridge Logistics invoice INV-77318 (USD 1,240.00) looks like a copy of INV-77310, already posted\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":227,\"delivered\":3,\"flagged\":\"AED 3,120\",\"flaggedInvoices\":2,\"medianFirstReply\":\"12 min\",\"quoteRequests\":23,\"",
+  "response": {
+    "data": {
+      "decisionTitles": ["Sino Bridge INV-77318 looks like a copy of INV-77310"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"decisionTitles\": [\n    \"Sino Bridge INV-77318 looks like a copy of INV-77310\"\n  ],\n  \"highlight\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 759,
+    "outputTokens": 52,
+    "thinkingTokens": 1575
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T19:47:16.160Z"
+}

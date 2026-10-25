@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "22099e141b459d528f53a2614a550cec4a6aacc1975bacc3e9c0a7dc0b9abc1e",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Ms. Chen\",\"language\":\"en\",\"name\":\"Ningbo Hengda Export Co.\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on Thursday 29 October\",\"keyRefs\":[\"container MSCU6612083\"],\"missingDocs\":[\"signed commercial invoice\"],\"reason\":",
+  "response": {
+    "data": {
+      "subject": "KCS-10318 and KCS-10330: documents needed",
+      "body": "Dear Ms. Chen,\n\nWe are preparing shipments for container MSCU6612083 (ref KCS-10318), which arrives in Jebel Ali on Thursday 29 October. We still need the signed commercial invoice to clear customs.\n\nFor container MSCU7781120 (ref KCS-10330), which arrives in Jebel Ali on Monday 2 November, we still need the packing list to clear customs.\n\nCould you please send these documents at your earliest convenience?\n\nKhaleej Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10318 and KCS-10330: documents needed\",\n  \"body\": \"Dear Ms. Chen,\\n\\nWe are preparing shipments for container MSCU6612083 (ref KCS-10318), which arrives in Jebel Ali on Thursday 29 October. We still need the signed commercial invoice to clear customs.\\n\\nFor container MSCU7781120 (ref KCS-10330), which arrives in Jebel Ali on Monday 2 November, we still need the packing list to clear customs.\\n\\nCould you please send these documents at your earliest convenience?\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 179
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:55.730Z"
+}
