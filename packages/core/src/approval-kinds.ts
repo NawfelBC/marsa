@@ -77,7 +77,8 @@ export const PAYLOAD_SCHEMAS = {
     invoiceIds: z.array(uuid).min(1, 'The batch is empty'),
   }),
   resolve_mismatch: z.strictObject({
-    documentId: uuid,
+    /** The document to correct, when it is stored (the cross-check names the shipment). */
+    documentId: uuid.nullable(),
     checkIds: z.array(uuid).min(1),
     resolution: z.enum(['request_correction', 'accept_as_is']),
     message: MessageDraft.nullable().default(null),

@@ -141,6 +141,31 @@ export interface SeedApproval {
   department: Department;
   payload: Record<string, unknown>;
   confidence?: number;
+  /** A pending approval's real draft (M4), resolved to ids when the seed is inserted. */
+  draft?: SeedDraft;
+  evidence?: Record<string, unknown>;
+}
+
+export interface SeedMessageDraft {
+  to: Array<{ name: string; email: string }>;
+  subject: string;
+  body: string;
+  mailbox: 'quotes' | 'accounts' | 'operations';
+  language?: 'en' | 'ar';
+}
+
+/** What a seeded approval refers to; the dataset turns it into the kind's payload (core approval-kinds). */
+export interface SeedDraft {
+  /** A quote by number, or the pending quote of a customer. */
+  quote?: { number: string } | { pendingOf: string };
+  recommendedOptionId?: string;
+  /** Supplier invoices by number. */
+  invoices?: string[];
+  /** The missing requirement a chase is about. */
+  requirement?: { shipment: string; docType: DocType };
+  /** The open cross-check (and document) a mismatch approval resolves. */
+  mismatch?: { shipment: string; docType: DocType };
+  message?: SeedMessageDraft;
 }
 
 export interface SeedQuote {
@@ -160,6 +185,19 @@ export interface SeedQuote {
   options: Array<Record<string, unknown>>;
   chargeableWeightKg?: number;
   cargo: Record<string, unknown>;
+  /** The option the customer accepted (won quotes). */
+  selectedOptionIndex?: number;
+  /** Source quotes of extracted values, highlighted in the original request (02 §2.5.2). */
+  extractedEvidence?: Record<string, unknown>;
+  validUntil?: AnchorOffset;
+  outcomeAt?: AnchorOffset;
+  /** Checks run on the quote (rates valid, hazardous, chargeable weight, margin floor). */
+  checks?: Array<{
+    kind: 'quote_rules' | 'margin_floor';
+    field: string;
+    message: string;
+    details?: Record<string, unknown>;
+  }>;
 }
 
 export interface SeedInvoice {
