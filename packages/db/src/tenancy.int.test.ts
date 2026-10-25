@@ -10,6 +10,10 @@ import { asOperator, asSystem, inTransaction, unwrap } from './scope';
 import {
   aiCalls,
   approvals,
+  localCharges,
+  marginRules,
+  rateSheets,
+  rates,
   auditLog,
   checks,
   documents,
@@ -1503,6 +1507,55 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(row!.summary).toBeNull();
     },
   },
+  pricingRepo: {
+    ratesForLane: async () => {
+      const [sheet] = await unwrap(db)
+        .insert(rateSheets)
+        .values({ tenantId: a.id, name: 'A air', mode: 'air', currency: 'AED', status: 'active' })
+        .returning({ id: rateSheets.id });
+      await unwrap(db)
+        .insert(rates)
+        .values({
+          tenantId: a.id,
+          rateSheetId: sheet!.id,
+          mode: 'air',
+          originCode: 'AEDXB',
+          destinationCode: 'DEFRA',
+          unit: 'per_kg',
+          breaks: [{ minQty: 0, priceMinor: 900 }],
+          currency: 'AED',
+          validFrom: '2026-10-01',
+          validTo: '2026-10-31',
+        });
+      const lane = { mode: 'air' as const, origins: ['AEDXB'], destinations: ['DEFRA'] };
+      expect(await repos.pricingRepo.ratesForLane(b.scope, lane)).toEqual([]);
+      expect(await repos.pricingRepo.ratesForLane(a.scope, lane)).toHaveLength(1);
+    },
+    localChargesAt: async () => {
+      await unwrap(db).insert(localCharges).values({
+        tenantId: a.id,
+        locationCode: 'AEDXB',
+        mode: 'air',
+        direction: 'export',
+        code: 'DOC',
+        name: 'A handling',
+        basis: 'per_shipment',
+        amountMinor: 35_000,
+        currency: 'AED',
+        vatCategory: 'zero',
+      });
+      const at = { mode: 'air' as const, locations: ['AEDXB'] };
+      expect(await repos.pricingRepo.localChargesAt(b.scope, at)).toEqual([]);
+      expect((await repos.pricingRepo.localChargesAt(a.scope, at)).map((c) => c.name)).toContain(
+        'A handling',
+      );
+    },
+    marginRulesOf: async () => {
+      await unwrap(db).insert(marginRules).values({ tenantId: a.id, scope: 'default', markupValue: 14 });
+      expect(await repos.pricingRepo.marginRulesOf(b.scope)).toEqual([]);
+      expect((await repos.pricingRepo.marginRulesOf(a.scope)).length).toBeGreaterThan(0);
+    },
+  },
   approvalContextRepo: {
     supplierInvoicesByIds: async () => {
       const [inv] = await unwrap(db)
@@ -1959,6 +2012,7 @@ const TENANT_SCOPED = [
   'reportsRepo',
   'briefsRepo',
   'chasesRepo',
+  'pricingRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
   'approvalContextRepo',

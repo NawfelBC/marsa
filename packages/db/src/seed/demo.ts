@@ -17,6 +17,7 @@ import type { Database } from '../client';
 import { hashPassword } from '../passwords';
 import * as s from '../schema';
 import { insertDataset } from './dataset';
+import { insertPricing } from './pricing';
 import { seedReporting } from './reporting';
 import { deleteTenantData } from './reset';
 
@@ -197,6 +198,8 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
       ALL_DEMO_ORGANIZATIONS,
       buildDemoDataset(options.seed ?? 43),
     );
+
+    await insertPricing(tx as unknown as Database, { tenantId, anchor: options.anchor, organizations });
 
     // The Chief of Staff's reports and briefs, from the figures of the rows just written.
     const [tenantRow] = await tx
