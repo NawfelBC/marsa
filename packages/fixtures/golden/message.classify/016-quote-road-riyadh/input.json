@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "ops@alnoortrading.ae",
+    "name": "Saeed Al Noor"
+  },
+  "subject": "FTL Dubai to Riyadh",
+  "bodyText": "Dear Sir,\nWe need a price for one full truck (flatbed, 24 tons) from our Jebel Ali Free Zone warehouse to Riyadh second industrial city, loading 2 November. Cargo: steel pipes. Please include border clearance at Batha.\nSaeed",
+  "attachments": [],
+  "regexReferences": []
+}

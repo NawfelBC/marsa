@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c14e3fc752dfe625c1f140ae9689f3ba9d7b2c4711b053f467c9fcc899321abc",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Sir, We need a price for one full truck (flatbed, 24 tons) from our Jebel Ali Free Zone warehouse to Riyadh second industrial city, loading 2 November. Cargo: steel pipes. Please include border clearance at Batha. Saeed\",\"channel\":\"email\",\"from\":{\"address\":\"ops@aln",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests a price for a full truck flatbed from Dubai to Riyadh including border clearance.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a price for a full truck flatbed from Dubai to Riyadh including border clearance.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1025,
+    "outputTokens": 83
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:27.674Z"
+}

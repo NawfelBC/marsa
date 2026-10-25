@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "shipment_update",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "mixed",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["KCS-10356"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["mixed", "shipment_update"]
+}

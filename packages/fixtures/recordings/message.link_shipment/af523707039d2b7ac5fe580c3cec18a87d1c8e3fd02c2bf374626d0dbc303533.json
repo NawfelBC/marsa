@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "af523707039d2b7ac5fe580c3cec18a87d1c8e3fd02c2bf374626d0dbc303533",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10377\",\"17612345605\"],\"mode\":\"air\",\"ref\":\"KCS-10377\",\"route\":\"Dubai → Frankfurt\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\"},{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10318\",\"MSCU6612083\"]",
+  "response": {
+    "data": {
+      "shipmentId": null,
+      "confidence": 0,
+      "reason": "The message lacks sender details and reference numbers, making it impossible to match any candidate."
+    },
+    "rawText": "{\n  \"shipmentId\": null,\n  \"confidence\": 0,\n  \"reason\": \"The message lacks sender details and reference numbers, making it impossible to match any candidate.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1853,
+    "outputTokens": 43
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:58.338Z"
+}

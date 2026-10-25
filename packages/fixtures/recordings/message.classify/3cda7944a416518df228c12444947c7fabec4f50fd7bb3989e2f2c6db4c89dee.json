@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3cda7944a416518df228c12444947c7fabec4f50fd7bb3989e2f2c6db4c89dee",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, Could you quote air freight from Dubai to London Heathrow for 3 pallets, 120x100x110 cm each, total 410 kg, general cargo (cosmetics, non-DG). Ready for collection from Al Quoz on Sunday. Thanks, Maryam\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@desertbloom.",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Maryam Haddad requests an air freight quote for 3 pallets of cosmetics from Dubai to London Heathrow.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Maryam Haddad requests an air freight quote for 3 pallets of cosmetics from Dubai to London Heathrow.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1035,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:25.194Z"
+}

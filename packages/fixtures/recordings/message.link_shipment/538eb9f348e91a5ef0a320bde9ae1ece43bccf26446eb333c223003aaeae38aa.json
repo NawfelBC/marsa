@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "538eb9f348e91a5ef0a320bde9ae1ece43bccf26446eb333c223003aaeae38aa",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10377\",\"17612345605\"],\"mode\":\"air\",\"ref\":\"KCS-10377\",\"route\":\"Dubai → Frankfurt\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\"},{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10318\",\"MSCU6612083\"]",
+  "response": {
+    "data": {
+      "shipmentId": null,
+      "confidence": 0.95,
+      "reason": "The reference KCS10342 does not match any of the candidate key references."
+    },
+    "rawText": "{\n  \"shipmentId\": null,\n  \"confidence\": 0.95,\n  \"reason\": \"The reference KCS10342 does not match any of the candidate key references.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1131,
+    "outputTokens": 48
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:58:00.492Z"
+}

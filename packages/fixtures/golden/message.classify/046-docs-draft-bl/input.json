@@ -1,0 +1,27 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "docs@sinobridge-log.cn",
+    "name": "Sino Bridge Documentation"
+  },
+  "subject": "Draft B/L for approval - MEDU7724519",
+  "bodyText": "Dear partner, attached please find the draft B/L MEDU7724519 for KCS-10342. Please check and confirm or send corrections by tomorrow noon.",
+  "attachments": [
+    {
+      "filename": "draft-BL-MEDU7724519.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 140000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "mbl",
+      "value": "MEDU7724519"
+    },
+    {
+      "kind": "job_ref",
+      "value": "KCS10342"
+    }
+  ]
+}

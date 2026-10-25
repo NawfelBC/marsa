@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "cc154c7da81256ffe7b727f26b7c72b9306f8fbea1a20a3354182126960e3bec",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear accounts team, please send us our statement of account as of 30 September so we can reconcile before paying.\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@bayan-trading.ae\",\"name\":\"Bayan Accounts\"},\"mailboxPurpose\":\"accounts\",\"regexReferences\":[],\"subject\":\"Statem",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.9,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests their statement of account as of 30 September for reconciliation before paying.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.9,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests their statement of account as of 30 September for reconciliation before paying.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 986,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:15.622Z"
+}

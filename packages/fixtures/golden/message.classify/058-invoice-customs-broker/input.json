@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "billing@fastcustoms.ae",
+    "name": "Fast Customs Brokers"
+  },
+  "subject": "Our invoice FC-3391 for clearance services",
+  "bodyText": "Hello, attached is our invoice FC-3391 for customs clearance of KCS-10305, including duty paid on your behalf. Thank you for your business.",
+  "attachments": [
+    {
+      "filename": "FC-3391.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 52000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10305"
+    }
+  ]
+}

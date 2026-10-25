@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "shipment_update",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["HLXU3509816"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en", "shipment_update"]
+}

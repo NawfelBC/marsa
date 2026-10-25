@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "0d25debcab78b3336896ccf4a3c711e9459465c1a35912943701e16baaa231da",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Thanks, noted.\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"subject\":\"Re: Pickup details\"}",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 0.9,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Customer acknowledged receipt with a brief note.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.9,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Customer acknowledged receipt with a brief note.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 968,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:50.925Z"
+}

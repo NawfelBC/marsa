@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "625bef42a53b8f67dad2f139bc091990dd1e57a22e119d33b0ab419bbe405333",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10377\",\"17612345605\"],\"mode\":\"air\",\"ref\":\"KCS-10377\",\"route\":\"Dubai → Frankfurt\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\"},{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10318\",\"MSCU6612083\"]",
+  "response": {
+    "data": {
+      "shipmentId": null,
+      "confidence": 0.2,
+      "reason": "The message mentions Karachi, but none of the candidate shipments have a route involving Karachi."
+    },
+    "rawText": "{\n  \"shipmentId\": null,\n  \"confidence\": 0.2,\n  \"reason\": \"The message mentions Karachi, but none of the candidate shipments have a route involving Karachi.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1082,
+    "outputTokens": 45
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:54.710Z"
+}

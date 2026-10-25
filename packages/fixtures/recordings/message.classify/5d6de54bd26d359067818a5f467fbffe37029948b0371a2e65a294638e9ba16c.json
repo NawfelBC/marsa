@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "5d6de54bd26d359067818a5f467fbffe37029948b0371a2e65a294638e9ba16c",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"ArrivalNotice.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":60000}],\"bodyText\":\"Please find attached the arrival notice for B/L MEDU8812045. Vessel MSC NOA, ETA Jebel Ali 29 Oct.\",\"channel\":\"email\",\"from\":{\"address\":\"an@msc.com\",\"name\":\"MSC Import\"},\"mailboxPurpose\":\"ope",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "mbl",
+          "value": "MEDU8812045",
+          "quote": "Arrival Notice - B/L MEDU8812045"
+        }
+      ],
+      "summary": "MSC Import sent the arrival notice for B/L MEDU8812045, vessel MSC NOA, ETA Jebel Ali on 29 Oct.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU8812045\",\n      \"quote\": \"Arrival Notice - B/L MEDU8812045\"\n    }\n  ],\n  \"summary\": \"MSC Import sent the arrival notice for B/L MEDU8812045, vessel MSC NOA, ETA Jebel Ali on 29 Oct.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1081,
+    "outputTokens": 160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:14.035Z"
+}

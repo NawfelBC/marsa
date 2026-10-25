@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "74e4d35667018ba6b07256a4a3898cc83318260cd7359a1d31fe41f4a5bf70f4",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, could you resend a copy of your invoice KC-INV-4471? We cannot find it in our system.\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@almajidtrading.ae\",\"name\":\"Al Majid Accounts\"},\"mailboxPurpose\":\"accounts\",\"regexReferences\":[],\"subject\":\"Copy of invoice ple",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "KC-INV-4471",
+          "quote": "KC-INV-4471"
+        }
+      ],
+      "summary": "Customer asks for a copy of invoice KC-INV-4471 as they cannot find it in their system.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4471\",\n      \"quote\": \"KC-INV-4471\"\n    }\n  ],\n  \"summary\": \"Customer asks for a copy of invoice KC-INV-4471 as they cannot find it in their system.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 991,
+    "outputTokens": 141
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:54.325Z"
+}

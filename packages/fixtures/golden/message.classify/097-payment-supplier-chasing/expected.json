@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "payment",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["INV-20811", "INV-20840"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en", "payment"]
+}

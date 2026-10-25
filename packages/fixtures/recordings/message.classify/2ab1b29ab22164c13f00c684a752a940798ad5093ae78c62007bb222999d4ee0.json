@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "2ab1b29ab22164c13f00c684a752a940798ad5093ae78c62007bb222999d4ee0",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, KCS-10356 has been discharged in Colombo for transshipment and will load on the feeder this Friday. الشحنة في الموعد المحدد تقريباً. Regards, Ruwan\",\"channel\":\"email\",\"from\":{\"address\":\"ops@ceylonfreight.lk\",\"name\":\"Ruwan Perera\"},\"mailboxPurpose\":\"operations",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.95,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10356",
+          "quote": "KCS-10356 has been discharged in Colombo"
+        }
+      ],
+      "summary": "Ruwan Perera informs that KCS-10356 is discharged in Colombo for transshipment and loads this Friday.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10356\",\n      \"quote\": \"KCS-10356 has been discharged in Colombo\"\n    }\n  ],\n  \"summary\": \"Ruwan Perera informs that KCS-10356 is discharged in Colombo for transshipment and loads this Friday.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1058,
+    "outputTokens": 150
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:07.192Z"
+}

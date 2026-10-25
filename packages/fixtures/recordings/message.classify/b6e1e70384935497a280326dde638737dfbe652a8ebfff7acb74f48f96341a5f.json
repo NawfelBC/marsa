@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b6e1e70384935497a280326dde638737dfbe652a8ebfff7acb74f48f96341a5f",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"This is the third time our container is late and nobody informed us in advance. Our production line stopped today. I want an explanation and a plan, today.\",\"channel\":\"email\",\"from\":{\"address\":\"ceo@bayan-trading.ae\",\"name\":\"Omar Bayan\"},\"mailboxPurpose\":\"operations\",\"re",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Customer is extremely unhappy that their container is late for the third time and demands an explanation and plan today.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Customer is extremely unhappy that their container is late for the third time and demands an explanation and plan today.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 993,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:03.500Z"
+}

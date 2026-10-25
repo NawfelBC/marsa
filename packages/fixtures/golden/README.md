@@ -12,5 +12,7 @@ a folder with:
 `pnpm eval --suite <promptKey>` runs a suite; `--provider fake` replays the recordings (CI) and
 `--record` refreshes them from Gemini. Cases added from the operator console live in `eval_cases`.
 
-The `message.classify` set has 13 cases for M3 (the runner and scorers). It grows to the 120 cases
-(at least 15% Arabic or mixed) that 10-testing §4.1 requires before the prompt is used in the demo (M5).
+Sets (10-testing §4.1 sizes): `message.classify` 122 cases (24 Arabic or mixed), `message.link_shipment` 41.
+Cases 001–013 of `message.classify` are hand-made; the rest are generated from `packages/fixtures/src/golden`
+by `pnpm fixtures:generate` (edit the data there, never the generated folders). After changing cases or
+prompts, run `pnpm fixtures:record` (or `pnpm eval --suite <key> --record`) to refresh the recordings.

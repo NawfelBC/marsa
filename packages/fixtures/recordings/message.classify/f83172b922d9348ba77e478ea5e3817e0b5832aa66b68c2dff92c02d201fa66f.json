@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f83172b922d9348ba77e478ea5e3817e0b5832aa66b68c2dff92c02d201fa66f",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"مرحباً، هل تقدمون خدمة التخزين في دبي بعد وصول الحاوية؟ وما هي المدة القصوى المسموح بها؟ شكراً\",\"channel\":\"email\",\"from\":{\"address\":\"info@hayatfurniture.ae\",\"name\":\"شركة حياة للأثاث\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"subject\":\"استفسار\"}",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer is asking whether warehousing service is provided in Dubai after container arrival and the maximum allowed duration.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer is asking whether warehousing service is provided in Dubai after container arrival and the maximum allowed duration.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1001,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:56.707Z"
+}

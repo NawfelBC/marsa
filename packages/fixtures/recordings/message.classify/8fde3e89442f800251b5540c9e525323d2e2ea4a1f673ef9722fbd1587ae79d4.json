@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "8fde3e89442f800251b5540c9e525323d2e2ea4a1f673ef9722fbd1587ae79d4",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, Kindly quote a 40ft reefer, set point 13 degrees, Chennai to Jebel Ali, for fresh bananas. Two containers per week from mid-November. We need the all-in ocean rate and your clearance charges. Best, Vikram\",\"channel\":\"email\",\"from\":{\"address\":\"trade@greenharve",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests a quote for a 40ft reefer container from Chennai to Jebel Ali for fresh bananas, two containers per week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a quote for a 40ft reefer container from Chennai to Jebel Ali for fresh bananas, two containers per week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1028,
+    "outputTokens": 94
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:33.802Z"
+}

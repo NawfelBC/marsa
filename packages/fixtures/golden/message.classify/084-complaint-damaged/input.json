@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@orientfurniture.ae",
+    "name": "Li Wei"
+  },
+  "subject": "Damaged furniture on delivery",
+  "bodyText": "Dear team, three of the dining tables in yesterday's delivery (KCS-10291) arrived with broken legs. The cartons were crushed. This is not acceptable. Photos attached; we expect a claim to be filed.",
+  "attachments": [
+    {
+      "filename": "damage-1.jpg",
+      "mimeType": "image/jpeg",
+      "sizeBytes": 820000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10291"
+    }
+  ]
+}

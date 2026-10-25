@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "accounts@almajidtrading.ae",
+    "name": "Al Majid Accounts"
+  },
+  "subject": "Copy of invoice please",
+  "bodyText": "Dear team, could you resend a copy of your invoice KC-INV-4471? We cannot find it in our system.",
+  "attachments": [],
+  "regexReferences": []
+}

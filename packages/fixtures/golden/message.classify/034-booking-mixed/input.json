@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ahmed@cityelectronics.ae",
+    "name": "Ahmed Saleh"
+  },
+  "subject": "Confirm booking / تأكيد الحجز",
+  "bodyText": "Hi team, please confirm the booking for our air shipment to Muscat tomorrow. نرجو إرسال تفاصيل الاستلام والوقت المتوقع. Thank you.",
+  "attachments": [],
+  "regexReferences": []
+}

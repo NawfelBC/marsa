@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "9b8c45d32c9bc0ca7cc1f2b49c96e598c137e8f045d96787d3b53689c8f5acc9",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear sir, we confirm payment of USD 1,980 by wire today. يرجى تأكيد الاستلام. Regards\",\"channel\":\"email\",\"from\":{\"address\":\"finance@cairocotton.eg\",\"name\":\"Cairo Cotton Finance\"},\"mailboxPurpose\":\"accounts\",\"regexReferences\":[],\"subject\":\"Payment confirmation / تأكيد ال",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.95,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Cairo Cotton Finance confirms wire payment of USD 1,980 today and asks for receipt confirmation.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Cairo Cotton Finance confirms wire payment of USD 1,980 today and asks for receipt confirmation.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 995,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:22.573Z"
+}

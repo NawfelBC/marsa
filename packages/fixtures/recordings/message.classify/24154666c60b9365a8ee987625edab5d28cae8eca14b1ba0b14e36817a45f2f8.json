@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "24154666c60b9365a8ee987625edab5d28cae8eca14b1ba0b14e36817a45f2f8",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"عرض خاص لفترة محدودة: خصم 30% على طباعة بطاقات العمل والمطويات لجميع الشركات. اتصل بنا اليوم للاستفادة من العرض.\",\"channel\":\"email\",\"from\":{\"address\":\"offers@gulfprint.test\",\"name\":\"مطابع الخليج\"},\"mailboxPurpose\":\"general\",\"regexReferences\":[],\"subject\":\"عرض خاص على طب",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 1,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Promotional email offering a limited-time 30 percent discount on business card and brochure printing.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Promotional email offering a limited-time 30 percent discount on business card and brochure printing.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1006,
+    "outputTokens": 85
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:39.329Z"
+}

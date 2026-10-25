@@ -1,0 +1,85 @@
+{
+  "message": {
+    "subject": "Shipment status",
+    "summary": "An unknown sender asks for the status of \"our shipment\" without details.",
+    "from": {
+      "address": "info@unknownco.test",
+      "name": "Unknown Co"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000001",
+      "ref": "KCS-10377",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Frankfurt",
+      "mode": "air",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10377", "17612345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000002",
+      "ref": "KCS-10318",
+      "customer": "Al Majid Trading",
+      "route": "Ningbo → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10318", "MSCU6612083"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000003",
+      "ref": "KCS-10390",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Riyadh",
+      "mode": "road",
+      "eta": "2026-10-31",
+      "keyRefs": ["KCS10390"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000004",
+      "ref": "KCS-10342",
+      "customer": "Bluewave Textiles",
+      "route": "Nhava Sheva → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-02",
+      "keyRefs": ["KCS10342", "MEDU7724519", "MSKU4821930"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000005",
+      "ref": "KCS-10356",
+      "customer": "Bluewave Textiles",
+      "route": "Chennai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-09",
+      "keyRefs": ["KCS10356", "TGHU8452112"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000006",
+      "ref": "KCS-10361",
+      "customer": "Bluewave Textiles",
+      "route": "Mumbai → Dubai",
+      "mode": "air",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10361", "15712345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000007",
+      "ref": "KCS-10333",
+      "customer": "Orient Furniture",
+      "route": "Qingdao → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-12",
+      "keyRefs": ["KCS10333", "CMAU7741020"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000008",
+      "ref": "KCS-10329",
+      "customer": "Orient Furniture",
+      "route": "Shanghai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-05",
+      "keyRefs": ["KCS10329", "OOLU6172405"]
+    }
+  ]
+}

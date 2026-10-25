@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "accounts@almajidtrading.ae",
+    "name": "Al Majid Accounts"
+  },
+  "subject": "Overcharged on invoice KC-INV-4480",
+  "bodyText": "Your invoice KC-INV-4480 charges AED 900 more than the agreed quote. We will not pay until this is corrected. Please send a revised invoice.",
+  "attachments": [],
+  "regexReferences": []
+}

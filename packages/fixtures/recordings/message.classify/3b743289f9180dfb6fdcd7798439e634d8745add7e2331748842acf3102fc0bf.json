@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3b743289f9180dfb6fdcd7798439e634d8745add7e2331748842acf3102fc0bf",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Partner, Further to your request RR-0042, our rate for 1 x 40HC Jebel Ali to Hamburg is USD 1,450 all-in, valid until 15 Nov 2026, transit 24 days, weekly service. Best regards, Oceanic Lines\",\"channel\":\"email\",\"from\":{\"address\":\"pricing@oceanic-lines.com\",\"name\":\"",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "RR-0042",
+          "quote": "Further to your request RR-0042, our rate for 1 x 40HC Jebel Ali to Hamburg is USD 1,450 all-in, valid until 15 Nov 2026, transit 24 days, weekly service."
+        }
+      ],
+      "summary": "Oceanic Lines provided a rate of USD 1,450 all-in for 1 x 40HC from Jebel Ali to Hamburg under reference RR-0042.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-0042\",\n      \"quote\": \"Further to your request RR-0042, our rate for 1 x 40HC Jebel Ali to Hamburg is USD 1,450 all-in, valid until 15 Nov 2026, transit 24 days, weekly service.\"\n    }\n  ],\n  \"summary\": \"Oceanic Lines provided a rate of USD 1,450 all-in for 1 x 40HC from Jebel Ali to Hamburg under reference RR-0042.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1052,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:14.471Z"
+}

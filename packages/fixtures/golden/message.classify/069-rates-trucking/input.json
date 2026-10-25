@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "sales@desertroute.sa",
+    "name": "Desert Route Transport"
+  },
+  "subject": "Re: Truck rate Jebel Ali - Riyadh",
+  "bodyText": "Dear Sir, our rate for a flatbed Jebel Ali to Riyadh is SAR 4,200 including border fees, 3 days transit. Detention after 24 hours SAR 400 per day.",
+  "attachments": [],
+  "regexReferences": []
+}

@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "d12c8a37a9a0d488f3c236711a540dcab0a8f1d00ad057cee604d26b9a7f8a5f",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Faisal, We go with option B via Doha. Please book it and send me the pickup details. Thanks, Hassan\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":\"quotes\",\"regexReferences\":[{\"kind\":\"quote_number\",\"value\":\"",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1194",
+          "quote": "Re: Your quote Q-1194"
+        }
+      ],
+      "summary": "Customer accepted quote Q-1194 for option B via Doha and requests a booking with pickup details.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1194\",\n      \"quote\": \"Re: Your quote Q-1194\"\n    }\n  ],\n  \"summary\": \"Customer accepted quote Q-1194 for option B via Doha and requests a booking with pickup details.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1028,
+    "outputTokens": 137
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:43.205Z"
+}

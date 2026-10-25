@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "rahul.k@gmail.com",
+    "name": "Rahul Kumar"
+  },
+  "subject": "Application for operations executive",
+  "bodyText": "Dear Hiring Manager, I am applying for any operations position at your company. I have 4 years of experience in sea freight documentation. My CV is attached.",
+  "attachments": [
+    {
+      "filename": "Rahul-Kumar-CV.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 140000
+    }
+  ],
+  "regexReferences": []
+}

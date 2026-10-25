@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b6b6eec1c18195635c0f260054d5526ec076e19da2f89e114e9a49327a51b197",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your invoice KC-INV-4480 charges AED 900 more than the agreed quote. We will not pay until this is corrected. Please send a revised invoice.\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@almajidtrading.ae\",\"name\":\"Al Majid Accounts\"},\"mailboxPurpose\":\"accounts\",\"regexR",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "KC-INV-4480",
+          "quote": "Your invoice KC-INV-4480 charges AED 900 more than the agreed quote."
+        }
+      ],
+      "summary": "The customer complains about an overcharge of AED 900 on invoice KC-INV-4480 and requests a revised invoice before payment.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4480\",\n      \"quote\": \"Your invoice KC-INV-4480 charges AED 900 more than the agreed quote.\"\n    }\n  ],\n  \"summary\": \"The customer complains about an overcharge of AED 900 on invoice KC-INV-4480 and requests a revised invoice before payment.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1007,
+    "outputTokens": 160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:05.085Z"
+}

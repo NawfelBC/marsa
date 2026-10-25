@@ -5,7 +5,11 @@ import { renderCatalog } from '../../scripts/build-prompts.mjs';
 import { PROMPTS } from './definitions';
 import { parsePromptFile, PromptRegistry } from './registry';
 
-const v1 = readFileSync(new URL('../../prompts/message.classify/v1.md', import.meta.url), 'utf8');
+// v1 is retired since v2 (M5); the synthetic registries below use its text as an active version.
+const v1 = readFileSync(new URL('../../prompts/message.classify/v1.md', import.meta.url), 'utf8').replace(
+  'status: retired',
+  'status: active',
+);
 
 describe('prompt registry (06 §7)', () => {
   it('the generated catalog matches the prompt files (run prompts:build)', () => {
@@ -16,7 +20,8 @@ describe('prompt registry (06 §7)', () => {
     const registry = new PromptRegistry();
     expect(registry.keys().sort()).toEqual(Object.keys(PROMPTS).sort());
     const p = registry.get('message.classify');
-    expect(p).toMatchObject({ version: 1, tier: 'fast', priority: 'high', temperature: 0 });
+    expect(p).toMatchObject({ version: 2, tier: 'fast', priority: 'high', temperature: 0 });
+    expect(registry.get('message.classify', 1).status).toBe('retired');
     expect(p.system).toContain('classify it');
     expect(p.instructions).toContain('quote_request');
     expect(p.outputNotes).toContain('Confidence');

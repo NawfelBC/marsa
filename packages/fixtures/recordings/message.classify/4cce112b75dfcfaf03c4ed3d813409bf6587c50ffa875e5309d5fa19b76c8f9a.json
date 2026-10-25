@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4cce112b75dfcfaf03c4ed3d813409bf6587c50ffa875e5309d5fa19b76c8f9a",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"FC-3391.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":52000}],\"bodyText\":\"Hello, attached is our invoice FC-3391 for customs clearance of KCS-10305, including duty paid on your behalf. Thank you for your business.\",\"channel\":\"email\",\"from\":{\"address\":\"billing@fastcustoms",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "FC-3391",
+          "quote": "Our invoice FC-3391 for clearance services"
+        },
+        {
+          "kind": "job_ref",
+          "value": "KCS-10305",
+          "quote": "customs clearance of KCS-10305"
+        }
+      ],
+      "summary": "Fast Customs Brokers sent invoice FC-3391 for customs clearance services including duty paid for job KCS-10305.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"FC-3391\",\n      \"quote\": \"Our invoice FC-3391 for clearance services\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"customs clearance of KCS-10305\"\n    }\n  ],\n  \"summary\": \"Fast Customs Brokers sent invoice FC-3391 for customs clearance services including duty paid for job KCS-10305.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1087,
+    "outputTokens": 196
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:27.288Z"
+}

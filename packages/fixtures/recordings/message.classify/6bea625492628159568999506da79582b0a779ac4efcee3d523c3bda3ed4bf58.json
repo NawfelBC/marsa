@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "6bea625492628159568999506da79582b0a779ac4efcee3d523c3bda3ed4bf58",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"INV-3310.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":41000}],\"bodyText\":\"Dear sir, please see attached invoice INV-3310 for delivery order and THC charges.\",\"channel\":\"email\",\"from\":{\"address\":\"finance@emiratesport.ae\",\"name\":\"Emirates Port Services Finance\"},\"mailboxP",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-3310",
+          "quote": "Invoice INV-3310 DO charges"
+        }
+      ],
+      "summary": "Emirates Port Services Finance sent invoice INV-3310 for delivery order and THC charges.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-3310\",\n      \"quote\": \"Invoice INV-3310 DO charges\"\n    }\n  ],\n  \"summary\": \"Emirates Port Services Finance sent invoice INV-3310 for delivery order and THC charges.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1037,
+    "outputTokens": 137
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:28.492Z"
+}

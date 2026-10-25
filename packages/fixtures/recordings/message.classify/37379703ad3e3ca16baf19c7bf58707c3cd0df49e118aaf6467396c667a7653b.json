@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "37379703ad3e3ca16baf19c7bf58707c3cd0df49e118aaf6467396c667a7653b",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"COO.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":110000}],\"bodyText\":\"Hello, attached is the certificate of origin issued by the chamber for container TGHU8452112. The original will be couriered with the other documents.\",\"channel\":\"email\",\"from\":{\"address\":\"docs@hengda",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "TGHU8452112",
+          "quote": "container TGHU8452112"
+        }
+      ],
+      "summary": "Sender attached the certificate of origin for container TGHU8452112 and stated the original will be couriered.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"TGHU8452112\",\n      \"quote\": \"container TGHU8452112\"\n    }\n  ],\n  \"summary\": \"Sender attached the certificate of origin for container TGHU8452112 and stated the original will be couriered.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1076,
+    "outputTokens": 147
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:12.605Z"
+}

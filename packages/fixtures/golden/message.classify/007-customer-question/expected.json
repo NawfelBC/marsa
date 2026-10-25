@@ -2,8 +2,7 @@
   "fields": {
     "classification": {
       "value": "customer_query",
-      "scorer": "exact",
-      "critical": true
+      "scorer": "exact"
     },
     "language": {
       "value": "en",

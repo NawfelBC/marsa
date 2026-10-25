@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@alnoortrading.ae",
+    "name": "Saeed Al Noor"
+  },
+  "subject": "Can we change the delivery address?",
+  "bodyText": "Hello, is it still possible to deliver to our new warehouse in Dubai South instead of Al Quoz? Would there be any extra charge?",
+  "attachments": [],
+  "regexReferences": []
+}

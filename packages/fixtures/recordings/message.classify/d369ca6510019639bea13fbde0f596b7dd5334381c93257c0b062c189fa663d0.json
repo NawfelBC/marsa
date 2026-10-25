@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "d369ca6510019639bea13fbde0f596b7dd5334381c93257c0b062c189fa663d0",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"تحية طيبة، نود إبلاغكم بأن الحاوية CMAU7741020 ستتأخر في الوصول إلى ميناء جبل علي حتى يوم الخميس بسبب ازدحام الميناء في صلالة. مع التحية\",\"channel\":\"email\",\"from\":{\"address\":\"ops@alshamal-shipping.ae\",\"name\":\"محمد الشامسي\"},\"mailboxPurpose\":\"operations\",\"regexReferences",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.98,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "CMAU7741020",
+          "quote": "الحاوية CMAU7741020 ستتأخر في الوصول"
+        }
+      ],
+      "summary": "Notification that container CMAU7741020 is delayed arriving at Jebel Ali port due to congestion in Salalah.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"CMAU7741020\",\n      \"quote\": \"الحاوية CMAU7741020 ستتأخر في الوصول\"\n    }\n  ],\n  \"summary\": \"Notification that container CMAU7741020 is delayed arriving at Jebel Ali port due to congestion in Salalah.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1060,
+    "outputTokens": 155
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:05.792Z"
+}

@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@skybridge-cargo.de",
+    "name": "SkyBridge Frankfurt"
+  },
+  "subject": "AWB 157-12345605 flight delayed",
+  "bodyText": "Please note the flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue. New arrival DXB 27 Oct 23:40.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "awb",
+      "value": "15712345605"
+    }
+  ]
+}

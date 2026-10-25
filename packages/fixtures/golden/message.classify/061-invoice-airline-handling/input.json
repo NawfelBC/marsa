@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "invoices@dnata-cargo.test",
+    "name": "dnata Cargo"
+  },
+  "subject": "Handling invoice for AWB 176-12345675",
+  "bodyText": "Dear customer, please find attached handling invoice 77120 for AWB 176-12345675. Payment due in 15 days.",
+  "attachments": [
+    {
+      "filename": "77120.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 30000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "awb",
+      "value": "17612345675"
+    }
+  ]
+}

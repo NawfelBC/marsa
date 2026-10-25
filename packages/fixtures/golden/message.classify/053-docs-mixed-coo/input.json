@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "docs@cairocotton.eg",
+    "name": "Mona Farouk"
+  },
+  "subject": "Documents for shipment / مستندات الشحنة",
+  "bodyText": "Dear Sir, attached the certificate of origin and insurance certificate. نرجو التأكيد على الاستلام. Best regards, Mona",
+  "attachments": [
+    {
+      "filename": "certificate-of-origin.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 70000
+    },
+    {
+      "filename": "insurance.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 66000
+    }
+  ],
+  "regexReferences": []
+}

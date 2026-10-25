@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "hello@talentbridge.test",
+    "name": "TalentBridge Recruitment"
+  },
+  "subject": "Hiring logistics staff?",
+  "bodyText": "We place experienced freight forwarding staff across the UAE within two weeks. Let us know if you have any open positions this quarter.",
+  "attachments": [],
+  "regexReferences": []
+}

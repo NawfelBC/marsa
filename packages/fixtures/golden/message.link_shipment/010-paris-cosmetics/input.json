@@ -1,0 +1,31 @@
+{
+  "message": {
+    "subject": "Paris flight",
+    "summary": "Customer asks which flight the Paris shipment is on.",
+    "from": {
+      "address": "logistics@desertbloom.ae",
+      "name": "Maryam Haddad"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000012",
+      "ref": "KCS-10372",
+      "customer": "Desert Bloom Cosmetics",
+      "route": "Dubai → London",
+      "mode": "air",
+      "eta": "2026-10-27",
+      "keyRefs": ["KCS10372", "12512345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000013",
+      "ref": "KCS-10374",
+      "customer": "Desert Bloom Cosmetics",
+      "route": "Dubai → Paris",
+      "mode": "air",
+      "eta": "2026-10-30",
+      "keyRefs": ["KCS10374", "07412345605"]
+    }
+  ]
+}

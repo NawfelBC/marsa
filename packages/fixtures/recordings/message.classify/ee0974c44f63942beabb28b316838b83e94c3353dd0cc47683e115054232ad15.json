@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "ee0974c44f63942beabb28b316838b83e94c3353dd0cc47683e115054232ad15",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"certificate-of-origin.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":70000},{\"filename\":\"insurance.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":66000}],\"bodyText\":\"Dear Sir, attached the certificate of origin and insurance certificate. نرجو التأكيد على الاستلام. Best reg",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 1,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Mona Farouk sent the certificate of origin and insurance certificate as attachments and asked for receipt confirmation.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 1.0,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Mona Farouk sent the certificate of origin and insurance certificate as attachments and asked for receipt confirmation.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1082,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:18.996Z"
+}

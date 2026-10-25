@@ -6,7 +6,7 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** **M5 — Inbound email and the Operations Coordinator** (in progress). M0–M4 complete.
 - **Last verified state:** M4 gate passed and the independent review is fixed (see the M4 log, B48); all checks green locally.
-- **Next concrete step:** M5 task 7: golden set of ≥ 100 synthetic emails (≥ 15% Arabic or mixed) for classify and link, the `message.link_shipment` eval suite, and a live Gemini run ≥ 95%.
+- **Next concrete step:** M5 task 8: gate verification and review ritual (all checks, spec re-read, independent reviewer, walkthrough at 1440/390).
 
 ## M5 plan — Inbound email and the Operations Coordinator
 
@@ -20,7 +20,7 @@ Gate (11-milestones.md): a golden set of ≥ 100 synthetic emails classified and
 | 4 | Operations Coordinator pipeline (02 §3.1 steps 1–8): rules → sender → thread → refs → classify → AI link fallback with threshold → needs review → events; `message.received` job (crew role) | `packages/crew/src/operations-coordinator` | integration with the fake provider | done: `processMessage` (17 tests), `@marsa/core/linking` + `thresholds`, `message.received` job (B49) |
 | 5 | Mail ingestion: `email/demo` inbox, `email/graph` (OAuth connect, delta sync, webhook with validation and subscription renewal), `email/gmail` behind config; attachments to storage; sanitised HTML; `mail.sync` and `graph.subscriptions_renew` jobs | `packages/integrations/src/inbound`, `apps/web/app/api/webhooks`, worker | MSW contract + integration (webhook twice → one message) | done: readers (Graph, Gmail), `ingestEmail`, `mail.sync` / `graph.subscriptions_renew` / `mail.batch_summary`, webhook, admin-consent connect, Settings › Connections (B50) |
 | 6 | Needs-review list with manual link (a manual link becomes a memory example); shipment detail linked emails; link approval picker | `apps/web/app/app/inbox` | e2e 1440 + 390 | done: `/app/inbox` (emails to sort), `/app/inbox/[id]` (email, link, relink, dismiss, retry), Mission Control chip, shipment emails link to the email page |
-| 7 | Golden set ≥ 100 emails (≥ 15% Arabic or mixed) for classify and link; `message.link_shipment` eval suite; live run ≥ 95% | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | todo |
+| 7 | Golden set ≥ 100 emails (≥ 15% Arabic or mixed) for classify and link; `message.link_shipment` eval suite; live run ≥ 95% | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | done: 122 classify cases (99.2% live, v2), 41 link cases (97.6% live, v2), recordings, generator (B51) |
 | 8 | Gate verification and review ritual | | | todo |
 
 ## M4 plan — Approvals engine and outbound channels

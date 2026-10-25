@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "68ffbc5c809cf6ce94e11f0b1e6e2305d5d9dede01babca2704c00a96daa2ff8",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear tenants, water supply on floor 12 will be off on Saturday from 9 am to 1 pm for pipe repairs. We apologise for the inconvenience.\",\"channel\":\"email\",\"from\":{\"address\":\"facilities@goldtower.test\",\"name\":\"Gold Tower Management\"},\"mailboxPurpose\":\"general\",\"regexRefer",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Building management announced a water shutdown on floor 12 this Saturday for pipe repairs.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Building management announced a water shutdown on floor 12 this Saturday for pipe repairs.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 999,
+    "outputTokens": 83
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:52.107Z"
+}

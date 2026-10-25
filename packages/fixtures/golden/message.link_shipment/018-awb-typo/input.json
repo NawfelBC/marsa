@@ -1,0 +1,63 @@
+{
+  "message": {
+    "subject": "AWB 176-1234560",
+    "summary": "Airline reports AWB 176-1234560 offloaded from the Frankfurt flight.",
+    "from": {
+      "address": "cargo@emirates.test",
+      "name": "Emirates SkyCargo"
+    },
+    "references": [
+      {
+        "kind": "awb",
+        "value": "1761234560"
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000001",
+      "ref": "KCS-10377",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Frankfurt",
+      "mode": "air",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10377", "17612345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000002",
+      "ref": "KCS-10318",
+      "customer": "Al Majid Trading",
+      "route": "Ningbo → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10318", "MSCU6612083"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000003",
+      "ref": "KCS-10390",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Riyadh",
+      "mode": "road",
+      "eta": "2026-10-31",
+      "keyRefs": ["KCS10390"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000012",
+      "ref": "KCS-10372",
+      "customer": "Desert Bloom Cosmetics",
+      "route": "Dubai → London",
+      "mode": "air",
+      "eta": "2026-10-27",
+      "keyRefs": ["KCS10372", "12512345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000013",
+      "ref": "KCS-10374",
+      "customer": "Desert Bloom Cosmetics",
+      "route": "Dubai → Paris",
+      "mode": "air",
+      "eta": "2026-10-30",
+      "keyRefs": ["KCS10374", "07412345605"]
+    }
+  ]
+}

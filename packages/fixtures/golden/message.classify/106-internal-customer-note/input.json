@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "joseph@khaleejcargo.ae",
+    "name": "Joseph Mathew"
+  },
+  "subject": "Al Noor credit limit",
+  "bodyText": "Faisal, FYI Al Noor Trading is close to its credit limit again. Please check with me before accepting new bookings from them this month.",
+  "attachments": [],
+  "regexReferences": []
+}

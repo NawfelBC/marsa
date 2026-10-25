@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "imran@khaleejcargo.ae",
+    "name": "Imran Qureshi"
+  },
+  "subject": "Leave request 3-6 November",
+  "bodyText": "Dear Khalid, I would like to request annual leave from 3 to 6 November for a family event. Joseph has agreed to cover my invoices.\nThank you, Imran",
+  "attachments": [],
+  "regexReferences": []
+}

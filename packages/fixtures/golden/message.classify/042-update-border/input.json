@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "tracking@desertroute.sa",
+    "name": "Desert Route Transport"
+  },
+  "subject": "Truck waiting at Batha border",
+  "bodyText": "Dear customer, your truck for job KCS-10377 reached Batha border this morning. Saudi customs inspection expected tomorrow, delivery in Riyadh on Thursday if cleared.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10377"
+    }
+  ]
+}

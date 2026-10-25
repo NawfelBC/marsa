@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "quote_request",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["Q-1182"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en", "quote_request"]
+}

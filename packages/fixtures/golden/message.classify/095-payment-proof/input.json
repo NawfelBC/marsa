@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "ap@zenithspices.ae",
+    "name": "Zenith Payables"
+  },
+  "subject": "Proof of payment attached",
+  "bodyText": "Dear team, find attached the swift copy for our payment of USD 2,340 for the LCL shipment. Kindly release the delivery order.",
+  "attachments": [
+    {
+      "filename": "swift-copy.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 31000
+    }
+  ],
+  "regexReferences": []
+}

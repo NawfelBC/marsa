@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "logistics@desertbloom.ae",
+    "name": "Maryam Haddad"
+  },
+  "subject": "Air freight quote DXB to London",
+  "bodyText": "Hello,\n\nCould you quote air freight from Dubai to London Heathrow for 3 pallets, 120x100x110 cm each, total 410 kg, general cargo (cosmetics, non-DG). Ready for collection from Al Quoz on Sunday.\n\nThanks,\nMaryam",
+  "attachments": [],
+  "regexReferences": []
+}

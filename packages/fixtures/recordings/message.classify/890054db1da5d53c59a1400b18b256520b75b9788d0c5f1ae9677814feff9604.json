@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "890054db1da5d53c59a1400b18b256520b75b9788d0c5f1ae9677814feff9604",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"We detected unusual activity on your mailbox. Verify your password within 24 hours using the link below or your account will be suspended.\",\"channel\":\"email\",\"from\":{\"address\":\"security@micr0soft-support.test\",\"name\":\"Microsoft Support\"},\"mailboxPurpose\":\"general\",\"rege",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Phishing email claiming the mailbox will be suspended unless password verification is completed.",
+      "notes": "Phishing attempt"
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Phishing email claiming the mailbox will be suspended unless password verification is completed.\",\n  \"notes\": \"Phishing attempt\"\n}"
+  },
+  "usage": {
+    "inputTokens": 992,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:48.391Z"
+}

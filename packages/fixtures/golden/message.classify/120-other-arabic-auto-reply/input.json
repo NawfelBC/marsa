@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "fahad@riyadhsteel.sa",
+    "name": "فهد العتيبي"
+  },
+  "subject": "رد تلقائي: حجز شاحنة",
+  "bodyText": "شكراً لرسالتكم. أنا خارج المكتب حتى يوم الأحد، وسأرد على رسالتكم فور عودتي.",
+  "attachments": [],
+  "regexReferences": []
+}

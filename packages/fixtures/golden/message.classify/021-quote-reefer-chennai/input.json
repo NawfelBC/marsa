@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "trade@greenharvest.in",
+    "name": "Vikram Rao"
+  },
+  "subject": "Reefer 40RH Chennai to Jebel Ali",
+  "bodyText": "Dear team,\nKindly quote a 40ft reefer, set point 13 degrees, Chennai to Jebel Ali, for fresh bananas. Two containers per week from mid-November. We need the all-in ocean rate and your clearance charges.\nBest, Vikram",
+  "attachments": [],
+  "regexReferences": []
+}

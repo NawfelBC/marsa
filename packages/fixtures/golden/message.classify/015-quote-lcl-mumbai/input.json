@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "imports@zenithspices.ae",
+    "name": "Arun Pillai"
+  },
+  "subject": "LCL rates Nhava Sheva - Jebel Ali",
+  "bodyText": "Hi team, please send your best LCL rate from Nhava Sheva to Jebel Ali for 6 cbm / 2,100 kg of packed spices in 40 cartons. Cargo ready next Wednesday. Include destination charges and delivery to Ras Al Khor.\n\nRegards\nArun",
+  "attachments": [],
+  "regexReferences": []
+}

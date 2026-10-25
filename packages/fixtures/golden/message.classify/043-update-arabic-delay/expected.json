@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "shipment_update",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["CMAU7741020"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["ar", "shipment_update"]
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "purchasing@alfajr-food.sa",
+    "name": "عبدالله القحطاني"
+  },
+  "subject": "طلب تسعيرة شحن بحري",
+  "bodyText": "السلام عليكم،\n\nنرجو تزويدنا بسعر شحن حاوية 40 قدم من ميناء جدة إلى ميناء جبل علي. البضاعة مواد غذائية جافة، الوزن التقريبي 20 طن، والبضاعة جاهزة الأسبوع القادم.\n\nمع الشكر،\nعبدالله",
+  "attachments": [],
+  "regexReferences": []
+}

@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "ar@dubaiwarehousing.ae",
+    "name": "Dubai Warehousing"
+  },
+  "subject": "Storage invoice October",
+  "bodyText": "Hi, attached is invoice DW-10-2026-118 for storage of 14 pallets in our Al Quoz facility for October.",
+  "attachments": [
+    {
+      "filename": "DW-10-2026-118.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 36000
+    }
+  ],
+  "regexReferences": []
+}

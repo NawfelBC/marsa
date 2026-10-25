@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "315906752d922251db05295662d4f9909a69feaaac08fdd1cce9bbaaaea38c53",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, Please cancel the 2 x 40HC booking we made for the Shanghai shipment next week; our supplier is not ready. We will book again when we have a new date. Rashid\",\"channel\":\"email\",\"from\":{\"address\":\"procurement@gulfhomeware.ae\",\"name\":\"Rashid Al Mansoori\"},\"mail",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer Rashid Al Mansoori requests to cancel the 2 x 40HC booking for the Shanghai shipment next week because the supplier is not ready.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer Rashid Al Mansoori requests to cancel the 2 x 40HC booking for the Shanghai shipment next week because the supplier is not ready.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1012,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:45.863Z"
+}

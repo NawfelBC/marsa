@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "projects@gulfcranes.ae",
+    "name": "Tom Becker"
+  },
+  "subject": "Project cargo enquiry - crane boom sections",
+  "bodyText": "Hi,\nWe are moving two crane boom sections (each 18.5 m x 2.4 m x 2.6 m, 21 tons) from Hamburg to Jebel Ali. Please advise options (breakbulk or flat rack) and indicative costs including lashing and port charges.\nTom Becker\nGulf Cranes",
+  "attachments": [],
+  "regexReferences": []
+}

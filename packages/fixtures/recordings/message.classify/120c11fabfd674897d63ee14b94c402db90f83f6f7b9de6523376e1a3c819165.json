@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "120c11fabfd674897d63ee14b94c402db90f83f6f7b9de6523376e1a3c819165",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, the shipment arrived with wet cartons. غير مقبول أبداً، نريد حلاً سريعاً. Please advise how you will compensate.\",\"channel\":\"email\",\"from\":{\"address\":\"ahmed@cityelectronics.ae\",\"name\":\"Ahmed Saleh\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"subject\"",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 1,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer complains about a shipment arriving with wet cartons and asks for compensation.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 1.0,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about a shipment arriving with wet cartons and asks for compensation.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 992,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:11.553Z"
+}

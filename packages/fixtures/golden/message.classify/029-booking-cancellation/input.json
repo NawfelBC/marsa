@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "procurement@gulfhomeware.ae",
+    "name": "Rashid Al Mansoori"
+  },
+  "subject": "Cancel booking for next week",
+  "bodyText": "Dear team,\nPlease cancel the 2 x 40HC booking we made for the Shanghai shipment next week; our supplier is not ready. We will book again when we have a new date.\nRashid",
+  "attachments": [],
+  "regexReferences": []
+}

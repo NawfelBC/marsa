@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f62aa0007741d28a1a230f4cca092edd2e17092e8112d5633b196ae581561b34",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"commercial-invoice.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":80000},{\"filename\":\"packing-list.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":61000}],\"bodyText\":\"Dear team, please find attached the commercial invoice and packing list for PO 7781, shipment KCS-10342. ير",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10342",
+          "quote": "shipment KCS-10342"
+        },
+        {
+          "kind": "other",
+          "value": "7781",
+          "quote": "PO 7781"
+        }
+      ],
+      "summary": "Sender provided commercial invoice and packing list for PO 7781 and shipment KCS-10342.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"shipment KCS-10342\"\n    },\n    {\n      \"kind\": \"other\",\n      \"value\": \"7781\",\n      \"quote\": \"PO 7781\"\n    }\n  ],\n  \"summary\": \"Sender provided commercial invoice and packing list for PO 7781 and shipment KCS-10342.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1134,
+    "outputTokens": 182
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:22.573Z"
+}

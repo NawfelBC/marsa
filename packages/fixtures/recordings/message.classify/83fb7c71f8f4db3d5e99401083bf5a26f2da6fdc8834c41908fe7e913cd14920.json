@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "83fb7c71f8f4db3d5e99401083bf5a26f2da6fdc8834c41908fe7e913cd14920",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear team, we accept your rate. Please book 1 x 40HC from Qingdao to Jebel Ali for loading on 9 November. Shipper details: Qingdao Fine Furniture Co., contact Mr. Zhou.\",\"channel\":\"email\",\"from\":{\"address\":\"ops@orientfurniture.ae\",\"name\":\"Li Wei\"},\"mailboxPurpose\":\"oper",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer accepts the rate and requests a 1x40HC booking from Qingdao to Jebel Ali loading on 9 November.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer accepts the rate and requests a 1x40HC booking from Qingdao to Jebel Ali loading on 9 November.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1012,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:51.031Z"
+}

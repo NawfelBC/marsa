@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "info@breakbulkme.test",
+    "name": "Breakbulk Middle East"
+  },
+  "subject": "Early bird tickets end Friday",
+  "bodyText": "Breakbulk Middle East returns to Dubai in February. Book your stand or delegate pass before Friday to save 25%.",
+  "attachments": [],
+  "regexReferences": []
+}

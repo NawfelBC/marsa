@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a1a62fb7e121c409fa4507cc15b10cd56e340607407776dc134b325a80246e1d",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"insurance-certificate.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":58000}],\"bodyText\":\"Dear client, please find attached the marine cargo insurance certificate covering shipment KCS-10318.\",\"channel\":\"email\",\"from\":{\"address\":\"certificates@gulfinsure.ae\",\"name\":\"Gulf In",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10318",
+          "quote": "Insurance certificate for KCS-10318"
+        }
+      ],
+      "summary": "Gulf Insurance sent the marine cargo insurance certificate for shipment KCS-10318.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"Insurance certificate for KCS-10318\"\n    }\n  ],\n  \"summary\": \"Gulf Insurance sent the marine cargo insurance certificate for shipment KCS-10318.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1068,
+    "outputTokens": 139
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:20.845Z"
+}

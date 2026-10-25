@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ceo@bayan-trading.ae",
+    "name": "Omar Bayan"
+  },
+  "subject": "Very disappointed",
+  "bodyText": "This is the third time our container is late and nobody informed us in advance. Our production line stopped today. I want an explanation and a plan, today.",
+  "attachments": [],
+  "regexReferences": []
+}

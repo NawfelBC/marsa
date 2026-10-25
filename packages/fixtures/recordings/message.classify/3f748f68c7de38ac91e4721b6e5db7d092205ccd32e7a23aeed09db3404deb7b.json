@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3f748f68c7de38ac91e4721b6e5db7d092205ccd32e7a23aeed09db3404deb7b",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"MSDS-paint.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":220000}],\"bodyText\":\"Hello, we have 12 drums of paint (UN1263, class 3, PG II), 480 kg gross, to fly from DWC to Nairobi. MSDS attached. Can you check if you can handle it and send a quote? Priya\",\"channel\":\"email\"",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Priya Nair requests a quote for an air shipment of 12 drums of paint from DWC to Nairobi, with MSDS attached.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Priya Nair requests a quote for an air shipment of 12 drums of paint from DWC to Nairobi, with MSDS attached.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1070,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:32.498Z"
+}

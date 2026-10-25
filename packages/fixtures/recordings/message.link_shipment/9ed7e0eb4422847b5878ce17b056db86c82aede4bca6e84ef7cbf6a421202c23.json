@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "9ed7e0eb4422847b5878ce17b056db86c82aede4bca6e84ef7cbf6a421202c23",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"City Electronics\",\"eta\":\"2026-10-28\",\"keyRefs\":[\"KCS10381\"],\"mode\":\"road\",\"ref\":\"KCS-10381\",\"route\":\"Dubai → Muscat\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000014\"},{\"customer\":\"City Electronics\",\"eta\":\"2026-11-15\",\"keyRefs\":[\"KCS10363\",\"SEGU9012444\"],\"mode\":\"sea_fcl",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000015",
+      "confidence": 0.95,
+      "reason": "The message subject mentions Shenzhen and the customer City Electronics matches the Shenzhen to Jebel Ali shipment."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000015\",\n  \"confidence\": 0.95,\n  \"reason\": \"The message subject mentions Shenzhen and the customer City Electronics matches the Shenzhen to Jebel Ali shipment.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 933,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:28.212Z"
+}

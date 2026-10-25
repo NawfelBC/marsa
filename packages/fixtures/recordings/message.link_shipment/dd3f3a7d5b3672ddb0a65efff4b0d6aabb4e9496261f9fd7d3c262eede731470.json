@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "dd3f3a7d5b3672ddb0a65efff4b0d6aabb4e9496261f9fd7d3c262eede731470",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"City Electronics\",\"eta\":\"2026-10-28\",\"keyRefs\":[\"KCS10381\"],\"mode\":\"road\",\"ref\":\"KCS-10381\",\"route\":\"Dubai → Muscat\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000014\"},{\"customer\":\"City Electronics\",\"eta\":\"2026-11-15\",\"keyRefs\":[\"KCS10363\",\"SEGU9012444\"],\"mode\":\"sea_fcl",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000014",
+      "confidence": 0.9,
+      "reason": "The message mentions City Electronics and a road route to Oman, matching the Dubai to Muscat road shipment."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000014\",\n  \"confidence\": 0.9,\n  \"reason\": \"The message mentions City Electronics and a road route to Oman, matching the Dubai to Muscat road shipment.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1650,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:44.244Z"
+}

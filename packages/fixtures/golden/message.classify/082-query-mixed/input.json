@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ahmed@cityelectronics.ae",
+    "name": "Ahmed Saleh"
+  },
+  "subject": "Question about insurance / سؤال",
+  "bodyText": "Hi team, do you offer cargo insurance for air shipments? وكم تكون النسبة من قيمة البضاعة؟ Thanks",
+  "attachments": [],
+  "regexReferences": []
+}

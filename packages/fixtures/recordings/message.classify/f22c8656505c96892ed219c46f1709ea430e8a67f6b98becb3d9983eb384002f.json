@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f22c8656505c96892ed219c46f1709ea430e8a67f6b98becb3d9983eb384002f",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Introducing our new weekly Gulf Express service linking Mundra, Jebel Ali and Dammam. Faster transit, more reliability. Read more on our website. Unsubscribe here.\",\"channel\":\"email\",\"from\":{\"address\":\"newsletter@oceanlines.test\",\"name\":\"Ocean Lines\"},\"mailboxPurpose\":\"",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Ocean Lines newsletter introducing a new weekly Gulf Express service linking Mundra, Jebel Ali, and Dammam.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Ocean Lines newsletter introducing a new weekly Gulf Express service linking Mundra, Jebel Ali, and Dammam.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 998,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:34.388Z"
+}

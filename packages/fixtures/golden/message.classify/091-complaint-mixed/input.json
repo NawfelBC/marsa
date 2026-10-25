@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ahmed@cityelectronics.ae",
+    "name": "Ahmed Saleh"
+  },
+  "subject": "Not happy / غير راضين",
+  "bodyText": "Dear team, the shipment arrived with wet cartons. غير مقبول أبداً، نريد حلاً سريعاً. Please advise how you will compensate.",
+  "attachments": [],
+  "regexReferences": []
+}

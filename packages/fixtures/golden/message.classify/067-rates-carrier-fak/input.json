@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "sales@cmacgm.test",
+    "name": "CMA CGM Sales"
+  },
+  "subject": "FAK rates Asia - Gulf November",
+  "bodyText": "Dear valued partner, following your request please find our November FAK rates Asia to Upper Gulf attached. Rates valid 1-30 November, subject to space and equipment.",
+  "attachments": [
+    {
+      "filename": "FAK-Nov-2026.xlsx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sizeBytes": 48000
+    }
+  ],
+  "regexReferences": []
+}

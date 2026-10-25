@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "lcl@consoline.in",
+    "name": "Consoline India"
+  },
+  "subject": "Re: LCL Nhava Sheva - Jebel Ali",
+  "bodyText": "Dear sir, LCL Nhava Sheva to Jebel Ali: USD 18 per cbm, minimum 1 cbm, weekly service, transit 9 days. Destination charges at actuals.",
+  "attachments": [],
+  "regexReferences": []
+}

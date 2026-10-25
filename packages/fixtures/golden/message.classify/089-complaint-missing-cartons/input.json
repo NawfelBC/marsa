@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "warehouse@zenithspices.ae",
+    "name": "Zenith Warehouse"
+  },
+  "subject": "Short delivery - 6 cartons missing",
+  "bodyText": "We received 34 cartons instead of 40 for container CSQU3054383. The seal was intact on arrival. Please investigate urgently and confirm who is responsible.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "CSQU3054383"
+    }
+  ]
+}

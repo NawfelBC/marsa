@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3e681cd6451f6daf41f173f67f7afaecac9f987d395389fff50566bacdde16a5",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"swift-copy.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":31000}],\"bodyText\":\"Dear team, find attached the swift copy for our payment of USD 2,340 for the LCL shipment. Kindly release the delivery order.\",\"channel\":\"email\",\"from\":{\"address\":\"ap@zenithspices.ae\",\"name\":\"Ze",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer sent proof of payment and requested the release of the delivery order.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer sent proof of payment and requested the release of the delivery order.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1039,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:16.961Z"
+}

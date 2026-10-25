@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "hassan@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "Re: Your quote Q-1194",
+  "bodyText": "Hi Faisal,\nWe go with option B via Doha. Please book it and send me the pickup details.\nThanks, Hassan",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "quote_number",
+      "value": "Q1194"
+    }
+  ]
+}

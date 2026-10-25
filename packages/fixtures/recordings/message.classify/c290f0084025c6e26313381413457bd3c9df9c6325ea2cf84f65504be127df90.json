@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c290f0084025c6e26313381413457bd3c9df9c6325ea2cf84f65504be127df90",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your driver delivered our pallets to our old address in Jebel Ali instead of Al Quoz, even though we confirmed the new address twice. We had to send our own truck.\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@desertbloom.ae\",\"name\":\"Maryam Haddad\"},\"mailboxPurpose\":\"",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer complains that pallets were delivered to their old address instead of the new one, forcing them to use their own truck.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains that pallets were delivered to their old address instead of the new one, forcing them to use their own truck.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1000,
+    "outputTokens": 91
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:10.121Z"
+}

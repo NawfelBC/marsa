@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "5b9d31f8d0679374dee6daffe095a7e5f72247e43df84140625c63f82a2e7790",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please be advised that MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion in Colombo. New ETA Jebel Ali: 31 Oct 2026. Container MSKU4821930 under B/L MAEU245678901 is affected.\",\"channel\":\"email\",\"from\":{\"address\":\"noreply@carrier-notices.com\",\"na",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.98,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "MSKU4821930",
+          "quote": "Container MSKU4821930 under B/L MAEU245678901 is affected."
+        },
+        {
+          "kind": "mbl",
+          "value": "MAEU245678901",
+          "quote": "Container MSKU4821930 under B/L MAEU245678901 is affected."
+        }
+      ],
+      "summary": "Carrier informs that vessel MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU4821930\",\n      \"quote\": \"Container MSKU4821930 under B/L MAEU245678901 is affected.\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MAEU245678901\",\n      \"quote\": \"Container MSKU4821930 under B/L MAEU245678901 is affected.\"\n    }\n  ],\n  \"summary\": \"Carrier informs that vessel MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1112,
+    "outputTokens": 230
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:08.462Z"
+}

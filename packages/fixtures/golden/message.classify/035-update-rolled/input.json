@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "cs@maersk-line.test",
+    "name": "Maersk Customer Service"
+  },
+  "subject": "Container MSKU4821930 rolled to next vessel",
+  "bodyText": "Dear Customer,\nDue to vessel overbooking, container MSKU4821930 has been rolled from MAERSK ESSEN to MAERSK ELBA. New ETD Port Klang: 3 Nov, new ETA Jebel Ali: 14 Nov.\nWe apologise for the inconvenience.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "MSKU4821930"
+    }
+  ]
+}

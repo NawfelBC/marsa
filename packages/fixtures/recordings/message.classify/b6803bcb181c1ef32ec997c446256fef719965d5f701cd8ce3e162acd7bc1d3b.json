@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b6803bcb181c1ef32ec997c446256fef719965d5f701cd8ce3e162acd7bc1d3b",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"الإخوة الكرام، نرجو حجز شاحنة مسطحة لنقل الحديد من جبل علي إلى الرياض يوم الأحد القادم حسب العرض المرسل سابقاً. يرجى تأكيد الحجز وموعد التحميل. فهد\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@riyadhsteel.sa\",\"name\":\"فهد العتيبي\"},\"mailboxPurpose\":\"operations\",\"regex",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests booking a flatbed truck to transport steel from Jebel Ali to Riyadh next Sunday based on previous quote.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests booking a flatbed truck to transport steel from Jebel Ali to Riyadh next Sunday based on previous quote.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1024,
+    "outputTokens": 89
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:46.999Z"
+}

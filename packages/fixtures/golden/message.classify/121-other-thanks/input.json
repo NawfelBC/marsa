@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "hassan@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "Re: Pickup details",
+  "bodyText": "Thanks, noted.",
+  "attachments": [],
+  "regexReferences": []
+}

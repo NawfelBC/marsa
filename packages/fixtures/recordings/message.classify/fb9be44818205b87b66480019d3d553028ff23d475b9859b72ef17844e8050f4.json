@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "fb9be44818205b87b66480019d3d553028ff23d475b9859b72ef17844e8050f4",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, do you offer cargo insurance for air shipments? وكم تكون النسبة من قيمة البضاعة؟ Thanks\",\"channel\":\"email\",\"from\":{\"address\":\"ahmed@cityelectronics.ae\",\"name\":\"Ahmed Saleh\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"subject\":\"Question about insurance ",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer is asking if cargo insurance is offered for air shipments and what percentage of the goods' value it costs.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer is asking if cargo insurance is offered for air shipments and what percentage of the goods' value it costs.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 987,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:59.266Z"
+}

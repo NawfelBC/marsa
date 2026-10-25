@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "2baddf162932a92478152a54ec51ae717b3423f9b43a7ec4a4bdde3bde5aa342",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Desert Bloom Cosmetics\",\"eta\":\"2026-10-27\",\"keyRefs\":[\"KCS10372\",\"12512345605\"],\"mode\":\"air\",\"ref\":\"KCS-10372\",\"route\":\"Dubai → London\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000012\"},{\"customer\":\"Desert Bloom Cosmetics\",\"eta\":\"2026-10-30\",\"keyRefs\":[\"KCS10374\",\"0741",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000013",
+      "confidence": 0.9,
+      "reason": "The message mentions Paris flight from Desert Bloom Cosmetics, matching the Dubai to Paris route for Desert Bloom Cosmetics."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000013\",\n  \"confidence\": 0.9,\n  \"reason\": \"The message mentions Paris flight from Desert Bloom Cosmetics, matching the Dubai to Paris route for Desert Bloom Cosmetics.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 945,
+    "outputTokens": 85
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:25.885Z"
+}

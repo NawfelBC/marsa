@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "pricing@skybridge-cargo.de",
+    "name": "SkyBridge Pricing"
+  },
+  "subject": "Re: Your RFQ - export rates Frankfurt",
+  "bodyText": "Hello, please find attached our export air rates from Frankfurt to Dubai and Riyadh, valid until year end. Let me know if you need anything else.",
+  "attachments": [
+    {
+      "filename": "SkyBridge-rates-Q4.xlsx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sizeBytes": 36000
+    }
+  ],
+  "regexReferences": []
+}

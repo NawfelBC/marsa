@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c81fc83f62a1fc0638aaed509f3075e9ae5ab5df3a57557d311368453d8079e0",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Customer, Due to vessel overbooking, container MSKU4821930 has been rolled from MAERSK ESSEN to MAERSK ELBA. New ETD Port Klang: 3 Nov, new ETA Jebel Ali: 14 Nov. We apologise for the inconvenience.\",\"channel\":\"email\",\"from\":{\"address\":\"cs@maersk-line.test\",\"name\":",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "MSKU4821930",
+          "quote": "container MSKU4821930 has been rolled"
+        }
+      ],
+      "summary": "Container MSKU4821930 was rolled from MAERSK ESSEN to MAERSK ELBA with new ETD and ETA dates.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU4821930\",\n      \"quote\": \"container MSKU4821930 has been rolled\"\n    }\n  ],\n  \"summary\": \"Container MSKU4821930 was rolled from MAERSK ESSEN to MAERSK ELBA with new ETD and ETA dates.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1071,
+    "outputTokens": 154
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:53.713Z"
+}

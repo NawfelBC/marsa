@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "events@supplychainasia.test",
+    "name": "Supply Chain Asia"
+  },
+  "subject": "Webinar: AI in freight forwarding",
+  "bodyText": "Join our free webinar on 12 November to learn how forwarders use AI to cut costs. Register now, seats are limited!",
+  "attachments": [],
+  "regexReferences": []
+}

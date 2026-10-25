@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "36a2fd11038c2e08efeb9b35996c3c59a15164585b11014472b1ef38ade72c02",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Khalid, I would like to request annual leave from 3 to 6 November for a family event. Joseph has agreed to cover my invoices. Thank you, Imran\",\"channel\":\"email\",\"from\":{\"address\":\"imran@khaleejcargo.ae\",\"name\":\"Imran Qureshi\"},\"mailboxPurpose\":\"general\",\"regexRefe",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Imran Qureshi is requesting annual leave from November 3 to 6.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Imran Qureshi is requesting annual leave from November 3 to 6.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1004,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:30.659Z"
+}

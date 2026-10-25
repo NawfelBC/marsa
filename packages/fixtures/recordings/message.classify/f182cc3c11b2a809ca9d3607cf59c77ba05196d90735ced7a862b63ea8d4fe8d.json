@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f182cc3c11b2a809ca9d3607cf59c77ba05196d90735ced7a862b63ea8d4fe8d",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"السلام عليكم، نرجو تزويدنا بسعر شحن حاوية 40 قدم من ميناء جدة إلى ميناء جبل علي. البضاعة مواد غذائية جافة، الوزن التقريبي 20 طن، والبضاعة جاهزة الأسبوع القادم. مع الشكر، عبدالله\",\"channel\":\"email\",\"from\":{\"address\":\"purchasing@alfajr-food.sa\",\"name\":\"عبدالله القحطاني\"},",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for a sea freight quotation for one 40-foot container of dry foodstuffs from Jeddah port to Jebel Ali port, ready next week.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a sea freight quotation for one 40-foot container of dry foodstuffs from Jeddah port to Jebel Ali port, ready next week.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1048,
+    "outputTokens": 98
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:28.850Z"
+}

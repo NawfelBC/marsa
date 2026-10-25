@@ -1,0 +1,21 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@sinobridge-log.cn",
+    "name": "Chen Hui"
+  },
+  "subject": "KCS-10342 ETA update",
+  "bodyText": "Dear partner, the vessel carrying KCS-10342 (B/L MEDU7724519) is now expected at Jebel Ali on 2 November, one day later than planned, due to port congestion in Colombo.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10342"
+    },
+    {
+      "kind": "mbl",
+      "value": "MEDU7724519"
+    }
+  ]
+}

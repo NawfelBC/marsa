@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "pricing@sinobridge-log.cn",
+    "name": "Sino Bridge Pricing"
+  },
+  "subject": "Re: Rate request Shanghai - Jebel Ali",
+  "bodyText": "Dear Faisal,\nThanks for your enquiry. Our rates for Shanghai to Jebel Ali: 20GP USD 1,150, 40HC USD 1,820, all-in ocean freight, valid until 15 November, transit 18 days. Origin charges as per our tariff.\nBest regards",
+  "attachments": [],
+  "regexReferences": []
+}

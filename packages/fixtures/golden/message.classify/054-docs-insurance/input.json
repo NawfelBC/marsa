@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "certificates@gulfinsure.ae",
+    "name": "Gulf Insurance"
+  },
+  "subject": "Insurance certificate for KCS-10318",
+  "bodyText": "Dear client, please find attached the marine cargo insurance certificate covering shipment KCS-10318.",
+  "attachments": [
+    {
+      "filename": "insurance-certificate.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 58000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10318"
+    }
+  ]
+}

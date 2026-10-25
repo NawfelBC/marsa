@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "88ea79a8f7a42037172c7fd7adc191653d689cec73415e4ab4dcbd4b2d85c549",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Faisal, Can you revise Q-1182? The shipment is now 5 pallets instead of 3, same dimensions, total 640 kg. Please send the updated price. Hassan\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":\"quotes\",\"regexR",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1182",
+          "quote": "Can you revise Q-1182?"
+        }
+      ],
+      "summary": "Customer asks to revise quote Q-1182 for 5 pallets instead of 3, total 640 kg.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1182\",\n      \"quote\": \"Can you revise Q-1182?\"\n    }\n  ],\n  \"summary\": \"Customer asks to revise quote Q-1182 for 5 pallets instead of 3, total 640 kg.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1046,
+    "outputTokens": 143
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:39.674Z"
+}

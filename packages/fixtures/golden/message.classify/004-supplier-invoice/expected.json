@@ -2,8 +2,7 @@
   "fields": {
     "classification": {
       "value": "supplier_invoice",
-      "scorer": "exact",
-      "critical": true
+      "scorer": "exact"
     },
     "language": {
       "value": "en",

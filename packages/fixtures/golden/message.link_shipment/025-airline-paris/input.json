@@ -1,0 +1,58 @@
+{
+  "message": {
+    "subject": "CDG arrival",
+    "summary": "Airline confirms arrival in Paris of the Desert Bloom cosmetics shipment.",
+    "from": {
+      "address": "cargo@airfrance.test",
+      "name": "Air France Cargo"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000012",
+      "ref": "KCS-10372",
+      "customer": "Desert Bloom Cosmetics",
+      "route": "Dubai → London",
+      "mode": "air",
+      "eta": "2026-10-27",
+      "keyRefs": ["KCS10372", "12512345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000013",
+      "ref": "KCS-10374",
+      "customer": "Desert Bloom Cosmetics",
+      "route": "Dubai → Paris",
+      "mode": "air",
+      "eta": "2026-10-30",
+      "keyRefs": ["KCS10374", "07412345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000004",
+      "ref": "KCS-10342",
+      "customer": "Bluewave Textiles",
+      "route": "Nhava Sheva → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-02",
+      "keyRefs": ["KCS10342", "MEDU7724519", "MSKU4821930"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000005",
+      "ref": "KCS-10356",
+      "customer": "Bluewave Textiles",
+      "route": "Chennai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-09",
+      "keyRefs": ["KCS10356", "TGHU8452112"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000006",
+      "ref": "KCS-10361",
+      "customer": "Bluewave Textiles",
+      "route": "Mumbai → Dubai",
+      "mode": "air",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10361", "15712345605"]
+    }
+  ]
+}

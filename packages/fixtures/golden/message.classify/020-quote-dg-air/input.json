@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "shipping@chemline.ae",
+    "name": "Priya Nair"
+  },
+  "subject": "DG air shipment to Nairobi - quote needed",
+  "bodyText": "Hello, we have 12 drums of paint (UN1263, class 3, PG II), 480 kg gross, to fly from DWC to Nairobi. MSDS attached. Can you check if you can handle it and send a quote?\nPriya",
+  "attachments": [
+    {
+      "filename": "MSDS-paint.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 220000
+    }
+  ],
+  "regexReferences": []
+}

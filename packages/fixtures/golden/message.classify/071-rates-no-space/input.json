@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "pricing@ceylonfreight.lk",
+    "name": "Ceylon Freight Pricing"
+  },
+  "subject": "Re: Rate request Colombo reefer",
+  "bodyText": "Dear team, regretfully we cannot offer reefer space from Colombo to Jebel Ali in November; all carriers are fully booked. We can quote for December sailings if helpful.",
+  "attachments": [],
+  "regexReferences": []
+}

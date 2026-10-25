@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "quote_request",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "mixed",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": [],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["mixed", "quote_request"]
+}

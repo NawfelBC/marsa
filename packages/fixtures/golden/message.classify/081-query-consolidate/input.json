@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "purchasing@modernoffice.ae",
+    "name": "Linda Gomez"
+  },
+  "subject": "Consolidating two suppliers",
+  "bodyText": "Hi, we buy from two suppliers in Guangzhou. Can you consolidate both orders into one container and how does that work for the paperwork?",
+  "attachments": [],
+  "regexReferences": []
+}

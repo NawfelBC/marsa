@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "ab2739319265ab565fef14c23fdc3a8cda68b9a24f34ac3489f0493bddeb2af4",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"invoice-5530.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":47000}],\"bodyText\":\"السادة المحترمين، مرفق الفاتورة الضريبية رقم 5530 عن خدمات النقل لشهر أكتوبر. نرجو السداد خلال ثلاثين يوماً. قسم الحسابات\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@desertlogistics.ae\",\"na",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "5530",
+          "quote": "فاتورة ضريبية رقم 5530"
+        }
+      ],
+      "summary": "Desert Logistics sent tax invoice number 5530 for October transport services with a thirty-day payment term.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"5530\",\n      \"quote\": \"فاتورة ضريبية رقم 5530\"\n    }\n  ],\n  \"summary\": \"Desert Logistics sent tax invoice number 5530 for October transport services with a thirty-day payment term.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1072,
+    "outputTokens": 136
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:32.757Z"
+}

@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "77d80fd7d2cea5b77c297f358079e5709c6905987d82c1e979e38da86388edcf",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"pls quote 1x20GP Ningbo to Jebel Ali, FOB, ready 10 Nov. thx\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":\"quotes\",\"regexReferences\":[],\"subject\":\"pls quote\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for a freight quote for 1x20GP container from Ningbo to Jebel Ali on FOB terms, ready on 10 Nov.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a freight quote for 1x20GP container from Ningbo to Jebel Ali on FOB terms, ready on 10 Nov.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 988,
+    "outputTokens": 99
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:31.185Z"
+}

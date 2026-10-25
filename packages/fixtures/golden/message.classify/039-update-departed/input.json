@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "export@hengda-export.cn",
+    "name": "Ms. Chen"
+  },
+  "subject": "Shipment departed Ningbo",
+  "bodyText": "Dear Sir/Madam,\nWe are pleased to inform you that container TGHU8452112 departed Ningbo on 24 October on MSC ARINA. Estimated arrival Jebel Ali 6 November.\nBest regards\nNingbo Hengda Export Co.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "TGHU8452112"
+    }
+  ]
+}

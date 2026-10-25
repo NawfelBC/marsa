@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "document_submission",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["KCS-10305"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en", "document_submission"]
+}

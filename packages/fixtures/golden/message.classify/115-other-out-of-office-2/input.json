@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "chen@hengda-export.cn",
+    "name": "Ms. Chen"
+  },
+  "subject": "Automatic reply: Commercial invoice missing for KCS-10318",
+  "bodyText": "Thank you for your email. I am out of the office until 2 November with limited access to email. For urgent matters please contact Mr. Zhou.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10318"
+    }
+  ]
+}

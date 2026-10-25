@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "62e6056d41da6842322b0f2e0d14976a7eef66e2c4856e6acb82da362943e15e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Join 2,000 logistics leaders on 12 November for our free webinar on digital freight, featuring speakers from DP World and Aramex. Register today and get 20% off the summit pass.\",\"channel\":\"email\",\"from\":{\"address\":\"events@logistics-summit.com\",\"name\":\"Logistics Summit\"",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Invitation to a free webinar about the future of Gulf logistics and a discount for the summit pass.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Invitation to a free webinar about the future of Gulf logistics and a discount for the summit pass.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1013,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:19.876Z"
+}

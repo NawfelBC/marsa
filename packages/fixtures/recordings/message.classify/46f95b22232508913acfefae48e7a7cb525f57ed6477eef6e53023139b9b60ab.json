@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "46f95b22232508913acfefae48e7a7cb525f57ed6477eef6e53023139b9b60ab",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"INV-20977.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":64000}],\"bodyText\":\"Dear accounts team, Please find attached our tax invoice INV-20977 for haulage Jebel Ali to Al Quoz (2 trips) on shipment KCS-10305. Payment terms 30 days. Regards\",\"channel\":\"email\",\"from\":{\"add",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-20977",
+          "quote": "Invoice INV-20977 - haulage KCS-10305"
+        },
+        {
+          "kind": "job_ref",
+          "value": "KCS-10305",
+          "quote": "haulage KCS-10305"
+        }
+      ],
+      "summary": "Gulf Line Haulage sent tax invoice INV-20977 for haulage services on shipment KCS-10305.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20977\",\n      \"quote\": \"Invoice INV-20977 - haulage KCS-10305\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"haulage KCS-10305\"\n    }\n  ],\n  \"summary\": \"Gulf Line Haulage sent tax invoice INV-20977 for haulage services on shipment KCS-10305.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1116,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:23.954Z"
+}

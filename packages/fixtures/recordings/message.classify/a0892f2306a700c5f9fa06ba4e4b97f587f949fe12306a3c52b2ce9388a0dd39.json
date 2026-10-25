@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a0892f2306a700c5f9fa06ba4e4b97f587f949fe12306a3c52b2ce9388a0dd39",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Sir/Madam, We are pleased to inform you that container TGHU8452112 departed Ningbo on 24 October on MSC ARINA. Estimated arrival Jebel Ali 6 November. Best regards Ningbo Hengda Export Co.\",\"channel\":\"email\",\"from\":{\"address\":\"export@hengda-export.cn\",\"name\":\"Ms. C",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "TGHU8452112",
+          "quote": "container TGHU8452112 departed Ningbo on 24 October on MSC ARINA."
+        }
+      ],
+      "summary": "Container TGHU8452112 departed Ningbo on 24 October on MSC ARINA with estimated arrival in Jebel Ali on 6 November.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"TGHU8452112\",\n      \"quote\": \"container TGHU8452112 departed Ningbo on 24 October on MSC ARINA.\"\n    }\n  ],\n  \"summary\": \"Container TGHU8452112 departed Ningbo on 24 October on MSC ARINA with estimated arrival in Jebel Ali on 6 November.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1056,
+    "outputTokens": 165
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:00.012Z"
+}

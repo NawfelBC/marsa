@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3a9a9ecfee97790929a11428721d8339d34de48df7a7b6b5851505c3457758bb",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"شكراً لرسالتكم. أنا خارج المكتب حتى يوم الأحد، وسأرد على رسالتكم فور عودتي.\",\"channel\":\"email\",\"from\":{\"address\":\"fahad@riyadhsteel.sa\",\"name\":\"فهد العتيبي\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"subject\":\"رد تلقائي: حجز شاحنة\"}",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 0.99,
+      "language": "ar",
+      "isAutoReply": true,
+      "urgency": "low",
+      "references": [],
+      "summary": "Automatic out-of-office reply stating the sender is away until Sunday.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Automatic out-of-office reply stating the sender is away until Sunday.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 997,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:49.627Z"
+}

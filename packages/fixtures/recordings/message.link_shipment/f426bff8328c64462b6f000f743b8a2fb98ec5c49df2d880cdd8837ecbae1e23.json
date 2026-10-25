@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "f426bff8328c64462b6f000f743b8a2fb98ec5c49df2d880cdd8837ecbae1e23",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10377\",\"17612345605\"],\"mode\":\"air\",\"ref\":\"KCS-10377\",\"route\":\"Dubai → Frankfurt\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\"},{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10318\",\"MSCU6612083\"]",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000001",
+      "confidence": 0.9,
+      "reason": "The sender Hassan Al Majid matches the customer Al Majid Trading and the message clearly refers to Frankfurt."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\",\n  \"confidence\": 0.9,\n  \"reason\": \"The sender Hassan Al Majid matches the customer Al Majid Trading and the message clearly refers to Frankfurt.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1553,
+    "outputTokens": 83
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:14.791Z"
+}

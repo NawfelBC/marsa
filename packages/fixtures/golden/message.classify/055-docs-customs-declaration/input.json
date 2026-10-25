@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "clearance@fastcustoms.ae",
+    "name": "Fast Customs Brokers"
+  },
+  "subject": "Bill of entry copy",
+  "bodyText": "Hello, attached is the bill of entry copy for container EGLU2298718 for your file.",
+  "attachments": [
+    {
+      "filename": "bill-of-entry.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 75000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "EGLU2298718"
+    }
+  ]
+}

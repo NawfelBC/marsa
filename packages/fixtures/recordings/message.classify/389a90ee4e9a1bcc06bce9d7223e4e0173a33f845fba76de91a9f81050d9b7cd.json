@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "389a90ee4e9a1bcc06bce9d7223e4e0173a33f845fba76de91a9f81050d9b7cd",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"ASH-2207.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":44000}],\"bodyText\":\"Dear accounts, please find our invoice ASH-2207 for the feeder freight. المبلغ مستحق خلال 30 يوماً. Thank you.\",\"channel\":\"email\",\"from\":{\"address\":\"finance@alshamal-shipping.ae\",\"name\":\"Al Shamal",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "ASH-2207",
+          "quote": "our invoice ASH-2207 for the feeder freight"
+        }
+      ],
+      "summary": "Al Shamal Shipping sent invoice ASH-2207 for feeder freight, payable within 30 days.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"ASH-2207\",\n      \"quote\": \"our invoice ASH-2207 for the feeder freight\"\n    }\n  ],\n  \"summary\": \"Al Shamal Shipping sent invoice ASH-2207 for feeder freight, payable within 30 days.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1050,
+    "outputTokens": 141
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:35.419Z"
+}

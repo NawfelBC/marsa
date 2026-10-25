@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "docs@ceylonfreight.lk",
+    "name": "Ceylon Freight Docs"
+  },
+  "subject": "Telex release copy",
+  "bodyText": "Hi, telex release has been done for HBL KHLC2210045. Copy attached for your records.",
+  "attachments": [
+    {
+      "filename": "telex-release.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 38000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "mbl",
+      "value": "KHLC2210045"
+    }
+  ]
+}
