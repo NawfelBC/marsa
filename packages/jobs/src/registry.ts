@@ -34,6 +34,17 @@ export const JOBS = {
     noRerun: true,
   },
   'approvals.expire': { retryLimit: 1, expireInSeconds: 120, cron: '5 * * * *' },
+  // 02 §3.1 step 1: the 2-minute poll fans out per mailbox; Graph webhooks queue the same job.
+  'mail.sync': {
+    retryLimit: 2,
+    retryDelay: 30,
+    expireInSeconds: 300,
+    cron: '*/2 * * * *',
+    quiet: true,
+    crewRoleKey: 'operations_coordinator',
+  },
+  'mail.batch_summary': { retryLimit: 1, expireInSeconds: 120, quiet: true },
+  'graph.subscriptions_renew': { retryLimit: 1, expireInSeconds: 600, cron: '17 */12 * * *' },
   // 02 §3.1 edge case 13: an AI outage retries 5 times over about 30 minutes; nothing is lost.
   'message.received': {
     retryLimit: 5,

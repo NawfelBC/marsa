@@ -7,3 +7,5 @@ export const E2E_PASSWORD = 'e2e-demo-password-2026';
 export const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025';
 /** The app's business clock in E2E: the canonical anchor the seed uses (Tue 27 Oct 2026, 09:46 Dubai). */
 export const E2E_NOW = anchorNow(CANONICAL_ANCHOR).toISOString();
+/** Pinned so tests can compute values signed with it (Graph webhook client states). */
+export const E2E_AUTH_SECRET = 'e2e-auth-secret-only-for-playwright-runs-0000';

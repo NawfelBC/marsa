@@ -19,7 +19,10 @@ export interface RunContext {
   crewRole?: string | null;
 }
 
-const storage = new AsyncLocalStorage<RunContext>();
+// Process-wide (like the database handle registry, B39): Next bundles route handlers apart from pages,
+// and a queue client created by one bundle must see the context set by another.
+const globalForContext = globalThis as unknown as { __marsaRunContext?: AsyncLocalStorage<RunContext> };
+const storage = (globalForContext.__marsaRunContext ??= new AsyncLocalStorage<RunContext>());
 
 /** Runs `fn` inside a context. Nested calls inherit fields from the outer context unless overridden. */
 export function runWithContext<T>(context: Partial<RunContext>, fn: () => T): T {

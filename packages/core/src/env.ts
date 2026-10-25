@@ -90,6 +90,10 @@ const EnvSchema = z.object({
   // A directory id: multi-tenant values (common, organizations) would accept any directory's email claims.
   MS_TENANT: z.uuid('must be the directory (tenant) id, not common or organizations').optional(),
 
+  // Gmail inbox sync behind configuration (M5): an OAuth client whose refresh tokens are stored per connection.
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
+
   META_APP_SECRET: z.string().optional(),
   META_VERIFY_TOKEN: z.string().optional(),
   META_WHATSAPP_TOKEN: z.string().optional(),

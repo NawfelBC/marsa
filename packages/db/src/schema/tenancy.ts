@@ -192,10 +192,16 @@ export const mailboxes = pgTable(
     purpose: text().$type<MailboxPurpose>().notNull().default('general'),
     syncCursor: text(),
     isActive: boolean().notNull().default(true),
+    /** Graph change-notification subscription (renewed by graph.subscriptions_renew). */
+    subscriptionId: text(),
+    subscriptionExpiresAt: ts(),
+    lastSyncAt: ts(),
+    lastError: text(),
     createdAt: createdAt(),
   },
   (t) => [
     uniqueIndex('mailboxes_address_uq').on(t.tenantId, sql`lower(${t.address})`),
+    uniqueIndex('mailboxes_subscription_uq').on(t.subscriptionId),
     enumCheck('mailboxes_purpose_check', t.purpose, MAILBOX_PURPOSES),
   ],
 );

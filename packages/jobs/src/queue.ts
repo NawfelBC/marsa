@@ -89,11 +89,12 @@ export function createQueue(options: { connectionString: string; applicationName
   };
   return {
     async send(name, payload, sendOptions = {}) {
+      // Read the context before any await: starting the queue client may run outside it.
+      const ctx = jobContext(sendOptions);
       await ready();
       await ensure(name);
       const { tenantId: _ignored, ...rest } = payload;
       // The tenant always comes from the context, never from the caller's payload.
-      const ctx = jobContext(sendOptions);
       return boss.send(
         name,
         { ...rest, ...ctx },

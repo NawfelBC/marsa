@@ -71,6 +71,13 @@
       "when": 1792934337479,
       "tag": "0009_message_headers",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1792937205491,
+      "tag": "0010_mailbox_sync",
+      "breakpoints": true
     }
   ]
 }

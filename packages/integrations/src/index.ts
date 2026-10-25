@@ -15,3 +15,14 @@ export type { FileStorage, StoredObject } from './storage/types';
 export { createOutboundAdapters, type OutboundEnv } from './outbound/factory';
 export type { IntegrationError, OutboundAdapters, OutboundEmail, SendResult } from './outbound/types';
 export { decryptCredentials, encryptCredentials } from './secrets';
+export { deliverDemoEmail } from './inbound/demo';
+export { createMailboxReader, graphTokenProvider, type InboundEnv } from './inbound/factory';
+export {
+  adminConsentUrl,
+  GraphTokenProvider,
+  graphClientState,
+  verifyGraphClientState,
+} from './inbound/graph-auth';
+export { createSubscription, renewSubscription, SUBSCRIPTION_LIFETIME_MS } from './inbound/graph';
+export { ingestEmail, type IngestDeps, type IngestTarget } from './inbound/ingest';
+export type { InboundAttachment, InboundEmail, MailboxPage, MailboxReader } from './inbound/types';

@@ -6,7 +6,7 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** **M5 — Inbound email and the Operations Coordinator** (in progress). M0–M4 complete.
 - **Last verified state:** M4 gate passed and the independent review is fixed (see the M4 log, B48); all checks green locally.
-- **Next concrete step:** M5 task 5: mail ingestion (`email/demo` inbox, `email/graph` with OAuth, delta sync and webhook, `email/gmail`), `mail.sync` job, webhook route.
+- **Next concrete step:** M5 task 6: needs-review list with manual link, linked emails on the shipment detail, link approval picker check.
 
 ## M5 plan — Inbound email and the Operations Coordinator
 
@@ -18,7 +18,7 @@ Gate (11-milestones.md): a golden set of ≥ 100 synthetic emails classified and
 | 2 | Inbound rules: auto-replies, newsletters, free-mail domains, noise attachments, truncation; `message.link_shipment` prompt with the candidates-only post-check; `messages.headers` and `ignored_reason` (migration 0009) | `packages/core/src/inbound.ts`, `packages/ai` | unit | done |
 | 3 | Inbox repository: store once, attachments, thread link, refs lookup, link candidates, sender, apply processing with timeline events, needs-review list, manual link | `packages/db/src/repos/inbox.ts` | integration + isolation | done: `inboxRepo` (10 tests, isolation cases); approved `link_message` uses `linkManually` |
 | 4 | Operations Coordinator pipeline (02 §3.1 steps 1–8): rules → sender → thread → refs → classify → AI link fallback with threshold → needs review → events; `message.received` job (crew role) | `packages/crew/src/operations-coordinator` | integration with the fake provider | done: `processMessage` (17 tests), `@marsa/core/linking` + `thresholds`, `message.received` job (B49) |
-| 5 | Mail ingestion: `email/demo` inbox, `email/graph` (OAuth connect, delta sync, webhook with validation and subscription renewal), `email/gmail` behind config; attachments to storage; sanitised HTML; `mail.sync` and `graph.subscriptions_renew` jobs | `packages/integrations/src/inbound`, `apps/web/app/api/webhooks`, worker | MSW contract + integration (webhook twice → one message) | todo |
+| 5 | Mail ingestion: `email/demo` inbox, `email/graph` (OAuth connect, delta sync, webhook with validation and subscription renewal), `email/gmail` behind config; attachments to storage; sanitised HTML; `mail.sync` and `graph.subscriptions_renew` jobs | `packages/integrations/src/inbound`, `apps/web/app/api/webhooks`, worker | MSW contract + integration (webhook twice → one message) | done: readers (Graph, Gmail), `ingestEmail`, `mail.sync` / `graph.subscriptions_renew` / `mail.batch_summary`, webhook, admin-consent connect, Settings › Connections (B50) |
 | 6 | Needs-review list with manual link (a manual link becomes a memory example); shipment detail linked emails; link approval picker | `apps/web/app/app/inbox` | e2e 1440 + 390 | todo |
 | 7 | Golden set ≥ 100 emails (≥ 15% Arabic or mixed) for classify and link; `message.link_shipment` eval suite; live run ≥ 95% | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | todo |
 | 8 | Gate verification and review ritual | | | todo |
@@ -117,6 +117,8 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 
 - Nothing blocking. Pushing to GitHub is authorised (B8).
 - **Operator alerts:** set `OPERATOR_ALERT_EMAIL` (and later `OPERATOR_ALERT_WHATSAPP`) in production; without it alerts are stored and shown on /ops but not sent.
+- **Microsoft 365 mail (B50):** in the Entra app registration (the one behind `MS_CLIENT_ID`), make it multi-tenant, add the application permissions `Mail.ReadWrite` and `Mail.Send` (Microsoft Graph), and add the redirect URI `{APP_URL}/api/connect/microsoft/callback`. Webhooks need a public https `APP_URL` (production); until then the 2-minute poll reads mail. Live check pending credentials.
+- **Gmail (optional):** `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` for an OAuth client with the `gmail.readonly` scope; no connect screen yet (contract-tested only).
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
