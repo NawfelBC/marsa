@@ -6,7 +6,7 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** **M3 — AI layer and Operator Console foundation** (in progress). M0–M2 complete.
 - **Last verified state:** M2 gate passed; M3 tasks 1–4 merged into main and CI green. Live Gemini calls work (`pnpm ai:smoke --provider=gemini`, models and prices in B42); `pnpm fixtures:record` writes the recordings that offline mode replays (`AI_OFFLINE_MODE=true pnpm ai:smoke`), and a test replays every smoke case with the network blocked.
-- **Next concrete step:** M3 task 7 (`ops.alerts_check` job through internalNotify, the crew "need attention" chip on Mission Control), then task 8 (`pnpm eval` skeleton).
+- **Next concrete step:** M3 task 8 (`pnpm eval` runner skeleton: suites, scorers, eval_runs/results, markdown report), then the gate (task 9) and the review ritual (task 10).
 
 ## M3 plan — AI layer and Operator Console foundation
 
@@ -20,7 +20,7 @@ Gate (11-milestones.md): a real Gemini call and a fake call both appear in the A
 | 4 | Smoke prompt `message.classify` v1 + schema + golden cases + recorded fixtures; offline mode (`AI_OFFLINE_MODE`, tenant `ai_config.offline`) | `packages/ai/prompts`, `packages/fixtures/recordings` | e2e of the pipeline with both providers | done: `createAiRuntime`, `pnpm ai:smoke`, `pnpm fixtures:record`, committed recordings, offline replay test |
 | 5 | Observability writes: `request_log` (mutating requests and errors), `error_events` with fingerprints (route errors, action wrapper, job wrapper), `job_events` in the job runner, trace links | `apps/web`, `apps/worker`, `packages/db` | integration | done: `recordJobEvent`/`recordRequest`/`recordErrorEvent`, fingerprints (`@marsa/observability`), job wrapper (started/succeeded/retrying/failed), `tracedAction`/`tracedRoute` + `onRequestError`, user and tenant on the context |
 | 6 | `/ops` console v1: header (tenant switcher, env badge, search by trace code / ref / quote / invoice / email), overview cards with thresholds, AI calls explorer + detail + replay with side-by-side diff, jobs (tabs, retry, cancel), trace view, errors, audit explorer, request log, worker heartbeats, `/ops/quality` shell | `apps/web/app/ops/*` | e2e | done: `opsConsoleRepo`, `@marsa/jobs`, `replayAiCall`, thresholds and health in `@marsa/core/ops`, all pages, `e2e/ops.spec.ts` |
-| 7 | `ops.alerts_check` job (thresholds §5) with alerts through internalNotify; budget alerts | `apps/worker`, `packages/crew` or `apps/worker/jobs` | integration | todo |
+| 7 | `ops.alerts_check` job (thresholds §5) with alerts through internalNotify; budget alerts | `apps/worker`, `packages/crew` or `apps/worker/jobs` | integration | done: `evaluateAlerts`/`planAlerts` in core, `ops_alerts` (migration 0007), `opsAlertsRepo`, worker job, alerts card on /ops, Mission Control attention chip (`crewNeedingAttention` + `crewOfJob`) |
 | 8 | `pnpm eval` runner skeleton: suites from golden sets, scorers, `eval_runs`/`eval_results`, markdown report in `docs/evals/` | `packages/ai/src/eval` | unit + CI with fake | todo |
 | 9 | Real Gemini call recorded (key in `.env`), visible in the explorer; replay on another version/model | | manual + e2e with fake | todo |
 | 10 | Review ritual | | | todo |
@@ -83,6 +83,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 ## Needs Nawfel
 
 - Nothing blocking. Pushing to GitHub is authorised (B8).
+- **Operator alerts:** set `OPERATOR_ALERT_EMAIL` (and later `OPERATOR_ALERT_WHATSAPP`) in production; without it alerts are stored and shown on /ops but not sent.
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log

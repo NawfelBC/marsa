@@ -1,3 +1,5 @@
+import type { CrewRoleKey } from '@marsa/core/crew';
+
 // Every queue the worker runs (04-architecture §5), with its retry policy. The worker creates the queues
 // from this table, the job wrapper reads the retry limit, and the operator console uses it to tell
 // "retrying" from "failed" and to refuse re-runs that could send twice.
@@ -12,6 +14,8 @@ export interface JobDefinition {
   quiet?: boolean;
   /** Re-running would repeat an external side effect: the console never re-runs it (07 §4.2). */
   noRerun?: boolean;
+  /** The crew member who runs it: a failure shows on Mission Control as "needs attention" (02 §2.4). */
+  crewRoleKey?: CrewRoleKey;
 }
 
 export const JOBS = {
@@ -29,4 +33,9 @@ export function isJobName(name: string): name is JobName {
 
 export function jobDefinition(name: string): JobDefinition | null {
   return isJobName(name) ? JOBS[name] : null;
+}
+
+/** The crew member a job belongs to, or null for system jobs. */
+export function crewOfJob(name: string): CrewRoleKey | null {
+  return jobDefinition(name)?.crewRoleKey ?? null;
 }

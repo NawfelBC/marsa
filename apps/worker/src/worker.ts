@@ -6,9 +6,12 @@ import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } fr
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
+import type { OpsThresholds } from '@marsa/core/ops/alerts';
+import { createNotifier, type NotifierEnv } from '@marsa/integrations';
 import { JOBS, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload } from './job-runner';
+import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 
 export interface WorkerOptions {
@@ -22,6 +25,8 @@ export interface WorkerOptions {
   heartbeatIntervalMs?: number;
   /** Queue polling interval in seconds (default 2). */
   pollingIntervalSeconds?: number;
+  /** Operator alerts (07 §5); off when absent (tests that only need the queue). */
+  alerts?: { notifierEnv: NotifierEnv; appUrl: string; thresholds: OpsThresholds };
 }
 
 export interface Worker {
@@ -77,6 +82,21 @@ export function createWorker(options: WorkerOptions): Worker {
           heartbeatJob({ system, clock, instanceId, startedAt, version: options.version }),
         ),
       };
+      if (options.alerts) {
+        handlers[ALERTS_JOB] = wrapHandler(
+          ALERTS_JOB,
+          { log, system },
+          { retryLimit: JOBS[ALERTS_JOB].retryLimit },
+          alertsCheckJob({
+            system,
+            clock,
+            log,
+            notifier: createNotifier({ db, env: options.alerts.notifierEnv, log }),
+            thresholds: options.alerts.thresholds,
+            appUrl: options.alerts.appUrl,
+          }),
+        );
+      }
       // Every queue exists, so the web app can send to it, even before its handler arrives.
       for (const [name, def] of Object.entries(JOBS) as Array<[JobName, JobDefinition]>) {
         await boss.createQueue(name, { retryLimit: def.retryLimit, expireInSeconds: def.expireInSeconds });

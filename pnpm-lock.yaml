@@ -120,6 +120,9 @@ importers:
       '@marsa/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@marsa/integrations':
+        specifier: workspace:*
+        version: link:../../packages/integrations
       '@marsa/jobs':
         specifier: workspace:*
         version: link:../../packages/jobs

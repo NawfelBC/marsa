@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray } from 'drizzle-orm';
 import { expect, test } from '@playwright/test';
 import { DEMO, linkFromEmail, signIn, signOut, uniqueEmail } from './helpers';
 
@@ -226,6 +226,7 @@ test.describe('invites, password reset and deactivation', () => {
 
 test.describe('operator impersonation (02 §2.1)', () => {
   test('View as shows a banner on every page, is audited, and ends cleanly', async ({ page }) => {
+    const started = new Date(Date.now() - 1000);
     await signIn(page, DEMO.operator);
     await page.getByRole('link', { name: 'Khaleej Cargo Services' }).click();
     await page
@@ -245,9 +246,16 @@ test.describe('operator impersonation (02 §2.1)', () => {
       rawDb(db)
         .select({ action: schema.auditLog.action, actorType: schema.auditLog.actorType })
         .from(schema.auditLog)
-        .where(and(eq(schema.auditLog.actorType, 'operator')))
+        // Other specs write operator audit rows in parallel: only this run's impersonation rows count.
+        .where(
+          and(
+            eq(schema.auditLog.actorType, 'operator'),
+            inArray(schema.auditLog.action, ['operator.impersonation_started', 'operator.impersonation_ended']),
+            gte(schema.auditLog.createdAt, started),
+          ),
+        )
         .orderBy(desc(schema.auditLog.createdAt))
-        .limit(10),
+        .limit(50),
     );
     const actions = audit.map((a) => a.action);
     expect(actions).toContain('operator.impersonation_started');

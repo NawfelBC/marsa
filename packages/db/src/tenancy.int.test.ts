@@ -14,6 +14,7 @@ import {
   checks,
   documentRequirements,
   files,
+  jobEvents,
   memoryItems,
   notifications,
   organizations,
@@ -498,6 +499,21 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await metricsModule.checkedStats(b.scope, day)).mismatches).toBe(0);
       expect((await metricsModule.checkedStats(a.scope, day)).mismatches).toBe(1);
     },
+    crewNeedingAttention: async () => {
+      await unwrap(db).insert(jobEvents).values({
+        tenantId: a.id,
+        jobName: 'test.crew_job',
+        jobId: 'iso-1',
+        status: 'failed',
+        traceId: newTraceId(),
+      });
+      const crewOf = (name: string) =>
+        name === 'test.crew_job' ? ('operations_coordinator' as const) : null;
+      expect(await metricsModule.crewNeedingAttention(b.scope, new Date(), crewOf)).toEqual([]);
+      expect(await metricsModule.crewNeedingAttention(a.scope, new Date(), crewOf)).toEqual([
+        'operations_coordinator',
+      ]);
+    },
     latestCrewActivity: async () => {
       expect(await metricsModule.latestCrewActivity(b.scope)).toEqual([]);
       expect((await metricsModule.latestCrewActivity(a.scope)).map((e) => e.summary)).toEqual([
@@ -561,6 +577,7 @@ const NOT_TENANT_SCOPED = [
   'heartbeatsTableExists',
   'latestHeartbeat',
   'newToken',
+  'opsAlertsRepo',
   'opsConsoleRepo',
   'opsRepo',
   'PASSWORD_MIN_LENGTH',

@@ -6,6 +6,7 @@ export * as filesRepo from './files';
 export * as memoryRepo from './memory';
 export * as notificationsRepo from './notifications';
 export * as opsRepo from './ops';
+export * as opsAlertsRepo from './ops-alerts';
 export * as opsConsoleRepo from './ops-console';
 export * as organizationsRepo from './organizations';
 export * as shipmentsRepo from './shipments';
