@@ -20,7 +20,10 @@
     "./country": "./src/country/ae.ts",
     "./names": "./src/names.ts",
     "./time": "./src/time.ts",
-    "./anchor": "./src/anchor.ts"
+    "./anchor": "./src/anchor.ts",
+    "./metrics": "./src/metrics.ts",
+    "./shipments": "./src/shipments.ts",
+    "./requirements": "./src/requirements.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

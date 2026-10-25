@@ -1,0 +1,196 @@
+import { addDays, localDateString, localParts, weekdayOf, zonedTime } from './time';
+
+// Periods and wording shared by Mission Control, the brief, reports and seed:verify (02 §2.4). Periods are
+// half-open [start, end) and computed in the tenant's time zone; "today" for crew output starts at the
+// tenant's workdayStart (D11), every other "today" at local midnight.
+
+export interface Period {
+  start: Date;
+  end: Date;
+}
+
+export type PeriodKind = 'today' | 'week' | 'month';
+
+function hhmm(instant: Date, timeZone: string): string {
+  const p = localParts(instant, timeZone);
+  return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
+}
+
+/** Local midnight today → now. */
+export function localDay(now: Date, timeZone: string): Period {
+  return { start: zonedTime(localDateString(now, timeZone), '00:00', timeZone), end: now };
+}
+
+/** The tenant's workday start today → now (empty before the workday starts). */
+export function workdaySoFar(now: Date, timeZone: string, workdayStart: string): Period {
+  const start = zonedTime(localDateString(now, timeZone), workdayStart, timeZone);
+  return { start: start < now ? start : now, end: now };
+}
+
+/** The Monday (ISO week start) of a local date. */
+export function weekStartDate(date: string): string {
+  const offset = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(weekdayOf(date));
+  return addDays(date, -offset);
+}
+
+/** The whole local Mon–Sun week containing `now` (used by "arriving this week"). */
+export function calendarWeek(now: Date, timeZone: string): Period {
+  const monday = weekStartDate(localDateString(now, timeZone));
+  return {
+    start: zonedTime(monday, '00:00', timeZone),
+    end: zonedTime(addDays(monday, 7), '00:00', timeZone),
+  };
+}
+
+/**
+ * The crew-output period for the segmented control: Today (from workdayStart), this week so far, this
+ * month so far.
+ */
+export function periodSoFar(kind: PeriodKind, now: Date, timeZone: string, workdayStart: string): Period {
+  const today = localDateString(now, timeZone);
+  if (kind === 'today') return workdaySoFar(now, timeZone, workdayStart);
+  if (kind === 'week') return { start: zonedTime(weekStartDate(today), '00:00', timeZone), end: now };
+  return { start: zonedTime(`${today.slice(0, 8)}01`, '00:00', timeZone), end: now };
+}
+
+/**
+ * The same elapsed window one period earlier, so a partial period is compared like for like: Today vs
+ * the same hours last week ("vs last Tuesday"), this week so far vs the previous week up to the same
+ * weekday and time, this month so far vs the previous month up to the same day (clamped to its length).
+ */
+export function previousPeriod(kind: PeriodKind, period: Period, timeZone: string): Period {
+  if (kind === 'today' || kind === 'week') {
+    return { start: shiftDays(period.start, -7, timeZone), end: shiftDays(period.end, -7, timeZone) };
+  }
+  return { start: shiftMonths(period.start, -1, timeZone), end: shiftMonths(period.end, -1, timeZone) };
+}
+
+function shiftDays(instant: Date, days: number, timeZone: string): Date {
+  return zonedTime(addDays(localDateString(instant, timeZone), days), hhmm(instant, timeZone), timeZone);
+}
+
+function shiftMonths(instant: Date, months: number, timeZone: string): Date {
+  const p = localParts(instant, timeZone);
+  const first = new Date(Date.UTC(p.year, p.month - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  const date = `${first.getUTCFullYear()}-${String(first.getUTCMonth() + 1).padStart(2, '0')}-${String(
+    Math.min(p.day, lastDay),
+  ).padStart(2, '0')}`;
+  return zonedTime(date, hhmm(instant, timeZone), timeZone);
+}
+
+/** "Good morning/afternoon/evening" by local hour: 05–12, 12–17, 17–05. */
+export function greeting(now: Date, timeZone: string): string {
+  const { hour } = localParts(now, timeZone);
+  if (hour >= 5 && hour < 12) return 'Good morning';
+  if (hour >= 12 && hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** "Seven" style words for 0–10, digits (with separators) above. */
+export function countWord(n: number, options: { capitalize?: boolean } = {}): string {
+  if (Number.isInteger(n) && n >= 0 && n <= 10) {
+    const word = WORDS[n]!;
+    return options.capitalize ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+  }
+  return n.toLocaleString('en-US');
+}
+
+/** Elapsed time, compact: "41 s", "12 min", "1 h", "3 h 20 min", "2 d". */
+export function formatDuration(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s} s`;
+  const minutes = Math.floor(s / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return minutes % 60 === 0 ? `${hours} h` : `${hours} h ${minutes % 60} min`;
+  return `${Math.floor(hours / 24)} d`;
+}
+
+/** Age of something for meta lines: "just now", "4 min", "1 h", "2 d" (whole units, rounded down). */
+export function ageLabel(from: Date, now: Date): string {
+  const seconds = Math.floor((now.getTime() - from.getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} h`;
+  return `${Math.floor(hours / 24)} d`;
+}
+
+export function agoLabel(from: Date, now: Date): string {
+  const age = ageLabel(from, now);
+  return age === 'just now' ? age : `${age} ago`;
+}
+
+export function median(values: number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
+}
+
+/** A whole-number percentage, or null when there is nothing to divide by. */
+export function percentOf(part: number, whole: number): number | null {
+  return whole > 0 ? Math.round((part / whole) * 100) : null;
+}
+
+/** Change against the previous value in whole percent; null when there is no previous value. */
+export function deltaPercent(current: number, previous: number): number | null {
+  return previous > 0 ? Math.round(((current - previous) / previous) * 100) : null;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS_LONG = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+const DAY_NAMES: Record<string, string> = {
+  mon: 'Monday',
+  tue: 'Tuesday',
+  wed: 'Wednesday',
+  thu: 'Thursday',
+  fri: 'Friday',
+  sat: 'Saturday',
+  sun: 'Sunday',
+};
+
+/** "29 Oct" in the tenant's time zone. */
+export function shortDate(instant: Date, timeZone: string): string {
+  const p = localParts(instant, timeZone);
+  return `${p.day} ${MONTHS[p.month - 1]}`;
+}
+
+/** "Tuesday, 27 October" in the tenant's time zone. */
+export function longDate(instant: Date, timeZone: string): string {
+  const date = localDateString(instant, timeZone);
+  const p = localParts(instant, timeZone);
+  return `${DAY_NAMES[weekdayOf(date)]}, ${p.day} ${MONTHS_LONG[p.month - 1]}`;
+}
+
+/** Local "HH:mm". */
+export function clockTime(instant: Date, timeZone: string): string {
+  return hhmm(instant, timeZone);
+}
+
+/** The weekday name of an instant ("Tuesday"), for "vs last Tuesday". */
+export function weekdayName(instant: Date, timeZone: string): string {
+  return DAY_NAMES[weekdayOf(localDateString(instant, timeZone))]!;
+}
+
+/** Whether two instants fall on the same local day. */
+export function sameLocalDay(a: Date, b: Date, timeZone: string): boolean {
+  return localDateString(a, timeZone) === localDateString(b, timeZone);
+}
