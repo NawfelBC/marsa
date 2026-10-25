@@ -57,12 +57,16 @@ export interface OperatorDb {
 
 // Process-wide registries: a bundler may load this module more than once (Next bundles route handlers
 // apart from pages), and a handle created by one copy must be usable by the other.
-const registry = globalThis as unknown as {
-  __marsaHandles?: WeakMap<object, Database>;
-  __marsaDbHandles?: WeakMap<Db, DbHandle>;
-};
-const handles = (registry.__marsaHandles ??= new WeakMap<object, Database>());
-const dbHandles = (registry.__marsaDbHandles ??= new WeakMap<Db, DbHandle>());
+// The key is a registered symbol rather than a plain property, so it never shows up in enumeration and
+// only code that deliberately asks for it can find it; packages/db stays the only caller.
+const REGISTRY = Symbol.for('marsa.db.handleRegistry');
+const registry = globalThis as unknown as Record<
+  symbol,
+  { handles: WeakMap<object, Database>; dbHandles: WeakMap<Db, DbHandle> } | undefined
+>;
+const shared = (registry[REGISTRY] ??= { handles: new WeakMap(), dbHandles: new WeakMap() });
+const handles = shared.handles;
+const dbHandles = shared.dbHandles;
 
 function wrap<T extends object>(target: T, database: Database): T {
   handles.set(target, database);

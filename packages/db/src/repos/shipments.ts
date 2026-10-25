@@ -11,7 +11,7 @@ import {
   shipments,
   type ContainerLine,
 } from '../schema';
-import { getTenant } from './tenants';
+import { getRules, getTenant } from './tenants';
 
 export type Shipment = typeof shipments.$inferSelect;
 
@@ -126,20 +126,25 @@ export async function createShipment(
                 .where(tenantWhere(tx, organizations.tenantId, eq(organizations.id, input.customerId)))
             )[0]
           : undefined;
-        const generated = generateRequirements({
-          mode: row!.mode,
-          direction: row!.direction,
-          stage: row!.stage,
-          isInsured: row!.isInsured,
-          isRegulated: row!.isRegulated,
-          weBookedMainFreight: row!.weBookedMainFreight,
-          requiresCertificateOfOrigin: customer?.flags.requiresCertificateOfOrigin === true,
-          originCode: row!.originCode,
-          bookedAt: row!.bookedAt,
-          etd: row!.etd,
-          eta: row!.eta,
-          ata: row!.ata,
-        });
+        // The tenant's own templates (Settings › Documents), defaulting to the country pack.
+        const rules = await getRules(tx);
+        const generated = generateRequirements(
+          {
+            mode: row!.mode,
+            direction: row!.direction,
+            stage: row!.stage,
+            isInsured: row!.isInsured,
+            isRegulated: row!.isRegulated,
+            weBookedMainFreight: row!.weBookedMainFreight,
+            requiresCertificateOfOrigin: customer?.flags.requiresCertificateOfOrigin === true,
+            originCode: row!.originCode,
+            bookedAt: row!.bookedAt,
+            etd: row!.etd,
+            eta: row!.eta,
+            ata: row!.ata,
+          },
+          rules.documents.requirementTemplates,
+        );
         if (generated.length > 0) {
           await unwrap(tx)
             .insert(documentRequirements)

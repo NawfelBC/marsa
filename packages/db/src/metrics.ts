@@ -53,18 +53,20 @@ export async function tasksByCrew(scope: TenantDb, period: Period): Promise<Map<
 export async function crewWorking(
   scope: TenantDb,
   now: Date,
-): Promise<{ hired: number; working: number; continuous: number }> {
+): Promise<{ hired: number; working: number; continuous: number; continuousWorking: number }> {
   const hired = await unwrap(scope)
     .select({ role: tenantCrew.roleKey })
     .from(tenantCrew)
     .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')));
-  if (hired.length === 0) return { hired: 0, working: 0, continuous: 0 };
+  if (hired.length === 0) return { hired: 0, working: 0, continuous: 0, continuousWorking: 0 };
   const recent = await tasksByCrew(scope, { start: new Date(now.getTime() - 60 * 60_000), end: now });
   return {
     hired: hired.length,
     working: hired.filter((h) => (recent.get(h.role) ?? 0) > 0).length,
     // "All N working" compares with the crew that works continuously (scheduled roles excluded, B35).
     continuous: hired.filter((h) => !SCHEDULED_ROLES.includes(h.role)).length,
+    continuousWorking: hired.filter((h) => !SCHEDULED_ROLES.includes(h.role) && (recent.get(h.role) ?? 0) > 0)
+      .length,
   };
 }
 

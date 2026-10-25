@@ -18,7 +18,6 @@ import {
 } from '@marsa/ui';
 import { Box, CircleCheck, Ellipsis, House, ReceiptText } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { appNow } from '@/lib/server';
 import { shellData } from './data';
 import { AvatarMenu, NotificationsMenu } from './menus';
 import { navEntries, type NavKey } from './nav';
@@ -50,8 +49,7 @@ export async function AppScreen(
       },
 ) {
   const { active, mobile } = props;
-  const { user, tenant, pending, unread, notifications } = await shellData();
-  const now = appNow();
+  const { user, tenant, pending, unread, notifications, now } = await shellData();
   const pendingCount = pending.length;
   const nav = navEntries(tenant.package).map((e) => ({
     label: e.label,

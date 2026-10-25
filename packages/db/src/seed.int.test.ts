@@ -1,4 +1,4 @@
-import { CANONICAL_ANCHOR } from '@marsa/core/anchor';
+import { anchorNow, CANONICAL_ANCHOR } from '@marsa/core/anchor';
 import { ALL_DEMO_ORGANIZATIONS, DEMO_TENANT } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -112,6 +112,20 @@ describe('demo seed v2', () => {
     );
     const missing = withTenant.rows.map((r) => r.table_name).filter((t) => !covered.has(t));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('demo clock (09 §1.3)', () => {
+  it('records how far the seeded "today" is from the moment of seeding', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const scope = forTenant(fromHandle(handle), {
+      tenantId: result.tenantId,
+      traceId: newTraceId(),
+      actor: { type: 'system', userId: null, role: null },
+    });
+    const offset = await tenantsRepo.demoClockOffsetMs(scope);
+    const expected = anchorNow(CANONICAL_ANCHOR).getTime() - Date.now();
+    expect(Math.abs(offset! - expected)).toBeLessThan(60_000);
   });
 });
 

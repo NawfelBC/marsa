@@ -10,6 +10,18 @@ const MODES = [
   { value: 'air', label: 'Air' },
   { value: 'road', label: 'Road' },
 ];
+const EQUIPMENT = [
+  { value: '20GP', label: "20' standard" },
+  { value: '40GP', label: "40' standard" },
+  { value: '40HC', label: "40' high cube" },
+  { value: '45HC', label: "45' high cube" },
+  { value: '20RF', label: "20' reefer" },
+  { value: '40RF', label: "40' reefer" },
+  { value: '20OT', label: "20' open top" },
+  { value: '40OT', label: "40' open top" },
+  { value: '20FR', label: "20' flat rack" },
+  { value: '40FR', label: "40' flat rack" },
+];
 const DIRECTIONS = [
   { value: 'import', label: 'Import' },
   { value: 'export', label: 'Export' },
@@ -79,8 +91,16 @@ export function NewShipmentForm({ customers }: { customers: Array<{ value: strin
         <Label label="AWB number" error={e.awbNo}>
           <Input name="awbNo" defaultValue={v('awbNo')} autoComplete="off" inputMode="numeric" />
         </Label>
-        <Label label="Containers" help="Separate several with commas" error={e.containers}>
+        <Label label="Containers" help="Sea only; separate several with commas" error={e.containers}>
           <Input name="containers" defaultValue={v('containers')} autoComplete="off" />
+        </Label>
+        <Label label="Container type" error={e.equipment}>
+          <Select
+            name="equipment"
+            options={EQUIPMENT}
+            placeholder="Pick a type"
+            defaultValue={v('equipment')}
+          />
         </Label>
       </Grid>
       <Label label="Commodity" error={e.commodity}>

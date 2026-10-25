@@ -32,7 +32,7 @@
     "@axe-core/playwright": "4.14.0",
     "@marsa/config": "workspace:*",
     "@marsa/db": "workspace:*",
-    "@marsa/fixtures": "workspace:^",
+    "@marsa/fixtures": "workspace:*",
     "@playwright/test": "1.64.1",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",

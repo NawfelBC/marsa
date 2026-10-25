@@ -1,6 +1,6 @@
 import 'server-only';
 import { systemClock, type Clock } from '@marsa/core/clock';
-import { connect, type Db } from '@marsa/db';
+import { connect, tenantsRepo, type Db, type TenantDb } from '@marsa/db';
 import { createNotifier, createStorage, type FileStorage, type Notifier } from '@marsa/integrations';
 import { env } from './env';
 import { logger } from './logger';
@@ -47,12 +47,15 @@ export function notifier(): Notifier {
 export const clock: Clock = systemClock;
 
 /**
- * The business "now" for screens and metrics: real time, or the instant pinned by APP_NOW (E2E and
- * demo walkthroughs at the canonical anchor; refused in production by the env schema).
+ * The business "now" for screens, metrics and new records: the instant pinned by APP_NOW (E2E and
+ * walkthroughs at the canonical anchor; refused in production), otherwise real time, shifted for a
+ * demo tenant by its seed's clock offset (09 §1.3 "pretend today is a working day").
  */
-export function appNow(): Date {
+export async function businessNow(scope: TenantDb): Promise<Date> {
   const pinned = env().APP_NOW;
-  return pinned ? new Date(pinned) : clock.now();
+  if (pinned) return new Date(pinned);
+  const offset = await tenantsRepo.demoClockOffsetMs(scope);
+  return new Date(clock.now().getTime() + (offset ?? 0));
 }
 
 export { env, logger };

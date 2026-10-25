@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { DEMO_CANONICAL } from '@marsa/fixtures';
+import { and, eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
@@ -161,6 +162,29 @@ test.describe('Shipments list (09 §1.5)', () => {
     expect(await m.locator('table tbody tr td:first-child').allInnerTexts()).toEqual(['KCS-10318']);
     await page.goto('/app/shipments?q=zzz-nothing');
     await expect(m).toContainText('No shipment matches these filters');
+    // Wildcards are searched literally.
+    await page.goto('/app/shipments?q=%25');
+    await expect(m).toContainText('No shipment matches these filters');
+    // Mode + customer + needs attention combine.
+    const alNoor = await withDb(async (db) => {
+      const [row] = await rawDb(db)
+        .select({ id: schema.organizations.id })
+        .from(schema.organizations)
+        .innerJoin(schema.tenants, eq(schema.tenants.id, schema.organizations.tenantId))
+        .where(
+          and(eq(schema.tenants.slug, 'khaleej-cargo'), eq(schema.organizations.name, 'Al Noor Trading LLC')),
+        );
+      return row!.id;
+    });
+    await page.goto(`/app/shipments?mode=sea&customer=${alNoor}&attention=1`);
+    expect(await m.locator('table tbody tr td:first-child').allInnerTexts()).toEqual(['KCS-10318']);
+    await page.goto(`/app/shipments?mode=sea&customer=${alNoor}`);
+    const refs = await m.locator('table tbody tr td:first-child').allInnerTexts();
+    expect(refs).toContain('KCS-10318');
+    expect(refs).toContain('KCS-10322');
+    for (const customer of await m.locator('table tbody tr td:nth-child(2)').allInnerTexts()) {
+      expect(customer).toBe('Al Noor Trading');
+    }
   });
 
   test('exports the current filter to Excel', async ({ page }, info) => {
@@ -177,7 +201,16 @@ test.describe('Shipments list (09 §1.5)', () => {
       if (n > 1) modes.add(String(row.getCell(3).value));
     });
     expect([...modes]).toEqual(['Road']);
-    expect(sheet.rowCount).toBeGreaterThan(5);
+    // Every page of the filter, the same rows as the list.
+    await page.goto('/app/shipments?mode=road');
+    const total = Number(
+      /of (\d+)/.exec(
+        (await main(page)
+          .getByText(/^Showing /)
+          .innerText()) ?? '',
+      )?.[1],
+    );
+    expect(sheet.rowCount - 1).toBe(total);
   });
 });
 
@@ -298,6 +331,59 @@ test.describe('New shipment', () => {
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('Frankfurt → Dubai');
     await expect(m).toContainText('Air waybill');
     await expect(m).toContainText('Commercial invoice');
+  });
+});
+
+test.describe('Package and role rules', () => {
+  test('Quotes is hidden on the Core package', async ({ page }) => {
+    const owner = await withDb(async (db) => {
+      const tenant = await createTestTenant(db, { package: 'core' });
+      return createTestUser(db, tenant.id, {
+        role: 'owner',
+        email: uniqueEmail('core-owner'),
+        password: 'owner-password-123',
+      });
+    });
+    await signedIn(page, owner.email, undefined, 'owner-password-123');
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Shipments' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Quotes' })).toHaveCount(0);
+    expect((await page.goto('/app/quotes'))?.status()).toBe(404);
+  });
+
+  test('money is hidden from operations staff when the tenant says so', async ({ page }) => {
+    const { staff, ref } = await withDb(async (db) => {
+      const tenant = await createTestTenant(db, {
+        settings: { display: { showFinancialsToOperations: false } },
+      });
+      const staffUser = await createTestUser(db, tenant.id, {
+        role: 'staff',
+        department: 'operations',
+        email: uniqueEmail('ops-staff'),
+        password: 'staff-password-123',
+      });
+      const [shipment] = await rawDb(db)
+        .insert(schema.shipments)
+        .values({
+          tenantId: tenant.id,
+          ref: `M-${Date.now()}`,
+          mode: 'air',
+          direction: 'import',
+          stage: 'in_transit',
+        })
+        .returning({ id: schema.shipments.id, ref: schema.shipments.ref });
+      await rawDb(db).insert(schema.shipmentFinancials).values({
+        tenantId: tenant.id,
+        shipmentId: shipment!.id,
+        billedTotalMinor: 100_000,
+        costTotalMinor: 80_000,
+        marginMinor: 20_000,
+      });
+      return { staff: staffUser, ref: shipment!.ref };
+    });
+    await signedIn(page, staff.email, `/app/shipments/${ref}`, 'staff-password-123');
+    await expect(main(page).getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByText('Money on this shipment')).toHaveCount(0);
   });
 });
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   documentCounts,
+  grossMarginPercent,
   documentOrder,
   documentTitle,
   equipmentLabel,
@@ -207,13 +208,13 @@ describe('shipmentState (09 §1.5 page 1)', () => {
       status: 'missing',
       dueAt: d('2026-10-25'),
     });
-    // Papers not due yet do not make a flagged shipment urgent (KCS-10349 stays a low-severity mismatch).
+    // Papers not due yet are not the reason; the flag alone keeps it in "needs attention".
     expect(
       shipmentState(
         { ...base, statusFlag: 'attention', requirements: [{ ...missing, dueAt: d('2026-11-05') }] },
         TZ,
       ).urgency,
-    ).toBeNull();
+    ).toBe(4);
     expect(shipmentState({ ...base, statusFlag: 'attention', requirements: [missing] }, TZ)).toMatchObject({
       label: 'Customs papers',
       needs: 'Customs papers requested',
@@ -248,8 +249,10 @@ describe('shipmentState (09 §1.5 page 1)', () => {
         TZ,
       ),
     ).toMatchObject({ label: 'Waiting for shipper', handledBy: 'shipment_controller' });
-    // A blocked flag without an overdue document falls through to the next rule.
-    expect(shipmentState({ ...base, statusFlag: 'blocked', requirements: [] }, TZ).label).toBe('On track');
+    // A blocked flag without an overdue document still needs attention.
+    expect(shipmentState({ ...base, statusFlag: 'blocked', requirements: [] }, TZ).label).toBe(
+      'Needs attention',
+    );
   });
 
   it('counts received of required documents, ignoring waived ones', () => {
@@ -421,5 +424,88 @@ describe('document titles and order', () => {
       .sort((a, b) => documentOrder(a) - documentOrder(b));
     expect(sorted).toEqual(['bill_of_lading', 'commercial_invoice', 'arrival_notice', 'tender']);
     expect(documentOrder('bill_of_lading', true)).toBeLessThan(documentOrder('bill_of_lading', false));
+  });
+});
+
+describe('shipmentState edge cases (M2 review)', () => {
+  const base: ShipmentStateInput = {
+    stage: 'in_transit',
+    statusFlag: 'ok',
+    requirements: [],
+    openMismatches: [],
+    pendingApprovals: [],
+    ata: null,
+    now,
+  };
+  const ci = req({
+    docType: 'commercial_invoice',
+    label: 'Commercial invoice',
+    status: 'missing',
+    dueAt: d('2026-10-26'),
+  });
+  const dO = req({ docType: 'delivery_order', label: 'Delivery order', status: 'missing', dueAt: null });
+
+  it('keeps a pending approval on a blocked shipment whose papers are not due yet', () => {
+    const s = shipmentState(
+      {
+        ...base,
+        statusFlag: 'blocked',
+        requirements: [{ ...ci, dueAt: d('2026-11-05') }],
+        pendingApprovals: [{ kind: 'send_chase', crewRoleKey: 'shipment_controller' }],
+      },
+      TZ,
+    );
+    expect(s).toMatchObject({ label: 'Chase awaiting approval', urgency: 3 });
+  });
+
+  it('keeps a flagged shipment with nothing else in "needs attention"', () => {
+    expect(shipmentState({ ...base, statusFlag: 'attention' }, TZ)).toMatchObject({
+      label: 'Needs attention',
+      tone: 'warn',
+      urgency: 4,
+    });
+    expect(shipmentState({ ...base, statusFlag: 'blocked' }, TZ)).toMatchObject({ tone: 'crit', urgency: 4 });
+  });
+
+  it('shows overdue paperwork on an unflagged shipment without making it urgent', () => {
+    expect(shipmentState({ ...base, requirements: [ci] }, TZ)).toMatchObject({
+      label: 'Invoice overdue',
+      urgency: 5,
+    });
+  });
+
+  it('does not depend on the order requirements arrive in', () => {
+    const one = shipmentState({ ...base, statusFlag: 'blocked', requirements: [dO, ci] }, TZ);
+    const two = shipmentState({ ...base, statusFlag: 'blocked', requirements: [ci, dO] }, TZ);
+    expect(one).toEqual(two);
+    const journey = (reqs: RequirementLike[]) =>
+      journeySteps(
+        {
+          mode: 'sea_fcl',
+          direction: 'import',
+          stage: 'in_transit',
+          bookedAt: null,
+          atd: null,
+          etd: null,
+          eta: null,
+          ata: null,
+          originName: 'A',
+          destinationName: 'B',
+          carrierName: null,
+          deliveryPlace: null,
+          currentLocation: null,
+          requirements: reqs.map((r) => ({ ...r, requiredForStage: 'customs' as const })),
+          now,
+        },
+        TZ,
+      )[4]!.detail;
+    expect(journey([dO, ci])).toBe('needs invoice');
+    expect(journey([ci, dO])).toBe('needs invoice');
+  });
+
+  it('computes the gross margin on revenue', () => {
+    expect(grossMarginPercent(1_425_000, 1_198_000)).toBe(15.9);
+    expect(grossMarginPercent(0, 100)).toBeNull();
+    expect(grossMarginPercent(1000, 1100)).toBe(-10);
   });
 });

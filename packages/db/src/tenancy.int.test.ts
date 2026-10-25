@@ -159,6 +159,10 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.tenantsRepo.listCrew(a.scope)).every((r) => r.tenantId === a.id)).toBe(true);
     },
     listConnections: async () => expect(await repos.tenantsRepo.listConnections(b.scope)).toEqual([]),
+    demoClockOffsetMs: async () => {
+      // Non-demo tenants have no demo clock, whatever another tenant's seed recorded.
+      expect(await repos.tenantsRepo.demoClockOffsetMs(b.scope)).toBeNull();
+    },
   },
   usersRepo: {
     listUsers: async () => {
@@ -368,11 +372,13 @@ const CASES: Record<string, Record<string, Case>> = {
         hired: 2,
         working: 0,
         continuous: 2,
+        continuousWorking: 0,
       });
       expect(await metricsModule.crewWorking(a.scope, new Date(Date.now() + 1000))).toEqual({
         hired: 2,
         working: 1,
         continuous: 2,
+        continuousWorking: 1,
       });
     },
     approvedWithoutEdits: async () =>

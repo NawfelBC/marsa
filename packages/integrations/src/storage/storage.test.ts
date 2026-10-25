@@ -31,7 +31,7 @@ describe.each([
 
   it('refuses keys that could leave the storage root', async () => {
     const storage = await make();
-    for (const key of ['../etc/passwd', '/abs/path', 'a/../../b', 'a//b', '']) {
+    for (const key of ['../etc/passwd', '/abs/path', 'a/../../b', 'a//b', '', 'a/b.pdf.type']) {
       await expect(storage.put(key, new Uint8Array(), 'text/plain')).rejects.toThrow(/Unsafe storage key/);
     }
   });

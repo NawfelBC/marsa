@@ -9,6 +9,8 @@ import { getCurrentUser, scopeFor } from '@/lib/session';
 // Authenticated file download (02 §2.6): the file must belong to the signed-in user's tenant (or the
 // tenant an operator is viewing); anything else is a 404, never a hint that it exists.
 
+const INLINE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'image/webp']);
+
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
 export function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -31,11 +33,16 @@ export function GET(_request: NextRequest, { params }: { params: Promise<{ id: s
         contentType: 'application/pdf',
       };
     }
-    const safeName = file.filename.replace(/[^A-Za-z0-9._-]/g, '_');
+    // Only types a browser shows safely are inline; anything else (HTML, SVG, scripts in attachments)
+    // downloads, and the sandbox policy stops a document from running on the app origin.
+    const inline = INLINE_TYPES.has(object.contentType);
+    const ascii = file.filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
     return new Response(object.bytes as BodyInit, {
       headers: {
-        'content-type': object.contentType,
-        'content-disposition': `inline; filename="${safeName}"`,
+        'content-type': inline ? object.contentType : 'application/octet-stream',
+        'content-disposition': `${inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+        'content-security-policy':
+          "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
         'cache-control': 'private, no-store',
         'x-content-type-options': 'nosniff',
       },

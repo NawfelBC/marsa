@@ -1,5 +1,6 @@
 import { CANONICAL_ANCHOR } from '@marsa/core/anchor';
 import { loadEnv } from '@marsa/core/env';
+import { weekdayOf } from '@marsa/core/time';
 import { createLogger } from '@marsa/observability';
 import { createDb } from '../client';
 import { verifyDemoSeed } from '../seed/verify';
@@ -20,6 +21,12 @@ const url = process.argv.includes('--test')
 const handle = createDb(url, { max: 2, applicationName: 'marsa-seed-verify' });
 try {
   const { anchor, differences } = await verifyDemoSeed(handle);
+  if (weekdayOf(anchor.date) !== weekdayOf(CANONICAL_ANCHOR.date)) {
+    log.warn(
+      { event: 'seed.verify.anchor', anchor },
+      `Seeded on a ${weekdayOf(anchor.date)}; the canonical week figures assume a Tuesday. Week-based differences below may only reflect the weekday.`,
+    );
+  }
   if (anchor.time !== CANONICAL_ANCHOR.time) {
     log.warn(
       { event: 'seed.verify.anchor', anchor },
