@@ -96,13 +96,19 @@ test.describe('Document cross-check (KCS-10342)', () => {
     ).toEqual([]);
   });
 
-  test('a check row id opens the same view; Mission Control’s mismatch opens it', async ({ page }, info) => {
+  test('a check row id opens the same view; the shipment and Mission Control lead to it', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     const { approvalId, checkId } = await kcs();
     await signedIn(page, DEMO.faisal, `/app/checks/${checkId}`);
     await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(
       '1 mismatch before the B/L is final',
     );
+    await page.goto('/app/shipments/KCS-10342');
+    const line = main(page).getByRole('link', { name: /Document cross-check: 11 of 12 fields match/ });
+    await expect(line).toContainText('1 mismatch');
+    await expect(line).toHaveAttribute('href', `/app/checks/${checkId}`);
     await page.goto('/app');
     await expect(main(page).getByRole('link', { name: 'Compare documents' }).first()).toHaveAttribute(
       'href',

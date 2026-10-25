@@ -1,6 +1,7 @@
 import { AE } from '@marsa/core/country';
 import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
+import { formatContainerNumber } from '@marsa/core/shipments';
 import { approvalsRepo, documentsRepo, organizationsRepo, shipmentsRepo, tenantsRepo } from '@marsa/db';
 import {
   Button,
@@ -28,10 +29,6 @@ export const metadata: Metadata = { title: 'Document cross-check' };
 // The Document cross-check (02 §2.7, DocumentCheck mockup): every compared field across the shipment's
 // documents, the evidence lines from each document, and the fix in one click. The `[id]` is the
 // `resolve_mismatch` approval or one of the check rows. Results come only from `checks` rows.
-
-/** "MSKU 4821930", as the mockup writes container numbers in running text. */
-const spaced = (container: string) =>
-  /^[A-Z]{4}\d{7}$/.test(container) ? `${container.slice(0, 4)} ${container.slice(4)}` : container;
 
 const ISSUER: Record<string, string> = {
   bill_of_lading: 'carrier',
@@ -292,7 +289,7 @@ export default async function DocumentCheckPage({
                   {container ? (
                     <>
                       {' · container '}
-                      <span className="m-mono">{spaced(container)}</span>
+                      <span className="m-mono">{formatContainerNumber(container)}</span>
                     </>
                   ) : null}
                 </p>
@@ -341,7 +338,7 @@ export default async function DocumentCheckPage({
               context={[customer ? displayOrganizationName(customer.name) : null, route]
                 .filter(Boolean)
                 .join(' · ')}
-              container={container ? spaced(container) : null}
+              container={container ? formatContainerNumber(container) : null}
               docWord={docWord}
             />
             {suggestion}

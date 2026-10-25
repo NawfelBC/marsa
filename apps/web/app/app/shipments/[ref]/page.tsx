@@ -13,7 +13,7 @@ import {
   type JourneyStep,
   type RequirementLine,
 } from '@marsa/core/shipments';
-import { shipmentViewsRepo, tenantsRepo } from '@marsa/db';
+import { documentsRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import {
   Breadcrumbs,
   Button,
@@ -135,7 +135,10 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
   const tz = tenant.timezone;
   const detail = await shipmentViewsRepo.detail(scope, ref, { now, timeZone: tz });
   if (!detail) notFound();
-  const connections = await tenantsRepo.listConnections(scope);
+  const [connections, checkRows] = await Promise.all([
+    tenantsRepo.listConnections(scope),
+    documentsRepo.crossCheckRows(scope, detail.shipment.id),
+  ]);
 
   const {
     shipment,
@@ -163,6 +166,27 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     (rules.display.showFinancialsToOperations ||
       !(user.role === 'staff' && user.department === 'operations'));
   const required = row.documents.required;
+  // The Documentation Officer's cross-check of these documents (02 §2.7), when there is one.
+  const compared = checkRows.filter((c) => c.field !== 'shipment_reference');
+  const crossCheck =
+    compared.length > 0
+      ? {
+          href: `/app/checks/${(checkRows.find((c) => c.status === 'open' && c.result === 'fail') ?? checkRows[0])!.id}`,
+          matches: compared.filter((c) => (c.details.currentResult ?? c.result) === 'pass').length,
+          fields: compared.length,
+          open: checkRows.filter((c) => c.status === 'open' && c.result === 'fail').length,
+        }
+      : null;
+  const crossCheckLine = crossCheck ? (
+    <a href={crossCheck.href} className="m-cluster" style={{ gap: 8, fontSize: 13.5 }}>
+      Document cross-check: {crossCheck.matches} of {crossCheck.fields} fields match
+      {crossCheck.open > 0 ? (
+        <Chip tone="warn" dot>
+          {crossCheck.open} mismatch{crossCheck.open === 1 ? '' : 'es'}
+        </Chip>
+      ) : null}
+    </a>
+  ) : null;
   const docsPercent = required > 0 ? Math.round((row.documents.received / required) * 100) : 0;
   const keyStep = row.keyDate;
   const transit = detail.journey.find((s) => s.key === 'transit');
@@ -385,6 +409,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
               }
             />
             <Progress thin value={docsPercent} label="Documents received" />
+            {crossCheckLine}
             {requirements.length === 0 ? (
               <EmptyState>No document requirements for this shipment.</EmptyState>
             ) : (
@@ -551,6 +576,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
         aside={<span className="mm-meta">{`${row.documents.received} of ${required} received`}</span>}
       >
         <Progress thin value={docsPercent} label="Documents received" />
+        {crossCheckLine}
         <div className="m-stack" style={{ gap: 8 }}>
           {documentRows}
           {otherRows}
