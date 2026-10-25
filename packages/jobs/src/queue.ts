@@ -1,6 +1,6 @@
 import { getContext } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
-import { JOBS, type JobName } from './registry';
+import { JOBS, type JobDefinition, type JobName } from './registry';
 
 // Sending jobs from web and worker (07 §1.2): every payload carries the current traceId, tenant and
 // parent job, so a job's work shares the trace of what caused it. The web app's client neither runs
@@ -15,7 +15,12 @@ export interface JobContext {
 }
 
 export interface SendOptions {
+  /**
+   * With `singletonSeconds`, at most one job per key is queued in each window (pg-boss throttling). On
+   * our standard queues a key alone deduplicates nothing.
+   */
   singletonKey?: string;
+  singletonSeconds?: number;
   startAfterSeconds?: number;
   /** Starts a new trace instead of inheriting the current one. */
   newTrace?: { traceId: string; causedByTraceId: string };
@@ -43,6 +48,17 @@ export function jobContext(options: SendOptions = {}): JobContext {
   return { traceId: ctx.traceId, tenantId: ctx.tenantId ?? null, parentJobId: ctx.job?.id ?? null };
 }
 
+/** The retry and expiry policy of a queue, from the registry (used when creating and sending). */
+export function queuePolicy(name: JobName) {
+  const def: JobDefinition = JOBS[name];
+  return {
+    retryLimit: def.retryLimit,
+    expireInSeconds: def.expireInSeconds,
+    ...(def.retryDelay !== undefined ? { retryDelay: def.retryDelay } : {}),
+    ...(def.retryBackoff !== undefined ? { retryBackoff: def.retryBackoff } : {}),
+  };
+}
+
 /** pg-boss types its command results as `{}`; at runtime they report how many jobs changed. */
 function affectedOf(result: unknown): number {
   const affected = (result as { affected?: unknown } | null)?.affected;
@@ -66,12 +82,7 @@ export function createQueue(options: { connectionString: string; applicationName
     if (!created.has(name)) {
       created.set(
         name,
-        boss
-          .createQueue(name, {
-            retryLimit: JOBS[name].retryLimit,
-            expireInSeconds: JOBS[name].expireInSeconds,
-          })
-          .catch(() => undefined),
+        boss.createQueue(name, queuePolicy(name)).catch(() => undefined),
       );
     }
     return created.get(name)!;
@@ -87,9 +98,9 @@ export function createQueue(options: { connectionString: string; applicationName
         name,
         { ...rest, ...ctx },
         {
-          retryLimit: JOBS[name].retryLimit,
-          expireInSeconds: JOBS[name].expireInSeconds,
+          ...queuePolicy(name),
           singletonKey: sendOptions.singletonKey,
+          singletonSeconds: sendOptions.singletonSeconds,
           startAfter: sendOptions.startAfterSeconds,
         },
       );

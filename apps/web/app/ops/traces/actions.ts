@@ -57,6 +57,7 @@ export const rerunJobAction = tracedAction(async (formData: FormData) => {
     const sent = await queue().send(name, payload, {
       // One re-run of a job at a time: a double-click queues it once.
       singletonKey: `rerun:${job.id}`,
+      singletonSeconds: 60,
       newTrace: { traceId, causedByTraceId: oldTrace ?? '' },
     });
     if (!sent) return;

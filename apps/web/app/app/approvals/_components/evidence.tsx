@@ -80,6 +80,13 @@ export function QuoteFields({ detail }: { detail: Detail }) {
   );
 }
 
+/** Every cost line across the options, in order of first appearance: options may differ in lines. */
+function lineLabels(options: Option[]): Array<{ label: string; basis: string }> {
+  const seen = new Map<string, string>();
+  for (const o of options) for (const l of o.lines ?? []) if (!seen.has(l.label)) seen.set(l.label, l.basis);
+  return [...seen].map(([label, basis]) => ({ label, basis }));
+}
+
 export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone: string }) {
   const options = (detail.quote?.options ?? []) as Option[];
   if (options.length === 0 || !options[0]?.lines) return null;
@@ -101,11 +108,11 @@ export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone:
     kind: 'line' | 'cost' | 'price';
   };
   const rows: Row[] = [
-    ...options[0].lines.map((line, i): Row => ({
+    ...lineLabels(options).map((line, i): Row => ({
       key: `l${i}`,
       label: line.label,
       basis: line.basis,
-      values: options.map((o) => o.lines?.[i]?.costMinor ?? null),
+      values: options.map((o) => o.lines?.find((l) => l.label === line.label)?.costMinor ?? null),
       kind: 'line',
     })),
     { key: 'cost', label: 'Cost', basis: '', values: options.map((o) => o.costMinor ?? null), kind: 'cost' },
@@ -149,6 +156,7 @@ export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone:
                 </span>
               ),
               align: 'right' as const,
+              highlight: Boolean(recommended && o.id === recommended),
               render: (r: Row) => {
                 const v = r.values[i];
                 const text = v === null || v === undefined ? '—' : formatAmount(v, currency);
@@ -207,8 +215,11 @@ export function CompactBreakdown({ detail, timeZone }: { detail: Detail; timeZon
         </span>
       </div>
       <Card>
-        {options[0].lines.map((line, i) =>
-          row(`${line.label} · ${line.basis}`, joined(options.map((o) => o.lines?.[i]?.costMinor))),
+        {lineLabels(options).map((line) =>
+          row(
+            `${line.label} · ${line.basis}`,
+            joined(options.map((o) => o.lines?.find((l) => l.label === line.label)?.costMinor)),
+          ),
         )}
         {row('Cost', joined(options.map((o) => o.costMinor)))}
         {row('Price to customer', joined(options.map((o) => o.totalMinor)), true)}

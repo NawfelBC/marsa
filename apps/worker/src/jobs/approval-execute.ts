@@ -1,4 +1,4 @@
-import { outboundMessages, type MessageDraft } from '@marsa/core/approval-kinds';
+import { outboundMessages, parsePayload, type MessageDraft } from '@marsa/core/approval-kinds';
 import type { Clock } from '@marsa/core/clock';
 import {
   approvalsRepo,
@@ -38,7 +38,7 @@ export class PermanentFailure extends Error {}
 
 export interface ExecuteDeps {
   db: Db;
-  env: OutboundEnv;
+  env: OutboundEnv & { APP_NOW?: string | undefined };
   storage: FileStorage;
   notifier: Notifier;
   clock: Clock;
@@ -66,7 +66,14 @@ async function sendOne(
   deps: ExecuteDeps,
   adapters: OutboundAdapters,
   draft: MessageDraft,
-  context: { approvalId: string; seq: number; shipmentId: string | null; organizationId: string | null },
+  context: {
+    approvalId: string;
+    seq: number;
+    shipmentId: string | null;
+    organizationId: string | null;
+    /** A later attempt: the provider may already have the message (02 §4.5). */
+    checkSent: boolean;
+  },
 ) {
   const key = `${context.approvalId}:${context.seq}`;
   if (draft.channel === 'email') {
@@ -85,7 +92,7 @@ async function sendOne(
     return {
       adapter: adapters.email.adapter,
       channel: 'email' as const,
-      result: await adapters.email.send(email, key),
+      result: await adapters.email.send(email, key, { checkSent: context.checkSent }),
     };
   }
   if (!adapters.whatsapp)
@@ -100,9 +107,11 @@ async function sendOne(
 export function approvalExecuteJob(deps: ExecuteDeps) {
   return async (job: Job<unknown>): Promise<void> => {
     const data = Payload.parse(job.data);
-    const now = deps.clock.now();
     const system = forTenant(deps.db, systemContext(data.tenantId, data.traceId));
-    const approval = await approvalsRepo.claimForExecution(system, data.approvalId, now);
+    // Bookkeeping (claims, recovery) runs on real time; what users see (sent at) on the business clock,
+    // the same one the decision used (a demo tenant runs behind real time, 09 §1.3).
+    const businessNow = () => tenantsRepo.businessNow(system, deps.clock.now(), deps.env.APP_NOW);
+    const approval = await approvalsRepo.claimForExecution(system, data.approvalId, deps.clock.now());
     if (!approval) {
       // Already executed, executing elsewhere, copied, rejected or cancelled: nothing to do.
       deps.log.info({ event: 'approval.execute.skipped', approvalId: data.approvalId });
@@ -111,6 +120,14 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
     // Audit rows are written as the crew member whose draft this was.
     const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, approval.crewRoleKey));
     try {
+      // 04 §5: the crew member's mode at the moment of sending decides, not the one at approval.
+      const mode = await tenantsRepo.crewMode(scope, approval.crewRoleKey);
+      if (mode === 'draft_only') {
+        await approvalsRepo.markCopiedAtExecution(scope, approval.id, deps.clock.now());
+        deps.log.info({ event: 'approval.execute.copied', approvalId: approval.id });
+        return;
+      }
+      if (mode === 'off') throw new PermanentFailure('This crew member is switched off: nothing was sent');
       let result: Record<string, unknown>;
       let summary: string;
       if (approval.kind === 'link_message') {
@@ -125,15 +142,18 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         result = { linked: chosen };
         summary = `Linked the email as approved in “${approval.title}”`;
       } else {
+        const parsed = parsePayload(approval.kind, approval.payload);
+        if (!parsed.ok) throw new PermanentFailure('The approved draft is not valid any more');
         const drafts = outboundMessages(approval.kind, approval.payload);
         if (drafts.length === 0)
           throw new PermanentFailure(`“${approval.kind}” approvals cannot be executed yet`);
         const tenant = await tenantsRepo.getTenant(scope);
+        const offsetMs = (await businessNow()).getTime() - deps.clock.now().getTime();
         const adapters = await createOutboundAdapters({
           scope,
           isDemo: tenant.isDemo,
           env: deps.env,
-          now: () => deps.clock.now(),
+          now: () => new Date(deps.clock.now().getTime() + offsetMs),
         });
         const done = new Set((await approvalsRepo.sentMessages(scope, approval.id)).map((m) => m.seq));
         let sent = 0;
@@ -144,6 +164,7 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
             seq,
             shipmentId: approval.shipmentId,
             organizationId: approval.organizationId,
+            checkSent: approval.attempts > 1,
           });
           if (!outcome.result.ok) {
             await approvalsRepo.recordOutbound(scope, {
@@ -167,14 +188,14 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
             externalId: outcome.result.value.externalId,
             messageId: outcome.result.value.messageId,
             status: 'sent',
-            sentAt: deps.clock.now(),
+            sentAt: await businessNow(),
           });
           sent++;
         }
         result = { sent: drafts.length, sentThisAttempt: sent };
         summary = `Sent “${approval.title}”`;
       }
-      await approvalsRepo.markExecuted(scope, approval.id, result, deps.clock.now(), summary);
+      await approvalsRepo.markExecuted(scope, approval.id, result, await businessNow(), summary);
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const final = error instanceof PermanentFailure || job.retryCount >= deps.retryLimit;

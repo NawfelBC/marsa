@@ -51,6 +51,10 @@ export interface WorkbenchProps {
   notice?: string | null;
   /** Phone: secondary actions under the draft (the sticky bar keeps Edit and Approve only). */
   mobileExtraActions?: ReactNode;
+  /** Open failed checks the user confirms with "Approve anyway?" (02 §2.5.2). */
+  failedChecks: string[];
+  /** A link approval: the shipments to choose from (02 §3.1 step 7, "pick one"). */
+  linkChoices?: Array<{ id: string; label: string }>;
 }
 
 const LANGUAGE = { en: 'English', ar: 'Arabic' } as const;
@@ -65,6 +69,10 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const [reason, setReason] = useState<string>(REASONS[0].key);
   const [note, setNote] = useState('');
   const [confirming, setConfirming] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [chosen, setChosen] = useState<string | null>(
+    typeof props.payload?.chosenShipmentId === 'string' ? props.payload.chosenShipmentId : null,
+  );
   const [approveState, approve, approving] = useActionState<DecisionState, FormData>(approveAction, {
     error: null,
   });
@@ -74,19 +82,36 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const [retryState, retry, retrying] = useActionState<DecisionState, FormData>(retryAction, { error: null });
   const approveForm = useRef<HTMLFormElement>(null);
   const confirmed = useRef<HTMLInputElement>(null);
+  const checksConfirmed = useRef<HTMLInputElement>(null);
+  // The server asks too (the checks may have changed since the page loaded): its answer opens the
+  // dialog until the user closes it.
+  const serverAsks = approveState.confirmChecks ?? null;
+  const [answered, setAnswered] = useState<DecisionState | null>(null);
+  const checksOpen = checking || (serverAsks !== null && answered !== approveState);
+  const closeChecks = () => {
+    setChecking(false);
+    setAnswered(approveState);
+  };
+  // Ids only on the desktop layout (keyboard shortcuts): both layouts are in the DOM at once.
+  const idOf = (name: string) => (props.variant === 'desktop' ? name : undefined);
 
   const changed =
     message !== null &&
     (body !== message.body || (message.channel === 'email' && subject !== message.subject));
+  const linkChanged = props.linkChoices !== undefined && chosen !== (props.payload?.chosenShipmentId ?? null);
   const editedPayload =
-    changed && props.payload
-      ? JSON.stringify(
-          editMessage(
-            props.payload,
-            message.channel === 'email' ? { ...message, subject, body } : { ...message, body },
-          ),
-        )
+    (changed || linkChanged) && props.payload
+      ? JSON.stringify({
+          ...(changed && message
+            ? editMessage(
+                props.payload,
+                message.channel === 'email' ? { ...message, subject, body } : { ...message, body },
+              )
+            : props.payload),
+          ...(props.linkChoices ? { chosenShipmentId: chosen } : {}),
+        })
       : '';
+  const needsChoice = props.linkChoices !== undefined && chosen === null;
   const pending = props.status === 'pending';
   const copyMode = props.crewMode === 'draft_only';
   const label = copyMode
@@ -103,7 +128,16 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         // Copying can be refused by the browser; the decision is still recorded as copied.
       }
     }
-    if (props.actingAs) {
+    proceed(false);
+  };
+
+  // Failed checks first ("Approve anyway?"), then the operator's confirmation, then the decision.
+  const proceed = (checksDone: boolean) => {
+    if (!checksDone && props.failedChecks.length > 0 && checksConfirmed.current?.value !== 'true') {
+      setChecking(true);
+      return;
+    }
+    if (props.actingAs && confirmed.current?.value !== 'true') {
       setConfirming(true);
       return;
     }
@@ -115,7 +149,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       {props.variant === 'desktop' ? props.extraActions : null}
       {message ? (
         <Button
-          id="approval-edit"
+          id={idOf('approval-edit')}
           variant={props.variant === 'mobile' ? 'secondary' : 'secondary'}
           size="lg"
           aria-keyshortcuts="e"
@@ -129,7 +163,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       ) : null}
       {props.variant === 'desktop' ? (
         <Button
-          id="approval-reject"
+          id={idOf('approval-reject')}
           variant="ghost"
           size="lg"
           aria-keyshortcuts="r"
@@ -139,23 +173,27 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         </Button>
       ) : null}
       <Button
-        id="approval-approve"
+        id={idOf('approval-approve')}
         variant="primary"
         size="lg"
         aria-keyshortcuts="a"
         loading={approving}
-        disabled={!props.decidable}
-        disabledReason={props.blockedReason ?? undefined}
+        disabled={!props.decidable || needsChoice}
+        disabledReason={
+          props.blockedReason ?? (needsChoice ? 'Pick the shipment this email belongs to.' : undefined)
+        }
         onClick={onPrimary}
       >
         {label}
       </Button>
     </>
   ) : props.status === 'failed' ? (
-    <form action={retry}>
+    <form action={retry} className="m-cluster" style={{ gap: 8 }}>
       <input type="hidden" name="id" value={props.id} />
+      <input type="hidden" name="checksConfirmed" value={retryState.confirmChecks ? 'true' : 'false'} />
+      {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="sending" /> : null}
       <Button type="submit" variant="primary" size="lg" loading={retrying}>
-        Retry
+        {retryState.confirmChecks ? 'Retry anyway' : 'Retry'}
       </Button>
     </form>
   ) : props.statusText ? (
@@ -173,7 +211,9 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     </Chip>
   ) : null;
 
-  const errors = [approveState.error, rejectState.error, retryState.error].filter(Boolean);
+  const errors = [approveState.error, rejectState.error, retryState.error, retryState.confirmChecks].filter(
+    Boolean,
+  );
   const header = (
     <Card glow className="m-pad" as="section" aria-label={props.title}>
       <div
@@ -223,6 +263,29 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       ))}
     </Card>
   );
+
+  const picker = props.linkChoices ? (
+    <Card as="section" aria-label="Which shipment">
+      <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
+        <legend className="m-h3" style={{ marginBottom: 6 }}>
+          Which shipment is this email about?
+        </legend>
+        {props.linkChoices.map((c) => (
+          <label key={c.id} className="m-cluster" style={{ gap: 8 }}>
+            <input
+              type="radio"
+              name={`link-${props.variant}`}
+              value={c.id}
+              checked={chosen === c.id}
+              disabled={!pending || !props.decidable}
+              onChange={() => setChosen(c.id)}
+            />
+            <span className="m-mono">{c.label}</span>
+          </label>
+        ))}
+      </fieldset>
+    </Card>
+  ) : null;
 
   const draft = message ? (
     <Card as="section" aria-label="Draft">
@@ -275,7 +338,31 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         <input type="hidden" name="next" value={props.nextHref} />
         <input type="hidden" name="editedPayload" value={editedPayload} />
         <input ref={confirmed} type="hidden" name="operatorConfirmed" value="false" />
+        <input ref={checksConfirmed} type="hidden" name="checksConfirmed" value="false" />
       </form>
+      <Dialog
+        open={checksOpen}
+        onClose={closeChecks}
+        title="Approve anyway?"
+        description={serverAsks ?? `${props.failedChecks.join('; ')}.`}
+        actions={
+          <>
+            <Button variant="ghost" onClick={closeChecks}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                if (checksConfirmed.current) checksConfirmed.current.value = 'true';
+                closeChecks();
+                proceed(true);
+              }}
+            >
+              Approve anyway
+            </Button>
+          </>
+        }
+      />
       <Dialog
         open={rejecting}
         onClose={() => setRejecting(false)}
@@ -285,7 +372,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         <form action={reject}>
           <input type="hidden" name="id" value={props.id} />
           <input type="hidden" name="next" value={props.nextHref} />
-          <input type="hidden" name="operatorConfirmed" value={props.actingAs ? 'true' : 'false'} />
+          {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="deciding" /> : null}
           <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: '0 0 12px' }}>
             <legend className="m-sr">Reason</legend>
             {REASONS.map((r) => (
@@ -356,6 +443,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       <>
         {header}
         {props.mobileBefore}
+        {picker}
         {draft}
         {pending ? (
           <div className="m-cluster" style={{ gap: 8 }}>
@@ -380,6 +468,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
         <div style={{ flex: '3 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {props.main}
+          {picker}
           {draft}
           {props.afterDraft}
         </div>
@@ -394,6 +483,15 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       </div>
       {forms}
     </section>
+  );
+}
+
+/** An operator acting as a user ticks this before a decision or a send is accepted (07 §4.8). */
+function OperatorConfirm({ name, verb }: { name: string; verb: 'deciding' | 'sending' }) {
+  return (
+    <label className="m-cluster" style={{ gap: 8, fontSize: 13 }}>
+      <input type="checkbox" name="operatorConfirmed" value="true" required />I am {verb} as {name}
+    </label>
   );
 }
 

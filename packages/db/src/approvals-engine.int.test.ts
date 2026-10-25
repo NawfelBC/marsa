@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import { approvalExpiryRepo, approvalsRepo as repo } from './repos';
 import { asSystem, unwrap } from './scope';
-import { approvals, auditLog, memoryItems, quotes, tenantCrew } from './schema';
+import { approvals, auditLog, checks, memoryItems, quotes, tenantCrew } from './schema';
 
 // The approvals engine (02 §2.5.3 acceptance criteria): idempotent creation, limits, edits, concurrency,
 // expiry, draft-only mode, the subject lock, rejection reasons and executor claims.
@@ -61,8 +61,18 @@ beforeAll(async () => {
     .onConflictDoNothing();
 });
 
-const decide = (id: string, user: repo.ApprovingUser, editedPayload?: unknown) =>
-  repo.approveApproval(t.scope, { id, user, rules: DEFAULT_RULES, now, timeZone: TZ, editedPayload });
+const decide = (id: string, user: repo.ApprovingUser, editedPayload?: unknown, checksConfirmed?: boolean) =>
+  repo.approveApproval(t.scope, {
+    id,
+    user,
+    rules: DEFAULT_RULES,
+    now,
+    timeZone: TZ,
+    editedPayload,
+    checksConfirmed,
+  });
+const retry = (id: string, user: repo.ApprovingUser) =>
+  repo.retryFailed(t.scope, { id, user, rules: DEFAULT_RULES, now, timeZone: TZ });
 
 describe('createApproval', () => {
   it('derives the required role, department, priority and expiry, and writes a feed entry', async () => {
@@ -93,6 +103,35 @@ describe('createApproval', () => {
     const first = await quoteApproval(1000, key);
     const second = await quoteApproval(1000, key);
     expect(second).toEqual({ id: first.id, created: false });
+  });
+
+  it('keeps the key after the approval sent (a webhook delivered twice), frees it after a rejection', async () => {
+    const key = `send_quote:${newTraceId()}`;
+    const first = await quoteApproval(1000, key);
+    await decide(first.id, staff);
+    await repo.claimForExecution(t.scope, first.id, now);
+    await repo.markExecuted(t.scope, first.id, { sent: 1 }, now, 'Sent');
+    expect(await quoteApproval(1000, key)).toEqual({ id: first.id, created: false });
+
+    const key2 = `send_quote:${newTraceId()}`;
+    const rejected = await quoteApproval(1000, key2);
+    await repo.rejectApproval(t.scope, {
+      id: rejected.id,
+      user: staff,
+      reason: 'not_needed',
+      note: null,
+      rules: DEFAULT_RULES,
+      now,
+      timeZone: TZ,
+    });
+    expect(await quoteApproval(1000, key2)).toMatchObject({ created: true });
+  });
+
+  it('creates one approval when the same draft arrives twice at once', async () => {
+    const key = `send_quote:${newTraceId()}`;
+    const results = await Promise.all([quoteApproval(1000, key), quoteApproval(1000, key)]);
+    expect(results.filter((r) => r.created)).toHaveLength(1);
+    expect(results[0]!.id).toBe(results[1]!.id);
   });
 
   it('throws on a payload that does not match its kind', async () => {
@@ -164,6 +203,67 @@ describe('approveApproval', () => {
     expect((memory!.after as { message: { body: string } }).message.body).toBe(
       'Dear Hassan, our best offer is attached.',
     );
+  });
+
+  it('an edit can never lift the margin floor or change what is sent', async () => {
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Below the floor',
+        payload: { quoteId, belowMarginFloor: true, message: email() },
+        amountMinor: 1000,
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    const otherQuote = '0b6f2a1e-4c3d-4e5f-9a8b-7c6d5e4f3a2b';
+    expect(
+      await decide(id, staff, { quoteId: otherQuote, belowMarginFloor: false, message: email('Edited') }),
+    ).toMatchObject({ ok: false, code: 'not_allowed' });
+    const r = await decide(id, manager, {
+      quoteId: otherQuote,
+      belowMarginFloor: false,
+      message: email('Edited'),
+    });
+    expect(r).toMatchObject({ ok: true });
+    const a = await repo.getApproval(t.scope, id);
+    expect(a!.payload).toMatchObject({ quoteId, belowMarginFloor: true, message: { body: 'Edited' } });
+  });
+
+  it('asks "Approve anyway?" while the quote has an open failed check', async () => {
+    const [q] = await unwrap(db)
+      .insert(quotes)
+      .values({ tenantId: t.id, number: `Q-${newTraceId().slice(-5)}`, sourceChannel: 'email' })
+      .returning({ id: quotes.id });
+    await unwrap(db).insert(checks).values({
+      tenantId: t.id,
+      kind: 'margin_floor',
+      subjectType: 'quote',
+      subjectId: q!.id,
+      result: 'fail',
+      severity: 'warn',
+      message: 'Below the 10% minimum margin',
+    });
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Thin margin',
+        payload: { quoteId: q!.id, message: email() },
+        amountMinor: 1000,
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    expect(await decide(id, staff)).toMatchObject({
+      ok: false,
+      code: 'confirm_checks',
+      message: 'Below the 10% minimum margin. Approve anyway?',
+    });
+    expect(await decide(id, staff, undefined, true)).toMatchObject({ ok: true, status: 'approved' });
   });
 
   it('refuses an expired approval', async () => {
@@ -307,7 +407,8 @@ describe('execution state', () => {
       status: 'failed',
       executionError: 'Graph unreachable',
     });
-    expect(await repo.retryFailed(t.scope, id, staff, now)).toBe(true);
+    expect(await retry(id, staff)).toEqual({ ok: true });
+    expect(await retry(id, staff)).toMatchObject({ ok: false, code: 'decided' });
     expect(await repo.claimForExecution(t.scope, id, now)).toMatchObject({ attempts: 3 });
     await repo.recordOutbound(t.scope, {
       approvalId: id,
@@ -335,12 +436,66 @@ describe('execution state', () => {
     });
   });
 
-  it('reclaims a stale executing approval left by a crashed run', async () => {
+  it('Retry runs the approve checks again (limit)', async () => {
+    const { id } = await quoteApproval(6_000_000);
+    await decide(id, manager);
+    await repo.claimForExecution(t.scope, id, now);
+    await repo.markExecutionFailed(t.scope, id, 'Mailbox disconnected', true, now);
+    expect(await retry(id, staff)).toMatchObject({ ok: false, code: 'not_allowed' });
+    expect(await retry(id, manager)).toEqual({ ok: true });
+  });
+
+  it('never re-claims an interrupted execution; recovery fails it and finds stuck approvals', async () => {
     const { id } = await quoteApproval(1000);
     await decide(id, staff);
     await repo.claimForExecution(t.scope, id, now);
-    expect(await repo.claimForExecution(t.scope, id, new Date(now.getTime() + 11 * 60_000))).toMatchObject({
-      attempts: 2,
-    });
+    expect(await repo.claimForExecution(t.scope, id, new Date(now.getTime() + 11 * 60_000))).toBeNull();
+    const later = new Date(now.getTime() + 11 * 60_000);
+    const failed = await approvalExpiryRepo.failInterrupted(asSystem(db), later);
+    expect(failed.map((f) => f.id)).toContain(id);
+    expect((await repo.getApproval(t.scope, id))!).toMatchObject({ status: 'failed' });
+
+    const stuck = await quoteApproval(1000);
+    await decide(stuck.id, staff);
+    const ids = async (at: Date) =>
+      (await approvalExpiryRepo.stuckApproved(asSystem(db), at)).map((a) => a.id);
+    expect(await ids(now)).not.toContain(stuck.id);
+    expect(await ids(new Date(now.getTime() + 16 * 60_000))).toContain(stuck.id);
+  });
+
+  it('a sent quote becomes sent; a draft-only switch after approval copies instead', async () => {
+    const [q] = await unwrap(db)
+      .insert(quotes)
+      .values({
+        tenantId: t.id,
+        number: `Q-${newTraceId().slice(-5)}`,
+        sourceChannel: 'email',
+        status: 'pending_approval',
+      })
+      .returning({ id: quotes.id });
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Send it',
+        payload: { quoteId: q!.id, message: email() },
+        amountMinor: 1000,
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    await decide(id, staff);
+    await repo.claimForExecution(t.scope, id, now);
+    await repo.markExecuted(t.scope, id, { sent: 1 }, now, 'Sent');
+    const [sent] = await unwrap(db).select().from(quotes).where(eq(quotes.id, q!.id));
+    expect(sent).toMatchObject({ status: 'sent' });
+    expect(sent!.sentAt?.getTime()).toBe(now.getTime());
+
+    const copy = await quoteApproval(1000);
+    await decide(copy.id, staff);
+    await repo.claimForExecution(t.scope, copy.id, now);
+    await repo.markCopiedAtExecution(t.scope, copy.id, now);
+    expect((await repo.getApproval(t.scope, copy.id))!.status).toBe('copied');
   });
 });

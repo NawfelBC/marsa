@@ -130,6 +130,12 @@ export function ApprovalDetail({
         statusText={statusText(detail, tz)}
         executionError={approval.status === 'failed' ? approval.executionError : null}
         variant={variant}
+        failedChecks={detail.failedChecks}
+        linkChoices={
+          approval.kind === 'link_message'
+            ? detail.candidates.map((c) => ({ id: c.id, label: c.ref }))
+            : undefined
+        }
         notice={
           detail.customerReply
             ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`

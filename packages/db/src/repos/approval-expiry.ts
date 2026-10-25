@@ -1,33 +1,111 @@
-import { and, eq, isNotNull, lte } from 'drizzle-orm';
+import { and, eq, isNotNull, lte, notInArray } from 'drizzle-orm';
 import { unwrap, type SystemDb } from '../scope';
-import { approvals, auditLog } from '../schema';
+import { approvals, auditLog, tenants } from '../schema';
 
-// approvals.expire (02 §2.5.3), hourly across tenants: pending approvals past expires_at become expired
-// (only time-outs; withdrawn approvals are "cancelled", D10). Each gets a system audit row.
-export async function expireDueApprovals(system: SystemDb, now: Date): Promise<number> {
+// Cross-tenant approval housekeeping: the hourly expiry (02 §2.5.3) and the recovery of approvals whose
+// execution never happened or never finished (a worker killed mid-send, a queue send that failed after
+// the decision committed).
+
+/** Demo tenants run on their own business clock (09 §1.3); the caller passes each one's "now". */
+export async function demoTenantIds(system: SystemDb): Promise<string[]> {
+  // cross-tenant: the housekeeping jobs cover every tenant.
+  const rows = await unwrap(system).select({ id: tenants.id }).from(tenants).where(eq(tenants.isDemo, true));
+  return rows.map((r) => r.id);
+}
+
+async function audit(
+  system: SystemDb,
+  rows: Array<{ id: string; tenantId: string; title: string }>,
+  action: string,
+  summary: (title: string) => string,
+) {
+  if (rows.length === 0) return;
+  // cross-tenant: one audit row per approval, in its own tenant.
+  await unwrap(system)
+    .insert(auditLog)
+    .values(
+      rows.map((r) => ({
+        tenantId: r.tenantId,
+        actorType: 'system' as const,
+        action,
+        subjectType: 'approval',
+        subjectId: r.id,
+        summary: summary(r.title),
+        traceId: system.traceId,
+      })),
+    );
+}
+
+/**
+ * Pending approvals past expires_at become expired (only time-outs; withdrawn approvals are "cancelled",
+ * D10). `scope` limits it to one tenant (a demo tenant on its own clock) or excludes some tenants.
+ */
+export async function expireDueApprovals(
+  system: SystemDb,
+  now: Date,
+  scope: { tenantId?: string; excludeTenantIds?: string[] } = {},
+): Promise<number> {
   // cross-tenant: the hourly job covers every tenant.
   const rows = await unwrap(system)
     .update(approvals)
     .set({ status: 'expired', updatedAt: now })
     .where(
-      and(eq(approvals.status, 'pending'), isNotNull(approvals.expiresAt), lte(approvals.expiresAt, now)),
+      and(
+        eq(approvals.status, 'pending'),
+        isNotNull(approvals.expiresAt),
+        lte(approvals.expiresAt, now),
+        scope.tenantId ? eq(approvals.tenantId, scope.tenantId) : undefined,
+        scope.excludeTenantIds?.length ? notInArray(approvals.tenantId, scope.excludeTenantIds) : undefined,
+      ),
     )
     .returning({ id: approvals.id, tenantId: approvals.tenantId, title: approvals.title });
-  if (rows.length > 0) {
-    // cross-tenant: one audit row per expired approval, in its own tenant.
-    await unwrap(system)
-      .insert(auditLog)
-      .values(
-        rows.map((r) => ({
-          tenantId: r.tenantId,
-          actorType: 'system' as const,
-          action: 'approval.expired',
-          subjectType: 'approval',
-          subjectId: r.id,
-          summary: `“${r.title}” expired before anyone decided`,
-          traceId: system.traceId,
-        })),
-      );
-  }
+  await audit(system, rows, 'approval.expired', (t) => `“${t}” expired before anyone decided`);
   return rows.length;
+}
+
+/** How long an approved approval may wait for its job (longer than every retry backoff). */
+export const APPROVED_STUCK_MS = 15 * 60_000;
+/** How long an execution may run (twice the job's expiry): beyond it, the worker died mid-send. */
+export const EXECUTING_STUCK_MS = 10 * 60_000;
+
+/** Approved approvals with no execution for too long: the caller queues the executor again. */
+export async function stuckApproved(system: SystemDb, realNow: Date) {
+  // cross-tenant: recovery covers every tenant.
+  return unwrap(system)
+    .select({ id: approvals.id, tenantId: approvals.tenantId, traceId: approvals.traceId })
+    .from(approvals)
+    .where(
+      and(
+        eq(approvals.status, 'approved'),
+        lte(approvals.updatedAt, new Date(realNow.getTime() - APPROVED_STUCK_MS)),
+      ),
+    )
+    .limit(100);
+}
+
+/**
+ * Executions interrupted mid-send become failed, not retried: a message may already have gone out, so a
+ * person checks the outbox and decides on Retry (02 §4.5: never risk sending twice).
+ */
+export async function failInterrupted(system: SystemDb, realNow: Date) {
+  const message = 'Sending was interrupted. Check the outbox before retrying: it may already have gone out.';
+  // cross-tenant: recovery covers every tenant.
+  const rows = await unwrap(system)
+    .update(approvals)
+    .set({ status: 'failed', executionError: message, updatedAt: realNow })
+    .where(
+      and(
+        eq(approvals.status, 'executing'),
+        lte(approvals.updatedAt, new Date(realNow.getTime() - EXECUTING_STUCK_MS)),
+      ),
+    )
+    .returning({
+      id: approvals.id,
+      tenantId: approvals.tenantId,
+      title: approvals.title,
+      decidedBy: approvals.decidedBy,
+      traceId: approvals.traceId,
+    });
+  await audit(system, rows, 'approval.failed', (t) => `“${t}” could not be confirmed as sent: ${message}`);
+  return rows.map((r) => ({ ...r, error: message }));
 }

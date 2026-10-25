@@ -106,6 +106,126 @@ export function parsePayload<K extends ApprovalKind>(kind: K, payload: unknown):
   };
 }
 
+type Issue = { path: string; message: string };
+
+/**
+ * A message as edited: recipients, subject, body and language come from the edit; the channel, the
+ * sending mailbox, the thread and the contact stay as drafted, and attachments may only be removed.
+ */
+function mergeMessage(stored: MessageDraft | null, edited: MessageDraft, path: string, issues: Issue[]) {
+  if (!stored)
+    return {
+      ...edited,
+      ...(edited.channel === 'email'
+        ? { attachments: [], fromMailboxId: null, inReplyToMessageId: null }
+        : { contactId: null }),
+    };
+  if (stored.channel !== edited.channel) {
+    issues.push({ path: `${path}.channel`, message: 'The channel cannot be changed' });
+    return stored;
+  }
+  if (stored.channel === 'email' && edited.channel === 'email') {
+    const allowed = new Set(stored.attachments.map((a) => a.fileId));
+    if (edited.attachments.some((a) => !allowed.has(a.fileId))) {
+      issues.push({ path: `${path}.attachments`, message: 'Attachments can only be removed' });
+    }
+    return {
+      ...stored,
+      to: edited.to,
+      cc: edited.cc,
+      subject: edited.subject,
+      body: edited.body,
+      language: edited.language,
+      attachments: stored.attachments.filter((a) => edited.attachments.some((e) => e.fileId === a.fileId)),
+    };
+  }
+  return { ...stored, to: edited.to, body: edited.body, language: edited.language };
+}
+
+function subsetOf(stored: string[], edited: string[], path: string, what: string, issues: Issue[]) {
+  if (edited.some((id) => !stored.includes(id)))
+    issues.push({ path, message: `${what} can only be removed` });
+  return stored.filter((id) => edited.includes(id));
+}
+
+/**
+ * An edited payload made safe to approve (02 §2.5.3): only what a person may change is taken from the
+ * edit (message text and recipients, removing partners, invoices or costs, the chosen shipment among the
+ * candidates). Every id, flag and amount-bearing field stays as drafted, so an edit can never lift a
+ * check (the margin floor) or widen what gets sent or posted.
+ */
+export function mergeEdit<K extends ApprovalKind>(
+  kind: K,
+  stored: unknown,
+  edited: unknown,
+): PayloadResult<K> {
+  const base = parsePayload(kind, stored);
+  if (!base.ok) return base;
+  const next = parsePayload(kind, edited);
+  if (!next.ok) return next;
+  const s = base.payload as Record<string, unknown>;
+  const e = next.payload as Record<string, unknown>;
+  const issues: Issue[] = [];
+  const merged: Record<string, unknown> = { ...s };
+  switch (kind) {
+    case 'send_rate_requests': {
+      const storedRequests = s.requests as Array<{ partnerOrganizationId: string; message: MessageDraft }>;
+      const editedRequests = e.requests as typeof storedRequests;
+      subsetOf(
+        storedRequests.map((r) => r.partnerOrganizationId),
+        editedRequests.map((r) => r.partnerOrganizationId),
+        'requests',
+        'Partners',
+        issues,
+      );
+      merged.requests = storedRequests.flatMap((r, i) => {
+        const match = editedRequests.find((x) => x.partnerOrganizationId === r.partnerOrganizationId);
+        return match
+          ? [{ ...r, message: mergeMessage(r.message, match.message, `requests.${i}.message`, issues) }]
+          : [];
+      });
+      break;
+    }
+    case 'post_supplier_invoice':
+      merged.invoiceIds = subsetOf(
+        s.invoiceIds as string[],
+        e.invoiceIds as string[],
+        'invoiceIds',
+        'Invoices',
+        issues,
+      );
+      break;
+    case 'bill_unbilled_cost':
+      merged.costIds = subsetOf(s.costIds as string[], e.costIds as string[], 'costIds', 'Costs', issues);
+      break;
+    case 'link_message': {
+      const chosen = e.chosenShipmentId as string | null;
+      if (chosen && !(s.candidateShipmentIds as string[]).includes(chosen)) {
+        issues.push({ path: 'chosenShipmentId', message: 'Pick one of the suggested shipments' });
+      }
+      merged.chosenShipmentId = chosen;
+      break;
+    }
+    case 'resolve_mismatch':
+      merged.resolution = e.resolution;
+      merged.message = e.message
+        ? mergeMessage(s.message as MessageDraft | null, e.message as MessageDraft, 'message', issues)
+        : null;
+      break;
+    default:
+      if ('message' in s && e.message) {
+        merged.message = mergeMessage(
+          s.message as MessageDraft,
+          e.message as MessageDraft,
+          'message',
+          issues,
+        );
+      }
+  }
+  if (issues.length > 0) return { ok: false, errors: issues };
+  return parsePayload(kind, merged);
+}
+
 /**
  * The messages an approved approval sends, in order (the executor sends exactly these). Kinds that post
  * or link instead of sending return none.

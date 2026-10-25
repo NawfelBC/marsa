@@ -16,6 +16,24 @@ export class DemoEmailAdapter implements EmailSender {
     private readonly forward: SystemMailer | null = null,
   ) {}
 
+  /** Best effort: the outbox row is the send, so a Mailpit hiccup never makes the executor retry. */
+  private async forwardCopy(email: OutboundEmail) {
+    try {
+      for (const r of email.to) {
+        await this.forward!.send(
+          { email: r.email, name: r.name },
+          {
+            subject: email.subject,
+            text: email.body,
+            html: `<pre style="font-family:inherit">${escapeHtml(email.body)}</pre>`,
+          },
+        );
+      }
+    } catch {
+      // Local development only (Mailpit); the demo outbox already holds the message.
+    }
+  }
+
   async send(email: OutboundEmail, idempotencyKey: string) {
     const externalId = `demo:${idempotencyKey}`;
     try {
@@ -32,18 +50,7 @@ export class DemoEmailAdapter implements EmailSender {
         shipmentId: email.shipmentId ?? null,
         organizationId: email.organizationId ?? null,
       });
-      if (this.forward) {
-        for (const r of email.to) {
-          await this.forward.send(
-            { email: r.email, name: r.name },
-            {
-              subject: email.subject,
-              text: email.body,
-              html: `<pre style="font-family:inherit">${escapeHtml(email.body)}</pre>`,
-            },
-          );
-        }
-      }
+      if (this.forward) await this.forwardCopy(email);
       return ok({ externalId, messageId });
     } catch (e) {
       return err({

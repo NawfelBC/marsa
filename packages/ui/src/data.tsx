@@ -118,6 +118,8 @@ export interface Column<Row> {
   render: (row: Row) => ReactNode;
   /** Use JetBrains Mono for identifiers. */
   mono?: boolean;
+  /** Highlights the whole column (the recommended option). */
+  highlight?: boolean;
 }
 
 export interface DataTableProps<Row> {
@@ -150,7 +152,11 @@ export function DataTable<Row>({
         <thead>
           <tr>
             {columns.map((col) => (
-              <th key={col.key} scope="col" className={col.align === 'right' ? 'm-right' : undefined}>
+              <th
+                key={col.key}
+                scope="col"
+                className={cx(col.align === 'right' && 'm-right', col.highlight && 'm-col-on') || undefined}
+              >
                 {col.header}
               </th>
             ))}
@@ -169,7 +175,11 @@ export function DataTable<Row>({
                   {columns.map((col) => (
                     <td
                       key={col.key}
-                      className={cx(col.align === 'right' && 'm-right m-num', col.mono && 'm-mono')}
+                      className={cx(
+                        col.align === 'right' && 'm-right m-num',
+                        col.mono && 'm-mono',
+                        col.highlight && 'm-col-on',
+                      )}
                     >
                       {col.render(row)}
                     </td>

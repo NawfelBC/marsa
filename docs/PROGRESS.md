@@ -4,9 +4,24 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M4 — Approvals engine and outbound channels** (starting). M0–M3 complete.
-- **Last verified state:** M3 gate passed and the independent review is fixed (see the M3 log); all checks green locally and in CI; `pnpm eval` on live Gemini meets thresholds (docs/evals/2026-10-25-message.classify.md).
-- **Next concrete step:** M4 gate check and review ritual (task 10), then M5 (inbound email and the Operations Coordinator).
+- **Current milestone:** **M5 — Inbound email and the Operations Coordinator** (in progress). M0–M4 complete.
+- **Last verified state:** M4 gate passed and the independent review is fixed (see the M4 log, B48); all checks green locally.
+- **Next concrete step:** M5 task 3: the inbox repository (`packages/db/src/repos/inbox.ts`, written, not yet exported or tested), then the coordinator pipeline (task 4).
+
+## M5 plan — Inbound email and the Operations Coordinator
+
+Gate (11-milestones.md): a golden set of ≥ 100 synthetic emails classified and linked at ≥ 95% with Gemini (`pnpm eval`); 100% deterministic tests for the reference parsers; re-delivered webhooks never duplicate messages.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Reference extraction (tenant refs, ISO 6346, AWB mod 7, B/L and booking by keyword or stored value, quotes, custom patterns, Arabic digits, quoted history) and the link decision | `packages/core/src/ref-extract.ts` | table tests | done (46 tests) |
+| 2 | Inbound rules: auto-replies, newsletters, free-mail domains, noise attachments, truncation; `message.link_shipment` prompt with the candidates-only post-check; `messages.headers` and `ignored_reason` (migration 0009) | `packages/core/src/inbound.ts`, `packages/ai` | unit | done |
+| 3 | Inbox repository: store once, attachments, thread link, refs lookup, link candidates, sender, apply processing with timeline events, needs-review list, manual link | `packages/db/src/repos/inbox.ts` | integration + isolation | in progress |
+| 4 | Operations Coordinator pipeline (02 §3.1 steps 1–8): rules → sender → thread → refs → classify → AI link fallback with threshold → needs review → events; `message.received` job (crew role) | `packages/crew/src/operations-coordinator` | integration with the fake provider | todo |
+| 5 | Mail ingestion: `email/demo` inbox, `email/graph` (OAuth connect, delta sync, webhook with validation and subscription renewal), `email/gmail` behind config; attachments to storage; sanitised HTML; `mail.sync` and `graph.subscriptions_renew` jobs | `packages/integrations/src/inbound`, `apps/web/app/api/webhooks`, worker | MSW contract + integration (webhook twice → one message) | todo |
+| 6 | Needs-review list with manual link (a manual link becomes a memory example); shipment detail linked emails; link approval picker | `apps/web/app/app/inbox` | e2e 1440 + 390 | todo |
+| 7 | Golden set ≥ 100 emails (≥ 15% Arabic or mixed) for classify and link; `message.link_shipment` eval suite; live run ≥ 95% | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | todo |
+| 8 | Gate verification and review ritual | | | todo |
 
 ## M4 plan — Approvals engine and outbound channels
 
@@ -23,7 +38,7 @@ Gate (11-milestones.md): create a test approval → approve → message appears 
 | 7 | Memory capture: an edited approval creates a `memory_items` example (original vs final diff, prompt key); "wrong" reject reasons create candidates | `packages/db/src/repos/memory.ts` | integration | done: in the decision transaction |
 | 8 | `approvals.expire` hourly; expired cannot be approved | worker | integration | done: `approvals.expire` |
 | 9 | Operator WhatsApp alerts through the simulator (B45 follow-up) | worker | integration | deferred to M10 (B47) |
-| 10 | Gate verification and review ritual | | | todo |
+| 10 | Gate verification and review ritual | | | done (see the M4 log) |
 
 ## M3 plan — AI layer and Operator Console foundation
 
@@ -105,6 +120,43 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M4 — Approvals engine and outbound channels · completed 2026-10-25
+
+**Built**
+
+- Approvals engine (`approvalsRepo`): one payload schema per kind (`@marsa/core/approval-kinds`), idempotent creation on natural keys, priorities, expiry, required role and department. Decisions run under row locks: approve, edit then approve (`mergeEdit`), reject with reasons, draft-only "copied", repeat-safe. Failed checks need "Approve anyway?". The subject lock and the expired-rates block apply. Memory examples come from edits and "wrong …" rejections. Retry runs the same checks.
+- Executor `approval.execute`: claim under a lock, crew mode at sending time, each message sent once (`outbound_messages` keyed by approval and position), three attempts with backoff, permanent failures, notification and operator alert. Success updates the subject and writes a timeline event; sent times use the business clock.
+- `approvals.expire` (hourly, per-tenant clocks) and `approvals.recover` (every 5 min).
+- Outbound adapters: demo email outbox (best-effort Mailpit forward), WhatsApp simulator, Graph send and reply (key tagging and Sent Items lookup), WhatsApp Cloud. The factory gives demo tenants demo adapters only, and real tenants real adapters only.
+- Screens: approvals queue and detail per kind, Q-1194 as designed, phone layout with sticky bar, quick approve on Mission Control and the shipment chase card, `/ops/demo/outbox`.
+
+**Verified**
+
+- Gate, all by E2E: approve puts the message in the demo outbox; edit creates a memory item; reject stores the reason; a double click sends once; the staff limit holds on the server; a failed check asks "Approve anyway?".
+- Checks: lint (incl. architecture tests), typecheck, unit, integration (db 179, worker 20, …), build, 114 E2E tests, `seed:verify`.
+- Walkthrough at 1440 and 390 against the mockups: phone breakdown, two-button action bar, customer card and link colour fixed.
+
+**Independent review (16 findings), all fixed except as noted (B48):**
+
+- Fixed:
+  - an edit could lift the margin floor or change ids (`mergeEdit`);
+  - approvals stuck in `approved` or `executing` forever (recovery job, no stale re-claim);
+  - Graph and WhatsApp resends after unclear failures (key tagging, Sent Items lookup, final WhatsApp failures);
+  - Retry skipped the checks;
+  - no crew-mode check at sending time;
+  - wall clock in the worker for demo tenants;
+  - no "Approve anyway?" for failed checks, and quick approve for draft-only crew;
+  - `link_message` could not choose a shipment (picker and server refusal);
+  - the architecture test covered apps only;
+  - real tenants falling back to demo adapters;
+  - natural keys freed after execution;
+  - execution left the subject and the timeline untouched;
+  - retries without backoff, and one attempt too many;
+  - operator rejects never confirmed;
+  - duplicate element ids;
+  - the Graph sending mailbox, breakdown alignment, the recommended column, the misleading invalid-payload message, and Mailpit duplicates.
+- Deferred: the re-price suggestion (M8) and removing invoices from a batch on screen (M7).
 
 ### M3 — AI layer and Operator Console foundation · completed 2026-10-25
 

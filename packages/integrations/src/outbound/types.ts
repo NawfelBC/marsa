@@ -33,9 +33,21 @@ export interface SendResult {
   messageId: string | null;
 }
 
+export interface SendOptions {
+  /**
+   * An earlier attempt may have reached the provider (a timeout, a crash): look for the message among
+   * what was already sent before sending again (02 §4.5).
+   */
+  checkSent?: boolean;
+}
+
 export interface EmailSender {
   readonly adapter: string;
-  send(email: OutboundEmail, idempotencyKey: string): Promise<Result<SendResult, IntegrationError>>;
+  send(
+    email: OutboundEmail,
+    idempotencyKey: string,
+    options?: SendOptions,
+  ): Promise<Result<SendResult, IntegrationError>>;
 }
 
 export interface WhatsAppSender {

@@ -6,6 +6,9 @@ import type { CrewRoleKey } from '@marsa/core/crew';
 
 export interface JobDefinition {
   retryLimit: number;
+  /** Seconds before the first retry; with `retryBackoff` it doubles each time. */
+  retryDelay?: number;
+  retryBackoff?: boolean;
   /** Seconds before an active job is considered stuck. */
   expireInSeconds: number;
   /** Cron (UTC) for system-wide schedules; per-tenant schedules live in the `schedules` table. */
@@ -22,8 +25,16 @@ export const JOBS = {
   'worker.heartbeat': { retryLimit: 0, expireInSeconds: 60, cron: '* * * * *', quiet: true },
   'ops.alerts_check': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *' },
   'eval.run': { retryLimit: 0, expireInSeconds: 3600 },
-  'approval.execute': { retryLimit: 3, expireInSeconds: 300, noRerun: true },
+  // Three attempts in all (02 §2.5.3), 30 s then 60 s apart.
+  'approval.execute': {
+    retryLimit: 2,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    noRerun: true,
+  },
   'approvals.expire': { retryLimit: 1, expireInSeconds: 120, cron: '5 * * * *' },
+  'approvals.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *', quiet: true },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;
