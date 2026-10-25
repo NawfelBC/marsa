@@ -1,0 +1,286 @@
+import { DEFAULT_RULES } from '@marsa/core/rules';
+import { newTraceId } from '@marsa/core/trace';
+import { and, eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
+import { approvalsRepo as repo } from './repos';
+import { unwrap } from './scope';
+import { approvals, auditLog, quotes, tenantCrew } from './schema';
+
+// The approvals engine (02 §2.5.3 acceptance criteria): idempotent creation, limits, edits, concurrency,
+// expiry, draft-only mode, the subject lock, rejection reasons and executor claims.
+
+const db = testDb();
+afterAll(() => db.close());
+const TZ = 'Asia/Dubai';
+const now = new Date();
+let t: TestTenant;
+let staff: repo.ApprovingUser;
+let manager: repo.ApprovingUser;
+let quoteId: string;
+
+const email = (body = 'Dear Hassan, please find our offer for 3 pallets DXB to FRA.') => ({
+  channel: 'email' as const,
+  to: [{ email: 'hassan@almajidtrading.ae', name: 'Hassan Al Majid' }],
+  subject: 'Your quote Q-9001',
+  body,
+});
+
+async function quoteApproval(amountMinor: number, key = `send_quote:${newTraceId()}`) {
+  return repo.createApproval(
+    t.scope,
+    {
+      crewRoleKey: 'pricing_officer',
+      kind: 'send_quote',
+      title: 'Send quote Q-9001 to Al Majid Trading',
+      payload: { quoteId, message: email() },
+      subjectType: 'quote',
+      subjectId: quoteId,
+      amountMinor,
+      currency: 'AED',
+      idempotencyKey: key,
+    },
+    { rules: DEFAULT_RULES, now },
+  );
+}
+
+beforeAll(async () => {
+  t = await createTestTenant(db);
+  const s = await createTestUser(db, t.id, { role: 'staff', name: 'Sara Staff' });
+  const m = await createTestUser(db, t.id, { role: 'manager', name: 'Reema Manager' });
+  staff = { id: s.id, name: s.name, role: 'staff', approvalLimitMinor: null };
+  manager = { id: m.id, name: m.name, role: 'manager', approvalLimitMinor: null };
+  const [q] = await unwrap(db)
+    .insert(quotes)
+    .values({ tenantId: t.id, number: `Q-${newTraceId().slice(-5)}`, sourceChannel: 'email' })
+    .returning({ id: quotes.id });
+  quoteId = q!.id;
+  await unwrap(db)
+    .insert(tenantCrew)
+    .values({ tenantId: t.id, roleKey: 'pricing_officer', enabled: true, mode: 'normal' })
+    .onConflictDoNothing();
+});
+
+const decide = (id: string, user: repo.ApprovingUser, editedPayload?: unknown) =>
+  repo.approveApproval(t.scope, { id, user, rules: DEFAULT_RULES, now, timeZone: TZ, editedPayload });
+
+describe('createApproval', () => {
+  it('derives the required role, department, priority and expiry, and writes a feed entry', async () => {
+    const { id, created } = await quoteApproval(6_000_000);
+    expect(created).toBe(true);
+    const a = await repo.getApproval(t.scope, id);
+    expect(a).toMatchObject({
+      requiredRole: 'manager',
+      assignedDepartment: 'sales',
+      priority: 'high',
+      status: 'pending',
+      edited: false,
+    });
+    expect(a!.expiresAt!.getTime() - now.getTime()).toBe(72 * 3_600_000);
+    expect(typeof a!.evidence.subjectVersion).toBe('string');
+    const [audit] = await unwrap(db)
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.subjectId, id), eq(auditLog.action, 'approval.created')));
+    expect(audit).toMatchObject({
+      feed: true,
+      summary: 'Pricing Officer drafted “Send quote Q-9001 to Al Majid Trading”',
+    });
+  });
+
+  it('is idempotent on the natural key while the approval is live', async () => {
+    const key = `send_quote:${newTraceId()}`;
+    const first = await quoteApproval(1000, key);
+    const second = await quoteApproval(1000, key);
+    expect(second).toEqual({ id: first.id, created: false });
+  });
+
+  it('throws on a payload that does not match its kind', async () => {
+    await expect(
+      repo.createApproval(
+        t.scope,
+        {
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_quote',
+          title: 'x',
+          payload: { quoteId },
+          idempotencyKey: newTraceId(),
+        },
+        { rules: DEFAULT_RULES, now },
+      ),
+    ).rejects.toThrow(/Invalid send_quote payload/);
+  });
+});
+
+describe('approveApproval', () => {
+  it('enforces the limit on the server: staff cannot approve a manager-level quote', async () => {
+    const { id } = await quoteApproval(6_000_000);
+    const r = await decide(id, staff);
+    expect(r).toMatchObject({ ok: false, code: 'not_allowed' });
+    expect((await repo.getApproval(t.scope, id))!.status).toBe('pending');
+    expect(await decide(id, manager)).toMatchObject({ ok: true, status: 'approved', repeat: false });
+  });
+
+  it('a double-click by the same user is a no-op success; another user sees who approved', async () => {
+    const { id } = await quoteApproval(1000);
+    expect(await decide(id, staff)).toMatchObject({ ok: true, repeat: false });
+    expect(await decide(id, staff)).toMatchObject({ ok: true, repeat: true });
+    const other = await decide(id, manager);
+    expect(other).toMatchObject({ ok: false, code: 'decided' });
+    if (!other.ok) expect(other.message).toMatch(/^Already approved by Sara Staff at \d\d:\d\d\.$/);
+  });
+
+  it('two parallel approvals lead to exactly one decision', async () => {
+    const { id } = await quoteApproval(1000);
+    const results = await Promise.all([decide(id, staff), decide(id, manager)]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    const audits = await unwrap(db)
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.subjectId, id), eq(auditLog.action, 'approval.approved')));
+    expect(audits).toHaveLength(1);
+  });
+
+  it('validates an edited draft, keeps the original and returns the diff', async () => {
+    const { id } = await quoteApproval(1000);
+    const bad = await decide(id, staff, { quoteId, message: { ...email(), body: ' ' } });
+    expect(bad).toMatchObject({ ok: false, code: 'invalid' });
+    const edited = { quoteId, message: email('Dear Hassan, our best offer is attached.') };
+    const r = await decide(id, staff, edited);
+    expect(r).toMatchObject({ ok: true, status: 'approved' });
+    if (r.ok) expect(r.diff.map((d) => d.path)).toEqual(['message.body']);
+    const a = await repo.getApproval(t.scope, id);
+    expect(a!.edited).toBe(true);
+    expect((a!.originalPayload.message as { body: string }).body).toBe(email().body);
+    expect((a!.payload.message as { body: string }).body).toBe('Dear Hassan, our best offer is attached.');
+  });
+
+  it('refuses an expired approval', async () => {
+    const { id } = await quoteApproval(1000);
+    await unwrap(db)
+      .update(approvals)
+      .set({ expiresAt: new Date(now.getTime() - 1000) })
+      .where(eq(approvals.id, id));
+    expect(await decide(id, staff)).toMatchObject({ ok: false, code: 'expired' });
+  });
+
+  it('stops an approval whose subject changed after drafting', async () => {
+    const { id } = await quoteApproval(1000);
+    await unwrap(db)
+      .update(quotes)
+      .set({ updatedAt: new Date(now.getTime() + 60_000) })
+      .where(eq(quotes.id, quoteId));
+    expect(await decide(id, staff)).toMatchObject({
+      ok: false,
+      code: 'changed',
+      message: 'This changed since it was drafted. Refresh to see the new version.',
+    });
+  });
+
+  it('a draft-only crew member makes the decision "copied"', async () => {
+    const other = await createTestTenant(db);
+    await unwrap(db)
+      .insert(tenantCrew)
+      .values({ tenantId: other.id, roleKey: 'operations_coordinator', enabled: true, mode: 'draft_only' })
+      .onConflictDoUpdate({ target: [tenantCrew.tenantId, tenantCrew.roleKey], set: { mode: 'draft_only' } });
+    const { id } = await repo.createApproval(
+      other.scope,
+      {
+        crewRoleKey: 'operations_coordinator',
+        kind: 'send_email',
+        title: 'Reply to Bluewave',
+        payload: { message: email() },
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    const owner = { id: other.owner.id, name: 'Owner', role: 'owner' as const, approvalLimitMinor: null };
+    expect(
+      await repo.approveApproval(other.scope, { id, user: owner, rules: DEFAULT_RULES, now, timeZone: TZ }),
+    ).toMatchObject({ ok: true, status: 'copied' });
+    expect(await repo.claimForExecution(other.scope, id, now)).toBeNull();
+  });
+});
+
+describe('rejectApproval and cancelApproval', () => {
+  it('needs a note for "Other", stores the reason, and refuses decided approvals', async () => {
+    const { id } = await quoteApproval(1000);
+    const base = { id, user: staff, rules: DEFAULT_RULES, now, timeZone: TZ };
+    expect(await repo.rejectApproval(t.scope, { ...base, reason: 'other', note: '  ' })).toMatchObject({
+      ok: false,
+      code: 'reason_required',
+    });
+    expect(
+      await repo.rejectApproval(t.scope, { ...base, reason: 'wrong_price', note: 'Margin too low' }),
+    ).toMatchObject({
+      ok: true,
+      status: 'rejected',
+    });
+    expect((await repo.getApproval(t.scope, id))!.decisionNote).toBe('wrong_price: Margin too low');
+    expect(await repo.rejectApproval(t.scope, { ...base, reason: 'wrong_price', note: null })).toMatchObject({
+      ok: true,
+      repeat: true,
+    });
+    expect(await decide(id, manager)).toMatchObject({ ok: false, code: 'decided' });
+  });
+
+  it('withdraws a pending approval with a note, once', async () => {
+    const { id } = await quoteApproval(1000);
+    expect(await repo.cancelApproval(t.scope, id, 'The customer answered meanwhile', now)).toBe(true);
+    expect(await repo.cancelApproval(t.scope, id, 'again', now)).toBe(false);
+    expect((await repo.getApproval(t.scope, id))!.status).toBe('cancelled');
+  });
+});
+
+describe('execution state', () => {
+  it('claims once, retries after a failure, fails at the end, and lets a user retry', async () => {
+    const { id } = await quoteApproval(1000);
+    await decide(id, staff);
+    const claimed = await repo.claimForExecution(t.scope, id, now);
+    expect(claimed).toMatchObject({ status: 'executing', attempts: 1 });
+    expect(await repo.claimForExecution(t.scope, id, now)).toBeNull();
+    await repo.markExecutionFailed(t.scope, id, 'Graph unreachable', false, now);
+    expect((await repo.getApproval(t.scope, id))!.status).toBe('approved');
+    expect(await repo.claimForExecution(t.scope, id, now)).toMatchObject({ attempts: 2 });
+    await repo.markExecutionFailed(t.scope, id, 'Graph unreachable', true, now);
+    expect((await repo.getApproval(t.scope, id))!).toMatchObject({
+      status: 'failed',
+      executionError: 'Graph unreachable',
+    });
+    expect(await repo.retryFailed(t.scope, id, staff, now)).toBe(true);
+    expect(await repo.claimForExecution(t.scope, id, now)).toMatchObject({ attempts: 3 });
+    await repo.recordOutbound(t.scope, {
+      approvalId: id,
+      seq: 0,
+      channel: 'email',
+      adapter: 'demo',
+      externalId: 'x',
+      status: 'sent',
+      sentAt: now,
+    });
+    await repo.recordOutbound(t.scope, {
+      approvalId: id,
+      seq: 0,
+      channel: 'email',
+      adapter: 'demo',
+      externalId: 'y',
+      status: 'sent',
+      sentAt: now,
+    });
+    expect(await repo.sentMessages(t.scope, id)).toHaveLength(1);
+    await repo.markExecuted(t.scope, id, { sent: 1 }, now, 'Sent quote Q-9001');
+    expect((await repo.getApproval(t.scope, id))!).toMatchObject({
+      status: 'executed',
+      executionError: null,
+    });
+  });
+
+  it('reclaims a stale executing approval left by a crashed run', async () => {
+    const { id } = await quoteApproval(1000);
+    await decide(id, staff);
+    await repo.claimForExecution(t.scope, id, now);
+    expect(await repo.claimForExecution(t.scope, id, new Date(now.getTime() + 11 * 60_000))).toMatchObject({
+      attempts: 2,
+    });
+  });
+});

@@ -41,6 +41,7 @@ let aShipmentId: string;
 let aShipmentRef: string;
 let aNotificationId: string;
 let aFileId: string;
+const aApprovalId = crypto.randomUUID();
 let aAiCallId: string;
 let aMemoryId: string;
 
@@ -116,6 +117,7 @@ beforeAll(async () => {
   await unwrap(db)
     .insert(approvals)
     .values({
+      id: aApprovalId,
       tenantId: a.id,
       crewRoleKey: 'pricing_officer',
       kind: 'send_quote',
@@ -443,6 +445,86 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   approvalsRepo: {
+    createApproval: async () => {
+      // Natural keys are per tenant: B may use A's key, and A's approval is untouched.
+      const r = await repos.approvalsRepo.createApproval(
+        b.scope,
+        {
+          crewRoleKey: 'operations_coordinator',
+          kind: 'link_message',
+          title: 'B only',
+          payload: { messageId: crypto.randomUUID(), candidateShipmentIds: [] },
+          idempotencyKey: `iso-${a.id}`,
+        },
+        { rules: DEFAULT_RULES, now: new Date() },
+      );
+      expect(r.created).toBe(true);
+      expect(r.id).not.toBe(aApprovalId);
+      await repos.approvalsRepo.cancelApproval(b.scope, r.id, 'isolation test', new Date());
+    },
+    getApproval: async () => {
+      expect(await repos.approvalsRepo.getApproval(b.scope, aApprovalId)).toBeNull();
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.title).toBe('A only');
+    },
+    approveApproval: async () => {
+      const user = { id: b.owner.id, name: 'B', role: 'owner' as const, approvalLimitMinor: null };
+      expect(
+        await repos.approvalsRepo.approveApproval(b.scope, {
+          id: aApprovalId,
+          user,
+          rules: DEFAULT_RULES,
+          now: new Date(),
+          timeZone: TZ,
+        }),
+      ).toMatchObject({ ok: false, code: 'not_found' });
+    },
+    rejectApproval: async () => {
+      const user = { id: b.owner.id, name: 'B', role: 'owner' as const, approvalLimitMinor: null };
+      expect(
+        await repos.approvalsRepo.rejectApproval(b.scope, {
+          id: aApprovalId,
+          user,
+          reason: 'not_needed',
+          note: null,
+          rules: DEFAULT_RULES,
+          now: new Date(),
+          timeZone: TZ,
+        }),
+      ).toMatchObject({ ok: false, code: 'not_found' });
+    },
+    cancelApproval: async () => {
+      expect(await repos.approvalsRepo.cancelApproval(b.scope, aApprovalId, 'x', new Date())).toBe(false);
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
+    claimForExecution: async () =>
+      expect(await repos.approvalsRepo.claimForExecution(b.scope, aApprovalId, new Date())).toBeNull(),
+    markExecuted: async () => {
+      await repos.approvalsRepo.markExecuted(b.scope, aApprovalId, {}, new Date(), 'x');
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
+    markExecutionFailed: async () => {
+      await repos.approvalsRepo.markExecutionFailed(b.scope, aApprovalId, 'x', true, new Date());
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
+    retryFailed: async () => {
+      const user = { id: b.owner.id, name: 'B', role: 'owner' as const, approvalLimitMinor: null };
+      expect(await repos.approvalsRepo.retryFailed(b.scope, aApprovalId, user, new Date())).toBe(false);
+    },
+    sentMessages: async () =>
+      expect(await repos.approvalsRepo.sentMessages(b.scope, aApprovalId)).toEqual([]),
+    recordOutbound: async () =>
+      // The composite foreign key refuses a B row pointing at A's approval.
+      expect(
+        repos.approvalsRepo.recordOutbound(b.scope, {
+          approvalId: aApprovalId,
+          seq: 0,
+          channel: 'email',
+          adapter: 'demo',
+          externalId: null,
+          status: 'sent',
+          sentAt: new Date(),
+        }),
+      ).rejects.toThrow(),
     pendingForUser: async () => {
       const decider = { role: 'owner' as const, approvalLimitMinor: null };
       expect(await repos.approvalsRepo.pendingForUser(b.scope, decider, DEFAULT_RULES)).toEqual([]);

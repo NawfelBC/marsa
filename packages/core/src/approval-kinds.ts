@@ -1,0 +1,199 @@
+import { z } from 'zod';
+import type { ApprovalKind, ApprovalPriority } from './enums';
+import type { Rules } from './rules';
+
+// What each approval kind carries (05 approvals.payload, 02 §2.5.2): one zod schema per kind, the
+// messages it sends when approved, its natural idempotency key, its priority and expiry. Edits are
+// validated with the same schema before they are approved (02 §2.5.3). Numbers that matter (prices,
+// totals) live in their own records (quotes, invoices), never in an editable draft.
+
+const uuid = z.uuid();
+
+export const Recipient = z.strictObject({
+  email: z.email(),
+  name: z.string().trim().max(200).nullable().default(null),
+  contactId: uuid.nullable().default(null),
+});
+export type Recipient = z.infer<typeof Recipient>;
+
+export const Attachment = z.strictObject({ fileId: uuid, filename: z.string().min(1).max(255) });
+
+const body = z.string().trim().min(1, 'The message is empty').max(20_000);
+
+export const EmailDraft = z.strictObject({
+  channel: z.literal('email'),
+  /** The tenant mailbox it sends from (quotes@, ops@). */
+  fromMailboxId: uuid.nullable().default(null),
+  to: z.array(Recipient).min(1, 'Add a recipient').max(20),
+  cc: z.array(Recipient).max(20).default([]),
+  subject: z.string().trim().min(1, 'Add a subject').max(300),
+  body,
+  language: z.enum(['en', 'ar']).default('en'),
+  /** Replying in a thread keeps the conversation together (Graph reply). */
+  inReplyToMessageId: uuid.nullable().default(null),
+  attachments: z.array(Attachment).max(20).default([]),
+});
+export type EmailDraft = z.infer<typeof EmailDraft>;
+
+export const WhatsAppDraft = z.strictObject({
+  channel: z.literal('whatsapp'),
+  /** E.164, e.g. +971501234567. */
+  to: z.string().regex(/^\+[1-9]\d{6,14}$/, 'Not a phone number in international format'),
+  contactId: uuid.nullable().default(null),
+  body: body.max(4096),
+  language: z.enum(['en', 'ar']).default('en'),
+});
+export type WhatsAppDraft = z.infer<typeof WhatsAppDraft>;
+
+export const MessageDraft = z.discriminatedUnion('channel', [EmailDraft, WhatsAppDraft]);
+export type MessageDraft = z.infer<typeof MessageDraft>;
+
+export const PAYLOAD_SCHEMAS = {
+  send_email: z.strictObject({ message: MessageDraft }),
+  send_whatsapp: z.strictObject({ message: WhatsAppDraft }),
+  send_quote: z.strictObject({
+    quoteId: uuid,
+    /** Highlighted option (the quote's own options hold the prices). */
+    recommendedOptionId: z.string().nullable().default(null),
+    belowMarginFloor: z.boolean().default(false),
+    message: MessageDraft,
+  }),
+  send_chase: z.strictObject({ requirementId: uuid, message: MessageDraft }),
+  send_followup: z.strictObject({ quoteId: uuid, message: MessageDraft }),
+  send_payment_reminder: z.strictObject({
+    customerId: uuid,
+    invoiceIds: z.array(uuid).min(1),
+    cadenceStep: z.number().int().min(1).max(10),
+    message: MessageDraft,
+  }),
+  send_rate_requests: z.strictObject({
+    rateRequestId: uuid,
+    requests: z
+      .array(z.strictObject({ partnerOrganizationId: uuid, message: MessageDraft }))
+      .min(1, 'Choose at least one partner'),
+  }),
+  post_supplier_invoice: z.strictObject({
+    /** One invoice, or the day's batch of clean invoices (D8); users may remove invoices before approving. */
+    invoiceIds: z.array(uuid).min(1, 'The batch is empty'),
+  }),
+  resolve_mismatch: z.strictObject({
+    documentId: uuid,
+    checkIds: z.array(uuid).min(1),
+    resolution: z.enum(['request_correction', 'accept_as_is']),
+    message: MessageDraft.nullable().default(null),
+  }),
+  bill_unbilled_cost: z.strictObject({ customerInvoiceId: uuid.nullable(), costIds: z.array(uuid).min(1) }),
+  submit_tender: z.strictObject({ tenderId: uuid, fileId: uuid, message: MessageDraft }),
+  link_message: z.strictObject({
+    messageId: uuid,
+    candidateShipmentIds: z.array(uuid).max(10),
+    chosenShipmentId: uuid.nullable().default(null),
+  }),
+} as const satisfies Record<ApprovalKind, z.ZodType>;
+
+export type ApprovalPayload<K extends ApprovalKind> = z.output<(typeof PAYLOAD_SCHEMAS)[K]>;
+
+export type PayloadResult<K extends ApprovalKind> =
+  { ok: true; payload: ApprovalPayload<K> } | { ok: false; errors: Array<{ path: string; message: string }> };
+
+export function parsePayload<K extends ApprovalKind>(kind: K, payload: unknown): PayloadResult<K> {
+  const parsed = PAYLOAD_SCHEMAS[kind].safeParse(payload);
+  if (parsed.success) return { ok: true, payload: parsed.data as ApprovalPayload<K> };
+  return {
+    ok: false,
+    errors: parsed.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+  };
+}
+
+/**
+ * The messages an approved approval sends, in order (the executor sends exactly these). Kinds that post
+ * or link instead of sending return none.
+ */
+export function outboundMessages(kind: ApprovalKind, payload: unknown): MessageDraft[] {
+  const parsed = parsePayload(kind, payload);
+  if (!parsed.ok) return [];
+  const p = parsed.payload as Record<string, unknown>;
+  if (kind === 'send_rate_requests') {
+    return (p.requests as Array<{ message: MessageDraft }>).map((r) => r.message);
+  }
+  const message = p.message as MessageDraft | null | undefined;
+  return message ? [message] : [];
+}
+
+/** Kinds whose effect leaves the building (D4): only the executor performs them. */
+export const EXTERNAL_KINDS: readonly ApprovalKind[] = [
+  'send_quote',
+  'send_email',
+  'send_whatsapp',
+  'send_chase',
+  'send_followup',
+  'send_payment_reminder',
+  'send_rate_requests',
+  'post_supplier_invoice',
+  'resolve_mismatch',
+  'bill_unbilled_cost',
+  'submit_tender',
+];
+
+export interface PriorityContext {
+  /** A document blocks a shipment whose ETA/ETD is within 48 hours. */
+  blockingDocumentWithin48h?: boolean;
+  /** Business minutes since the quote request arrived. */
+  quoteRequestAgeBusinessMinutes?: number;
+  /** A failed cross-check or an invoice VAT/TRN problem. */
+  mismatchOrVatIssue?: boolean;
+  /** Check-ins and nice-to-haves. */
+  checkIn?: boolean;
+}
+
+/** Priority rules (02 §2.5.1): urgent, high, normal, low. */
+export function priorityFor(kind: ApprovalKind, ctx: PriorityContext = {}): ApprovalPriority {
+  if (ctx.blockingDocumentWithin48h) return 'urgent';
+  if (kind === 'send_quote' && (ctx.quoteRequestAgeBusinessMinutes ?? 0) > 120) return 'urgent';
+  if (ctx.mismatchOrVatIssue || kind === 'resolve_mismatch' || kind === 'send_quote') return 'high';
+  if (ctx.checkIn) return 'low';
+  return 'normal';
+}
+
+/** When a pending approval of this kind expires (rules `approvals.expiryHours`). */
+export function expiresAtFor(kind: ApprovalKind, createdAt: Date, rules: Rules): Date {
+  const hours = rules.approvals.expiryHours;
+  const h =
+    kind === 'send_quote' || kind === 'send_chase' || kind === 'send_followup' ? hours[kind] : hours.default;
+  return new Date(createdAt.getTime() + h * 3_600_000);
+}
+
+/** The reasons offered when rejecting (02 §2.5.3); "wrong" reasons create memory candidates. */
+export const REJECT_REASONS = [
+  { key: 'wrong_price', label: 'Wrong price', wrong: true },
+  { key: 'wrong_party', label: 'Wrong customer/shipment', wrong: true },
+  { key: 'not_needed', label: 'Not needed', wrong: false },
+  { key: 'handle_myself', label: 'Will handle myself', wrong: false },
+  { key: 'other', label: 'Other', wrong: false },
+] as const;
+export type RejectReason = (typeof REJECT_REASONS)[number]['key'];
+
+/** A field-level diff of two payloads (for edits and memory examples): changed leaf paths. */
+export function payloadDiff(
+  before: unknown,
+  after: unknown,
+  path = '',
+): Array<{ path: string; before: unknown; after: unknown }> {
+  if (
+    before !== null &&
+    after !== null &&
+    typeof before === 'object' &&
+    typeof after === 'object' &&
+    Array.isArray(before) === Array.isArray(after)
+  ) {
+    const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
+    return [...keys].flatMap((k) =>
+      payloadDiff(
+        (before as Record<string, unknown>)[k],
+        (after as Record<string, unknown>)[k],
+        path ? `${path}.${k}` : k,
+      ),
+    );
+  }
+  return JSON.stringify(before) === JSON.stringify(after) ? [] : [{ path: path || '(root)', before, after }];
+}

@@ -108,6 +108,8 @@ export const outboundMessages = pgTable(
       .notNull()
       .references(() => approvals.id),
     messageId: uuid().references(() => messages.id),
+    /** Position of the message in the approval's payload: with the approval id, the idempotency key. */
+    seq: integer().notNull().default(0),
     channel: text().$type<Channel>().notNull(),
     adapter: text().notNull(),
     externalId: text(),
@@ -118,6 +120,10 @@ export const outboundMessages = pgTable(
   },
   (t) => [
     index('outbound_messages_approval_idx').on(t.tenantId, t.approvalId),
+    // A message of an approval is sent at most once, whatever retries happen (02 §2.5.3).
+    uniqueIndex('outbound_messages_sent_uq')
+      .on(t.approvalId, t.seq)
+      .where(sql`${t.status} = 'sent'`),
     enumCheck('outbound_messages_channel_check', t.channel, CHANNELS),
     enumCheck('outbound_messages_status_check', t.status, OUTBOUND_STATUSES),
   ],
