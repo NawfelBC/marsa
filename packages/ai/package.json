@@ -9,15 +9,22 @@
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "prompts:build": "node scripts/build-prompts.mjs",
+    "test:integration": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
+    "@google/genai": "2.28.0",
     "@marsa/core": "workspace:*",
+    "@marsa/db": "workspace:*",
     "@marsa/observability": "workspace:*",
-    "@marsa/db": "workspace:*"
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "msw": "3.0.2",
     "vitest": "5.0.5"
   }
 }
