@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { actualValue } from './golden';
+import { actualValue, draftExpectation, Expected } from './golden';
 import { renderReport } from './report';
 import { summarize, type CaseResult } from './runner';
 
@@ -85,5 +85,26 @@ describe('summarize (10-testing §4.3)', () => {
   it('a provider error fails the run', () => {
     const r = { ...result('e', 'booking', 'booking'), passed: false, error: 'timeout: slow' };
     expect(summarize('s', [r]).thresholdsPassed).toBe(false);
+  });
+});
+
+describe('draftExpectation', () => {
+  it('drafts exact fields, set-matched references and skips free text', () => {
+    const draft = draftExpectation({
+      classification: 'booking',
+      confidence: 0.9,
+      language: 'en',
+      isAutoReply: false,
+      references: [{ kind: 'quote_number', value: 'Q-1188', quote: 'Q-1188' }],
+      summary: 'x',
+      notes: null,
+    });
+    expect(draft.fields).toEqual({
+      classification: { value: 'booking', scorer: 'exact', critical: true },
+      language: { value: 'en', scorer: 'exact' },
+      isAutoReply: { value: false, scorer: 'exact' },
+      references: { value: ['Q-1188'], scorer: 'setMatch', critical: true },
+    });
+    expect(Expected.parse(draft)).toEqual(draft);
   });
 });

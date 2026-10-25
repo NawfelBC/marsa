@@ -24,3 +24,4 @@ export { LlmError, type LlmErrorKind, type LlmFile, type Tier } from './provider
 export { createAiRuntime } from './runtime';
 export { SMOKE_CASES, type SmokeCase } from './smoke';
 export { replayAiCall, type ReplayOptions, type ReplayResult, type ReplaySource } from './replay';
+export { draftExpectation, Expected } from './eval/golden';

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import journal from '../migrations/meta/_journal.json';
+import journal from '../migrations/meta/_journal.json' with { type: 'json' };
 import { unwrap, type SystemDb } from './scope';
 
 // Readiness (07 §6): the database answers within a second, every migration this build ships is

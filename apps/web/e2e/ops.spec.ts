@@ -2,6 +2,7 @@ import { SMOKE_CASES } from '@marsa/ai';
 import { newTraceId, traceShortCode } from '@marsa/core/trace';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb } from '@marsa/db/testing';
+import { eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO, signedIn } from './helpers';
 
@@ -195,6 +196,37 @@ test.describe('Operator console', () => {
     await expect(comparison).toBeVisible();
     await expect(comparison.getByRole('row', { name: /classification/ })).toContainText('"quote_request"');
     await expect(page.getByRole('region', { name: 'Earlier replays' })).toBeVisible();
+
+    // Add to golden set: the drafted expectation is saved with the call's structured input.
+    const golden = page.getByRole('region', { name: 'Add to golden set' });
+    await expect(golden.getByLabel('Expected output')).toHaveValue(/"classification"/);
+    await golden.getByLabel('Expected output').fill('{ not json');
+    await golden.getByRole('button', { name: 'Save to golden set' }).click();
+    await expect(page.getByRole('status')).toContainText('not valid JSON');
+    await golden
+      .getByLabel('Expected output')
+      .fill(
+        JSON.stringify({
+          fields: { classification: { value: 'quote_request', scorer: 'exact', critical: true } },
+        }),
+      );
+    await golden.getByLabel('Tags').fill('e2e, en');
+    await golden.getByRole('button', { name: 'Save to golden set' }).click();
+    await expect(page.getByRole('status')).toContainText('Saved to the golden set');
+    const saved = await withDb((db) =>
+      rawDb(db)
+        .select()
+        .from(schema.evalCases)
+        .where(eq(schema.evalCases.createdFromAiCallId, seeded.geminiCallId)),
+    );
+    expect(saved.map((c) => [c.promptKey, c.tags, c.expected])).toEqual([
+      [
+        'message.classify',
+        ['e2e', 'en'],
+        { classification: { value: 'quote_request', scorer: 'exact', critical: true } },
+      ],
+    ]);
+    expect(saved[0]!.inputRef).toEqual(SMOKE_CASES[0]!.input);
 
     await page.goto(`/ops/ai-calls/${seeded.fakeCallId}`);
     await expect(page.getByText('Rate limited by Gemini')).toBeVisible();

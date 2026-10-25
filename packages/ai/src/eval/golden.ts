@@ -71,3 +71,34 @@ export function actualValue(output: unknown, path: string): unknown {
   }
   return current;
 }
+
+/** Fields a person checks in a draft expectation: free text (summaries, notes) and confidence are not scored. */
+const UNSCORED = new Set(['summary', 'notes', 'confidence']);
+
+/**
+ * A first expected.json from a model output, for the operator to correct ("Add to golden set"): lists of
+ * references are compared as sets, everything else exactly; the classification and references are critical.
+ */
+export function draftExpectation(output: unknown): {
+  fields: Record<string, FieldExpectation>;
+  tags: string[];
+} {
+  const fields: Record<string, FieldExpectation> = {};
+  if (output && typeof output === 'object') {
+    for (const [key, value] of Object.entries(output)) {
+      if (UNSCORED.has(key)) continue;
+      if (Array.isArray(value)) {
+        fields[key] = {
+          value: value.map((v) =>
+            v && typeof v === 'object' && 'value' in v ? (v as { value: unknown }).value : v,
+          ),
+          scorer: 'setMatch',
+          critical: true,
+        };
+      } else if (value === null || typeof value !== 'object') {
+        fields[key] = { value, scorer: 'exact', ...(key === 'classification' ? { critical: true } : {}) };
+      }
+    }
+  }
+  return { fields, tags: [] };
+}

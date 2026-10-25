@@ -47,7 +47,7 @@ export async function finishEvalRun(
 
 /** Cases added from the operator console ("Add to golden set"), for one prompt key. */
 export async function consoleCases(system: SystemDb, promptKey: string) {
-  // cross-tenant: golden cases are shared across tenants by design (inputs are anonymised on save).
+  // cross-tenant: golden cases are shared across tenants by design; the operator edits them on save.
   return unwrap(system)
     .select()
     .from(evalCases)
@@ -84,4 +84,24 @@ export async function aiCallCosts(system: SystemDb, ids: string[]): Promise<Map<
     .from(aiCalls)
     .where(inArray(aiCalls.id, ids));
   return new Map(rows.map((r) => [r.id, r.cost ?? 0]));
+}
+
+/** "Add to golden set" (07 §4.3): an operator saves a call's input with the corrected expected output. */
+export async function addEvalCase(
+  op: OperatorDb,
+  input: {
+    suite: string;
+    promptKey: string;
+    inputRef: Record<string, unknown>;
+    expected: Record<string, unknown>;
+    tags: string[];
+    createdFromAiCallId: string;
+  },
+): Promise<string> {
+  // cross-tenant: golden cases carry no tenant.
+  const [row] = await unwrap(op)
+    .insert(evalCases)
+    .values({ ...input, tenantId: null })
+    .returning({ id: evalCases.id });
+  return row!.id;
 }

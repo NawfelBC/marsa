@@ -1,4 +1,4 @@
-import { isPromptKey, promptRegistry } from '@marsa/ai';
+import { draftExpectation, isPromptKey, promptRegistry } from '@marsa/ai';
 import { CREW } from '@marsa/core/crew';
 import { opsConsoleRepo } from '@marsa/db';
 import {
@@ -13,6 +13,7 @@ import {
   Label,
   PageHead,
   Select,
+  Textarea,
 } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -20,7 +21,7 @@ import { z } from 'zod';
 import { opsContext, param, type SearchParams } from '../../_lib/context';
 import { fieldDiff } from '../../_lib/diff';
 import { ms, opsTime, pretty, shortTrace, usd } from '../../_lib/format';
-import { replayAction } from './actions';
+import { addToGoldenSetAction, replayAction } from './actions';
 
 export const metadata: Metadata = { title: 'AI call' };
 
@@ -68,6 +69,12 @@ export default async function AiCallPage({
   const input = asLogged(call.input);
   const versions = isPromptKey(call.promptKey) ? promptRegistry().versionsOf(call.promptKey) : [];
   const replayError = param(sp, 'replayError');
+  const goldenMessage = param(sp, 'golden');
+  const canSaveGolden =
+    !call.replayOfId &&
+    call.schemaValid &&
+    Boolean((call.input as { promptInput?: unknown } | null)?.promptInput);
+  const { tags: _tags, ...draft } = draftExpectation(call.outputParsed);
 
   return (
     <>
@@ -283,6 +290,42 @@ export default async function AiCallPage({
               </tbody>
             </table>
           </div>
+        </Card>
+      ) : null}
+
+      {canSaveGolden ? (
+        <Card as="section" aria-label="Add to golden set" style={{ marginBottom: 16 }}>
+          <CardHeader
+            title="Add to golden set"
+            subtitle="Correct the expected output, then save. pnpm eval reads it with the repository cases."
+          />
+          {goldenMessage ? (
+            <p className="m-sub" role="status">
+              {goldenMessage}.
+            </p>
+          ) : null}
+          <form action={addToGoldenSetAction} className="m-stack" style={{ gap: 12 }}>
+            <input type="hidden" name="callId" value={call.id} />
+            <Label
+              label="Expected output"
+              help="Fields with value, scorer (exact, normalizedId, numeric, fuzzyText, setMatch) and critical"
+            >
+              <Textarea
+                name="expected"
+                rows={14}
+                className="m-mono"
+                defaultValue={JSON.stringify(draft, null, 2)}
+              />
+            </Label>
+            <Label label="Tags" help="Comma separated, e.g. ar, edge-case">
+              <Input name="tags" />
+            </Label>
+            <span>
+              <Button type="submit" variant="secondary">
+                Save to golden set
+              </Button>
+            </span>
+          </form>
         </Card>
       ) : null}
 
