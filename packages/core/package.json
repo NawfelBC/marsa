@@ -31,7 +31,9 @@
     "./approval-kinds": "./src/approval-kinds.ts",
     "./quotes": "./src/quotes.ts",
     "./ref-extract": "./src/ref-extract.ts",
-    "./inbound": "./src/inbound.ts"
+    "./inbound": "./src/inbound.ts",
+    "./thresholds": "./src/thresholds.ts",
+    "./linking": "./src/linking.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

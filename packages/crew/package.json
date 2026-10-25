@@ -13,14 +13,16 @@
     "test:integration": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
-    "@marsa/core": "workspace:*",
-    "@marsa/observability": "workspace:*",
-    "@marsa/db": "workspace:*",
     "@marsa/ai": "workspace:*",
-    "@marsa/integrations": "workspace:*"
+    "@marsa/core": "workspace:*",
+    "@marsa/db": "workspace:*",
+    "@marsa/integrations": "workspace:*",
+    "@marsa/observability": "workspace:*",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
+    "drizzle-orm": "0.45.4",
     "vitest": "5.0.5"
   }
 }

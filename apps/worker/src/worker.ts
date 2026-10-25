@@ -9,6 +9,7 @@ import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
 import type { Env } from '@marsa/core/env';
 import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
+import { createAiRuntime } from '@marsa/ai';
 import { createNotifier, createStorage } from '@marsa/integrations';
 import { JOBS, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
@@ -22,6 +23,7 @@ import {
   RECOVER_JOB,
 } from './jobs/approvals-housekeeping';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
+import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 
 export interface WorkerOptions {
   databaseUrl: string;
@@ -134,6 +136,27 @@ export function createWorker(options: WorkerOptions): Worker {
                   parentJobId: null,
                 },
                 queuePolicy(EXECUTE_JOB),
+              );
+            },
+          }),
+        );
+        handlers[MESSAGE_JOB] = wrapHandler(
+          MESSAGE_JOB,
+          { log, system },
+          { retryLimit: JOBS[MESSAGE_JOB].retryLimit },
+          messageReceivedJob({
+            db,
+            ai: createAiRuntime({ env, db, clock, log }),
+            notifier,
+            clock,
+            log,
+            retryLimit: JOBS[MESSAGE_JOB].retryLimit,
+            appNow: env.APP_NOW,
+            send: async (name, payload, parent) => {
+              await boss.send(
+                name,
+                { ...payload, tenantId: parent.tenantId, traceId: parent.traceId, parentJobId: parent.jobId },
+                queuePolicy(name),
               );
             },
           }),

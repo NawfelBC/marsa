@@ -1,0 +1,71 @@
+import type { AiRuntime } from '@marsa/ai';
+import type { Clock } from '@marsa/core/clock';
+import { AiUnavailable, processMessage, type Downstream } from '@marsa/crew';
+import { forTenant, inboxRepo, systemContext, tenantsRepo, type Db } from '@marsa/db';
+import type { Notifier } from '@marsa/integrations';
+import { isJobName, type JobName } from '@marsa/jobs';
+import type { Logger } from '@marsa/observability';
+import type { Job } from 'pg-boss';
+import { z } from 'zod';
+
+// message.received (02 §3.1): the Operations Coordinator processes one stored message. An AI outage
+// leaves the message `new` and the queue retries (5 times over about 30 minutes, edge case 13); after
+// the last attempt the message shows "Waiting for AI" and the job is failed in /ops with a Retry.
+// Follow-up work goes to queues that exist (document reading, pricing and invoices arrive in M6–M8).
+
+export const MESSAGE_JOB = 'message.received' satisfies JobName;
+
+const Payload = z.object({ messageId: z.uuid(), tenantId: z.uuid(), traceId: z.string() });
+
+export interface MessageJobDeps {
+  db: Db;
+  ai: AiRuntime;
+  notifier: Notifier;
+  clock: Clock;
+  log: Logger;
+  retryLimit: number;
+  appNow?: string | undefined;
+  /** Queues follow-up work in the same trace. */
+  send: (
+    job: JobName,
+    payload: Record<string, unknown>,
+    parent: { tenantId: string; traceId: string; jobId: string },
+  ) => Promise<void>;
+}
+
+export const WAITING_FOR_AI = 'Waiting for AI: the provider was unavailable, retry from /ops/jobs';
+
+export function messageReceivedJob(deps: MessageJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = Payload.parse(job.data);
+    const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'operations_coordinator'));
+    if ((await tenantsRepo.crewMode(scope, 'operations_coordinator')) === 'off') {
+      deps.log.info({ event: 'message.skipped', reason: 'crew_off', messageId: data.messageId });
+      return;
+    }
+    const [rules, now] = await Promise.all([
+      tenantsRepo.getRules(scope),
+      tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow),
+    ]);
+    let downstream: Downstream[] = [];
+    try {
+      const outcome = await processMessage(
+        { scope, ai: deps.ai, notifier: deps.notifier, rules, now, jobId: job.id, log: deps.log },
+        data.messageId,
+      );
+      if (outcome.kind === 'processed') downstream = outcome.downstream;
+    } catch (error) {
+      if (error instanceof AiUnavailable && job.retryCount >= deps.retryLimit) {
+        await inboxRepo.applyProcessing(scope, data.messageId, {
+          status: 'new',
+          processingError: WAITING_FOR_AI,
+        });
+      }
+      throw error;
+    }
+    for (const d of downstream) {
+      if (!isJobName(d.job)) continue;
+      await deps.send(d.job, d.payload, { tenantId: data.tenantId, traceId: data.traceId, jobId: job.id });
+    }
+  };
+}

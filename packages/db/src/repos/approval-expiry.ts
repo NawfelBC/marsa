@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, lte, notInArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, lte, notInArray } from 'drizzle-orm';
 import { unwrap, type SystemDb } from '../scope';
 import { approvals, auditLog, tenants } from '../schema';
 
@@ -68,26 +68,37 @@ export const APPROVED_STUCK_MS = 15 * 60_000;
 /** How long an execution may run (twice the job's expiry): beyond it, the worker died mid-send. */
 export const EXECUTING_STUCK_MS = 10 * 60_000;
 
-/** Approved approvals with no execution for too long: the caller queues the executor again. */
-export async function stuckApproved(system: SystemDb, realNow: Date) {
-  // cross-tenant: recovery covers every tenant.
-  return unwrap(system)
-    .select({ id: approvals.id, tenantId: approvals.tenantId, traceId: approvals.traceId })
+/**
+ * Approved approvals with no execution for too long, oldest first, claimed for a new queue send: their
+ * `updated_at` moves to now, so each one is re-queued at most every 15 minutes.
+ */
+export async function claimStuckApproved(system: SystemDb, realNow: Date, scope: { tenantId?: string } = {}) {
+  const stuck = unwrap(system)
+    .select({ id: approvals.id })
     .from(approvals)
     .where(
       and(
         eq(approvals.status, 'approved'),
         lte(approvals.updatedAt, new Date(realNow.getTime() - APPROVED_STUCK_MS)),
+        scope.tenantId ? eq(approvals.tenantId, scope.tenantId) : undefined,
       ),
     )
-    .limit(100);
+    .orderBy(asc(approvals.updatedAt))
+    .limit(100)
+    .for('update', { skipLocked: true });
+  // cross-tenant: recovery covers every tenant.
+  return unwrap(system)
+    .update(approvals)
+    .set({ updatedAt: realNow })
+    .where(and(eq(approvals.status, 'approved'), inArray(approvals.id, stuck)))
+    .returning({ id: approvals.id, tenantId: approvals.tenantId, traceId: approvals.traceId });
 }
 
 /**
  * Executions interrupted mid-send become failed, not retried: a message may already have gone out, so a
  * person checks the outbox and decides on Retry (02 §4.5: never risk sending twice).
  */
-export async function failInterrupted(system: SystemDb, realNow: Date) {
+export async function failInterrupted(system: SystemDb, realNow: Date, scope: { tenantId?: string } = {}) {
   const message = 'Sending was interrupted. Check the outbox before retrying: it may already have gone out.';
   // cross-tenant: recovery covers every tenant.
   const rows = await unwrap(system)
@@ -97,6 +108,7 @@ export async function failInterrupted(system: SystemDb, realNow: Date) {
       and(
         eq(approvals.status, 'executing'),
         lte(approvals.updatedAt, new Date(realNow.getTime() - EXECUTING_STUCK_MS)),
+        scope.tenantId ? eq(approvals.tenantId, scope.tenantId) : undefined,
       ),
     )
     .returning({

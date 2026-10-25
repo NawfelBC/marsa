@@ -222,6 +222,33 @@ const CASES: Record<string, Record<string, Case>> = {
       // Non-demo tenants have no demo clock, whatever another tenant's seed recorded.
       expect(await repos.tenantsRepo.demoClockOffsetMs(b.scope)).toBeNull();
     },
+    crewSettings: async () => {
+      await unwrap(db)
+        .update(tenantCrew)
+        .set({ settings: { ignoreSenders: ['a-only@x.test'] } })
+        .where(and(eq(tenantCrew.tenantId, a.id), eq(tenantCrew.roleKey, 'operations_coordinator')));
+      expect(await repos.tenantsRepo.crewSettings(b.scope, 'operations_coordinator')).toEqual({});
+      expect(await repos.tenantsRepo.crewSettings(a.scope, 'operations_coordinator')).toEqual({
+        ignoreSenders: ['a-only@x.test'],
+      });
+    },
+    mailboxPurpose: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A quotes' })
+        .returning({ id: connections.id });
+      const [box] = await unwrap(db)
+        .insert(mailboxes)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          address: `quotes-${newTraceId()}@a.test`,
+          purpose: 'quotes',
+        })
+        .returning({ id: mailboxes.id });
+      expect(await repos.tenantsRepo.mailboxPurpose(b.scope, box!.id)).toBeNull();
+      expect(await repos.tenantsRepo.mailboxPurpose(a.scope, box!.id)).toBe('quotes');
+    },
     businessNow: async () => {
       const real = new Date('2026-10-27T05:00:00Z');
       expect(await repos.tenantsRepo.businessNow(b.scope, real)).toEqual(real);

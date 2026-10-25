@@ -299,7 +299,8 @@ describe('approval.execute', () => {
     const waiting = await approved(t);
     const interrupted = await approved(t);
     await approvalsRepo.claimForExecution(t.scope, interrupted, clock.now());
-    const old = new Date(clock.now().getTime() - 20 * 60_000);
+    // Older than anything else in the shared test database, so the oldest-first recovery takes it.
+    const old = new Date('2000-01-01T00:00:00Z');
     await rawDb(db)
       .update(schema.approvals)
       .set({ updatedAt: old })

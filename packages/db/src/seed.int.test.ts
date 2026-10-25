@@ -1,6 +1,6 @@
 import { anchorNow, CANONICAL_ANCHOR } from '@marsa/core/anchor';
 import { ALL_DEMO_ORGANIZATIONS, DEMO_TENANT } from '@marsa/fixtures';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { TEST_DATABASE_URL } from '../test/db';
 import { createDb } from './client';
@@ -87,7 +87,11 @@ describe('demo seed v2', () => {
     const rules = await tenantsRepo.getRules(scope);
     expect(rules.operator.qualityReviewDay).toBe('thu');
     expect(rules.brief.recipients).toEqual([result.users.khalid]);
-    const [kcs] = await handle.db.select().from(s.shipments).where(eq(s.shipments.ref, 'KCS-10318'));
+    // Scoped: other tests' tenants use the same refs.
+    const [kcs] = await handle.db
+      .select()
+      .from(s.shipments)
+      .where(and(eq(s.shipments.tenantId, result.tenantId), eq(s.shipments.ref, 'KCS-10318')));
     expect(kcs!.eta!.toISOString()).toBe('2026-10-29T02:00:00.000Z');
     expect(kcs!.containers[0]!.number).toBe('MSCU6612083');
   });

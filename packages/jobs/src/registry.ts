@@ -34,6 +34,14 @@ export const JOBS = {
     noRerun: true,
   },
   'approvals.expire': { retryLimit: 1, expireInSeconds: 120, cron: '5 * * * *' },
+  // 02 §3.1 edge case 13: an AI outage retries 5 times over about 30 minutes; nothing is lost.
+  'message.received': {
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    crewRoleKey: 'operations_coordinator',
+  },
   'approvals.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *', quiet: true },
 } as const satisfies Record<string, JobDefinition>;
 
