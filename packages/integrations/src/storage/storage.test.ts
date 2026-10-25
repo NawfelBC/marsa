@@ -1,0 +1,49 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { FakeStorage } from './fake';
+import { createStorage } from './factory';
+import { LocalStorage } from './local';
+
+const dirs: string[] = [];
+afterAll(async () => Promise.all(dirs.map((d) => rm(d, { recursive: true, force: true }))));
+
+describe.each([
+  [
+    'local',
+    async () => {
+      const dir = await mkdtemp(join(tmpdir(), 'marsa-storage-'));
+      dirs.push(dir);
+      return new LocalStorage(dir);
+    },
+  ],
+  ['fake', async () => new FakeStorage()],
+])('%s storage', (_name, make) => {
+  it('stores, reads and deletes bytes with their content type', async () => {
+    const storage = await make();
+    const bytes = new TextEncoder().encode('%PDF-1.4 sample');
+    await storage.put('t1/KCS-10318/bl.pdf', bytes, 'application/pdf');
+    expect(await storage.get('t1/KCS-10318/bl.pdf')).toEqual({ bytes, contentType: 'application/pdf' });
+    await storage.delete('t1/KCS-10318/bl.pdf');
+    expect(await storage.get('t1/KCS-10318/bl.pdf')).toBeNull();
+  });
+
+  it('refuses keys that could leave the storage root', async () => {
+    const storage = await make();
+    for (const key of ['../etc/passwd', '/abs/path', 'a/../../b', 'a//b', '']) {
+      await expect(storage.put(key, new Uint8Array(), 'text/plain')).rejects.toThrow(/Unsafe storage key/);
+    }
+  });
+});
+
+describe('createStorage', () => {
+  it('builds the local driver and refuses Azure until it exists', () => {
+    expect(createStorage({ STORAGE_DRIVER: 'local', STORAGE_LOCAL_PATH: './storage' }).id).toBe(
+      'storage/local',
+    );
+    expect(() => createStorage({ STORAGE_DRIVER: 'azure', STORAGE_LOCAL_PATH: './storage' })).toThrow(
+      /not available/,
+    );
+  });
+});
