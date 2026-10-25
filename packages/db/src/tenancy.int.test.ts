@@ -367,10 +367,12 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await metricsModule.crewWorking(b.scope, new Date(Date.now() + 1000))).toEqual({
         hired: 2,
         working: 0,
+        continuous: 2,
       });
       expect(await metricsModule.crewWorking(a.scope, new Date(Date.now() + 1000))).toEqual({
         hired: 2,
         working: 1,
+        continuous: 2,
       });
     },
     approvedWithoutEdits: async () =>

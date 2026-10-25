@@ -8,6 +8,23 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Last verified state:** M1 gate passed locally (all checks, review findings fixed); see the M1 log.
 - **Next concrete step:** write the M2 plan table (11-milestones.md M2, 08 §4 screens, 09 §1.5 fixed points), then build the app shell.
 
+## M3 plan — AI layer and Operator Console foundation
+
+Gate (11-milestones.md): a real Gemini call and a fake call both appear in the AI calls explorer with full detail; replay works; retry/backoff tested with MSW (429, 500, timeout, malformed JSON); offline mode works with the network disabled.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Provider interface, `LlmError`, `GeminiProvider` (`@google/genai` 2.28.0: structured output with zod 4 `toJSONSchema` + Gemini post-processing, inline files, timeouts, error mapping, usage), `FakeLlmProvider` (fixture key with anchor-normalised dates D21, replay / record / generic, latency, injected errors), factory (tenant `ai_config` → env tiers) | `packages/ai/src/provider/*` | unit + MSW (429, 500, timeout, malformed JSON, safety, MAX_TOKENS) | todo |
+| 2 | Prompt registry (front-matter validated, one active version per key, versions immutable), render (common system rules 06 §7.2, memory, inputs, files), schemas, cost table (`AI_PRICING_JSON`), budget guard (80/100/150 %, priority), evidence + number guard hooks, memory selection | `packages/ai/src/*` | unit | todo |
+| 3 | `callAi()`: validate → resolve → budget → memory → render → call with retries (3, backoff, retry-after) → parse + one repair → post-validate → escalate → persist `ai_calls` per attempt → memory usage → log; never throws provider errors | `packages/ai/src/call.ts`, `packages/db` repos for ai_calls/memory | integration (fake + MSW Gemini) | todo |
+| 4 | Smoke prompt `message.classify` v1 + schema + golden cases + recorded fixtures; offline mode (`AI_OFFLINE_MODE`, tenant `ai_config.offline`) | `packages/ai/prompts`, `packages/fixtures/recordings` | e2e of the pipeline with both providers | todo |
+| 5 | Observability writes: `request_log` (mutating requests and errors), `error_events` with fingerprints (route errors, action wrapper, job wrapper), `job_events` in the job runner, trace links | `apps/web`, `apps/worker`, `packages/db` | integration | todo |
+| 6 | `/ops` console v1: header (tenant switcher, env badge, search by trace code / ref / quote / invoice / email), overview cards with thresholds, AI calls explorer + detail + replay with side-by-side diff, jobs (tabs, retry, cancel), trace view, errors, audit explorer, request log, worker heartbeats, `/ops/quality` shell | `apps/web/app/ops/*` | e2e | todo |
+| 7 | `ops.alerts_check` job (thresholds §5) with alerts through internalNotify; budget alerts | `apps/worker`, `packages/crew` or `apps/worker/jobs` | integration | todo |
+| 8 | `pnpm eval` runner skeleton: suites from golden sets, scorers, `eval_runs`/`eval_results`, markdown report in `docs/evals/` | `packages/ai/src/eval` | unit + CI with fake | todo |
+| 9 | Real Gemini call recorded (key in `.env`), visible in the explorer; replay on another version/model | | manual + e2e with fake | todo |
+| 10 | Review ritual | | | todo |
+
 ## M2 plan — App shell and read-only core screens
 
 Gate (11-milestones.md): with seed v2, Mission Control, Shipments and Shipment detail match the mockups (layout and fixed-point numbers, 09 §1.5) at 1440 and 390; empty-tenant versions show proper empty states; Playwright navigation passes on both viewports.
