@@ -1,5 +1,4 @@
 import { EnvError, loadEnv } from '@marsa/core/env';
-import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
 import { createLogger } from '@marsa/observability';
 import { createWorker } from './worker';
 
@@ -25,11 +24,7 @@ const worker = createWorker({
   log,
   version: env.MARSA_VERSION,
   healthPort: env.WORKER_HEALTH_PORT,
-  alerts: {
-    notifierEnv: env,
-    appUrl: env.APP_URL,
-    thresholds: opsThresholds(env.OPS_THRESHOLDS_JSON as DeepPartial<OpsThresholds> | undefined),
-  },
+  env,
 });
 
 let stopping = false;

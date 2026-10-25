@@ -14,16 +14,10 @@
       "scorer": "exact"
     },
     "references": {
-      "value": [
-        "MSKU4821930",
-        "MAEU245678901"
-      ],
+      "value": ["MSKU4821930", "MAEU245678901"],
       "scorer": "setMatch",
       "critical": true
     }
   },
-  "tags": [
-    "en",
-    "refs"
-  ]
+  "tags": ["en", "refs"]
 }

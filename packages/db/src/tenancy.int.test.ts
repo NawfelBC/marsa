@@ -13,9 +13,12 @@ import {
   auditLog,
   checks,
   documentRequirements,
+  connections,
   files,
   jobEvents,
+  mailboxes,
   memoryItems,
+  messages,
   notifications,
   organizations,
   sequences,
@@ -444,6 +447,74 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(row?.useCount).toBe(0);
     },
   },
+  messagesRepo: {
+    connectionsOf: async () => {
+      await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A mail' });
+      expect(await repos.messagesRepo.connectionsOf(b.scope, ['demo_email'])).toEqual([]);
+      expect((await repos.messagesRepo.connectionsOf(a.scope, ['demo_email'])).length).toBeGreaterThan(0);
+    },
+    mailboxAddress: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A box' })
+        .returning({ id: connections.id });
+      const [box] = await unwrap(db)
+        .insert(mailboxes)
+        .values({ tenantId: a.id, connectionId: conn!.id, address: 'ops@a.test' })
+        .returning({ id: mailboxes.id });
+      expect(await repos.messagesRepo.mailboxAddress(b.scope, box!.id)).toBeNull();
+      expect(await repos.messagesRepo.mailboxAddress(a.scope, box!.id)).toBe('ops@a.test');
+    },
+    recordOutboundMessage: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A out' })
+        .returning({ id: connections.id });
+      // The composite foreign key refuses B writing against A's connection.
+      await expect(
+        repos.messagesRepo.recordOutboundMessage(b.scope, {
+          connectionId: conn!.id,
+          channel: 'email',
+          externalId: 'x',
+          fromAddress: null,
+          to: [],
+          cc: [],
+          subject: null,
+          bodyText: 'x',
+          sentAt: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
+    outbox: async () => {
+      const ofB = await repos.messagesRepo.outbox(b.scope);
+      expect(ofB.every((m) => m.subject !== 'A only outbound')).toBe(true);
+    },
+    linkMessageToShipment: async () => {
+      expect(await repos.messagesRepo.linkMessageToShipment(b.scope, crypto.randomUUID(), aShipmentId)).toBe(
+        false,
+      );
+    },
+    externalIdOf: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A ext' })
+        .returning({ id: connections.id });
+      const [m] = await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: 'A-ext-1',
+        })
+        .returning({ id: messages.id });
+      expect(await repos.messagesRepo.externalIdOf(b.scope, m!.id)).toBeNull();
+      expect(await repos.messagesRepo.externalIdOf(a.scope, m!.id)).toBe('A-ext-1');
+    },
+  },
   approvalsRepo: {
     createApproval: async () => {
       // Natural keys are per tenant: B may use A's key, and A's approval is untouched.
@@ -680,6 +751,7 @@ const NOT_TENANT_SCOPED = [
 const TENANT_SCOPED = [
   'aiCallsRepo',
   'memoryRepo',
+  'messagesRepo',
   'filesRepo',
   'shipmentViewsRepo',
   'approvalsRepo',

@@ -578,6 +578,7 @@ export async function recordOutbound(
     channel: 'email' | 'whatsapp';
     adapter: string;
     externalId: string | null;
+    messageId?: string | null;
     status: 'sent' | 'failed';
     error?: string | null;
     sentAt: Date | null;

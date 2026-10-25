@@ -45,7 +45,7 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
         select tenant_id, max(created_at) as at from job_events
           where job_name = 'mail.sync' and status = 'succeeded' and tenant_id is not null group by tenant_id
         union all
-        select tenant_id, max(last_sync_at) from connections where kind in ('outlook', 'gmail') group by tenant_id
+        select tenant_id, max(last_sync_at) from connections where kind in ('outlook', 'gmail', 'demo_email') group by tenant_id
       ) s group by tenant_id`),
       run<{ tenant_id: string; calls: number; errors: number }>(sql`
       select tenant_id, count(*)::int as calls, count(*) filter (where error_kind is not null and error_kind <> 'budget_hold')::int as errors
@@ -59,10 +59,10 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
       run<{ tenant_id: string; cron: string; timezone: string; last_sent: Date | null }>(sql`
       select s.tenant_id, s.cron, s.timezone, (select max(sent_at) from briefs b where b.tenant_id = s.tenant_id) as last_sent
       from schedules s where s.job_key = 'brief.compose_and_send' and s.enabled`),
+      // Approvals left failed after their last attempt (a non-retryable error ends them early too).
       run<{ tenant_id: string; n: number }>(sql`
-      select tenant_id, count(*)::int as n from job_events
-      where job_name = 'approval.execute' and status = 'failed' and created_at >= ${executeSince} and tenant_id is not null
-      group by tenant_id`),
+      select tenant_id, count(*)::int as n from approvals
+      where status = 'failed' and updated_at >= ${executeSince} group by tenant_id`),
       run<{ tenant_id: string; display_name: string }>(sql`
       select tenant_id, display_name from connections where status = 'error' order by display_name`),
     ]);

@@ -1,0 +1,121 @@
+import type { Channel, ConnectionKind } from '@marsa/core/enums';
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import { tenantWhere, unwrap, type TenantDb } from '../scope';
+import { approvals, connections, mailboxes, messages, outboundMessages } from '../schema';
+
+// Messages written by the demo adapters (email/demo, whatsapp/simulator: 04 §8) and the demo outbox
+// (09 §4: what the customer "received"). Real adapters' sent mail returns through mail sync (M5).
+
+/** A tenant's connections of some kinds, oldest first (the adapters' source). */
+export async function connectionsOf(scope: TenantDb, kinds: ConnectionKind[]) {
+  return unwrap(scope)
+    .select()
+    .from(connections)
+    .where(tenantWhere(scope, connections.tenantId, inArray(connections.kind, kinds)))
+    .orderBy(connections.createdAt);
+}
+
+export async function mailboxAddress(scope: TenantDb, mailboxId: string | null): Promise<string | null> {
+  if (!mailboxId) return null;
+  const [row] = await unwrap(scope)
+    .select({ address: mailboxes.address })
+    .from(mailboxes)
+    .where(tenantWhere(scope, mailboxes.tenantId, eq(mailboxes.id, mailboxId)))
+    .limit(1);
+  return row?.address ?? null;
+}
+
+/**
+ * Stores an outbound message once per external id (idempotent: a retry finds the first one).
+ */
+export async function recordOutboundMessage(
+  scope: TenantDb,
+  input: {
+    connectionId: string;
+    channel: Channel;
+    externalId: string;
+    fromAddress: string | null;
+    to: string[];
+    cc: string[];
+    subject: string | null;
+    bodyText: string;
+    sentAt: Date;
+    shipmentId?: string | null;
+    organizationId?: string | null;
+  },
+): Promise<string> {
+  const [row] = await unwrap(scope)
+    .insert(messages)
+    .values({
+      tenantId: scope.tenantId,
+      direction: 'outbound',
+      status: 'processed',
+      shipmentId: input.shipmentId ?? null,
+      organizationId: input.organizationId ?? null,
+      ...input,
+    })
+    .onConflictDoNothing({ target: [messages.tenantId, messages.connectionId, messages.externalId] })
+    .returning({ id: messages.id });
+  if (row) return row.id;
+  const [existing] = await unwrap(scope)
+    .select({ id: messages.id })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        and(eq(messages.connectionId, input.connectionId), eq(messages.externalId, input.externalId)),
+      ),
+    )
+    .limit(1);
+  return existing!.id;
+}
+
+/** What the tenant sent, newest first, with the approval that authorised each message (09 §4 outbox). */
+export async function outbox(scope: TenantDb, limit = 50) {
+  return unwrap(scope)
+    .select({
+      id: messages.id,
+      channel: messages.channel,
+      fromAddress: messages.fromAddress,
+      to: messages.to,
+      cc: messages.cc,
+      subject: messages.subject,
+      bodyText: messages.bodyText,
+      sentAt: messages.sentAt,
+      approvalId: outboundMessages.approvalId,
+      approvalTitle: approvals.title,
+      traceId: approvals.traceId,
+    })
+    .from(messages)
+    .leftJoin(outboundMessages, eq(outboundMessages.messageId, messages.id))
+    .leftJoin(approvals, eq(approvals.id, outboundMessages.approvalId))
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'outbound')))
+    .orderBy(desc(messages.sentAt))
+    .limit(Math.min(limit, 200));
+}
+
+/** link_message approvals: the coordinator's uncertain email is linked to the shipment a person chose. */
+export async function linkMessageToShipment(
+  scope: TenantDb,
+  messageId: string,
+  shipmentId: string,
+): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(messages)
+    .set({ shipmentId, linkMethod: 'manual', linkConfidence: 1 })
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.id, messageId)))
+    .returning({ id: messages.id });
+  return rows.length > 0;
+}
+
+/** The provider's id of a stored message (a reply needs it to stay in the thread). */
+export async function externalIdOf(scope: TenantDb, messageId: string | null): Promise<string | null> {
+  if (!messageId) return null;
+  const [row] = await unwrap(scope)
+    .select({ externalId: messages.externalId })
+    .from(messages)
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.id, messageId)))
+    .limit(1);
+  return row?.externalId ?? null;
+}

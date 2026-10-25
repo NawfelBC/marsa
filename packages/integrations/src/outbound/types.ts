@@ -1,0 +1,70 @@
+import type { Result } from '@marsa/core/result';
+
+// Outbound sending (04 §8): what the approval executor hands an adapter, and what it gets back. Only
+// the executor holds these adapters (D4); apps cannot import them (B12).
+
+export interface OutboundRecipient {
+  email: string;
+  name: string | null;
+}
+
+export interface OutboundEmail {
+  fromAddress: string | null;
+  to: OutboundRecipient[];
+  cc: OutboundRecipient[];
+  subject: string;
+  body: string;
+  /** The external id of the message this replies to (Graph reply keeps the thread). */
+  replyToExternalId: string | null;
+  attachments: Array<{ filename: string; contentType: string; bytes: Uint8Array }>;
+  shipmentId?: string | null;
+  organizationId?: string | null;
+}
+
+export interface IntegrationError {
+  kind: 'not_configured' | 'rejected' | 'unavailable' | 'refused_demo';
+  message: string;
+  retryable: boolean;
+}
+
+export interface SendResult {
+  externalId: string;
+  /** The `messages` row written for it (demo adapters), for the outbox and timelines. */
+  messageId: string | null;
+}
+
+export interface EmailSender {
+  readonly adapter: string;
+  send(email: OutboundEmail, idempotencyKey: string): Promise<Result<SendResult, IntegrationError>>;
+}
+
+export interface WhatsAppSender {
+  readonly adapter: string;
+  sendText(to: string, text: string, idempotencyKey: string): Promise<Result<SendResult, IntegrationError>>;
+}
+
+export interface OutboundAdapters {
+  email: EmailSender | null;
+  whatsapp: WhatsAppSender | null;
+  /** Why a channel is missing ("No mailbox is connected"). */
+  missing: { email?: string; whatsapp?: string };
+}
+
+/** Maps an HTTP status from a provider to an integration error. */
+export function httpError(provider: string, status: number, detail: string): IntegrationError {
+  if (status === 401 || status === 403) {
+    return {
+      kind: 'not_configured',
+      message: `${provider} refused the credentials (${status})`,
+      retryable: false,
+    };
+  }
+  if (status === 429 || status >= 500) {
+    return { kind: 'unavailable', message: `${provider} is unavailable (${status})`, retryable: true };
+  }
+  return {
+    kind: 'rejected',
+    message: `${provider} rejected the message (${status}): ${detail.slice(0, 200)}`,
+    retryable: false,
+  };
+}

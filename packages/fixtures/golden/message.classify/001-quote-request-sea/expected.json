@@ -19,7 +19,5 @@
       "critical": true
     }
   },
-  "tags": [
-    "en"
-  ]
+  "tags": ["en"]
 }
