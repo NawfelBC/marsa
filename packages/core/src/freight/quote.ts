@@ -1,0 +1,423 @@
+import type { MarginScope, Mode, ShipmentDirection, VatCategory } from '../enums';
+import { formatMoney } from '../format';
+import { addDays } from '../time';
+import { freightCharge, surchargeCharges, type RateRow } from './rates';
+
+// Building quote options (03 §5.7, 02 §3.6 steps 8–11): cost lines from a rate and the local charges,
+// the margin rule, sell lines in fils with only the option total rounded (D1), markup on cost (D2), the
+// options in order with the recommended one, the validity and the quote checks.
+
+export interface LocalCharge {
+  locationCode: string;
+  mode: Mode;
+  direction: ShipmentDirection;
+  code: string;
+  name: string;
+  basis: 'per_shipment' | 'per_container' | 'per_kg' | 'per_cbm' | 'per_document';
+  amountMinor: number;
+  currency: string;
+  vatCategory: VatCategory;
+  active: boolean;
+}
+
+export interface MarginRule {
+  scope: MarginScope;
+  mode: Mode | null;
+  customerId: string | null;
+  originCode: string | null;
+  destinationCode: string | null;
+  markupType: 'percent' | 'fixed';
+  /** Percent, or minor units for `fixed`. */
+  markupValue: number;
+  minMarginMinor: number | null;
+  floorPercent: number | null;
+  priority: number;
+}
+
+export interface FxTable {
+  base: string;
+  rates: Record<string, number>;
+}
+
+export interface CostLine {
+  code: string;
+  label: string;
+  basis: string;
+  costMinor: number;
+  vatCategory: VatCategory;
+}
+
+export interface OptionLine extends CostLine {
+  sellMinor: number;
+}
+
+export interface QuoteOption {
+  id: string;
+  label: string;
+  routing: string;
+  transitDays: number | null;
+  carrier: string | null;
+  currency: string;
+  costMinor: number;
+  totalMinor: number;
+  marginMinor: number;
+  /** Margin ÷ cost (D2), one decimal. */
+  markupPercent: number;
+  lines: OptionLine[];
+  rateRefs: string[];
+  rateValidTo: string;
+  /** The break-point rule charged the next band. */
+  pivot: boolean;
+  recommended: boolean;
+}
+
+/** Which sides' local charges a quote carries (03 §7): ours, plus the far side when the terms include it. */
+export function chargeSides(
+  direction: ShipmentDirection,
+  incoterm: string | null,
+): { origin: boolean; destination: boolean } {
+  const term = incoterm?.toUpperCase() ?? null;
+  if (direction === 'export')
+    return { origin: true, destination: term !== null && ['DAP', 'DPU', 'DDP'].includes(term) };
+  if (direction === 'import')
+    return { origin: term !== null && ['EXW', 'FCA'].includes(term), destination: true };
+  return { origin: true, destination: true };
+}
+
+/** Converts minor units between currencies through the tenant's FX table (base per unit of the other). */
+export function convertMinor(amountMinor: number, from: string, to: string, fx: FxTable): number | null {
+  if (from === to) return amountMinor;
+  const toBase = from === fx.base ? 1 : fx.rates[from];
+  const fromBase = to === fx.base ? 1 : fx.rates[to];
+  if (toBase === undefined || fromBase === undefined) return null;
+  // Every currency here has 2 decimals except KWD/BHD/OMR (3); none of the Gulf ones is quoted in rates.
+  return Math.round((amountMinor * toBase) / fromBase);
+}
+
+export interface PricingInput {
+  mode: Mode;
+  direction: ShipmentDirection;
+  originCode: string;
+  destinationCode: string;
+  incoterm: string | null;
+  customerId: string | null;
+  /** Chargeable kg (air, road), W/M (LCL), or containers (FCL). */
+  chargeableQty: number;
+  containers: number;
+  volumeCbm: number;
+  currency: string;
+  fx: FxTable;
+  localCharges: LocalCharge[];
+}
+
+export class PricingError extends Error {}
+
+/** The cost lines of one rate: freight, its surcharges, then the local charges, all in the quote currency. */
+export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine[]; pivot: boolean } {
+  const convert = (minor: number, currency: string) => {
+    const v = convertMinor(minor, currency, input.currency, input.fx);
+    if (v === null) throw new PricingError(`No exchange rate for ${currency}: add it in Settings › Invoices`);
+    return v;
+  };
+  const freight = freightCharge(rate, input.chargeableQty);
+  const lines: CostLine[] = [
+    {
+      code: 'FRT',
+      label: rate.mode === 'air' ? 'Air freight' : rate.mode === 'road' ? 'Road freight' : 'Sea freight',
+      basis: freight.basis,
+      costMinor: convert(freight.amountMinor, rate.currency),
+      // Freight of an export or import is zero-rated in the UAE (international transport).
+      vatCategory: 'zero',
+    },
+  ];
+  for (const s of surchargeCharges(rate, {
+    chargeableQty: input.chargeableQty,
+    containers: input.containers,
+    freightMinor: freight.amountMinor,
+  })) {
+    lines.push({
+      code: s.code,
+      label: s.name,
+      basis: s.basis,
+      costMinor: convert(s.amountMinor, s.currency),
+      vatCategory: 'zero',
+    });
+  }
+  const sides = chargeSides(input.direction, input.incoterm);
+  const qtyFor = (c: LocalCharge) =>
+    c.basis === 'per_container'
+      ? input.containers
+      : c.basis === 'per_kg'
+        ? input.chargeableQty
+        : c.basis === 'per_cbm'
+          ? input.volumeCbm
+          : 1;
+  for (const c of input.localCharges) {
+    const side =
+      c.locationCode === input.originCode && c.direction === 'export'
+        ? sides.origin
+        : c.locationCode === input.destinationCode && c.direction === 'import'
+          ? sides.destination
+          : false;
+    if (!c.active || c.mode !== rate.mode || !side) continue;
+    const qty = qtyFor(c);
+    lines.push({
+      code: c.code,
+      label: c.name,
+      basis:
+        c.basis === 'per_shipment' ? 'per shipment' : `${qty} × ${formatMoney(c.amountMinor, c.currency)}`,
+      costMinor: convert(Math.round(c.amountMinor * qty), c.currency),
+      vatCategory: c.vatCategory,
+    });
+  }
+  return { lines, pivot: freight.pivot };
+}
+
+const SCOPE_RANK: Record<MarginScope, number> = { lane: 0, customer: 1, mode: 2, default: 3 };
+
+/** The margin rule that applies: lane > customer > mode > default, then the highest priority (02 §3.6 step 9). */
+export function marginRuleFor(
+  rules: MarginRule[],
+  q: { mode: Mode; customerId: string | null; originCode: string; destinationCode: string },
+): MarginRule | null {
+  const matches = rules.filter((r) => {
+    if (r.mode !== null && r.mode !== q.mode) return false;
+    switch (r.scope) {
+      case 'lane':
+        return (
+          r.originCode === q.originCode &&
+          r.destinationCode === q.destinationCode &&
+          (r.customerId === null || r.customerId === q.customerId)
+        );
+      case 'customer':
+        return r.customerId !== null && r.customerId === q.customerId;
+      case 'mode':
+        return r.mode === q.mode;
+      default:
+        return true;
+    }
+  });
+  return (
+    matches.sort((a, b) => SCOPE_RANK[a.scope] - SCOPE_RANK[b.scope] || b.priority - a.priority)[0] ?? null
+  );
+}
+
+/** The margin floor for this customer: its own rule's floor, else the tenant's minimum (markup basis). */
+export function marginFloor(
+  rules: MarginRule[],
+  customerId: string | null,
+  tenantMinimumPercent: number,
+): number {
+  const own = rules.find(
+    (r) => r.scope === 'customer' && r.customerId === customerId && r.floorPercent !== null,
+  );
+  return own?.floorPercent ?? tenantMinimumPercent;
+}
+
+/**
+ * Sell lines in fractional fils, then the option total rounded to the nearest `roundSellTo` (major units),
+ * half up; the difference goes into the freight line so the lines add up to the total (D1).
+ */
+export function applyMargin(
+  lines: CostLine[],
+  rule: { markupType: 'percent' | 'fixed'; markupValue: number; minMarginMinor: number | null },
+  roundSellTo: number,
+  minorPerMajor = 100,
+): { lines: OptionLine[]; totalMinor: number; costMinor: number; marginMinor: number } {
+  const costMinor = lines.reduce((sum, l) => sum + l.costMinor, 0);
+  let exact = lines.map((l) =>
+    rule.markupType === 'percent' ? (l.costMinor * (100 + rule.markupValue)) / 100 : l.costMinor,
+  );
+  if (rule.markupType === 'fixed') exact = exact.map((v, i) => (i === 0 ? v + rule.markupValue : v));
+  let sellExact = exact.reduce((sum, v) => sum + v, 0);
+  if (rule.minMarginMinor !== null && sellExact - costMinor < rule.minMarginMinor) {
+    const top = costMinor + rule.minMarginMinor - sellExact;
+    exact = exact.map((v, i) => (i === 0 ? v + top : v));
+    sellExact = costMinor + rule.minMarginMinor;
+  }
+  const step = roundSellTo * minorPerMajor;
+  // Half up on the exact total; 1e-6 guards binary fractions such as 669,180.0000001.
+  const totalMinor = Math.floor(sellExact / step + 0.5 + 1e-9) * step;
+  const rest = exact.slice(1).map((v) => Math.floor(v + 0.5 + 1e-9));
+  const freight = totalMinor - rest.reduce((sum, v) => sum + v, 0);
+  return {
+    lines: lines.map((l, i) => ({ ...l, sellMinor: i === 0 ? freight : rest[i - 1]! })),
+    totalMinor,
+    costMinor,
+    marginMinor: totalMinor - costMinor,
+  };
+}
+
+/** Margin ÷ cost as a percentage with one decimal (D2: the quote's "14%"). */
+export function markupPercent(marginMinor: number, costMinor: number): number {
+  return costMinor === 0 ? 0 : Math.round((marginMinor / costMinor) * 1000) / 10;
+}
+
+export type OptionOrder = 'cheapest_first' | 'fastest_first';
+export type UsualPickRule = 'cheapest' | 'fastest' | 'direct' | 'no_pattern' | 'no_history';
+
+const routingOf = (r: RateRow) =>
+  r.viaCode
+    ? `via ${r.viaName ?? r.viaCode}`
+    : r.service === 'direct' || r.service === ''
+      ? 'direct'
+      : r.service;
+const days = (n: number | null) => (n === null ? null : n === 1 ? '1 day' : `${n} days`);
+
+export interface BuildOptionsInput extends PricingInput {
+  rates: RateRow[];
+  marginRules: MarginRule[];
+  defaultMarkupPercent: number;
+  roundSellTo: number;
+  maxOptions: number;
+  order: OptionOrder;
+  usualPick: UsualPickRule;
+}
+
+/**
+ * One option per rate, distinct by carrier and routing (the cheapest of duplicates), ordered by the rule,
+ * capped at `maxOptions`, lettered A, B, C, with the customer's usual pick recommended (else the cheapest).
+ */
+export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
+  const rule = marginRuleFor(input.marginRules, input) ?? {
+    markupType: 'percent' as const,
+    markupValue: input.defaultMarkupPercent,
+    minMarginMinor: null,
+  };
+  const priced = input.rates.map((rate) => {
+    const { lines, pivot } = costLines(rate, input);
+    return { rate, pivot, ...applyMargin(lines, rule, input.roundSellTo) };
+  });
+  const distinct = new Map<string, (typeof priced)[number]>();
+  for (const p of priced) {
+    const key = `${p.rate.carrierName ?? ''}|${routingOf(p.rate)}`;
+    const seen = distinct.get(key);
+    if (!seen || p.totalMinor < seen.totalMinor) distinct.set(key, p);
+  }
+  const byPrice = (a: (typeof priced)[number], b: (typeof priced)[number]) => a.totalMinor - b.totalMinor;
+  const bySpeed = (a: (typeof priced)[number], b: (typeof priced)[number]) =>
+    (a.rate.transitDays ?? 99) - (b.rate.transitDays ?? 99) || byPrice(a, b);
+  const ordered = [...distinct.values()]
+    .sort(input.order === 'cheapest_first' ? byPrice : bySpeed)
+    .slice(0, input.maxOptions);
+  const cheapest = [...ordered].sort(byPrice)[0];
+  const fastest = [...ordered].sort(bySpeed)[0];
+  const direct = ordered.find((p) => routingOf(p.rate) === 'direct');
+  const recommended =
+    input.usualPick === 'fastest' ? fastest : input.usualPick === 'direct' ? (direct ?? cheapest) : cheapest;
+  return ordered.map((p, i) => {
+    const id = String.fromCharCode(65 + i);
+    const routing = routingOf(p.rate);
+    return {
+      id,
+      label: [`Option ${id}`, [routing, days(p.rate.transitDays)].filter(Boolean).join(', ')].join(' · '),
+      routing,
+      transitDays: p.rate.transitDays,
+      carrier: p.rate.carrierName,
+      currency: input.currency,
+      costMinor: p.costMinor,
+      totalMinor: p.totalMinor,
+      marginMinor: p.marginMinor,
+      markupPercent: markupPercent(p.marginMinor, p.costMinor),
+      lines: p.lines,
+      rateRefs: [p.rate.id],
+      rateValidTo: p.rate.validTo,
+      pivot: p.pivot,
+      recommended: p === recommended,
+    };
+  });
+}
+
+/** Valid until the earlier of today + validity days and the earliest rate's end (02 §3.6 step 11). */
+export function quoteValidUntil(
+  today: string,
+  validityDays: number,
+  options: Pick<QuoteOption, 'rateValidTo'>[],
+): string {
+  const limit = addDays(today, validityDays);
+  return options.reduce((min, o) => (o.rateValidTo < min ? o.rateValidTo : min), limit);
+}
+
+export interface QuoteCheck {
+  kind: 'quote_rules' | 'margin_floor';
+  field: string;
+  result: 'pass' | 'warn' | 'fail';
+  message: string;
+}
+
+/** The quote checks shown with the approval (02 §3.6 step 11): validity, hazardous, chargeable, margin floor. */
+export function quoteChecks(input: {
+  readyDate: string;
+  validUntil: string;
+  options: QuoteOption[];
+  isHazardous: boolean;
+  specialHandling: boolean;
+  chargeableFormula: string;
+  floorPercent: number;
+  customerName: string | null;
+  payloadWarning?: string | null;
+}): QuoteCheck[] {
+  const checks: QuoteCheck[] = [];
+  const stale = input.options.filter((o) => o.rateValidTo < input.readyDate);
+  checks.push(
+    stale.length === 0
+      ? {
+          kind: 'quote_rules',
+          field: 'validity',
+          result: 'pass',
+          message: 'Rates still valid on the ready date',
+        }
+      : {
+          kind: 'quote_rules',
+          field: 'validity',
+          result: 'fail',
+          message: `Rates for ${stale.map((o) => o.id).join(', ')} end before the ready date`,
+        },
+  );
+  checks.push(
+    input.isHazardous
+      ? {
+          kind: 'quote_rules',
+          field: 'hazardous',
+          result: 'fail',
+          message: 'Hazardous cargo: a person prices it',
+        }
+      : input.specialHandling
+        ? {
+            kind: 'quote_rules',
+            field: 'hazardous',
+            result: 'warn',
+            message: 'Not hazardous; special handling requested',
+          }
+        : {
+            kind: 'quote_rules',
+            field: 'hazardous',
+            result: 'pass',
+            message: 'Not hazardous; no special handling',
+          },
+  );
+  checks.push({
+    kind: 'quote_rules',
+    field: 'chargeable_weight',
+    result: input.payloadWarning ? 'warn' : 'pass',
+    message: input.payloadWarning ?? input.chargeableFormula,
+  });
+  const below = input.options.filter((o) => o.markupPercent < input.floorPercent);
+  const whose = input.customerName ? 'this customer’s' : 'the';
+  checks.push(
+    below.length === 0
+      ? {
+          kind: 'margin_floor',
+          field: 'margin',
+          result: 'pass',
+          message: `Margin above ${whose} ${input.floorPercent}% floor`,
+        }
+      : {
+          kind: 'margin_floor',
+          field: 'margin',
+          result: 'warn',
+          message: `Margin below ${whose} ${input.floorPercent}% floor on option ${below.map((o) => o.id).join(', ')}`,
+        },
+  );
+  return checks;
+}

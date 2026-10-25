@@ -8,6 +8,21 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Last verified state:** M7 complete (see the M7 log, B56–B58). M8 core rules for chases and the brief are committed (`packages/core/src/chases.ts`, `brief.ts`).
 - **Next concrete step:** M8 task 9: the review ritual (all checks incl. e2e, spec re-read, independent reviewer on the M8 diff since `fix(invoices): M7 review fixes`), then the M8 log, push, CI; then M9.
 
+## M9 plan — Pricing Officer and Procurement Officer
+
+Gate (11-milestones.md): the live scenario "new Al Majid request" produces the Q-1194 draft (AED 6,692 / 5,816 with the seeded rates) in under 60 seconds with Gemini; quote extraction eval ≥ 95% overall, ≥ 98% on weights and dimensions; a request on an unrated lane triggers procurement and later completes the quote from parsed replies.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Pricing engine: chargeable quantity (air 0.5 kg up, LCL W/M min 1, FCL, road), rate lookup (location groups, validity, breaks + pivot, min charge, surcharge bases), local charges by incoterm, margin rule priority, sell in fils with the option total rounded half up (D1), markup % (D2), options and the recommended one, quote checks, validity | `packages/core/src/pricing` | table tests incl. Q-1194 | todo |
+| 2 | Seed: "Air rates, October v3" (D3 rows), local charges, margin rules (Al Majid floor 10%), other lanes' sheets; Q-1194 options from the engine; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | todo |
+| 3 | Prompts: `quote.extract_request` (evidence per field), `quote.draft_question`, `quote.draft_reply` (placeholders, language, number guard, one regeneration then code template), `rates.draft_request`, `rates.parse_reply`; golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | todo |
+| 4 | Pricing Officer pipeline `quote.price`: quote row, extraction, completeness → ask customer, hand-to-person rules, pricing, needs rates → procurement, draft, `send_quote` approval; executor sends in thread, `first_reply_seconds`; repeat-request and "can you do better" | `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
+| 5 | Procurement Officer: partner selection, `send_rate_requests` approval (untick partners), `[RR-id]` tags, deadline in business hours, chase at the threshold, `rates.parse_reply`, compare in AED, feed the best into the quote; Horizon Foods 3 of 4 | `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
+| 6 | Rate sheet import (Excel upload, column mapping with saved templates, validation report), local charges and margin rules screens in Settings › Pricing | `apps/web` | e2e 1440 + 390 | todo |
+| 7 | Quotes pipeline `/app/quotes` (stats, win rate by speed, kanban, lost reasons, customers gone quiet), quote detail `/app/quotes/[id]` (timeline, options, conversation, Mark won / lost), New quote; Approvals quote detail exactly as the mockup | `apps/web` | e2e 1440 + 390, axe | todo |
+| 8 | Gate verification and review ritual | | | todo |
+
 ## M8 plan — Shipment Controller, Chief of Staff, Reports
 
 Gate (11-milestones.md): the brief goes out at the configured local time (tested with a fake clock), and its numbers equal the Mission Control numbers for the same day. The owner's reply "approve the Al Majid quote" approves Q-1194 only after confirmation, and only within the owner's limit.

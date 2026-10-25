@@ -41,7 +41,8 @@
     "./invoices": "./src/invoices.ts",
     "./chases": "./src/chases.ts",
     "./brief": "./src/brief.ts",
-    "./reports": "./src/reports.ts"
+    "./reports": "./src/reports.ts",
+    "./freight": "./src/freight/index.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
