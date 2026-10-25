@@ -6,12 +6,14 @@ import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } fr
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
-import type { OpsThresholds } from '@marsa/core/ops/alerts';
-import { createNotifier, type NotifierEnv } from '@marsa/integrations';
+import type { Env } from '@marsa/core/env';
+import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
+import { createNotifier, createStorage } from '@marsa/integrations';
 import { JOBS, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload } from './job-runner';
 import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
+import { approvalExecuteJob, EXECUTE_JOB } from './jobs/approval-execute';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 
 export interface WorkerOptions {
@@ -25,8 +27,11 @@ export interface WorkerOptions {
   heartbeatIntervalMs?: number;
   /** Queue polling interval in seconds (default 2). */
   pollingIntervalSeconds?: number;
-  /** Operator alerts (07 §5); off when absent (tests that only need the queue). */
-  alerts?: { notifierEnv: NotifierEnv; appUrl: string; thresholds: OpsThresholds };
+  /**
+   * The full environment: enables the jobs that send (approval executor, operator alerts). Absent in
+   * tests that only need the queue.
+   */
+  env?: Env;
 }
 
 export interface Worker {
@@ -82,7 +87,9 @@ export function createWorker(options: WorkerOptions): Worker {
           heartbeatJob({ system, clock, instanceId, startedAt, version: options.version }),
         ),
       };
-      if (options.alerts) {
+      if (options.env) {
+        const env = options.env;
+        const notifier = createNotifier({ db, env, log });
         handlers[ALERTS_JOB] = wrapHandler(
           ALERTS_JOB,
           { log, system },
@@ -91,9 +98,23 @@ export function createWorker(options: WorkerOptions): Worker {
             system,
             clock,
             log,
-            notifier: createNotifier({ db, env: options.alerts.notifierEnv, log }),
-            thresholds: options.alerts.thresholds,
-            appUrl: options.alerts.appUrl,
+            notifier,
+            thresholds: opsThresholds(env.OPS_THRESHOLDS_JSON as DeepPartial<OpsThresholds> | undefined),
+            appUrl: env.APP_URL,
+          }),
+        );
+        handlers[EXECUTE_JOB] = wrapHandler(
+          EXECUTE_JOB,
+          { log, system },
+          { retryLimit: JOBS[EXECUTE_JOB].retryLimit },
+          approvalExecuteJob({
+            db,
+            env,
+            storage: createStorage(env),
+            notifier,
+            clock,
+            log,
+            retryLimit: JOBS[EXECUTE_JOB].retryLimit,
           }),
         );
       }

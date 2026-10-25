@@ -272,7 +272,10 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
     lastMailSyncAt: latest(
       date(sy.get(t.id)?.at),
       ...connectionRows
-        .filter((c) => c.tenantId === t.id && (c.kind === 'outlook' || c.kind === 'gmail'))
+        .filter(
+          (c) =>
+            c.tenantId === t.id && (c.kind === 'outlook' || c.kind === 'gmail' || c.kind === 'demo_email'),
+        )
         .map((c) => date(c.lastSyncAt)),
     ),
     lastBriefSentAt: date(br.get(t.id)?.at),

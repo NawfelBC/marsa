@@ -203,13 +203,11 @@ test.describe('Operator console', () => {
     await golden.getByLabel('Expected output').fill('{ not json');
     await golden.getByRole('button', { name: 'Save to golden set' }).click();
     await expect(page.getByRole('status')).toContainText('not valid JSON');
-    await golden
-      .getByLabel('Expected output')
-      .fill(
-        JSON.stringify({
-          fields: { classification: { value: 'quote_request', scorer: 'exact', critical: true } },
-        }),
-      );
+    await golden.getByLabel('Expected output').fill(
+      JSON.stringify({
+        fields: { classification: { value: 'quote_request', scorer: 'exact', critical: true } },
+      }),
+    );
     await golden.getByLabel('Tags').fill('e2e, en');
     await golden.getByRole('button', { name: 'Save to golden set' }).click();
     await expect(page.getByRole('status')).toContainText('Saved to the golden set');

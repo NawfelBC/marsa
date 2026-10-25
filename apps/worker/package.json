@@ -19,7 +19,8 @@
     "@marsa/jobs": "workspace:*",
     "@marsa/observability": "workspace:*",
     "@node-rs/argon2": "2.2.2",
-    "pg-boss": "12.38.0"
+    "pg-boss": "12.38.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",

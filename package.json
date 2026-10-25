@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "turbo run dev --filter=@marsa/web --filter=@marsa/worker",
     "build": "turbo run build",
-    "lint": "turbo run lint && eslint --max-warnings=0 scripts",
+    "lint": "turbo run lint && eslint --max-warnings=0 scripts && node --test scripts/architecture.test.mjs",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test && node --test scripts/*.test.mjs",
     "test:integration": "turbo run test:integration --concurrency=1",

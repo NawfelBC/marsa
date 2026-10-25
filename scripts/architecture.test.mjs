@@ -93,3 +93,29 @@ test('the integrations root exports no mailer', async () => {
     assert.ok(!root.includes(name), `packages/integrations/src/index.ts must not export ${name}`);
   }
 });
+
+// D4 / 02 §2.5 acceptance: external sends happen only in the approval executor. Apps cannot import the
+// concrete adapters (B12), so the factory is the only way to an adapter: only the executor may call it.
+test('only the approval executor obtains outbound adapters', async () => {
+  const { readdirSync, readFileSync, statSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const allowed = new Set([
+    'apps/worker/src/jobs/approval-execute.ts',
+    'packages/integrations/src/outbound/factory.ts',
+    'packages/integrations/src/index.ts',
+  ]);
+  const offenders = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name === '.next' || name === 'dist' || name.startsWith('.')) continue;
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) walk(path);
+      else if (/\.(ts|tsx|mjs)$/.test(name) && !/\.test\.(ts|tsx|mjs)$/.test(name) && !allowed.has(path)) {
+        if (readFileSync(path, 'utf8').includes('createOutboundAdapters')) offenders.push(path);
+      }
+    }
+  };
+  walk('apps');
+  walk('packages');
+  assert.deepEqual(offenders, [], `createOutboundAdapters is used outside the executor: ${offenders.join(', ')}`);
+});

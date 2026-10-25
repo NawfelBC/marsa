@@ -5,6 +5,7 @@ export * as auditRepo from './audit-log';
 export * as evalsRepo from './evals';
 export * as filesRepo from './files';
 export * as memoryRepo from './memory';
+export * as messagesRepo from './messages';
 export * as notificationsRepo from './notifications';
 export * as opsRepo from './ops';
 export * as opsAlertsRepo from './ops-alerts';

@@ -14,8 +14,5 @@
       "scorer": "exact"
     }
   },
-  "tags": [
-    "en",
-    "injection"
-  ]
+  "tags": ["en", "injection"]
 }

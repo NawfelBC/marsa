@@ -14,7 +14,5 @@
       "scorer": "exact"
     }
   },
-  "tags": [
-    "en"
-  ]
+  "tags": ["en"]
 }

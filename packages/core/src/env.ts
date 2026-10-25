@@ -106,6 +106,8 @@ const EnvSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASSWORD: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  /** Development only: demo-tenant emails are also delivered to the local SMTP catcher (Mailpit). */
+  EMAIL_DEMO_FORWARD: bool.default(false),
 
   OPERATOR_ALERT_EMAIL: z.email().optional(),
   OPERATOR_ALERT_WHATSAPP: z.string().optional(),
