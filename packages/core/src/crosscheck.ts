@@ -55,6 +55,8 @@ export interface SourceValue {
   value: unknown;
   /** How the value is counted ("bundles" for packages), for display only. */
   unit?: string;
+  /** Where in the extraction it was read ("totals.grossWeightKg"), so a person can correct it. */
+  path?: string;
   /** Combined confidence (06 §8.2); a manual value or the shipment record is 1. */
   confidence: number;
   /** For evidence: where on the document it was read. */
@@ -83,6 +85,7 @@ export interface FieldResult {
     label: string;
     value: unknown;
     unit?: string;
+    path?: string;
     source?: SourceValue['source'];
   }>;
   /** The document that disagrees with the others (2+ agree, one differs). */
@@ -289,6 +292,7 @@ export function crossCheck(
       label: p.s.label,
       value: p.v.value,
       ...(p.v.unit ? { unit: p.v.unit } : {}),
+      ...(p.v.path ? { path: p.v.path } : {}),
       ...(p.v.source ? { source: p.v.source } : {}),
     }));
 

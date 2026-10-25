@@ -20,7 +20,7 @@ import { z } from 'zod';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
-import { MarkCorrectButton, SendCorrectionButton } from './forms';
+import { CorrectValueButton, MarkCorrectButton, SendCorrectionButton } from './forms';
 import { buildCheckView, type CheckView, type FieldRow } from './view';
 
 export const metadata: Metadata = { title: 'Document cross-check' };
@@ -84,7 +84,7 @@ export default async function DocumentCheckPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ accepted?: string; sent?: string }>;
+  searchParams: Promise<{ accepted?: string; sent?: string; corrected?: string }>;
 }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
@@ -145,7 +145,11 @@ export default async function DocumentCheckPage({
       : AE.correctionHints.default;
   const self = `/app/checks/${id}`;
   const actingAs = user.operator ? user.name : null;
-  const notice = query.accepted ? (
+  const notice = query.corrected ? (
+    <Chip tone="ok" role="status">
+      Saved. The crew will remember it, and the documents are being checked again.
+    </Chip>
+  ) : query.accepted ? (
     <Chip tone="ok" role="status">
       Marked as correct. The correction request was withdrawn.
     </Chip>
@@ -219,6 +223,17 @@ export default async function DocumentCheckPage({
             <Line key={l.text} text={l.text} marks={l.marks} />
           ))}
         </Inset>
+        {p.correctable.length ? (
+          <div>
+            <CorrectValueButton
+              id={id}
+              documentId={p.column.id}
+              docLabel={p.column.label}
+              fields={p.correctable}
+              actingAs={actingAs}
+            />
+          </div>
+        ) : null}
       </Stack>
     </Card>
   ));

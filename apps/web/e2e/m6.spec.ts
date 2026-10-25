@@ -141,96 +141,100 @@ test.describe('Document cross-check (KCS-10342)', () => {
   });
 });
 
+/** A company of its own with KCS-like documents: the draft B/L says 18,400 kg, the packing list 18,040. */
+const company = () =>
+  withDb(async (db) => {
+    const t = await createTestTenant(db, { name: 'Dunes Logistics' });
+    const password = 'check-password-123';
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    const scope = forTenant(db, systemContext(t.id, newTraceId(), 'documentation_officer'));
+    const s = await shipmentsRepo.createShipment(scope, {
+      mode: 'sea_fcl',
+      direction: 'export',
+      statusFlag: 'attention',
+      containers: [{ number: 'MSKU4821930', type: '40GP' }],
+      originCode: 'AEJEA',
+      destinationCode: 'INMUN',
+      incoterm: 'CFR',
+    });
+    const [file] = await rawDb(db)
+      .insert(schema.files)
+      .values({
+        tenantId: t.id,
+        storageKey: `e2e/${t.id}/docs.pdf`,
+        filename: 'docs.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1,
+        sha256: newTraceId(),
+        source: 'upload',
+      })
+      .returning({ id: schema.files.id });
+    const docs = await documentsRepo.createDocuments(scope, {
+      fileId: file!.id,
+      messageId: null,
+      shipmentId: s.id,
+      segments: [
+        {
+          docType: 'bill_of_lading',
+          docTypeConfidence: 0.97,
+          isDraft: true,
+          pageStart: 1,
+          pageEnd: 1,
+          status: 'extracted',
+          extracted: KCS_10342_EXTRACTIONS.draftBl,
+        },
+        {
+          docType: 'packing_list',
+          docTypeConfidence: 0.97,
+          isDraft: false,
+          pageStart: 2,
+          pageEnd: 2,
+          status: 'extracted',
+          extracted: KCS_10342_EXTRACTIONS.packingList,
+        },
+      ],
+    });
+    const results = crossCheck(
+      [
+        ...docs.map((d) =>
+          sourceFromExtraction({
+            id: d.id,
+            docType: d.docType,
+            isDraft: d.isDraft,
+            extracted: d.extracted,
+          }),
+        ),
+        sourceFromShipment(s),
+      ],
+      DEFAULT_RULES.documents,
+    );
+    const saved = await documentsRepo.saveCrossCheck(scope, { shipmentId: s.id, results, now: new Date() });
+    const { id: approvalId } = await approvalsRepo.createApproval(
+      scope,
+      {
+        crewRoleKey: 'documentation_officer',
+        kind: 'resolve_mismatch',
+        title: 'Gross weight mismatch on draft B/L',
+        payload: {
+          documentId: docs[0]!.id,
+          checkIds: saved.openFails.map((f) => f.id),
+          resolution: 'request_correction',
+          message: null,
+        },
+        shipmentId: s.id,
+        idempotencyKey: `e2e-mismatch-${s.id}`,
+      },
+      { rules: DEFAULT_RULES, now: new Date() },
+    );
+    return { email: owner.email, password, approvalId, shipmentId: s.id, checkId: saved.openFails[0]!.id };
+  });
+
 test.describe('Mark B/L as correct', () => {
   test('resolves the mismatch with the reason, withdraws the request and clears the flag', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
-    const setup = await withDb(async (db) => {
-      const t = await createTestTenant(db, { name: 'Dunes Logistics' });
-      const password = 'check-password-123';
-      const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
-      const scope = forTenant(db, systemContext(t.id, newTraceId(), 'documentation_officer'));
-      const s = await shipmentsRepo.createShipment(scope, {
-        mode: 'sea_fcl',
-        direction: 'export',
-        statusFlag: 'attention',
-        containers: [{ number: 'MSKU4821930', type: '40GP' }],
-        originCode: 'AEJEA',
-        destinationCode: 'INMUN',
-        incoterm: 'CFR',
-      });
-      const [file] = await rawDb(db)
-        .insert(schema.files)
-        .values({
-          tenantId: t.id,
-          storageKey: `e2e/${t.id}/docs.pdf`,
-          filename: 'docs.pdf',
-          mimeType: 'application/pdf',
-          sizeBytes: 1,
-          sha256: newTraceId(),
-          source: 'upload',
-        })
-        .returning({ id: schema.files.id });
-      const docs = await documentsRepo.createDocuments(scope, {
-        fileId: file!.id,
-        messageId: null,
-        shipmentId: s.id,
-        segments: [
-          {
-            docType: 'bill_of_lading',
-            docTypeConfidence: 0.97,
-            isDraft: true,
-            pageStart: 1,
-            pageEnd: 1,
-            status: 'extracted',
-            extracted: KCS_10342_EXTRACTIONS.draftBl,
-          },
-          {
-            docType: 'packing_list',
-            docTypeConfidence: 0.97,
-            isDraft: false,
-            pageStart: 2,
-            pageEnd: 2,
-            status: 'extracted',
-            extracted: KCS_10342_EXTRACTIONS.packingList,
-          },
-        ],
-      });
-      const results = crossCheck(
-        [
-          ...docs.map((d) =>
-            sourceFromExtraction({
-              id: d.id,
-              docType: d.docType,
-              isDraft: d.isDraft,
-              extracted: d.extracted,
-            }),
-          ),
-          sourceFromShipment(s),
-        ],
-        DEFAULT_RULES.documents,
-      );
-      const saved = await documentsRepo.saveCrossCheck(scope, { shipmentId: s.id, results, now: new Date() });
-      const { id: approvalId } = await approvalsRepo.createApproval(
-        scope,
-        {
-          crewRoleKey: 'documentation_officer',
-          kind: 'resolve_mismatch',
-          title: 'Gross weight mismatch on draft B/L',
-          payload: {
-            documentId: docs[0]!.id,
-            checkIds: saved.openFails.map((f) => f.id),
-            resolution: 'request_correction',
-            message: null,
-          },
-          shipmentId: s.id,
-          idempotencyKey: `e2e-mismatch-${s.id}`,
-        },
-        { rules: DEFAULT_RULES, now: new Date() },
-      );
-      return { email: owner.email, password, approvalId, shipmentId: s.id, checkId: saved.openFails[0]!.id };
-    });
+    const setup = await company();
     await signedIn(page, setup.email, `/app/checks/${setup.checkId}`, setup.password);
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('1 mismatch before the B/L is final');
@@ -259,6 +263,42 @@ test.describe('Mark B/L as correct', () => {
       const [check] = await rawDb(db).select().from(schema.checks).where(eq(schema.checks.id, setup.checkId));
       expect(check).toMatchObject({ status: 'resolved', resolution: 'accepted_difference' });
       expect(check?.details.acceptedReason).toBe('The B/L weight includes the dunnage');
+    });
+  });
+});
+
+test.describe('Correct a value (02 §3.2 edge case 12)', () => {
+  test('the corrected value is saved, remembered, and the documents are checked again', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    const setup = await company();
+    await signedIn(page, setup.email, `/app/checks/${setup.checkId}`, setup.password);
+    const m = main(page);
+    const packing = m.getByRole('region', { name: 'Packing list' });
+    await packing.getByRole('button', { name: 'Correct a value' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Correct a value on the packing list' });
+    await dialog.getByLabel('Field').selectOption({ label: 'Gross weight (read: 18,040 kg)' });
+    await dialog.getByLabel('Correct value').fill('18,400');
+    await dialog.getByRole('button', { name: 'Save and check again' }).click();
+    await expect(page).toHaveURL(/corrected=1/);
+    await expect(m.getByText('Saved. The crew will remember it')).toBeVisible();
+    // The worker checks again: the weights now agree and the mismatch reads as corrected.
+    await expect
+      .poll(
+        async () => {
+          await page.reload();
+          return (await m.getByRole('row', { name: /Gross weight/ }).textContent()) ?? '';
+        },
+        { timeout: 20_000 },
+      )
+      .toContain('Corrected');
+    await withDb(async (db) => {
+      const memory = await rawDb(db)
+        .select()
+        .from(schema.memoryItems)
+        .where(eq(schema.memoryItems.promptKey, 'document.extract.packing_list'));
+      expect(memory.some((x) => JSON.stringify(x.after).includes('18400'))).toBe(true);
     });
   });
 });
