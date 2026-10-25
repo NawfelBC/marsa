@@ -1,2 +1,11 @@
 // @marsa/crew: the crew members' pipelines (from M5) and what they share.
 export { proposeApproval, type ProposeDeps } from './shared/propose';
+export {
+  AiUnavailable,
+  followUps,
+  processMessage,
+  type CoordinatorDeps,
+  type Downstream,
+  type ProcessOutcome,
+} from './operations-coordinator/process-message';
+export { coordinatorSettings, isIgnoredSender } from './operations-coordinator/settings';

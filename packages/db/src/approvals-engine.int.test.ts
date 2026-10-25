@@ -451,14 +451,14 @@ describe('execution state', () => {
     await repo.claimForExecution(t.scope, id, now);
     expect(await repo.claimForExecution(t.scope, id, new Date(now.getTime() + 11 * 60_000))).toBeNull();
     const later = new Date(now.getTime() + 11 * 60_000);
-    const failed = await approvalExpiryRepo.failInterrupted(asSystem(db), later);
+    const failed = await approvalExpiryRepo.failInterrupted(asSystem(db), later, { tenantId: t.id });
     expect(failed.map((f) => f.id)).toContain(id);
     expect((await repo.getApproval(t.scope, id))!).toMatchObject({ status: 'failed' });
 
     const stuck = await quoteApproval(1000);
     await decide(stuck.id, staff);
     const ids = async (at: Date) =>
-      (await approvalExpiryRepo.stuckApproved(asSystem(db), at)).map((a) => a.id);
+      (await approvalExpiryRepo.claimStuckApproved(asSystem(db), at, { tenantId: t.id })).map((a) => a.id);
     expect(await ids(now)).not.toContain(stuck.id);
     expect(await ids(new Date(now.getTime() + 16 * 60_000))).toContain(stuck.id);
   });

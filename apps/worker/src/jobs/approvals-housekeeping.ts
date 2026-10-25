@@ -45,7 +45,7 @@ export function approvalsRecoverJob(
   return async (): Promise<void> => {
     const system = deps.system();
     const now = deps.clock.now();
-    for (const a of await approvalExpiryRepo.stuckApproved(system, now)) {
+    for (const a of await approvalExpiryRepo.claimStuckApproved(system, now)) {
       await deps.requeue(a);
       deps.log.warn({ event: 'approvals.recover.requeued', approvalId: a.id, tenantId: a.tenantId });
     }

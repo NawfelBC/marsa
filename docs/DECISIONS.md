@@ -124,4 +124,16 @@ Format: date · decision · reason · how to reverse.
   - **Other:** an architecture test bans concrete adapters outside `@marsa/integrations`. Operators tick "I am deciding as …" to reject or retry. The breakdown matches option lines by label and highlights the recommended column. Element ids exist on the desktop layout only.
   - **Deferred:** the re-price suggestion for expired quotes (the Pricing Officer, M8); removing invoices from a batch on screen (M7; the payload already allows only removals). Edit state is not shared between the desktop and phone layouts, which never show at once.
   - · Independent M4 review (16 findings). · Per item in the code.
+- **B49 (2026-10-25) · Operations Coordinator pipeline choices.**
+  - **Thresholds:** they live in `@marsa/core/thresholds`: accepted 0.85, review 0.60, classification 0.70 (06 §8.3). The operator overrides them per tenant in `ai_config.thresholds`.
+  - **Links:** a reference link (0.97) wins over the thread (0.98 when it decides alone). When several shipments tie at the top strength, the thread settles the tie if it names one of them; otherwise a `link_message` approval lists up to 10. A B/L or booking written without its keyword counts only when it equals a stored reference, which the lookup on `refs_normalized` enforces; booking-like tokens are looked up the same way.
+  - **AI link fallback:** runs only for shipment-related classifications (booking, shipment update, document submission, supplier invoice, customer query, complaint) when code found nothing. Accepted at 0.85 or more; otherwise a `link_message` approval with the top 3 candidates, the AI's suggestion first and preselected when it is in the review band. A shipment-related email with no open shipment for the sender goes to needs review.
+  - **Ignored messages** (auto-replies, Marsa's own sends, newsletters, ignored senders) skip the AI but keep their sender and deterministic link, so they show on the shipment.
+  - **AI failures:** a retryable failure leaves the message `new` and the job retries 5 times (60 s doubling, about 30 minutes). After the last attempt it shows "Waiting for AI" (`processing_error`). A non-retryable failure sends the message to needs review with the error.
+  - **Unknown senders:** one asking for a price creates a customer organization tagged `needs_review` (edge case 12).
+  - **Follow-up work** (document extraction, pricing, invoices, rate replies) is queued only once its queue exists in `@marsa/jobs` (M6–M8).
+  - **Crew off:** a coordinator switched off skips processing; draft-only does not matter, because linking sends nothing.
+  - **Approved links:** an approved `link_message` links through `inboxRepo.linkManually`, which writes the timeline event and the memory example.
+  - **Recovery:** it claims stuck approvals (oldest first, at most 100 per run, at most once every 15 minutes each).
+  - · 02 §3.1, 06 §8.3 and §10. · Per item in `packages/crew/src/operations-coordinator` and `@marsa/core/linking`.
 

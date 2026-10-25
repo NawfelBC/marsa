@@ -12,7 +12,7 @@ import type { CrewMode } from '@marsa/core/enums';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { auditLog, connections, tenantCrew, tenants, users } from '../schema';
+import { auditLog, connections, mailboxes, tenantCrew, tenants, users } from '../schema';
 
 export type Tenant = typeof tenants.$inferSelect;
 
@@ -180,4 +180,25 @@ export async function crewMode(scope: TenantDb, roleKey: CrewRoleKey): Promise<C
     .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.roleKey, roleKey)))
     .limit(1);
   return row && row.enabled ? row.mode : null;
+}
+
+/** A crew member's role-specific settings (`tenant_crew.settings`), or {} when it is not hired. */
+export async function crewSettings(scope: TenantDb, roleKey: CrewRoleKey): Promise<Record<string, unknown>> {
+  const [row] = await unwrap(scope)
+    .select({ settings: tenantCrew.settings })
+    .from(tenantCrew)
+    .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.roleKey, roleKey)))
+    .limit(1);
+  return row?.settings ?? {};
+}
+
+/** The purpose of a tenant mailbox (quotes@, accounts@), which biases classification (02 §3.1). */
+export async function mailboxPurpose(scope: TenantDb, mailboxId: string | null): Promise<string | null> {
+  if (!mailboxId) return null;
+  const [row] = await unwrap(scope)
+    .select({ purpose: mailboxes.purpose })
+    .from(mailboxes)
+    .where(tenantWhere(scope, mailboxes.tenantId, eq(mailboxes.id, mailboxId)))
+    .limit(1);
+  return row?.purpose ?? null;
 }
