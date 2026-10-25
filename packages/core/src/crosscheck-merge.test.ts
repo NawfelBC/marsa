@@ -91,3 +91,24 @@ describe('mergeCheck (B54)', () => {
     expect(fingerprintOf([...r.values].reverse())).toBe(fingerprintOf(r.values));
   });
 });
+
+describe('mergeCheck: matches that stay matches', () => {
+  it('keeps a resolved match resolved', () => {
+    expect(mergeCheck(stored({ result: 'pass', status: 'resolved' }), row('pass', 18_040))).toMatchObject({
+      action: 'update',
+      result: 'pass',
+      status: 'resolved',
+      resolution: null,
+    });
+  });
+  it('an accepted difference that now matches keeps its record', () => {
+    expect(
+      mergeCheck(stored({ status: 'resolved', resolution: 'accepted_difference' }), row('pass', 18_040)),
+    ).toMatchObject({
+      action: 'update',
+      result: 'fail',
+      status: 'resolved',
+      resolution: 'accepted_difference',
+    });
+  });
+});

@@ -44,17 +44,12 @@ const normalizeName = (s: string) =>
 export function portCode(value: string | null | undefined): string | null {
   if (!value) return null;
   const raw = value.trim();
-  if (
-    /^[A-Z]{2}[A-Z2-9]{3}$/.test(raw.toUpperCase().replace(/\s/g, '')) &&
-    raw.replace(/\s/g, '').length === 5
-  ) {
-    const code = raw.toUpperCase().replace(/\s/g, '');
-    if (PORTS.some((p) => p.code === code)) return code;
-  }
+  const compact = raw.toUpperCase().replace(/\s/g, '');
+  if (PORTS.some((p) => p.code === compact)) return compact;
   // "Jebel Ali, United Arab Emirates": the city comes first. "Nhava Sheva (JNPT)": either name will do.
-  const city = raw.split(',')[0] ?? raw;
+  const city = raw.split(',')[0]!;
   const candidates = new Set(
-    [raw, city, city.replace(/\([^)]*\)/g, ''), ...[...city.matchAll(/\(([^)]*)\)/g)].map((m) => m[1] ?? '')]
+    [raw, city, city.replace(/\([^)]*\)/g, ''), ...[...city.matchAll(/\(([^)]*)\)/g)].map((m) => m[1]!)]
       .map(normalizeName)
       .filter(Boolean),
   );
@@ -67,5 +62,5 @@ export function portCode(value: string | null | undefined): string | null {
 /** A comparable key for a port: its UN/LOCODE, or its normalised name when unknown. */
 export function portKey(value: string | null | undefined): string | null {
   if (!value) return null;
-  return portCode(value) ?? normalizeName(value.split(',')[0] ?? value);
+  return portCode(value) ?? normalizeName(value.split(',')[0]!);
 }

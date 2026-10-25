@@ -276,6 +276,8 @@ export const CorrectionDraftInput = z.object({
     language: z.enum(['en', 'ar']),
   }),
   shipmentRef: z.string(),
+  /** Container, B/L or AWB number the recipient knows the shipment by. */
+  reference: z.string().nullable().default(null),
   document: z.object({ docType: DocType, isDraft: z.boolean() }),
   mismatches: z
     .array(
@@ -283,6 +285,10 @@ export const CorrectionDraftInput = z.object({
         field: z.string(),
         values: z.array(z.object({ docType: z.string(), value: z.string() })),
         message: z.string(),
+        /** The value the other documents agree on, decided by code; null when they do not agree. */
+        suggestedValue: z.string().nullable().default(null),
+        /** The documents that show the suggested value. */
+        agreeingDocuments: z.array(z.string()).default([]),
       }),
     )
     .min(1),

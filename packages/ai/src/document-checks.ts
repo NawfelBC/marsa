@@ -220,18 +220,20 @@ const numbersIn = (text: string) =>
  */
 export function checkCorrectionDraft(
   data: z.infer<typeof CorrectionDraft>,
-  input: z.infer<typeof CorrectionDraftInput>,
+  input: z.input<typeof CorrectionDraftInput>,
 ): { ok: true } | { ok: false; reason: string } {
   const allowed = new Set(
     numbersIn(
       [
         input.shipmentRef,
+        input.reference ?? '',
         input.signature,
         input.recipient.name,
         ...input.mismatches.flatMap((m) => [
           m.field,
           m.message,
           ...m.values.map((v) => `${v.docType} ${v.value}`),
+          m.suggestedValue ?? '',
         ]),
       ].join(' '),
     ),

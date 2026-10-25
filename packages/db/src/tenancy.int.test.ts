@@ -645,6 +645,22 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).toEqual({ ok: false, code: 'not_found' });
     },
+    correctionRecipient: async () => {
+      const id = await aDocument();
+      expect(
+        await repos.documentsRepo.correctionRecipient(b.scope, { documentId: id, shipmentId: aShipmentId }),
+      ).toMatchObject({
+        email: null,
+        organizationId: null,
+        messageId: null,
+      });
+    },
+    fillShipmentRefs: async () => {
+      expect(
+        await repos.documentsRepo.fillShipmentRefs(b.scope, { shipmentId: aShipmentId, mblNo: 'BLEAK0001' }),
+      ).toEqual([]);
+      expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.mblNo).toBeNull();
+    },
   },
   inboxRepo: {
     storeInbound: async () => {
