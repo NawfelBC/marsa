@@ -78,7 +78,9 @@ export interface Tile {
 const find = (checks: CheckRow[], kind: string) => checks.find((c) => c.kind === kind);
 
 /** The four check tiles: Total vs lines, VAT, Supplier tax number, Duplicate. */
-export function checkTiles(checks: CheckRow[], currency: string, vatRatePercent: number): Tile[] {
+/** Amounts at stake and VAT at risk are stored in the base currency (D14), so they show in it. */
+export function checkTiles(checks: CheckRow[], base: string, vatRatePercent: number): Tile[] {
+  const currency = base;
   const arithmetic = find(checks, 'invoice_arithmetic');
   const vat = find(checks, 'invoice_vat');
   const trn = find(checks, 'invoice_trn');
@@ -100,7 +102,7 @@ export function checkTiles(checks: CheckRow[], currency: string, vatRatePercent:
       const at = num(c.details.amountAtStakeMinor);
       if (c.result !== 'fail') return 'No total printed';
       if (twice && at !== null) return `${formatMoney(at, currency)} charged twice`;
-      const gap = num(c.details.differenceMinor) ?? at;
+      const gap = at ?? num(c.details.differenceMinor);
       return gap !== null ? `${formatMoney(Math.abs(gap), currency)} gap` : 'Lines do not add up';
     }),
     tile(

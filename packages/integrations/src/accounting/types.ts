@@ -13,6 +13,8 @@ export interface BillLine {
   quantity: number;
   rateMinor: number;
   amountMinor: number;
+  /** The line's VAT as checked; the bill's lines and VAT add up to `totalMinor`. */
+  vatMinor: number;
 }
 
 export interface SupplierBill {
@@ -33,6 +35,8 @@ export interface SupplierBill {
 
 export interface PostedBill {
   postingRef: string;
+  /** The total the accounting system shows for the bill, when it says (checked against the approval). */
+  postedTotalMinor?: number | null;
 }
 
 export interface AccountingAdapter {

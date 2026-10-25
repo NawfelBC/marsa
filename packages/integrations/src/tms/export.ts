@@ -1,4 +1,5 @@
 import { ok, type Result } from '@marsa/core/result';
+import { cell } from '../accounting/export';
 import type { IntegrationError } from '../outbound/types';
 import type { FileStorage } from '../storage/types';
 import type { TmsAdapter, TmsShipment } from './types';
@@ -7,10 +8,6 @@ import type { TmsAdapter, TmsShipment } from './types';
 // UniversalShipment per job, the shape eAdaptor imports), for the forwarder to import. One-way: nothing
 // is read back and there is no deep link. Idempotent by key.
 
-const cell = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-};
 const xml = (s: string | null) =>
   (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

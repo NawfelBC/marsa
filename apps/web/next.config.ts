@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@marsa/ui', '@marsa/core', '@marsa/observability'],
   serverExternalPackages: ['pino', 'pino-pretty'],
+  // Scanned supplier invoices are uploaded through a Server Action (up to 25 MB, 04-architecture §11).
+  experimental: { serverActions: { bodySizeLimit: '26mb' } },
   env: {
     MARSA_VERSION: process.env.MARSA_VERSION || '0.0.0',
     MARSA_COMMIT: process.env.MARSA_COMMIT || gitCommit(),

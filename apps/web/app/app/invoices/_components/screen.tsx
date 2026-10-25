@@ -188,7 +188,7 @@ export async function loadDetail(
     quoteNumber: context?.quoteNumber ?? null,
     due: invoice.dueDate ? shortDate(new Date(`${invoice.dueDate}T12:00:00Z`), tz) : null,
     issue: issueOf(failed, input.base),
-    tiles: checkTiles(checks, currency, input.rules.invoices.vatRatePercent),
+    tiles: checkTiles(checks, input.base, input.rules.invoices.vatRatePercent),
     lines: lineRows(lines, checks, currency, input.base),
     compared: checks.some((c) => c.kind === 'invoice_vs_expected_cost'),
     totals: totalsOf(

@@ -59,7 +59,6 @@ export interface CoordinatorDeps {
 export type Downstream =
   | { job: 'document.extract'; payload: { messageId: string; fileId: string } }
   | { job: 'quote.price'; payload: { messageId: string } }
-  | { job: 'invoice.process'; payload: { messageId: string } }
   | { job: 'rates.parse_reply'; payload: { messageId: string } };
 
 export type ProcessOutcome =
@@ -432,8 +431,9 @@ export function followUps(
   classification: MessageClassification,
   attachments: Array<{ id: string; filename: string; mimeType: string; sizeBytes: number }>,
 ): Downstream[] {
-  // A supplier invoice goes straight to the Accounts Payable Officer, who reads its files (02 §3.4).
-  if (classification === 'supplier_invoice') return [{ job: 'invoice.process', payload: { messageId } }];
+  // Every file is identified first, a supplier invoice's too: the invoice goes on to the Accounts Payable
+  // Officer (document.extract queues invoice.process for it) and a POD or B/L sent with it still reaches
+  // the shipment's documents instead of being read as a bill.
   const out: Downstream[] = attachments
     .filter(
       (a) =>

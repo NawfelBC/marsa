@@ -11,6 +11,8 @@ import {
   invoiceStatus,
   moneyAtStake,
   normalizeInvoiceNumber,
+  normalizeTrn,
+  toBase,
   type InvoiceInput,
   type InvoiceLineInput,
 } from './invoices';
@@ -505,5 +507,108 @@ describe('flagCategory', () => {
     ).toBe('totals');
     expect(flagCategory([{ kind: 'invoice_vs_expected_cost', result: 'fail' }])).toBe('above_quote');
     expect(flagCategory([{ kind: 'invoice_currency', result: 'warn' }])).toBeNull();
+  });
+});
+
+describe('review fixes (M7)', () => {
+  it('a missing invoice number fails, unless the file itself is a known copy', () => {
+    expect(checkDuplicate(invoice({ invoiceNumber: null }), [], t)).toMatchObject({
+      result: 'fail',
+      message: 'No invoice number: ask the supplier for one',
+    });
+    expect(checkDuplicate(invoice({ invoiceNumber: '  ' }), [], t).result).toBe('fail');
+  });
+
+  it('Arabic-Indic digits normalise in TRNs and invoice numbers', () => {
+    expect(normalizeTrn('١٠٠٢٣٤٥٦٧٨٠٠٠٠٣')).toBe('100234567800003');
+    expect(normalizeInvoiceNumber('INV-٢٠٩٣١')).toBe('20931');
+    expect(checkTrn(invoice({ trn: '١٠٠٢٣٤٥٦٧٨٠٠٠٠٣' }), t).result).toBe('pass');
+  });
+
+  it('converts across minor-unit sizes and flags a currency without a rate', () => {
+    const fx = { ...t.fx, rates: { ...t.fx.rates, KWD: 11.95 } };
+    // KWD 1.000 (1,000 fils) is AED 11.95 (1,195 fils of AED).
+    expect(toBase(1_000, 'KWD', fx)).toBe(1_195);
+    expect(toBase(10_000, 'USD', t.fx)).toBe(36_725);
+    expect(checkCurrency(invoice({ currency: 'EUR' }), null, t.fx)).toMatchObject({
+      result: 'fail',
+      message: 'No exchange rate for EUR: add it in Settings › Invoices',
+    });
+    expect(checkCurrency(invoice({ currency: 'USD' }), null, t.fx)).toBeNull();
+  });
+
+  it('an unknown supplier charging VAT in AED needs a TRN (not "foreign")', () => {
+    const unknown = invoice({
+      supplier: { id: null, country: null, trn: null, usualCurrency: null },
+      trn: null,
+    });
+    expect(checkTrn(unknown, t)).toMatchObject({
+      result: 'fail',
+      message: 'Tax invoice without the supplier TRN',
+    });
+    const titled = invoice({
+      supplier: { id: null, country: null, trn: null, usualCurrency: null },
+      trn: null,
+      currency: 'USD',
+      isTaxInvoice: true,
+    });
+    expect(checkTrn(titled, t).result).toBe('fail');
+    const foreign = invoice({
+      supplier: { id: null, country: 'CN', trn: null, usualCurrency: null },
+      trn: null,
+      currency: 'USD',
+      lines: [line('Origin handling', 1, 500, null, 'ORIGIN_HANDLING')],
+    });
+    expect(checkTrn(foreign, t)).toMatchObject({ result: 'pass', message: 'Not needed (foreign supplier)' });
+  });
+
+  it('a credit note’s negative VAT still needs the TRN; it is not compared with the quote', () => {
+    const credit = invoice({
+      documentKind: 'credit_note',
+      trn: null,
+      lines: [
+        {
+          ...line('Haulage', 1, 1000, 5, 'TRANSPORT_LOCAL'),
+          amountMinor: -100_000,
+          vatMinor: -5_000,
+          unitPriceMinor: -100_000,
+        },
+      ],
+      subtotalMinor: -100_000,
+      vatMinor: -5_000,
+      totalMinor: -105_000,
+    });
+    expect(checkTrn(credit, t).result).toBe('fail');
+    expect(
+      checkExpectedCost(
+        credit,
+        [{ chargeCode: 'TRANSPORT_LOCAL', description: 'Haulage', amountMinor: 100_000, currency: 'AED' }],
+        t,
+      ),
+    ).toBeNull();
+  });
+
+  it('printed subtotal, VAT and total agree but the lines fall short: a line may be missing, no corrected total', () => {
+    const missingLine = invoice({ subtotalMinor: 150_000, vatMinor: 7_500, totalMinor: 157_500 });
+    expect(checkArithmetic(missingLine, t)).toMatchObject({
+      result: 'fail',
+      message: 'Lines add up to AED 1,000.00; the subtotal says AED 1,500.00 (a line may be missing)',
+      details: { correctTotalMinor: null, amountAtStakeMinor: 50_000 },
+    });
+  });
+
+  it('a real gap is reported before a repeated line', () => {
+    const both = invoice({
+      lines: [
+        line('Delivery order extension', 1, 970, 0, 'DO'),
+        line('Delivery order extension', 1, 970, 0, 'DO'),
+      ],
+      subtotalMinor: 194_000,
+      vatMinor: 0,
+      totalMinor: 300_000,
+    });
+    expect(checkArithmetic(both, t)).toMatchObject({
+      details: { differenceMinor: 106_000, correctTotalMinor: 194_000 },
+    });
   });
 });

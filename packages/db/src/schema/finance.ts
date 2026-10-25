@@ -30,8 +30,9 @@ import { tenants } from './tenancy';
 
 export interface SupplierInvoiceLine {
   description: string;
-  qty: number;
-  unitPriceMinor: number;
+  /** Null when the line prints no quantity or rate (a lump sum). */
+  qty: number | null;
+  unitPriceMinor: number | null;
   amountMinor: number;
   vatRate: number | null;
   vatMinor: number | null;

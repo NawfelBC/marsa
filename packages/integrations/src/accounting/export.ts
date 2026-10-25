@@ -1,3 +1,4 @@
+import { formatAmount } from '@marsa/core/format';
 import { ok, err, type Result } from '@marsa/core/result';
 import type { IntegrationError } from '../outbound/types';
 import type { FileStorage } from '../storage/types';
@@ -8,13 +9,17 @@ import type { AccountingAdapter, PostedBill, SupplierBill } from './types';
 // a bill already in the file under its reference is not written again.
 
 const HEADER =
-  'reference,bill_number,vendor,vendor_trn,bill_date,due_date,currency,line,description,account,tax_code,quantity,rate,amount,total,type,note';
+  'reference,bill_number,vendor,vendor_trn,bill_date,due_date,currency,line,description,account,tax_code,quantity,rate,amount,vat,total,type,note';
 
-const cell = (v: unknown) => {
-  const s = v === null || v === undefined ? '' : String(v);
-  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+/**
+ * A CSV cell. Text from supplier PDFs never starts a formula when the file is opened in Excel (a leading
+ * = + - @ is prefixed with an apostrophe); quotes, commas and line breaks are quoted.
+ */
+export const cell = (v: unknown) => {
+  let s = v === null || v === undefined ? '' : String(v);
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
-const major = (minor: number) => (minor / 100).toFixed(2);
 
 export class ExportAccountingAdapter implements AccountingAdapter {
   readonly adapter = 'accounting/export';
@@ -36,22 +41,29 @@ export class ExportAccountingAdapter implements AccountingAdapter {
     return stored ? new TextDecoder().decode(stored.bytes) : `${HEADER}\n`;
   }
 
+  /** This month's file and last month's: a retry just after the month turns still finds the bill. */
   async findBill(reference: string): Promise<Result<PostedBill | null, IntegrationError>> {
-    const text = await this.read(this.fileKey());
-    return ok(
-      text.split('\n').some((l) => l.startsWith(`${cell(reference)},`))
-        ? { postingRef: `${this.fileKey()}#${reference}` }
-        : null,
-    );
+    const now = this.now();
+    const lastMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0));
+    for (const key of [this.fileKey(now), this.fileKey(lastMonth)]) {
+      const text = await this.read(key);
+      if (text.split('\n').some((l) => l.startsWith(`${cell(reference)},`))) {
+        return ok({ postingRef: `${key}#${reference}` });
+      }
+    }
+    return ok(null);
   }
 
   async postSupplierBill(bill: SupplierBill): Promise<Result<PostedBill, IntegrationError>> {
     if (bill.lines.length === 0)
       return err({ kind: 'rejected', message: 'The bill has no lines', retryable: false });
+    const already = await this.findBill(bill.reference);
+    if (already.ok && already.value) return ok(already.value);
     const key = this.fileKey();
     const text = await this.read(key);
     const postingRef = `${key}#${bill.reference}`;
-    if (text.split('\n').some((l) => l.startsWith(`${cell(bill.reference)},`))) return ok({ postingRef });
+    const major = (minor: number) =>
+      formatAmount(minor, bill.currency, { decimals: 'always' }).replace(/,/g, '');
     const rows = bill.lines.map((l, i) =>
       [
         bill.reference,
@@ -68,6 +80,7 @@ export class ExportAccountingAdapter implements AccountingAdapter {
         l.quantity,
         major(l.rateMinor),
         major(l.amountMinor),
+        major(l.vatMinor),
         major(bill.totalMinor),
         bill.isCreditNote ? 'credit_note' : 'bill',
         bill.note,
@@ -76,6 +89,6 @@ export class ExportAccountingAdapter implements AccountingAdapter {
         .join(','),
     );
     await this.storage.put(key, new TextEncoder().encode(`${text}${rows.join('\n')}\n`), 'text/csv');
-    return ok({ postingRef });
+    return ok({ postingRef, postedTotalMinor: bill.totalMinor });
   }
 }

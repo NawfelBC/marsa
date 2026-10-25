@@ -515,6 +515,13 @@ export async function approveApproval(
       };
     }
     const edited = a.edited || diff.length > 0;
+    const kept = new Set(invoiceIdsOf(payload));
+    await releaseInvoices(
+      tx,
+      a.kind,
+      invoiceIdsOf(a.payload).filter((i) => !kept.has(i)),
+      input.now,
+    );
     await unwrap(tx)
       .update(approvals)
       .set({
@@ -548,6 +555,31 @@ export async function approveApproval(
     });
     return { ok: true, status, repeat: false, diff };
   });
+}
+
+const invoiceIdsOf = (payload: Record<string, unknown>): string[] =>
+  Array.isArray(payload.invoiceIds)
+    ? payload.invoiceIds.filter((i): i is string => typeof i === 'string')
+    : [];
+
+/**
+ * Invoices a `post_supplier_invoice` approval no longer holds (rejected, withdrawn, failed for good, or
+ * taken out of the batch by an edit) go back to "ready to post", so they reach the next batch instead of
+ * vanishing between the lists. Flagged invoices keep their flag.
+ */
+async function releaseInvoices(tx: TenantDb, kind: string, ids: string[], now: Date) {
+  if (kind !== 'post_supplier_invoice' || ids.length === 0) return;
+  await unwrap(tx)
+    .update(supplierInvoices)
+    .set({ status: 'ready_to_post', updatedAt: now })
+    .where(
+      tenantWhere(
+        tx,
+        supplierInvoices.tenantId,
+        inArray(supplierInvoices.id, ids),
+        eq(supplierInvoices.status, 'pending_approval'),
+      ),
+    );
 }
 
 /** Reject with a reason (02 §2.5.3); "Other" needs a note. */
@@ -593,6 +625,7 @@ export async function rejectApproval(
         updatedAt: input.now,
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
+    await releaseInvoices(tx, a.kind, invoiceIdsOf(a.payload), input.now);
     if (REJECT_REASONS.find((r) => r.key === input.reason)?.wrong) {
       await recordMemoryCandidate(tx, a, {
         title: `Rejected “${a.title}”: ${label}`,
@@ -619,8 +652,9 @@ export async function cancelApproval(scope: TenantDb, id: string, note: string, 
       .update(approvals)
       .set({ status: 'cancelled', decisionNote: note, updatedAt: now })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'pending')))
-      .returning({ title: approvals.title });
+      .returning({ title: approvals.title, kind: approvals.kind, payload: approvals.payload });
     if (rows.length === 0) return false;
+    await releaseInvoices(tx, rows[0]!.kind, invoiceIdsOf(rows[0]!.payload), now);
     await writeAudit(tx, {
       action: 'approval.cancelled',
       summary: `“${rows[0]!.title}” was withdrawn: ${note}`,
@@ -808,8 +842,9 @@ export async function markExecutionFailed(
       .update(approvals)
       .set({ status: final ? 'failed' : 'approved', executionError: error.slice(0, 2000), updatedAt: now })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id)))
-      .returning({ title: approvals.title });
+      .returning({ title: approvals.title, kind: approvals.kind, payload: approvals.payload });
     if (final) {
+      await releaseInvoices(tx, rows[0]?.kind ?? '', invoiceIdsOf(rows[0]?.payload ?? {}), now);
       await writeAudit(tx, {
         action: 'approval.failed',
         summary: `“${rows[0]?.title ?? id}” could not be sent: ${error.slice(0, 200)}`,
@@ -848,6 +883,41 @@ export async function retryFailed(
       return { ok: false, code: 'decided', message: 'Only a failed approval can be retried.' };
     const blocked = await sendChecks(tx, a, a.payload, input);
     if (blocked) return blocked;
+    if (a.kind === 'post_supplier_invoice') {
+      // A failed posting released its invoices; one taken into a newer batch since is posted from there.
+      const ids = invoiceIdsOf(a.payload);
+      const held = ids.length
+        ? await unwrap(tx)
+            .select({ id: supplierInvoices.id })
+            .from(supplierInvoices)
+            .where(
+              tenantWhere(
+                tx,
+                supplierInvoices.tenantId,
+                inArray(supplierInvoices.id, ids),
+                eq(supplierInvoices.status, 'pending_approval'),
+              ),
+            )
+        : [];
+      if (held.length > 0) {
+        return {
+          ok: false,
+          code: 'not_allowed',
+          message: 'Some of these invoices are in a newer batch now: post them from there.',
+        };
+      }
+      await unwrap(tx)
+        .update(supplierInvoices)
+        .set({ status: 'pending_approval', updatedAt: input.now })
+        .where(
+          tenantWhere(
+            tx,
+            supplierInvoices.tenantId,
+            inArray(supplierInvoices.id, ids.length ? ids : ['00000000-0000-0000-0000-000000000000']),
+            eq(supplierInvoices.status, 'ready_to_post'),
+          ),
+        );
+    }
     await unwrap(tx)
       .update(approvals)
       .set({ status: 'approved', executionError: null, updatedAt: input.now })

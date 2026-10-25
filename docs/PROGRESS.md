@@ -4,9 +4,25 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M7 — Accounts Payable Officer and Invoices**, review ritual in progress. M0–M6 complete.
-- **Last verified state:** M7 tasks 1–7 built (B56, B57). Gate: invoice eval 30/30 live; INV-20931 and INV-5521 flagged correctly from the generated PDFs with recorded Gemini answers (`packages/crew/src/accounts-payable/demo-invoices.int.test.ts`); export and simulated Zoho posting tested (`apps/worker/src/post-invoices.int.test.ts`), the real Zoho sandbox pending credentials. Lint, typecheck, unit, integration, build and `e2e/m7.spec.ts` (8 tests, both widths, axe) green; `seed:verify` passes every October invoice figure.
-- **Next concrete step:** fix what the independent M7 reviewer reports, re-record the M7 screenshots, write the M7 log, then start M8 (Shipment Controller, Chief of Staff, Reports).
+- **Current milestone:** **M8 — Shipment Controller, Chief of Staff, Reports** (task 1 done, task 2 in progress). M0–M7 complete.
+- **Last verified state:** M7 complete (see the M7 log, B56–B58). M8 core rules for chases and the brief are committed (`packages/core/src/chases.ts`, `brief.ts`).
+- **Next concrete step:** M8 task 2: finish the four prompts (`packages/ai/src/schemas/chief.ts` and `chief-checks.ts` are written, not yet registered): prompt files under `packages/ai/prompts/`, `definitions.ts`, `hooks.ts`, catalog build, unit tests, golden sets and live evals.
+
+## M8 plan — Shipment Controller, Chief of Staff, Reports
+
+Gate (11-milestones.md): the brief goes out at the configured local time (tested with a fake clock), and its numbers equal the Mission Control numbers for the same day. The owner's reply "approve the Al Majid quote" approves Q-1194 only after confirmation, and only within the owner's limit.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Core: responsible party, chase window, business-hour spacing, 2 chases per contact a day (combined), escalation after 3, missing-documents flag, snoozes; brief period (D16), template variables (D25), number guard, quiet variant | `packages/core/src/chases.ts`, `brief.ts` | table + property tests | done |
+| 2 | Prompts: `chase.draft` (email and WhatsApp, recipient language, tone by chase number), `brief.write` (decision titles only), `brief.parse_owner_reply`, `report.write_narrative` (en + ar); golden sets and live evals | `packages/ai` | unit + `pnpm eval` | todo |
+| 3 | Shipment Controller: `requirements.scan` (hourly) and after document changes; contacts (last sender first); `send_chase` approvals (urgent within 48 h, "Add a recipient" blocker); executor effect (`last_chased_at`, `chase_count`, timeline `chase_sent`); auto-cancel on document arrival (D10); snooze on "will send tomorrow"; escalation (`attention` + notification); KCS-10318 chase to Ningbo Hengda | `packages/db`, `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
+| 4 | Chief of Staff brief: `brief.compose_and_send` per tenant at `brief.time` on `brief.days` (skip holidays, quiet hours, no activity → operator alert), figures from the shared metrics, `briefs` row, WhatsApp template through `internalNotify` (simulator/cloud) with email fallback; "Send brief now" (demo) | `packages/crew`, `packages/integrations`, `apps/worker` | integration with a fake clock | todo |
+| 5 | Owner replies: inbound WhatsApp from a tenant user routed to the Chief of Staff; intent parsing; resolve to one pending approval; allow-list and limit; "Reply YES" confirmation within 10 minutes (D6); execution reply; numbered clarification | `packages/crew`, `apps/worker` | integration + gate test | todo |
+| 6 | Reports: `report.weekly` (Monday 06:00) and monthly; `metrics.rollup` nightly into `metric_snapshots`; hours freed from `timeSaved`; errors caught; before/after from `baseline`; narrative en + ar (D30); `/app/reports`, `/app/reports/[period]` (Weekly/Monthly, language toggle, Download PDF, Send to owner) | `packages/db`, `packages/crew`, `apps/web` | e2e 1440 + 390, axe | todo |
+| 7 | WhatsApp simulator `/ops/demo/whatsapp` (OwnerBrief mockup): brief history, owner conversation, inject a reply | `apps/web` | e2e | todo |
+| 8 | Seed: week 43 (3,412 tasks, per day and per crew), today's brief figures (41 moved, 3 delivered, 6 won AED 18,400), the seeded 07:30 brief, 30 days of briefs, baseline, 9 chases today; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | todo |
+| 9 | Gate verification and review ritual | | | todo |
 
 ## M7 plan — Accounts Payable Officer and Invoices
 
@@ -21,7 +37,7 @@ Gate (11-milestones.md): the invoice eval meets 10-testing §4 (critical fields 
 | 5 | Adapters: `AccountingAdapter` (Zoho Books sandbox behind MSW contract tests, monthly CSV/XLSX export, demo), executor posting (idempotency by approval id, lookup before re-post, vendor missing); `TmsAdapter` (CSV/XLSX + CargoWise-style XML export, mock) and "Open in TMS"; executor: `resolve_mismatch` without a message | `packages/integrations`, `apps/worker` | contract + integration | done: accounting demo/export/Zoho (MSW contract), executor posting, TMS export/mock, Open in TMS link |
 | 6 | Screens: `/app/invoices` (period stats, needs review, ready to post banner, detail with check tiles, lines against the quote, unbilled hint view-only for Core/Growth per D31), `/app/invoices/[id]`, list with filters, upload, phone layout; Settings › Invoices (charge code → account and tax code; posting enabled only when mapped) | `apps/web` | e2e 1440 + 390, axe | done: `/app/invoices`, `/app/invoices/[id]`, `/app/invoices/all`, upload, Settings › Invoices (`e2e/m7.spec.ts`) |
 | 7 | Seed: flagged invoices' checks from the engine over committed extractions; `seed:verify` stays green | `packages/fixtures`, `packages/db/src/seed` | seed tests | done: 800 invoices with engine checks; October 412/63/389/23, AED 18,640, VAT at risk AED 1,412 |
-| 8 | Gate verification and review ritual | | | in progress: gate passed; independent review running |
+| 8 | Gate verification and review ritual | | | done (see the M7 log) |
 
 ## M6 plan — Documentation Officer and document cross-check
 
@@ -155,6 +171,20 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M7 — Accounts Payable Officer and Invoices · completed 2026-10-25
+
+- **Gate:** the invoice extraction eval is 30/30 live on Gemini (every critical field, including totals, VAT and TRN, at 100%; docs/evals/2026-10-25-invoice.extract.md). INV-20931 (AED 2,150 gap, correct total AED 3,328.50) and Desert Logistics INV-5521 (tax invoice without a TRN) are flagged correctly from the generated PDFs, live and with recorded answers (`packages/crew/src/accounts-payable/demo-invoices.int.test.ts`). Export and the simulated Zoho Books post through the executor (`apps/worker/src/post-invoices.int.test.ts`); the Zoho adapter is contract-tested with MSW; the live sandbox is pending credentials ("Needs Nawfel").
+- **Built:**
+  - Fixtures: the demo invoices and 30 golden ones (PDFs and extractions).
+  - Core: invoice checks (arithmetic incl. a line charged twice, VAT by charge-code category, TRN, duplicates, currency, expected cost), status, money at stake (D14), `flagCategory`.
+  - AI: `invoice.extract`, `invoice.map_charge_codes`, `invoice.draft_supplier_query` (v2).
+  - Data and jobs: `supplierInvoicesRepo` (migration 0013), `invoiceStats`, `processInvoiceFile`, `prepareBatch`, `askSupplierToCorrect`; jobs `invoice.process`, `invoices.batch_ready`, `invoice.ask_supplier`.
+  - Adapters: accounting (demo, monthly export, Zoho Books) and TMS (export, mock, "Open in TMS").
+  - Screens: `/app/invoices`, `/app/invoices/[id]`, `/app/invoices/all`, upload, Settings › Invoices.
+  - Seed: 800 invoices checked by the engine (October 412 from 63 suppliers, 389 posted, 23 flagged 9/6/5/3, AED 18,640, VAT at risk AED 1,412; September 380).
+- **Verified:** lint (incl. architecture and tenant guard tests), typecheck, unit (core 659, coverage 96%), integration (db 180 tenancy cases, worker posting 13, crew gate 4), build, `e2e/m7.spec.ts` (9 tests at both widths with axe, including a 1.5 MB upload), `seed:verify` at the canonical anchor. Screenshots `docs/screenshots/m7-*` match the Invoices mockup. The differences are deliberate: the Needs review badge counts open flags (5, B57), the unbilled-cost hint is view-only on Growth (D31), and the header adds "All invoices" and "Upload invoice".
+- **Review:** the independent reviewer found 5 high, 13 medium and 8 low issues. Fixed with tests (B58), except the items B58 lists as deferred or unchanged with reasons.
 
 ### M6 — Documentation Officer and document cross-check · completed 2026-10-25
 

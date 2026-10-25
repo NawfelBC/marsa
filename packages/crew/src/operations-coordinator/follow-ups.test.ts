@@ -1,0 +1,20 @@
+import { describe, expect, it } from 'vitest';
+import { followUps } from './process-message';
+
+// Step 8's follow-up work (02 §3.1): every file is identified before anyone reads it as something.
+describe('followUps', () => {
+  const files = [
+    { id: 'f1', filename: 'INV-20931.pdf', mimeType: 'application/pdf', sizeBytes: 40_000 },
+    { id: 'f2', filename: 'POD.pdf', mimeType: 'application/pdf', sizeBytes: 30_000 },
+    { id: 'f3', filename: 'logo.png', mimeType: 'image/png', sizeBytes: 2_000 },
+  ];
+  it('a supplier invoice email has its files identified (the invoice and a POD sent with it)', () => {
+    expect(followUps('m1', 'supplier_invoice', files)).toEqual([
+      { job: 'document.extract', payload: { messageId: 'm1', fileId: 'f1' } },
+      { job: 'document.extract', payload: { messageId: 'm1', fileId: 'f2' } },
+    ]);
+  });
+  it('a quote request also goes to pricing', () => {
+    expect(followUps('m1', 'quote_request', []).map((d) => d.job)).toEqual(['quote.price']);
+  });
+});
