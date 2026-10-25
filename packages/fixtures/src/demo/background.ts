@@ -526,6 +526,15 @@ export function backgroundShipments(o: BackgroundOptions): Array<Omit<SeedShipme
         toStage: 'arrived',
         actor: 'operations_coordinator',
       });
+    // Delivered the day after arrival (the brief's "N delivered").
+    if (arrived && (d.stage === 'delivered' || d.stage === 'closed') && before(plusDays(d.eta, 1), NOW))
+      events.push({
+        kind: 'stage_changed',
+        title: 'Delivered to the consignee',
+        at: plusDays(d.eta, 1),
+        toStage: 'delivered',
+        actor: 'operations_coordinator',
+      });
     if (minutesOf(latestActivity) > minutesOf(events[events.length - 1]!.at)) {
       events.push({
         kind: 'email_linked',

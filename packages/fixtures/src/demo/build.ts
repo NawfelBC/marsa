@@ -257,6 +257,8 @@ function tuneMovesToday(shipments: SeedShipment[], background: Set<SeedShipment>
   const target = DEMO_CANONICAL.briefToday;
   let slot = 0;
   const move = (s: SeedShipment) => {
+    // A shipment delivered today was not delivered before.
+    if (s.stage === 'delivered') s.events = s.events.filter((e) => e.toStage !== 'delivered');
     // Spread between 00:30 and 09:30.
     const minute = 30 + ((slot++ * 47) % 540);
     const time = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;

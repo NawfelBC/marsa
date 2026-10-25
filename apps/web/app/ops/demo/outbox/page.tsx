@@ -5,6 +5,7 @@ import type { Metadata } from 'next';
 import { z } from 'zod';
 import { db } from '@/lib/server';
 import { opsContext, param, type SearchParams } from '../../_lib/context';
+import { pickDemoTenant } from '../../_lib/demo';
 import { opsTime, shortTrace } from '../../_lib/format';
 
 export const metadata: Metadata = { title: 'Demo outbox' };
@@ -16,8 +17,7 @@ export const metadata: Metadata = { title: 'Demo outbox' };
 export default async function DemoOutboxPage({ searchParams }: { searchParams: SearchParams }) {
   const sp = await searchParams;
   const { op, tenantId } = await opsContext(sp);
-  const demos = (await opsRepo.listTenantsForOps(op)).filter((t) => t.isDemo);
-  const tenant = demos.find((t) => t.id === tenantId) ?? demos[0] ?? null;
+  const tenant = pickDemoTenant(await opsRepo.listTenantsForOps(op), tenantId);
   if (!tenant) {
     return (
       <>

@@ -1,7 +1,9 @@
 import AxeBuilder from '@axe-core/playwright';
 import { newTraceId } from '@marsa/core/trace';
 import { forTenant, reportsRepo, systemContext } from '@marsa/db';
+import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
+import { eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
 import { DEMO, linkFromEmail, signedIn, uniqueEmail } from './helpers';
 
@@ -126,4 +128,64 @@ test('a manager sends the report to the owner; staff cannot', async ({ page }, i
   await expect(main(page).getByRole('status')).toContainText('Sent to');
   // The owner has no WhatsApp number here, so internalNotify sends it by email instead.
   expect(await linkFromEmail(ownerEmail, /Results · Week 43/, '/app/reports/')).toBe('/app/reports/2026-W43');
+});
+
+test.describe('WhatsApp simulator (09 §3.8)', () => {
+  test("the owner's conversation shows the seeded 07:30 brief as designed", async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    await signedIn(page, DEMO.operator, '/ops/demo/whatsapp');
+    await expect(page.getByRole('navigation', { name: 'Conversations' })).toContainText('Mr. Khalid');
+    const phone = page.getByRole('region', { name: 'Conversation with Mr. Khalid' });
+    await expect(phone).toContainText('Marsa · Chief of Staff');
+    const log = phone.getByRole('log', { name: 'Messages' });
+    const brief = log.locator('.wa-brief').last();
+    await expect(brief).toContainText('Good morning, Mr. Khalid');
+    await expect(brief).toContainText('Yesterday');
+    await expect(brief).toContainText('Needs a decision today');
+    await expect(brief).toContainText('1. KCS-10318 invoice still missing, ship arrives Thursday');
+    await expect(brief).toContainText('2. Desert Logistics invoice has no tax number');
+    await expect(brief.locator('.wa-time')).toHaveText('07:30');
+    await expect(log.getByText('Tuesday 27 Oct')).toBeVisible();
+    await expect(log.getByRole('link', { name: 'Weekly report' }).last()).toHaveAttribute(
+      'href',
+      '/app/reports',
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test('Send brief now reaches the phone; typing as the owner arrives at the number', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
+    const tenantId = await withDb(async (db) => {
+      const t = await createTestTenant(db, { name: 'Simulator Freight', isDemo: true });
+      await rawDb(db)
+        .update(schema.users)
+        .set({ whatsappPhone: '+971509990001', salutation: 'Mr. Sim' })
+        .where(eq(schema.users.id, t.owner.id));
+      await rawDb(db)
+        .insert(schema.connections)
+        .values({
+          tenantId: t.id,
+          kind: 'whatsapp_simulator',
+          status: 'connected',
+          displayName: 'WhatsApp simulator',
+          config: { adapter: 'simulator', phoneNumber: '+97140000001' },
+        });
+      return t.id;
+    });
+    await signedIn(page, DEMO.operator, `/ops/demo/whatsapp?tenant=${tenantId}`);
+    const phone = page.getByRole('region', { name: 'Conversation with Mr. Sim' });
+    await expect(phone).toContainText('No messages yet');
+    await page.getByRole('button', { name: 'Send brief now' }).click();
+    await expect(page.getByRole('status')).toContainText('writing the brief');
+    // The worker composes it; the page refreshes itself.
+    await expect(phone.locator('.wa-brief')).toContainText('Good morning, Mr. Sim', { timeout: 20_000 });
+    await expect(phone.locator('.wa-brief')).toContainText('Nothing needs your decision today.');
+
+    await phone.getByRole('textbox', { name: 'Message' }).fill('How many shipments arrive tomorrow?');
+    await phone.getByRole('button', { name: 'Send' }).click();
+    await expect(phone.locator('.wa-bubble.is-mine')).toContainText('How many shipments arrive tomorrow?');
+    await expect(phone.getByRole('textbox', { name: 'Message' })).toHaveValue('');
+  });
 });

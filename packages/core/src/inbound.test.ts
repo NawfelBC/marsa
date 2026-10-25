@@ -9,6 +9,7 @@ import {
   isNoiseAttachment,
   isSentByMarsa,
   truncateForAi,
+  samePhone,
 } from './inbound';
 
 describe('sender domains (02 §3.1 step 3)', () => {
@@ -107,5 +108,15 @@ describe('review fixes (B52)', () => {
     expect(truncated).toBe(true);
     expect(text.length).toBeLessThanOrEqual(8000);
     expect(text).toContain('[Message truncated: 20,000 characters in total]');
+  });
+});
+
+describe('samePhone', () => {
+  it('matches phone numbers whatever the spacing', () => {
+    expect(samePhone('+971 50 123 0001', '+971501230001')).toBe(true);
+    expect(samePhone('00971501230001', '+971501230001')).toBe(true);
+    expect(samePhone('+971501230002', '+971501230001')).toBe(false);
+    expect(samePhone('', '')).toBe(false);
+    expect(samePhone(null, '+971501230001')).toBe(false);
   });
 });

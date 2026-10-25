@@ -15,7 +15,7 @@ import { z } from 'zod';
 export const REQUIREMENTS_JOB = 'requirements.scan' satisfies JobName;
 
 const Payload = z.object({
-  tenantId: z.uuid().optional(),
+  tenantId: z.uuid().nullish(),
   shipmentId: z.uuid().optional(),
   traceId: z.string().optional(),
 });
