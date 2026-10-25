@@ -1,0 +1,22 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "f48837642cb9775b46cd353b4c76178985200f6d560bf46fb2160cee44578d5b",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"}],\"language\":\"en\",\"message\":\"wait, not yet\",\"pendingConfirmation\":{\"question\":\"Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading.\"}}",
+  "response": {
+    "data": {
+      "intent": "confirm_no",
+      "decisionIndex": 1,
+      "question": null,
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"confirm_no\",\n  \"decisionIndex\": 1,\n  \"question\": null,\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 696,
+    "outputTokens": 46
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:36:42.512Z"
+}

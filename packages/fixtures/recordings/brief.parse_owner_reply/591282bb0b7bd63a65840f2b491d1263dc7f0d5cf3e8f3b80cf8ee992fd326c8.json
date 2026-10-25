@@ -1,0 +1,22 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "591282bb0b7bd63a65840f2b491d1263dc7f0d5cf3e8f3b80cf8ee992fd326c8",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"}],\"language\":\"en\",\"message\":\"YES\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": 1,
+      "question": null,
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 1,\n  \"question\": null,\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 660,
+    "outputTokens": 44
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:36:43.423Z"
+}

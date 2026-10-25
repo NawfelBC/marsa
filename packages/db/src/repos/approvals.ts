@@ -446,6 +446,8 @@ export async function approveApproval(
     checksConfirmed?: boolean;
     /** A one-click "Approve & send" from a list: refused when it could not send (draft-only mode). */
     quick?: boolean;
+    /** How it was decided, kept with the decision ("via WhatsApp", D6). */
+    decisionNote?: string;
   },
 ): Promise<DecisionResult> {
   return inTransaction(scope, async (tx) => {
@@ -535,6 +537,7 @@ export async function approveApproval(
         decidedAt: input.now,
         decidedByOperatorId: tx.ctx.actor.operatorId ?? null,
         updatedAt: input.now,
+        ...(input.decisionNote ? { decisionNote: input.decisionNote } : {}),
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
     if (diff.length > 0) {

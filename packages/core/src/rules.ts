@@ -297,6 +297,11 @@ export const RulesSchema = z.strictObject({
         .min(1)
         .default(['en']),
       weeklyReportDay: weekday.default('mon'),
+      /**
+       * D6: the most an owner may approve from WhatsApp when no personal limit is set (owners are
+       * otherwise unlimited in the app). Larger amounts are decided in Marsa.
+       */
+      whatsappApprovalLimitMinor: minor.default(5_000_000),
     })
     .prefault({}),
   concierge: z

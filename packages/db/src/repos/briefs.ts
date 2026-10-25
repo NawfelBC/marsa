@@ -108,3 +108,21 @@ export async function recentBriefs(scope: TenantDb, limit = 30): Promise<Brief[]
     .orderBy(desc(briefs.periodEnd), desc(briefs.createdAt))
     .limit(limit);
 }
+
+/** Merges into a brief's content (the owner's pending "Reply YES" confirmation lives there, D6). */
+export async function updateBriefContent(
+  scope: TenantDb,
+  id: string,
+  patch: Record<string, unknown>,
+): Promise<void> {
+  const [row] = await unwrap(scope)
+    .select({ content: briefs.content })
+    .from(briefs)
+    .where(tenantWhere(scope, briefs.tenantId, eq(briefs.id, id)))
+    .limit(1);
+  if (!row) return;
+  await unwrap(scope)
+    .update(briefs)
+    .set({ content: { ...row.content, ...patch } })
+    .where(tenantWhere(scope, briefs.tenantId, eq(briefs.id, id)));
+}

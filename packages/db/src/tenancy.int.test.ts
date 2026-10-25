@@ -773,6 +773,12 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect((await repos.briefsRepo.latestBrief(a.scope, a.owner.id))?.status).not.toBe('failed');
     },
+    updateBriefContent: async () => {
+      const latest = await repos.briefsRepo.latestBrief(a.scope, a.owner.id);
+      if (!latest) return;
+      await repos.briefsRepo.updateBriefContent(b.scope, latest.id, { hacked: true });
+      expect((await repos.briefsRepo.latestBrief(a.scope, a.owner.id))?.content.hacked).toBeUndefined();
+    },
     recentBriefs: async () => {
       expect((await repos.briefsRepo.recentBriefs(b.scope)).every((x) => x.tenantId === b.id)).toBe(true);
     },
@@ -1562,6 +1568,10 @@ const CASES: Record<string, Record<string, Case>> = {
       const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
       expect((await metricsModule.checkedStats(b.scope, day)).mismatches).toBe(0);
       expect((await metricsModule.checkedStats(a.scope, day)).mismatches).toBe(1);
+    },
+    arrivalsBetween: async () => {
+      const all = { start: new Date(0), end: new Date(Date.now() + 365 * 86_400_000) };
+      expect(await metricsModule.arrivalsBetween(b.scope, all)).toBe(0);
     },
     briefFigures: async () => {
       const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
