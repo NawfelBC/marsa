@@ -198,6 +198,7 @@ export default async function EmailPage({
                   <LinkEmailForm
                     id={m.id}
                     current={m.shipmentId}
+                    refPrefix={tenant.refPrefix}
                     candidates={candidates.map((c) => ({
                       id: c.shipmentId,
                       ref: c.ref,

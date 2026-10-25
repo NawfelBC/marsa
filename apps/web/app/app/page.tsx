@@ -144,7 +144,7 @@ export default async function MissionControlPage({
   const editsPercent = edits.percent;
   const quoteBar = quotes.requests > 0 ? Math.round((quotes.answeredWithin30 / quotes.requests) * 100) : 0;
   const nothingYet =
-    tasksToday === 0 && attention.length === 0 && pendingCount === 0 && activity.length === 0;
+    tasksToday === 0 && attention.length === 0 && pendingCount === 0 && activity.length === 0 && unsure === 0;
 
   const periodSwitch = (fullWidth = false) => (
     <Segmented
