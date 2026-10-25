@@ -27,6 +27,8 @@ export interface MobileScreen {
   subtitle?: ReactNode;
   /** Detail screens: a back button instead of the logo, and no tab bar. */
   back?: { href: string; label: string };
+  /** Keeps the tab bar under a back button (screens reached from More, such as Reports), with More lit. */
+  tabBar?: boolean;
   actions?: ReactNode;
   body: ReactNode;
   /** Detail screens: the main decision, sticky at the bottom (replaces the tab bar). */
@@ -69,7 +71,14 @@ export async function AppScreen(
     { key: 'shipments', label: 'Shipments', href: '/app/shipments', icon: <Box {...TAB_ICON_PROPS} /> },
     { key: 'invoices', label: 'Invoices', href: '/app/invoices', icon: <ReceiptText {...TAB_ICON_PROPS} /> },
     { key: 'more', label: 'More', href: '/app/more', icon: <Ellipsis {...TAB_ICON_PROPS} /> },
-  ].map(({ key, ...item }) => ({ ...item, active: key === active }));
+  ].map(({ key, ...item }) => ({
+    ...item,
+    active:
+      key === active ||
+      (key === 'more' &&
+        Boolean(mobile.tabBar) &&
+        !['home', 'approvals', 'shipments', 'invoices'].includes(active ?? '')),
+  }));
 
   const topBar = (
     <TopBar
@@ -123,7 +132,7 @@ export async function AppScreen(
             {props.shared}
           </main>
         </div>
-        {mobile.back ? null : (
+        {mobile.back && !mobile.tabBar ? null : (
           <MobileOnly>
             <TabBar items={tabs} />
           </MobileOnly>
@@ -149,7 +158,7 @@ export async function AppScreen(
           <MobileBody>{fullMobile.body}</MobileBody>
           {fullMobile.actionBar ? (
             <StickyActionBar>{fullMobile.actionBar}</StickyActionBar>
-          ) : mobile.back ? null : (
+          ) : mobile.back && !mobile.tabBar ? null : (
             <TabBar items={tabs} />
           )}
         </MobileShell>

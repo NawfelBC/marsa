@@ -5,10 +5,12 @@ import { weekStartDate } from '@marsa/core/metrics';
 import { reportsRepo, tenantsRepo } from '@marsa/db';
 import {
   Card,
+  Cell,
   Chip,
   DataTable,
   Download,
   EmptyState,
+  GroupedList,
   MobileSection,
   Progress,
   Segmented,
@@ -21,6 +23,15 @@ import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
 import { SendReportButton, WriteReportButton } from '../forms';
+
+/** The phone's shorter measure names (Reports mockup, phone). */
+const MOBILE_LABELS: Record<string, string> = {
+  medianFirstReply: 'Median first reply to a quote',
+  answeredSameDayPercent: 'Quotes answered same day',
+  followedUpPercent: 'Quotes followed up',
+  documentErrorsCaught: 'Document errors caught',
+  invoicesCheckedPercent: 'Invoices checked line by line',
+};
 import { periodSlug, reportView, type ReportKind, type ReportView } from '../_lib/view';
 
 // Weekly and monthly results (02 §2.12, Reports mockup), from the stored report: the headline figures,
@@ -194,6 +205,7 @@ export async function ReportPage({
           title: kindTitle,
           subtitle: 'Written by your Chief of Staff',
           back: { href: '/app/more', label: 'Back' },
+          tabBar: true,
           body: (
             <>
               {kindSwitch(true)}
@@ -399,24 +411,20 @@ export async function ReportPage({
               &quot;Before&quot; = measured during your diagnostic, {view.baselineText}
             </span>
           ) : null}
-          <div className="mm-list">
+          <GroupedList label="Before and after Marsa">
             {view.table.map((r) => (
-              <div key={r.key} className="mm-item" style={{ alignItems: 'center' }}>
-                <div className="mm-item-main">
-                  <span className="mm-title">
-                    {r.label
-                      .replace(' a quote request', ' a quote')
-                      .replace('Quote requests answered', 'Quotes answered')
-                      .replace('Supplier invoices checked', 'Invoices checked')}
-                  </span>
-                  <span className="mm-desc">
+              <Cell
+                key={r.key}
+                title={MOBILE_LABELS[r.key] ?? r.label}
+                desc={
+                  <>
                     {r.before} → <strong style={{ color: 'var(--text)' }}>{r.now}</strong>
-                  </span>
-                </div>
-                {chip(r)}
-              </div>
+                  </>
+                }
+                value={chip(r.change === 'all of them' ? { ...r, change: 'all' } : r)}
+              />
             ))}
-          </div>
+          </GroupedList>
         </MobileSection>
       ) : null}
       <MobileSection title="By crew member" link={{ href: '/app/crew', label: 'Crew' }}>
@@ -432,6 +440,9 @@ export async function ReportPage({
           </div>
         </MobileSection>
       ) : null}
+      {canAct ? (
+        <SendReportButton kind={kind} start={report.periodStart} slug={slug} actingAs={actingAs} block />
+      ) : null}
     </>
   );
 
@@ -443,25 +454,13 @@ export async function ReportPage({
         title: kindTitle,
         subtitle: 'Written by your Chief of Staff',
         back: { href: '/app/more', label: 'Back' },
+        tabBar: true,
         actions: (
           <a className="mm-ib" href={`${base}/pdf`} download aria-label="Download PDF">
             <Download size={18} strokeWidth={1.8} aria-hidden="true" />
           </a>
         ),
         body: mobile,
-        ...(canAct
-          ? {
-              actionBar: (
-                <SendReportButton
-                  kind={kind}
-                  start={report.periodStart}
-                  slug={slug}
-                  actingAs={actingAs}
-                  block
-                />
-              ),
-            }
-          : {}),
       }}
     />
   );

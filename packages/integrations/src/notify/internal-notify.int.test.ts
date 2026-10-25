@@ -34,6 +34,26 @@ describe('internalNotify (D4, D5)', () => {
     expect(await notificationsRepo.countUnreadNotifications(t.scope, staff.id)).toBe(1);
   });
 
+  it("an email's button carries the whole address, not the app path", async () => {
+    const t = await createTestTenant(db);
+    const mailer = new FakeMailer();
+    await internalNotify(
+      { db, mailer, appUrl: 'https://app.marsa.example/' },
+      {
+        tenantId: t.id,
+        recipients: [{ userId: t.owner.id }],
+        channels: ['email'],
+        kind: 'system',
+        title: 'Results',
+        link: '/app/reports/2026-W43',
+        traceId: newTraceId(),
+      },
+    );
+    expect(mailer.lastTo(t.owner.email)?.mail.text).toContain(
+      'Open Marsa: https://app.marsa.example/app/reports/2026-W43',
+    );
+  });
+
   it('refuses a user of another tenant and sends nothing at all', async () => {
     const a = await createTestTenant(db);
     const b = await createTestTenant(db);
