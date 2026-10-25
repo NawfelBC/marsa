@@ -10,7 +10,8 @@ import {
 import { canDecide, requiredRoleFor, type Decider } from '@marsa/core/approvals';
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from '@marsa/core/enums';
-import { clockTime } from '@marsa/core/metrics';
+import { clockTime, shortDate } from '@marsa/core/metrics';
+import { localDateString } from '@marsa/core/time';
 import type { Rules } from '@marsa/core/rules';
 import { eq, inArray, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -291,7 +292,15 @@ export type DecisionResult =
     }
   | {
       ok: false;
-      code: 'not_found' | 'decided' | 'expired' | 'not_allowed' | 'invalid' | 'changed' | 'reason_required';
+      code:
+        | 'not_found'
+        | 'decided'
+        | 'expired'
+        | 'not_allowed'
+        | 'invalid'
+        | 'changed'
+        | 'reason_required'
+        | 'rates_expired';
       message: string;
       errors?: Array<{ path: string; message: string }>;
     };
@@ -374,6 +383,22 @@ export async function approveApproval(
       input.rules,
     );
     if (!check.allowed) return { ok: false, code: 'not_allowed', message: check.reason };
+    // A quote's rates can expire while it waits (02 §2.5.3 edge case): it is re-priced, never sent stale.
+    if (a.kind === 'send_quote' && a.subjectType === 'quote' && a.subjectId) {
+      const [q] = await unwrap(tx)
+        .select({ validUntil: quotes.validUntil })
+        .from(quotes)
+        .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, a.subjectId)))
+        .limit(1);
+      const today = localDateString(input.now, input.timeZone);
+      if (q?.validUntil && q.validUntil < today) {
+        return {
+          ok: false,
+          code: 'rates_expired',
+          message: `Rates expired on ${shortDate(new Date(`${q.validUntil}T12:00:00Z`), input.timeZone)}. Re-price?`,
+        };
+      }
+    }
     const drafted = typeof a.evidence.subjectVersion === 'string' ? a.evidence.subjectVersion : null;
     if (drafted) {
       const current = await subjectVersion(tx, a.subjectType, a.subjectId);

@@ -130,6 +130,11 @@ export function ApprovalDetail({
         statusText={statusText(detail, tz)}
         executionError={approval.status === 'failed' ? approval.executionError : null}
         variant={variant}
+        notice={
+          detail.customerReply
+            ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`
+            : null
+        }
         extraActions={
           isQuote ? (
             <Button

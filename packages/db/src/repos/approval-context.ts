@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   checks,
@@ -84,6 +84,25 @@ export async function messageForLinking(scope: TenantDb, id: string) {
     })
     .from(messages)
     .where(tenantWhere(scope, messages.tenantId, and(eq(messages.id, id))))
+    .limit(1);
+  return row ?? null;
+}
+
+/** The latest inbound message from the customer after a draft was made (02 §2.5.3: show a banner). */
+export async function customerMessageSince(scope: TenantDb, organizationId: string, since: Date) {
+  const [row] = await unwrap(scope)
+    .select({ id: messages.id, subject: messages.subject, receivedAt: messages.receivedAt })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.organizationId, organizationId),
+        eq(messages.direction, 'inbound'),
+        gt(messages.receivedAt, since),
+      ),
+    )
+    .orderBy(desc(messages.receivedAt))
     .limit(1);
   return row ?? null;
 }

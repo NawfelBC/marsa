@@ -47,6 +47,8 @@ export interface WorkbenchProps {
   headerChips?: ReactNode;
   /** Secondary actions before the decision buttons ("Ask customer"). */
   extraActions?: ReactNode;
+  /** A warning for the decider (the customer wrote again since the draft). */
+  notice?: string | null;
   /** Phone: secondary actions under the draft (the sticky bar keeps Edit and Approve only). */
   mobileExtraActions?: ReactNode;
 }
@@ -202,6 +204,13 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         ) : null}
       </div>
       {props.variant === 'mobile' && !pending ? <div style={{ marginTop: 12 }}>{decision}</div> : null}
+      {props.notice ? (
+        <p role="status" style={{ marginTop: 10 }}>
+          <Chip tone="warn" dot>
+            {props.notice}
+          </Chip>
+        </p>
+      ) : null}
       {props.executionError ? (
         <p className="m-field-error" role="alert" style={{ marginTop: 10 }}>
           Could not send: {props.executionError}

@@ -579,6 +579,9 @@ const CASES: Record<string, Record<string, Case>> = {
         aShipmentRef,
       );
     },
+    customerMessageSince: async () => {
+      expect(await repos.approvalContextRepo.customerMessageSince(b.scope, aOrgId, new Date(0))).toBeNull();
+    },
     messageForLinking: async () => {
       expect(await repos.approvalContextRepo.messageForLinking(b.scope, crypto.randomUUID())).toBeNull();
     },

@@ -134,6 +134,10 @@ export async function loadDetail(queue: Queue, id: string) {
     approval.kind === 'link_message' && Array.isArray(payload?.candidateShipmentIds)
       ? await approvalContextRepo.shipmentRefs(scope, payload.candidateShipmentIds as string[])
       : [];
+  const customerReply =
+    approval.status === 'pending' && approval.organizationId
+      ? await approvalContextRepo.customerMessageSince(scope, approval.organizationId, approval.createdAt)
+      : null;
   const position = queue.visible.findIndex((a) => a.id === id);
   return {
     approval,
@@ -156,6 +160,7 @@ export async function loadDetail(queue: Queue, id: string) {
     shipment,
     linkMessage,
     candidates,
+    customerReply,
     position,
     prev: position > 0 ? queue.visible[position - 1]! : null,
     next: position >= 0 && position < queue.visible.length - 1 ? queue.visible[position + 1]! : null,
