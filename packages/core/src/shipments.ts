@@ -179,6 +179,8 @@ export interface ShipmentState {
   label: string;
   /** Longer wording for Mission Control's "Needs" column ("Commercial invoice missing"). */
   needs: string;
+  /** One-word chip for narrow lists ("Missing doc", "Weight", "Customs"). */
+  short: string;
   tone: ChipTone;
   handledBy: CrewRoleKey;
   /**
@@ -211,10 +213,10 @@ const FIELD_NAMES: Record<string, string> = {
 
 const CUSTOMS_DOCS = new Set<DocType>(['export_declaration', 'commercial_invoice', 'certificate_of_origin']);
 
-const APPROVAL_STATE: Partial<Record<ApprovalKind, { label: string; needs: string }>> = {
-  send_quote: { label: 'Quote awaiting approval', needs: 'Quote awaiting approval' },
-  send_chase: { label: 'Chase awaiting approval', needs: 'Chase awaiting approval' },
-  send_email: { label: 'Reply awaiting approval', needs: 'Reply awaiting approval' },
+const APPROVAL_STATE: Partial<Record<ApprovalKind, { label: string; needs: string; short: string }>> = {
+  send_quote: { label: 'Quote awaiting approval', needs: 'Quote awaiting approval', short: 'Quote' },
+  send_chase: { label: 'Chase awaiting approval', needs: 'Chase awaiting approval', short: 'Chase' },
+  send_email: { label: 'Reply awaiting approval', needs: 'Reply awaiting approval', short: 'Reply' },
 };
 
 /** Whether a requirement is overdue or blocks the stage the shipment is in or entering. */
@@ -235,6 +237,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: `${SHORT_DOC[doc.docType] ?? doc.label} missing`,
       needs: `${doc.label} missing`,
+      short: 'Missing doc',
       tone: 'crit',
       handledBy: 'shipment_controller',
       urgency: 1,
@@ -244,6 +247,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: 'Mismatch',
       needs: mismatchWording(fail),
+      short: mismatchField(fail),
       tone: 'warn',
       handledBy: 'documentation_officer',
       urgency: 2,
@@ -258,6 +262,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: customs ? 'Customs papers' : 'Documents missing',
       needs: customs ? 'Customs papers requested' : 'Documents requested',
+      short: customs ? 'Customs' : 'Papers',
       tone: 'warn',
       handledBy: 'shipment_controller',
       urgency: 4,
@@ -267,6 +272,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: 'Mismatch',
       needs: mismatchWording(warn),
+      short: mismatchField(warn),
       tone: 'warn',
       handledBy: 'documentation_officer',
       urgency: 5,
@@ -277,6 +283,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: today ? 'Delivered today' : 'Delivered',
       needs: 'Delivered',
+      short: 'Delivered',
       tone: 'ok',
       handledBy: 'operations_coordinator',
       urgency: null,
@@ -286,6 +293,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: 'Waiting for shipper',
       needs: 'Waiting for shipper',
+      short: 'Waiting',
       tone: 'muted',
       handledBy: 'shipment_controller',
       urgency: null,
@@ -295,6 +303,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: 'Booking confirmed',
       needs: 'Booking confirmed',
+      short: 'Booked',
       tone: 'info',
       handledBy: 'operations_coordinator',
       urgency: null,
@@ -304,6 +313,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     return {
       label: 'Quote sent',
       needs: 'Quote sent',
+      short: 'Quote sent',
       tone: 'accent',
       handledBy: 'pricing_officer',
       urgency: null,
@@ -312,10 +322,15 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
   return {
     label: 'On track',
     needs: 'On track',
+    short: 'On track',
     tone: 'ok',
     handledBy: 'operations_coordinator',
     urgency: null,
   };
+}
+
+function mismatchField(m: { field: string | null }): string {
+  return m.field ? (FIELD_NAMES[m.field] ?? 'Mismatch') : 'Mismatch';
 }
 
 function mismatchWording(m: { field: string | null; docType: DocType | null }): string {
@@ -412,6 +427,12 @@ const STEP_OF_STAGE: Record<ShipmentStage, JourneyStep['key']> = {
   cancelled: 'booked',
 };
 
+/** "invoice", "B/L", "AWB": lower case unless the short name is an abbreviation. */
+function blockerWord(r: RequirementLike): string {
+  const word = SHORT_DOC[r.docType] ?? r.label;
+  return /^[A-Z/]+$/.test(word) ? word : word.toLowerCase();
+}
+
 /** The progress tracker: Booked · Loaded/Departed · At sea/In flight/On the road · Arrives · Customs · Delivered. */
 export function journeySteps(input: JourneyInput, timeZone: string): JourneyStep[] {
   const date = (d: Date | null) => (d ? shortDate(d, timeZone) : null);
@@ -467,12 +488,8 @@ export function journeySteps(input: JourneyInput, timeZone: string): JourneyStep
     {
       key: 'customs',
       label: 'Customs cleared',
-      detail: customsBlocker
-        ? `needs ${(SHORT_DOC[customsBlocker.docType] ?? customsBlocker.label).toLowerCase()}`
-        : null,
-      shortDetail: customsBlocker
-        ? `needs ${(SHORT_DOC[customsBlocker.docType] ?? customsBlocker.label).toLowerCase()}`
-        : null,
+      detail: customsBlocker ? `needs ${blockerWord(customsBlocker)}` : null,
+      shortDetail: customsBlocker ? `needs ${blockerWord(customsBlocker)}` : null,
       blocked: Boolean(customsBlocker),
     },
     {
@@ -547,4 +564,50 @@ export function requirementLine(
     : null;
   const from = document?.fromName ? `Received from ${document.fromName}` : 'Received';
   return { text: [from, facts ?? when].filter(Boolean).join(' · '), tone: 'ok', state: 'received' };
+}
+
+const DOC_ORDER: DocType[] = [
+  'bill_of_lading',
+  'sea_waybill',
+  'air_waybill',
+  'road_consignment_note',
+  'packing_list',
+  'commercial_invoice',
+  'certificate_of_origin',
+  'insurance_certificate',
+  'booking_confirmation',
+  'shipping_instructions',
+  'export_declaration',
+  'permit',
+  'arrival_notice',
+  'delivery_order',
+];
+
+/** Sort key for a document list: transport document, cargo papers, then arrival papers. */
+export function documentOrder(docType: DocType, isDraft: boolean | null = null): number {
+  const index = DOC_ORDER.indexOf(docType);
+  return (index === -1 ? DOC_ORDER.length : index) * 2 + (isDraft ? 0 : 1);
+}
+
+const DOC_TITLES: Partial<Record<DocType, string>> = {
+  bill_of_lading: 'Bill of Lading',
+  sea_waybill: 'Sea waybill',
+  air_waybill: 'Air waybill',
+  road_consignment_note: 'Consignment note',
+  packing_list: 'Packing list',
+  commercial_invoice: 'Commercial invoice',
+  certificate_of_origin: 'Certificate of origin',
+  insurance_certificate: 'Insurance certificate',
+  booking_confirmation: 'Booking confirmation',
+  shipping_instructions: 'Shipping instructions',
+  export_declaration: 'Export declaration',
+  permit: 'Permit',
+  arrival_notice: 'Arrival notice',
+  delivery_order: 'Delivery order',
+};
+
+/** A document's short title on screens ("Bill of Lading", "Draft B/L"); the template label otherwise. */
+export function documentTitle(docType: DocType, isDraft: boolean | null, fallback: string): string {
+  if (docType === 'bill_of_lading' && isDraft) return 'Draft B/L';
+  return DOC_TITLES[docType] ?? fallback;
 }

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   documentCounts,
+  documentOrder,
+  documentTitle,
   equipmentLabel,
   formatContainerNumber,
   journeySteps,
@@ -133,6 +135,7 @@ describe('shipmentState (09 §1.5 page 1)', () => {
     expect(s).toEqual({
       label: 'Invoice missing',
       needs: 'Commercial invoice missing',
+      short: 'Missing doc',
       tone: 'crit',
       handledBy: 'shipment_controller',
       urgency: 1,
@@ -170,11 +173,13 @@ describe('shipmentState (09 §1.5 page 1)', () => {
       TZ,
     );
     expect(unknown.needs).toBe('Value mismatch on documents');
+    expect(unknown.short).toBe('Mismatch');
     const noField = shipmentState(
       { ...base, openMismatches: [{ result: 'warn', field: null, docType: 'tender' }] },
       TZ,
     );
     expect(noField.needs).toBe('Value mismatch on documents');
+    expect(noField.short).toBe('Mismatch');
   });
 
   it('KCS-10377: a quote awaiting approval', () => {
@@ -303,6 +308,16 @@ describe('journeySteps (KCS-10318 tracker)', () => {
   });
 
   it('covers air, road and early stages', () => {
+    const awb = journeySteps(
+      {
+        ...input,
+        requirements: [
+          req({ docType: 'air_waybill', label: 'AWB', status: 'missing', requiredForStage: 'arrived' }),
+        ],
+      },
+      TZ,
+    );
+    expect(awb[4]!.detail).toBe('needs AWB');
     const air = journeySteps(
       { ...input, mode: 'air', carrierName: null, eta: d('2026-10-20'), requirements: [] },
       TZ,
@@ -391,5 +406,20 @@ describe('requirementLine (KCS-10318 documents)', () => {
     expect(requirementLine(req({ status: 'verified' }), doc({ packages: 'x' }), now, TZ).text).toBe(
       'Checked',
     );
+  });
+});
+
+describe('document titles and order', () => {
+  it('uses short titles and keeps transport documents first', () => {
+    expect(documentTitle('bill_of_lading', null, 'B/L copy (or telex release / sea waybill)')).toBe(
+      'Bill of Lading',
+    );
+    expect(documentTitle('bill_of_lading', true, 'Draft B/L (approved)')).toBe('Draft B/L');
+    expect(documentTitle('tender', null, 'Tender')).toBe('Tender');
+    const sorted = (['arrival_notice', 'commercial_invoice', 'bill_of_lading', 'tender'] as const)
+      .slice()
+      .sort((a, b) => documentOrder(a) - documentOrder(b));
+    expect(sorted).toEqual(['bill_of_lading', 'commercial_invoice', 'arrival_notice', 'tender']);
+    expect(documentOrder('bill_of_lading', true)).toBeLessThan(documentOrder('bill_of_lading', false));
   });
 });

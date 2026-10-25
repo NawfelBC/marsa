@@ -1,9 +1,16 @@
 import type { Mode, ShipmentDirection, ShipmentStage, StatusFlag } from '@marsa/core/enums';
+import { generateRequirements } from '@marsa/core/requirements';
 import { asc, eq } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { nextSequenceValue } from '../sequences';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { shipmentEvents, shipments, type ContainerLine } from '../schema';
+import {
+  documentRequirements,
+  organizations,
+  shipmentEvents,
+  shipments,
+  type ContainerLine,
+} from '../schema';
 import { getTenant } from './tenants';
 
 export type Shipment = typeof shipments.$inferSelect;
@@ -54,7 +61,15 @@ export interface ShipmentInput {
 /** First shipment number for a tenant without history (KCS-10001). */
 export const SHIPMENT_SEQUENCE_START = 10001;
 
-export async function createShipment(scope: TenantDb, input: ShipmentInput): Promise<Shipment> {
+/**
+ * Creates a shipment (and its "created" timeline event). With `generateRequirements`, its document
+ * requirements come from the country templates (03 §8), using the customer's rules.
+ */
+export async function createShipment(
+  scope: TenantDb,
+  input: ShipmentInput,
+  options: { generateRequirements?: boolean } = {},
+): Promise<Shipment> {
   // Stored uppercase, the form getShipmentByRef looks up.
   const ref =
     input.ref?.trim().toUpperCase() ??
@@ -102,6 +117,35 @@ export async function createShipment(scope: TenantDb, input: ShipmentInput): Pro
           actorRoleKey: scope.ctx.actor.crewRoleKey ?? null,
           occurredAt: input.bookedAt ?? new Date(),
         });
+      if (options.generateRequirements) {
+        const customer = input.customerId
+          ? (
+              await unwrap(tx)
+                .select({ flags: organizations.flags })
+                .from(organizations)
+                .where(tenantWhere(tx, organizations.tenantId, eq(organizations.id, input.customerId)))
+            )[0]
+          : undefined;
+        const generated = generateRequirements({
+          mode: row!.mode,
+          direction: row!.direction,
+          stage: row!.stage,
+          isInsured: row!.isInsured,
+          isRegulated: row!.isRegulated,
+          weBookedMainFreight: row!.weBookedMainFreight,
+          requiresCertificateOfOrigin: customer?.flags.requiresCertificateOfOrigin === true,
+          originCode: row!.originCode,
+          bookedAt: row!.bookedAt,
+          etd: row!.etd,
+          eta: row!.eta,
+          ata: row!.ata,
+        });
+        if (generated.length > 0) {
+          await unwrap(tx)
+            .insert(documentRequirements)
+            .values(generated.map((g) => ({ ...g, tenantId: tx.tenantId, shipmentId: row!.id })));
+        }
+      }
       return row!;
     },
   );

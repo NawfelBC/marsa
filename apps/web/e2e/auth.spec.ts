@@ -52,7 +52,7 @@ test.describe('sign-in', () => {
     test(`a ${who} signs in to the app and signs out`, async ({ page }) => {
       await signIn(page, email);
       await expect(page).toHaveURL(/\/app$/);
-      await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome');
+      await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning');
       await signOut(page);
       await page.goto('/app');
       await expect(page).toHaveURL(/\/login\?next=%2Fapp/);
@@ -236,7 +236,7 @@ test.describe('operator impersonation (02 §2.1)', () => {
     await expect(page).toHaveURL(/\/app$/);
     const banner = page.getByRole('region', { name: 'Operator view' });
     await expect(banner).toContainText('Viewing as Faisal Rahman · Khaleej Cargo Services');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Welcome, Faisal');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning, Faisal');
     await banner.getByRole('button', { name: 'End' }).click();
     await expect(page).toHaveURL(/\/ops\/tenants\/[0-9a-f-]+$/);
     await expect(page.getByRole('region', { name: 'Operator view' })).toHaveCount(0);

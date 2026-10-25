@@ -8,6 +8,7 @@ export * from './file-drop';
 export * from './forms';
 export * from './icons';
 export * from './layout';
+export * from './menu';
 export * from './mobile';
 export * from './responsive';
 export * from './segmented';

@@ -1,6 +1,7 @@
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { DocType, Mode, ShipmentDirection, ShipmentStage } from '@marsa/core/enums';
 import { SHIPMENT_STAGES } from '@marsa/core/enums';
+import { containerCheckDigit } from '@marsa/core/refs';
 import {
   ALL_DEMO_ORGANIZATIONS,
   BACKGROUND_CONSIGNEE_KEYS,
@@ -278,22 +279,6 @@ const COMMODITIES: Record<Family, string[]> = {
   ],
   road: ['Foodstuff', 'Building materials', 'Air conditioners', 'Textiles', 'Furniture', 'Beverages'],
 };
-
-/** ISO 6346 check digit (letters map to 10–38 skipping multiples of 11). */
-export function containerCheckDigit(first10: string): number {
-  const values: Record<string, number> = {};
-  let v = 10;
-  for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
-    if (v % 11 === 0) v++;
-    values[letter] = v++;
-  }
-  let sum = 0;
-  for (let i = 0; i < 10; i++) {
-    const c = first10[i]!;
-    sum += (/\d/.test(c) ? Number(c) : values[c]!) * 2 ** i;
-  }
-  return (sum % 11) % 10;
-}
 
 function containerNumber(rng: Rng, owner: string): string {
   const serial = String(rng.int(100000, 999999));

@@ -1,6 +1,6 @@
 import { TASK_ACTIONS } from '@marsa/core/rules';
 import { median, type Period } from '@marsa/core/metrics';
-import type { CrewRoleKey } from '@marsa/core/crew';
+import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from './scope';
 import { approvals, auditLog, checks, documents, quotes, supplierInvoices, tenantCrew } from './schema';
@@ -50,14 +50,22 @@ export async function tasksByCrew(scope: TenantDb, period: Period): Promise<Map<
  * Crew members working (D12): hired (enabled, mode not off) with at least one task in the last 60
  * minutes before `now`.
  */
-export async function crewWorking(scope: TenantDb, now: Date): Promise<{ hired: number; working: number }> {
+export async function crewWorking(
+  scope: TenantDb,
+  now: Date,
+): Promise<{ hired: number; working: number; continuous: number }> {
   const hired = await unwrap(scope)
     .select({ role: tenantCrew.roleKey })
     .from(tenantCrew)
     .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')));
-  if (hired.length === 0) return { hired: 0, working: 0 };
+  if (hired.length === 0) return { hired: 0, working: 0, continuous: 0 };
   const recent = await tasksByCrew(scope, { start: new Date(now.getTime() - 60 * 60_000), end: now });
-  return { hired: hired.length, working: hired.filter((h) => (recent.get(h.role) ?? 0) > 0).length };
+  return {
+    hired: hired.length,
+    working: hired.filter((h) => (recent.get(h.role) ?? 0) > 0).length,
+    // "All N working" compares with the crew that works continuously (scheduled roles excluded, B35).
+    continuous: hired.filter((h) => !SCHEDULED_ROLES.includes(h.role)).length,
+  };
 }
 
 /** Statuses of an approval that a person approved (in any later state) or rejected (D15). */

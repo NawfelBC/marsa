@@ -18,7 +18,15 @@ export async function signIn(page: Page, email: string, password = E2E_PASSWORD,
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 }
 
+/** Signs in and waits until the app has taken over from the sign-in page. */
+export async function signedIn(page: Page, email: string, next?: string, password = E2E_PASSWORD) {
+  await signIn(page, email, password, next);
+  await page.waitForURL((url) => !url.pathname.startsWith('/login'));
+}
+
+/** Signs out from the More screen (it carries the Sign out button at both widths). */
 export async function signOut(page: Page) {
+  await page.goto('/app/more');
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login/);
 }

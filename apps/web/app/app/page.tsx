@@ -1,14 +1,496 @@
-import { PageHead } from '@marsa/ui';
-import { requireAppUser } from '@/lib/session';
+import { formatMoney } from '@marsa/core/format';
+import {
+  countWord,
+  deltaPercent,
+  formatDuration,
+  greeting,
+  localDay,
+  longDate,
+  periodSoFar,
+  previousPeriod,
+  weekdayName,
+  type PeriodKind,
+} from '@marsa/core/metrics';
+import { CREW } from '@marsa/core/crew';
+import { modeLabel, routeLabel } from '@marsa/core/shipments';
+import { metrics, shipmentViewsRepo } from '@marsa/db';
+import {
+  Button,
+  Card,
+  CardHeader,
+  Cell,
+  Chip,
+  DataTable,
+  EmptyState,
+  GroupedList,
+  MobileCard,
+  MobileHello,
+  MobileIconButton,
+  MobileList,
+  MobileSection,
+  MobileStat,
+  PageHead,
+  Progress,
+  Segmented,
+  StatGrid,
+} from '@marsa/ui';
+import { Bell, Search } from 'lucide-react';
+import type { Metadata } from 'next';
+import { appNow } from '@/lib/server';
+import { ActivityTimeline, ApprovalItem, ApprovalRow } from './_components/approvals';
+import { shellData } from './_shell/data';
+import { AppScreen } from './_shell/screen';
 
-// Placeholder for Mission Control (built in M2 from design/screens/app-desktop/MissionControl.html).
-export default async function MissionControlPlaceholder() {
-  const { user } = await requireAppUser('/app');
+export const metadata: Metadata = { title: 'Mission Control' };
+
+const PERIOD_WORDS: Record<PeriodKind, { title: string; since: (start: string) => string; vs: string }> = {
+  today: { title: 'Crew output today', since: (start) => `since ${start}, all departments`, vs: '' },
+  week: {
+    title: 'Crew output this week',
+    since: () => 'this week so far, all departments',
+    vs: 'vs last week',
+  },
+  month: {
+    title: 'Crew output this month',
+    since: () => 'this month so far, all departments',
+    vs: 'vs last month',
+  },
+};
+
+function money(minor: number, currency: string) {
+  return formatMoney(minor, currency, { decimals: 'auto' });
+}
+
+export default async function MissionControlPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
+  const period: PeriodKind = params.period === 'week' || params.period === 'month' ? params.period : 'today';
+  const { user, scope, tenant, rules, pending, unread } = await shellData();
+  const now = appNow();
+  const tz = tenant.timezone;
+  const workdayStart = rules.general.workdayStart;
+
+  const outputPeriod = periodSoFar(period, now, tz, workdayStart);
+  const todayFromWorkday = periodSoFar('today', now, tz, workdayStart);
+  const day = localDay(now, tz);
+  const [tasks, tasksBefore, tasksToday, crew, edits, quotes, checked, activity, attention] =
+    await Promise.all([
+      metrics.tasksHandled(scope, outputPeriod),
+      metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
+      metrics.tasksHandled(scope, todayFromWorkday),
+      metrics.crewWorking(scope, now),
+      metrics.approvedWithoutEdits(scope, period === 'today' ? day : outputPeriod),
+      metrics.quoteRequestStats(scope, day),
+      metrics.checkedStats(scope, day),
+      metrics.latestCrewActivity(scope, 6, now),
+      shipmentViewsRepo.needingAttention(scope, { now, timeZone: tz }),
+    ]);
+
+  const firstName = user.name.split(' ')[0];
+  const pendingCount = pending.length;
+  const waiting = pending.slice(0, 5);
+  const delta = deltaPercent(tasks, tasksBefore);
+  const vs = period === 'today' ? `vs last ${weekdayName(now, tz)}` : PERIOD_WORDS[period].vs;
+  const deltaText = delta === null ? null : `${delta >= 0 ? '+' : ''}${delta}% ${vs}`;
+  const subtitle =
+    `Your crew handled ${tasksToday.toLocaleString('en-US')} tasks since ${workdayStart}. ` +
+    (pendingCount > 0
+      ? `${countWord(pendingCount, { capitalize: true })} need your decision.`
+      : 'Nothing needs your decision.');
+  const allWorking = crew.continuous > 0 && crew.working >= crew.continuous;
+  const crewChip =
+    crew.hired === 0
+      ? null
+      : allWorking
+        ? `All ${crew.working} crew members working`
+        : `${crew.working} crew members working`;
+  const checkedTotal = checked.documents + checked.invoices;
+  const editsPercent = edits.percent;
+  const quoteBar = quotes.requests > 0 ? Math.round((quotes.answeredWithin30 / quotes.requests) * 100) : 0;
+  const nothingYet =
+    tasksToday === 0 && attention.length === 0 && pendingCount === 0 && activity.length === 0;
+
+  const periodSwitch = (fullWidth = false) => (
+    <Segmented
+      label="Period"
+      value={period}
+      fullWidth={fullWidth}
+      options={[
+        { value: 'today', label: 'Today', href: '/app' },
+        { value: 'week', label: 'Week', href: '/app?period=week' },
+        { value: 'month', label: 'Month', href: '/app?period=month' },
+      ]}
+    />
+  );
+
+  const reviewButton =
+    pendingCount > 0 ? (
+      <Button href="/app/approvals" variant="primary" size="lg">
+        Review {pendingCount} approvals
+      </Button>
+    ) : (
+      <Chip tone="muted">Nothing waiting</Chip>
+    );
+
+  const desktop = (
+    <>
+      <PageHead
+        eyebrow={`${longDate(now, tz)} · ${tenant.name}`}
+        title={`${greeting(now, tz)}, ${firstName}`}
+        sub={subtitle}
+        actions={
+          <>
+            {crewChip ? (
+              <Chip tone="ok" dot style={{ padding: '8px 14px' }}>
+                {crewChip}
+              </Chip>
+            ) : null}
+            {reviewButton}
+          </>
+        }
+      />
+      {nothingYet ? (
+        <Card>
+          <EmptyState
+            title="Your crew starts working as soon as your mailbox is connected"
+            action={<Button href="/app/settings/connections">Connect a mailbox</Button>}
+          >
+            Emails, documents and quote requests will appear here, with what needs your decision.
+          </EmptyState>
+        </Card>
+      ) : null}
+      <section
+        aria-label="Today at a glance"
+        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}
+      >
+        <Card glow className="m-span-2" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <CardHeader
+            title={PERIOD_WORDS[period].title}
+            titleAs="h3"
+            subtitle={PERIOD_WORDS[period].since(workdayStart)}
+            action={periodSwitch()}
+          />
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+            <span
+              className="m-num"
+              style={{ fontSize: 60, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1 }}
+            >
+              {tasks.toLocaleString('en-US')}
+            </span>
+            <span style={{ fontSize: 15, color: 'var(--text-2)' }}>tasks handled</span>
+            {deltaText ? (
+              <span className={delta! >= 0 ? 'm-delta-up' : 'm-delta-down'}>{deltaText}</span>
+            ) : null}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: 13,
+                color: 'var(--muted)',
+              }}
+            >
+              <span>Drafts approved without edits</span>
+              <span className="m-num" style={{ color: 'var(--text)', fontWeight: 800 }}>
+                {editsPercent === null ? '—' : `${editsPercent}%`}
+              </span>
+            </div>
+            <Progress value={editsPercent ?? 0} label="Drafts approved without edits" />
+          </div>
+        </Card>
+        <Card className="m-stat">
+          <span className="m-stat-label">Quote requests</span>
+          <span className="m-stat-value">{quotes.requests}</span>
+          <span style={{ fontSize: 13, color: 'var(--text-2)' }}>
+            Median first reply{' '}
+            <strong style={{ color: 'var(--text)' }}>
+              {quotes.medianFirstReplySeconds === null ? '—' : formatDuration(quotes.medianFirstReplySeconds)}
+            </strong>
+          </span>
+          <div style={{ marginTop: 6 }}>
+            <Progress thin value={quoteBar} label="Quote requests answered within 30 minutes" />
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--faint)' }}>
+            {quotes.answeredWithin30} of {quotes.requests} answered within 30 min
+          </span>
+        </Card>
+        <Card className="m-stat">
+          <span className="m-stat-label">Checked today</span>
+          <span className="m-stat-value">{checkedTotal.toLocaleString('en-US')}</span>
+          <span style={{ fontSize: 13, color: 'var(--text-2)' }}>
+            {checked.documents} documents · {checked.invoices} invoices
+          </span>
+          {checked.mismatches > 0 || checked.moneyFlaggedMinor > 0 ? (
+            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
+              {checked.mismatches > 0 ? (
+                <Chip tone="warn">
+                  {checked.mismatches} {checked.mismatches === 1 ? 'mismatch' : 'mismatches'}
+                </Chip>
+              ) : null}
+              {checked.moneyFlaggedMinor > 0 ? (
+                <Chip tone="warn">{money(checked.moneyFlaggedMinor, tenant.currency)} flagged</Chip>
+              ) : null}
+            </div>
+          ) : null}
+        </Card>
+      </section>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+        <Card
+          as="section"
+          aria-label="Waiting for your decision"
+          style={{ flex: '2 1 620px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
+        >
+          <CardHeader
+            title="Waiting for your decision"
+            style={{ paddingBottom: 6 }}
+            action={
+              <a href="/app/approvals" style={{ fontSize: 13, fontWeight: 700 }}>
+                Open approvals
+              </a>
+            }
+          />
+          {waiting.length === 0 ? (
+            <EmptyState>Nothing is waiting for your decision.</EmptyState>
+          ) : (
+            waiting.map((a) => <ApprovalRow key={a.id} approval={a} now={now} />)
+          )}
+        </Card>
+        <Card
+          as="section"
+          aria-label="Crew activity"
+          style={{ flex: '1 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}
+        >
+          <CardHeader
+            title="Live crew activity"
+            action={
+              <a href="/app/crew" style={{ fontSize: 13, fontWeight: 700 }}>
+                Your crew
+              </a>
+            }
+          />
+          {activity.length === 0 ? (
+            <EmptyState>No crew activity yet today.</EmptyState>
+          ) : (
+            <ActivityTimeline entries={activity} timeZone={tz} />
+          )}
+        </Card>
+      </div>
+      <Card as="section" aria-label="Shipments needing attention">
+        <CardHeader
+          title="Shipments needing attention"
+          style={{ paddingBottom: 8 }}
+          action={
+            <a href="/app/shipments" style={{ fontSize: 13, fontWeight: 700 }}>
+              All shipments
+            </a>
+          }
+        />
+        <DataTable
+          caption="Shipments needing attention"
+          rows={attention}
+          rowKey={(r) => r.id}
+          empty={<EmptyState>No shipment needs attention right now.</EmptyState>}
+          columns={[
+            {
+              key: 'ref',
+              header: 'Shipment',
+              render: (r) => (
+                <a href={`/app/shipments/${r.ref}`} style={{ color: 'var(--text)' }}>
+                  {r.ref}
+                </a>
+              ),
+            },
+            { key: 'mode', header: 'Mode', render: (r) => modeLabel(r.mode, r.containers, r.packageType) },
+            { key: 'route', header: 'Route', render: (r) => routeLabel(r.originName, r.destinationName) },
+            {
+              key: 'date',
+              header: 'Key date',
+              render: (r) => (
+                <span className={r.keyDate.kind === 'location' ? undefined : 'm-num'}>
+                  {r.keyDate.phrase}
+                </span>
+              ),
+            },
+            {
+              key: 'needs',
+              header: 'Needs',
+              render: (r) => (
+                <Chip tone={r.state.tone} dot>
+                  {r.state.needs}
+                </Chip>
+              ),
+            },
+            { key: 'who', header: 'Handled by', render: (r) => CREW[r.state.handledBy].title },
+          ]}
+        />
+      </Card>
+    </>
+  );
+
+  const watch = attention.filter((r) => r.state.urgency !== 3).slice(0, 3);
+  const mobileBody = (
+    <>
+      <MobileHello eyebrow={longDate(now, tz)} title={`${greeting(now, tz)}, ${firstName}`} sub={subtitle} />
+      {pendingCount > 0 ? (
+        <Button href="/app/approvals" variant="primary" size="lg" block>
+          Review {pendingCount} approvals
+        </Button>
+      ) : null}
+      {nothingYet ? (
+        <MobileCard>
+          <EmptyState
+            title="Your crew starts working as soon as your mailbox is connected"
+            action={<Button href="/app/settings/connections">Connect a mailbox</Button>}
+          >
+            Emails, documents and quote requests will appear here.
+          </EmptyState>
+        </MobileCard>
+      ) : null}
+      <MobileCard
+        glow
+        aria-label="Crew output today"
+        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
+      >
+        <div className="mm-sechead">
+          <span className="m-h3">{PERIOD_WORDS.today.title}</span>
+          {crew.hired > 0 ? (
+            <Chip tone="ok" dot>
+              {crew.working} working
+            </Chip>
+          ) : null}
+        </div>
+        <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>
+          <span
+            className="m-num"
+            style={{ fontSize: 50, fontWeight: 600, letterSpacing: '-0.035em', lineHeight: 1 }}
+          >
+            {tasksToday.toLocaleString('en-US')}
+          </span>
+          <span style={{ fontSize: 14, color: 'var(--text-2)' }}>tasks</span>
+          {period === 'today' && deltaText ? (
+            <span className={delta! >= 0 ? 'm-delta-up' : 'm-delta-down'}>
+              {`${delta! >= 0 ? '+' : ''}${delta}% vs last ${weekdayName(now, tz).slice(0, 3)}`}
+            </span>
+          ) : null}
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontSize: 12.5,
+              color: 'var(--muted)',
+            }}
+          >
+            <span>Drafts approved without edits</span>
+            <span className="m-num" style={{ color: 'var(--text)', fontWeight: 800 }}>
+              {editsPercent === null ? '—' : `${editsPercent}%`}
+            </span>
+          </div>
+          <Progress value={editsPercent ?? 0} height={10} label="Drafts approved without edits" />
+        </div>
+      </MobileCard>
+      <StatGrid>
+        <MobileStat
+          label="Quote requests"
+          value={quotes.requests}
+          note={
+            quotes.medianFirstReplySeconds === null
+              ? 'no replies yet'
+              : `median reply ${formatDuration(quotes.medianFirstReplySeconds)}`
+          }
+        />
+        <MobileStat
+          label="Checked today"
+          value={checkedTotal.toLocaleString('en-US')}
+          note={
+            checked.moneyFlaggedMinor > 0
+              ? `${money(checked.moneyFlaggedMinor, tenant.currency)} flagged`
+              : `${checked.documents} documents · ${checked.invoices} invoices`
+          }
+          noteTone={checked.moneyFlaggedMinor > 0 ? 'warn' : 'default'}
+        />
+      </StatGrid>
+      <MobileSection
+        title="Waiting for you"
+        link={pendingCount > 0 ? { href: '/app/approvals', label: `See all ${pendingCount}` } : undefined}
+      >
+        {pending.length === 0 ? (
+          <MobileCard>
+            <EmptyState>Nothing is waiting for your decision.</EmptyState>
+          </MobileCard>
+        ) : (
+          <MobileList>
+            {pending.slice(0, 4).map((a, i) => (
+              <ApprovalItem key={a.id} approval={a} now={now} first={i === 0} />
+            ))}
+          </MobileList>
+        )}
+      </MobileSection>
+      <MobileSection title="Shipments to watch" link={{ href: '/app/shipments', label: 'All' }}>
+        {watch.length === 0 ? (
+          <MobileCard>
+            <EmptyState>No shipment needs attention right now.</EmptyState>
+          </MobileCard>
+        ) : (
+          <GroupedList>
+            {watch.map((r) => (
+              <Cell
+                key={r.id}
+                href={`/app/shipments/${r.ref}`}
+                chevron={false}
+                title={r.ref}
+                desc={`${modeLabel(r.mode, r.containers, r.packageType, 'short')} · ${routeLabel(r.originName, r.destinationName)} · ${r.keyDate.phrase.charAt(0).toLowerCase()}${r.keyDate.phrase.slice(1)}`}
+                value={
+                  <Chip tone={r.state.tone} dot>
+                    {r.state.short}
+                  </Chip>
+                }
+              />
+            ))}
+          </GroupedList>
+        )}
+      </MobileSection>
+      <MobileSection title="Live crew activity" link={{ href: '/app/crew', label: 'Crew' }}>
+        <MobileCard>
+          {activity.length === 0 ? (
+            <EmptyState>No crew activity yet today.</EmptyState>
+          ) : (
+            <ActivityTimeline entries={activity.slice(0, 3)} timeZone={tz} />
+          )}
+        </MobileCard>
+      </MobileSection>
+    </>
+  );
+
   return (
-    <PageHead
-      eyebrow={user.tenantName ?? undefined}
-      title={`Welcome, ${user.name.split(' ')[0]}`}
-      sub="Signed in. Mission Control arrives with the next milestone."
+    <AppScreen
+      active="home"
+      desktop={desktop}
+      mobile={{
+        title: 'Mission Control',
+        subtitle: tenant.name,
+        actions: (
+          <>
+            <MobileIconButton
+              label="Search shipments"
+              href="/app/shipments"
+              icon={<Search size={18} aria-hidden="true" />}
+            />
+            <MobileIconButton
+              label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+              href="/app/notifications"
+              pip={unread > 0}
+              icon={<Bell size={18} aria-hidden="true" />}
+            />
+          </>
+        ),
+        body: mobileBody,
+      }}
     />
   );
 }

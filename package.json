@@ -21,7 +21,7 @@
     "eval": "node scripts/not-yet.mjs eval M3",
     "fixtures:generate": "node scripts/not-yet.mjs fixtures:generate M5",
     "fixtures:record": "node scripts/not-yet.mjs fixtures:record M3",
-    "seed:verify": "pnpm --filter @marsa/db exec tsx --env-file-if-exists=../../.env src/scripts/seed-verify.ts",
+    "seed:verify": "pnpm --filter @marsa/db seed:verify",
     "demo:reset": "node scripts/not-yet.mjs demo:reset M10",
     "demo:check": "node scripts/not-yet.mjs demo:check M13",
     "demo:screenshots": "node scripts/not-yet.mjs demo:screenshots M2",

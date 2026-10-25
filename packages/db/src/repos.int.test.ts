@@ -4,9 +4,9 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
 import { writeAudit } from './audit';
 import { hashPassword, newToken, verifyPassword } from './passwords';
-import { authRepo, auditRepo, tenantsRepo, usersRepo } from './repos';
+import { authRepo, auditRepo, organizationsRepo, shipmentsRepo, tenantsRepo, usersRepo } from './repos';
 import { asSystem, forTenant, unwrap } from './scope';
-import { approvals, auditLog, tenants, users } from './schema';
+import { approvals, auditLog, documentRequirements, tenants, users } from './schema';
 import { deleteTenantData } from './seed';
 import { nextSequenceValue } from './sequences';
 
@@ -388,6 +388,48 @@ describe('team rules', () => {
     expect(row?.details).toEqual({ changes: { role: { from: 'staff', to: 'manager' } } });
     expect(await usersRepo.updateUser(t.scope, staff.id, { role: 'manager' })).toEqual({ ok: true });
     expect(await auditRows(t.id, 'user.updated')).toHaveLength(1);
+  });
+});
+
+describe('shipments', () => {
+  it('creates a shipment with its requirements from the templates and the customer rules', async () => {
+    const t = await createTestTenant(db);
+    const customer = await organizationsRepo.createOrganization(t.scope, {
+      name: 'Rule Customer',
+      kind: 'customer',
+      flags: { requiresCertificateOfOrigin: true },
+    });
+    const shipment = await shipmentsRepo.createShipment(
+      t.scope,
+      {
+        ref: 'tst-1',
+        mode: 'sea_fcl',
+        direction: 'import',
+        stage: 'booked',
+        customerId: customer.id,
+        originCode: 'CNNGB',
+        eta: new Date('2026-11-20T06:00:00Z'),
+      },
+      { generateRequirements: true },
+    );
+    expect(shipment.ref).toBe('TST-1');
+    const rows = await unwrap(db)
+      .select({ docType: documentRequirements.docType, dueAt: documentRequirements.dueAt })
+      .from(documentRequirements)
+      .where(eq(documentRequirements.shipmentId, shipment.id));
+    expect(rows.map((r) => r.docType).sort()).toEqual(
+      [
+        'arrival_notice',
+        'bill_of_lading',
+        'booking_confirmation',
+        'certificate_of_origin',
+        'commercial_invoice',
+        'packing_list',
+      ].sort(),
+    );
+    expect(rows.find((r) => r.docType === 'commercial_invoice')?.dueAt).toEqual(
+      new Date('2026-11-17T06:00:00Z'),
+    );
   });
 });
 

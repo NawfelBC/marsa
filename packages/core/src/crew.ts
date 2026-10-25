@@ -181,3 +181,9 @@ export function isRoleInPackage(role: CrewRoleKey, tenantPackage: Package): bool
 export function rolesInPackage(tenantPackage: Package): CrewRoleKey[] {
   return CREW_ROLE_KEYS.filter((key) => isRoleInPackage(key, tenantPackage));
 }
+
+/**
+ * Crew members that work on a schedule (the morning brief, weekly reports) rather than continuously.
+ * They count as hired but not in "all crew members working" (B35).
+ */
+export const SCHEDULED_ROLES: readonly CrewRoleKey[] = ['chief_of_staff'];

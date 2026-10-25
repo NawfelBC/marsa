@@ -7,7 +7,7 @@ import {
   DEMO_CANONICAL,
   documentsComplete,
 } from './build';
-import { containerCheckDigit } from './background';
+import { containerCheckDigit } from '@marsa/core/refs';
 import { minutesOf, wallClock } from './time';
 
 const data = buildDemoDataset(43);

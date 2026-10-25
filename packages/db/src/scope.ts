@@ -55,8 +55,14 @@ export interface OperatorDb {
   readonly traceId: string;
 }
 
-const handles = new WeakMap<object, Database>();
-const dbHandles = new WeakMap<Db, DbHandle>();
+// Process-wide registries: a bundler may load this module more than once (Next bundles route handlers
+// apart from pages), and a handle created by one copy must be usable by the other.
+const registry = globalThis as unknown as {
+  __marsaHandles?: WeakMap<object, Database>;
+  __marsaDbHandles?: WeakMap<Db, DbHandle>;
+};
+const handles = (registry.__marsaHandles ??= new WeakMap<object, Database>());
+const dbHandles = (registry.__marsaDbHandles ??= new WeakMap<Db, DbHandle>());
 
 function wrap<T extends object>(target: T, database: Database): T {
   handles.set(target, database);

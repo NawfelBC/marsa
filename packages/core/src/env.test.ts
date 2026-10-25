@@ -125,6 +125,22 @@ describe('parseEnv', () => {
     }
   });
 
+  it('accepts a pinned business clock outside production only', () => {
+    expect(parseEnv({ ...minimal, APP_NOW: '2026-10-27T09:46:00+04:00' }).APP_NOW).toBe(
+      '2026-10-27T09:46:00+04:00',
+    );
+    expect(errorOf({ ...minimal, APP_NOW: 'tomorrow' }).issues.map((i) => i.variable)).toEqual(['APP_NOW']);
+    const prod = {
+      ...minimal,
+      APP_ENV: 'production',
+      SMTP_HOST: 'smtp',
+      MAIL_FROM: 'Marsa <a@b.c>',
+      AI_OFFLINE_MODE: 'true',
+      APP_NOW: '2026-10-27T09:46:00+04:00',
+    };
+    expect(errorOf(prod).issues.map((i) => i.variable)).toEqual(['APP_NOW']);
+  });
+
   it('refuses the fake mailer in production', () => {
     const prod = {
       ...minimal,

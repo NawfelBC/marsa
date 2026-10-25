@@ -1,0 +1,324 @@
+import AxeBuilder from '@axe-core/playwright';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
+import { DEMO_CANONICAL } from '@marsa/fixtures';
+import { expect, test, type Page } from '@playwright/test';
+import ExcelJS from 'exceljs';
+import { DEMO, signedIn, uniqueEmail } from './helpers';
+
+// M2 gate (11-milestones.md): with seed v2 the three screens show the 09 §1.5 fixed points at 1440 and
+// 390, empty tenants show empty states, and navigation works at both widths.
+
+async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Promise<T> {
+  const db = testDb();
+  try {
+    return await fn(db);
+  } finally {
+    await db.close();
+  }
+}
+
+const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1440) < 768;
+
+/** The visible main region of the current layout. */
+const main = (page: Page) => page.locator('main:visible');
+
+async function noSeriousA11yIssues(page: Page) {
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(
+    results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+  ).toEqual([]);
+}
+
+test.describe('Mission Control (09 §1.5)', () => {
+  test('shows the canonical numbers, decisions, activity and shipments', async ({ page }) => {
+    await signedIn(page, DEMO.faisal);
+    await expect(page).toHaveURL(/\/app$/);
+    const m = main(page);
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Good morning, Faisal');
+    await expect(m).toContainText('Your crew handled 571 tasks since 07:00. Seven need your decision.');
+    await expect(m.getByRole('link', { name: 'Review 7 approvals' })).toBeVisible();
+    await expect(m).toContainText('571');
+    await expect(m).toContainText('+12% vs last');
+    await expect(m).toContainText('86%');
+    await expect(m).toContainText('23');
+    await expect(m).toContainText('227');
+    await expect(m).toContainText('AED 3,120 flagged');
+    if (isMobile(page)) {
+      await expect(m).toContainText('8 working');
+      await expect(m).toContainText('median reply 12 min');
+      await expect(m.getByRole('link', { name: 'See all 7' })).toBeVisible();
+      for (const ref of ['KCS-10318', 'KCS-10342', 'KCS-10291'])
+        await expect(m.getByText(ref, { exact: true })).toBeVisible();
+      await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Approvals/ }),
+      ).toContainText('7');
+    } else {
+      await expect(m).toContainText('All 8 crew members working');
+      await expect(m).toContainText('Median first reply 12 min');
+      await expect(m).toContainText('17 of 23 answered within 30 min');
+      await expect(m).toContainText('186 documents · 41 invoices');
+      await expect(m).toContainText('4 mismatches');
+      const decisions = m.getByRole('region', { name: 'Waiting for your decision' });
+      for (const title of DEMO_CANONICAL.missionControl.waitingForDecision)
+        await expect(decisions).toContainText(title);
+      const activity = m.getByRole('region', { name: 'Crew activity' });
+      for (const line of DEMO_CANONICAL.missionControl.activity) await expect(activity).toContainText(line);
+      const attention = m.getByRole('region', { name: 'Shipments needing attention' });
+      const refs = await attention.locator('tbody tr td:first-child').allInnerTexts();
+      expect(refs).toEqual([...DEMO_CANONICAL.missionControl.needingAttention]);
+      await expect(attention).toContainText('Commercial invoice missing');
+      await expect(attention).toContainText('At Batha border');
+      await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Approvals/ }),
+      ).toContainText('7');
+    }
+    await noSeriousA11yIssues(page);
+  });
+
+  test('the period switch shows the week and the month', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the switch is on the desktop card');
+    await signedIn(page, DEMO.faisal);
+    await page.getByRole('group', { name: 'Period' }).getByRole('link', { name: 'Week' }).click();
+    await expect(page).toHaveURL(/period=week/);
+    await expect(main(page)).toContainText('Crew output this week');
+    await expect(main(page)).toContainText('vs last week');
+  });
+});
+
+test.describe('Navigation', () => {
+  test('moves between the screens with the pill nav or the tab bar', async ({ page }) => {
+    await signedIn(page, DEMO.faisal);
+    const nav = page.getByRole('navigation', { name: 'Main' });
+    await nav.getByRole('link', { name: 'Shipments' }).click();
+    await expect(page).toHaveURL(/\/app\/shipments$/);
+    await expect(nav.getByRole('link', { name: 'Shipments' })).toHaveAttribute('aria-current', 'page');
+    await nav.getByRole('link', { name: /Approvals/ }).click();
+    await expect(page).toHaveURL(/\/app\/approvals$/);
+    await expect(main(page)).toContainText('Quote ready: Air DXB → FRA');
+    if (isMobile(page)) {
+      await nav.getByRole('link', { name: 'More' }).click();
+      await expect(page).toHaveURL(/\/app\/more$/);
+      await expect(main(page)).toContainText('Week 43 · 3,412 tasks');
+      await nav.getByRole('link', { name: 'Home' }).click();
+    } else {
+      await nav.getByRole('link', { name: 'Mission Control' }).click();
+    }
+    await expect(page).toHaveURL(/\/app$/);
+  });
+
+  test('the avatar menu offers the profile and sign out', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the avatar menu is in the desktop top bar');
+    await signedIn(page, DEMO.faisal);
+    await page.getByRole('button', { name: /Account menu, Faisal Rahman/ }).click();
+    const menu = page.getByRole('region', { name: 'Account' });
+    await expect(menu).toContainText('Operations Manager · Khaleej Cargo Services');
+    await menu.getByRole('button', { name: 'Sign out' }).click();
+    await expect(page).toHaveURL(/\/login/);
+  });
+});
+
+test.describe('Shipments list (09 §1.5)', () => {
+  test('shows the KPIs and the first page in the canonical order', async ({ page }) => {
+    await signedIn(page, DEMO.faisal, '/app/shipments');
+    const m = main(page);
+    if (isMobile(page)) {
+      await expect(m).toContainText('38');
+      await expect(m).toContainText('21 sea · 14 air · 3 road');
+      await expect(m).toContainText('2 missing · 2 mismatches');
+      await expect(m.getByRole('region', { name: 'Needs attention' }).or(m)).toContainText('4 of 142');
+      for (const ref of DEMO_CANONICAL.shipments.firstPage)
+        await expect(m.getByText(ref, { exact: true })).toBeVisible();
+    } else {
+      await expect(m.getByRole('heading', { level: 1 })).toHaveText('142 active shipments');
+      await expect(m).toContainText('21 sea · 14 air · 3 road');
+      await expect(m).toContainText('29');
+      await expect(m).toContainText('91%');
+      await expect(m).toContainText('2 missing documents · 2 mismatches');
+      const refs = await m.locator('table tbody tr td:first-child').allInnerTexts();
+      expect(refs).toEqual([...DEMO_CANONICAL.shipments.firstPage]);
+      await expect(m).toContainText('Showing 10 of 142');
+      await m.getByRole('link', { name: 'Next' }).click();
+      await expect(page).toHaveURL(/page=2/);
+      await expect(m).toContainText('Showing 11–20 of 142');
+    }
+    await noSeriousA11yIssues(page);
+  });
+
+  test('filters combine and live in the URL', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the filter bar is the desktop table');
+    await signedIn(page, DEMO.faisal, '/app/shipments');
+    const m = main(page);
+    await m.getByRole('group', { name: 'Mode' }).getByRole('link', { name: 'Air' }).click();
+    await expect(page).toHaveURL(/mode=air/);
+    for (const mode of await m.locator('table tbody tr td:nth-child(3)').allInnerTexts())
+      expect(mode).toBe('Air');
+    await m.getByRole('link', { name: 'Needs attention' }).click();
+    await expect(page).toHaveURL(/mode=air.*attention=1|attention=1.*mode=air/);
+    expect(await m.locator('table tbody tr td:first-child').allInnerTexts()).toEqual(['KCS-10377']);
+    // A container number finds its shipment.
+    await page.goto('/app/shipments?q=mscu%206612083');
+    expect(await m.locator('table tbody tr td:first-child').allInnerTexts()).toEqual(['KCS-10318']);
+    await page.goto('/app/shipments?q=zzz-nothing');
+    await expect(m).toContainText('No shipment matches these filters');
+  });
+
+  test('exports the current filter to Excel', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await signedIn(page, DEMO.faisal, '/app/shipments');
+    const response = await page.request.get('/app/shipments/export?mode=road');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toContain('spreadsheetml');
+    const book = new ExcelJS.Workbook();
+    await book.xlsx.load((await response.body()) as unknown as ArrayBuffer);
+    const sheet = book.getWorksheet('Shipments')!;
+    const modes = new Set<string>();
+    sheet.eachRow((row, n) => {
+      if (n > 1) modes.add(String(row.getCell(3).value));
+    });
+    expect([...modes]).toEqual(['Road']);
+    expect(sheet.rowCount).toBeGreaterThan(5);
+  });
+});
+
+test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
+  test('shows the journey, documents, chase, parties, money and emails', async ({ page }) => {
+    await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318');
+    const m = main(page);
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Ningbo → Jebel Ali');
+    await expect(m).toContainText('Commercial invoice missing');
+    await expect(m).toContainText('5 of 7');
+    for (const line of [
+      'Checked · matches booking',
+      'Checked · 1,240 cartons, 18,900 kg',
+      'Missing · needed for customs',
+      'Checked · China origin',
+      'Received from MSC · today 08:12',
+      'Not due yet · needed for customs',
+    ]) {
+      await expect(m).toContainText(line);
+    }
+    await expect(m).toContainText('Our container MSCU 6612083 arrives in Jebel Ali on 29 October.');
+    await expect(m).toContainText('Ningbo Hengda Export Co.');
+    await expect(m).toContainText('Sino Bridge Logistics');
+    await expect(m).toContainText('AED 14,250');
+    await expect(m).toContainText('AED 11,980');
+    await expect(m).toContainText('AED 2,270 · 15.9%');
+    await expect(m).toContainText('23 emails');
+    await expect(m).toContainText('Draft: chase for commercial invoice');
+    await expect(m).toContainText('needs invoice');
+    if (isMobile(page)) {
+      await expect(
+        page.getByRole('group', { name: 'Actions' }).getByRole('link', { name: 'Edit chase' }),
+      ).toBeVisible();
+    } else {
+      await expect(m.getByRole('link', { name: 'Send chase to shipper' })).toBeVisible();
+      await expect(m.getByRole('button', { name: 'Open in CargoWise' })).toHaveAttribute(
+        'aria-disabled',
+        'true',
+      );
+    }
+    await noSeriousA11yIssues(page);
+  });
+
+  test('a document opens as a PDF; another tenant’s file is a 404', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318');
+    const href = await main(page)
+      .getByRole('link', { name: /Bill of Lading/ })
+      .getAttribute('href');
+    expect(href).toMatch(/^\/api\/files\/[0-9a-f-]+$/);
+    const pdf = await page.request.get(href!);
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toBe('application/pdf');
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe('%PDF-');
+    const foreign = await withDb(async (db) => {
+      const other = await createTestTenant(db);
+      const [file] = await rawDb(db)
+        .insert(schema.files)
+        .values({
+          tenantId: other.id,
+          storageKey: `test/${other.id}/secret.pdf`,
+          filename: 'secret.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 1,
+          sha256: 'x',
+          source: 'upload',
+        })
+        .returning({ id: schema.files.id });
+      return file!.id;
+    });
+    expect((await page.request.get(`/api/files/${foreign}`)).status()).toBe(404);
+    expect((await page.request.get('/api/files/not-a-uuid')).status()).toBe(404);
+  });
+
+  test('an unknown ref is a 404', async ({ page }) => {
+    await signedIn(page, DEMO.faisal);
+    expect((await page.goto('/app/shipments/KCS-99999'))?.status()).toBe(404);
+  });
+});
+
+test.describe('New shipment', () => {
+  test('creates a shipment with its document checklist', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    // Its own tenant: writes never touch the canonical demo data other tests read.
+    const owner = await withDb(async (db) => {
+      const tenant = await createTestTenant(db);
+      await rawDb(db)
+        .insert(schema.organizations)
+        .values({
+          tenantId: tenant.id,
+          name: 'Horizon Foods',
+          nameNormalized: 'horizon foods',
+          kind: 'customer',
+          roles: ['customer'],
+          country: 'AE',
+        });
+      return createTestUser(db, tenant.id, {
+        role: 'owner',
+        email: uniqueEmail('new-shipment'),
+        password: 'owner-password-123',
+      });
+    });
+    await signedIn(page, owner.email, '/app/shipments/new', 'owner-password-123');
+    await page.getByLabel('Customer').selectOption({ label: 'Horizon Foods' });
+    await page.getByLabel('Mode').selectOption('air');
+    await page.getByLabel('Direction').selectOption('import');
+    await page.getByLabel('Origin code').fill('DEFRA');
+    await page.getByLabel('Origin', { exact: true }).fill('Frankfurt');
+    await page.getByLabel('Destination code').fill('AEDXB');
+    await page.getByLabel('Destination', { exact: true }).fill('Dubai');
+    await page.getByLabel('AWB number').fill('17612345676');
+    await page.getByRole('button', { name: 'Create shipment' }).click();
+    await expect(page.getByText('This AWB number fails its check digit.')).toBeVisible();
+    await page.getByLabel('AWB number').fill('17612345675');
+    await page.getByRole('button', { name: 'Create shipment' }).click();
+    await expect(page).toHaveURL(/\/app\/shipments\/[A-Z0-9]+-\d+$/);
+    const m = main(page);
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Frankfurt → Dubai');
+    await expect(m).toContainText('Air waybill');
+    await expect(m).toContainText('Commercial invoice');
+  });
+});
+
+test.describe('Empty tenant', () => {
+  test('a new company sees friendly empty states', async ({ page }) => {
+    const owner = await withDb(async (db) => {
+      const tenant = await createTestTenant(db, { name: 'Empty Forwarder' });
+      return createTestUser(db, tenant.id, {
+        role: 'owner',
+        email: uniqueEmail('empty-owner'),
+        password: 'owner-password-123',
+      });
+    });
+    await signedIn(page, owner.email, undefined, 'owner-password-123');
+    await expect(page).toHaveURL(/\/app$/);
+    await expect(main(page)).toContainText('Your crew starts working as soon as your mailbox is connected');
+    await expect(main(page)).toContainText('Nothing is waiting for your decision.');
+    await page.goto('/app/shipments');
+    await expect(main(page)).toContainText(
+      isMobile(page) ? 'No shipment needs attention right now.' : 'No active shipments yet',
+    );
+    await expect(page.locator('body')).toContainText('0 active');
+  });
+});
