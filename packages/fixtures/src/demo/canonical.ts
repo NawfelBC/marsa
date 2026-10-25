@@ -1,3 +1,4 @@
+import { KCS_10342_EXTRACTIONS } from '../documents/kcs-extractions';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import { ALL_DEMO_ORGANIZATIONS } from './organizations';
 import { doc, requirements } from './requirements';
@@ -259,11 +260,18 @@ export function canonicalShipments(): SeedShipment[] {
           status: 'verified',
           document: doc('booking_confirmation', when(-10, '11:30')),
         },
-        commercial_invoice: { status: 'verified', document: doc('commercial_invoice', when(-3, '10:15')) },
+        commercial_invoice: {
+          status: 'verified',
+          document: doc('commercial_invoice', when(-3, '10:15'), {
+            extraction: KCS_10342_EXTRACTIONS.commercialInvoice,
+            message: 'kcs10342_ci_pl',
+          }),
+        },
         packing_list: {
           status: 'verified',
           document: doc('packing_list', when(-3, '10:16'), {
-            fields: { packages: 42, packageUnit: 'bundles', grossWeightKg: 18040, netWeightKg: 17860 },
+            extraction: KCS_10342_EXTRACTIONS.packingList,
+            message: 'kcs10342_ci_pl',
           }),
         },
         shipping_instructions: {
@@ -276,7 +284,8 @@ export function canonicalShipments(): SeedShipment[] {
           document: doc('bill_of_lading', when(0, '09:24'), {
             verified: false,
             isDraft: true,
-            fields: { grossWeightKg: 18400 },
+            extraction: KCS_10342_EXTRACTIONS.draftBl,
+            message: 'kcs10342_draft_bl',
           }),
         },
         'bill_of_lading:final': { status: 'waived', waivedReason: 'Telex release agreed with the consignee' },
@@ -304,13 +313,20 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email('Draft B/L MEDU8810342 for approval', MSC, when(0, '09:24'), 'document_submission'),
+      email(
+        'Draft B/L MEDU8810342 for approval',
+        MSC,
+        when(0, '09:24'),
+        'document_submission',
+        'kcs10342_draft_bl',
+      ),
       email('Booking confirmation MEDU8810342', MSC, when(-10, '11:30'), 'booking'),
       email(
         'Commercial invoice and packing list',
         { name: 'Gulf Steel Works LLC', address: 'logistics@gulfsteelworks.ae' },
         when(-3, '10:15'),
         'document_submission',
+        'kcs10342_ci_pl',
       ),
     ],
     financials: { billedMinor: 980_000, costMinor: 812_000 },

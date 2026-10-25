@@ -50,6 +50,8 @@ export interface SeedDocument {
   /** When extraction finished; null while still being read. */
   extracted: AnchorOffset | null;
   fields?: Record<string, unknown>;
+  /** A full extraction (06 §10 shapes, with evidence); the cross-check runs over these. */
+  extraction?: Record<string, unknown>;
   isDraft?: boolean;
   /** Key of the shipment message that carried it. */
   message?: string;

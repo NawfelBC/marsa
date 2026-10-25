@@ -80,7 +80,13 @@ export function requirements(
 export function doc(
   docType: DocType,
   received: AnchorOffset,
-  options: { verified?: boolean; fields?: Record<string, unknown>; message?: string; isDraft?: boolean } = {},
+  options: {
+    verified?: boolean;
+    fields?: Record<string, unknown>;
+    extraction?: Record<string, unknown>;
+    message?: string;
+    isDraft?: boolean;
+  } = {},
 ): SeedDocument {
   const extractedAt = { minutes: minutesOf(received) + 2 };
   return {
@@ -89,6 +95,7 @@ export function doc(
     received,
     extracted: extractedAt,
     fields: options.fields,
+    extraction: options.extraction,
     isDraft: options.isDraft,
     message: options.message,
     filename: `${docType.replace(/_/g, '-')}.pdf`,
