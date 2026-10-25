@@ -19,6 +19,10 @@ const at = (o: AnchorOffset, extraSeconds = 0): AnchorOffset => ({
 const CHASE_TEXT =
   'Dear Ms. Chen,\n\nOur container MSCU 6612083 arrives in Jebel Ali on 29 October. We still need the signed commercial invoice to clear customs. Could you send it today?\n\nThank you,\nKhaleej Cargo Services';
 
+/** The Q-1194 draft reply, exactly as in the Approvals mockup (09 §1.5). */
+const Q1194_REPLY =
+  'Dear Mr. Hassan,\n\nThank you for your enquiry. For 3 pallets, 420 kg (480 kg chargeable), Dubai to Frankfurt:\n\nOption A, direct, 1 day transit: AED 6,692 all-in\nOption B, via Doha, 2 days transit: AED 5,816 all-in\n\nRates are valid until 31 October, subject to space. Please confirm your preferred option and we will book for Thursday.\n\nBest regards,\nFaisal';
+
 /** The 7 pending approvals of 09 §1.5 (queue order and ages exactly as the table). */
 export function pendingApprovals(): SeedApproval[] {
   return [
@@ -39,6 +43,20 @@ export function pendingApprovals(): SeedApproval[] {
       department: 'sales',
       confidence: 0.96,
       payload: { quoteNumber: 'Q-1194', options: 2, chargeableWeightKg: 480, belowMarginFloor: false },
+      draft: {
+        quote: { number: 'Q-1194' },
+        recommendedOptionId: 'B',
+        message: {
+          mailbox: 'quotes',
+          to: [{ name: 'Hassan Al Majid', email: 'hassan@almajidtrading.ae' }],
+          subject: 'RE: Air freight DXB to Frankfurt',
+          body: Q1194_REPLY,
+        },
+      },
+      evidence: {
+        rateSheet: { name: 'Air rate sheet Oct v3', validTo: when(4, '23:59') },
+        marginRule: { name: 'margin rule 14%', percent: 14, basis: 'markup' },
+      },
     },
     {
       key: 'mismatch10342',
@@ -54,6 +72,15 @@ export function pendingApprovals(): SeedApproval[] {
       organization: 'msc',
       department: 'operations',
       payload: { field: 'gross_weight', values: { bill_of_lading: 18_400, packing_list: 18_040 } },
+      draft: {
+        mismatch: { shipment: 'KCS-10342', docType: 'bill_of_lading' },
+        message: {
+          mailbox: 'operations',
+          to: [{ name: 'MSC Documentation', email: 'documentation.jea@msc.example' }],
+          subject: 'Draft B/L correction: MSKU 4821930 gross weight',
+          body: 'Dear MSC team,\n\nOn the draft B/L for container MSKU 4821930 the gross weight shows 18,400 kg. The packing list and the commercial invoice both state 18,040 kg. Please correct the draft B/L to 18,040 kg and send the amended draft.\n\nThank you,\nKhaleej Cargo Services',
+        },
+      },
     },
     {
       key: 'inv20931',
@@ -71,6 +98,7 @@ export function pendingApprovals(): SeedApproval[] {
       currency: 'AED',
       department: 'finance',
       payload: { invoiceNumber: 'INV-20931', flagged: true, issue: 'total', gapMinor: 215_000 },
+      draft: { invoices: ['INV-20931'] },
     },
     {
       key: 'chase10318',
@@ -91,6 +119,15 @@ export function pendingApprovals(): SeedApproval[] {
         subject: 'Commercial invoice for MSCU 6612083',
         body: CHASE_TEXT,
         docType: 'commercial_invoice',
+      },
+      draft: {
+        requirement: { shipment: 'KCS-10318', docType: 'commercial_invoice' },
+        message: {
+          mailbox: 'operations',
+          to: [{ name: 'Ms. Chen', email: 'chen@hengda-ningbo.cn' }],
+          subject: 'Commercial invoice for MSCU 6612083',
+          body: CHASE_TEXT,
+        },
       },
     },
     {
@@ -113,6 +150,15 @@ export function pendingApprovals(): SeedApproval[] {
         bestPartnerRate: { amountMinor: 284_000, currency: 'USD' },
         belowMarginFloor: false,
       },
+      draft: {
+        quote: { pendingOf: 'horizon' },
+        message: {
+          mailbox: 'quotes',
+          to: [{ name: 'Daniel Costa', email: 'supply@horizonfoods.ae' }],
+          subject: 'RE: Sea freight Jebel Ali to Nairobi, door delivery',
+          body: 'Dear Mr. Costa,\n\nThank you for your request for 1 × 40HC from Jebel Ali to your warehouse in Nairobi. We have rates from three of our four partners so far and will confirm the door-delivery price as soon as the last one answers, today.\n\nBest regards,\nReema',
+        },
+      },
     },
     {
       key: 'inv5521',
@@ -129,6 +175,7 @@ export function pendingApprovals(): SeedApproval[] {
       currency: 'AED',
       department: 'finance',
       payload: { invoiceNumber: 'INV-5521', flagged: true, issue: 'vat' },
+      draft: { invoices: ['INV-5521'] },
     },
     {
       key: 'followup1182',
@@ -143,6 +190,15 @@ export function pendingApprovals(): SeedApproval[] {
       organization: 'bluewave',
       department: 'sales',
       payload: { quoteNumber: 'Q-1182' },
+      draft: {
+        quote: { number: 'Q-1182' },
+        message: {
+          mailbox: 'quotes',
+          to: [{ name: 'Priya Nair', email: 'shipping@bluewavetextiles.ae' }],
+          subject: 'Following up: road freight Jebel Ali to Riyadh (Q-1182)',
+          body: 'Dear Ms. Nair,\n\nI wanted to follow up on our quote Q-1182 for road freight from Jebel Ali to Riyadh, sent on Saturday. Do you have any questions, or shall we reserve a truck for you?\n\nBest regards,\nReema',
+        },
+      },
     },
   ];
 }
@@ -288,9 +344,72 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
       bodyText:
         'Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks',
     },
+    // 09 §1.5: the exact breakdown (sell lines in fils, the option total rounded half up to AED 1, the
+    // difference absorbed by the freight line). The Pricing Officer recomputes these from the rate sheet.
     options: [
-      { label: 'Option A · direct, 1 day', costMinor: 587_000, totalMinor: 669_200, currency: 'AED' },
-      { label: 'Option B · via Doha, 2 days', costMinor: 510_200, totalMinor: 581_600, currency: 'AED' },
+      {
+        id: 'A',
+        label: 'Option A · direct, 1 day',
+        routing: 'direct',
+        transitDays: 1,
+        carrier: 'Lufthansa Cargo',
+        costMinor: 587_000,
+        totalMinor: 669_200,
+        marginMinor: 82_200,
+        currency: 'AED',
+        lines: [
+          { label: 'Air freight', basis: '480 kg', costMinor: 441_600, sellMinor: 503_444 },
+          { label: 'Fuel surcharge', basis: 'AED 1.85/kg', costMinor: 88_800, sellMinor: 101_232 },
+          { label: 'Security surcharge', basis: 'AED 0.45/kg', costMinor: 21_600, sellMinor: 24_624 },
+          {
+            label: 'Origin handling and documents',
+            basis: 'per shipment',
+            costMinor: 35_000,
+            sellMinor: 39_900,
+          },
+        ],
+      },
+      {
+        id: 'B',
+        label: 'Option B · via Doha, 2 days',
+        routing: 'via Doha',
+        transitDays: 2,
+        carrier: 'Qatar Airways Cargo',
+        costMinor: 510_200,
+        totalMinor: 581_600,
+        marginMinor: 71_400,
+        currency: 'AED',
+        lines: [
+          { label: 'Air freight', basis: '480 kg', costMinor: 364_800, sellMinor: 415_844 },
+          { label: 'Fuel surcharge', basis: 'AED 1.85/kg', costMinor: 88_800, sellMinor: 101_232 },
+          { label: 'Security surcharge', basis: 'AED 0.45/kg', costMinor: 21_600, sellMinor: 24_624 },
+          {
+            label: 'Origin handling and documents',
+            basis: 'per shipment',
+            costMinor: 35_000,
+            sellMinor: 39_900,
+          },
+        ],
+      },
+    ],
+    validUntil: when(4, '23:59'),
+    extractedEvidence: {
+      route: { value: 'DXB → FRA', quote: 'DXB to Frankfurt' },
+      pieces: { value: '3 pallets', quote: '3 pallets' },
+      dimensions: { value: '120 × 80 × 100 cm', quote: '120x80x100 cm' },
+      grossWeight: { value: '420 kg', quote: '420 kg' },
+      commodity: { value: 'Machine spare parts', quote: 'spare parts' },
+      readyDate: { value: 'Thu 29 Oct', quote: 'Thursday' },
+    },
+    checks: [
+      { kind: 'quote_rules', field: 'validity', message: 'Rates still valid on the ready date' },
+      { kind: 'quote_rules', field: 'hazardous', message: 'Not hazardous; no special handling' },
+      {
+        kind: 'quote_rules',
+        field: 'chargeable_weight',
+        message: '3 × 120×80×100 cm ÷ 6,000 = 480 kg chargeable',
+      },
+      { kind: 'margin_floor', field: 'margin', message: 'Margin above this customer’s 10% floor' },
     ],
     cargo: {
       pieces: 3,
@@ -344,6 +463,45 @@ export function referencedQuotes(): SeedQuote[] {
       cargo: {},
     },
   ];
+}
+
+/**
+ * Al Majid Trading's earlier quotes this year, so "This customer" reads as 09 §1.5: 31 quotes this year
+ * (with today's), 12 won (39%), usually picks the cheapest option. Numbered below the referenced quotes.
+ */
+export function customerHistory(existing: SeedQuote[]): SeedQuote[] {
+  const already = existing.filter((q) => q.customer === 'al_majid').length;
+  const count = 31 - already;
+  return Array.from({ length: count }, (_, i) => {
+    // From late September back to early January, about every nine days.
+    const days = -(30 + Math.floor((i * 262) / Math.max(1, count - 1)));
+    const lane = QUOTE_LANES[i % QUOTE_LANES.length]!;
+    const status = i < 12 ? 'won' : i < 23 ? 'lost' : 'expired';
+    const direct = 400_000 + ((i * 37_000) % 300_000);
+    const viaHub = Math.round((direct * 0.88) / 100) * 100;
+    return {
+      number: `Q-${1001 + i}`,
+      customer: 'al_majid',
+      contactName: 'Hassan Al Majid',
+      mode: lane.mode,
+      direction: lane.direction,
+      origin: lane.origin,
+      destination: lane.destination,
+      status,
+      requestReceived: when(days, '10:05'),
+      sent: when(days, '10:24'),
+      firstReplySeconds: 19 * 60,
+      request: requestFor('al_majid', when(days, '10:05'), lane),
+      options: [
+        { id: 'A', label: 'Option A · direct', transitDays: 1, totalMinor: direct, currency: 'AED' },
+        { id: 'B', label: 'Option B · via hub', transitDays: 3, totalMinor: viaHub, currency: 'AED' },
+      ],
+      // Won quotes: the customer took the cheaper option every time.
+      ...(status === 'won' ? { selectedOptionIndex: 1, outcomeAt: when(days + 1, '11:00') } : {}),
+      ...(status !== 'won' ? { outcomeAt: when(days + 7, '09:00') } : {}),
+      cargo: {},
+    } satisfies SeedQuote;
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------

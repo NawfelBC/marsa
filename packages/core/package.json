@@ -28,7 +28,8 @@
     "./ops/alerts": "./src/ops/alerts.ts",
     "./ops/health": "./src/ops/health.ts",
     "./ops/evaluate": "./src/ops/evaluate.ts",
-    "./approval-kinds": "./src/approval-kinds.ts"
+    "./approval-kinds": "./src/approval-kinds.ts",
+    "./quotes": "./src/quotes.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

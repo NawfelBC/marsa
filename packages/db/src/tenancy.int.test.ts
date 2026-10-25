@@ -21,6 +21,7 @@ import {
   messages,
   notifications,
   organizations,
+  quotes,
   sequences,
   shipments,
   tenantCrew,
@@ -447,6 +448,29 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(row?.useCount).toBe(0);
     },
   },
+  quotesRepo: {
+    getQuoteDetail: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-ISO-${a.id.slice(0, 4)}`, sourceChannel: 'email' })
+        .returning({ id: quotes.id });
+      expect(await repos.quotesRepo.getQuoteDetail(b.scope, q!.id)).toBeNull();
+      expect((await repos.quotesRepo.getQuoteDetail(a.scope, q!.id))?.number).toBe(
+        `Q-ISO-${a.id.slice(0, 4)}`,
+      );
+    },
+    customerQuoteStats: async () => {
+      const stats = await repos.quotesRepo.customerQuoteStats(b.scope, aOrgId, {
+        now: new Date(),
+        timeZone: TZ,
+      });
+      expect(stats).toEqual({ quotesThisYear: 0, won: 0, wonPercent: null, usuallyPicks: 'no_history' });
+    },
+    checksFor: async () => {
+      expect(await repos.quotesRepo.checksFor(b.scope, 'shipment', aShipmentId)).toEqual([]);
+      expect((await repos.quotesRepo.checksFor(a.scope, 'shipment', aShipmentId)).length).toBeGreaterThan(0);
+    },
+  },
   messagesRepo: {
     connectionsOf: async () => {
       await unwrap(db)
@@ -759,6 +783,7 @@ const TENANT_SCOPED = [
   'tenantsRepo',
   'usersRepo',
   'organizationsRepo',
+  'quotesRepo',
   'shipmentsRepo',
   'notificationsRepo',
   'auditRepo',

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { parsePayload } from '@marsa/core/approval-kinds';
 import { requiredRoleFor } from '@marsa/core/approvals';
 import { at, type Anchor, type AnchorOffset } from '@marsa/core/anchor';
 import { normalizeOrganizationName } from '@marsa/core/names';
@@ -6,6 +7,7 @@ import { DEFAULT_RULES } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { newTraceId } from '@marsa/core/trace';
 import type { DemoDataset, DemoOrganization, SeedDocument, SeedMessage, SeedShipment } from '@marsa/fixtures';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../client';
 import { normalizeRef } from '../repos/shipments';
 import * as s from '../schema';
@@ -277,6 +279,10 @@ export async function insertDataset(
           cargo: q.cargo,
           chargeableWeightKg: q.chargeableWeightKg ?? null,
           options: q.options,
+          selectedOptionIndex: q.selectedOptionIndex ?? null,
+          extractedEvidence: q.extractedEvidence ?? {},
+          validUntil: q.validUntil ? localDateString(t(q.validUntil), 'Asia/Dubai') : null,
+          outcomeAt: opt(q.outcomeAt),
           status: q.status,
           currency: 'AED',
           sentAt: opt(q.sent),
@@ -290,8 +296,31 @@ export async function insertDataset(
       .returning({ id: s.quotes.id, number: s.quotes.number });
     for (const r of rows) quoteIds.set(r.number, r.id);
   });
+  // Checks run on quotes (Q-1194: rates valid, not hazardous, chargeable weight, margin floor).
+  const quoteChecks = data.quotes.flatMap((q) =>
+    (q.checks ?? []).map((c) => ({
+      tenantId,
+      kind: c.kind,
+      subjectType: 'quote' as const,
+      subjectId: quoteIds.get(q.number)!,
+      field: c.field,
+      result: 'pass' as const,
+      severity: 'info' as const,
+      status: 'resolved' as const,
+      message: c.message,
+      details: c.details ?? {},
+      createdAt: t(q.requestReceived),
+    })),
+  );
+  await insertMany(quoteChecks, (chunk) => tx.insert(s.checks).values(chunk));
 
   // ---- approvals ----
+  // Evidence may name a date as an anchor offset (a rate sheet's validity): stored as a local date.
+  const resolveEvidence = (evidence: Record<string, unknown> | undefined): Record<string, unknown> => {
+    const sheet = evidence?.rateSheet as { name: string; validTo?: AnchorOffset } | undefined;
+    if (!evidence || !sheet?.validTo || typeof sheet.validTo !== 'object') return evidence ?? {};
+    return { ...evidence, rateSheet: { ...sheet, validTo: localDateString(t(sheet.validTo), ctx.timeZone) } };
+  };
   const approvalIds = new Map<string, string>();
   await insertMany(data.approvals, async (chunk) => {
     const rows = await tx
@@ -311,6 +340,7 @@ export async function insertDataset(
             status: a.status,
             payload: a.payload,
             originalPayload: original,
+            evidence: resolveEvidence(a.evidence),
             subjectType: quoteId ? 'quote' : null,
             subjectId: quoteId ?? null,
             shipmentId: a.shipment ? (shipments[a.shipment] ?? null) : null,
@@ -427,7 +457,147 @@ export async function insertDataset(
   }));
   await insertMany(taskRows, (chunk) => tx.insert(s.auditLog).values(chunk));
 
+  await resolveDrafts(tx, ctx, data, { organizations, shipments, quoteIds, approvalIds });
   return { organizations, shipments };
+}
+
+/**
+ * The real payloads of the seeded pending approvals (M4): each draft's references become ids and the
+ * payload must pass the kind's schema, exactly as a crew member's draft would.
+ */
+async function resolveDrafts(
+  tx: Database,
+  ctx: DatasetContext,
+  data: DemoDataset,
+  ids: {
+    organizations: Record<string, string>;
+    shipments: Record<string, string>;
+    quoteIds: Map<string, string>;
+    approvalIds: Map<string, string>;
+  },
+): Promise<void> {
+  const { tenantId } = ctx;
+  for (const a of data.approvals) {
+    if (!a.draft) continue;
+    const d = a.draft;
+    const approvalId = ids.approvalIds.get(a.key)!;
+    let quoteId: string | null = null;
+    if (d.quote && 'number' in d.quote) quoteId = ids.quoteIds.get(d.quote.number) ?? null;
+    if (d.quote && 'pendingOf' in d.quote) {
+      const [q] = await tx
+        .select({ id: s.quotes.id })
+        .from(s.quotes)
+        .where(
+          and(
+            eq(s.quotes.tenantId, tenantId),
+            eq(s.quotes.customerId, ids.organizations[d.quote.pendingOf]!),
+            eq(s.quotes.status, 'pending_approval'),
+          ),
+        )
+        .limit(1);
+      quoteId = q?.id ?? null;
+    }
+    const message = d.message
+      ? {
+          channel: 'email' as const,
+          fromMailboxId: ctx.mailboxes[d.message.mailbox] ?? null,
+          to: d.message.to.map((r) => ({ email: r.email, name: r.name, contactId: null })),
+          subject: d.message.subject,
+          body: d.message.body,
+          language: d.message.language ?? 'en',
+        }
+      : null;
+    let payload: Record<string, unknown>;
+    let subject: { type: string; id: string } | null = quoteId ? { type: 'quote', id: quoteId } : null;
+    switch (a.kind) {
+      case 'send_quote':
+        payload = {
+          quoteId,
+          recommendedOptionId: d.recommendedOptionId ?? null,
+          belowMarginFloor: a.payload.belowMarginFloor === true,
+          message,
+        };
+        break;
+      case 'send_followup':
+        payload = { quoteId, message };
+        break;
+      case 'send_chase': {
+        const [req] = await tx
+          .select({ id: s.documentRequirements.id })
+          .from(s.documentRequirements)
+          .where(
+            and(
+              eq(s.documentRequirements.tenantId, tenantId),
+              eq(s.documentRequirements.shipmentId, ids.shipments[d.requirement!.shipment]!),
+              eq(s.documentRequirements.docType, d.requirement!.docType),
+            ),
+          )
+          .limit(1);
+        payload = { requirementId: req!.id, message };
+        break;
+      }
+      case 'resolve_mismatch': {
+        const shipmentId = ids.shipments[d.mismatch!.shipment]!;
+        const open = await tx
+          .select({ id: s.checks.id })
+          .from(s.checks)
+          .where(
+            and(
+              eq(s.checks.tenantId, tenantId),
+              eq(s.checks.subjectId, shipmentId),
+              eq(s.checks.status, 'open'),
+              eq(s.checks.result, 'fail'),
+            ),
+          );
+        const [doc] = await tx
+          .select({ id: s.documents.id })
+          .from(s.documents)
+          .where(
+            and(
+              eq(s.documents.tenantId, tenantId),
+              eq(s.documents.shipmentId, shipmentId),
+              eq(s.documents.docType, d.mismatch!.docType),
+            ),
+          )
+          .limit(1);
+        payload = {
+          documentId: doc?.id ?? null,
+          checkIds: open.map((c) => c.id),
+          resolution: 'request_correction',
+          message,
+        };
+        subject = { type: 'shipment', id: shipmentId };
+        break;
+      }
+      case 'post_supplier_invoice': {
+        const rows = await tx
+          .select({ id: s.supplierInvoices.id })
+          .from(s.supplierInvoices)
+          .where(
+            and(
+              eq(s.supplierInvoices.tenantId, tenantId),
+              inArray(s.supplierInvoices.invoiceNumber, d.invoices!),
+            ),
+          );
+        payload = { invoiceIds: rows.map((r) => r.id) };
+        if (rows[0] && rows.length === 1) subject = { type: 'supplier_invoice', id: rows[0].id };
+        break;
+      }
+      default:
+        throw new Error(`No seed draft resolver for ${a.kind}`);
+    }
+    const parsed = parsePayload(a.kind, payload);
+    if (!parsed.ok) throw new Error(`Seed approval ${a.key}: ${JSON.stringify(parsed.errors)}`);
+    await tx
+      .update(s.approvals)
+      .set({
+        payload: parsed.payload as Record<string, unknown>,
+        originalPayload: parsed.payload as Record<string, unknown>,
+        subjectType: subject?.type ?? null,
+        subjectId: subject?.id ?? null,
+      })
+      .where(eq(s.approvals.id, approvalId));
+  }
 }
 
 function shipmentValues(

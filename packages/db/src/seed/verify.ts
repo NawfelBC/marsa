@@ -1,10 +1,11 @@
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
+import { parsePayload } from '@marsa/core/approval-kinds';
 import { calendarWeek, deltaPercent, localDay, previousPeriod, workdaySoFar } from '@marsa/core/metrics';
 import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
 import * as metrics from '../metrics';
-import { approvalsRepo, shipmentViewsRepo, tenantsRepo } from '../repos';
+import { approvalsRepo, messagesRepo, quotesRepo, shipmentViewsRepo, tenantsRepo } from '../repos';
 import { fromHandle, forTenant, systemContext } from '../scope';
 import * as s from '../schema';
 import { newTraceId } from '@marsa/core/trace';
@@ -157,6 +158,58 @@ export async function verifyDemoSeed(
     'KCS-10318 money',
     [c.detail.billedMinor, c.detail.costMinor],
     [detail?.financials?.billedTotalMinor, detail?.financials?.costTotalMinor],
+  );
+
+  // Approval #1, Q-1194 (09 §1.5): the breakdown, checks, customer context and a valid draft.
+  const q1194 = pending.find((a) => a.kind === 'send_quote' && a.title === 'Quote ready: Air DXB → FRA');
+  const payload = q1194 ? parsePayload('send_quote', q1194.payload) : null;
+  check('Q-1194 approval payload is a valid send_quote draft', true, payload?.ok ?? false);
+  if (payload?.ok) {
+    const quote = await quotesRepo.getQuoteDetail(scope, payload.payload.quoteId);
+    check('Q-1194 number', 'Q-1194', quote?.number);
+    check(
+      'Q-1194 option costs / totals / margins (minor)',
+      [
+        [587_000, 669_200, 82_200],
+        [510_200, 581_600, 71_400],
+      ],
+      quote?.options.map((o) => [o.costMinor, o.totalMinor, o.marginMinor]),
+    );
+    check(
+      'Q-1194 sell lines sum to the totals',
+      [669_200, 581_600],
+      quote?.options.map((o) =>
+        (o.lines as Array<{ sellMinor: number }>).reduce((sum, l) => sum + l.sellMinor, 0),
+      ),
+    );
+    check(
+      'Q-1194 chargeable weight',
+      480,
+      quote?.chargeableWeightKg === null ? null : Number(quote?.chargeableWeightKg),
+    );
+    const quoteChecks = await quotesRepo.checksFor(scope, 'quote', payload.payload.quoteId);
+    check('Q-1194 checks passed', 4, quoteChecks.filter((c) => c.result === 'pass').length);
+    const stats = quote?.customerId
+      ? await quotesRepo.customerQuoteStats(scope, quote.customerId, { now, timeZone: tz })
+      : null;
+    check(
+      'Al Majid: quotes this year / won / % / usually picks',
+      [31, 12, 39, 'cheapest'],
+      [stats?.quotesThisYear, stats?.won, stats?.wonPercent, stats?.usuallyPicks],
+    );
+    check(
+      'Q-1194 draft sends from quotes@',
+      'quotes@khaleejcargo.ae',
+      await messagesRepo.mailboxAddress(
+        scope,
+        payload.payload.message.channel === 'email' ? payload.payload.message.fromMailboxId : null,
+      ),
+    );
+  }
+  check(
+    'every pending approval has a valid payload for its kind',
+    [],
+    pending.filter((a) => !parsePayload(a.kind, a.payload).ok).map((a) => a.title),
   );
   return { anchor, differences };
 }

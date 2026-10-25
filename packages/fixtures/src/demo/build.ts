@@ -2,6 +2,7 @@ import type { AnchorOffset } from '@marsa/core/anchor';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
 import {
   crossChecks,
+  customerHistory,
   decidedApprovals,
   historyTasks,
   pendingApprovals,
@@ -236,8 +237,10 @@ export function buildDemoDataset(seed = 43): DemoDataset {
 
   const backgroundActiveRefs = background.filter(isActive).map((s) => s.ref);
   const invoices = supplierInvoices(rng, backgroundActiveRefs);
-  const quotes = [...todaysQuotes(rng), ...referencedQuotes()];
-  const approvals = [...pendingApprovals(), ...decidedApprovals(quotes, rng)];
+  const recent = [...todaysQuotes(rng), ...referencedQuotes()];
+  const quotes = [...recent, ...customerHistory(recent)];
+  // Today's decisions and crew tasks come from today's quotes only; the history only feeds statistics.
+  const approvals = [...pendingApprovals(), ...decidedApprovals(recent, rng)];
   const checks = crossChecks(backgroundActiveRefs);
   const documentsExtracted = allDocuments(shipments)
     .map((d) => d.document)
@@ -247,7 +250,7 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     .filter((i) => wallClock(i.checked).day === 0 && minutesOf(i.checked) <= 0)
     .map((i) => i.checked);
   const tasks = [
-    ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes, approvals }),
+    ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes: recent, approvals }),
     ...historyTasks(rng),
   ];
   return { shipments, approvals, quotes, invoices, checks, tasks };
