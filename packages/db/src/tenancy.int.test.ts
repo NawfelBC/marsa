@@ -625,6 +625,21 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.inboxRepo.needsReview(b.scope)).map((m) => m.id)).not.toContain(messageId);
       expect((await repos.inboxRepo.needsReview(a.scope)).map((m) => m.id)).toContain(messageId);
     },
+    needsReviewCount: async () => {
+      const before = await repos.inboxRepo.needsReviewCount(b.scope);
+      await aInbound('needs_review');
+      expect(await repos.inboxRepo.needsReviewCount(b.scope)).toBe(before);
+    },
+    messageDetail: async () => {
+      const { messageId } = await aInbound();
+      expect(await repos.inboxRepo.messageDetail(b.scope, messageId)).toBeNull();
+      expect((await repos.inboxRepo.messageDetail(a.scope, messageId))?.shipmentId).toBe(aShipmentId);
+    },
+    dismissReview: async () => {
+      const { messageId } = await aInbound('needs_review');
+      expect(await repos.inboxRepo.dismissReview(b.scope, messageId)).toBe(false);
+      expect((await repos.inboxRepo.messageDetail(a.scope, messageId))?.status).toBe('needs_review');
+    },
     batchOutcome: async () => {
       const { messageId } = await aInbound();
       expect(await repos.inboxRepo.batchOutcome(b.scope, [messageId])).toEqual({ linked: 0, shipments: 0 });

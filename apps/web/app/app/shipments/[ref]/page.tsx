@@ -245,7 +245,11 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     })),
     ...emails.latest.map((m) => ({
       id: m.id,
-      title: m.subject ?? m.summary ?? 'Email',
+      title: (
+        <a href={`/app/inbox/${m.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+          {m.subject ?? m.summary ?? 'Email'}
+        </a>
+      ),
       meta: [
         m.fromName ? `From ${m.fromName}` : null,
         m.receivedAt ? shortDate(m.receivedAt, tz) : null,

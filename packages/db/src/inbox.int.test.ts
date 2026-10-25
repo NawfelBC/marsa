@@ -2,7 +2,8 @@ import { newTraceId } from '@marsa/core/trace';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, testDb, type TestTenant } from '../test/factories';
-import { inboxRepo as repo } from './repos';
+import { approvalsRepo, inboxRepo as repo } from './repos';
+import { DEFAULT_RULES } from '@marsa/core/rules';
 import { unwrap } from './scope';
 import {
   connections,
@@ -280,5 +281,49 @@ describe('linkManually', () => {
     expect(await repo.linkManually(other.scope, { messageId: id, shipmentId: s2, userId: user, now })).toBe(
       false,
     );
+  });
+});
+
+describe('sorting by a person', () => {
+  const linkQuestion = (messageId: string) =>
+    approvalsRepo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'operations_coordinator',
+        kind: 'link_message',
+        title: 'Which shipment?',
+        payload: { messageId, candidateShipmentIds: [s1, s2] },
+        idempotencyKey: `link_message:${messageId}`,
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+
+  it('a manual link withdraws the pending link question (D10)', async () => {
+    const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Which one?' }));
+    await repo.applyProcessing(t.scope, id, { status: 'needs_review' });
+    const question = await linkQuestion(id);
+    await repo.linkManually(t.scope, { messageId: id, shipmentId: s1, userId: t.owner.id, now });
+    expect((await approvalsRepo.getApproval(t.scope, question.id))!).toMatchObject({
+      status: 'cancelled',
+      decisionNote: 'Linked by a person to T-10318',
+    });
+  });
+
+  it('"not about a shipment" leaves the review list, once, and withdraws the question', async () => {
+    const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Lunch on Thursday?' }));
+    await repo.applyProcessing(t.scope, id, { status: 'needs_review' });
+    const question = await linkQuestion(id);
+    const before = await repo.needsReviewCount(t.scope);
+    expect(await repo.dismissReview(t.scope, id)).toBe(true);
+    expect(await repo.dismissReview(t.scope, id)).toBe(false);
+    expect(await repo.needsReviewCount(t.scope)).toBe(before - 1);
+    expect((await repo.messageDetail(t.scope, id))!).toMatchObject({ status: 'processed', shipmentId: null });
+    expect((await approvalsRepo.getApproval(t.scope, question.id))!.status).toBe('cancelled');
+  });
+
+  it('lists messages still waiting for the AI after the last retry', async () => {
+    const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Waiting' }));
+    await repo.applyProcessing(t.scope, id, { status: 'new', processingError: 'Waiting for AI' });
+    expect((await repo.needsReview(t.scope)).find((m) => m.id === id)).toMatchObject({ status: 'new' });
   });
 });

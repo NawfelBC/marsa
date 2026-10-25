@@ -258,6 +258,7 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318');
     const href = await main(page)
+      .getByRole('region', { name: 'Documents' })
       .getByRole('link', { name: /Bill of Lading/ })
       .getAttribute('href');
     expect(href).toMatch(/^\/api\/files\/[0-9a-f-]+$/);

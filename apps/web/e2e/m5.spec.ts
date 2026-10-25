@@ -169,3 +169,123 @@ test.describe('Settings › Connections (M5)', () => {
     expect(conns.map((x) => x.config)).toEqual([{ directoryId: '7f0c6c7e-0000-4000-8000-000000000001' }]);
   });
 });
+
+/** A company with an organization, two open shipments and emails the crew could not place. */
+async function sortingCompany() {
+  return withDb(async (db) => {
+    const t = await createTestTenant(db);
+    const password = 'sorting-password-123';
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    const [conn] = await rawDb(db)
+      .insert(schema.connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Microsoft 365' })
+      .returning({ id: schema.connections.id });
+    const [org] = await rawDb(db)
+      .insert(schema.organizations)
+      .values({
+        tenantId: t.id,
+        name: 'Bluewave Textiles',
+        nameNormalized: 'bluewave textiles',
+        kind: 'customer',
+      })
+      .returning({ id: schema.organizations.id });
+    const suffix = newTraceId().slice(-4);
+    const refs = [`SRT-1${suffix}1`, `SRT-1${suffix}2`];
+    for (const ref of refs) {
+      await rawDb(db).insert(schema.shipments).values({
+        tenantId: t.id,
+        ref,
+        mode: 'sea_fcl',
+        direction: 'import',
+        stage: 'in_transit',
+        customerId: org!.id,
+      });
+    }
+    // Its own connection: the setup's pool is closed by the time a test calls it.
+    const message = (subject: string) =>
+      withDb(async (db2) => {
+        const [m] = await rawDb(db2)
+          .insert(schema.messages)
+          .values({
+            tenantId: t.id,
+            connectionId: conn!.id,
+            channel: 'email',
+            direction: 'inbound',
+            externalId: newTraceId(),
+            fromAddress: 'sana@bluewave.in',
+            fromName: 'Sana Iyer',
+            to: ['ops@company.test'],
+            subject,
+            bodyText: 'Any update on our boxes from Mumbai?',
+            bodyHtmlSanitized: '<p>Any update on our boxes from <b>Mumbai</b>?</p>',
+            summary: 'Customer asks for an update on the Mumbai containers.',
+            classification: 'customer_query',
+            status: 'needs_review',
+            organizationId: org!.id,
+            receivedAt: new Date(),
+          })
+          .returning({ id: schema.messages.id });
+        return m!.id;
+      });
+    return { tenantId: t.id, owner, password, refs, message };
+  });
+}
+
+test.describe('Emails to sort (M5)', () => {
+  test('the list and the email page work at both widths, and a link teaches the crew', async ({ page }) => {
+    const c = await sortingCompany();
+    const subject = `Status of our boxes ${newTraceId().slice(-5)}`;
+    const id = await c.message(subject);
+    await signedIn(page, c.owner.email, '/app/inbox', c.password);
+    await expect(main(page)).toContainText(subject);
+    await expect(main(page)).toContainText('Which shipment?');
+    await main(page).getByText(subject).click();
+    await expect(page).toHaveURL(new RegExp(`/app/inbox/${id}`));
+    const m = main(page);
+    await expect(m.getByRole('region', { name: 'Email' })).toContainText(
+      'Any update on our boxes from Mumbai?',
+    );
+    await expect(m).toContainText('Needs a person');
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+    ).toEqual([]);
+    await m.getByLabel(c.refs[1]!).check();
+    await m.getByRole('button', { name: 'Link to shipment' }).click();
+    await expect(page).toHaveURL(/linked=1/);
+    await expect(main(page)).toContainText(`Linked to ${c.refs[1]} by a person`);
+    const memory = await withDb((db) =>
+      rawDb(db)
+        .select()
+        .from(schema.memoryItems)
+        .where(
+          and(
+            eq(schema.memoryItems.tenantId, c.tenantId),
+            eq(schema.memoryItems.promptKey, 'message.link_shipment'),
+          ),
+        ),
+    );
+    expect(memory).toHaveLength(1);
+  });
+
+  test('an unknown reference is refused; "not about a shipment" clears it from the list', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    const c = await sortingCompany();
+    const subject = `Lunch on Thursday ${newTraceId().slice(-5)}`;
+    const id = await c.message(subject);
+    await signedIn(page, c.owner.email, '/app', c.password);
+    await expect(
+      main(page).getByRole('link', { name: 'Operations Coordinator is unsure about 1 email' }),
+    ).toBeVisible();
+    await page.goto(`/app/inbox/${id}`);
+    await main(page).getByLabel('Or type the shipment reference').fill('SRT-00000');
+    await main(page).getByRole('button', { name: 'Link to shipment' }).click();
+    await expect(page.getByText('No shipment SRT-00000.')).toBeVisible();
+    await main(page).getByRole('button', { name: 'Not about a shipment' }).click();
+    await expect(page).toHaveURL(/\/app\/inbox$/);
+    await expect(main(page)).not.toContainText(subject);
+    await expect(main(page)).toContainText('Nothing to sort');
+  });
+});
