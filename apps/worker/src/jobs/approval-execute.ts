@@ -4,6 +4,7 @@ import {
   approvalsRepo,
   filesRepo,
   forTenant,
+  inboxRepo,
   messagesRepo,
   systemContext,
   tenantsRepo,
@@ -133,12 +134,17 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
       if (approval.kind === 'link_message') {
         const chosen = approval.payload.chosenShipmentId;
         const messageId = approval.payload.messageId;
-        if (typeof chosen !== 'string' || typeof messageId !== 'string') {
+        if (typeof chosen !== 'string' || typeof messageId !== 'string' || !approval.decidedBy) {
           throw new PermanentFailure('Pick the shipment this email belongs to');
         }
-        if (!(await messagesRepo.linkMessageToShipment(scope, messageId, chosen))) {
-          throw new PermanentFailure('The email no longer exists');
-        }
+        // The approver's choice is a manual link: timeline event and memory example (02 §3.1).
+        const linked = await inboxRepo.linkManually(scope, {
+          messageId,
+          shipmentId: chosen,
+          userId: approval.decidedBy,
+          now: await businessNow(),
+        });
+        if (!linked) throw new PermanentFailure('The email or the shipment no longer exists');
         result = { linked: chosen };
         summary = `Linked the email as approved in “${approval.title}”`;
       } else {
