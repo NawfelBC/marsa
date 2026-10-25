@@ -1,0 +1,24 @@
+{
+  "docType": "commercial_invoice",
+  "fields": {
+    "invoiceNumber.value": { "value": "GSW-INV-2210", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 27575,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [25725], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 25725, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 42, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 18040, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "MSC TESSA 446E", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  }
+}

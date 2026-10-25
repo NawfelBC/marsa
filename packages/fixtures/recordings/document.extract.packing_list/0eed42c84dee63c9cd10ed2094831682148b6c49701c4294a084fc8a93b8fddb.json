@@ -1,0 +1,243 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "0eed42c84dee63c9cd10ed2094831682148b6c49701c4294a084fc8a93b8fddb",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-5653",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ref. PL-5653",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-27",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-27",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Sunrise Textiles Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Sunrise Textiles Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+          "confidence": 0.98,
+          "source": {
+            "quote": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Noor Trading Co.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Noor Trading Co.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Industrial Area 2, Sharjah",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Industrial Area 2, Sharjah",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "GSW/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "203 PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 203,
+            "confidence": 0.98,
+            "source": {
+              "quote": "203 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 188993,
+            "confidence": 0.98,
+            "source": {
+              "quote": "188,993.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 194662.8,
+            "confidence": 0.98,
+            "source": {
+              "quote": "194,662.8",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 203,
+          "confidence": 0.98,
+          "source": {
+            "quote": "TOTAL 203",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 188993,
+          "confidence": 0.98,
+          "source": {
+            "quote": "188,993.0",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 194662.8,
+          "confidence": 0.98,
+          "source": {
+            "quote": "194,662.8",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 12.2,
+          "confidence": 0.98,
+          "source": {
+            "quote": "Total volume: 12.200 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU2556836",
+          "confidence": 0.98,
+          "source": {
+            "quote": "MRKU2556836",
+            "page": 1
+          }
+        },
+        {
+          "value": "MRKU5904149",
+          "confidence": 0.98,
+          "source": {
+            "quote": "MRKU5904149",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "9853879",
+          "confidence": 0.98,
+          "source": {
+            "quote": "seal 9853879",
+            "page": 1
+          }
+        },
+        {
+          "value": "7170626",
+          "confidence": 0.98,
+          "source": {
+            "quote": "seal 7170626",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-5653\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ref. PL-5653\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-27\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Sunrise Textiles Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Sunrise Textiles Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Noor Trading Co.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Noor Trading Co.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Industrial Area 2, Sharjah\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Industrial Area 2, Sharjah\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"GSW/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"203 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 203,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"203 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 188993,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"188,993.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 194662.8,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"194,662.8\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 203,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"TOTAL 203\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 188993,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"188,993.0\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 194662.8,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"194,662.8\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 12.2,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Total volume: 12.200 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU2556836\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"MRKU2556836\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MRKU5904149\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"MRKU5904149\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"9853879\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"seal 9853879\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"7170626\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"seal 7170626\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1641,
+    "thinkingTokens": 620
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:11:33.722Z"
+}

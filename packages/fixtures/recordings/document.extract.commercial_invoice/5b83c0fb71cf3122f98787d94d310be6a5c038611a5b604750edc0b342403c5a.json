@@ -1,0 +1,469 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "5b83c0fb71cf3122f98787d94d310be6a5c038611a5b604750edc0b342403c5a",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-557",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-557",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-15",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Qingdao Fine Furniture Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Qingdao Fine Furniture Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "201 Huangdao Industrial Park, Qingdao",
+          "confidence": 0.98,
+          "source": {
+            "quote": "201 Huangdao Industrial Park, Qingdao",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CFR",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 121,
+            "confidence": 0.99,
+            "source": {
+              "quote": "121 rolls",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 171.41,
+            "confidence": 0.99,
+            "source": {
+              "quote": "171.41",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 20740.61,
+            "confidence": 0.99,
+            "source": {
+              "quote": "20,740.61",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 378,
+            "confidence": 0.99,
+            "source": {
+              "quote": "378 rolls",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 818.16,
+            "confidence": 0.99,
+            "source": {
+              "quote": "818.16",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 309264.48,
+            "confidence": 0.99,
+            "source": {
+              "quote": "309,264.48",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 50,
+            "confidence": 0.99,
+            "source": {
+              "quote": "50 crates",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.99,
+            "source": {
+              "quote": "crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 869.53,
+            "confidence": 0.99,
+            "source": {
+              "quote": "869.53",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 43476.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "43,476.50",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 298,
+            "confidence": 0.99,
+            "source": {
+              "quote": "298 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 323.29,
+            "confidence": 0.99,
+            "source": {
+              "quote": "323.29",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 96340.42,
+            "confidence": 0.99,
+            "source": {
+              "quote": "96,340.42",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 469822.01,
+        "confidence": 0.99,
+        "source": {
+          "quote": "469,822.01",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1120.49,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,120.49",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 470942.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "470,942.50",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 100,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 100",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 7488,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 7,488.0 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 7200,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 7,200.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-557\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-557\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-15\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Qingdao Fine Furniture Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Qingdao Fine Furniture Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"201 Huangdao Industrial Park, Qingdao\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"201 Huangdao Industrial Park, Qingdao\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 121,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"121 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 171.41,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"171.41\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 20740.61,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20,740.61\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 378,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"378 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 818.16,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"818.16\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 309264.48,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"309,264.48\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 50,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"50 crates\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 869.53,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"869.53\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 43476.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"43,476.50\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 298,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"298 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 323.29,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"323.29\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 96340.42,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"96,340.42\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 469822.01,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"469,822.01\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1120.49,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,120.49\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 470942.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"470,942.50\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 100,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 100\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 7488.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 7,488.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 7200.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 7,200.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3248,
+    "thinkingTokens": 548
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:09:05.901Z"
+}

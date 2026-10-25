@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 203, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 194662.8,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 188993, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MRKU2556836", "MRKU5904149"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

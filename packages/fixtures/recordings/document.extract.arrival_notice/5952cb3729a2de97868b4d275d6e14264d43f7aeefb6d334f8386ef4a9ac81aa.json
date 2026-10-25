@@ -1,0 +1,307 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "5952cb3729a2de97868b4d275d6e14264d43f7aeefb6d334f8386ef4a9ac81aa",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "Maersk A/S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Maersk A/S",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MAEU3530571",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAEU3530571",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "MAERSK ESSEN",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MAERSK ESSEN",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "423W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "423W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-27",
+        "confidence": 0.99,
+        "source": {
+          "quote": "27-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MRKU1494431",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MRKU1494431",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "3438242",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3438242",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 240,
+            "confidence": 0.99,
+            "source": {
+              "quote": "240",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4920,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,920.0 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "MRKU6584040",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MRKU6584040",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "1786184",
+            "confidence": 0.99,
+            "source": {
+              "quote": "1786184",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 240,
+            "confidence": 0.99,
+            "source": {
+              "quote": "240",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4920,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,920.0 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "MRKU1565514",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MRKU1565514",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "8436569",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8436569",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 240,
+            "confidence": 0.99,
+            "source": {
+              "quote": "240",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4920,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,920.0 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "7 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1049,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,049.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 491,
+            "confidence": 0.99,
+            "source": {
+              "quote": "491.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"Maersk A/S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Maersk A/S\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MAEU3530571\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAEU3530571\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MAERSK ESSEN\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MAERSK ESSEN\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"423W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"423W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"27-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MRKU1494431\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MRKU1494431\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"3438242\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3438242\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 240,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"240\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4920,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,920.0 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"MRKU6584040\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MRKU6584040\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"1786184\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1786184\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 240,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"240\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4920,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,920.0 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"MRKU1565514\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MRKU1565514\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"8436569\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8436569\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 240,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"240\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4920,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,920.0 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"7 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1049,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,049.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 491,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"491.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 2096,
+    "thinkingTokens": 1118
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:51.792Z"
+}

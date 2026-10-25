@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "ca6bbe7743d4acbaaabcc0e55ea25fef447087022fc8764b2c8efb7d9b73df4f",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "157-72389693",
+        "confidence": 0.99,
+        "source": {
+          "quote": "157-72389693",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Qatar Airways Cargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Qatar Airways Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "CDG",
+        "confidence": 0.98,
+        "source": {
+          "quote": "CDG",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "MAA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MAA",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "QR391",
+            "confidence": 0.98,
+            "source": {
+              "quote": "QR391",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-10",
+            "confidence": 0.98,
+            "source": {
+              "quote": "10-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "5",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 220,
+        "confidence": 0.98,
+        "source": {
+          "quote": "220.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 260.9,
+        "confidence": 0.98,
+        "source": {
+          "quote": "260.9 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Industrial pumps",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Industrial pumps",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "collect",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Charges: COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-10",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Executed on 2026-10-10 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"157-72389693\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"157-72389693\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Qatar Airways Cargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Qatar Airways Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"CDG\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"CDG\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"MAA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MAA\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"QR391\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"QR391\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-10\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"10-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"5\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 220,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"220.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 260.9,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"260.9 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Industrial pumps\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Industrial pumps\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Charges: COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-10\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-10 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1208,
+    "thinkingTokens": 896
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:43.657Z"
+}

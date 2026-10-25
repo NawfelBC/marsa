@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 509, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 24902.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 24177.5, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["HLXU6564458"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

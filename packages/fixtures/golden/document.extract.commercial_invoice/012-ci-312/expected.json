@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "EXP-2026-7870", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 263620.01,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "EUR", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [261605.72], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 261605.72, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 425, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 77792, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 74800, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "MSC NOA V.454E", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Chennai, India", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

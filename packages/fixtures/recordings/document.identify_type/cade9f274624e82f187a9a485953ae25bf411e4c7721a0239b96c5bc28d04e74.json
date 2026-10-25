@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "cade9f274624e82f187a9a485953ae25bf411e4c7721a0239b96c5bc28d04e74",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"coo-505.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "certificate_of_origin",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "CERTIFICATE OF ORIGIN",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"certificate_of_origin\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"CERTIFICATE OF ORIGIN\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1279,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:34.711Z"
+}

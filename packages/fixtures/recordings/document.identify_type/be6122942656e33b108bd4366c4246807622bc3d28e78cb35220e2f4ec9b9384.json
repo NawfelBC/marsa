@@ -1,0 +1,52 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "be6122942656e33b108bd4366c4246807622bc3d28e78cb35220e2f4ec9b9384",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"multi-1.pdf\",\"pageCount\":4}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "bill_of_lading",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": true,
+          "title": "BILL OF LADING - DRAFT",
+          "confidence": 1
+        },
+        {
+          "docType": "packing_list",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "PACKING LIST",
+          "confidence": 1
+        },
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 3,
+          "pageEnd": 3,
+          "isDraft": false,
+          "title": "COMMERCIAL INVOICE",
+          "confidence": 1
+        },
+        {
+          "docType": "certificate_of_origin",
+          "pageStart": 4,
+          "pageEnd": 4,
+          "isDraft": false,
+          "title": "CERTIFICATE OF ORIGIN",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"bill_of_lading\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": true,\n      \"title\": \"BILL OF LADING - DRAFT\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"packing_list\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"PACKING LIST\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 3,\n      \"pageEnd\": 3,\n      \"isDraft\": false,\n      \"title\": \"COMMERCIAL INVOICE\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"certificate_of_origin\",\n      \"pageStart\": 4,\n      \"pageEnd\": 4,\n      \"isDraft\": false,\n      \"title\": \"CERTIFICATE OF ORIGIN\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2872,
+    "outputTokens": 271
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:51.237Z"
+}

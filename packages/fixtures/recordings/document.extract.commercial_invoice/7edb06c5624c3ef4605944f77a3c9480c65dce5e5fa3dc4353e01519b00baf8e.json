@@ -1,0 +1,411 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "7edb06c5624c3ef4605944f77a3c9480c65dce5e5fa3dc4353e01519b00baf8e",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-5178",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-5178",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-21",
+        "confidence": 0.99,
+        "source": {
+          "quote": "21-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Al Watania Plastics Factory",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Watania Plastics Factory",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EUR",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CIF",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Welded steel pipes",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Welded steel pipes",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 154,
+            "confidence": 0.99,
+            "source": {
+              "quote": "154",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 445.95,
+            "confidence": 0.99,
+            "source": {
+              "quote": "445.95",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 68676.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "68,676.30",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.98,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 91,
+            "confidence": 0.99,
+            "source": {
+              "quote": "91",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 697.82,
+            "confidence": 0.99,
+            "source": {
+              "quote": "697.82",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 63501.62,
+            "confidence": 0.99,
+            "source": {
+              "quote": "63,501.62",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 219,
+            "confidence": 0.99,
+            "source": {
+              "quote": "219",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 671.11,
+            "confidence": 0.99,
+            "source": {
+              "quote": "671.11",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 146973.09,
+            "confidence": 0.99,
+            "source": {
+              "quote": "146,973.09",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.98,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 279151.01,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 279,151.01",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1729.81,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Freight 1,729.81",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 837.45,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Insurance 837.45",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 281718.27,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL EUR 281,718.27",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 186,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Packages: 186",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 76602.2,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 76,602.2 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 73656,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 73,656.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Stated total packages of 186 does not match the sum of line item quantities (154 bundles + 91 cartons + 219 cartons = 464 packages)."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-5178\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-5178\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-21\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"21-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Al Watania Plastics Factory\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Watania Plastics Factory\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CIF\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Welded steel pipes\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Welded steel pipes\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 154,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"154\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 445.95,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"445.95\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 68676.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"68,676.30\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Wooden dining tables\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Wooden dining tables\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"9403.60\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9403.60\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 91,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"91\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 697.82,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"697.82\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 63501.62,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"63,501.62\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Wooden dining tables\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Wooden dining tables\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"9403.60\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9403.60\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 219,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"219\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 671.11,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"671.11\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 146973.09,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"146,973.09\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 279151.01,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 279,151.01\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1729.81,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Freight 1,729.81\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 837.45,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Insurance 837.45\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 281718.27,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL EUR 281,718.27\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 186,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Packages: 186\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 76602.2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 76,602.2 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 73656.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 73,656.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Stated total packages of 186 does not match the sum of line item quantities (154 bundles + 91 cartons + 219 cartons = 464 packages).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2884,
+    "thinkingTokens": 965
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:15:39.581Z"
+}

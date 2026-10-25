@@ -1,0 +1,411 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "d6e7d73fc1c4f9b8e832c395122aac12a4295151118f73773de83c867657789b",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "EXP-2026-527",
+        "confidence": 0.99,
+        "source": {
+          "quote": "No. EXP-2026-527",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-16",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date: 16-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.92,
+          "source": {
+            "quote": "Dubai",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "CMA CGM AMBER V.380E",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMA CGM AMBER V.380E",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Chennai, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Chennai, India",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FOB · AED",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "FOB",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FOB · AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 82,
+            "confidence": 0.99,
+            "source": {
+              "quote": "82 bags",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "82 bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 396.63,
+            "confidence": 0.99,
+            "source": {
+              "quote": "396.63",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 32523.66,
+            "confidence": 0.99,
+            "source": {
+              "quote": "32,523.66",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 104,
+            "confidence": 0.99,
+            "source": {
+              "quote": "104 pallets",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "pallets",
+            "confidence": 0.99,
+            "source": {
+              "quote": "104 pallets",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 206.29,
+            "confidence": 0.99,
+            "source": {
+              "quote": "206.29",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 21454.16,
+            "confidence": 0.99,
+            "source": {
+              "quote": "21,454.16",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "DE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "DE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 26,
+            "confidence": 0.99,
+            "source": {
+              "quote": "26 pallets",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "pallets",
+            "confidence": 0.99,
+            "source": {
+              "quote": "26 pallets",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 353.85,
+            "confidence": 0.99,
+            "source": {
+              "quote": "353.85",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 9200.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "9,200.10",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "DE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "DE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 63177.92,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 63,177.92",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 63177.92,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 63,177.92",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 23,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Packages: 23",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 6291,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 6,291.0 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 6049,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 6,049.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Packages total is printed as 23, but the sum of line item quantities is 212 (82 bags + 104 pallets + 26 pallets)."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"EXP-2026-527\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"No. EXP-2026-527\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-16\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date: 16-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.92,\n      \"source\": {\n        \"quote\": \"Dubai\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"CMA CGM AMBER V.380E\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMA CGM AMBER V.380E\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Chennai, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Chennai, India\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FOB · AED\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"FOB\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FOB · AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 82,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"82 bags\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"82 bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 396.63,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"396.63\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 32523.66,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"32,523.66\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 104,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"104 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"pallets\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"104 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 206.29,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"206.29\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 21454.16,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"21,454.16\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"DE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"DE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 26,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"26 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"pallets\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"26 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 353.85,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"353.85\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 9200.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9,200.10\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"DE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"DE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 63177.92,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 63,177.92\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 63177.92,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 63,177.92\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 23,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Packages: 23\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 6291.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 6,291.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 6049.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 6,049.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Packages total is printed as 23, but the sum of line item quantities is 212 (82 bags + 104 pallets + 26 pallets).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2921,
+    "thinkingTokens": 1442
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:15:13.194Z"
+}

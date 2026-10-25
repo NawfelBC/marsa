@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "MAEU5797533", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["MRKU9036097", "MRKU3300068"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 1098, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 122982.7,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": {
+      "value": "Ningbo Hengda Export Co., Ltd.",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Qingdao, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["9980800", "6009736"], "scorer": "setMatch" },
+    "vessel.value": { "value": "MAERSK ESSEN", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "464W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["3917.23"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,469 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "48fa31f413018470eb6055e354e8f663d3e7e2eb4a8f6932de1f68b80de962ea",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-7436",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-7436",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-02",
+        "confidence": 0.99,
+        "source": {
+          "quote": "02-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Al Watania Plastics Factory",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Watania Plastics Factory",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "FOB",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FOB",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 151,
+            "confidence": 0.99,
+            "source": {
+              "quote": "151 pallets",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "pallets",
+            "confidence": 0.99,
+            "source": {
+              "quote": "pallets",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 493.66,
+            "confidence": 0.99,
+            "source": {
+              "quote": "493.66",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 74542.66,
+            "confidence": 0.99,
+            "source": {
+              "quote": "74,542.66",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 18,
+            "confidence": 0.99,
+            "source": {
+              "quote": "18 rolls",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 458.23,
+            "confidence": 0.99,
+            "source": {
+              "quote": "458.23",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 8248.14,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8,248.14",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 40,
+            "confidence": 0.99,
+            "source": {
+              "quote": "40 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 674.91,
+            "confidence": 0.99,
+            "source": {
+              "quote": "674.91",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 26996.4,
+            "confidence": 0.99,
+            "source": {
+              "quote": "26,996.40",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 488,
+            "confidence": 0.99,
+            "source": {
+              "quote": "488 cartons",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 708.05,
+            "confidence": 0.99,
+            "source": {
+              "quote": "708.05",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 345528.4,
+            "confidence": 0.99,
+            "source": {
+              "quote": "345,528.40",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.99,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 455315.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 455,315.60",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 455315.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 455,315.60",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 597,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Packages: 597",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 101824.3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 101,824.3 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 97908,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 97,908.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Printed packages total (597) does not match the sum of line item quantities (151 + 18 + 40 + 488 = 697)."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-7436\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-7436\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-02\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"02-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Al Watania Plastics Factory\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Watania Plastics Factory\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"FOB\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FOB\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 151,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"151 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"pallets\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"pallets\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 493.66,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"493.66\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 74542.66,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"74,542.66\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 18,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"18 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 458.23,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"458.23\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 8248.14,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8,248.14\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 40,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 674.91,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"674.91\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 26996.4,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"26,996.40\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Wooden dining tables\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Wooden dining tables\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"9403.60\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9403.60\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 488,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"488 cartons\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 708.05,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"708.05\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 345528.4,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"345,528.40\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 455315.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 455,315.60\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 455315.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 455,315.60\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 597,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Packages: 597\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 101824.3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 101,824.3 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 97908.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 97,908.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Printed packages total (597) does not match the sum of line item quantities (151 + 18 + 40 + 488 = 697).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3270,
+    "thinkingTokens": 1123
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:08:41.325Z"
+}

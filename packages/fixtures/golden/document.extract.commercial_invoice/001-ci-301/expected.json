@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "CI-2026-1666", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 514806.4,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [389446.98, 11233.17, 114126.25],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "FOB", "scorer": "exact" },
+    "subtotal.value": { "value": 514806.4, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 78, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 20280, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 19500, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "ONE OLYMPUS V.866S", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Port Said, Egypt", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

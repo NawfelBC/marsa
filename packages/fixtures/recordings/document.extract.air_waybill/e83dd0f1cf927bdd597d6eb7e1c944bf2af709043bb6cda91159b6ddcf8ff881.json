@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "e83dd0f1cf927bdd597d6eb7e1c944bf2af709043bb6cda91159b6ddcf8ff881",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "020-69428962",
+        "confidence": 0.99,
+        "source": {
+          "quote": "020-69428962",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS393833",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS393833",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Lufthansa Cargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Lufthansa Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Ningbo Hengda Export Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ningbo Hengda Export Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo\nCN",
+          "confidence": 0.95,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo\nCN",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai\nAE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "NBO",
+        "confidence": 0.99,
+        "source": {
+          "quote": "NBO",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "PVG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PVG",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "LH769",
+            "confidence": 0.98,
+            "source": {
+              "quote": "LH769",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-04",
+            "confidence": 0.95,
+            "source": {
+              "quote": "04/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 33,
+        "confidence": 0.99,
+        "source": {
+          "quote": "33",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 3960,
+        "confidence": 0.98,
+        "source": {
+          "quote": "3,960.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 4526.6,
+        "confidence": 0.98,
+        "source": {
+          "quote": "4,526.6 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Ceramic floor tiles",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ceramic floor tiles",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-04",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Executed on 2026-10-04 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"020-69428962\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"020-69428962\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS393833\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS393833\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Lufthansa Cargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Lufthansa Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Ningbo Hengda Export Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ningbo Hengda Export Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\\nCN\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\\nCN\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\\nAE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"NBO\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"NBO\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"PVG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PVG\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"LH769\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"LH769\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-04\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"04/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 33,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"33\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 3960,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"3,960.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 4526.6,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"4,526.6 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Ceramic floor tiles\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ceramic floor tiles\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-04\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-04 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1262,
+    "thinkingTokens": 427
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:13.820Z"
+}

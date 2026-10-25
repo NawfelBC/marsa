@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY8251246", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU7879108", "TCNU5522718"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 127, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 80936,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Port Said, Egypt", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["4709734", "7423316"], "scorer": "setMatch" },
+    "vessel.value": { "value": "ONE OLYMPUS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "419S", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "prepaid", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["8413.70"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

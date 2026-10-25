@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "6f5165f18edbf9684ebca6cb0399ea2edfcd1ab5cb6d66596dc6c2180906c6de",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-14143356",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-14143356",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg\nDE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg\nDE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "MAA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAA",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK877",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EK877",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "23-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 30,
+        "confidence": 0.99,
+        "source": {
+          "quote": "30",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 1350,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,350.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 1860.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,860.6 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Plastic pipes and fittings",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Plastic pipes and fittings",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-23",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Executed on 2026-10-23",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-14143356\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-14143356\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\\nDE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\\nDE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"MAA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAA\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK877\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EK877\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"23-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 30,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"30\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 1350,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,350.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 1860.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,860.6 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Plastic pipes and fittings\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Plastic pipes and fittings\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-23\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-23\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1235,
+    "thinkingTokens": 267
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:47.998Z"
+}

@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "af67ff5b7213808f2bb25c222b6098fb2c621e62d87dac50d72725ff665090fc",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "020-36788706",
+        "confidence": 0.99,
+        "source": {
+          "quote": "020-36788706",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS115881",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS115881",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Lufthansa Cargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Lufthansa Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Sunrise Textiles Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Sunrise Textiles Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+          "confidence": 0.98,
+          "source": {
+            "quote": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "MAA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAA",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "IST",
+        "confidence": 0.99,
+        "source": {
+          "quote": "IST",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "LH803",
+            "confidence": 0.99,
+            "source": {
+              "quote": "LH803",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-04",
+            "confidence": 0.95,
+            "source": {
+              "quote": "04/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 40,
+        "confidence": 0.99,
+        "source": {
+          "quote": "40",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 440,
+        "confidence": 0.99,
+        "source": {
+          "quote": "440.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 513,
+        "confidence": 0.99,
+        "source": {
+          "quote": "513.0 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Plastic pipes and fittings",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Plastic pipes and fittings",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-04",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-04",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"020-36788706\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"020-36788706\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS115881\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS115881\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Lufthansa Cargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Lufthansa Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Sunrise Textiles Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Sunrise Textiles Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"MAA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAA\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"IST\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"IST\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"LH803\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"LH803\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-04\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"04/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 40,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"40\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 440,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"440.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 513,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"513.0 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Plastic pipes and fittings\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Plastic pipes and fittings\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-04\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-04\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1217,
+    "thinkingTokens": 990
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:48.457Z"
+}

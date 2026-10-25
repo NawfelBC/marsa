@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "documents.*.docType": { "value": ["air_waybill"], "scorer": "setMatch", "critical": true },
+    "documents.*.pageStart": { "value": [1], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

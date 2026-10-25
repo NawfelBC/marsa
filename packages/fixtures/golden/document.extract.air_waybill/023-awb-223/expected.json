@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "157-77192220", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 37, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 1369,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "CAI", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "BOM", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 1913.5, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

@@ -69,6 +69,7 @@ export async function runEvalCases(runtime: AiRuntime, options: RunOptions): Pro
         ctx: { tenantId: null, traceId },
         promptKey: options.suite,
         input: c.input as never,
+        files: c.files,
         subject: { type: 'eval', id: c.id },
         overrides: {
           promptVersion: options.promptVersion,

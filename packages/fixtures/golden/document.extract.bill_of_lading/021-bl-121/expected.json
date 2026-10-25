@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "MEDU2336661", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["MSKU1020239"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 939, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 45083.1,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Shanghai, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.seal.value": { "value": ["3579829"], "scorer": "setMatch" },
+    "vessel.value": { "value": "MSC ARINA", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "464S", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["0909.31"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

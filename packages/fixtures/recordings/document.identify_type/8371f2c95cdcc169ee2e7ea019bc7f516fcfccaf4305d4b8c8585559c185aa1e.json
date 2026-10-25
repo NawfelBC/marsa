@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "8371f2c95cdcc169ee2e7ea019bc7f516fcfccaf4305d4b8c8585559c185aa1e",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"an-605.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "arrival_notice",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "ARRIVAL NOTICE",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"arrival_notice\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"ARRIVAL NOTICE\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1278,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:40.593Z"
+}

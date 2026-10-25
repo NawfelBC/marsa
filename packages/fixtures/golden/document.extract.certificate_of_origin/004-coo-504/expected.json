@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "TR", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-5105", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/46477", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

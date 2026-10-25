@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "176-43771873", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 6, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 414,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "PVG", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "CAI", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 417.5, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

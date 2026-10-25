@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "documents.*.docType": {
+      "value": ["delivery_order", "arrival_notice", "bill_of_lading"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "documents.*.pageStart": { "value": [1, 2, 3], "scorer": "setMatch" }
+  },
+  "tags": ["multi"]
+}

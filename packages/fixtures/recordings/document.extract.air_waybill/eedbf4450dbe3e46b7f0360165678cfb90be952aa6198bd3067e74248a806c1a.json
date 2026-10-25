@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "eedbf4450dbe3e46b7f0360165678cfb90be952aa6198bd3067e74248a806c1a",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "020-32112124",
+        "confidence": 0.99,
+        "source": {
+          "quote": "020-32112124",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Lufthansa Cargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Lufthansa Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Shenzhen Brightway Electronics Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shenzhen Brightway Electronics Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Bao An District, Shenzhen",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bao An District, Shenzhen",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "NBO",
+        "confidence": 0.99,
+        "source": {
+          "quote": "NBO",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "CDG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CDG",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "LH170",
+            "confidence": 0.98,
+            "source": {
+              "quote": "LH170",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-11",
+            "confidence": 0.98,
+            "source": {
+              "quote": "11-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 26,
+        "confidence": 0.99,
+        "source": {
+          "quote": "26",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 208,
+        "confidence": 0.99,
+        "source": {
+          "quote": "208.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 228.2,
+        "confidence": 0.99,
+        "source": {
+          "quote": "228.2 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Industrial pumps",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Industrial pumps",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-11",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-11",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"020-32112124\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"020-32112124\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Lufthansa Cargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Lufthansa Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Bao An District, Shenzhen\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bao An District, Shenzhen\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"NBO\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"NBO\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"CDG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CDG\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"LH170\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"LH170\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-11\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"11-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 26,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"26\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 208,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"208.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 228.2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"228.2 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Industrial pumps\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Industrial pumps\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-11\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-11\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1194,
+    "thinkingTokens": 330
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:31.572Z"
+}

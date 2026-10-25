@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "MAEU2391345", "scorer": "normalizedId", "critical": true },
+    "eta.value": { "value": "2026-11-20", "scorer": "exact", "critical": true },
+    "containers.*.number.value": {
+      "value": ["MRKU7823935", "MRKU1602650", "MRKU7589452"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "vessel.value": { "value": "MAERSK ESSEN", "scorer": "fuzzyText" },
+    "freeTimeDays.value": { "value": 7, "scorer": "numeric" }
+  },
+  "tags": ["en"]
+}

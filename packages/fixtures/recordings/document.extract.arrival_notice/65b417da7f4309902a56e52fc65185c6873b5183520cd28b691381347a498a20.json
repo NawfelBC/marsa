@@ -1,0 +1,207 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "65b417da7f4309902a56e52fc65185c6873b5183520cd28b691381347a498a20",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MEDU7083298",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU7083298",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "MSC NOA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC NOA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "431W",
+        "confidence": 0.99,
+        "source": {
+          "quote": "431W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-12",
+        "confidence": 0.99,
+        "source": {
+          "quote": "12-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU9161974",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU9161974",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "6483585",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6483585",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 57,
+            "confidence": 0.99,
+            "source": {
+              "quote": "57",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 1168.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,168.5 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "7 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 618,
+            "confidence": 0.99,
+            "source": {
+              "quote": "618.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 289,
+            "confidence": 0.99,
+            "source": {
+              "quote": "289.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MEDU7083298\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU7083298\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC NOA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC NOA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"431W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"431W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-12\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"12-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU9161974\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU9161974\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"6483585\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6483585\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 57,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"57\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 1168.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,168.5 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"7 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 618.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"618.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 289.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"289.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 1365,
+    "thinkingTokens": 598
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:45.967Z"
+}

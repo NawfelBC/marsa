@@ -33,3 +33,5 @@ export { createAiRuntime } from './runtime';
 export { SMOKE_CASES, type SmokeCase } from './smoke';
 export { replayAiCall, type ReplayOptions, type ReplayResult, type ReplaySource } from './replay';
 export { draftExpectation, Expected } from './eval/golden';
+export { documentConfidence, verifyEvidence, type EvidenceFlag } from './document-checks';
+export { CRITICAL_FIELDS, DOC_TYPES, type DocType } from './schemas/documents';

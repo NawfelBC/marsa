@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-8250", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 126057.93,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [126057.93], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "EXW", "scorer": "exact" },
+    "subtotal.value": { "value": 126057.93, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 882, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 281605, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 270774, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "ONE HARMONY V.554S", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Chennai, India", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

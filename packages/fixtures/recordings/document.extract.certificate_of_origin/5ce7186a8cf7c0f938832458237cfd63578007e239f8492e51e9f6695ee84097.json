@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "5ce7186a8cf7c0f938832458237cfd63578007e239f8492e51e9f6695ee84097",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/25134",
+        "confidence": 0.98,
+        "source": {
+          "quote": "No. COO/2026/25134",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Indian Chamber of Commerce",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Indian Chamber of Commerce",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Shenzhen Brightway Electronics Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shenzhen Brightway Electronics Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Bao An District, Shenzhen",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bao An District, Shenzhen",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "CN",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Country of origin: CN",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Jeddah, Saudi Arabia to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Jeddah, Saudi Arabia to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.98,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "686 crates",
+            "confidence": 0.98,
+            "source": {
+              "quote": "686 crates",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18742,
+            "confidence": 0.98,
+            "source": {
+              "quote": "18,742 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-5443",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-5443",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-03",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 03-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/25134\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"No. COO/2026/25134\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Indian Chamber of Commerce\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Indian Chamber of Commerce\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Bao An District, Shenzhen\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bao An District, Shenzhen\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"CN\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Country of origin: CN\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Jeddah, Saudi Arabia to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Jeddah, Saudi Arabia to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"686 crates\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"686 crates\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18742,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"18,742 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-5443\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-5443\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-03\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 03-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1124,
+    "thinkingTokens": 865
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:58:35.559Z"
+}

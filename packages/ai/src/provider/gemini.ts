@@ -54,7 +54,10 @@ export function mapGeminiError(error: unknown): LlmError {
     if (status >= 500 || /UNAVAILABLE/.test(error.message)) {
       return new LlmError('provider_error', `Gemini error ${status}`, true);
     }
-    return new LlmError('provider_error', `Gemini error ${status}`, false);
+    // Gemini's own words (a schema it cannot use, an unsupported file): the operator needs them, and
+    // they carry no secret (the API key travels in a header, never in the message).
+    const detail = error.message.replace(/key=[^&\s]+/gi, 'key=…').slice(0, 300);
+    return new LlmError('provider_error', `Gemini error ${status}: ${detail}`, false);
   }
   const message = error instanceof Error ? error.message : String(error);
   // Network failures (fetch failed, connection reset) are worth retrying.

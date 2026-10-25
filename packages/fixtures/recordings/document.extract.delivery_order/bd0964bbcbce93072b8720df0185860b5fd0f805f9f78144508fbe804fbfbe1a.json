@@ -1,0 +1,69 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "bd0964bbcbce93072b8720df0185860b5fd0f805f9f78144508fbe804fbfbe1a",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-307220",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-307220",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MAEU5484845",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAEU5484845",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "MRKU8157957",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU8157957",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-25",
+        "confidence": 0.99,
+        "source": {
+          "quote": "25-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Mundra Pipe Traders Pvt Ltd",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra Pipe Traders Pvt Ltd",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Maersk A/S, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Maersk A/S, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-307220\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-307220\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MAEU5484845\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAEU5484845\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"MRKU8157957\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MRKU8157957\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-25\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"25-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"Maersk A/S, Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Maersk A/S, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 422,
+    "thinkingTokens": 430
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:27.158Z"
+}

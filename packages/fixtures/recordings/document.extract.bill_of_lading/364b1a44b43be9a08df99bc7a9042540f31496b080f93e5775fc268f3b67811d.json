@@ -1,0 +1,311 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "364b1a44b43be9a08df99bc7a9042540f31496b080f93e5775fc268f3b67811d",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "HLCU4681840",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HLCU4681840",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Hapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Hapag-Lloyd AG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "BERLIN EXPRESS",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BERLIN EXPRESS",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "401N",
+        "confidence": 0.99,
+        "source": {
+          "quote": "401N",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Qingdao, China",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Qingdao, China",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "HLXU8500180",
+            "confidence": 0.99,
+            "source": {
+              "quote": "HLXU8500180",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "8773124",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8773124",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 598,
+            "confidence": 0.99,
+            "source": {
+              "quote": "598",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 27162,
+            "confidence": 0.99,
+            "source": {
+              "quote": "27,162 KG",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 57.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "57.200 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 598,
+        "confidence": 0.99,
+        "source": {
+          "quote": "598",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "ROLLS",
+        "confidence": 0.95,
+        "source": {
+          "quote": "ROLLS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 27162,
+        "confidence": 0.99,
+        "source": {
+          "quote": "27,162 KG",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 57.2,
+        "confidence": 0.99,
+        "source": {
+          "quote": "57.200 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "598 ROLLS COTTON FABRIC ROLLS\nHS CODE: 5208.12",
+        "confidence": 0.99,
+        "source": {
+          "quote": "598 ROLLS COTTON FABRIC ROLLS\nHS CODE: 5208.12",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "5208.12",
+          "confidence": 0.99,
+          "source": {
+            "quote": "5208.12",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-06",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dubai, 2026-10-06",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-15",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "THREE (3)",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU4681840\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU4681840\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd AG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"BERLIN EXPRESS\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BERLIN EXPRESS\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"401N\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"401N\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Qingdao, China\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Qingdao, China\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"HLXU8500180\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"HLXU8500180\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"8773124\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8773124\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 598,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"598\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 27162,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"27,162 KG\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 57.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"57.200 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 598,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"598\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"ROLLS\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"ROLLS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 27162,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"27,162 KG\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 57.2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"57.200 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"598 ROLLS COTTON FABRIC ROLLS\\nHS CODE: 5208.12\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"598 ROLLS COTTON FABRIC ROLLS\\nHS CODE: 5208.12\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"5208.12\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"5208.12\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-06\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai, 2026-10-06\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-15\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2194,
+    "thinkingTokens": 938
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:03:47.222Z"
+}

@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "documents.*.docType": { "value": ["delivery_order"], "scorer": "setMatch", "critical": true },
+    "documents.*.pageStart": { "value": [1], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

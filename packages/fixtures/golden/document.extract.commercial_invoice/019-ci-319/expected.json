@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "EXP-2026-527", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 63177.92,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [32523.66, 21454.16, 9200.1], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "FOB", "scorer": "exact" },
+    "subtotal.value": { "value": 63177.92, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 23, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 6291, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 6049, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "CMA CGM AMBER V.380E", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Chennai, India", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

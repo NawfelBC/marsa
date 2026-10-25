@@ -1,0 +1,311 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "9cd1e362f96db3a8a5291e784edbd569423734b9f043f4aaa99cdf45196e2518",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "MEDU2336661",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU2336661",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BILL OF LADING\nMSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Sunrise Textiles Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Sunrise Textiles Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+          "confidence": 0.98,
+          "source": {
+            "quote": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC ARINA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC ARINA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "464S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "464S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Shanghai, China",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Shanghai, China",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU1020239",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU1020239",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "3579829",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3579829",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 939,
+            "confidence": 0.98,
+            "source": {
+              "quote": "939",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 45083.1,
+            "confidence": 0.97,
+            "source": {
+              "quote": "45.083,100 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 22.5,
+            "confidence": 0.98,
+            "source": {
+              "quote": "22.500 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 939,
+        "confidence": 0.98,
+        "source": {
+          "quote": "939",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "BAGS",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BAGS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 45083.1,
+        "confidence": 0.97,
+        "source": {
+          "quote": "45.083,100 kg",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 22.5,
+        "confidence": 0.98,
+        "source": {
+          "quote": "22.500 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "939 BAGS DRIED SPICES (CUMIN SEEDS)\nHS CODE: 0909.31",
+        "confidence": 0.98,
+        "source": {
+          "quote": "939 BAGS DRIED SPICES (CUMIN SEEDS)\nHS CODE: 0909.31",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "0909.31",
+          "confidence": 0.99,
+          "source": {
+            "quote": "0909.31",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-06",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai, 06/10/2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-11",
+        "confidence": 0.95,
+        "source": {
+          "quote": "11/10/2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ZERO (0) — SEA WAYBILL",
+          "page": 1
+        }
+      },
+      "notes": "Title states BILL OF LADING while number of originals specifies ZERO (0) — SEA WAYBILL."
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"MEDU2336661\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU2336661\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\\nMSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Sunrise Textiles Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Sunrise Textiles Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC ARINA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC ARINA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"464S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"464S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Shanghai, China\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Shanghai, China\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU1020239\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU1020239\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"3579829\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3579829\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 939,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"939\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 45083.1,\n        \"confidence\": 0.97,\n        \"source\": {\n          \"quote\": \"45.083,100 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 22.5,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"22.500 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 939,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"939\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"BAGS\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BAGS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 45083.1,\n    \"confidence\": 0.97,\n    \"source\": {\n      \"quote\": \"45.083,100 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 22.5,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"22.500 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"939 BAGS DRIED SPICES (CUMIN SEEDS)\\nHS CODE: 0909.31\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"939 BAGS DRIED SPICES (CUMIN SEEDS)\\nHS CODE: 0909.31\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"0909.31\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"0909.31\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-06\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai, 06/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-11\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"11/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ZERO (0) — SEA WAYBILL\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Title states BILL OF LADING while number of originals specifies ZERO (0) — SEA WAYBILL.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2247,
+    "thinkingTokens": 845
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:03:04.326Z"
+}

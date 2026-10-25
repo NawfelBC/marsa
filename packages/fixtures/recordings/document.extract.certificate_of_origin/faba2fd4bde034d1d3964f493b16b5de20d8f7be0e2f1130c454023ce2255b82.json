@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "faba2fd4bde034d1d3964f493b16b5de20d8f7be0e2f1130c454023ce2255b82",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/24039",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/24039",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Riyadh Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Riyadh Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Noor Trading Co.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Noor Trading Co.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Industrial Area 2, Sharjah",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Industrial Area 2, Sharjah",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "EG",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: EG",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.98,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "446 cartons",
+            "confidence": 0.98,
+            "source": {
+              "quote": "446 cartons",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 20226,
+            "confidence": 0.98,
+            "source": {
+              "quote": "20,226 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-1867",
+        "confidence": 0.98,
+        "source": {
+          "quote": "INV-2026-1867",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-06",
+        "confidence": 0.98,
+        "source": {
+          "quote": "06-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": "CHAMBER STAMP",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/24039\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/24039\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Riyadh Chamber\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Riyadh Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Noor Trading Co.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Noor Trading Co.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Industrial Area 2, Sharjah\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Industrial Area 2, Sharjah\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"EG\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: EG\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Wooden dining tables\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Wooden dining tables\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"9403.60\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"9403.60\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"446 cartons\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"446 cartons\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 20226,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"20,226 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-1867\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"INV-2026-1867\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-06\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"06-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CHAMBER STAMP\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1117,
+    "thinkingTokens": 377
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:16.497Z"
+}

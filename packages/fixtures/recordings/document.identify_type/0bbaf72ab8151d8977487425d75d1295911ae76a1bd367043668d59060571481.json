@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "0bbaf72ab8151d8977487425d75d1295911ae76a1bd367043668d59060571481",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"do-705.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "delivery_order",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "DELIVERY ORDER",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"delivery_order\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"DELIVERY ORDER\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1278,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:46.850Z"
+}

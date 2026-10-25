@@ -1,0 +1,207 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "362f73f7c896e7248d67ed90d2a63008b190371051e0bfc121290305960190ac",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MEDU3346094",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU3346094",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "MSC ARINA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC ARINA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "483W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "483W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-18",
+        "confidence": 0.99,
+        "source": {
+          "quote": "18-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU3037117",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU3037117",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "6070801",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6070801",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 330,
+            "confidence": 0.98,
+            "source": {
+              "quote": "330",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 6765,
+            "confidence": 0.99,
+            "source": {
+              "quote": "6,765.0 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 10,
+        "confidence": 0.99,
+        "source": {
+          "quote": "10 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1023,
+            "confidence": 0.98,
+            "source": {
+              "quote": "AED 1,023.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 1,023.00",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 416,
+            "confidence": 0.98,
+            "source": {
+              "quote": "AED 416.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 416.00",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MEDU3346094\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU3346094\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC ARINA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC ARINA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"483W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"483W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-18\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"18-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU3037117\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU3037117\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"6070801\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6070801\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 330,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"330\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 6765,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6,765.0 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 10,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"10 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1023,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"AED 1,023.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 1,023.00\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 416,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"AED 416.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 416.00\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 1390,
+    "thinkingTokens": 1624
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:31.162Z"
+}

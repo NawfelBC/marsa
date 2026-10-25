@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "HLCU1675856", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["HLXU4548817", "HLXU1387787"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 911, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 896349.2,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["5947096", "7296653"], "scorer": "setMatch" },
+    "vessel.value": { "value": "BERLIN EXPRESS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "476S", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "prepaid", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["6907.21"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

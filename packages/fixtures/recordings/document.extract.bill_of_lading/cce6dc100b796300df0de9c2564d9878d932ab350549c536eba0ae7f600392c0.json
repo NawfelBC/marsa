@@ -1,0 +1,312 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "cce6dc100b796300df0de9c2564d9878d932ab350549c536eba0ae7f600392c0",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "MAEU2040868",
+        "confidence": 0.99,
+        "source": {
+          "quote": "B/L NUMBER: MAEU2040868",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Maersk A/S",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Maersk A/S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Maersk A/S",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "AL WATANIA PLASTICS FACTORY",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SHIPPER: AL WATANIA PLASTICS FACTORY",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.9,
+          "source": {
+            "quote": "Riyadh",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "ZENITH SPICES TRADING",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONSIGNEE: ZENITH SPICES TRADING",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.9,
+          "source": {
+            "quote": "Dubai",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "SAME AS CONSIGNEE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "NOTIFY PARTY: SAME AS CONSIGNEE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MAERSK ESSEN",
+        "confidence": 0.98,
+        "source": {
+          "quote": "VESSEL/VOYAGE: MAERSK ESSEN / 445W",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "445W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "445W",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "JEDDAH, SAUDI ARABIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: JEDDAH, SAUDI ARABIA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MRKU6130160",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CONTAINER: MRKU6130160",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "8174223",
+            "confidence": 0.98,
+            "source": {
+              "quote": "SEAL 8174223",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 148,
+            "confidence": 0.95,
+            "source": {
+              "quote": "148 BUNDLES",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18812.7,
+            "confidence": 0.95,
+            "source": {
+              "quote": "18,812.700 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 148,
+        "confidence": 0.98,
+        "source": {
+          "quote": "148 BUNDLES",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "BUNDLES",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BUNDLES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 18812.7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "GROSS WEIGHT: 18,812.700 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 19.3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEASUREMENT: 19.300 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "PLASTIC PIPES AND FITTINGS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "148 BUNDLES PLASTIC PIPES AND FITTINGS",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "3917.23",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS 3917.23",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-28",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ISSUED 28-OCT-2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-17",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ON BOARD 17-OCT-2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ORIGINALS: 0",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"MAEU2040868\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"B/L NUMBER: MAEU2040868\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Maersk A/S\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Maersk A/S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Maersk A/S\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"AL WATANIA PLASTICS FACTORY\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SHIPPER: AL WATANIA PLASTICS FACTORY\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.9,\n      \"source\": {\n        \"quote\": \"Riyadh\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"ZENITH SPICES TRADING\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONSIGNEE: ZENITH SPICES TRADING\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.9,\n      \"source\": {\n        \"quote\": \"Dubai\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"SAME AS CONSIGNEE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"NOTIFY PARTY: SAME AS CONSIGNEE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MAERSK ESSEN\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"VESSEL/VOYAGE: MAERSK ESSEN / 445W\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"445W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"445W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"JEDDAH, SAUDI ARABIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: JEDDAH, SAUDI ARABIA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MRKU6130160\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CONTAINER: MRKU6130160\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"8174223\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"SEAL 8174223\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 148,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"148 BUNDLES\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18812.7,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"18,812.700 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 148,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"148 BUNDLES\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"BUNDLES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BUNDLES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 18812.7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"GROSS WEIGHT: 18,812.700 KGS\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 19.3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEASUREMENT: 19.300 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"PLASTIC PIPES AND FITTINGS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"148 BUNDLES PLASTIC PIPES AND FITTINGS\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"3917.23\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS 3917.23\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-28\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ISSUED 28-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-17\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ON BOARD 17-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ORIGINALS: 0\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2258,
+    "thinkingTokens": 932,
+    "cachedTokens": 1223
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:43.500Z"
+}

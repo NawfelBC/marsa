@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "2256c377aa8bfa1a78fb18f8227b5d3934ffc067b8f44a2d47d1ab5c689b8fd0",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/86409",
+        "confidence": 0.99,
+        "source": {
+          "quote": "COO/2026/86409",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Al Watania Plastics Factory",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Watania Plastics Factory",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "SA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Country of origin: SA",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Jeddah, Saudi Arabia to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Jeddah, Saudi Arabia to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "125 bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "125 bundles",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 944,
+            "confidence": 0.99,
+            "source": {
+              "quote": "944 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-1470",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice reference: INV-2026-1470",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-08",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Issued 08-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/86409\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"COO/2026/86409\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Al Watania Plastics Factory\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Watania Plastics Factory\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"SA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Country of origin: SA\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Jeddah, Saudi Arabia to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Jeddah, Saudi Arabia to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"125 bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"125 bundles\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 944,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"944 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-1470\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-1470\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-08\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Issued 08-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1105,
+    "thinkingTokens": 930
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:59.816Z"
+}

@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "a0c02b3d4038d73f50b7675fa612fc5a28db9f8a1379486dc80538403f2cdcfb",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "EXP-2026-7870",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXP-2026-7870",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-13",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-13",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Al Watania Plastics Factory",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Watania Plastics Factory",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC NOA V.454E",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC NOA V.454E",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Chennai, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Chennai, India",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EUR",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CFR",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.98,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 292,
+            "confidence": 0.98,
+            "source": {
+              "quote": "292",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.98,
+            "source": {
+              "quote": "rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 895.91,
+            "confidence": 0.98,
+            "source": {
+              "quote": "895.91",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 261605.72,
+            "confidence": 0.98,
+            "source": {
+              "quote": "261,605.72",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.98,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 261605.72,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Subtotal 261,605.72",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 2014.29,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Freight 2,014.29",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 263620.01,
+        "confidence": 0.98,
+        "source": {
+          "quote": "TOTAL EUR 263,620.01",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 425,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Packages: 425",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 77792,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Gross weight: 77,792.0 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 74800,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Net weight: 74,800.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"EXP-2026-7870\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXP-2026-7870\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-13\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-13\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Al Watania Plastics Factory\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Watania Plastics Factory\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC NOA V.454E\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC NOA V.454E\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Chennai, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Chennai, India\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 292,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"292\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 895.91,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"895.91\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 261605.72,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"261,605.72\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 261605.72,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Subtotal 261,605.72\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 2014.29,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Freight 2,014.29\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 263620.01,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"TOTAL EUR 263,620.01\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 425,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Packages: 425\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 77792,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Gross weight: 77,792.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 74800,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Net weight: 74,800.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2039,
+    "thinkingTokens": 965
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:11:43.063Z"
+}

@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "doNumber.value": { "value": "DO-508144", "scorer": "normalizedId", "critical": true },
+    "blNumber.value": { "value": "CMDU9337705", "scorer": "normalizedId", "critical": true },
+    "containers.*.value": { "value": ["CMAU2642046", "CMAU5920578", "CMAU8075546"], "scorer": "setMatch" },
+    "validUntil.value": { "value": "2026-11-25", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

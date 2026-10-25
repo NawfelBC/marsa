@@ -1,0 +1,18 @@
+{
+  "docType": "packing_list",
+  "fields": {
+    "totals.packages.value": { "value": 42, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 18040,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 17860, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU4821930"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  }
+}

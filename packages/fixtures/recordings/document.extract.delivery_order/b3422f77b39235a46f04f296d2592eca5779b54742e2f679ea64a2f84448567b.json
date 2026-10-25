@@ -1,0 +1,85 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "b3422f77b39235a46f04f296d2592eca5779b54742e2f679ea64a2f84448567b",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-533330",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-533330",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "ONEY7695978",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONEY7695978",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "TCNU7554210",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU7554210",
+            "page": 1
+          }
+        },
+        {
+          "value": "TCNU9809922",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU9809922",
+            "page": 1
+          }
+        },
+        {
+          "value": "TCNU1301160",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU1301160",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-09",
+        "confidence": 0.99,
+        "source": {
+          "quote": "09-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Zenith Spices Trading",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Zenith Spices Trading",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Ocean Network Express, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ocean Network Express, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-533330\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-533330\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"ONEY7695978\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONEY7695978\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"TCNU7554210\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU7554210\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"TCNU9809922\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU9809922\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"TCNU1301160\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU1301160\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-09\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"09-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Zenith Spices Trading\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Zenith Spices Trading\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"Ocean Network Express, Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ocean Network Express, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 552,
+    "thinkingTokens": 715
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:46.051Z"
+}

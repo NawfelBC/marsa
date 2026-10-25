@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "ea3e75e25c4fd48761ef871488e187a633cb2ecc91beef96cb9216ab173a0251",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-952",
+        "confidence": 0.98,
+        "source": {
+          "quote": "INV-2026-952",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-17",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-17",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Qingdao Fine Furniture Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Qingdao Fine Furniture Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "201 Huangdao Industrial Park, Qingdao",
+          "confidence": 0.95,
+          "source": {
+            "quote": "201 Huangdao Industrial Park, Qingdao",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Al Noor Trading Co.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Noor Trading Co.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Industrial Area 2, Sharjah",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Industrial Area 2, Sharjah",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.95,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "CMA CGM AMBER V.837S",
+        "confidence": 0.95,
+        "source": {
+          "quote": "CMA CGM AMBER V.837S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Nhava Sheva, India",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Nhava Sheva, India",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.98,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "EXW",
+        "confidence": 0.98,
+        "source": {
+          "quote": "EXW",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.95,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.95,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 363,
+            "confidence": 0.95,
+            "source": {
+              "quote": "363 rolls",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.95,
+            "source": {
+              "quote": "rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 828.85,
+            "confidence": 0.95,
+            "source": {
+              "quote": "828.85",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 300872.55,
+            "confidence": 0.95,
+            "source": {
+              "quote": "300,872.55",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.95,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 300872.55,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Subtotal 300,872.55",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 300872.55,
+        "confidence": 0.98,
+        "source": {
+          "quote": "TOTAL USD 300,872.55",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 712,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Packages: 712",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 154019.8,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Gross weight: 154,019.8 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 148096,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Net weight: 148,096.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-952\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"INV-2026-952\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-17\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-17\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Qingdao Fine Furniture Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Qingdao Fine Furniture Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"201 Huangdao Industrial Park, Qingdao\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"201 Huangdao Industrial Park, Qingdao\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Al Noor Trading Co.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Noor Trading Co.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Industrial Area 2, Sharjah\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Industrial Area 2, Sharjah\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"CMA CGM AMBER V.837S\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CMA CGM AMBER V.837S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Nhava Sheva, India\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Nhava Sheva, India\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"EXW\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"EXW\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 363,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"363 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 828.85,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"828.85\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 300872.55,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"300,872.55\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 300872.55,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Subtotal 300,872.55\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 300872.55,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"TOTAL USD 300,872.55\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 712,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Packages: 712\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 154019.8,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Gross weight: 154,019.8 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 148096.0,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Net weight: 148,096.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2039,
+    "thinkingTokens": 5548
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:14:44.655Z"
+}

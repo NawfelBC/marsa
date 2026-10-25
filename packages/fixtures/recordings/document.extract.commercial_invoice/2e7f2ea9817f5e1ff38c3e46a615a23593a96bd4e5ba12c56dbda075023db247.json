@@ -1,0 +1,527 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "2e7f2ea9817f5e1ff38c3e46a615a23593a96bd4e5ba12c56dbda075023db247",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "EXP-2026-4010",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXP-2026-4010",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-27",
+        "confidence": 0.99,
+        "source": {
+          "quote": "27-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Ningbo Hengda Export Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Ningbo Hengda Export Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "ZENITH SPICES TRADING",
+          "confidence": 0.98,
+          "source": {
+            "quote": "NOTIFY: ZENITH SPICES TRADING",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MAERSK ESSEN V.822S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAERSK ESSEN V.822S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "NINGBO, CHINA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "NINGBO, CHINA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EUR",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CIF",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 13,
+            "confidence": 0.99,
+            "source": {
+              "quote": "13",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.99,
+            "source": {
+              "quote": "crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 768.04,
+            "confidence": 0.99,
+            "source": {
+              "quote": "768.04",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 9984.52,
+            "confidence": 0.99,
+            "source": {
+              "quote": "9,984.52",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 256,
+            "confidence": 0.99,
+            "source": {
+              "quote": "256",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 116.98,
+            "confidence": 0.99,
+            "source": {
+              "quote": "116.98",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 29946.88,
+            "confidence": 0.99,
+            "source": {
+              "quote": "29,946.88",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 409,
+            "confidence": 0.99,
+            "source": {
+              "quote": "409",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 391.62,
+            "confidence": 0.99,
+            "source": {
+              "quote": "391.62",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 160172.58,
+            "confidence": 0.99,
+            "source": {
+              "quote": "160,172.58",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 202,
+            "confidence": 0.99,
+            "source": {
+              "quote": "202",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 795.55,
+            "confidence": 0.99,
+            "source": {
+              "quote": "795.55",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 160701.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "160,701.10",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 196,
+            "confidence": 0.99,
+            "source": {
+              "quote": "196",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 518.43,
+            "confidence": 0.99,
+            "source": {
+              "quote": "518.43",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 101612.28,
+            "confidence": 0.99,
+            "source": {
+              "quote": "101,612.28",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 462417.36,
+        "confidence": 0.99,
+        "source": {
+          "quote": "462,417.36",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1964.13,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,964.13",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 1387.25,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,387.25",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 465768.74,
+        "confidence": 0.99,
+        "source": {
+          "quote": "465,768.74",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 584,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 584",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 140300.2,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 140,300.2 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 134904,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 134,904.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"EXP-2026-4010\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXP-2026-4010\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"27-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Ningbo Hengda Export Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Ningbo Hengda Export Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"ZENITH SPICES TRADING\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"NOTIFY: ZENITH SPICES TRADING\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MAERSK ESSEN V.822S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAERSK ESSEN V.822S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"NINGBO, CHINA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"NINGBO, CHINA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CIF\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 13,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"13\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 768.04,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"768.04\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 9984.52,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9,984.52\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 256,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"256\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 116.98,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"116.98\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 29946.88,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"29,946.88\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 409,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"409\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 391.62,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"391.62\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 160172.58,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"160,172.58\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 202,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"202\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 795.55,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"795.55\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 160701.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"160,701.10\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 196,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"196\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 518.43,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"518.43\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 101612.28,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"101,612.28\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 462417.36,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"462,417.36\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1964.13,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,964.13\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 1387.25,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,387.25\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 465768.74,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"465,768.74\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 584,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 584\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 140300.2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 140,300.2 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 134904.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 134,904.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3775,
+    "thinkingTokens": 608
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:10:03.138Z"
+}

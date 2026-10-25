@@ -1,0 +1,311 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "6c00f31d917ca7f2292ed96e3d12e5a4b2f122d52d40c703a3db5f95b017d6ed",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "ONEY7948450",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONEY7948450",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BILL OF LADING\nOcean Network Express",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Ocean Network Express",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ocean Network Express",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg\nDE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg\nDE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat\nIN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat\nIN",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "ONE HARMONY",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONE HARMONY",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "442E",
+        "confidence": 0.99,
+        "source": {
+          "quote": "442E",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Hamburg, Germany",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hamburg, Germany",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "TCNU5531200",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TCNU5531200",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "5900738",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5900738",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 729,
+            "confidence": 0.99,
+            "source": {
+              "quote": "729",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 434148.1,
+            "confidence": 0.95,
+            "source": {
+              "quote": "434.148,100 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 38.3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "38.300 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 729,
+        "confidence": 0.99,
+        "source": {
+          "quote": "729",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "CRATES",
+        "confidence": 0.95,
+        "source": {
+          "quote": "CRATES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 434148.1,
+        "confidence": 0.95,
+        "source": {
+          "quote": "434.148,100 kg",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 38.3,
+        "confidence": 0.98,
+        "source": {
+          "quote": "38.300 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "729 CRATES INDUSTRIAL PUMPS\nHS CODE: 8413.70",
+        "confidence": 0.98,
+        "source": {
+          "quote": "729 CRATES INDUSTRIAL PUMPS\nHS CODE: 8413.70",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "8413.70",
+          "confidence": 0.99,
+          "source": {
+            "quote": "8413.70",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-07",
+        "confidence": 0.95,
+        "source": {
+          "quote": "07/10/2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-20",
+        "confidence": 0.99,
+        "source": {
+          "quote": "20/10/2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "THREE (3)",
+          "page": 1
+        }
+      },
+      "notes": "Gross weight printed as 434.148,100 kg (434,148.1 kg), which exceeds normal payload limits for a standard 20GP container."
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"ONEY7948450\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONEY7948450\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\\nOcean Network Express\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Ocean Network Express\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ocean Network Express\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\\nDE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\\nDE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\\nIN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\\nIN\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"ONE HARMONY\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONE HARMONY\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"442E\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"442E\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Hamburg, Germany\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hamburg, Germany\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"TCNU5531200\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TCNU5531200\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"5900738\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5900738\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 729,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"729\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 434148.1,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"434.148,100 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 38.3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"38.300 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 729,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"729\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"CRATES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CRATES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 434148.1,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"434.148,100 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 38.3,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"38.300 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"729 CRATES INDUSTRIAL PUMPS\\nHS CODE: 8413.70\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"729 CRATES INDUSTRIAL PUMPS\\nHS CODE: 8413.70\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"8413.70\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"8413.70\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-07\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"07/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-20\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"20/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Gross weight printed as 434.148,100 kg (434,148.1 kg), which exceeds normal payload limits for a standard 20GP container.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2275,
+    "thinkingTokens": 787
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:54.260Z"
+}

@@ -1,0 +1,44 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "bebac14180f23ac38db5905d2369b0fc0dc39eb600575afc888aa1d93be54d9a",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"multi-5.pdf\",\"pageCount\":3}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "packing_list",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "PACKING LIST",
+          "confidence": 1
+        },
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "COMMERCIAL INVOICE",
+          "confidence": 1
+        },
+        {
+          "docType": "certificate_of_origin",
+          "pageStart": 3,
+          "pageEnd": 3,
+          "isDraft": false,
+          "title": "CERTIFICATE OF ORIGIN",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"packing_list\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"PACKING LIST\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"COMMERCIAL INVOICE\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"certificate_of_origin\",\n      \"pageStart\": 3,\n      \"pageEnd\": 3,\n      \"isDraft\": false,\n      \"title\": \"CERTIFICATE OF ORIGIN\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2340,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:55:01.303Z"
+}

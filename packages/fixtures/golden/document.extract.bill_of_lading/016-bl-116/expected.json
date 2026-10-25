@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY7701081", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU1210650", "TCNU6942741"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 406, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 21221.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["7330150", "8638250"], "scorer": "setMatch" },
+    "vessel.value": { "value": "ONE OLYMPUS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "473N", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["0909.31"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

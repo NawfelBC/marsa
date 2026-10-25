@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "CI-2026-7406", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 604249.65,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [334385.75, 4493.89, 261795.28],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 600674.92, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 162, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 38413.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 36936, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en"]
+}

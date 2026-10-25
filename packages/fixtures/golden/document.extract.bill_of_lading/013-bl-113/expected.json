@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "HLCU7852828", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["HLXU2188408"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 569, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 66126.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": {
+      "value": "Shenzhen Brightway Electronics Co., Ltd.",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "consignee.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.seal.value": { "value": ["5456605"], "scorer": "setMatch" },
+    "vessel.value": { "value": "AL ZUBARA", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "427N", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["3917.23"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

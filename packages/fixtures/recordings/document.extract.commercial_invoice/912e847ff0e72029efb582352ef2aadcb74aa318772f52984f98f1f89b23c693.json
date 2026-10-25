@@ -1,0 +1,353 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "912e847ff0e72029efb582352ef2aadcb74aa318772f52984f98f1f89b23c693",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "EXP-2026-5901",
+        "confidence": 0.99,
+        "source": {
+          "quote": "No. EXP-2026-5901",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-19",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date: 19-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MAERSK ESSEN V.131N",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MAERSK ESSEN V.131N",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Dammam, Saudi Arabia",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dammam, Saudi Arabia",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "FOB",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FOB",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Welded steel pipes",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Welded steel pipes",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.98,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 126,
+            "confidence": 0.98,
+            "source": {
+              "quote": "126 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 617.14,
+            "confidence": 0.98,
+            "source": {
+              "quote": "617.14",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 77759.64,
+            "confidence": 0.98,
+            "source": {
+              "quote": "77,759.64",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.98,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.98,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 104,
+            "confidence": 0.98,
+            "source": {
+              "quote": "104 cartons",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.98,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 46.96,
+            "confidence": 0.98,
+            "source": {
+              "quote": "46.96",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 4883.84,
+            "confidence": 0.98,
+            "source": {
+              "quote": "4,883.84",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.98,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 82643.48,
+        "confidence": 0.99,
+        "source": {
+          "quote": "82,643.48",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 82643.48,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 82,643.48",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 326,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 326",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 88150.4,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 88,150.4 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 84760,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 84,760.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"EXP-2026-5901\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"No. EXP-2026-5901\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date: 19-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MAERSK ESSEN V.131N\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MAERSK ESSEN V.131N\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Dammam, Saudi Arabia\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dammam, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"FOB\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FOB\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Welded steel pipes\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Welded steel pipes\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 126,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"126 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 617.14,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"617.14\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 77759.64,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"77,759.64\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 104,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"104 cartons\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 46.96,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"46.96\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 4883.84,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"4,883.84\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 82643.48,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"82,643.48\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 82643.48,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 82,643.48\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 326,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 326\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 88150.4,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 88,150.4 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 84760,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 84,760.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2448,
+    "thinkingTokens": 1225
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:13:19.505Z"
+}

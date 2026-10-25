@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 942, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 903312,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 877002, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["CMAU8922527"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

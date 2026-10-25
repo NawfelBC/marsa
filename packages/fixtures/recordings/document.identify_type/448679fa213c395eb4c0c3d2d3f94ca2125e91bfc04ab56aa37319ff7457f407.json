@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "448679fa213c395eb4c0c3d2d3f94ca2125e91bfc04ab56aa37319ff7457f407",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"awb-225.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "air_waybill",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "AIR WAYBILL",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"air_waybill\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"AIR WAYBILL\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1279,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:19.909Z"
+}

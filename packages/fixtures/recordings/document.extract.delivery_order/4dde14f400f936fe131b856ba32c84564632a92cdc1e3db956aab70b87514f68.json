@@ -1,0 +1,69 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "4dde14f400f936fe131b856ba32c84564632a92cdc1e3db956aab70b87514f68",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-184086",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-184086",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MAEU7457725",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAEU7457725",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "MRKU3291095",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU3291095",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-19",
+        "confidence": 0.99,
+        "source": {
+          "quote": "19-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Orient Furniture Trading LLC",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Orient Furniture Trading LLC",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Maersk A/S, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Maersk A/S, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\"doNumber\":{\"value\":\"DO-184086\",\"confidence\":0.99,\"source\":{\"quote\":\"DO-184086\",\"page\":1}},\"blNumber\":{\"value\":\"MAEU7457725\",\"confidence\":0.99,\"source\":{\"quote\":\"MAEU7457725\",\"page\":1}},\"containers\":[{\"value\":\"MRKU3291095\",\"confidence\":0.99,\"source\":{\"quote\":\"MRKU3291095\",\"page\":1}}],\"validUntil\":{\"value\":\"2026-11-19\",\"confidence\":0.99,\"source\":{\"quote\":\"19-NOV-2026\",\"page\":1}},\"issuedTo\":{\"value\":\"Orient Furniture Trading LLC\",\"confidence\":0.98,\"source\":{\"quote\":\"Orient Furniture Trading LLC\",\"page\":1}},\"releasingParty\":{\"value\":\"Maersk A/S, Jebel Ali\",\"confidence\":0.98,\"source\":{\"quote\":\"Maersk A/S, Jebel Ali\",\"page\":1}},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 240,
+    "thinkingTokens": 595
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:02.686Z"
+}

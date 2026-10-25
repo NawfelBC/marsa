@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "CMDU3362450", "scorer": "normalizedId", "critical": true },
+    "eta.value": { "value": "2026-11-28", "scorer": "exact", "critical": true },
+    "containers.*.number.value": { "value": ["CMAU1426952"], "scorer": "setMatch", "critical": true },
+    "vessel.value": { "value": "CMA CGM TIGRIS", "scorer": "fuzzyText" },
+    "freeTimeDays.value": { "value": 4, "scorer": "numeric" }
+  },
+  "tags": ["en"]
+}

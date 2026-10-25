@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "176-52567222", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 30, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 690,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "CAI", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "RUH", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 752.9, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

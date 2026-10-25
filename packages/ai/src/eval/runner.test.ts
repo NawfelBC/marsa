@@ -42,6 +42,19 @@ describe('actualValue', () => {
     expect(actualValue(out, 'a.c.d')).toBeUndefined();
     expect(actualValue(null, 'x')).toBeUndefined();
   });
+
+  it('maps over lists with *', () => {
+    const out = {
+      containers: [
+        { number: { value: 'MSKU4821930', confidence: 0.9 } },
+        { number: { value: 'TGHU8452112', confidence: 0.8 } },
+      ],
+      shipper: { name: { value: 'Gulf Steel Works LLC' } },
+    };
+    expect(actualValue(out, 'containers.*.number.value')).toEqual(['MSKU4821930', 'TGHU8452112']);
+    expect(actualValue(out, 'shipper.name.value')).toBe('Gulf Steel Works LLC');
+    expect(actualValue({ containers: null }, 'containers.*.number.value')).toBeUndefined();
+  });
 });
 
 describe('summarize (10-testing §4.3)', () => {

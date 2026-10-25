@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "020-19984591", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 14, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 196,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "BOM", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "LHR", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 242.7, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Chennai Fresh Exports", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "020-49846882", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 34, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 442,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "BOM", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "CDG", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 603.2, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Qingdao Fine Furniture Co., Ltd.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

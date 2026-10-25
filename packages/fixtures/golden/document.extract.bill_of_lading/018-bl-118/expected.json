@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "MEDU1548824", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["MSKU2305724"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 8, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 533.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": {
+      "value": "Qingdao Fine Furniture Co., Ltd.",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "consignee.name.value": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "portOfLoading.value": { "value": "Ambarli, Turkey", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["7452095"], "scorer": "setMatch" },
+    "vessel.value": { "value": "MSC TESSA", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "425W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["9403.60"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

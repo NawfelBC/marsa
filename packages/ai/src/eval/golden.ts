@@ -1,6 +1,8 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
+import type { LlmFile } from '../provider/types';
 import type { FieldExpectation } from './scorers';
 
 // Golden cases on disk (packages/fixtures/golden/<promptKey>/<caseId>/) and from the console (eval_cases).
@@ -23,6 +25,32 @@ export interface GoldenCase {
   fields: Record<string, FieldExpectation>;
   tags: string[];
   source: 'repo' | 'console';
+  /** Input files (a document to read), from the case's `files/` folder in name order. */
+  files?: LlmFile[];
+}
+
+const MIME: Record<string, string> = {
+  pdf: 'application/pdf',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+};
+
+function caseFiles(dir: string): LlmFile[] | undefined {
+  const filesDir = join(dir, 'files');
+  if (!existsSync(filesDir)) return undefined;
+  return readdirSync(filesDir)
+    .sort()
+    .map((name) => {
+      const bytes = new Uint8Array(readFileSync(join(filesDir, name)));
+      return {
+        fileId: `golden:${name}`,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        mimeType: MIME[name.split('.').pop()!.toLowerCase()] ?? 'application/octet-stream',
+        bytes: async () => bytes,
+      };
+    });
 }
 
 /** The golden-set root: packages/fixtures/golden in the workspace. */
@@ -52,20 +80,25 @@ export function loadGoldenSuite(root: string, promptKey: string): GoldenCase[] {
         fields: expected.fields,
         tags: expected.tags,
         source: 'repo' as const,
+        files: caseFiles(join(dir, id)),
       };
     });
 }
 
 /**
- * The model's value for an expected field: a dot path into the output. For a list of objects with a
- * `value` (references), the list of values.
+ * The model's value for an expected field: a dot path into the output. `*` maps over a list
+ * (`containers.*.number.value` → every container number). For a list of objects with a `value`
+ * (references), the list of values.
  */
 export function actualValue(output: unknown, path: string): unknown {
-  let current: unknown = output;
-  for (const key of path.split('.')) {
+  const walk = (current: unknown, keys: string[]): unknown => {
+    if (keys.length === 0) return current;
+    const [key, ...rest] = keys as [string, ...string[]];
+    if (key === '*') return Array.isArray(current) ? current.map((item) => walk(item, rest)) : undefined;
     if (current === null || typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[key];
-  }
+    return walk((current as Record<string, unknown>)[key], rest);
+  };
+  const current = walk(output, path.split('.'));
   if (Array.isArray(current) && current.every((v) => v && typeof v === 'object' && 'value' in v)) {
     return current.map((v) => (v as { value: unknown }).value);
   }

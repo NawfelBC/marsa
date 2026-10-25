@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "4711332de3b9d60a7bedd2235f871faa013a0214cc40298612e29717d6e4e4f5",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-28129916",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-28129916",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS764882",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS764882",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Istanbul Ceramic Tiles A.S.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Istanbul Ceramic Tiles A.S.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "TR",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TR",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "CDG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CDG",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "PVG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PVG",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK53",
+            "confidence": 0.98,
+            "source": {
+              "quote": "EK53 / 23/10/2026",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-23",
+            "confidence": 0.98,
+            "source": {
+              "quote": "EK53 / 23/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "5",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 195,
+        "confidence": 0.99,
+        "source": {
+          "quote": "195.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 217.4,
+        "confidence": 0.99,
+        "source": {
+          "quote": "217.4 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Dried spices (cumin seeds)",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dried spices (cumin seeds)",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-23",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Executed on 2026-10-23 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-28129916\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-28129916\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS764882\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS764882\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Istanbul Ceramic Tiles A.S.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Istanbul Ceramic Tiles A.S.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"TR\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TR\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"CDG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CDG\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"PVG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PVG\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK53\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"EK53 / 23/10/2026\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-23\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"EK53 / 23/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"5\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 195,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"195.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 217.4,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"217.4 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Dried spices (cumin seeds)\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dried spices (cumin seeds)\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Charges: COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-23\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-23 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1258,
+    "thinkingTokens": 902
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:58:20.696Z"
+}

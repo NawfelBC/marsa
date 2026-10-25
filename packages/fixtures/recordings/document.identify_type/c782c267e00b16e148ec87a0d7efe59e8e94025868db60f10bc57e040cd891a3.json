@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "c782c267e00b16e148ec87a0d7efe59e8e94025868db60f10bc57e040cd891a3",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"ci-ar-332.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "COMMERCIAL INVOICE تجارية فاتورة",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"COMMERCIAL INVOICE تجارية فاتورة\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1280,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:25.519Z"
+}

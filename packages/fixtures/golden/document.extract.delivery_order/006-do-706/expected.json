@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "doNumber.value": { "value": "DO-184086", "scorer": "normalizedId", "critical": true },
+    "blNumber.value": { "value": "MAEU7457725", "scorer": "normalizedId", "critical": true },
+    "containers.*.value": { "value": ["MRKU3291095"], "scorer": "setMatch" },
+    "validUntil.value": { "value": "2026-11-19", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

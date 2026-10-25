@@ -1,0 +1,243 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "b7d8b029b9fd03c013933d3937380416463eeefd6ce84b239261368d8558ff27",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-7361",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ref. PL-7361",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-07",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-07",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Chennai Fresh Exports",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Chennai Fresh Exports",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "45 Ennore High Road, Chennai",
+          "confidence": 0.99,
+          "source": {
+            "quote": "45 Ennore High Road, Chennai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "OF/01",
+            "confidence": 0.99,
+            "source": {
+              "quote": "OF/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "ROLLS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "ROLLS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 173,
+            "confidence": 0.99,
+            "source": {
+              "quote": "173 ROLLS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 7888.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "7,888.8",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8125.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8,125.5",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 173,
+          "confidence": 0.99,
+          "source": {
+            "quote": "173",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 7888.8,
+          "confidence": 0.99,
+          "source": {
+            "quote": "7,888.8",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 8125.5,
+          "confidence": 0.99,
+          "source": {
+            "quote": "8,125.5",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 23.7,
+          "confidence": 0.99,
+          "source": {
+            "quote": "Total volume: 23.700 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU3843825",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU3843825",
+            "page": 1
+          }
+        },
+        {
+          "value": "MRKU4666447",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU4666447",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "5955813",
+          "confidence": 0.99,
+          "source": {
+            "quote": "seal 5955813",
+            "page": 1
+          }
+        },
+        {
+          "value": "8111861",
+          "confidence": 0.99,
+          "source": {
+            "quote": "seal 8111861",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-7361\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ref. PL-7361\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-07\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-07\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Chennai Fresh Exports\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Chennai Fresh Exports\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"45 Ennore High Road, Chennai\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"45 Ennore High Road, Chennai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"OF/01\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"OF/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"ROLLS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"ROLLS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 173,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"173 ROLLS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 7888.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7,888.8\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8125.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8,125.5\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 173,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"173\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 7888.8,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"7,888.8\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 8125.5,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"8,125.5\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 23.7,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Total volume: 23.700 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU3843825\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MRKU3843825\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MRKU4666447\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MRKU4666447\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"5955813\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"seal 5955813\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"8111861\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"seal 8111861\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1628,
+    "thinkingTokens": 263
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:08:11.422Z"
+}

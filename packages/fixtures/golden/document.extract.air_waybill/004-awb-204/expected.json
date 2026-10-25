@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "157-43836295", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 10, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 420,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "BOM", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "LHR", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 518.6, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "prepaid", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

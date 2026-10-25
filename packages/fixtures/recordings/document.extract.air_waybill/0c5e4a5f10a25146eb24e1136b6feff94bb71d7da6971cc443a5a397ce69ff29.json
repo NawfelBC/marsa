@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "0c5e4a5f10a25146eb24e1136b6feff94bb71d7da6971cc443a5a397ce69ff29",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "020-19984591",
+        "confidence": 0.99,
+        "source": {
+          "quote": "020-19984591",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Lufthansa Cargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Lufthansa Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Chennai Fresh Exports",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Chennai Fresh Exports",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "45 Ennore High Road, Chennai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "45 Ennore High Road, Chennai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "LHR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "LHR",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "LH365",
+            "confidence": 0.99,
+            "source": {
+              "quote": "LH365",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-08",
+            "confidence": 0.99,
+            "source": {
+              "quote": "08-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 14,
+        "confidence": 0.99,
+        "source": {
+          "quote": "14",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 196,
+        "confidence": 0.99,
+        "source": {
+          "quote": "196.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 242.7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "242.7 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Dried spices (cumin seeds)",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dried spices (cumin seeds)",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-08",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Executed on 2026-10-08 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"020-19984591\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"020-19984591\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Lufthansa Cargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Lufthansa Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Chennai Fresh Exports\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Chennai Fresh Exports\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"45 Ennore High Road, Chennai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"45 Ennore High Road, Chennai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"LHR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"LHR\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"LH365\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"LH365\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-08\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"08-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 14,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"14\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 196,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"196.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 242.7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"242.7 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Dried spices (cumin seeds)\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dried spices (cumin seeds)\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Charges: COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-08\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-08 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1208,
+    "thinkingTokens": 1188
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:11.134Z"
+}

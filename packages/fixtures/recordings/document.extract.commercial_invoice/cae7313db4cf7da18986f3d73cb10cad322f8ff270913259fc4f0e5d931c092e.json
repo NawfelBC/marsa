@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "cae7313db4cf7da18986f3d73cb10cad322f8ff270913259fc4f0e5d931c092e",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-8250",
+        "confidence": 0.99,
+        "source": {
+          "quote": "No. INV-2026-8250",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-06",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date: 06-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Sunrise Textiles Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Sunrise Textiles Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+          "confidence": 0.98,
+          "source": {
+            "quote": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.85,
+          "source": {
+            "quote": "Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Unit 12, Dubai Textile City, Dubai\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Unit 12, Dubai Textile City, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "ONE HARMONY V.554S",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ONE HARMONY V.554S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Chennai, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Chennai, India",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "EXW",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXW",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.98,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 237,
+            "confidence": 0.98,
+            "source": {
+              "quote": "237 crates",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.98,
+            "source": {
+              "quote": "crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 531.89,
+            "confidence": 0.98,
+            "source": {
+              "quote": "531.89",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 126057.93,
+            "confidence": 0.98,
+            "source": {
+              "quote": "126,057.93",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.95,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 126057.93,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Subtotal 126,057.93",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 126057.93,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 126,057.93",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 882,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Packages: 882",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 281605,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Gross weight: 281,605.0 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 270774,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Net weight: 270,774.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Total packages stated as 882 does not match line item quantity of 237 crates."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-8250\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"No. INV-2026-8250\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-06\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date: 06-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Sunrise Textiles Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Sunrise Textiles Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.85,\n      \"source\": {\n        \"quote\": \"Bhiwandi, Maharashtra\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Unit 12, Dubai Textile City, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Unit 12, Dubai Textile City, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"ONE HARMONY V.554S\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ONE HARMONY V.554S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Chennai, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Chennai, India\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"EXW\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXW\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 237,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"237 crates\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 531.89,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"531.89\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 126057.93,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"126,057.93\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 126057.93,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Subtotal 126,057.93\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 126057.93,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 126,057.93\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 882,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Packages: 882\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 281605.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Gross weight: 281,605.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 270774.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Net weight: 270,774.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Total packages stated as 882 does not match line item quantity of 237 crates.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2081,
+    "thinkingTokens": 1478
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:09:34.136Z"
+}

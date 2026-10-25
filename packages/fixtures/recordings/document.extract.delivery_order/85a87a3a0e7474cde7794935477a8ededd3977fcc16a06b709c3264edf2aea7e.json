@@ -1,0 +1,77 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "85a87a3a0e7474cde7794935477a8ededd3977fcc16a06b709c3264edf2aea7e",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-621312",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-621312",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MEDU7115465",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU7115465",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "MSKU8814056",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU8814056",
+            "page": 1
+          }
+        },
+        {
+          "value": "MSKU2014159",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU2014159",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-27",
+        "confidence": 0.99,
+        "source": {
+          "quote": "27-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Gulf Homeware Trading LLC",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Gulf Homeware Trading LLC",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "MSC Mediterranean Shipping Company, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-621312\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-621312\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MEDU7115465\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU7115465\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"MSKU8814056\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU8814056\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MSKU2014159\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU2014159\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"27-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Gulf Homeware Trading LLC\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Gulf Homeware Trading LLC\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"MSC Mediterranean Shipping Company, Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 483,
+    "thinkingTokens": 422
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:22.356Z"
+}

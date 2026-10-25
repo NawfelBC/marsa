@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "e961e916cbcb0396ce2405dfea6892d2823ed08340c2995be750fbba95d38686",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-8231",
+        "confidence": 0.98,
+        "source": {
+          "quote": "REF: PL-8231",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-13",
+        "confidence": 0.98,
+        "source": {
+          "quote": "DATE: 13/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "SUNRISE TEXTILES PVT LTD",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EXPORTER: SUNRISE TEXTILES PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "ZENITH SPICES TRADING",
+          "confidence": 0.98,
+          "source": {
+            "quote": "BUYER: ZENITH SPICES TRADING",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "KCS/01",
+            "confidence": 0.95,
+            "source": {
+              "quote": "KCS/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.95,
+            "source": {
+              "quote": "37 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 37,
+            "confidence": 0.98,
+            "source": {
+              "quote": "37 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 1758,
+            "confidence": 0.98,
+            "source": {
+              "quote": "1,758",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 1810,
+            "confidence": 0.98,
+            "source": {
+              "quote": "1,810",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "OF/02",
+            "confidence": 0.95,
+            "source": {
+              "quote": "OF/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.95,
+            "source": {
+              "quote": "103 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 103,
+            "confidence": 0.98,
+            "source": {
+              "quote": "103 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 4893,
+            "confidence": 0.98,
+            "source": {
+              "quote": "4,893",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 5039,
+            "confidence": 0.98,
+            "source": {
+              "quote": "5,039",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 140,
+          "confidence": 0.98,
+          "source": {
+            "quote": "140 BAGS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 6650,
+          "confidence": 0.98,
+          "source": {
+            "quote": "NET WEIGHT: 6,650 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 6850,
+          "confidence": 0.98,
+          "source": {
+            "quote": "GROSS WEIGHT: 6,850 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 25.3,
+          "confidence": 0.98,
+          "source": {
+            "quote": "VOLUME: 25.30 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MSKU4608545",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONTAINER: MSKU4608545",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "3882104",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SEAL: 3882104",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": "Calculated sum of line net weights is 6,651 kg vs 6,650 kg printed total; sum of line gross weights is 6,849 kg vs 6,850 kg printed total."
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-8231\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"REF: PL-8231\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-13\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"DATE: 13/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"SUNRISE TEXTILES PVT LTD\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EXPORTER: SUNRISE TEXTILES PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"ZENITH SPICES TRADING\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"BUYER: ZENITH SPICES TRADING\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"KCS/01\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"KCS/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"37 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 37,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"37 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 1758.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"1,758\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 1810.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"1,810\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"OF/02\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"OF/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"103 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 103,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"103 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 4893.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"4,893\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 5039.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5,039\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 140,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"140 BAGS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 6650.0,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 6,650 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 6850.0,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 6,850 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 25.3,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"VOLUME: 25.30 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MSKU4608545\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONTAINER: MSKU4608545\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"3882104\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SEAL: 3882104\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": \"Calculated sum of line net weights is 6,651 kg vs 6,650 kg printed total; sum of line gross weights is 6,849 kg vs 6,850 kg printed total.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1997,
+    "thinkingTokens": 1664
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:08:35.640Z"
+}

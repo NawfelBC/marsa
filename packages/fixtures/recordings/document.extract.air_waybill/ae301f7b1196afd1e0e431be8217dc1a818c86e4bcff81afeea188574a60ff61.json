@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "ae301f7b1196afd1e0e431be8217dc1a818c86e4bcff81afeea188574a60ff61",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-43771873",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-43771873",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS108629",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS108629",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "PVG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PVG",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "CAI",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CAI",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK430",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EK430",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-27",
+            "confidence": 0.99,
+            "source": {
+              "quote": "27/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "6",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 414,
+        "confidence": 0.99,
+        "source": {
+          "quote": "414.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 417.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "417.5 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Industrial pumps",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Industrial pumps",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-27",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-27",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-43771873\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-43771873\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS108629\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS108629\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"PVG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PVG\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"CAI\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CAI\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK430\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EK430\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-27\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"27/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"6\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 414.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"414.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 417.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"417.5 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Industrial pumps\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Industrial pumps\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-27\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1233,
+    "thinkingTokens": 922
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:01.001Z"
+}

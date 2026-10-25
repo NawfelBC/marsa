@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "7e8bc7db2e6ec619b5479687e6aa4ede102fe1888a06e69545977b686b8de718",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"an-625.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "arrival_notice",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "ARRIVAL NOTICE",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"arrival_notice\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"ARRIVAL NOTICE\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1278,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:42.924Z"
+}

@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "DE", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-7347", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/42183", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

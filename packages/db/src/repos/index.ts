@@ -20,3 +20,4 @@ export * as shipmentsRepo from './shipments';
 export * as shipmentViewsRepo from './shipment-views';
 export * as tenantsRepo from './tenants';
 export * as usersRepo from './users';
+export * as documentsRepo from './documents';

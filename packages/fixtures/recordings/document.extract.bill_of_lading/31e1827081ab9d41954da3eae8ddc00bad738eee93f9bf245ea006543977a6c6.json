@@ -1,0 +1,361 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "31e1827081ab9d41954da3eae8ddc00bad738eee93f9bf245ea006543977a6c6",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "HLCU6786856",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HLCU6786856",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BILL OF LADING\nHapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Hapag-Lloyd AG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo\nEG",
+          "confidence": 0.98,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo\nEG",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "BERLIN EXPRESS",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BERLIN EXPRESS",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "400S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "400S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Jeddah, Saudi Arabia",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jeddah, Saudi Arabia",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "HLXU3715735",
+            "confidence": 0.99,
+            "source": {
+              "quote": "HLXU3715735",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "8638624",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8638624",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 224,
+            "confidence": 0.99,
+            "source": {
+              "quote": "224",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 14333.6,
+            "confidence": 0.99,
+            "source": {
+              "quote": "14,333.600 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 24.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "24.800 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "HLXU4239150",
+            "confidence": 0.99,
+            "source": {
+              "quote": "HLXU4239150",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "4306869",
+            "confidence": 0.99,
+            "source": {
+              "quote": "4306869",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 224,
+            "confidence": 0.99,
+            "source": {
+              "quote": "224",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 14333.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "14,333.500 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 27.9,
+            "confidence": 0.99,
+            "source": {
+              "quote": "27.900 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 448,
+        "confidence": 0.99,
+        "source": {
+          "quote": "448",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "CARTONS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "CARTONS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 28667.1,
+        "confidence": 0.99,
+        "source": {
+          "quote": "28,667.100 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 52.7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "52.700 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "448 CARTONS WOODEN DINING TABLES\nHS CODE: 9403.60",
+        "confidence": 0.98,
+        "source": {
+          "quote": "448 CARTONS WOODEN DINING TABLES\nHS CODE: 9403.60",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "9403.60",
+          "confidence": 0.99,
+          "source": {
+            "quote": "9403.60",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-04",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dubai, 2026-10-04",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-14",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-14",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ZERO (0) — SEA WAYBILL",
+          "page": 1
+        }
+      },
+      "notes": "Document titled BILL OF LADING but indicates ZERO (0) — SEA WAYBILL in the number of originals section."
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU6786856\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU6786856\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\\nHapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd AG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\\nEG\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\\nEG\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"BERLIN EXPRESS\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BERLIN EXPRESS\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"400S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"400S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jeddah, Saudi Arabia\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jeddah, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"HLXU3715735\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"HLXU3715735\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"8638624\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8638624\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 224,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"224\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 14333.6,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"14,333.600 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 24.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"24.800 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"HLXU4239150\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"HLXU4239150\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"4306869\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4306869\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 224,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"224\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 14333.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"14,333.500 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 27.9,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"27.900 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 448,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"448\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"CARTONS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"CARTONS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 28667.1,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"28,667.100 KGS\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 52.7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"52.700 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"448 CARTONS WOODEN DINING TABLES\\nHS CODE: 9403.60\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"448 CARTONS WOODEN DINING TABLES\\nHS CODE: 9403.60\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"9403.60\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"9403.60\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-04\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai, 2026-10-04\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-14\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-14\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ZERO (0) — SEA WAYBILL\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Document titled BILL OF LADING but indicates ZERO (0) — SEA WAYBILL in the number of originals section.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2639,
+    "thinkingTokens": 714
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:04:09.683Z"
+}

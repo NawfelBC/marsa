@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "SA", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-6245", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/46051", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "مصنع الوطنية للبلاستيك", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "مؤسسة المجد التجارية", "scorer": "fuzzyText" }
+  },
+  "tags": ["ar"]
+}

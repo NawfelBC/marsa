@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "CI-2026-8022", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 4110,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [2910], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "مصنع الوطنية للبلاستيك", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "مؤسسة المجد التجارية", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 2910, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 156, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 30501.1, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 29328, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["ar"]
+}

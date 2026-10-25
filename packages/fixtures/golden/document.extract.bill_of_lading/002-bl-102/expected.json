@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "HLCU8295222", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["HLXU7379080", "HLXU2429378"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 909, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 13964.2,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Chennai Fresh Exports", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Shanghai, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["7171532", "5697758"], "scorer": "setMatch" },
+    "vessel.value": { "value": "BERLIN EXPRESS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "459W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["8517.79"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

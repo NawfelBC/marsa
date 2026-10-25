@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "6117a216a1489adc3a9ffc8c345812c31a83863f9b3266ae824f73d91d774b75",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-90889120",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-90889120",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "CDG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CDG",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "MAA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAA",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK707",
+            "confidence": 0.98,
+            "source": {
+              "quote": "EK707",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-07",
+            "confidence": 0.98,
+            "source": {
+              "quote": "07-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 8,
+        "confidence": 0.99,
+        "source": {
+          "quote": "8",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 600,
+        "confidence": 0.99,
+        "source": {
+          "quote": "600.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 681.1,
+        "confidence": 0.99,
+        "source": {
+          "quote": "681.1 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Ceramic floor tiles",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ceramic floor tiles",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-07",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-07",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-90889120\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-90889120\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"CDG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CDG\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"MAA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAA\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK707\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"EK707\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-07\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"07-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 8,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"8\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 600,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"600.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 681.1,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"681.1 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Ceramic floor tiles\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ceramic floor tiles\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-07\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-07\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1202,
+    "thinkingTokens": 1183
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:02.333Z"
+}

@@ -1,0 +1,361 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "0101c9e50d871bda297bb4da3c91d71a7e71df5619d6ff4ca3628ea553d41b3f",
+  "inputPreview": "{\"docType\":\"sea_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "CMDU3890718",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMDU3890718",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "sea_waybill",
+        "confidence": 0.99,
+        "source": {
+          "quote": "SEA WAYBILL — DRAFT",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "SEA WAYBILL — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "CMA CGM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMA CGM",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai\nAE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park\nAE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "CMA CGM TIGRIS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "CMA CGM TIGRIS",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "439E",
+        "confidence": 0.98,
+        "source": {
+          "quote": "439E",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Jeddah, Saudi Arabia",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jeddah, Saudi Arabia",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "CMAU3531582",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CMAU3531582",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "4642072",
+            "confidence": 0.98,
+            "source": {
+              "quote": "4642072",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 449,
+            "confidence": 0.98,
+            "source": {
+              "quote": "449",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 29680.4,
+            "confidence": 0.98,
+            "source": {
+              "quote": "29,680.400 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 22.3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "22.300 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "CMAU8284119",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CMAU8284119",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "5958692",
+            "confidence": 0.98,
+            "source": {
+              "quote": "5958692",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 449,
+            "confidence": 0.98,
+            "source": {
+              "quote": "449",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 29680.3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "29,680.300 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 31.3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "31.300 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 898,
+        "confidence": 0.99,
+        "source": {
+          "quote": "898",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "CARTONS",
+        "confidence": 0.95,
+        "source": {
+          "quote": "CARTONS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 59360.7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "59,360.700 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 53.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "53.600 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "898 CARTONS WOODEN DINING TABLES\nHS CODE: 9403.60",
+        "confidence": 0.98,
+        "source": {
+          "quote": "898 CARTONS WOODEN DINING TABLES\nHS CODE: 9403.60",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "9403.60",
+          "confidence": 0.99,
+          "source": {
+            "quote": "9403.60",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-10",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai, 2026-10-10",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-03",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-03",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ZERO (0) — SEA WAYBILL",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"CMDU3890718\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMDU3890718\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"sea_waybill\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"SEA WAYBILL — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"SEA WAYBILL — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"CMA CGM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMA CGM\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\\nAE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"CMA CGM TIGRIS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"CMA CGM TIGRIS\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"439E\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"439E\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jeddah, Saudi Arabia\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jeddah, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"CMAU3531582\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CMAU3531582\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"4642072\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"4642072\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 449,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"449\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 29680.4,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"29,680.400 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 22.3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"22.300 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"CMAU8284119\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CMAU8284119\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"5958692\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5958692\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 449,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"449\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 29680.3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"29,680.300 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 31.3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"31.300 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 898,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"898\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"CARTONS\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CARTONS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 59360.7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"59,360.700 KGS\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 53.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"53.600 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"898 CARTONS WOODEN DINING TABLES\\nHS CODE: 9403.60\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"898 CARTONS WOODEN DINING TABLES\\nHS CODE: 9403.60\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"9403.60\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"9403.60\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-10\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai, 2026-10-10\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-03\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-03\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ZERO (0) — SEA WAYBILL\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1561,
+    "outputTokens": 2635,
+    "thinkingTokens": 563
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:30.295Z"
+}

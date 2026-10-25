@@ -1,0 +1,69 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "06227de27f73b338c96d0fa6fb4906ce625c7e1b1a24b791340b62af7db33c31",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-758697",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-758697",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MAEU2785550",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAEU2785550",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "MRKU1588485",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU1588485",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-20",
+        "confidence": 0.99,
+        "source": {
+          "quote": "20-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "City Electronics LLC",
+        "confidence": 0.98,
+        "source": {
+          "quote": "City Electronics LLC",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Maersk A/S, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Maersk A/S, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-758697\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-758697\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MAEU2785550\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAEU2785550\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"MRKU1588485\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MRKU1588485\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-20\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"20-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"City Electronics LLC\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"City Electronics LLC\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"Maersk A/S, Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Maersk A/S, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 416,
+    "thinkingTokens": 512
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:54:54.044Z"
+}

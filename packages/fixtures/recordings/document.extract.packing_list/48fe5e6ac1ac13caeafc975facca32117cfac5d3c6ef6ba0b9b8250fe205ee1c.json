@@ -1,0 +1,227 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "48fe5e6ac1ac13caeafc975facca32117cfac5d3c6ef6ba0b9b8250fe205ee1c",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-8435",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ref. PL-8435",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-14",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-14",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Shenzhen Brightway Electronics Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Shenzhen Brightway Electronics Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Bao An District, Shenzhen",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bao An District, Shenzhen",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "OF/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "OF/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "82 CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 82,
+            "confidence": 0.99,
+            "source": {
+              "quote": "82 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 4829.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,829.8",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4974.7,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,974.7",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 82,
+          "confidence": 0.99,
+          "source": {
+            "quote": "TOTAL 82",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 4829.8,
+          "confidence": 0.99,
+          "source": {
+            "quote": "TOTAL 82 4,829.8",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 4974.7,
+          "confidence": 0.99,
+          "source": {
+            "quote": "TOTAL 82 4,829.8 4,974.7",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 54.9,
+          "confidence": 0.99,
+          "source": {
+            "quote": "Total volume: 54.900 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU2143600",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU2143600",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "6478087",
+          "confidence": 0.99,
+          "source": {
+            "quote": "seal 6478087",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "Port Said, Egypt",
+        "confidence": 0.98,
+        "source": {
+          "quote": "From Port Said, Egypt",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "to Mundra, India",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-8435\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ref. PL-8435\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-14\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-14\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Bao An District, Shenzhen\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bao An District, Shenzhen\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"OF/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"OF/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"82 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 82,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"82 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 4829.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,829.8\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4974.7,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,974.7\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 82,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TOTAL 82\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 4829.8,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TOTAL 82 4,829.8\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 4974.7,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TOTAL 82 4,829.8 4,974.7\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 54.9,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Total volume: 54.900 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU2143600\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MRKU2143600\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"6478087\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"seal 6478087\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"Port Said, Egypt\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"From Port Said, Egypt\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1549,
+    "thinkingTokens": 461
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:12:13.284Z"
+}

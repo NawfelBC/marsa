@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "6e337eb57bcfd668b980e710fb94cb319174a85f7db6eb9951b76562a35e30bf",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "157-43836295",
+        "confidence": 0.99,
+        "source": {
+          "quote": "157-43836295",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS916510",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS916510",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Qatar Airways Cargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Qatar Airways Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "LHR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "LHR",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "QR421",
+            "confidence": 0.99,
+            "source": {
+              "quote": "QR421",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-22",
+            "confidence": 0.99,
+            "source": {
+              "quote": "22/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 10,
+        "confidence": 0.99,
+        "source": {
+          "quote": "10",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 420,
+        "confidence": 0.99,
+        "source": {
+          "quote": "420.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 518.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "518.6 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Ceramic floor tiles",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ceramic floor tiles",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-22",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Executed on 2026-10-22 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"157-43836295\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"157-43836295\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS916510\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS916510\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Qatar Airways Cargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Qatar Airways Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"LHR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"LHR\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"QR421\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"QR421\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-22\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"22/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 10,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"10\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 420.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"420.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 518.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"518.6 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Ceramic floor tiles\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ceramic floor tiles\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Charges: PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-22\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-22 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1244,
+    "thinkingTokens": 803
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:14.311Z"
+}

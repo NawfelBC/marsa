@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "607-78308801", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 3, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 252,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "LHR", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "CDG", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 349.6, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "prepaid", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

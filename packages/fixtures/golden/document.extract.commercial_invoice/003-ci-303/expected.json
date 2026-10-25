@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-7516", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 524196.13,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "EUR", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [88823.91, 57424.9, 142277.87, 106107.52, 129561.93],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "EXW", "scorer": "exact" },
+    "subtotal.value": { "value": 524196.13, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 402, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 160124.6, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 153966, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en"]
+}

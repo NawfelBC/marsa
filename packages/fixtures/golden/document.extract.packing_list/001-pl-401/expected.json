@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 224, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 13589.4,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 13193.6, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["TCNU6244247"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Shenzhen Brightway Electronics Co., Ltd.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Qingdao, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

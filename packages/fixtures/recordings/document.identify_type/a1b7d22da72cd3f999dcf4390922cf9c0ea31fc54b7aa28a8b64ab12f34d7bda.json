@@ -1,0 +1,44 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "a1b7d22da72cd3f999dcf4390922cf9c0ea31fc54b7aa28a8b64ab12f34d7bda",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"multi-9.pdf\",\"pageCount\":3}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "delivery_order",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "DELIVERY ORDER",
+          "confidence": 1
+        },
+        {
+          "docType": "arrival_notice",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "ARRIVAL NOTICE",
+          "confidence": 1
+        },
+        {
+          "docType": "bill_of_lading",
+          "pageStart": 3,
+          "pageEnd": 3,
+          "isDraft": false,
+          "title": "BILL OF LADING",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"delivery_order\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"DELIVERY ORDER\",\n      \"confidence\": 1.0\n    },\n    {\n      \"docType\": \"arrival_notice\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"ARRIVAL NOTICE\",\n      \"confidence\": 1.0\n    },\n    {\n      \"docType\": \"bill_of_lading\",\n      \"pageStart\": 3,\n      \"pageEnd\": 3,\n      \"isDraft\": false,\n      \"title\": \"BILL OF LADING\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2340,
+    "outputTokens": 207
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:55:10.805Z"
+}

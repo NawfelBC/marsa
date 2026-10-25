@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "19c5b12160996d93a193b77b7876bfbd5a20ce3782177ab5b8695e5450d2f782",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-7696",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-7696",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-15",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Qingdao Fine Furniture Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Qingdao Fine Furniture Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "201 Huangdao Industrial Park, Qingdao",
+          "confidence": 0.98,
+          "source": {
+            "quote": "201 Huangdao Industrial Park, Qingdao",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CIF",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 236,
+            "confidence": 0.99,
+            "source": {
+              "quote": "236",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 755.19,
+            "confidence": 0.99,
+            "source": {
+              "quote": "755.19",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 178224.84,
+            "confidence": 0.99,
+            "source": {
+              "quote": "178,224.84",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.98,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 178224.84,
+        "confidence": 0.99,
+        "source": {
+          "quote": "178,224.84",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1136.62,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,136.62",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 534.67,
+        "confidence": 0.99,
+        "source": {
+          "quote": "534.67",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 179896.13,
+        "confidence": 0.99,
+        "source": {
+          "quote": "179,896.13",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 707,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Packages: 707",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 294112,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 294,112.0 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 282800,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 282,800.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Packages total stated as 707 does not match the line item quantity of 236 bags."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-7696\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-7696\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-15\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Qingdao Fine Furniture Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Qingdao Fine Furniture Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"201 Huangdao Industrial Park, Qingdao\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"201 Huangdao Industrial Park, Qingdao\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CIF\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 236,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"236\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 755.19,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"755.19\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 178224.84,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"178,224.84\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 178224.84,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"178,224.84\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1136.62,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,136.62\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 534.67,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"534.67\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 179896.13,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"179,896.13\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 707,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Packages: 707\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 294112.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 294,112.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 282800.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 282,800.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Packages total stated as 707 does not match the line item quantity of 236 bags.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2039,
+    "thinkingTokens": 1319
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:10:25.793Z"
+}

@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "HLCU6786856", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["HLXU3715735", "HLXU4239150"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 448, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 28667.1,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": {
+      "value": "Orient Furniture Trading LLC",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "portOfLoading.value": { "value": "Jeddah, Saudi Arabia", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["8638624", "4306869"], "scorer": "setMatch" },
+    "vessel.value": { "value": "BERLIN EXPRESS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "400S", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["9403.60"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

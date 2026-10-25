@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-6439", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 289114.32,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "EUR", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [131689.88, 152307.61, 5116.83],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "EXW", "scorer": "exact" },
+    "subtotal.value": { "value": 289114.32, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 582, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 214269.1, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 206028, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "AL ZUBARA V.608E", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Port Said, Egypt", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "176-28129916", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 5, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 195,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "CDG", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "PVG", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 217.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

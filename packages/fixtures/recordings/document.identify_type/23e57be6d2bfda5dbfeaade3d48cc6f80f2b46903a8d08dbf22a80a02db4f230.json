@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "23e57be6d2bfda5dbfeaade3d48cc6f80f2b46903a8d08dbf22a80a02db4f230",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"pl-401.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "packing_list",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "PACKING LIST",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"packing_list\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"PACKING LIST\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1278,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:27.201Z"
+}

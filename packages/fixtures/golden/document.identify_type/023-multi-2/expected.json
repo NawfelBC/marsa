@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "documents.*.docType": {
+      "value": ["commercial_invoice", "packing_list"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "documents.*.pageStart": { "value": [1, 2], "scorer": "setMatch" }
+  },
+  "tags": ["multi"]
+}

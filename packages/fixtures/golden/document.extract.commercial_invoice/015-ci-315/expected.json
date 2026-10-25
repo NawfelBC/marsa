@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-7364", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 364995.02,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [45440.5, 150927.84, 137675.95, 3089.6, 27861.13],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "FOB", "scorer": "exact" },
+    "subtotal.value": { "value": 364995.02, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 555, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 47330.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 45510, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "MSC NOA V.600S", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Hamburg, Germany", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

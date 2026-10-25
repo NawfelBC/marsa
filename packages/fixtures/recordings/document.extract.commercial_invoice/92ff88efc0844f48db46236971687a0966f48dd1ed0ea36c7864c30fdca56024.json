@@ -1,0 +1,411 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "92ff88efc0844f48db46236971687a0966f48dd1ed0ea36c7864c30fdca56024",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-6439",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-6439",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-10",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-10",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Al Watania Plastics Factory",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Watania Plastics Factory",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "AL ZUBARA V.608E",
+        "confidence": 0.99,
+        "source": {
+          "quote": "AL ZUBARA V.608E",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Port Said, Egypt",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Port Said, Egypt",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EUR",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "EXW",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXW",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 137,
+            "confidence": 0.99,
+            "source": {
+              "quote": "137 cartons",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 961.24,
+            "confidence": 0.99,
+            "source": {
+              "quote": "961.24",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 131689.88,
+            "confidence": 0.99,
+            "source": {
+              "quote": "131,689.88",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 299,
+            "confidence": 0.99,
+            "source": {
+              "quote": "299 cartons",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 509.39,
+            "confidence": 0.99,
+            "source": {
+              "quote": "509.39",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 152307.61,
+            "confidence": 0.99,
+            "source": {
+              "quote": "152,307.61",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Welded steel pipes",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Welded steel pipes",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 51,
+            "confidence": 0.99,
+            "source": {
+              "quote": "51 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 100.33,
+            "confidence": 0.99,
+            "source": {
+              "quote": "100.33",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 5116.83,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5,116.83",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 289114.32,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 289,114.32",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 289114.32,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL EUR 289,114.32",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 582,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 582",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 214269.1,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 214,269.1 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 206028,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 206,028.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-6439\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-6439\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-10\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-10\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Al Watania Plastics Factory\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Watania Plastics Factory\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"AL ZUBARA V.608E\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AL ZUBARA V.608E\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Port Said, Egypt\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Port Said, Egypt\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"EXW\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXW\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 137,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"137 cartons\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 961.24,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"961.24\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 131689.88,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"131,689.88\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 299,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"299 cartons\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 509.39,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"509.39\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 152307.61,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"152,307.61\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Welded steel pipes\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Welded steel pipes\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 51,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"51 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 100.33,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"100.33\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 5116.83,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5,116.83\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 289114.32,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 289,114.32\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 289114.32,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL EUR 289,114.32\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 582,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 582\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 214269.1,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 214,269.1 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 206028.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 206,028.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2867,
+    "thinkingTokens": 1208
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:16:06.539Z"
+}

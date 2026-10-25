@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "CI-2026-9189", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 699049.42,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [149446.57, 178290.25, 136558.14, 187733.04, 41540.4],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Qingdao Fine Furniture Co., Ltd.", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CIF", "scorer": "exact" },
+    "subtotal.value": { "value": 693568.4, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 849, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 247228.8, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 237720, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "MSC TESSA V.619N", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Port Said, Egypt", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

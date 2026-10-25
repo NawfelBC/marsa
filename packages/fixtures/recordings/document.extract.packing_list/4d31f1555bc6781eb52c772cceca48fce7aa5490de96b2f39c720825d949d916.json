@@ -1,0 +1,243 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "4d31f1555bc6781eb52c772cceca48fce7aa5490de96b2f39c720825d949d916",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-2362",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ref. PL-2362",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-17",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-17",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "KCS/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "KCS/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CRATES",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CRATES",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 92,
+            "confidence": 0.98,
+            "source": {
+              "quote": "92 CRATES",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 55936,
+            "confidence": 0.98,
+            "source": {
+              "quote": "55,936.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 57614.1,
+            "confidence": 0.98,
+            "source": {
+              "quote": "57,614.1",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 92,
+          "confidence": 0.98,
+          "source": {
+            "quote": "TOTAL 92",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 55936,
+          "confidence": 0.98,
+          "source": {
+            "quote": "55,936.0",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 57614.1,
+          "confidence": 0.98,
+          "source": {
+            "quote": "57,614.1",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 65.9,
+          "confidence": 0.98,
+          "source": {
+            "quote": "Total volume: 65.900 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MSKU1924766",
+          "confidence": 0.98,
+          "source": {
+            "quote": "MSKU1924766",
+            "page": 1
+          }
+        },
+        {
+          "value": "MSKU1516569",
+          "confidence": 0.98,
+          "source": {
+            "quote": "MSKU1516569",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "7451295",
+          "confidence": 0.98,
+          "source": {
+            "quote": "seal 7451295",
+            "page": 1
+          }
+        },
+        {
+          "value": "8784959",
+          "confidence": 0.98,
+          "source": {
+            "quote": "seal 8784959",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-2362\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ref. PL-2362\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-17\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-17\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"KCS/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"KCS/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CRATES\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CRATES\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 92,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"92 CRATES\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 55936,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"55,936.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 57614.1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"57,614.1\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 92,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"TOTAL 92\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 55936,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"55,936.0\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 57614.1,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"57,614.1\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 65.9,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Total volume: 65.900 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MSKU1924766\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"MSKU1924766\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MSKU1516569\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"MSKU1516569\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"7451295\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"seal 7451295\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"8784959\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"seal 8784959\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1645,
+    "thinkingTokens": 874
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:10:53.577Z"
+}

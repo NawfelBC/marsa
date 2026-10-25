@@ -25,9 +25,11 @@ import {
   real,
   text,
   unique,
+  uniqueIndex,
   uuid,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
+import { sql } from 'drizzle-orm';
 import { createdAt, enumCheck, id, ts } from './columns';
 import { files, messages } from './communication';
 import { shipments } from './shipments';
@@ -108,6 +110,10 @@ export const checks = pgTable(
     index('checks_subject_idx').on(t.tenantId, t.subjectType, t.subjectId),
     index('checks_kind_idx').on(t.tenantId, t.kind, t.createdAt),
     index('checks_open_idx').on(t.tenantId, t.status),
+    // A shipment's cross-check keeps one row per field through its life (B54).
+    uniqueIndex('checks_crosscheck_field_uq')
+      .on(t.tenantId, t.subjectId, t.field)
+      .where(sql`${t.kind} = 'doc_crosscheck' and ${t.subjectType} = 'shipment'`),
     enumCheck('checks_kind_check', t.kind, CHECK_KINDS),
     enumCheck('checks_subject_check', t.subjectType, CHECK_SUBJECTS),
     enumCheck('checks_result_check', t.result, CHECK_RESULTS),

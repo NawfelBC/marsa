@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "176-90889120", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 8, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 600,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "CDG", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "MAA", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 681.1, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "prepaid", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

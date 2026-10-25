@@ -10,14 +10,18 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "generate": "tsx scripts/generate.ts && prettier --write golden --log-level warn"
+    "generate": "tsx scripts/generate.ts && prettier --write golden --log-level warn",
+    "documents": "tsx scripts/documents.ts && prettier --write golden committed --log-level warn"
   },
   "dependencies": {
     "@marsa/core": "workspace:*"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
-    "vitest": "5.0.5",
-    "tsx": "4.23.15"
+    "pdf-lib": "1.17.1",
+    "playwright": "1.64.1",
+    "sharp": "0.35.5",
+    "tsx": "4.23.15",
+    "vitest": "5.0.5"
   }
 }

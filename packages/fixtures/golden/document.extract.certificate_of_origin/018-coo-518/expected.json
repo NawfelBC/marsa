@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "AE", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-3887", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/27014", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}
