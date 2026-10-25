@@ -1,0 +1,21 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "2a4411f3dd41da532490fb8e03a6d8d0251ec229645e561e72620d10991f92f8",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Quote ready: Air DXB → FRA: Al Majid Trading · best AED 5,816\",\"index\":1}],\"highlights\":[],\"language\":\"en\",\"metrics\":{\"checked\":0,\"delivered\":0,\"flaggedInvoices\":0,\"medianFirstReply\":\"—\",\"quoteRequests\":0,\"quotesWon\":0,\"shipmentsMoved\":1},\"ownerSalutation\":\"Mr. Khalid\",\"perio",
+  "response": {
+    "data": {
+      "decisionTitles": ["Al Majid Trading quote, AED 5,816"],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"decisionTitles\": [\n    \"Al Majid Trading quote, AED 5,816\"\n  ],\n  \"highlight\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 704,
+    "outputTokens": 42,
+    "thinkingTokens": 600
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T20:28:17.097Z"
+}

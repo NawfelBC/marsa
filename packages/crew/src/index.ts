@@ -32,3 +32,4 @@ export {
   type ControllerDeps,
   type ScanOutcome,
 } from './shipment-controller/scan-requirements';
+export { composeAndSendBrief, type BriefOutcome, type ChiefDeps } from './chief-of-staff/brief';

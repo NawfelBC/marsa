@@ -727,6 +727,56 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.documentsRepo.approvalForKey(a.scope, `iso-${a.id}`)).toBe(aApprovalId);
     },
   },
+  briefsRepo: {
+    saveBrief: async () => {
+      const day = `2030-01-${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}`;
+      const { id } = await repos.briefsRepo.saveBrief(a.scope, {
+        forDate: day,
+        periodStart: new Date(),
+        periodEnd: new Date(),
+        recipientUserId: a.owner.id,
+        content: {},
+        textRendered: 'A brief',
+        aiCallId: null,
+      });
+      expect((await repos.briefsRepo.recentBriefs(b.scope)).map((x) => x.id)).not.toContain(id);
+      // B cannot write a brief for A's owner (composite foreign key).
+      await expect(
+        repos.briefsRepo.saveBrief(b.scope, {
+          forDate: day,
+          periodStart: new Date(),
+          periodEnd: new Date(),
+          recipientUserId: a.owner.id,
+          content: {},
+          textRendered: 'x',
+          aiCallId: null,
+        }),
+      ).rejects.toThrow();
+    },
+    latestBrief: async () => {
+      expect(await repos.briefsRepo.latestBrief(b.scope, a.owner.id)).toBeNull();
+    },
+    briefOn: async () => {
+      expect(
+        await repos.briefsRepo.briefOn(b.scope, { userId: a.owner.id, forDate: '2030-01-01' }),
+      ).toBeNull();
+    },
+    markBriefSent: async () => {
+      const latest = await repos.briefsRepo.latestBrief(a.scope, a.owner.id);
+      if (!latest) return;
+      await repos.briefsRepo.markBriefSent(b.scope, {
+        id: latest.id,
+        status: 'failed',
+        messageId: null,
+        sentAt: new Date(),
+        channel: 'x',
+      });
+      expect((await repos.briefsRepo.latestBrief(a.scope, a.owner.id))?.status).not.toBe('failed');
+    },
+    recentBriefs: async () => {
+      expect((await repos.briefsRepo.recentBriefs(b.scope)).every((x) => x.tenantId === b.id)).toBe(true);
+    },
+  },
   chasesRepo: {
     chaseCandidates: async () => {
       await unwrap(db).insert(documentRequirements).values({
@@ -1733,6 +1783,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'briefsRepo',
   'chasesRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
