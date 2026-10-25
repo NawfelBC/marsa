@@ -1,0 +1,256 @@
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { fixtureKey, normalizeForFixture } from '../hash';
+import {
+  LlmError,
+  type EmbedRequest,
+  type LlmErrorKind,
+  type LlmProvider,
+  type LlmResult,
+  type LlmUsage,
+  type RequestPart,
+  type StructuredRequest,
+  type TextRequest,
+} from './types';
+
+// The fake provider (06-ai-layer §4): every test, CI and the offline demo. Replays recorded responses
+// keyed by prompt, version, input and files; records them from a real provider; or (UI development
+// only) answers with a deterministic schema-valid stub.
+
+export type FakeMode = 'replay' | 'record' | 'generic';
+
+export interface Recording {
+  promptKey: string;
+  promptVersion: number;
+  key: string;
+  inputPreview: string;
+  response: { data: unknown; rawText: string };
+  usage: LlmUsage;
+  model: string;
+  recordedAt: string;
+}
+
+export class FixtureMissingError extends Error {
+  constructor(
+    public readonly promptKey: string,
+    public readonly key: string,
+    public readonly inputPreview: string,
+  ) {
+    super(`No recording for ${promptKey} (${key.slice(0, 12)}). Input: ${inputPreview}`);
+    this.name = 'FixtureMissingError';
+  }
+}
+
+export interface FixtureStore {
+  get(promptKey: string, key: string): Promise<Recording | null>;
+  put(recording: Recording): Promise<void>;
+}
+
+/** Recordings on disk: <dir>/<promptKey>/<key>.json (packages/fixtures/recordings). */
+export class DirectoryFixtureStore implements FixtureStore {
+  constructor(private readonly dir: string) {}
+
+  private path(promptKey: string, key: string) {
+    return join(this.dir, promptKey.replace(/[^a-z0-9._-]/gi, '_'), `${key}.json`);
+  }
+
+  async get(promptKey: string, key: string): Promise<Recording | null> {
+    try {
+      return JSON.parse(await readFile(this.path(promptKey, key), 'utf8')) as Recording;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+      throw error;
+    }
+  }
+
+  async put(recording: Recording): Promise<void> {
+    const path = this.path(recording.promptKey, recording.key);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, `${JSON.stringify(recording, null, 2)}\n`);
+  }
+}
+
+export class MemoryFixtureStore implements FixtureStore {
+  readonly recordings = new Map<string, Recording>();
+  async get(promptKey: string, key: string) {
+    return this.recordings.get(`${promptKey}/${key}`) ?? null;
+  }
+  async put(recording: Recording) {
+    this.recordings.set(`${recording.promptKey}/${recording.key}`, recording);
+  }
+}
+
+/** A schema-valid stub from the provider JSON schema: first enum value, nulls where allowed, empty lists. */
+export function stubFromSchema(schema: Record<string, unknown>, defs: Record<string, unknown> = {}): unknown {
+  const allDefs = { ...defs, ...((schema.$defs as Record<string, unknown>) ?? {}) };
+  if (typeof schema.$ref === 'string') {
+    const name = schema.$ref.split('/').pop()!;
+    return stubFromSchema((allDefs[name] as Record<string, unknown>) ?? {}, allDefs);
+  }
+  if (Array.isArray(schema.enum)) return schema.enum[0];
+  const variants = (schema.anyOf ?? schema.oneOf) as Array<Record<string, unknown>> | undefined;
+  if (variants) {
+    return variants.some((v) => v.type === 'null') ? null : stubFromSchema(variants[0] ?? {}, allDefs);
+  }
+  const type = Array.isArray(schema.type)
+    ? schema.type.includes('null')
+      ? 'null'
+      : schema.type[0]
+    : schema.type;
+  switch (type) {
+    case 'null':
+      return null;
+    case 'object':
+      return Object.fromEntries(
+        Object.entries((schema.properties as Record<string, Record<string, unknown>>) ?? {}).map(([k, v]) => [
+          k,
+          stubFromSchema(v, allDefs),
+        ]),
+      );
+    case 'array':
+      return [];
+    case 'number':
+    case 'integer':
+      return typeof schema.minimum === 'number' ? schema.minimum : 0;
+    case 'boolean':
+      return false;
+    default:
+      return '';
+  }
+}
+
+function fileShas(parts: RequestPart[]): string[] {
+  return parts.flatMap((p) => ('file' in p ? [p.file.sha256] : []));
+}
+
+export interface FakeOptions {
+  mode: FakeMode;
+  store: FixtureStore;
+  /** Required in record mode: the real provider whose answers are recorded. */
+  delegate?: LlmProvider;
+  /** Simulated latency in ms (06 §4: 300 ms in tests, 2–6 s in the demo). */
+  latencyMs?: number | (() => number);
+  now?: () => Date;
+}
+
+export class FakeLlmProvider implements LlmProvider {
+  readonly id = 'fake';
+  readonly supports = {
+    pdfInput: true,
+    imageInput: true,
+    jsonSchema: true,
+    thinking: false,
+    maxInlineBytes: 15 * 1024 * 1024,
+  };
+  private readonly injected: LlmErrorKind[] = [];
+
+  constructor(private readonly options: FakeOptions) {}
+
+  /** Makes the next calls fail with these kinds, in order (e.g. rate_limited twice, then success). */
+  injectErrors(...kinds: LlmErrorKind[]) {
+    this.injected.push(...kinds);
+  }
+
+  private async wait() {
+    const latency =
+      typeof this.options.latencyMs === 'function' ? this.options.latencyMs() : (this.options.latencyMs ?? 0);
+    if (latency > 0) await new Promise((r) => setTimeout(r, latency));
+  }
+
+  private throwInjected() {
+    const kind = this.injected.shift();
+    if (!kind) return;
+    const retryable = ['rate_limited', 'provider_error', 'timeout'].includes(kind);
+    throw new LlmError(kind, `Injected ${kind}`, retryable);
+  }
+
+  async generateStructured(req: StructuredRequest<unknown>): Promise<LlmResult<unknown>> {
+    return this.answer(
+      req,
+      (delegate) => delegate.generateStructured(req),
+      () => stubFromSchema(req.jsonSchema),
+    );
+  }
+
+  async generateText(req: TextRequest): Promise<LlmResult<string>> {
+    return this.answer(
+      req,
+      (delegate) => delegate.generateText(req),
+      () => '',
+    ) as Promise<LlmResult<string>>;
+  }
+
+  private async answer(
+    req: TextRequest,
+    real: (delegate: LlmProvider) => Promise<LlmResult<unknown>>,
+    stub: () => unknown,
+  ): Promise<LlmResult<unknown>> {
+    const started = Date.now();
+    await this.wait();
+    this.throwInjected();
+    const meta = req.meta;
+    if (!meta) throw new Error('The fake provider needs request meta (prompt key, version, input)');
+    const key = fixtureKey({
+      promptKey: meta.promptKey,
+      promptVersion: meta.promptVersion,
+      input: meta.input,
+      fileShas: fileShas(req.parts),
+      anchor: meta.anchor ?? null,
+    });
+    const preview = JSON.stringify(normalizeForFixture(meta.input, meta.anchor ?? null)).slice(0, 300);
+
+    if (this.options.mode === 'record') {
+      if (!this.options.delegate) throw new Error('Record mode needs a real provider');
+      const result = await real(this.options.delegate);
+      await this.options.store.put({
+        promptKey: meta.promptKey,
+        promptVersion: meta.promptVersion,
+        key,
+        inputPreview: preview,
+        response: { data: result.data, rawText: result.rawText },
+        usage: result.usage,
+        model: result.model,
+        recordedAt: (this.options.now?.() ?? new Date()).toISOString(),
+      });
+      return result;
+    }
+
+    const recording = await this.options.store.get(meta.promptKey, key);
+    if (recording) {
+      return {
+        data: recording.response.data,
+        rawText: recording.response.rawText,
+        usage: recording.usage,
+        model: `fake:${recording.model}`,
+        finishReason: 'STOP',
+        latencyMs: Date.now() - started,
+      };
+    }
+    if (this.options.mode === 'generic') {
+      const data = stub();
+      return {
+        data,
+        rawText: typeof data === 'string' ? data : JSON.stringify(data),
+        usage: { inputTokens: 0, outputTokens: 0 },
+        model: 'fake:generic',
+        finishReason: 'STOP',
+        latencyMs: Date.now() - started,
+      };
+    }
+    throw new FixtureMissingError(meta.promptKey, key, preview);
+  }
+
+  async embed(req: EmbedRequest) {
+    // Deterministic pseudo-embeddings: the same text always maps to the same unit vector.
+    const vectors = req.texts.map((text) => {
+      const v = Array.from({ length: req.dimensions }, (_, i) => {
+        let h = 2166136261 ^ i;
+        for (let c = 0; c < text.length; c++) h = Math.imul(h ^ text.charCodeAt(c), 16777619);
+        return ((h >>> 0) / 4294967295) * 2 - 1;
+      });
+      const norm = Math.hypot(...v) || 1;
+      return v.map((x) => x / norm);
+    });
+    return { vectors, usage: { inputTokens: 0, outputTokens: 0 }, model: 'fake:embed', latencyMs: 0 };
+  }
+}
