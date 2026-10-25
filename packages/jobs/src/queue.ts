@@ -60,9 +60,23 @@ export function createQueue(options: { connectionString: string; applicationName
   });
   let started: Promise<unknown> | null = null;
   const ready = () => (started ??= boss.start());
+  // Sending to a queue the worker has not created yet must not fail (the web app may start first).
+  const created = new Map<string, Promise<unknown>>();
+  const ensure = (name: JobName) => {
+    if (!created.has(name)) {
+      created.set(
+        name,
+        boss
+          .createQueue(name, { retryLimit: JOBS[name].retryLimit, expireInSeconds: JOBS[name].expireInSeconds })
+          .catch(() => undefined),
+      );
+    }
+    return created.get(name)!;
+  };
   return {
     async send(name, payload, sendOptions = {}) {
       await ready();
+      await ensure(name);
       const { tenantId: _ignored, ...rest } = payload;
       // The tenant always comes from the context, never from the caller's payload.
       const ctx = jobContext(sendOptions);

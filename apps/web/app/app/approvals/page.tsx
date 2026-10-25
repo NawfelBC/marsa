@@ -1,62 +1,63 @@
-import {
-  Card,
-  CardHeader,
-  EmptyState,
-  MobileCard,
-  MobileHello,
-  MobileList,
-  PageHead,
-  Stack,
-} from '@marsa/ui';
+import { EmptyState, MobileHello, PageHead } from '@marsa/ui';
 import type { Metadata } from 'next';
-import { ApprovalItem, ApprovalRow } from '../_components/approvals';
-import { shellData } from '../_shell/data';
+import { notFound } from 'next/navigation';
 import { AppScreen } from '../_shell/screen';
+import { ApprovalDetail } from './_components/detail';
+import { DepartmentFilter, QueueItems, QueueList } from './_components/queue';
+import { ApprovalKeys } from './_components/workbench';
+import { headline, SUB } from './_lib/copy';
+import { loadDetail, loadQueue, queueHref } from './_lib/load';
 
 export const metadata: Metadata = { title: 'Approvals' };
 
-// The queue, read-only until the approvals engine (M4) adds filters, the detail page and decisions.
-export default async function ApprovalsPage() {
-  const { pending, tenant, now } = await shellData();
-  const sub =
-    pending.length === 0
-      ? 'Nothing is waiting for your decision.'
-      : `${pending.length} drafts and checks are waiting for your decision.`;
+// The approval queue (02 §2.5): on desktop the queue with the first item open beside it; on a phone the
+// list, each item opening its own screen.
+
+export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ dept?: string }> }) {
+  const { dept } = await searchParams;
+  const queue = await loadQueue(dept);
+  const first = queue.visible[0] ?? null;
+  const detail = first ? await loadDetail(queue, first.id) : null;
+  if (first && !detail) notFound();
   return (
     <AppScreen
       active="approvals"
       desktop={
         <>
-          <PageHead eyebrow={tenant.name} title="Approvals" sub={sub} />
-          <Card>
-            <Stack gap={10}>
-              <CardHeader title="Waiting for your decision" />
-              {pending.length === 0 ? (
-                <EmptyState>Nothing is waiting for your decision.</EmptyState>
-              ) : (
-                pending.map((a) => <ApprovalRow key={a.id} approval={a} now={now} />)
-              )}
-            </Stack>
-          </Card>
+          <PageHead
+            eyebrow="Approvals"
+            title={headline(queue.decidableCount)}
+            sub={SUB}
+            actions={<DepartmentFilter queue={queue} variant="desktop" />}
+          />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+            <QueueList queue={queue} selectedId={first?.id ?? null} />
+            {detail ? (
+              <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
+            ) : (
+              <div style={{ flex: '999 1 560px' }}>
+                <EmptyState title="All clear">
+                  When the crew prepares something, it waits here for you.
+                </EmptyState>
+              </div>
+            )}
+          </div>
+          {detail ? (
+            <ApprovalKeys
+              prevHref={null}
+              nextHref={detail.next ? queueHref(queue.dept, detail.next.id) : null}
+            />
+          ) : null}
         </>
       }
       mobile={{
         title: 'Approvals',
-        subtitle: `${pending.length} waiting`,
+        subtitle: `${queue.decidableCount} waiting`,
         body: (
           <>
-            <MobileHello title="Approvals" sub={sub} />
-            {pending.length === 0 ? (
-              <MobileCard>
-                <EmptyState>Nothing is waiting for your decision.</EmptyState>
-              </MobileCard>
-            ) : (
-              <MobileList>
-                {pending.map((a, i) => (
-                  <ApprovalItem key={a.id} approval={a} now={now} first={i === 0} />
-                ))}
-              </MobileList>
-            )}
+            <MobileHello title={headline(queue.decidableCount)} sub={SUB} />
+            <DepartmentFilter queue={queue} variant="mobile" />
+            <QueueItems queue={queue} />
           </>
         ),
       }}

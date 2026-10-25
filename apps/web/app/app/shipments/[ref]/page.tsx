@@ -37,11 +37,16 @@ import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { approvalHref } from '../../_components/approvals';
 import { shellData } from '../../_shell/data';
+import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
 
 export const metadata: Metadata = { title: 'Shipment' };
 
-const ACTION_PENDING = 'Approving from here arrives with the approvals engine.';
+/** The text of an approval's (first) message draft. */
+const draftBody = (a: { payload: Record<string, unknown>; title: string }) => {
+  const message = a.payload.message as { body?: unknown } | undefined;
+  return typeof message?.body === 'string' ? message.body : a.title;
+};
 
 const LINE_TILE: Record<
   RequirementLine['state'],
@@ -149,8 +154,8 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
   const chase = pendingApprovals.find((a) => a.kind === 'send_chase');
   const drafts = pendingApprovals.filter((a) => a.kind.startsWith('send_'));
   const chaseTo =
-    chase && typeof (chase.payload.to as { organization?: unknown } | undefined)?.organization === 'string'
-      ? displayOrganizationName((chase.payload.to as { organization: string }).organization)
+    chase && typeof chase.evidence.recipientOrganization === 'string'
+      ? displayOrganizationName(chase.evidence.recipientOrganization)
       : null;
   const tms = connections.find((c) => c.kind === 'tms_mock' || c.kind === 'tms_export');
   const showMoney =
@@ -228,12 +233,12 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     ...drafts.map((a, i) => ({
       id: a.id,
       title:
-        typeof a.payload.docType === 'string'
-          ? `Draft: chase for ${documentTitle(a.payload.docType as DocType, null, 'documents').toLowerCase()}`
+        typeof a.evidence.docType === 'string'
+          ? `Draft: chase for ${documentTitle(a.evidence.docType as DocType, null, 'documents').toLowerCase()}`
           : `Draft: ${a.title}`,
       meta: `${CREW[a.crewRoleKey].title} · waiting for your approval${
-        typeof (a.payload.to as { organization?: string } | undefined)?.organization === 'string'
-          ? ` · to ${(a.payload.to as { organization: string }).organization}`
+        typeof a.evidence.recipientOrganization === 'string'
+          ? ` · to ${a.evidence.recipientOrganization}`
           : ''
       }`,
       state: i === 0 ? ('now' as const) : ('done' as const),
@@ -270,13 +275,11 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           </span>
         </div>
       </div>
-      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, whiteSpace: 'pre-line' }}>
-        {typeof chase.payload.body === 'string' ? chase.payload.body : chase.title}
-      </p>
+      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, whiteSpace: 'pre-line' }}>{draftBody(chase)}</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        <Button variant="primary" disabled disabledReason={ACTION_PENDING}>
-          Approve &amp; send
-        </Button>
+        {user.operator ? null : (
+          <QuickApprove id={chase.id} label="Approve & send" next={`/app/shipments/${shipment.ref}`} />
+        )}
         <Button href={approvalHref(chase)}>Edit</Button>
       </div>
     </Card>
@@ -534,7 +537,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
               </div>
             </div>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, whiteSpace: 'pre-line' }}>
-              {typeof chase.payload.body === 'string' ? chase.payload.body : chase.title}
+              {draftBody(chase)}
             </p>
           </MobileCard>
         </MobileSection>
@@ -636,9 +639,9 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
             <Button href={approvalHref(chase)} size="lg">
               Edit chase
             </Button>
-            <Button variant="primary" size="lg" disabled disabledReason={ACTION_PENDING}>
-              Send chase
-            </Button>
+            {user.operator ? null : (
+              <QuickApprove id={chase.id} label="Send chase" next={`/app/shipments/${shipment.ref}`} />
+            )}
           </>
         ) : undefined,
       }}

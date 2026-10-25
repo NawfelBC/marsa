@@ -54,6 +54,7 @@ export function pendingApprovals(): SeedApproval[] {
         },
       },
       evidence: {
+        promptKey: 'quote.draft_reply',
         rateSheet: { name: 'Air rate sheet Oct v3', validTo: when(4, '23:59') },
         marginRule: { name: 'margin rule 14%', percent: 14, basis: 'markup' },
       },
@@ -72,6 +73,15 @@ export function pendingApprovals(): SeedApproval[] {
       organization: 'msc',
       department: 'operations',
       payload: { field: 'gross_weight', values: { bill_of_lading: 18_400, packing_list: 18_040 } },
+      evidence: {
+        field: 'Gross weight',
+        container: 'MSKU 4821930',
+        values: [
+          { document: 'Draft bill of lading', value: '18,400 kg' },
+          { document: 'Packing list', value: '18,040 kg' },
+          { document: 'Commercial invoice', value: '18,040 kg' },
+        ],
+      },
       draft: {
         mismatch: { shipment: 'KCS-10342', docType: 'bill_of_lading' },
         message: {
@@ -99,6 +109,7 @@ export function pendingApprovals(): SeedApproval[] {
       department: 'finance',
       payload: { invoiceNumber: 'INV-20931', flagged: true, issue: 'total', gapMinor: 215_000 },
       draft: { invoices: ['INV-20931'] },
+      evidence: { issue: 'total', gapMinor: 215_000 },
     },
     {
       key: 'chase10318',
@@ -120,6 +131,7 @@ export function pendingApprovals(): SeedApproval[] {
         body: CHASE_TEXT,
         docType: 'commercial_invoice',
       },
+      evidence: { docType: 'commercial_invoice', recipientOrganization: 'Ningbo Hengda Export Co.' },
       draft: {
         requirement: { shipment: 'KCS-10318', docType: 'commercial_invoice' },
         message: {
@@ -176,6 +188,7 @@ export function pendingApprovals(): SeedApproval[] {
       department: 'finance',
       payload: { invoiceNumber: 'INV-5521', flagged: true, issue: 'vat' },
       draft: { invoices: ['INV-5521'] },
+      evidence: { issue: 'vat' },
     },
     {
       key: 'followup1182',

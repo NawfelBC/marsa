@@ -23,6 +23,7 @@ export const JOBS = {
   'ops.alerts_check': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *' },
   'eval.run': { retryLimit: 0, expireInSeconds: 3600 },
   'approval.execute': { retryLimit: 3, expireInSeconds: 300, noRerun: true },
+  'approvals.expire': { retryLimit: 1, expireInSeconds: 120, cron: '5 * * * *' },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

@@ -1,0 +1,117 @@
+'use server';
+
+import { REJECT_REASONS } from '@marsa/core/approval-kinds';
+import { approvalsRepo, tenantsRepo } from '@marsa/db';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { queue } from '@/lib/queue';
+import { tracedAction } from '@/lib/request-context';
+import { businessNow } from '@/lib/server';
+import { requireAppUser } from '@/lib/session';
+
+// Decisions (02 §2.5.3). The engine re-checks everything under a row lock; these actions validate the
+// form, speak for the signed-in user (or the operator acting as them, who must confirm), and queue the
+// executor, the only code that sends.
+
+export interface DecisionState {
+  error: string | null;
+  fieldErrors?: Array<{ path: string; message: string }>;
+}
+
+const nextPath = z
+  .string()
+  .regex(/^\/app(\/approvals(\/[0-9a-f-]{36})?(\?dept=[a-z]+)?|\/shipments\/[A-Za-z0-9-]{1,40})?$/)
+  .catch('/app/approvals');
+
+async function decider() {
+  const { user, scope } = await requireAppUser('/app/approvals');
+  const [tenant, rules, now] = await Promise.all([
+    tenantsRepo.getTenant(scope),
+    tenantsRepo.getRules(scope),
+    businessNow(scope),
+  ]);
+  return {
+    user,
+    scope,
+    rules,
+    now,
+    timeZone: tenant.timezone,
+    approving: { id: user.id, name: user.name, role: user.role, approvalLimitMinor: user.approvalLimitMinor },
+  };
+}
+
+async function execute(approvalId: string) {
+  // One queued execution per approval at a time; the executor's row lock makes extra ones no-ops.
+  await queue().send('approval.execute', { approvalId }, { singletonKey: `execute:${approvalId}` });
+}
+
+export const approveAction = tracedAction(
+  async (_prev: DecisionState, formData: FormData): Promise<DecisionState> => {
+    const id = z.uuid().safeParse(formData.get('id'));
+    if (!id.success) return { error: 'This approval no longer exists.' };
+    const d = await decider();
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true') {
+      return { error: `Confirm that you are deciding as ${d.user.name}.` };
+    }
+    let edited: unknown;
+    const raw = formData.get('editedPayload');
+    if (typeof raw === 'string' && raw.trim() !== '') {
+      try {
+        edited = JSON.parse(raw);
+      } catch {
+        return { error: 'The edited draft could not be read. Reload and try again.' };
+      }
+    }
+    const result = await approvalsRepo.approveApproval(d.scope, {
+      id: id.data,
+      user: d.approving,
+      rules: d.rules,
+      now: d.now,
+      timeZone: d.timeZone,
+      editedPayload: edited,
+    });
+    if (!result.ok) return { error: result.message, fieldErrors: result.errors };
+    if (result.status === 'approved') await execute(id.data);
+    redirect(nextPath.parse(formData.get('next')));
+  },
+);
+
+export const rejectAction = tracedAction(
+  async (_prev: DecisionState, formData: FormData): Promise<DecisionState> => {
+    const id = z.uuid().safeParse(formData.get('id'));
+    if (!id.success) return { error: 'This approval no longer exists.' };
+    const reason = z
+      .enum(REJECT_REASONS.map((r) => r.key) as [string, ...string[]])
+      .safeParse(formData.get('reason'));
+    if (!reason.success) return { error: 'Pick a reason.' };
+    const d = await decider();
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true') {
+      return { error: `Confirm that you are deciding as ${d.user.name}.` };
+    }
+    const note = String(formData.get('note') ?? '').slice(0, 500);
+    const result = await approvalsRepo.rejectApproval(d.scope, {
+      id: id.data,
+      user: d.approving,
+      reason: reason.data as (typeof REJECT_REASONS)[number]['key'],
+      note,
+      rules: d.rules,
+      now: d.now,
+      timeZone: d.timeZone,
+    });
+    if (!result.ok) return { error: result.message };
+    redirect(nextPath.parse(formData.get('next')));
+  },
+);
+
+export const retryAction = tracedAction(
+  async (_prev: DecisionState, formData: FormData): Promise<DecisionState> => {
+    const id = z.uuid().safeParse(formData.get('id'));
+    if (!id.success) return { error: 'This approval no longer exists.' };
+    const d = await decider();
+    if (!(await approvalsRepo.retryFailed(d.scope, id.data, d.approving, d.now))) {
+      return { error: 'Only a failed approval can be retried.' };
+    }
+    await execute(id.data);
+    redirect(`/app/approvals/${id.data}`);
+  },
+);

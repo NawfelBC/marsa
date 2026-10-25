@@ -142,7 +142,9 @@ export function DataTable<Row>({
   className,
 }: DataTableProps<Row>) {
   return (
-    <div className={cx('m-tablewrap', className)}>
+    // Focusable, so a table that scrolls sideways can be scrolled with the keyboard (WCAG 2.1.1); the
+    // table inside carries the name.
+    <div className={cx('m-tablewrap', className)} tabIndex={0}>
       <table className="m-table">
         <caption className="m-sr">{caption}</caption>
         <thead>

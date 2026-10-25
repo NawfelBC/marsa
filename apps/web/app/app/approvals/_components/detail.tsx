@@ -1,0 +1,205 @@
+import { clockTime } from '@marsa/core/metrics';
+import { formatMoney } from '@marsa/core/format';
+import { Button, Chip } from '@marsa/ui';
+import { AutoRefresh } from '../../../_components/auto-refresh';
+import { queueHref, type Detail, type Queue } from '../_lib/load';
+import {
+  ChecksCard,
+  CustomerCard,
+  KindFacts,
+  OptionCards,
+  OriginalRequest,
+  PriceBreakdown,
+  QuoteFields,
+} from './evidence';
+import { ApprovalWorkbench } from './workbench';
+
+// One approval's detail in either layout: the frame is common, the evidence depends on the kind
+// (02 §2.5.2; send_quote is the designed example, Q-1194).
+
+const MODE_WORD: Record<string, string> = { air: 'Air', sea_fcl: 'Sea', sea_lcl: 'Sea', road: 'Road' };
+
+const PRIMARY: Partial<Record<string, string>> = {
+  post_supplier_invoice: 'Approve & post',
+  bill_unbilled_cost: 'Approve & bill',
+  link_message: 'Link email',
+  submit_tender: 'Approve & submit',
+};
+
+function statusText(detail: Detail, timeZone: string): string | null {
+  const a = detail.approval;
+  switch (a.status) {
+    case 'approved':
+    case 'executing':
+      return 'Sending…';
+    case 'executed':
+      return a.executedAt ? `Sent ${clockTime(a.executedAt, timeZone)}` : 'Sent';
+    case 'copied':
+      return 'Copied · nothing was sent (draft-only mode)';
+    case 'rejected':
+      return `Rejected${a.deciderName ? ` by ${a.deciderName}` : ''}`;
+    case 'expired':
+      return 'Expired before anyone decided';
+    case 'cancelled':
+      return `Withdrawn${a.decisionNote ? `: ${a.decisionNote}` : ''}`;
+    default:
+      return null;
+  }
+}
+
+export function ApprovalDetail({
+  detail,
+  queue,
+  variant,
+}: {
+  detail: Detail;
+  queue: Queue;
+  variant: 'desktop' | 'mobile';
+}) {
+  const { approval, quote } = detail;
+  const tz = queue.tenant.timezone;
+  const isQuote = approval.kind === 'send_quote' && quote !== null;
+  const title = isQuote
+    ? `${MODE_WORD[quote.mode ?? ''] ?? ''} freight, ${quote.originName ?? quote.originCode} → ${quote.destinationName ?? quote.destinationCode}`.trim()
+    : approval.title;
+  const context = isQuote ? (
+    <>
+      {quote.customerName ?? '—'}
+      {quote.request?.receivedAt ? ` · received ${clockTime(quote.request.receivedAt, tz)}` : ''} ·{' '}
+      <span className="m-mono">{quote.number}</span>
+      {quote.shipmentRef ? (
+        <>
+          {' '}
+          · shipment{' '}
+          <a className="m-mono" href={`/app/shipments/${quote.shipmentRef}`}>
+            {quote.shipmentRef}
+          </a>
+        </>
+      ) : null}
+    </>
+  ) : (
+    <>
+      {approval.summary}
+      {detail.shipment ? (
+        <>
+          {' '}
+          · shipment{' '}
+          <a className="m-mono" href={`/app/shipments/${detail.shipment.ref}`}>
+            {detail.shipment.ref}
+          </a>
+        </>
+      ) : null}
+    </>
+  );
+  const checks = isQuote
+    ? detail.quoteChecks
+    : approval.kind === 'post_supplier_invoice'
+      ? detail.invoiceChecks
+      : detail.mismatchChecks;
+  const options = (quote?.options ?? []) as Array<{ totalMinor?: number; currency?: string }>;
+  const best = options.reduce<number | null>(
+    (min, o) => (o.totalMinor !== undefined && (min === null || o.totalMinor < min) ? o.totalMinor : min),
+    null,
+  );
+  const passed = checks.filter((c) => c.result === 'pass').length;
+  const sending = approval.status === 'approved' || approval.status === 'executing';
+  const next = detail.next ?? null;
+  const usual = detail.customer ? detail.customer.usuallyPicks : null;
+
+  return (
+    <>
+      {sending ? <AutoRefresh seconds={3} /> : null}
+      <ApprovalWorkbench
+        id={approval.id}
+        status={approval.status}
+        title={title}
+        crewLabel={`${detail.crewTitle} · ${detail.crewAssists}`}
+        context={context}
+        primaryLabel={PRIMARY[approval.kind] ?? (detail.message ? 'Approve & send' : 'Approve')}
+        decidable={detail.decidable && detail.payloadValid}
+        blockedReason={
+          detail.payloadValid ? detail.blockedReason : 'This draft cannot be approved: it is incomplete.'
+        }
+        crewMode={detail.crewMode}
+        message={detail.message}
+        fromAddress={detail.fromAddress}
+        payload={detail.payload}
+        nextHref={next ? queueHref(queue.dept, next.id) : queueHref(queue.dept)}
+        actingAs={queue.user.operator ? queue.user.name : null}
+        statusText={statusText(detail, tz)}
+        executionError={approval.status === 'failed' ? approval.executionError : null}
+        variant={variant}
+        extraActions={
+          isQuote ? (
+            <Button
+              variant="ghost"
+              size="lg"
+              disabled
+              disabledReason="Asking the customer a question arrives with the Pricing Officer."
+            >
+              Ask customer
+            </Button>
+          ) : null
+        }
+        headerChips={
+          variant === 'mobile' && isQuote ? (
+            <>
+              {passed > 0 ? (
+                <Chip tone="ok" dot>
+                  {passed} checks passed
+                </Chip>
+              ) : null}
+              {best !== null ? (
+                <Chip tone="accent">Best {formatMoney(best, options[0]?.currency ?? 'AED')}</Chip>
+              ) : null}
+            </>
+          ) : null
+        }
+        main={
+          isQuote ? (
+            <>
+              <QuoteFields detail={detail} />
+              <PriceBreakdown detail={detail} timeZone={tz} />
+            </>
+          ) : (
+            <KindFacts detail={detail} timeZone={tz} />
+          )
+        }
+        aside={
+          isQuote ? (
+            <>
+              <OriginalRequest detail={detail} timeZone={tz} />
+              <ChecksCard checks={checks} />
+              <CustomerCard detail={detail} />
+            </>
+          ) : checks.length > 0 ? (
+            <ChecksCard checks={checks} />
+          ) : null
+        }
+        mobileBefore={
+          isQuote ? (
+            <>
+              <QuoteFields detail={detail} />
+              <OriginalRequest detail={detail} timeZone={tz} />
+              <h2 className="m-h3" style={{ margin: '4px 0 0' }}>
+                Options
+              </h2>
+              <OptionCards
+                detail={detail}
+                usuallyPicks={usual === 'cheapest' ? 'cheapest' : usual === 'fastest' ? 'fastest' : null}
+              />
+              <PriceBreakdown detail={detail} timeZone={tz} />
+              <ChecksCard checks={checks} />
+            </>
+          ) : (
+            <>
+              <KindFacts detail={detail} timeZone={tz} />
+              <ChecksCard checks={checks} />
+            </>
+          )
+        }
+        mobileAfter={isQuote ? <CustomerCard detail={detail} /> : null}
+      />
+    </>
+  );
+}

@@ -24,6 +24,7 @@ import {
   quotes,
   sequences,
   shipments,
+  supplierInvoices,
   tenantCrew,
   users,
 } from './schema';
@@ -193,6 +194,10 @@ type Case = () => Promise<void>;
 
 const CASES: Record<string, Record<string, Case>> = {
   tenantsRepo: {
+    crewMode: async () => {
+      expect(await repos.tenantsRepo.crewMode(b.scope, 'operations_coordinator')).toBe('normal');
+      expect(await repos.tenantsRepo.crewMode(b.scope, 'credit_controller')).toBeNull();
+    },
     getTenant: async () => expect((await repos.tenantsRepo.getTenant(b.scope)).id).toBe(b.id),
     getRules: async () => {
       await repos.tenantsRepo.updateSettings(a.scope, { pricing: { defaultMarkupPercent: 21 } });
@@ -539,7 +544,50 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.messagesRepo.externalIdOf(a.scope, m!.id)).toBe('A-ext-1');
     },
   },
+  approvalContextRepo: {
+    supplierInvoicesByIds: async () => {
+      const [inv] = await unwrap(db)
+        .insert(supplierInvoices)
+        .values({ tenantId: a.id, invoiceNumber: 'A-INV', currency: 'AED' })
+        .returning({ id: supplierInvoices.id });
+      expect(await repos.approvalContextRepo.supplierInvoicesByIds(b.scope, [inv!.id])).toEqual([]);
+      expect(
+        (await repos.approvalContextRepo.supplierInvoicesByIds(a.scope, [inv!.id]))[0]?.invoiceNumber,
+      ).toBe('A-INV');
+    },
+    requirementById: async () => {
+      const [req] = await unwrap(db)
+        .select({ id: documentRequirements.id })
+        .from(documentRequirements)
+        .where(eq(documentRequirements.tenantId, a.id))
+        .limit(1);
+      expect(await repos.approvalContextRepo.requirementById(b.scope, req!.id)).toBeNull();
+      expect(await repos.approvalContextRepo.requirementById(a.scope, req!.id)).not.toBeNull();
+    },
+    checksByIds: async () => {
+      const [c] = await unwrap(db)
+        .select({ id: checks.id })
+        .from(checks)
+        .where(eq(checks.tenantId, a.id))
+        .limit(1);
+      expect(await repos.approvalContextRepo.checksByIds(b.scope, [c!.id])).toEqual([]);
+      expect(await repos.approvalContextRepo.checksByIds(a.scope, [c!.id])).toHaveLength(1);
+    },
+    shipmentRefs: async () => {
+      expect(await repos.approvalContextRepo.shipmentRefs(b.scope, [aShipmentId])).toEqual([]);
+      expect((await repos.approvalContextRepo.shipmentRefs(a.scope, [aShipmentId]))[0]?.ref).toBe(
+        aShipmentRef,
+      );
+    },
+    messageForLinking: async () => {
+      expect(await repos.approvalContextRepo.messageForLinking(b.scope, crypto.randomUUID())).toBeNull();
+    },
+  },
   approvalsRepo: {
+    pendingQueue: async () => {
+      expect((await repos.approvalsRepo.pendingQueue(b.scope)).some((p) => p.id === aApprovalId)).toBe(false);
+      expect((await repos.approvalsRepo.pendingQueue(a.scope)).map((p) => p.title)).toContain('A only');
+    },
     createApproval: async () => {
       // Natural keys are per tenant: B may use A's key, and A's approval is untouched.
       const r = await repos.approvalsRepo.createApproval(
@@ -744,6 +792,7 @@ const TOP_LEVEL: Record<string, Case> = {
 
 /** Root exports that take no tenant scope (handles, auth, passwords, system jobs). */
 const NOT_TENANT_SCOPED = [
+  'approvalExpiryRepo',
   'asOperator',
   'asSystem',
   'authRepo',
@@ -773,6 +822,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'approvalContextRepo',
   'aiCallsRepo',
   'memoryRepo',
   'messagesRepo',

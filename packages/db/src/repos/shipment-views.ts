@@ -533,6 +533,7 @@ export async function detail(scope: TenantDb, ref: string, options: { now: Date;
           crewRoleKey: approvals.crewRoleKey,
           title: approvals.title,
           payload: approvals.payload,
+          evidence: approvals.evidence,
           createdAt: approvals.createdAt,
         })
         .from(approvals)

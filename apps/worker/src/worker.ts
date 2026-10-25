@@ -2,7 +2,14 @@ import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Server } from 'node:http';
 import { systemClock, type Clock } from '@marsa/core/clock';
-import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } from '@marsa/db';
+import {
+  approvalExpiryRepo,
+  asSystem,
+  connect,
+  heartbeatsTableExists,
+  recordHeartbeat,
+  type Db,
+} from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
@@ -102,6 +109,15 @@ export function createWorker(options: WorkerOptions): Worker {
             thresholds: opsThresholds(env.OPS_THRESHOLDS_JSON as DeepPartial<OpsThresholds> | undefined),
             appUrl: env.APP_URL,
           }),
+        );
+        handlers['approvals.expire'] = wrapHandler(
+          'approvals.expire',
+          { log, system },
+          { retryLimit: JOBS['approvals.expire'].retryLimit },
+          async () => {
+            const expired = await approvalExpiryRepo.expireDueApprovals(system(), clock.now());
+            if (expired > 0) log.info({ event: 'approvals.expired', count: expired });
+          },
         );
         handlers[EXECUTE_JOB] = wrapHandler(
           EXECUTE_JOB,
