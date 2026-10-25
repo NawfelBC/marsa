@@ -14,18 +14,18 @@
         {
           "kind": "container",
           "value": "TGHU8452112",
-          "quote": "container TGHU8452112 departed Ningbo on 24 October on MSC ARINA."
+          "quote": "container TGHU8452112"
         }
       ],
-      "summary": "Container TGHU8452112 departed Ningbo on 24 October on MSC ARINA with estimated arrival in Jebel Ali on 6 November.",
+      "summary": "Container TGHU8452112 departed Ningbo on MSC ARINA with estimated arrival in Jebel Ali on 6 November.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"TGHU8452112\",\n      \"quote\": \"container TGHU8452112 departed Ningbo on 24 October on MSC ARINA.\"\n    }\n  ],\n  \"summary\": \"Container TGHU8452112 departed Ningbo on 24 October on MSC ARINA with estimated arrival in Jebel Ali on 6 November.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"TGHU8452112\",\n      \"quote\": \"container TGHU8452112\"\n    }\n  ],\n  \"summary\": \"Container TGHU8452112 departed Ningbo on MSC ARINA with estimated arrival in Jebel Ali on 6 November.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1056,
-    "outputTokens": 165
+    "outputTokens": 150
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:00.012Z"
+  "recordedAt": "2026-10-25T15:06:48.751Z"
 }

@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -22,15 +22,15 @@
           "quote": "customs clearance of KCS-10305"
         }
       ],
-      "summary": "Fast Customs Brokers sent invoice FC-3391 for customs clearance services including duty paid for job KCS-10305.",
+      "summary": "Fast Customs Brokers sent invoice FC-3391 for customs clearance services and duty paid for KCS-10305.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"FC-3391\",\n      \"quote\": \"Our invoice FC-3391 for clearance services\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"customs clearance of KCS-10305\"\n    }\n  ],\n  \"summary\": \"Fast Customs Brokers sent invoice FC-3391 for customs clearance services including duty paid for job KCS-10305.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"FC-3391\",\n      \"quote\": \"Our invoice FC-3391 for clearance services\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"customs clearance of KCS-10305\"\n    }\n  ],\n  \"summary\": \"Fast Customs Brokers sent invoice FC-3391 for customs clearance services and duty paid for KCS-10305.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1087,
     "outputTokens": 196
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:27.288Z"
+  "recordedAt": "2026-10-25T15:07:16.162Z"
 }

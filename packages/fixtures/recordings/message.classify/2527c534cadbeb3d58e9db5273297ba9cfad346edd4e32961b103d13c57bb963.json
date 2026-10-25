@@ -14,18 +14,18 @@
         {
           "kind": "invoice_number",
           "value": "KC-INV-2214",
-          "quote": "We have transferred AED 12,400.00 today against your invoice KC-INV-2214."
+          "quote": "KC-INV-2214"
         }
       ],
-      "summary": "Customer sent remittance advice for AED 12,400.00 regarding invoice KC-INV-2214.",
+      "summary": "Customer sent remittance advice for invoice KC-INV-2214 confirming a transfer of AED 12,400.00.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-2214\",\n      \"quote\": \"We have transferred AED 12,400.00 today against your invoice KC-INV-2214.\"\n    }\n  ],\n  \"summary\": \"Customer sent remittance advice for AED 12,400.00 regarding invoice KC-INV-2214.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-2214\",\n      \"quote\": \"KC-INV-2214\"\n    }\n  ],\n  \"summary\": \"Customer sent remittance advice for invoice KC-INV-2214 confirming a transfer of AED 12,400.00.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1100,
-    "outputTokens": 160
+    "outputTokens": 144
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:18.409Z"
+  "recordedAt": "2026-10-25T15:06:07.071Z"
 }

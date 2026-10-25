@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "booking",
-      "confidence": 0.99,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer Rashid Al Mansoori requests to cancel the 2 x 40HC booking for the Shanghai shipment next week because the supplier is not ready.",
+      "summary": "Customer Rashid Al Mansoori requests to cancel the upcoming 40HC booking for the Shanghai shipment as the supplier is not ready.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer Rashid Al Mansoori requests to cancel the 2 x 40HC booking for the Shanghai shipment next week because the supplier is not ready.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer Rashid Al Mansoori requests to cancel the upcoming 40HC booking for the Shanghai shipment as the supplier is not ready.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1012,
-    "outputTokens": 97
+    "outputTokens": 93
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:45.863Z"
+  "recordedAt": "2026-10-25T15:06:35.167Z"
 }

@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "ar",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests a quotation for shipping two 40ft containers from Shanghai to Jebel Ali, including customs clearance and delivery to Riyadh.",
+      "summary": "Customer requests a quotation for shipping two 40-foot containers of household goods from Shanghai to Jebel Ali, including customs clearance and delivery to Riyadh.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a quotation for shipping two 40ft containers from Shanghai to Jebel Ali, including customs clearance and delivery to Riyadh.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a quotation for shipping two 40-foot containers of household goods from Shanghai to Jebel Ali, including customs clearance and delivery to Riyadh.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1043,
-    "outputTokens": 95
+    "outputTokens": 97
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:21.140Z"
+  "recordedAt": "2026-10-25T15:06:09.856Z"
 }

@@ -17,15 +17,15 @@
           "quote": "Booking amendment KCS-10342 - change of vessel"
         }
       ],
-      "summary": "Partner notified of a booking amendment for KCS-10342 due to a vessel and schedule change.",
+      "summary": "Partner notified a booking amendment for KCS-10342, changing the vessel to MSC NOA.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"Booking amendment KCS-10342 - change of vessel\"\n    }\n  ],\n  \"summary\": \"Partner notified of a booking amendment for KCS-10342 due to a vessel and schedule change.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"Booking amendment KCS-10342 - change of vessel\"\n    }\n  ],\n  \"summary\": \"Partner notified a booking amendment for KCS-10342, changing the vessel to MSC NOA.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1060,
     "outputTokens": 144
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:44.591Z"
+  "recordedAt": "2026-10-25T15:06:33.852Z"
 }

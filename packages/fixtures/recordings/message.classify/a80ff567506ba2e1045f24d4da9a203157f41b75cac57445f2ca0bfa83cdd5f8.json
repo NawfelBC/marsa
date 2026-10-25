@@ -14,18 +14,18 @@
         {
           "kind": "job_ref",
           "value": "KCS-10291",
-          "quote": "(KCS-10291)"
+          "quote": "KCS-10291"
         }
       ],
-      "summary": "Customer complains that three dining tables arrived damaged with broken legs and requests a claim to be filed.",
+      "summary": "Customer complains about damaged dining table delivery with crushed cartons for shipment KCS-10291 and expects a claim to be filed.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"(KCS-10291)\"\n    }\n  ],\n  \"summary\": \"Customer complains that three dining tables arrived damaged with broken legs and requests a claim to be filed.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"KCS-10291\"\n    }\n  ],\n  \"summary\": \"Customer complains about damaged dining table delivery with crushed cartons for shipment KCS-10291 and expects a claim to be filed.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1088,
-    "outputTokens": 135
+    "outputTokens": 144
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:02.005Z"
+  "recordedAt": "2026-10-25T15:07:50.650Z"
 }

@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "payment",
-      "confidence": 0.98,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "payment for your invoice KC-INV-4459 was made"
         }
       ],
-      "summary": "Orient Furniture Finance states that payment for invoice KC-INV-4459 was made by bank transfer and asks to confirm receipt.",
+      "summary": "The customer informs that payment for invoice KC-INV-4459 was made by bank transfer and asks to confirm receipt.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4459\",\n      \"quote\": \"payment for your invoice KC-INV-4459 was made\"\n    }\n  ],\n  \"summary\": \"Orient Furniture Finance states that payment for invoice KC-INV-4459 was made by bank transfer and asks to confirm receipt.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4459\",\n      \"quote\": \"payment for your invoice KC-INV-4459 was made\"\n    }\n  ],\n  \"summary\": \"The customer informs that payment for invoice KC-INV-4459 was made by bank transfer and asks to confirm receipt.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 985,
-    "outputTokens": 148
+    "outputTokens": 147
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:14.270Z"
+  "recordedAt": "2026-10-25T15:08:02.720Z"
 }

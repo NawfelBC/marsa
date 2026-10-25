@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer complains about a missed delivery window for the third time this month and expects an explanation and compensation.",
+      "summary": "Customer complains about a missed delivery window for the third time this month, demanding an explanation and compensation.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about a missed delivery window for the third time this month and expects an explanation and compensation.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about a missed delivery window for the third time this month, demanding an explanation and compensation.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 995,
     "outputTokens": 87
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:17.110Z"
+  "recordedAt": "2026-10-25T15:06:05.433Z"
 }

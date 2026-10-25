@@ -6,14 +6,14 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [
         {
           "kind": "awb",
-          "value": "176-12345675",
+          "value": "17612345675",
           "quote": "AWB 176-12345675"
         },
         {
@@ -22,15 +22,15 @@
           "quote": "handling invoice 77120"
         }
       ],
-      "summary": "dnata Cargo sent handling invoice 77120 for AWB 176-12345675, due in 15 days.",
+      "summary": "dnata Cargo sent handling invoice 77120 for AWB 176-12345675, with payment due in 15 days.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"176-12345675\",\n      \"quote\": \"AWB 176-12345675\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"77120\",\n      \"quote\": \"handling invoice 77120\"\n    }\n  ],\n  \"summary\": \"dnata Cargo sent handling invoice 77120 for AWB 176-12345675, due in 15 days.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"17612345675\",\n      \"quote\": \"AWB 176-12345675\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"77120\",\n      \"quote\": \"handling invoice 77120\"\n    }\n  ],\n  \"summary\": \"dnata Cargo sent handling invoice 77120 for AWB 176-12345675, with payment due in 15 days.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1099,
     "outputTokens": 206
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:31.345Z"
+  "recordedAt": "2026-10-25T15:07:20.532Z"
 }

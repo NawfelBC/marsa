@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "rate_reply",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -14,18 +14,18 @@
         {
           "kind": "quote_number",
           "value": "RR-0042",
-          "quote": "Further to your request RR-0042, our rate for 1 x 40HC Jebel Ali to Hamburg is USD 1,450 all-in, valid until 15 Nov 2026, transit 24 days, weekly service."
+          "quote": "Further to your request RR-0042"
         }
       ],
-      "summary": "Oceanic Lines provided a rate of USD 1,450 all-in for 1 x 40HC from Jebel Ali to Hamburg under reference RR-0042.",
+      "summary": "Oceanic Lines provided a rate of USD 1,450 for a 40HC from Jebel Ali to Hamburg.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-0042\",\n      \"quote\": \"Further to your request RR-0042, our rate for 1 x 40HC Jebel Ali to Hamburg is USD 1,450 all-in, valid until 15 Nov 2026, transit 24 days, weekly service.\"\n    }\n  ],\n  \"summary\": \"Oceanic Lines provided a rate of USD 1,450 all-in for 1 x 40HC from Jebel Ali to Hamburg under reference RR-0042.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"RR-0042\",\n      \"quote\": \"Further to your request RR-0042\"\n    }\n  ],\n  \"summary\": \"Oceanic Lines provided a rate of USD 1,450 for a 40HC from Jebel Ali to Hamburg.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1052,
-    "outputTokens": 205
+    "outputTokens": 141
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:14.471Z"
+  "recordedAt": "2026-10-25T15:06:02.838Z"
 }

@@ -14,18 +14,18 @@
         {
           "kind": "job_ref",
           "value": "KCS-10318",
-          "quote": "container on KCS-10318"
+          "quote": "container on KCS-10318?"
         }
       ],
-      "summary": "Customer asks about free time storage days at Jebel Ali for a specific container and mentions they might need extra days.",
+      "summary": "Customer is asking about the free storage time available at Jebel Ali for a specific container and mentions needing extra days.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"container on KCS-10318\"\n    }\n  ],\n  \"summary\": \"Customer asks about free time storage days at Jebel Ali for a specific container and mentions they might need extra days.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"container on KCS-10318?\"\n    }\n  ],\n  \"summary\": \"Customer is asking about the free storage time available at Jebel Ali for a specific container and mentions needing extra days.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1037,
     "outputTokens": 142
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:51.611Z"
+  "recordedAt": "2026-10-25T15:07:40.189Z"
 }

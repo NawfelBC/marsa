@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "shipment_update",
-      "confidence": 0.98,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "AWB 157-12345605"
         }
       ],
-      "summary": "Flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue.",
+      "summary": "The flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"15712345605\",\n      \"quote\": \"AWB 157-12345605\"\n    }\n  ],\n  \"summary\": \"Flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"15712345605\",\n      \"quote\": \"AWB 157-12345605\"\n    }\n  ],\n  \"summary\": \"The flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1059,
-    "outputTokens": 156
+    "outputTokens": 157
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:03.021Z"
+  "recordedAt": "2026-10-25T15:06:51.492Z"
 }

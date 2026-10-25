@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "document_submission",
-      "confidence": 1,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "container TGHU8452112"
         }
       ],
-      "summary": "Sender attached the certificate of origin for container TGHU8452112 and stated the original will be couriered.",
+      "summary": "The sender attached the certificate of origin for container TGHU8452112 and stated the original will be couriered.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"TGHU8452112\",\n      \"quote\": \"container TGHU8452112\"\n    }\n  ],\n  \"summary\": \"Sender attached the certificate of origin for container TGHU8452112 and stated the original will be couriered.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"TGHU8452112\",\n      \"quote\": \"container TGHU8452112\"\n    }\n  ],\n  \"summary\": \"The sender attached the certificate of origin for container TGHU8452112 and stated the original will be couriered.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1076,
-    "outputTokens": 147
+    "outputTokens": 149
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:12.605Z"
+  "recordedAt": "2026-10-25T15:07:01.655Z"
 }

@@ -14,18 +14,18 @@
         {
           "kind": "job_ref",
           "value": "KCS-10356",
-          "quote": "KCS-10356 has been discharged in Colombo"
+          "quote": "KCS-10356 has been discharged"
         }
       ],
-      "summary": "Ruwan Perera informs that KCS-10356 is discharged in Colombo for transshipment and loads this Friday.",
+      "summary": "Ruwan Perera informs that shipment KCS-10356 was discharged in Colombo for transshipment and loads this Friday.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10356\",\n      \"quote\": \"KCS-10356 has been discharged in Colombo\"\n    }\n  ],\n  \"summary\": \"Ruwan Perera informs that KCS-10356 is discharged in Colombo for transshipment and loads this Friday.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10356\",\n      \"quote\": \"KCS-10356 has been discharged\"\n    }\n  ],\n  \"summary\": \"Ruwan Perera informs that shipment KCS-10356 was discharged in Colombo for transshipment and loads this Friday.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1058,
-    "outputTokens": 150
+    "outputTokens": 149
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:07.192Z"
+  "recordedAt": "2026-10-25T15:06:55.823Z"
 }

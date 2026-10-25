@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "low",
       "references": [],
-      "summary": "Breakbulk Middle East sent a marketing email about early bird tickets ending Friday.",
+      "summary": "Marketing email from Breakbulk Middle East promoting early bird tickets ending on Friday.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Breakbulk Middle East sent a marketing email about early bird tickets ending Friday.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Marketing email from Breakbulk Middle East promoting early bird tickets ending on Friday.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 989,
     "outputTokens": 78
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:38.125Z"
+  "recordedAt": "2026-10-25T15:08:26.336Z"
 }

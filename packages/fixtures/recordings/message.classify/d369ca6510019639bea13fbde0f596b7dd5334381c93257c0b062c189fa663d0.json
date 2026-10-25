@@ -17,15 +17,15 @@
           "quote": "الحاوية CMAU7741020 ستتأخر في الوصول"
         }
       ],
-      "summary": "Notification that container CMAU7741020 is delayed arriving at Jebel Ali port due to congestion in Salalah.",
+      "summary": "Container CMAU7741020 will be delayed arriving at Jebel Ali port due to congestion in Salalah.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"CMAU7741020\",\n      \"quote\": \"الحاوية CMAU7741020 ستتأخر في الوصول\"\n    }\n  ],\n  \"summary\": \"Notification that container CMAU7741020 is delayed arriving at Jebel Ali port due to congestion in Salalah.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"CMAU7741020\",\n      \"quote\": \"الحاوية CMAU7741020 ستتأخر في الوصول\"\n    }\n  ],\n  \"summary\": \"Container CMAU7741020 will be delayed arriving at Jebel Ali port due to congestion in Salalah.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1060,
-    "outputTokens": 155
+    "outputTokens": 154
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:05.792Z"
+  "recordedAt": "2026-10-25T15:06:54.494Z"
 }

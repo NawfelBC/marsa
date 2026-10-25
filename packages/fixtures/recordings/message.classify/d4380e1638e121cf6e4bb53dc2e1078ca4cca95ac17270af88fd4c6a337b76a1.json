@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "The customer requests an air freight quote from Dubai to Cairo for 5 cartons weighing 85 kg of mobile accessories.",
+      "summary": "The customer is requesting a quote for air freight from Dubai to Cairo for 5 cartons of mobile accessories weighing 85 kg.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer requests an air freight quote from Dubai to Cairo for 5 cartons weighing 85 kg of mobile accessories.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer is requesting a quote for air freight from Dubai to Cairo for 5 cartons of mobile accessories weighing 85 kg.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1021,
-    "outputTokens": 92
+    "outputTokens": 94
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:30.060Z"
+  "recordedAt": "2026-10-25T15:06:20.397Z"
 }

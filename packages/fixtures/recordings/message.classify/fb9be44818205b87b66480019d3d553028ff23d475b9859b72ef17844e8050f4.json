@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer is asking if cargo insurance is offered for air shipments and what percentage of the goods' value it costs.",
+      "summary": "Customer asks if cargo insurance is available for air shipments and what percentage of the goods value it costs.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer is asking if cargo insurance is offered for air shipments and what percentage of the goods' value it costs.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks if cargo insurance is available for air shipments and what percentage of the goods value it costs.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 987,
-    "outputTokens": 90
+    "outputTokens": 88
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:59.266Z"
+  "recordedAt": "2026-10-25T15:07:48.003Z"
 }

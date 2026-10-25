@@ -17,15 +17,15 @@
           "quote": "Invoice INV-3310 DO charges"
         }
       ],
-      "summary": "Emirates Port Services Finance sent invoice INV-3310 for delivery order and THC charges.",
+      "summary": "Emirates Port Services Finance sent attached invoice INV-3310 for delivery order and THC charges.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-3310\",\n      \"quote\": \"Invoice INV-3310 DO charges\"\n    }\n  ],\n  \"summary\": \"Emirates Port Services Finance sent invoice INV-3310 for delivery order and THC charges.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-3310\",\n      \"quote\": \"Invoice INV-3310 DO charges\"\n    }\n  ],\n  \"summary\": \"Emirates Port Services Finance sent attached invoice INV-3310 for delivery order and THC charges.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1037,
-    "outputTokens": 137
+    "outputTokens": 138
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:28.492Z"
+  "recordedAt": "2026-10-25T15:07:17.575Z"
 }

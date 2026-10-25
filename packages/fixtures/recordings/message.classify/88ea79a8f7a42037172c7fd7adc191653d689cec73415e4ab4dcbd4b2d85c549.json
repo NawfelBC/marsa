@@ -17,15 +17,15 @@
           "quote": "Can you revise Q-1182?"
         }
       ],
-      "summary": "Customer asks to revise quote Q-1182 for 5 pallets instead of 3, total 640 kg.",
+      "summary": "Customer asks to revise quote Q-1182 for a shipment of 5 pallets weighing 640 kg.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1182\",\n      \"quote\": \"Can you revise Q-1182?\"\n    }\n  ],\n  \"summary\": \"Customer asks to revise quote Q-1182 for 5 pallets instead of 3, total 640 kg.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1182\",\n      \"quote\": \"Can you revise Q-1182?\"\n    }\n  ],\n  \"summary\": \"Customer asks to revise quote Q-1182 for a shipment of 5 pallets weighing 640 kg.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1046,
-    "outputTokens": 143
+    "outputTokens": 141
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:39.674Z"
+  "recordedAt": "2026-10-25T15:06:29.644Z"
 }

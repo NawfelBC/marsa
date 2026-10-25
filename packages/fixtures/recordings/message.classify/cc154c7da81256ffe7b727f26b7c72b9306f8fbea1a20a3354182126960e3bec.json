@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests their statement of account as of 30 September for reconciliation before paying.",
+      "summary": "Customer asks for their statement of account as of 30 September for reconciliation before paying.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.9,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests their statement of account as of 30 September for reconciliation before paying.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.9,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks for their statement of account as of 30 September for reconciliation before paying.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 986,
-    "outputTokens": 82
+    "outputTokens": 83
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:15.622Z"
+  "recordedAt": "2026-10-25T15:08:03.916Z"
 }

@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests booking a flatbed truck to transport steel from Jebel Ali to Riyadh next Sunday based on previous quote.",
+      "summary": "Customer requests booking a flatbed truck to transport steel from Jebel Ali to Riyadh on coming Sunday per previous quotation.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests booking a flatbed truck to transport steel from Jebel Ali to Riyadh next Sunday based on previous quote.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests booking a flatbed truck to transport steel from Jebel Ali to Riyadh on coming Sunday per previous quotation.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1024,
     "outputTokens": 89
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:46.999Z"
+  "recordedAt": "2026-10-25T15:06:36.530Z"
 }

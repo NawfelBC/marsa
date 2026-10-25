@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests quote options and indicative costs for moving two crane boom sections from Hamburg to Jebel Ali.",
+      "summary": "Customer asks for breakbulk or flat rack options and indicative costs for moving two crane boom sections from Hamburg to Jebel Ali.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests quote options and indicative costs for moving two crane boom sections from Hamburg to Jebel Ali.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks for breakbulk or flat rack options and indicative costs for moving two crane boom sections from Hamburg to Jebel Ali.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1037,
-    "outputTokens": 88
+    "outputTokens": 93
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:35.372Z"
+  "recordedAt": "2026-10-25T15:06:25.396Z"
 }

@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "low",
       "references": [],
-      "summary": "Promotional email offering a limited-time 30 percent discount on business card and brochure printing.",
+      "summary": "Marketing email offering a limited-time discount on business card and brochure printing.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Promotional email offering a limited-time 30 percent discount on business card and brochure printing.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Marketing email offering a limited-time discount on business card and brochure printing.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1006,
-    "outputTokens": 85
+    "outputTokens": 80
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:39.329Z"
+  "recordedAt": "2026-10-25T15:08:27.663Z"
 }

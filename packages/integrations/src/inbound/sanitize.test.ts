@@ -31,3 +31,13 @@ describe('htmlToText', () => {
       ),
     ).toBe('Dear team,\n\nContainer MSCU6612083 & B/L\n\nThanks'));
 });
+
+describe('htmlToText tables (10-testing §5 edge case 7)', () => {
+  it('keeps rows and columns of a rate table', () =>
+    expect(
+      htmlToText(
+        '<p>Our rates:</p><table><tr><th>Lane</th><th>20GP</th><th>40HC</th></tr>' +
+          '<tr><td>Shanghai - Jebel Ali</td><td>USD 1,150</td><td>USD 1,820</td></tr></table>',
+      ),
+    ).toBe('Our rates:\n\nLane | 20GP | 40HC\nShanghai - Jebel Ali | USD 1,150 | USD 1,820'));
+});

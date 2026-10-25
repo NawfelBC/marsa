@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "ar",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Request for a sea freight quotation for one 40-foot container of dry foodstuffs from Jeddah port to Jebel Ali port, ready next week.",
+      "summary": "The customer requests a sea freight quote for a 40-foot dry food container from Jeddah Port to Jebel Ali Port, ready next week.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for a sea freight quotation for one 40-foot container of dry foodstuffs from Jeddah port to Jebel Ali port, ready next week.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer requests a sea freight quote for a 40-foot dry food container from Jeddah Port to Jebel Ali Port, ready next week.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1048,
-    "outputTokens": 98
+    "outputTokens": 97
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:28.850Z"
+  "recordedAt": "2026-10-25T15:06:19.215Z"
 }

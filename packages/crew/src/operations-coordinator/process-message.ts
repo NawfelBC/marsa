@@ -97,7 +97,7 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
   });
 
   // Steps 4–5: thread and references (quoted history removed first, attachment names included).
-  const body = stripQuotedHistory(m.bodyText ?? '');
+  const body = stripQuotedHistory(m.bodyText ?? '', { subject: m.subject });
   const text = [m.subject ?? '', body, ...m.attachments.map((a) => a.filename)].join('\n');
   const refs = extractReferences(text, {
     tenantPrefix: tenant.refPrefix,

@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer complains about poor service and no response to four previous emails sent since Sunday, and asks for a phone call.",
+      "summary": "Customer complains about poor service and lack of response for 3 days and asks for a phone call.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about poor service and no response to four previous emails sent since Sunday, and asks for a phone call.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about poor service and lack of response for 3 days and asks for a phone call.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 997,
-    "outputTokens": 90
+    "outputTokens": 87
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:06.476Z"
+  "recordedAt": "2026-10-25T15:07:54.909Z"
 }

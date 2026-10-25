@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer asks if the delivery address can be changed to Dubai South instead of Al Quoz and if there is any extra charge.",
+      "summary": "Customer asks if the delivery address can be changed to Dubai South and if there are extra charges.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks if the delivery address can be changed to Dubai South instead of Al Quoz and if there is any extra charge.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks if the delivery address can be changed to Dubai South and if there are extra charges.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 996,
-    "outputTokens": 93
+    "outputTokens": 87
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:55.448Z"
+  "recordedAt": "2026-10-25T15:07:44.265Z"
 }

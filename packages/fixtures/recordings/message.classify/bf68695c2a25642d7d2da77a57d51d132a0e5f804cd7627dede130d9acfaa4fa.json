@@ -17,15 +17,15 @@
           "quote": "container CSQU3054383"
         }
       ],
-      "summary": "Zenith Warehouse reports a short delivery of 6 cartons for container CSQU3054383 and asks for an urgent investigation.",
+      "summary": "The customer reports a short delivery of six cartons for container CSQU3054383 and asks for an urgent investigation.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"CSQU3054383\",\n      \"quote\": \"container CSQU3054383\"\n    }\n  ],\n  \"summary\": \"Zenith Warehouse reports a short delivery of 6 cartons for container CSQU3054383 and asks for an urgent investigation.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"CSQU3054383\",\n      \"quote\": \"container CSQU3054383\"\n    }\n  ],\n  \"summary\": \"The customer reports a short delivery of six cartons for container CSQU3054383 and asks for an urgent investigation.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1038,
-    "outputTokens": 146
+    "outputTokens": 144
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:08.973Z"
+  "recordedAt": "2026-10-25T15:07:57.416Z"
 }

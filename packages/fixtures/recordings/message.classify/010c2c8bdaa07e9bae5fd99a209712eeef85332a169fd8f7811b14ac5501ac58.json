@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Modern Office Payables sent a payment notification stating that AED 5,000 of the AED 8,200 balance was paid today.",
+      "summary": "Modern Office Payables sent a partial payment notification of AED 5,000 towards the balance.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Modern Office Payables sent a payment notification stating that AED 5,000 of the AED 8,200 balance was paid today.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Modern Office Payables sent a partial payment notification of AED 5,000 towards the balance.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 998,
-    "outputTokens": 97
+    "outputTokens": 87
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:21.253Z"
+  "recordedAt": "2026-10-25T15:08:08.840Z"
 }

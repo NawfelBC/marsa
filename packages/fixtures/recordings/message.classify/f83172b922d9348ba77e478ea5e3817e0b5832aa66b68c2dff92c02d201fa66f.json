@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer is asking whether warehousing service is provided in Dubai after container arrival and the maximum allowed duration.",
+      "summary": "Customer asks if warehousing service is provided in Dubai after container arrival and the maximum allowed duration.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer is asking whether warehousing service is provided in Dubai after container arrival and the maximum allowed duration.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks if warehousing service is provided in Dubai after container arrival and the maximum allowed duration.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1001,
-    "outputTokens": 87
+    "outputTokens": 86
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:56.707Z"
+  "recordedAt": "2026-10-25T15:07:45.476Z"
 }

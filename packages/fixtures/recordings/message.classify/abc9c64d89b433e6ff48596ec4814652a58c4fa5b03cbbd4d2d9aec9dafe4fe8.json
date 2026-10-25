@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "rate_reply",
-      "confidence": 0.99,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Consoline India provided rate reply for LCL from Nhava Sheva to Jebel Ali at USD 18 per cbm.",
+      "summary": "Consoline India provided LCL rates for Nhava Sheva to Jebel Ali at USD 18 per cbm with a 1 cbm minimum.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Consoline India provided rate reply for LCL from Nhava Sheva to Jebel Ali at USD 18 per cbm.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Consoline India provided LCL rates for Nhava Sheva to Jebel Ali at USD 18 per cbm with a 1 cbm minimum.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1011,
-    "outputTokens": 95
+    "outputTokens": 100
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:49.127Z"
+  "recordedAt": "2026-10-25T15:07:37.604Z"
 }

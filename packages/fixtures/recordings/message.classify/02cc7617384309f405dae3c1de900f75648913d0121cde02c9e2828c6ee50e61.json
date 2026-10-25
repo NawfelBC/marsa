@@ -6,26 +6,26 @@
   "response": {
     "data": {
       "classification": "other",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": true,
       "urgency": "low",
       "references": [
         {
           "kind": "job_ref",
-          "value": "KCS-10318",
+          "value": "KCS10318",
           "quote": "Commercial invoice missing for KCS-10318"
         }
       ],
-      "summary": "Out of office automatic reply stating limited access until 2 November and advising to contact Mr. Zhou for urgent matters.",
+      "summary": "Automatic out-of-office reply from Ms. Chen stating she is away until 2 November.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"Commercial invoice missing for KCS-10318\"\n    }\n  ],\n  \"summary\": \"Out of office automatic reply stating limited access until 2 November and advising to contact Mr. Zhou for urgent matters.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS10318\",\n      \"quote\": \"Commercial invoice missing for KCS-10318\"\n    }\n  ],\n  \"summary\": \"Automatic out-of-office reply from Ms. Chen stating she is away until 2 November.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1038,
-    "outputTokens": 142
+    "outputTokens": 137
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:42.960Z"
+  "recordedAt": "2026-10-25T15:08:31.593Z"
 }

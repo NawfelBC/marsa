@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "ar",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "فاتورة ضريبية رقم 5530"
         }
       ],
-      "summary": "Desert Logistics sent tax invoice number 5530 for October transport services with a thirty-day payment term.",
+      "summary": "Desert Logistics attached a tax invoice for October transport services and requested payment within 30 days.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"5530\",\n      \"quote\": \"فاتورة ضريبية رقم 5530\"\n    }\n  ],\n  \"summary\": \"Desert Logistics sent tax invoice number 5530 for October transport services with a thirty-day payment term.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"5530\",\n      \"quote\": \"فاتورة ضريبية رقم 5530\"\n    }\n  ],\n  \"summary\": \"Desert Logistics attached a tax invoice for October transport services and requested payment within 30 days.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1072,
-    "outputTokens": 136
+    "outputTokens": 135
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:32.757Z"
+  "recordedAt": "2026-10-25T15:07:21.947Z"
 }

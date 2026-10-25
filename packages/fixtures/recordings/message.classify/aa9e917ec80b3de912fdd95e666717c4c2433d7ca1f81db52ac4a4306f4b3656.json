@@ -19,18 +19,18 @@
         {
           "kind": "mbl",
           "value": "MEDU7724519",
-          "quote": "MEDU7724519"
+          "quote": "B/L MEDU7724519"
         }
       ],
-      "summary": "Partner informs that the vessel for KCS-10342 is delayed to 2 November due to port congestion.",
+      "summary": "Partner informs that the vessel carrying shipment KCS-10342 is delayed to 2 November due to port congestion.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"KCS-10342\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU7724519\",\n      \"quote\": \"MEDU7724519\"\n    }\n  ],\n  \"summary\": \"Partner informs that the vessel for KCS-10342 is delayed to 2 November due to port congestion.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"KCS-10342\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU7724519\",\n      \"quote\": \"B/L MEDU7724519\"\n    }\n  ],\n  \"summary\": \"Partner informs that the vessel carrying shipment KCS-10342 is delayed to 2 November due to port congestion.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1086,
-    "outputTokens": 187
+    "outputTokens": 193
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:55.408Z"
+  "recordedAt": "2026-10-25T15:06:44.550Z"
 }

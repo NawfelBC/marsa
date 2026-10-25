@@ -9,28 +9,28 @@
       "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
-      "urgency": "normal",
+      "urgency": "urgent",
       "references": [
         {
           "kind": "mbl",
           "value": "MEDU7724519",
-          "quote": "attached please find the draft B/L MEDU7724519"
+          "quote": "MEDU7724519"
         },
         {
           "kind": "job_ref",
           "value": "KCS-10342",
-          "quote": "for KCS-10342"
+          "quote": "KCS-10342"
         }
       ],
-      "summary": "Partner sent draft bill of lading MEDU7724519 for job KCS-10342 requiring check and confirmation by tomorrow noon.",
+      "summary": "Partner sent draft B/L MEDU7724519 for job KCS-10342 requiring check and confirmation or corrections by tomorrow noon.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU7724519\",\n      \"quote\": \"attached please find the draft B/L MEDU7724519\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"for KCS-10342\"\n    }\n  ],\n  \"summary\": \"Partner sent draft bill of lading MEDU7724519 for job KCS-10342 requiring check and confirmation by tomorrow noon.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU7724519\",\n      \"quote\": \"MEDU7724519\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"KCS-10342\"\n    }\n  ],\n  \"summary\": \"Partner sent draft B/L MEDU7724519 for job KCS-10342 requiring check and confirmation or corrections by tomorrow noon.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1137,
-    "outputTokens": 206
+    "outputTokens": 199
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:10.051Z"
+  "recordedAt": "2026-10-25T15:06:58.851Z"
 }

@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "A customer asks about office hours on Saturday.",
+      "summary": "The sender asks about office hours on Saturday.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"A customer asks about office hours on Saturday.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The sender asks about office hours on Saturday.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 984,
     "outputTokens": 77
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:23.697Z"
+  "recordedAt": "2026-10-25T15:06:12.653Z"
 }
