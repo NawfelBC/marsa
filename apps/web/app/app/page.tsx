@@ -36,7 +36,7 @@ import {
 } from '@marsa/ui';
 import { Bell, Search } from 'lucide-react';
 import type { Metadata } from 'next';
-import { appNow } from '@/lib/server';
+import { AutoRefresh } from '../_components/auto-refresh';
 import { ActivityTimeline, ApprovalItem, ApprovalRow } from './_components/approvals';
 import { shellData } from './_shell/data';
 import { AppScreen } from './_shell/screen';
@@ -68,8 +68,7 @@ export default async function MissionControlPage({
 }) {
   const params = await searchParams;
   const period: PeriodKind = params.period === 'week' || params.period === 'month' ? params.period : 'today';
-  const { user, scope, tenant, rules, pending, unread } = await shellData();
-  const now = appNow();
+  const { user, scope, tenant, rules, pending, unread, now } = await shellData();
   const tz = tenant.timezone;
   const workdayStart = rules.general.workdayStart;
 
@@ -100,7 +99,7 @@ export default async function MissionControlPage({
     (pendingCount > 0
       ? `${countWord(pendingCount, { capitalize: true })} need your decision.`
       : 'Nothing needs your decision.');
-  const allWorking = crew.continuous > 0 && crew.working >= crew.continuous;
+  const allWorking = crew.continuous > 0 && crew.continuousWorking === crew.continuous;
   const crewChip =
     crew.hired === 0
       ? null
@@ -144,7 +143,7 @@ export default async function MissionControlPage({
         actions={
           <>
             {crewChip ? (
-              <Chip tone="ok" dot style={{ padding: '8px 14px' }}>
+              <Chip tone={crew.working > 0 ? 'ok' : 'muted'} dot style={{ padding: '8px 14px' }}>
                 {crewChip}
               </Chip>
             ) : null}
@@ -204,7 +203,7 @@ export default async function MissionControlPage({
         </Card>
         <Card className="m-stat">
           <span className="m-stat-label">Quote requests</span>
-          <span className="m-stat-value">{quotes.requests}</span>
+          <span className="m-stat-value">{quotes.requests.toLocaleString('en-US')}</span>
           <span style={{ fontSize: 13, color: 'var(--text-2)' }}>
             Median first reply{' '}
             <strong style={{ color: 'var(--text)' }}>
@@ -222,7 +221,8 @@ export default async function MissionControlPage({
           <span className="m-stat-label">Checked today</span>
           <span className="m-stat-value">{checkedTotal.toLocaleString('en-US')}</span>
           <span style={{ fontSize: 13, color: 'var(--text-2)' }}>
-            {checked.documents} documents · {checked.invoices} invoices
+            {checked.documents.toLocaleString('en-US')} documents · {checked.invoices.toLocaleString('en-US')}{' '}
+            invoices
           </span>
           {checked.mismatches > 0 || checked.moneyFlaggedMinor > 0 ? (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
@@ -358,7 +358,7 @@ export default async function MissionControlPage({
         <div className="mm-sechead">
           <span className="m-h3">{PERIOD_WORDS.today.title}</span>
           {crew.hired > 0 ? (
-            <Chip tone="ok" dot>
+            <Chip tone={crew.working > 0 ? 'ok' : 'muted'} dot>
               {crew.working} working
             </Chip>
           ) : null}
@@ -468,29 +468,32 @@ export default async function MissionControlPage({
   );
 
   return (
-    <AppScreen
-      active="home"
-      desktop={desktop}
-      mobile={{
-        title: 'Mission Control',
-        subtitle: tenant.name,
-        actions: (
-          <>
-            <MobileIconButton
-              label="Search shipments"
-              href="/app/shipments"
-              icon={<Search size={18} aria-hidden="true" />}
-            />
-            <MobileIconButton
-              label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
-              href="/app/notifications"
-              pip={unread > 0}
-              icon={<Bell size={18} aria-hidden="true" />}
-            />
-          </>
-        ),
-        body: mobileBody,
-      }}
-    />
+    <>
+      <AutoRefresh seconds={15} />
+      <AppScreen
+        active="home"
+        desktop={desktop}
+        mobile={{
+          title: 'Mission Control',
+          subtitle: tenant.name,
+          actions: (
+            <>
+              <MobileIconButton
+                label="Search shipments"
+                href="/app/shipments"
+                icon={<Search size={18} aria-hidden="true" />}
+              />
+              <MobileIconButton
+                label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+                href="/app/notifications"
+                pip={unread > 0}
+                icon={<Bell size={18} aria-hidden="true" />}
+              />
+            </>
+          ),
+          body: mobileBody,
+        }}
+      />
+    </>
   );
 }

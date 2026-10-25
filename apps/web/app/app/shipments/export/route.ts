@@ -6,7 +6,7 @@ import ExcelJS from 'exceljs';
 import type { NextRequest } from 'next/server';
 import { parseListQuery } from '@/lib/shipment-filters';
 import { withRequestContext } from '@/lib/request-context';
-import { appNow } from '@/lib/server';
+import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 // Export to Excel (02 §2.6): the same rows as the list with the current filter, every page.
@@ -15,7 +15,7 @@ export function GET(request: NextRequest) {
     const { scope } = await requireAppUser('/app/shipments');
     const tenant = await tenantsRepo.getTenant(scope);
     const { filter } = parseListQuery(Object.fromEntries(request.nextUrl.searchParams));
-    const now = appNow();
+    const now = await businessNow(scope);
     const rows = await shipmentViewsRepo.allRows(scope, { filter, now, timeZone: tenant.timezone });
 
     const book = new ExcelJS.Workbook();

@@ -2,11 +2,11 @@ import 'server-only';
 import type { Department, Role } from '@marsa/core/enums';
 import { asSystem, authRepo, forTenant, type TenantDb } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { headers } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { auth } from '@/auth';
 import { initials } from './auth-policy';
+import { requestIp } from './request-context';
 import { readImpersonation } from './impersonation';
 import { db } from './server';
 
@@ -70,11 +70,6 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
     return { ...signedIn, operator: null };
   return { ...toSessionUser(target), operator: { id: signedIn.id, name: signedIn.name } };
 });
-
-async function requestIp(): Promise<string | null> {
-  const forwarded = (await headers()).get('x-forwarded-for');
-  return forwarded ? forwarded.split(',')[0]!.trim() : null;
-}
 
 /** A tenant scope for the current user, with the actor recorded for audit. */
 export async function scopeFor(user: CurrentUser): Promise<TenantDb> {

@@ -11,7 +11,6 @@ import {
   Stack,
 } from '@marsa/ui';
 import type { Metadata } from 'next';
-import { appNow } from '@/lib/server';
 import { markNotificationsReadAction } from '../_shell/actions';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
@@ -19,8 +18,7 @@ import { AppScreen } from '../_shell/screen';
 export const metadata: Metadata = { title: 'Notifications' };
 
 export default async function NotificationsPage() {
-  const { notifications, unread } = await shellData();
-  const now = appNow();
+  const { notifications, unread, now } = await shellData();
   const markRead =
     unread > 0 ? (
       <form action={markNotificationsReadAction}>

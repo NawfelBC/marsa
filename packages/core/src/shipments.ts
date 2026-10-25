@@ -224,9 +224,25 @@ function isPressing(r: RequirementLike, now: Date): boolean {
   return r.status === 'missing' && r.dueAt !== null && r.dueAt <= now;
 }
 
+/**
+ * Missing requirements, most pressing first: overdue before not yet due, then the earliest due date,
+ * then the usual document order, so the words never depend on database row order.
+ */
+function missingInOrder(requirements: RequirementLike[], now: Date): RequirementLike[] {
+  const far = Number.MAX_SAFE_INTEGER;
+  return requirements
+    .filter((r) => r.status === 'missing')
+    .sort(
+      (a, b) =>
+        Number(isPressing(b, now)) - Number(isPressing(a, now)) ||
+        (a.dueAt?.getTime() ?? far) - (b.dueAt?.getTime() ?? far) ||
+        documentOrder(a.docType) - documentOrder(b.docType),
+    );
+}
+
 /** The status chip, who handles the shipment and its urgency: the most important open issue first. */
 export function shipmentState(input: ShipmentStateInput, timeZone: string): ShipmentState {
-  const missing = input.requirements.filter((r) => r.status === 'missing');
+  const missing = missingInOrder(input.requirements, input.now);
   const pressing = missing.filter((r) => isPressing(r, input.now));
   const fail = input.openMismatches.find((m) => m.result === 'fail');
   const warn = input.openMismatches.find((m) => m.result === 'warn');
@@ -253,7 +269,8 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
       urgency: 2,
     };
   }
-  if (approval && input.statusFlag === 'ok') {
+  // A pending approval tied to the shipment always qualifies (D13), whatever its flag.
+  if (approval) {
     const words = APPROVAL_STATE[approval.kind]!;
     return { ...words, tone: 'accent', handledBy: approval.crewRoleKey, urgency: 3 };
   }
@@ -275,6 +292,29 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
       short: mismatchField(warn),
       tone: 'warn',
       handledBy: 'documentation_officer',
+      urgency: 5,
+    };
+  }
+  if (input.statusFlag !== 'ok') {
+    // Flagged with no open issue the data explains (e.g. set by a person): still needs attention (D13).
+    return {
+      label: 'Needs attention',
+      needs: 'Needs attention',
+      short: 'Attention',
+      tone: input.statusFlag === 'blocked' ? 'crit' : 'warn',
+      handledBy: 'operations_coordinator',
+      urgency: 4,
+    };
+  }
+  if (pressing[0]) {
+    // Overdue paperwork on an unflagged shipment: shown, but not "needs attention" until flagged.
+    const doc = pressing[0];
+    return {
+      label: `${SHORT_DOC[doc.docType] ?? doc.label} overdue`,
+      needs: `${doc.label} overdue`,
+      short: 'Overdue',
+      tone: 'warn',
+      handledBy: 'shipment_controller',
       urgency: 5,
     };
   }
@@ -445,8 +485,8 @@ export function journeySteps(input: JourneyInput, timeZone: string): JourneyStep
     return fromStage === 'booked' && departedYet ? 'departed' : fromStage;
   })();
   const currentIndex = order.indexOf(currentKey);
-  const customsBlocker = input.requirements.find(
-    (r) => r.status === 'missing' && (r.requiredForStage === 'customs' || r.requiredForStage === 'arrived'),
+  const customsBlocker = missingInOrder(input.requirements, input.now).find(
+    (r) => r.requiredForStage === 'customs' || r.requiredForStage === 'arrived',
   );
   const inTransitDetail = () => {
     if (input.mode === 'road') return input.currentLocation ? `at ${input.currentLocation}` : 'on the road';
@@ -610,4 +650,10 @@ const DOC_TITLES: Partial<Record<DocType, string>> = {
 export function documentTitle(docType: DocType, isDraft: boolean | null, fallback: string): string {
   if (docType === 'bill_of_lading' && isDraft) return 'Draft B/L';
   return DOC_TITLES[docType] ?? fallback;
+}
+
+/** Gross margin on revenue in percent, one decimal (margin ÷ billed); null when nothing is billed. */
+export function grossMarginPercent(billedMinor: number, costMinor: number): number | null {
+  if (billedMinor <= 0) return null;
+  return Math.round(((billedMinor - costMinor) / billedMinor) * 1000) / 10;
 }

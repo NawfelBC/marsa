@@ -244,9 +244,15 @@ export function compareRows(a: ShipmentRow, b: ShipmentRow): number {
   return a.ref.localeCompare(b.ref);
 }
 
+/** Escapes LIKE wildcards so a search for "%" or "_" matches those characters, not everything. */
+function likeEscape(value: string): string {
+  return value.replace(/[\\%_]/g, (c) => `\\${c}`);
+}
+
 function filterWhere(filter: ShipmentFilter) {
   const q = filter.q?.trim();
   const customer = aliasedTable(organizations, 'customer');
+  const ref = q ? normalizeRef(q) : '';
   return and(
     inArray(shipments.stage, ACTIVE_STAGES),
     filter.mode ? inArray(shipments.mode, FAMILY_MODES[filter.mode]) : undefined,
@@ -254,10 +260,12 @@ function filterWhere(filter: ShipmentFilter) {
     filter.customerId ? eq(shipments.customerId, filter.customerId) : undefined,
     q
       ? or(
-          ilike(shipments.ref, `%${q}%`),
-          sql`array_to_string(${shipments.refsNormalized}, ' ') like ${`%${normalizeRef(q)}%`}`,
+          ilike(shipments.ref, `%${likeEscape(q)}%`),
+          ref
+            ? sql`array_to_string(${shipments.refsNormalized}, ' ') like ${`%${likeEscape(ref)}%`}`
+            : undefined,
           // The customer is joined by baseRows under the same alias.
-          ilike(customer.name, `%${q}%`),
+          ilike(customer.name, `%${likeEscape(q)}%`),
         )
       : undefined,
   );

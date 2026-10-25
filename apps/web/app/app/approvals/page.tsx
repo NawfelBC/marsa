@@ -9,7 +9,6 @@ import {
   Stack,
 } from '@marsa/ui';
 import type { Metadata } from 'next';
-import { appNow } from '@/lib/server';
 import { ApprovalItem, ApprovalRow } from '../_components/approvals';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
@@ -18,8 +17,7 @@ export const metadata: Metadata = { title: 'Approvals' };
 
 // The queue, read-only until the approvals engine (M4) adds filters, the detail page and decisions.
 export default async function ApprovalsPage() {
-  const { pending, tenant } = await shellData();
-  const now = appNow();
+  const { pending, tenant, now } = await shellData();
   const sub =
     pending.length === 0
       ? 'Nothing is waiting for your decision.'

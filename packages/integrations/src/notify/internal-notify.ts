@@ -97,6 +97,10 @@ export interface NotifyResult {
 /** Sends an internal message. Every recipient is validated before anything is sent. */
 export async function internalNotify(deps: NotifyDeps, message: InternalMessage): Promise<NotifyResult> {
   if (message.recipients.length === 0) throw new InternalNotifyRefused('no recipients');
+  // In-app links stay inside the app: a path, never another site.
+  if (message.link != null && !/^\/(?!\/)/.test(message.link)) {
+    throw new InternalNotifyRefused('notification links must be app paths');
+  }
   const resolved: ResolvedRecipient[] = [];
   for (const recipient of message.recipients) resolved.push(await resolveRecipient(deps, message, recipient));
 

@@ -3,17 +3,12 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { cx } from './cx';
 
-// A disclosure menu for top-bar tools (avatar, notifications): a button that opens a panel below it.
+// A disclosure (button + region, not an ARIA menu) for top-bar tools (avatar, notifications): a button that opens a panel below it.
 // Closes on Escape, on a click outside and after choosing an item; focus returns to the button.
 
 export interface MenuProps {
   /** Renders the trigger; spread `props` onto a button (or the kit's IconButton). */
-  trigger: (props: {
-    'aria-expanded': boolean;
-    'aria-controls': string;
-    'aria-haspopup': true;
-    onClick: () => void;
-  }) => ReactNode;
+  trigger: (props: { 'aria-expanded': boolean; 'aria-controls': string; onClick: () => void }) => ReactNode;
   children: ReactNode;
   /** Accessible name of the panel. */
   label: string;
@@ -34,7 +29,7 @@ export function Menu({ trigger, children, label, className, wide }: MenuProps) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       setOpen(false);
-      root.current?.querySelector<HTMLElement>('[aria-haspopup]')?.focus();
+      root.current?.querySelector<HTMLElement>('[aria-controls]')?.focus();
     };
     document.addEventListener('pointerdown', onPointer);
     document.addEventListener('keydown', onKey);
@@ -49,7 +44,6 @@ export function Menu({ trigger, children, label, className, wide }: MenuProps) {
       {trigger({
         'aria-expanded': open,
         'aria-controls': id,
-        'aria-haspopup': true,
         onClick: () => setOpen((v) => !v),
       })}
       <div

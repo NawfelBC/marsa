@@ -6,10 +6,11 @@ import {
   type Rules,
   type SettingsChange,
 } from '@marsa/core/rules';
-import { and, asc, eq } from 'drizzle-orm';
+import { anchorNow, type Anchor } from '@marsa/core/anchor';
+import { and, asc, desc, eq } from 'drizzle-orm';
 import { withAudit } from '../audit';
-import { unwrap, type TenantDb } from '../scope';
-import { connections, tenantCrew, tenants, users } from '../schema';
+import { tenantWhere, unwrap, type TenantDb } from '../scope';
+import { auditLog, connections, tenantCrew, tenants, users } from '../schema';
 
 export type Tenant = typeof tenants.$inferSelect;
 
@@ -137,4 +138,23 @@ export async function listConnections(scope: TenantDb) {
     })
     .from(connections)
     .where(eq(connections.tenantId, scope.tenantId));
+}
+
+/**
+ * The demo clock offset (09 §1.3): how far the last demo seed's anchor is from the moment it ran. A
+ * seed that "pretends today is a working day" moves the anchor back to a working day; screens of demo
+ * tenants then run that far behind real time so "today" is the seeded day. Null outside demo tenants.
+ */
+export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null> {
+  const tenant = await getTenant(scope);
+  if (!tenant.isDemo) return null;
+  const [row] = await unwrap(scope)
+    .select({ details: auditLog.details, at: auditLog.createdAt })
+    .from(auditLog)
+    .where(tenantWhere(scope, auditLog.tenantId, eq(auditLog.action, 'demo.seeded')))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(1);
+  const anchor = row?.details.anchor as Anchor | undefined;
+  if (!row || !anchor) return null;
+  return anchorNow(anchor).getTime() - row.at.getTime();
 }

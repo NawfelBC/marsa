@@ -6,6 +6,7 @@ import { displayOrganizationName } from '@marsa/core/names';
 import {
   documentTitle,
   equipmentLabel,
+  grossMarginPercent,
   formatContainerNumber,
   modeLabel,
   routeLabel,
@@ -26,16 +27,14 @@ import {
   KeyValue,
   ListRow,
   MobileCard,
-  MobileIconButton,
   MobileSection,
   Progress,
   Timeline,
 } from '@marsa/ui';
-import { Check, CircleAlert, Clock, ExternalLink, FileText, Minus } from 'lucide-react';
+import { Check, CircleAlert, Clock, FileText, Minus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { appNow } from '@/lib/server';
 import { approvalHref } from '../../_components/approvals';
 import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
@@ -127,8 +126,7 @@ function Line({ label, value, strong }: { label: ReactNode; value: ReactNode; st
 
 export default async function ShipmentPage({ params }: { params: Promise<{ ref: string }> }) {
   const ref = decodeURIComponent((await params).ref);
-  const { scope, tenant, rules, user } = await shellData();
-  const now = appNow();
+  const { scope, tenant, rules, user, now } = await shellData();
   const tz = tenant.timezone;
   const detail = await shipmentViewsRepo.detail(scope, ref, { now, timeZone: tz });
   if (!detail) notFound();
@@ -150,6 +148,10 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
   const containers = shipment.containers.map((c) => formatContainerNumber(c.number ?? '')).filter(Boolean);
   const chase = pendingApprovals.find((a) => a.kind === 'send_chase');
   const drafts = pendingApprovals.filter((a) => a.kind.startsWith('send_'));
+  const chaseTo =
+    chase && typeof (chase.payload.to as { organization?: unknown } | undefined)?.organization === 'string'
+      ? displayOrganizationName((chase.payload.to as { organization: string }).organization)
+      : null;
   const tms = connections.find((c) => c.kind === 'tms_mock' || c.kind === 'tms_export');
   const showMoney =
     financials !== null &&
@@ -160,10 +162,9 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
   const keyStep = row.keyDate;
   const transit = detail.journey.find((s) => s.key === 'transit');
   const money = (minor: number) => formatMoney(minor, financials?.currency ?? tenant.currency);
-  const marginPercent =
-    financials && financials.billedTotalMinor > 0
-      ? (financials.marginMinor / financials.billedTotalMinor) * 100
-      : null;
+  const marginPercent = financials
+    ? grossMarginPercent(financials.billedTotalMinor, financials.costTotalMinor)
+    : null;
 
   const subline = [
     shipment.ref,
@@ -172,14 +173,13 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     equipment,
   ].filter(Boolean);
 
-  const tmsButton = tms ? (
-    tms.status === 'connected' && shipment.tmsRef ? (
-      <Button size="lg">Open in {tms.displayName}</Button>
-    ) : (
-      <Button size="lg" disabled disabledReason={`${tms.displayName} not connected`}>
-        Open in {tms.displayName}
-      </Button>
-    )
+  // "Open in {TMS}" needs a deep link from the TMS connection, which no adapter provides yet; a
+  // configured but disconnected TMS shows the reason instead (09 §1.5: "CargoWise not connected").
+  const tmsDisconnected = tms !== undefined && tms.status !== 'connected';
+  const tmsButton = tmsDisconnected ? (
+    <Button size="lg" disabled disabledReason={`${tms!.displayName} not connected`}>
+      Open in {tms!.displayName}
+    </Button>
   ) : null;
 
   const chip =
@@ -527,7 +527,10 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
               </IconTile>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span className="m-h3">{CREW[chase.crewRoleKey].title}</span>
-                <span style={{ fontSize: 12, color: 'var(--text-2)' }}>{agoLabel(chase.createdAt, now)}</span>
+                <span style={{ fontSize: 12, color: 'var(--text-2)' }}>
+                  {chaseTo ? `to ${chaseTo} · ` : ''}
+                  {agoLabel(chase.createdAt, now)}
+                </span>
               </div>
             </div>
             <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, whiteSpace: 'pre-line' }}>
@@ -594,6 +597,23 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           )}
         </MobileCard>
       </MobileSection>
+      <MobileSection title="All activity">
+        <MobileCard>
+          {events.length === 0 ? (
+            <EmptyState>No activity yet.</EmptyState>
+          ) : (
+            <Timeline
+              label="Shipment timeline"
+              items={events.slice(0, 8).map((e, i) => ({
+                id: e.id,
+                title: e.title,
+                meta: `${shortDate(e.occurredAt, tz)}${e.actorRoleKey ? ` · ${CREW[e.actorRoleKey].title}` : ''}`,
+                state: i === 0 ? 'now' : 'done',
+              }))}
+            />
+          )}
+        </MobileCard>
+      </MobileSection>
     </>
   );
 
@@ -610,14 +630,6 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           .filter(Boolean)
           .join(' · '),
         back: { href: '/app/shipments', label: 'Back to shipments' },
-        actions: tms ? (
-          <MobileIconButton
-            label={
-              tms.status === 'connected' ? `Open in ${tms.displayName}` : `${tms.displayName} not connected`
-            }
-            icon={<ExternalLink size={18} aria-hidden="true" />}
-          />
-        ) : undefined,
         body: mobileBody,
         actionBar: chase ? (
           <>

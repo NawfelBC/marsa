@@ -1,6 +1,7 @@
 import 'server-only';
 import { approvalsRepo, notificationsRepo, tenantsRepo } from '@marsa/db';
 import { cache } from 'react';
+import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 /**
@@ -15,7 +16,8 @@ export const shellData = cache(async () => {
     notificationsRepo.countUnreadNotifications(scope, user.id),
     notificationsRepo.listNotifications(scope, user.id, 8),
   ]);
-  return { user, scope, tenant, rules, pending, unread, notifications };
+  const now = await businessNow(scope);
+  return { user, scope, tenant, rules, pending, unread, notifications, now };
 });
 
 export type ShellData = Awaited<ReturnType<typeof shellData>>;

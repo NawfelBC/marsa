@@ -1,5 +1,5 @@
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
-import { deltaPercent, localDay, previousPeriod, workdaySoFar } from '@marsa/core/metrics';
+import { calendarWeek, deltaPercent, localDay, previousPeriod, workdaySoFar } from '@marsa/core/metrics';
 import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
@@ -61,6 +61,11 @@ export async function verifyDemoSeed(
     [c.missionControl.crewHired, c.missionControl.crewWorking],
     [crew.hired, crew.working],
   );
+  check(
+    '"All 8 crew members working" (continuous crew all working)',
+    [8, 8],
+    [crew.continuous, crew.continuousWorking],
+  );
   const day = localDay(now, tz);
   check(
     'approved without edits %',
@@ -77,6 +82,7 @@ export async function verifyDemoSeed(
   check('mismatches today', c.missionControl.mismatches, checked.mismatches);
   check('money flagged (minor)', c.missionControl.moneyFlaggedMinor, checked.moneyFlaggedMinor);
   check('money flagged invoices', c.missionControl.moneyFlaggedInvoices, checked.moneyFlaggedInvoices);
+  check('VAT at risk today (minor)', 23_000, checked.vatAtRiskMinor);
   const [faisal] = await database
     .select({ role: s.users.role, approvalLimitMinor: s.users.approvalLimitMinor })
     .from(s.users)
@@ -114,6 +120,33 @@ export async function verifyDemoSeed(
     c.shipments.firstPage,
     page.rows.map((r) => r.ref),
   );
+  check(
+    'first page status chips',
+    [
+      'Invoice missing',
+      'Mismatch',
+      'Quote awaiting approval',
+      'Customs papers',
+      'On track',
+      'On track',
+      'Booking confirmed',
+      'On track',
+      'Waiting for shipper',
+      'Delivered today',
+    ],
+    page.rows.map((r) => r.state.label),
+  );
+  check(
+    'first page documents',
+    ['5/7', '6/6', '1/4', '4/5', '7/7', '4/4', '5/6', '3/3', '2/6', '5/5'],
+    page.rows.map((r) => `${r.documents.received}/${r.documents.required}`),
+  );
+  const thisWeek = calendarWeek(now, tz);
+  const week43 = await metrics.tasksHandled(scope, {
+    start: new Date(thisWeek.start.getTime() - 7 * 86_400_000),
+    end: thisWeek.start,
+  });
+  check('last full week (week 43) tasks', 3412, week43);
   check('list total', c.shipments.active, page.total);
 
   // Shipment detail.

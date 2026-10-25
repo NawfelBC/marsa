@@ -5,7 +5,6 @@ import { metrics } from '@marsa/db';
 import { Card, Cell, Chip, GroupedList, IconTile, MobileCard, PageHead, Stack } from '@marsa/ui';
 import { ChartColumn, CircleHelp, LogOut, MessageCircle, SlidersHorizontal, Tag, Users } from 'lucide-react';
 import type { Metadata } from 'next';
-import { appNow } from '@/lib/server';
 import { signOutAction } from '../../login/actions';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
@@ -20,8 +19,7 @@ const icon = (Glyph: typeof Tag, tone: 'accent' | 'muted' = 'accent') => (
 
 /** The phone's More tab (02 §2.3): profile, workspace links, the brief, help and sign out. */
 export default async function MorePage() {
-  const { user, scope, tenant, rules } = await shellData();
-  const now = appNow();
+  const { user, scope, tenant, rules, now } = await shellData();
   const thisWeek = calendarWeek(now, tenant.timezone);
   const lastWeek = { start: new Date(thisWeek.start.getTime() - 7 * 86_400_000), end: thisWeek.start };
   const [crew, lastWeekTasks] = await Promise.all([

@@ -4,7 +4,6 @@ import { Breadcrumbs, Card, CardHeader, EmptyState, Inset, MobileCard, PageHead,
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { appNow } from '@/lib/server';
 import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
 
@@ -14,10 +13,9 @@ export const metadata: Metadata = { title: 'Approval' };
 export default async function ApprovalPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const { pending } = await shellData();
+  const { pending, now } = await shellData();
   const approval = pending.find((a) => a.id === id);
   if (!approval) notFound();
-  const now = appNow();
   const body = typeof approval.payload.body === 'string' ? approval.payload.body : null;
   const meta = `${CREW[approval.crewRoleKey].title} · ${agoLabel(approval.createdAt, now)}`;
   const content = (

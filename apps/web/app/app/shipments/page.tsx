@@ -1,5 +1,6 @@
 import { CREW } from '@marsa/core/crew';
 import { modeLabel, needsAttention, routeLabel, STAGE_LABELS, ACTIVE_STAGES } from '@marsa/core/shipments';
+import { displayOrganizationName } from '@marsa/core/names';
 import { shipmentViewsRepo } from '@marsa/db';
 import {
   Button,
@@ -21,10 +22,9 @@ import {
   SearchInput,
   StatGrid,
 } from '@marsa/ui';
-import { Plus } from 'lucide-react';
+import { Bell, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { hasFilters, listHref, parseListQuery, phoneDate } from '@/lib/shipment-filters';
-import { appNow } from '@/lib/server';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
 import { ShipmentFilters } from './filters';
@@ -39,14 +39,14 @@ export default async function ShipmentsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { filter, page, all } = parseListQuery(await searchParams);
-  const { scope, tenant } = await shellData();
-  const now = appNow();
+  const { scope, tenant, now, unread } = await shellData();
   const tz = tenant.timezone;
-  const [list, k, customers, urgent] = await Promise.all([
+  const [list, k, customers, urgent, everything] = await Promise.all([
     shipmentViewsRepo.listRows(scope, { filter, page, now, timeZone: tz }),
     shipmentViewsRepo.kpis(scope, { now, timeZone: tz }),
     shipmentViewsRepo.customerOptions(scope),
-    shipmentViewsRepo.listRows(scope, { filter: { attention: true }, now, timeZone: tz, pageSize: 50 }),
+    shipmentViewsRepo.listRows(scope, { filter: { attention: true }, now, timeZone: tz, pageSize: 200 }),
+    shipmentViewsRepo.listRows(scope, { now, timeZone: tz, pageSize: 200 }),
   ]);
   const filtered = hasFilters(filter);
   const first = (list.page - 1) * list.pageSize + 1;
@@ -55,8 +55,8 @@ export default async function ShipmentsPage({
     list.total === 0
       ? 'No shipments'
       : list.page === 1
-        ? `Showing ${list.rows.length} of ${list.total}`
-        : `Showing ${first}–${last} of ${list.total}`;
+        ? `Showing ${list.rows.length} of ${list.total.toLocaleString('en-US')}`
+        : `Showing ${first.toLocaleString('en-US')}–${last.toLocaleString('en-US')} of ${list.total.toLocaleString('en-US')}`;
   const exportHref = listHref(filter, {}, '/app/shipments/export');
 
   const stats = (
@@ -104,7 +104,7 @@ export default async function ShipmentsPage({
     <>
       <PageHead
         eyebrow="Shipments"
-        title={`${k.active} active shipments`}
+        title={`${k.active.toLocaleString('en-US')} active shipments`}
         sub={SUBTITLE}
         actions={
           <>
@@ -134,7 +134,7 @@ export default async function ShipmentsPage({
           stage={filter.stage ?? ''}
           stageOptions={ACTIVE_STAGES.map((s) => ({ value: s, label: `Status: ${STAGE_LABELS[s]}` }))}
           customer={filter.customerId ?? ''}
-          customerOptions={customers.map((c) => ({ value: c.id, label: c.name }))}
+          customerOptions={customers.map((c) => ({ value: c.id, label: displayOrganizationName(c.name) }))}
           attention={{
             on: Boolean(filter.attention),
             href: listHref(filter, { attention: !filter.attention || undefined }),
@@ -226,7 +226,8 @@ export default async function ShipmentsPage({
 
   // Phone: needs attention first, then the rest (or a flat filtered list).
   const urgentRows = urgent.rows;
-  const restRows = list.rows.filter((r) => !needsAttention(r.state)).slice(0, 6);
+  // Phone "On track": the most recently active shipments that do not need attention.
+  const restRows = everything.rows.filter((r) => !needsAttention(r.state)).slice(0, 6);
   const mobileItem = (r: (typeof list.rows)[number]) => (
     <MobileListItem
       key={r.id}
@@ -364,13 +365,21 @@ export default async function ShipmentsPage({
       desktop={desktop}
       mobile={{
         title: 'Shipments',
-        subtitle: `${k.active} active`,
+        subtitle: `${k.active.toLocaleString('en-US')} active`,
         actions: (
-          <MobileIconButton
-            label="New shipment"
-            href="/app/shipments/new"
-            icon={<Plus size={18} aria-hidden="true" />}
-          />
+          <>
+            <MobileIconButton
+              label="New shipment"
+              href="/app/shipments/new"
+              icon={<Plus size={18} aria-hidden="true" />}
+            />
+            <MobileIconButton
+              label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+              href="/app/notifications"
+              pip={unread > 0}
+              icon={<Bell size={18} aria-hidden="true" />}
+            />
+          </>
         ),
         body: mobileBody,
       }}
