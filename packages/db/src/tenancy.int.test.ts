@@ -727,6 +727,64 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.documentsRepo.approvalForKey(a.scope, `iso-${a.id}`)).toBe(aApprovalId);
     },
   },
+  chasesRepo: {
+    chaseCandidates: async () => {
+      await unwrap(db).insert(documentRequirements).values({
+        tenantId: a.id,
+        shipmentId: aShipmentId,
+        docType: 'packing_list',
+        label: 'Packing list',
+        requiredForStage: 'customs',
+        status: 'missing',
+      });
+      expect(await repos.chasesRepo.chaseCandidates(b.scope)).toEqual([]);
+      expect((await repos.chasesRepo.chaseCandidates(a.scope)).map((c) => c.label)).toContain('Packing list');
+    },
+    chaseContact: async () => {
+      expect(
+        await repos.chasesRepo.chaseContact(b.scope, { organizationId: aOrgId, shipmentId: aShipmentId }),
+      ).toBeNull();
+    },
+    chasesDraftedSince: async () => {
+      expect((await repos.chasesRepo.chasesDraftedSince(b.scope, new Date(0))).size).toBe(0);
+    },
+    recordChaseDrafted: async () => {
+      await expect(
+        repos.chasesRepo.recordChaseDrafted(b.scope, {
+          shipmentIds: [aShipmentId],
+          approvalId: crypto.randomUUID(),
+          title: 'x',
+          now: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
+    escalate: async () => {
+      const [r] = await unwrap(db)
+        .select({ id: documentRequirements.id })
+        .from(documentRequirements)
+        .where(eq(documentRequirements.tenantId, a.id))
+        .limit(1);
+      expect(await repos.chasesRepo.escalate(b.scope, [r!.id], new Date())).toEqual([]);
+    },
+    snooze: async () => {
+      expect(
+        await repos.chasesRepo.snooze(b.scope, {
+          shipmentId: aShipmentId,
+          until: new Date(),
+          now: new Date(),
+        }),
+      ).toBe(0);
+    },
+    raiseFlag: async () => {
+      expect(
+        await repos.chasesRepo.raiseFlag(b.scope, {
+          shipmentId: aShipmentId,
+          flag: 'blocked',
+          now: new Date(),
+        }),
+      ).toBe(false);
+    },
+  },
   supplierInvoicesRepo: {
     byFile: async () => {
       const { fileId } = await aInvoice();
@@ -1636,6 +1694,7 @@ async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
 
 const NOT_TENANT_SCOPED = [
   'payablesSystemRepo',
+  'crewSystemRepo',
   'approvalExpiryRepo',
   'asOperator',
   'asSystem',
@@ -1666,6 +1725,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'chasesRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
   'approvalContextRepo',

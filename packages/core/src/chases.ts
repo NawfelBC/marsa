@@ -74,8 +74,8 @@ export interface ChaseRequirement {
   lastChasedAt: Date | null;
   /** A chase approval still waiting for a decision covers it. */
   openChase: boolean;
-  /** The party replied (any message on the shipment from the contact) since the last chase. */
-  repliedSince: boolean;
+  /** The latest message on the shipment after the last chase ("will send tomorrow"): the wait restarts. */
+  lastReplyAt: Date | null;
   /** "Will send tomorrow": no chase before this instant. */
   snoozedUntil: Date | null;
 }
@@ -136,11 +136,10 @@ export function requirementVerdict(
   if (r.openChase) return { kind: 'skip', reason: 'open_chase' };
   if (r.snoozedUntil && r.snoozedUntil > now) return { kind: 'skip', reason: 'snoozed' };
   if (r.chaseCount >= CHASE_LIMITS.maxPerRequirement) return { kind: 'escalate' };
-  if (
-    r.lastChasedAt &&
-    !r.repliedSince &&
-    businessHoursBetween(r.lastChasedAt, now, clock) < CHASE_LIMITS.hoursBetween
-  ) {
+  // 24 business hours without a reply: a reply restarts the wait, it never brings the next chase forward.
+  const since =
+    r.lastChasedAt && r.lastReplyAt && r.lastReplyAt > r.lastChasedAt ? r.lastReplyAt : r.lastChasedAt;
+  if (since && businessHoursBetween(since, now, clock) < CHASE_LIMITS.hoursBetween) {
     return { kind: 'skip', reason: 'too_soon' };
   }
   return { kind: 'chase', chaseNumber: r.chaseCount + 1 };

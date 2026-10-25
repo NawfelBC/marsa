@@ -232,6 +232,9 @@ export async function createApproval(
             ? expiresAtFor(input.kind, options.now, options.rules)
             : input.expiresAt,
         traceId: tx.ctx.traceId,
+        // Business time, like every age and "today" the screens and limits compute from it.
+        createdAt: options.now,
+        updatedAt: options.now,
       })
       .returning({ id: approvals.id });
     if (!row) throw new Error('approval insert returned no row');
@@ -710,12 +713,38 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
       .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, id(p.quoteId)!)));
   }
   if (a.kind === 'send_chase' && id(p.requirementId)) {
+    const ids = [
+      id(p.requirementId)!,
+      ...(Array.isArray(p.alsoRequirementIds)
+        ? p.alsoRequirementIds.filter((r): r is string => !!id(r))
+        : []),
+    ];
     await unwrap(tx)
       .update(documentRequirements)
-      .set({ chaseCount: sql`${documentRequirements.chaseCount} + 1`, lastChasedAt: now })
-      .where(
-        tenantWhere(tx, documentRequirements.tenantId, eq(documentRequirements.id, id(p.requirementId)!)),
-      );
+      .set({ chaseCount: sql`${documentRequirements.chaseCount} + 1`, lastChasedAt: now, snoozedUntil: null })
+      .where(tenantWhere(tx, documentRequirements.tenantId, inArray(documentRequirements.id, ids)));
+    // A combined chase is news on every shipment it asked about (the approval's own shipment below).
+    const others = await unwrap(tx)
+      .selectDistinct({ shipmentId: documentRequirements.shipmentId })
+      .from(documentRequirements)
+      .where(tenantWhere(tx, documentRequirements.tenantId, inArray(documentRequirements.id, ids)));
+    const extra = others.map((o) => o.shipmentId).filter((s) => s !== a.shipmentId);
+    if (extra.length) {
+      await unwrap(tx)
+        .insert(shipmentEvents)
+        .values(
+          extra.map((shipmentId) => ({
+            tenantId: tx.tenantId,
+            shipmentId,
+            kind: 'chase_sent' as const,
+            title: `Sent: ${a.title}`,
+            actorType: 'crew' as const,
+            actorRoleKey: a.crewRoleKey,
+            approvalId: a.id,
+            occurredAt: now,
+          })),
+        );
+    }
   }
   if (a.kind === 'send_payment_reminder' && Array.isArray(p.invoiceIds) && p.invoiceIds.length > 0) {
     await unwrap(tx)

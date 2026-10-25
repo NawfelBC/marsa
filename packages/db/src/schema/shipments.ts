@@ -188,6 +188,10 @@ export const documentRequirements = pgTable(
     documentId: uuid().references((): AnyPgColumn => documents.id),
     lastChasedAt: ts(),
     chaseCount: integer().notNull().default(0),
+    /** "Will send tomorrow": no chase before this (02 §3.3 edge case). */
+    snoozedUntil: ts(),
+    /** When a person was asked to take over after three chases (sent once). */
+    escalatedAt: ts(),
     waivedBy: uuid().references(() => users.id),
     waivedReason: text(),
     createdAt: createdAt(),
