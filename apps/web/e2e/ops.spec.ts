@@ -1,0 +1,272 @@
+import { SMOKE_CASES } from '@marsa/ai';
+import { newTraceId, traceShortCode } from '@marsa/core/trace';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, testDb } from '@marsa/db/testing';
+import { expect, test, type Page } from '@playwright/test';
+import { DEMO, signedIn } from './helpers';
+
+// M3 operator console (07 §4): overview, AI calls with replay, trace by short code, errors triage,
+// audit with CSV, requests, jobs, and access rules. Overview and trace must work on a phone.
+
+async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Promise<T> {
+  const db = testDb();
+  try {
+    return await fn(db);
+  } finally {
+    await db.close();
+  }
+}
+
+interface Seeded {
+  tenantId: string;
+  tenantName: string;
+  traceId: string;
+  geminiCallId: string;
+  fakeCallId: string;
+  fingerprint: string;
+}
+
+let seeded: Seeded;
+
+test.beforeAll(async () => {
+  seeded = await withDb(async (db) => {
+    const tenant = await createTestTenant(db, { name: `Ops E2E ${newTraceId().slice(-6)}` });
+    const traceId = newTraceId();
+    const fingerprint = `e2e-${traceId}`;
+    const smoke = SMOKE_CASES[0]!;
+    const base = {
+      tenantId: tenant.id,
+      crewRoleKey: 'operations_coordinator' as const,
+      promptKey: 'message.classify',
+      promptVersion: 1,
+      tier: 'fast' as const,
+      input: {
+        system: 'You are the Operations Coordinator.',
+        parts: [{ text: smoke.input.bodyText }],
+        memoryIds: [],
+        promptInput: smoke.input,
+        files: [],
+      },
+      schemaValid: true,
+      traceId,
+      attempt: 1,
+    };
+    const [gemini] = await rawDb(db)
+      .insert(schema.aiCalls)
+      .values({
+        ...base,
+        provider: 'gemini',
+        model: 'gemini-3.5-flash-lite',
+        outputRaw: '{"classification":"quote_request","confidence":1}',
+        outputParsed: { classification: 'quote_request', confidence: 1 },
+        tokensIn: 876,
+        tokensOut: 162,
+        costUsd: 0.000668,
+        latencyMs: 1045,
+      })
+      .returning({ id: schema.aiCalls.id });
+    const [fake] = await rawDb(db)
+      .insert(schema.aiCalls)
+      .values({
+        ...base,
+        provider: 'fake',
+        model: 'fake:gemini-3.5-flash-lite',
+        outputRaw: null,
+        outputParsed: null,
+        schemaValid: false,
+        errorKind: 'rate_limited',
+        errorMessage: 'Rate limited by Gemini',
+        latencyMs: 30,
+      })
+      .returning({ id: schema.aiCalls.id });
+    await rawDb(db).insert(schema.requestLog).values({
+      tenantId: tenant.id,
+      userId: tenant.owner.id,
+      traceId,
+      method: 'POST',
+      path: '/app/shipments/new',
+      status: 303,
+      durationMs: 84,
+    });
+    await rawDb(db).insert(schema.auditLog).values({
+      tenantId: tenant.id,
+      actorType: 'user',
+      actorUserId: tenant.owner.id,
+      action: 'shipment.created',
+      summary: 'Owner created shipment E2E-OPS',
+      traceId,
+    });
+    await rawDb(db)
+      .insert(schema.errorEvents)
+      .values({
+        fingerprint,
+        tenantId: tenant.id,
+        traceId,
+        service: 'worker',
+        kind: 'job',
+        message: `TypeError: e2e ops failure ${fingerprint}`,
+        stack: 'TypeError: e2e ops failure\n    at handler (/srv/marsa/apps/worker/src/jobs/x.ts:1:1)',
+        context: { job: 'message.received' },
+      });
+    const name = (await rawDb(db).select({ name: schema.tenants.name }).from(schema.tenants)).find((t) =>
+      t.name.startsWith('Ops E2E'),
+    );
+    return {
+      tenantId: tenant.id,
+      tenantName: name?.name ?? '',
+      traceId,
+      geminiCallId: gemini!.id,
+      fakeCallId: fake!.id,
+      fingerprint,
+    };
+  });
+});
+
+const operator = (page: Page, next = '/ops') => signedIn(page, DEMO.operator, next);
+
+async function noHorizontalScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(1);
+}
+
+test.describe('Operator console', () => {
+  test('the overview shows each tenant’s health, problems and workers at both widths', async ({ page }) => {
+    await operator(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Khaleej Cargo Services' })).toBeVisible();
+    const problems = page.getByRole('region', { name: 'Recent problems' });
+    await expect(problems).toContainText('e2e ops failure');
+    await expect(problems).toContainText('rate_limited');
+    await expect(page.getByRole('region', { name: 'Workers' })).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+
+  test('the tenant switcher narrows the console to one tenant', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await operator(page);
+    await page.getByLabel('Tenant').selectOption({ label: seeded.tenantName });
+    await expect(page.getByRole('region', { name: 'Khaleej Cargo Services' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: seeded.tenantName })).toBeVisible();
+    await page.getByLabel('Tenant').selectOption({ label: 'All tenants' });
+    await expect(page.getByRole('region', { name: 'Khaleej Cargo Services' })).toBeVisible();
+  });
+
+  test('AI calls: a Gemini call and a fake call with full detail, and a replay with its comparison', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await operator(page, `/ops/ai-calls?tenant=${seeded.tenantId}`);
+    const table = page.getByRole('table', { name: 'AI calls' });
+    await expect(table.getByRole('row')).toHaveCount(3);
+    await expect(table).toContainText('gemini-3.5-flash-lite (fast)');
+    await expect(table).toContainText('rate limited');
+    await expect(page.getByText('Error rate')).toBeVisible();
+    await page.getByLabel('Error').selectOption('any');
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await expect(table.getByRole('row')).toHaveCount(2);
+
+    await page.goto(`/ops/ai-calls/${seeded.geminiCallId}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('message.classify v1');
+    await expect(page.getByRole('region', { name: 'Prompt' })).toContainText(
+      'You are the Operations Coordinator.',
+    );
+    await expect(page.getByRole('region', { name: 'Output' })).toContainText('quote_request');
+    await expect(page.getByText('$0.000668')).toBeVisible();
+    // Replay on the fake provider answers from the recording of this smoke input.
+    await page.getByLabel('Provider').selectOption('fake');
+    await page.getByRole('button', { name: 'Replay' }).click();
+    const comparison = page.getByRole('region', { name: 'Replay comparison' });
+    await expect(comparison).toBeVisible();
+    await expect(comparison.getByRole('row', { name: /classification/ })).toContainText('"quote_request"');
+    await expect(page.getByRole('region', { name: 'Earlier replays' })).toBeVisible();
+
+    await page.goto(`/ops/ai-calls/${seeded.fakeCallId}`);
+    await expect(page.getByText('Rate limited by Gemini')).toBeVisible();
+  });
+
+  test('search by short code opens the trace with its request, AI calls, audit and errors', async ({
+    page,
+  }) => {
+    await operator(page);
+    const search = page.getByRole('searchbox', { name: /Search traces/ });
+    await search.fill(traceShortCode(seeded.traceId));
+    await search.press('Enter');
+    await expect(page).toHaveURL(new RegExp(`/ops/traces/${seeded.traceId}$`));
+    const timeline = page.getByRole('region', { name: 'Timeline' });
+    await expect(timeline).toContainText('POST /app/shipments/new → 303');
+    await expect(timeline).toContainText('message.classify v1');
+    await expect(timeline).toContainText('Owner created shipment E2E-OPS');
+    await expect(timeline).toContainText('e2e ops failure');
+    await expect(page.getByRole('button', { name: 'Copy as Markdown' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Where the time went' })).toBeVisible();
+    await noHorizontalScroll(page);
+  });
+
+  test('errors are grouped and can be triaged', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await operator(page, '/ops/errors');
+    const link = page.locator(`a[href="/ops/errors/${seeded.fingerprint}"]`);
+    await link.click();
+    await expect(page.getByRole('region', { name: 'Occurrences' })).toContainText(
+      'apps/worker/src/jobs/x.ts',
+    );
+    await page.getByLabel('Status').selectOption('resolved');
+    await page.getByLabel('Note').fill('Fixed by the e2e');
+    await page.getByRole('button', { name: 'Save' }).click();
+    await expect(page.getByText('resolved', { exact: true })).toBeVisible();
+    await page.goto('/ops/errors');
+    await expect(link).toHaveCount(0);
+    await page.goto('/ops/errors?status=resolved');
+    await expect(link).toBeVisible();
+  });
+
+  test('audit filters, highlights operator actions and exports CSV', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await operator(page, `/ops/audit?tenant=${seeded.tenantId}`);
+    await expect(page.getByRole('table', { name: 'Audit log' })).toContainText(
+      'Owner created shipment E2E-OPS',
+    );
+    await page.getByLabel('Action').fill('operator.');
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await expect(page.getByRole('table', { name: 'Audit log' })).not.toContainText('E2E-OPS');
+    await page.goto(`/ops/audit?tenant=${seeded.tenantId}&q=E2E-OPS`);
+    const download = page.waitForEvent('download');
+    await page.getByRole('link', { name: 'Export CSV' }).click();
+    const file = await download;
+    const text = await (
+      await file.createReadStream()
+    )
+      .toArray()
+      .then((chunks) => Buffer.concat(chunks).toString());
+    expect(text.split('\n')[0]).toBe(
+      'time,tenant,actor_type,actor,crew_role,action,subject_type,subject_id,summary,trace_id,ip',
+    );
+    expect(text).toContain('Owner created shipment E2E-OPS');
+  });
+
+  test('requests, jobs and quality render', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    await operator(page, `/ops/requests?tenant=${seeded.tenantId}`);
+    await expect(page.getByRole('table', { name: 'Request log' })).toContainText('POST /app/shipments/new');
+    await page.goto('/ops/jobs');
+    await expect(page.getByRole('navigation', { name: 'Job states' })).toBeVisible();
+    await page.getByRole('link', { name: 'Scheduled' }).click();
+    await expect(page.getByRole('table', { name: 'System schedules' })).toBeVisible();
+    await page.goto('/ops/quality');
+    await expect(page.getByRole('region', { name: 'Approval outcomes' })).toBeVisible();
+  });
+
+  test('clients and visitors cannot reach the console', async ({ page, request }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    // Visitors are sent to sign-in by the proxy; signed-in clients get a 404.
+    const anonymous = await request.get('/ops/audit/export', { maxRedirects: 0 });
+    expect(anonymous.status()).toBe(307);
+    expect(anonymous.headers().location).toMatch(/\/login\?next=/);
+    await signedIn(page, DEMO.faisal);
+    const res = await page.goto('/ops/ai-calls');
+    expect(res?.status()).toBe(404);
+    expect((await page.request.get('/ops/audit/export')).status()).toBe(404);
+  });
+});

@@ -64,7 +64,7 @@ export function createLogger(options: LoggerOptions): Logger {
       timestamp: () => `,"ts":"${new Date().toISOString()}"`,
       messageKey: 'msg',
       formatters: { level: (label) => ({ level: label }) },
-      serializers: { err: pino.stdSerializers.err },
+      serializers: { err: pino.stdSerializers.err, cause: pino.stdSerializers.err },
       redact: { paths: REDACT_PATHS, censor: '[redacted]' },
       // Only fields the context actually has: emitting nulls would duplicate (and, for JSON parsers that
       // keep the last key, override) the same fields bound on a child logger.

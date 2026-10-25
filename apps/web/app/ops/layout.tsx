@@ -53,8 +53,8 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
       />
       {children}
       <footer className="m-sub" style={{ marginTop: 32, fontSize: 12 }}>
-        Marsa {e.MARSA_VERSION}
-        {e.MARSA_COMMIT ? ` · ${e.MARSA_COMMIT.slice(0, 7)}` : ''}
+        {/* Inlined at build time (next.config.ts), like the health endpoint. */}
+        Marsa {process.env.MARSA_VERSION ?? '0.0.0'} · {(process.env.MARSA_COMMIT ?? 'unknown').slice(0, 7)}
       </footer>
     </AppPage>
   );

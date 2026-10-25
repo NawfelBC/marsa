@@ -61,8 +61,8 @@ test.describe('sign-in', () => {
 
   test('the operator signs in to the operator console, never the client app', async ({ page }) => {
     await signIn(page, DEMO.operator);
-    await expect(page).toHaveURL(/\/ops\/tenants$/);
-    await expect(page.getByRole('heading', { level: 1, name: 'Tenants' })).toBeVisible();
+    await expect(page).toHaveURL(/\/ops$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
     await page.goto('/app');
     await expect(page).toHaveURL(/\/ops/);
   });

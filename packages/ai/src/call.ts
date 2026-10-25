@@ -109,8 +109,10 @@ export async function callAi<K extends PromptKey>(
   let attemptNo = 0;
 
   const record = async (a: AttemptRecord): Promise<string> => {
-    const cost = a.result ? costUsd(a.result.usage, a.result.model, runtime.pricing) : null;
-    if (cost === null && a.result && !a.resolved.provider.id.startsWith('fake')) {
+    // Recorded and generic answers cost nothing: offline demos must not eat into a tenant's budget (B44).
+    const isFake = a.resolved.provider.id.startsWith('fake');
+    const cost = a.result ? (isFake ? 0 : costUsd(a.result.usage, a.result.model, runtime.pricing)) : null;
+    if (cost === null && a.result && !isFake) {
       runtime.log?.warn(
         { event: 'ai.unknown_model_price', model: a.result.model },
         'No price for this model',

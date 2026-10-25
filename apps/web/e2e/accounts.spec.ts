@@ -40,7 +40,7 @@ test.describe('password reset for every role', () => {
       });
       await resetPassword(page, email, `new-${role}-password-1`);
       await signIn(page, email, `new-${role}-password-1`);
-      await expect(page).toHaveURL(role === 'operator' ? /\/ops\/tenants$/ : /\/app$/);
+      await expect(page).toHaveURL(role === 'operator' ? /\/ops$/ : /\/app$/);
     });
   }
 });

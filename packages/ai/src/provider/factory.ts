@@ -1,3 +1,5 @@
+import { join } from 'node:path';
+import { findRecordingsDir } from './recordings-dir';
 import { DirectoryFixtureStore, FakeLlmProvider, type FakeMode, type FixtureStore } from './fake';
 import { GeminiProvider } from './gemini';
 import type { LlmProvider, Tier } from './types';
@@ -60,7 +62,9 @@ export class ProviderSet {
     this.store =
       options.fixtureStore ??
       new DirectoryFixtureStore(
-        options.fixturesDir ?? new URL('../../../fixtures/recordings', import.meta.url).pathname,
+        options.fixturesDir ??
+          findRecordingsDir() ??
+          join(process.cwd(), 'packages', 'fixtures', 'recordings'),
       );
     this.fakeLatencyMs = options.fakeLatencyMs ?? 0;
   }

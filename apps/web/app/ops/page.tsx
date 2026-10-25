@@ -19,11 +19,9 @@ const PROBLEM_LABEL = {
 
 function MetricRow({ label, value, level }: { label: string; value: string; level: 'ok' | 'warn' | 'bad' }) {
   return (
-    <div className="m-row" style={{ justifyContent: 'space-between', gap: 12, padding: '6px 0' }}>
-      <span className="m-sub" style={{ margin: 0 }}>
-        {label}
-      </span>
-      <span className="m-cluster" style={{ gap: 8 }}>
+    <div className="m-ops-metric">
+      <span className="m-ops-metric-label">{label}</span>
+      <span className="m-ops-metric-value">
         <span className="m-num">{value}</span>
         <Dot tone={LEVEL_TONE[level]} label={LEVEL_LABEL[level]} />
       </span>

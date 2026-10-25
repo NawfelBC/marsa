@@ -74,7 +74,7 @@ export default async function AiCallPage({
       <PageHead
         eyebrow={call.replayOfId ? 'Replay' : 'AI call'}
         title={
-          <span className="m-mono">
+          <span className="m-mono m-title-mono">
             {call.promptKey} v{call.promptVersion}
           </span>
         }
