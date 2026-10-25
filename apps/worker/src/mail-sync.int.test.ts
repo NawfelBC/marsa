@@ -275,7 +275,8 @@ describe('mail.sync', () => {
     await syncMailbox(deps(staticReader([email('old-1')])).d, s.mailboxId, s.tenantId, newTraceId());
     await rawDb(db)
       .update(schema.messages)
-      .set({ createdAt: new Date(Date.now() - 3_600_000) })
+      // Older than anything other tests leave behind: recovery takes the oldest first, 200 at a time.
+      .set({ createdAt: new Date('2001-01-01T00:00:00Z') })
       .where(eq(schema.messages.tenantId, s.tenantId));
     const { d, sent } = deps(null);
     await messagesRecoverJob({ ...d, clock: fixedClock(new Date()) })();

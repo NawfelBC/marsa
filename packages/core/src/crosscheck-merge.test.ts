@@ -49,6 +49,13 @@ describe('mergeCheck (B54)', () => {
     });
   });
 
+  it('a mismatch whose correction was requested keeps that while it stays open', () => {
+    expect(mergeCheck(stored({ resolution: 'requested_amendment' }), row('fail'))).toMatchObject({
+      status: 'open',
+      resolution: 'requested_amendment',
+    });
+  });
+
   it('an accepted difference stays accepted until the values change', () => {
     const accepted = stored({ status: 'resolved', resolution: 'accepted_difference' });
     expect(mergeCheck(accepted, row('fail'))).toEqual({ action: 'keep' });

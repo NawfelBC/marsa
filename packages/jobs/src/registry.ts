@@ -55,6 +55,21 @@ export const JOBS = {
     crewRoleKey: 'operations_coordinator',
   },
   'approvals.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *', quiet: true },
+  // 02 §3.2: reading a file (an AI outage retries like message.received) and the cross-check after it.
+  'document.extract': {
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 900,
+    crewRoleKey: 'documentation_officer',
+  },
+  'shipment.check_documents': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    crewRoleKey: 'documentation_officer',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

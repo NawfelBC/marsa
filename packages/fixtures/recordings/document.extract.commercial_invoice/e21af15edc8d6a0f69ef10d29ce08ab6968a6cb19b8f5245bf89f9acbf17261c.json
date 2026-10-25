@@ -1,0 +1,296 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "e21af15edc8d6a0f69ef10d29ce08ab6968a6cb19b8f5245bf89f9acbf17261c",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":{\"sender\":\"documentation.jea@msc.example\",\"subject\":\"Draft B/L MEDU8810342 for approval\"},\"expectedRefs\":[\"KCS-10001\",\"KCS10001\",\"MEDU8810342\",\"MSKU4821930\"],\"pageRange\":[3,3]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "GSW-INV-2210",
+        "confidence": 0.99,
+        "source": {
+          "quote": "GSW-INV-2210",
+          "page": 3
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-24",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-24",
+          "page": 3
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 3
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 3
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 3
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 3
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 3
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 3
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 3
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC TESSA 446E",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC TESSA 446E",
+          "page": 3
+        }
+      },
+      "portOfLoading": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 3
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 3
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 3
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CFR",
+          "page": 3
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Welded steel pipes, galvanised",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Welded steel pipes, galvanised",
+              "page": 3
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 3
+            }
+          },
+          "quantity": {
+            "value": 42,
+            "confidence": 0.99,
+            "source": {
+              "quote": "42 bundles",
+              "page": 3
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "42 bundles",
+              "page": 3
+            }
+          },
+          "unitPrice": {
+            "value": 612.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "612.50",
+              "page": 3
+            }
+          },
+          "amount": {
+            "value": 25725,
+            "confidence": 0.99,
+            "source": {
+              "quote": "25,725.00",
+              "page": 3
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.98,
+            "source": {
+              "quote": "AE",
+              "page": 3
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 25725,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 25,725.00",
+          "page": 3
+        }
+      },
+      "freight": {
+        "value": 1850,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Freight 1,850.00",
+          "page": 3
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 27575,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 27,575.00",
+          "page": 3
+        }
+      },
+      "packagesTotal": {
+        "value": 42,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 42",
+          "page": 3
+        }
+      },
+      "grossWeightKg": {
+        "value": 18040,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 18,040.0 kg",
+          "page": 3
+        }
+      },
+      "netWeightKg": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"GSW-INV-2210\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"GSW-INV-2210\",\n      \"page\": 3\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-24\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-24\",\n      \"page\": 3\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 3\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 3\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 3\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 3\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 3\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 3\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 3\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC TESSA 446E\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC TESSA 446E\",\n      \"page\": 3\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 3\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 3\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 3\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": 3\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Welded steel pipes, galvanised\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Welded steel pipes, galvanised\",\n          \"page\": 3\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 3\n        }\n      },\n      \"quantity\": {\n        \"value\": 42,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"42 bundles\",\n          \"page\": 3\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"42 bundles\",\n          \"page\": 3\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 612.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"612.50\",\n          \"page\": 3\n        }\n      },\n      \"amount\": {\n        \"value\": 25725.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"25,725.00\",\n          \"page\": 3\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 3\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 25725.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 25,725.00\",\n      \"page\": 3\n    }\n  },\n  \"freight\": {\n    \"value\": 1850.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Freight 1,850.00\",\n      \"page\": 3\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 27575.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 27,575.00\",\n      \"page\": 3\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 42,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 42\",\n      \"page\": 3\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 18040.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 18,040.0 kg\",\n      \"page\": 3\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2689,
+    "outputTokens": 2041,
+    "thinkingTokens": 1841,
+    "cachedTokens": 2070
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:49:22.521Z"
+}

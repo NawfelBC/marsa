@@ -661,6 +661,50 @@ const CASES: Record<string, Record<string, Case>> = {
       ).toEqual([]);
       expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.mblNo).toBeNull();
     },
+    applyMismatchFlag: async () => {
+      expect(
+        await repos.documentsRepo.applyMismatchFlag(b.scope, {
+          shipmentId: aShipmentId,
+          openFails: 1,
+          blocking: true,
+          now: new Date(),
+        }),
+      ).toBeNull();
+      expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.statusFlag).not.toBe('blocked');
+    },
+    pendingMismatchApprovals: async () => {
+      const [made] = await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'documentation_officer',
+          kind: 'resolve_mismatch',
+          title: 'A mismatch',
+          payload: {},
+          originalPayload: {},
+          shipmentId: aShipmentId,
+          idempotencyKey: `iso-mismatch-${newTraceId()}`,
+          traceId: newTraceId(),
+        })
+        .returning({ id: approvals.id });
+      expect(await repos.documentsRepo.pendingMismatchApprovals(b.scope, aShipmentId)).toEqual([]);
+      expect(
+        (await repos.documentsRepo.pendingMismatchApprovals(a.scope, aShipmentId)).length,
+      ).toBeGreaterThan(0);
+      // Other cases count A's pending approvals.
+      await unwrap(db).delete(approvals).where(eq(approvals.id, made!.id));
+    },
+    recordCheckEvent: async () => {
+      // B cannot write on A's shipment timeline (composite foreign key).
+      await expect(
+        repos.documentsRepo.recordCheckEvent(b.scope, {
+          shipmentId: aShipmentId,
+          kind: 'mismatch_flagged',
+          title: 'x',
+          now: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
   },
   inboxRepo: {
     storeInbound: async () => {

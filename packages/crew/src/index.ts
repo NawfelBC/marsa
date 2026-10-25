@@ -9,3 +9,10 @@ export {
   type ProcessOutcome,
 } from './operations-coordinator/process-message';
 export { coordinatorSettings, isIgnoredSender } from './operations-coordinator/settings';
+export {
+  documentRefs,
+  extractFile,
+  type DocumentationDeps,
+  type ExtractOutcome,
+} from './documentation-officer/extract-file';
+export { checkDocuments, displayValue, type CheckOutcome } from './documentation-officer/check-documents';

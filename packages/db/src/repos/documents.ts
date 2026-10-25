@@ -1,11 +1,12 @@
 import type { FieldResult } from '@marsa/core/crosscheck';
 import { fingerprintOf, mergeCheck } from '@marsa/core/crosscheck-merge';
 import { COMPARED_TYPES } from '@marsa/core/crosscheck-sources';
-import type { DocType, DocumentStatus } from '@marsa/core/enums';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
+import type { DocType, DocumentStatus, StatusFlag } from '@marsa/core/enums';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
+  approvals,
   checks,
   contacts,
   documentRequirements,
@@ -325,31 +326,34 @@ export async function attachToShipment(
 
 /** The newest readable version of each compared document type on the shipment (02 §3.2 step 7). */
 export async function latestDocuments(scope: TenantDb, shipmentId: string) {
-  return unwrap(scope)
-    .select({
-      id: documents.id,
-      docType: documents.docType,
-      isDraft: documents.isDraft,
-      status: documents.status,
-      extracted: documents.extracted,
-      overallConfidence: documents.overallConfidence,
-      fileId: documents.fileId,
-      messageId: documents.messageId,
-      createdAt: documents.createdAt,
-    })
-    .from(documents)
-    .where(
-      tenantWhere(
-        scope,
-        documents.tenantId,
-        eq(documents.shipmentId, shipmentId),
-        inArray(documents.docType, COMPARED_TYPES),
-        inArray(documents.status, ['extracted', 'needs_review', 'verified']),
-        isNull(documents.supersededById),
-        isNull(documents.duplicateOfId),
-      ),
-    )
-    .orderBy(desc(documents.createdAt));
+  return (
+    unwrap(scope)
+      .select({
+        id: documents.id,
+        docType: documents.docType,
+        isDraft: documents.isDraft,
+        status: documents.status,
+        extracted: documents.extracted,
+        overallConfidence: documents.overallConfidence,
+        fileId: documents.fileId,
+        messageId: documents.messageId,
+        createdAt: documents.createdAt,
+      })
+      .from(documents)
+      .where(
+        tenantWhere(
+          scope,
+          documents.tenantId,
+          eq(documents.shipmentId, shipmentId),
+          inArray(documents.docType, COMPARED_TYPES),
+          inArray(documents.status, ['extracted', 'needs_review', 'verified']),
+          isNull(documents.supersededById),
+          isNull(documents.duplicateOfId),
+        ),
+      )
+      // Page order within a file, so the comparison reads the same on every run.
+      .orderBy(desc(documents.createdAt), asc(documents.pageStart))
+  );
 }
 
 export interface SavedCrossCheck {
@@ -746,4 +750,105 @@ export async function fillShipmentRefs(
       .where(tenantWhere(tx, shipments.tenantId, eq(shipments.id, input.shipmentId)));
     return Object.keys(set);
   });
+}
+
+/**
+ * The shipment's flag after a cross-check (02 §3.2 step 8, §2.7): an open mismatch makes it `attention`,
+ * or `blocked` when its deadline is within 48 hours; when none is left it goes back to `ok` unless
+ * another blocker remains (another open failed check, or a required document overdue).
+ */
+export async function applyMismatchFlag(
+  scope: TenantDb,
+  input: { shipmentId: string; openFails: number; blocking: boolean; now: Date },
+): Promise<StatusFlag | null> {
+  return inTransaction(scope, async (tx) => {
+    const [s] = await unwrap(tx)
+      .select({ flag: shipments.statusFlag })
+      .from(shipments)
+      .where(tenantWhere(tx, shipments.tenantId, eq(shipments.id, input.shipmentId)))
+      .for('update')
+      .limit(1);
+    if (!s) return null;
+    let next: StatusFlag = s.flag;
+    if (input.openFails > 0) {
+      if (input.blocking) next = 'blocked';
+      else if (s.flag === 'ok') next = 'attention';
+    } else if (s.flag === 'attention' || s.flag === 'blocked') {
+      const [otherCheck] = await unwrap(tx)
+        .select({ id: checks.id })
+        .from(checks)
+        .where(
+          tenantWhere(
+            tx,
+            checks.tenantId,
+            eq(checks.subjectType, 'shipment'),
+            eq(checks.subjectId, input.shipmentId),
+            eq(checks.status, 'open'),
+            eq(checks.result, 'fail'),
+          ),
+        )
+        .limit(1);
+      const [overdue] = await unwrap(tx)
+        .select({ id: documentRequirements.id })
+        .from(documentRequirements)
+        .where(
+          tenantWhere(
+            tx,
+            documentRequirements.tenantId,
+            eq(documentRequirements.shipmentId, input.shipmentId),
+            eq(documentRequirements.status, 'missing'),
+            lt(documentRequirements.dueAt, input.now),
+          ),
+        )
+        .limit(1);
+      if (!otherCheck && !overdue) next = 'ok';
+    }
+    if (next !== s.flag) {
+      await unwrap(tx)
+        .update(shipments)
+        .set({ statusFlag: next, updatedAt: input.now })
+        .where(tenantWhere(tx, shipments.tenantId, eq(shipments.id, input.shipmentId)));
+    }
+    return next;
+  });
+}
+
+/** Live correction approvals of a shipment (one should be open at a time, 02 §3.2 step 8). */
+export async function pendingMismatchApprovals(scope: TenantDb, shipmentId: string) {
+  return unwrap(scope)
+    .select({ id: approvals.id, idempotencyKey: approvals.idempotencyKey, status: approvals.status })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.shipmentId, shipmentId),
+        eq(approvals.kind, 'resolve_mismatch'),
+        eq(approvals.status, 'pending'),
+      ),
+    );
+}
+
+export async function recordCheckEvent(
+  scope: TenantDb,
+  input: {
+    shipmentId: string;
+    kind: 'mismatch_flagged' | 'document_checked';
+    title: string;
+    approvalId?: string | null;
+    now: Date;
+  },
+) {
+  await unwrap(scope)
+    .insert(shipmentEvents)
+    .values({
+      tenantId: scope.tenantId,
+      shipmentId: input.shipmentId,
+      kind: input.kind,
+      title: input.title,
+      actorType: 'crew',
+      actorRoleKey: 'documentation_officer',
+      approvalId: input.approvalId ?? null,
+      occurredAt: input.now,
+    });
 }
