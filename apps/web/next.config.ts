@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@marsa/ui', '@marsa/core', '@marsa/observability'],
   serverExternalPackages: ['pino', 'pino-pretty'],
   env: {
-    MARSA_VERSION: process.env.MARSA_VERSION ?? '0.0.0',
-    MARSA_COMMIT: process.env.MARSA_COMMIT ?? gitCommit(),
+    MARSA_VERSION: process.env.MARSA_VERSION || '0.0.0',
+    MARSA_COMMIT: process.env.MARSA_COMMIT || gitCommit(),
   },
   // Baseline headers; the full CSP (with the Outlook add-in exception) arrives with the security pass in M13.
   async headers() {

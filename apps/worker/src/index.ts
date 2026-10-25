@@ -22,7 +22,7 @@ const log = createLogger({
 const worker = createWorker({
   databaseUrl: env.DATABASE_URL,
   log,
-  version: process.env.MARSA_VERSION ?? '0.0.0',
+  version: env.MARSA_VERSION,
   healthPort: env.WORKER_HEALTH_PORT,
 });
 

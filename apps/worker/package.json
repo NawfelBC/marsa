@@ -16,6 +16,7 @@
     "@marsa/core": "workspace:*",
     "@marsa/db": "workspace:*",
     "@marsa/observability": "workspace:*",
+    "@node-rs/argon2": "2.2.2",
     "pg-boss": "12.38.0"
   },
   "devDependencies": {
