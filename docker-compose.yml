@@ -40,6 +40,9 @@ services:
   # Catches every email the app sends in development (SMTP 1025, web UI http://localhost:8025).
   mailpit:
     image: axllent/mailpit:v1.32.0
+    environment:
+      # Reverse-DNS lookups of the client time out inside Docker and delay every email by ~8 s.
+      MP_SMTP_DISABLE_RDNS: 'true'
     ports:
       - '1025:1025'
       - '8025:8025'

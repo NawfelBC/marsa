@@ -1,2 +1,1 @@
-// Implemented from a later milestone; see README.md.
-export {};
+export * from './demo/identity';

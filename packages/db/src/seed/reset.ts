@@ -1,0 +1,71 @@
+import { eq, sql } from 'drizzle-orm';
+import type { PgColumn, PgTable } from 'drizzle-orm/pg-core';
+import type { Database } from '../client';
+import * as s from '../schema';
+
+// Deletes every row a tenant owns, children before parents. Used only by the demo seed and demo reset;
+// it is the one place allowed to delete audit rows (B18), via a transaction-local setting.
+
+type TenantTable = PgTable & { tenantId: PgColumn };
+
+const ORDER: TenantTable[] = [
+  s.notifications,
+  s.userTokens,
+  s.knowledgeQuestions,
+  s.knowledgeChunks,
+  s.knowledgeSources,
+  s.briefs,
+  s.reports,
+  s.metricSnapshots,
+  s.evalCases,
+  s.tenderLanes,
+  s.tenders,
+  s.rateResponses,
+  s.rateRequestRecipients,
+  s.rateRequests,
+  s.shipmentFinancials,
+  s.customerInvoices,
+  s.supplierInvoices,
+  s.chargeCodes,
+  s.accountingMappings,
+  s.memoryItems,
+  s.outboundMessages,
+  s.checks,
+  s.documentRequirements,
+  s.shipmentEvents,
+  s.approvals,
+  s.documents,
+  s.quotes,
+  s.rates,
+  s.rateSheets,
+  s.rateMappingTemplates,
+  s.localCharges,
+  s.marginRules,
+  s.files,
+  s.messages,
+  s.shipments,
+  s.contacts,
+  s.organizations,
+  s.mailboxes,
+  s.connections,
+  s.schedules,
+  s.sequences,
+  s.tenantCrew,
+  s.jobEvents,
+  s.requestLog,
+  s.errorEvents,
+] as unknown as TenantTable[];
+
+/** Must run inside a transaction. Leaves the tenant row itself in place. */
+export async function deleteTenantData(tx: Database, tenantId: string): Promise<void> {
+  await tx.execute(
+    sql`delete from eval_results where run_id in (select id from eval_runs where tenant_id = ${tenantId})`,
+  );
+  await tx.delete(s.evalRuns).where(eq(s.evalRuns.tenantId, tenantId));
+  for (const table of ORDER) await tx.delete(table).where(eq(table.tenantId, tenantId));
+  await tx.execute(sql`set local marsa.allow_audit_delete = 'on'`);
+  await tx.delete(s.auditLog).where(eq(s.auditLog.tenantId, tenantId));
+  await tx.execute(sql`set local marsa.allow_audit_delete = 'off'`);
+  await tx.delete(s.aiCalls).where(eq(s.aiCalls.tenantId, tenantId));
+  await tx.delete(s.users).where(eq(s.users.tenantId, tenantId));
+}

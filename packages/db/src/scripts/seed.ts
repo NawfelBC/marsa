@@ -1,7 +1,13 @@
+import { anchorFromInstant, parseAnchor } from '@marsa/core/anchor';
 import { loadEnv } from '@marsa/core/env';
+import { DEMO_TENANT } from '@marsa/fixtures';
 import { createLogger } from '@marsa/observability';
+import { createDb } from '../client';
+import { seedDemo } from '../seed';
 
-// Entry point for `pnpm db:seed`. The demo seed is built from M1 (seed v1) to M10 (full seed, 09-demo.md).
+// `pnpm db:seed [--anchor=2026-10-27[T09:46]] [--no-working-day]`
+// Without --anchor, "today" is now (moved to the latest working day unless --no-working-day, 09 §1.3).
+
 const env = loadEnv();
 const log = createLogger({
   service: 'script',
@@ -9,7 +15,34 @@ const log = createLogger({
   level: env.LOG_LEVEL,
   pretty: env.APP_ENV === 'development',
 });
-log.info(
-  { event: 'db.seed.skipped' },
-  'Nothing to seed yet: seed v1 (operator, demo tenant, users) arrives in milestone M1.',
-);
+const args = process.argv.slice(2);
+const anchorArg = args.find((a) => a.startsWith('--anchor='))?.split('=')[1];
+const anchor = anchorArg
+  ? parseAnchor(anchorArg, DEMO_TENANT.timezone)
+  : anchorFromInstant(new Date(), DEMO_TENANT.timezone, { workingDay: !args.includes('--no-working-day') });
+
+if (!env.DEMO_PASSWORD) {
+  log.fatal(
+    { event: 'db.seed.failed' },
+    'DEMO_PASSWORD is required to seed the demo users (run `pnpm env:init`).',
+  );
+  process.exit(1);
+}
+
+const handle = createDb(env.DATABASE_URL, { max: 2, applicationName: 'marsa-seed' });
+const started = Date.now();
+try {
+  const result = await seedDemo(handle.db, { anchor, password: env.DEMO_PASSWORD });
+  log.info(
+    {
+      event: 'db.seed.completed',
+      durationMs: Date.now() - started,
+      anchor,
+      tenantId: result.tenantId,
+      users: Object.keys(result.users).length,
+    },
+    `Demo seeded for ${anchor.date} ${anchor.time} (${anchor.timeZone})`,
+  );
+} finally {
+  await handle.close();
+}
