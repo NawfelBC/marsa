@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { emailDomain, isFreeMailDomain, normalizeEmail, normalizeOrganizationName } from './names';
+import {
+  displayOrganizationName,
+  emailDomain,
+  isFreeMailDomain,
+  normalizeEmail,
+  normalizeOrganizationName,
+} from './names';
 
 describe('normalizeOrganizationName (03 §3.2)', () => {
   it.each([
@@ -35,5 +41,19 @@ describe('email helpers', () => {
     expect(isFreeMailDomain('gmail.com')).toBe(true);
     expect(isFreeMailDomain('Hotmail.com')).toBe(true);
     expect(isFreeMailDomain('almajid.com')).toBe(false);
+  });
+});
+
+describe('displayOrganizationName', () => {
+  it.each([
+    ['Al Noor Trading LLC', 'Al Noor Trading'],
+    ['Gulf Steel Works L.L.C.', 'Gulf Steel Works'],
+    ['Ningbo Hengda Export Co.', 'Ningbo Hengda Export'],
+    ['Mundra Pipe Traders Pvt Ltd', 'Mundra Pipe Traders'],
+    ['Hanse Forwarding GmbH', 'Hanse Forwarding'],
+    ['MSC', 'MSC'],
+    ['LLC', 'LLC'],
+  ])('%s → %s', (input, expected) => {
+    expect(displayOrganizationName(input)).toBe(expected);
   });
 });

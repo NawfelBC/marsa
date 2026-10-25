@@ -94,3 +94,13 @@ const FREE_MAIL = new Set([
 export function isFreeMailDomain(domain: string): boolean {
   return FREE_MAIL.has(domain.toLowerCase());
 }
+
+const LEGAL_SUFFIX =
+  /[\s,]+(L\.?L\.?C\.?|Ltd\.?|Limited|Co\.|Company|Pvt\.? Ltd\.?|Private Limited|FZE|FZCO|FZ-LLC|GmbH|Inc\.?|S\.?A\.?)$/i;
+
+/** The name lists show: without the legal suffix ("Al Noor Trading", not "Al Noor Trading LLC"). */
+export function displayOrganizationName(name: string): string {
+  let out = name.trim();
+  for (let i = 0; i < 3 && LEGAL_SUFFIX.test(out); i++) out = out.replace(LEGAL_SUFFIX, '').trim();
+  return out || name.trim();
+}

@@ -10,3 +10,5 @@ export {
   type NotifyResult,
 } from './notify/internal-notify';
 export { createNotifier, type Notifier, type NotifierEnv } from './notify/notifier';
+export { createStorage } from './storage/factory';
+export type { FileStorage, StoredObject } from './storage/types';

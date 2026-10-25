@@ -98,6 +98,9 @@ jobs:
       - name: End-to-end tests (desktop 1440 and mobile 390)
         run: pnpm e2e
 
+      - name: Seed verify (09 §1.5 canonical values, seeded by the E2E setup)
+        run: pnpm seed:verify
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

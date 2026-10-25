@@ -12,6 +12,7 @@ import {
   auditLog,
   checks,
   documentRequirements,
+  files,
   notifications,
   organizations,
   sequences,
@@ -36,6 +37,7 @@ let aOrgId: string;
 let aShipmentId: string;
 let aShipmentRef: string;
 let aNotificationId: string;
+let aFileId: string;
 
 beforeAll(async () => {
   a = await createTestTenant(db);
@@ -101,6 +103,20 @@ beforeAll(async () => {
     requiredForStage: 'customs',
     status: 'received',
   });
+  aFileId = (
+    await unwrap(db)
+      .insert(files)
+      .values({
+        tenantId: a.id,
+        storageKey: `test/${a.id}/a.pdf`,
+        filename: 'a.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 10,
+        sha256: 'x',
+        source: 'upload',
+      })
+      .returning({ id: files.id })
+  )[0]!.id;
   await unwrap(db).insert(checks).values({
     tenantId: a.id,
     kind: 'doc_crosscheck',
@@ -321,6 +337,12 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(mine?.pendingApprovals.map((p) => p.title)).toEqual(['A only']);
     },
   },
+  filesRepo: {
+    getFile: async () => {
+      expect(await repos.filesRepo.getFile(b.scope, aFileId)).toBeNull();
+      expect((await repos.filesRepo.getFile(a.scope, aFileId))?.filename).toBe('a.pdf');
+    },
+  },
   approvalsRepo: {
     pendingForUser: async () => {
       const decider = { role: 'owner' as const, approvalLimitMinor: null };
@@ -448,6 +470,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'filesRepo',
   'shipmentViewsRepo',
   'approvalsRepo',
   'metrics',

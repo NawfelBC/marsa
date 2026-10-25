@@ -83,6 +83,7 @@ export interface IconButtonProps {
   onClick?: () => void;
   'aria-expanded'?: boolean;
   'aria-haspopup'?: 'menu' | 'dialog' | true;
+  'aria-controls'?: string;
 }
 
 export function IconButton({ label, icon, href, badge, className, ...rest }: IconButtonProps) {

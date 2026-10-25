@@ -97,6 +97,32 @@ a.mm-ib:hover {
   color: var(--ok);
 }
 
+/* A screen whose content renders once for both widths (forms): the phone gets the phone bars and body
+   padding around the same content. */
+@media (max-width: 767px) {
+  .m-page--shared {
+    padding: 0;
+  }
+  .m-page--shared > .m-wrap {
+    gap: 0;
+  }
+  .m-page--shared main {
+    padding: 18px 16px 28px;
+  }
+}
+
+/* Search fields fill the phone width (mockup: full-width search above the filters). */
+.mm-body .m-search {
+  width: 100%;
+}
+/* The one highlighted stat on a phone screen (e.g. "Need attention"). */
+.mm-stat--glow {
+  background: radial-gradient(140% 120% at 0% 0%, rgba(242, 107, 58, 0.24), var(--surface) 70%);
+}
+.mm-stat--glow .mm-stat-value {
+  color: var(--accent-text);
+}
+
 /* ---------- phone touch targets: at least 44px (08-design-system §4, §9) ----------
    The kit's 32–40px controls keep their look; an invisible ::before extends the hit area. */
 @media (max-width: 767px) {
@@ -200,6 +226,81 @@ a.m-iconbtn:hover {
   content: '/';
   margin-right: 8px;
   color: var(--faint);
+}
+
+/* ---------- top-bar menus (avatar, notifications) ---------- */
+.m-menu {
+  position: relative;
+  display: inline-flex;
+}
+.m-menu > button.m-avatar {
+  cursor: pointer;
+}
+.m-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 40;
+  min-width: 240px;
+  max-width: min(360px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+}
+.m-menu-panel[hidden] {
+  display: none;
+}
+.m-menu-panel--wide {
+  width: min(360px, calc(100vw - 32px));
+}
+.m-menu-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px 10px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.m-menu-head span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.m-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.m-menu-item:hover,
+.m-menu-item:focus-visible {
+  background: var(--surface-2);
+}
+.m-menu-item small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.m-menu-empty {
+  padding: 14px 12px;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 /* ---------- buttons ---------- */
@@ -410,6 +511,7 @@ a.m-row {
 }
 .m-tl-body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
@@ -443,6 +545,21 @@ a.m-row {
   font-size: 14px;
   width: 100%;
   cursor: pointer;
+}
+/* A select that reads like the kit's filter chips ("Status: Any"). */
+.m-select--chip {
+  width: auto;
+  max-width: 200px;
+  text-overflow: ellipsis;
+  min-height: 36px;
+  border-radius: 999px;
+  background-color: var(--surface-3);
+  border-color: transparent;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 0 34px 0 14px;
+  background-position: right 12px center;
 }
 .m-select:focus,
 .m-textarea:focus {

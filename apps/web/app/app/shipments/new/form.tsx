@@ -1,0 +1,97 @@
+'use client';
+
+import { Button, Grid, Input, Label, Select } from '@marsa/ui';
+import { useActionState } from 'react';
+import { createShipmentAction, type NewShipmentState } from './actions';
+
+const MODES = [
+  { value: 'sea_fcl', label: 'Sea · FCL' },
+  { value: 'sea_lcl', label: 'Sea · LCL' },
+  { value: 'air', label: 'Air' },
+  { value: 'road', label: 'Road' },
+];
+const DIRECTIONS = [
+  { value: 'import', label: 'Import' },
+  { value: 'export', label: 'Export' },
+  { value: 'cross_trade', label: 'Cross trade' },
+];
+
+export function NewShipmentForm({ customers }: { customers: Array<{ value: string; label: string }> }) {
+  const [state, action, pending] = useActionState<NewShipmentState, FormData>(createShipmentAction, {
+    message: null,
+  });
+  const e = state.fieldErrors ?? {};
+  // React resets the form after each submit; the submitted values come back as the new defaults.
+  const v = (name: string, fallback = '') => state.values?.[name] ?? fallback;
+  return (
+    <form
+      key={JSON.stringify(state.values ?? {})}
+      action={action}
+      className="m-stack"
+      style={{ gap: 16 }}
+      noValidate
+    >
+      <Label label="Customer" error={e.customerId}>
+        <Select
+          name="customerId"
+          options={customers}
+          placeholder="Pick the customer"
+          defaultValue={v('customerId')}
+        />
+      </Label>
+      <Grid min={200} gap={14}>
+        <Label label="Mode" error={e.mode}>
+          <Select name="mode" options={MODES} defaultValue={v('mode', 'sea_fcl')} />
+        </Label>
+        <Label label="Direction" error={e.direction}>
+          <Select name="direction" options={DIRECTIONS} defaultValue={v('direction', 'import')} />
+        </Label>
+      </Grid>
+      <Grid min={200} gap={14}>
+        <Label label="Origin code" help="UN/LOCODE, like CNNGB" error={e.originCode}>
+          <Input name="originCode" defaultValue={v('originCode')} autoComplete="off" />
+        </Label>
+        <Label label="Origin" error={e.originName}>
+          <Input name="originName" defaultValue={v('originName')} placeholder="Ningbo" />
+        </Label>
+        <Label label="Destination code" help="UN/LOCODE, like AEJEA" error={e.destinationCode}>
+          <Input name="destinationCode" defaultValue={v('destinationCode')} autoComplete="off" />
+        </Label>
+        <Label label="Destination" error={e.destinationName}>
+          <Input name="destinationName" defaultValue={v('destinationName')} placeholder="Jebel Ali" />
+        </Label>
+      </Grid>
+      <Grid min={200} gap={14}>
+        <Label label="ETD" error={e.etd}>
+          <Input name="etd" defaultValue={v('etd')} type="date" />
+        </Label>
+        <Label label="ETA" error={e.eta}>
+          <Input name="eta" defaultValue={v('eta')} type="date" />
+        </Label>
+      </Grid>
+      <Grid min={200} gap={14}>
+        <Label label="Booking number" error={e.bookingNo}>
+          <Input name="bookingNo" defaultValue={v('bookingNo')} autoComplete="off" />
+        </Label>
+        <Label label="B/L number" error={e.mblNo}>
+          <Input name="mblNo" defaultValue={v('mblNo')} autoComplete="off" />
+        </Label>
+        <Label label="AWB number" error={e.awbNo}>
+          <Input name="awbNo" defaultValue={v('awbNo')} autoComplete="off" inputMode="numeric" />
+        </Label>
+        <Label label="Containers" help="Separate several with commas" error={e.containers}>
+          <Input name="containers" defaultValue={v('containers')} autoComplete="off" />
+        </Label>
+      </Grid>
+      <Label label="Commodity" error={e.commodity}>
+        <Input name="commodity" defaultValue={v('commodity')} />
+      </Label>
+      <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+        <Button href="/app/shipments">Cancel</Button>
+        <Button type="submit" variant="primary" loading={pending}>
+          Create shipment
+        </Button>
+      </div>
+    </form>
+  );
+}

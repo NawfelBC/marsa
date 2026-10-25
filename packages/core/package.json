@@ -23,7 +23,8 @@
     "./anchor": "./src/anchor.ts",
     "./metrics": "./src/metrics.ts",
     "./shipments": "./src/shipments.ts",
-    "./requirements": "./src/requirements.ts"
+    "./requirements": "./src/requirements.ts",
+    "./refs": "./src/refs.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

@@ -1,7 +1,9 @@
 import { calendarWeek } from '@marsa/core/metrics';
+import { displayOrganizationName } from '@marsa/core/names';
 import {
   ACTIVE_STAGES,
   documentCounts,
+  documentOrder,
   journeySteps,
   keyDate,
   needsAttention,
@@ -220,7 +222,7 @@ function toRow(base: Base, f: Awaited<ReturnType<typeof facts>>, now: Date, time
     mode: base.mode,
     containers: base.containers,
     packageType: base.packageType,
-    customerName: base.customerName,
+    customerName: base.customerName ? displayOrganizationName(base.customerName) : null,
     originName: base.originName,
     destinationName: base.destinationName,
     keyDate: keyDate(base, timeZone),
@@ -242,7 +244,7 @@ export function compareRows(a: ShipmentRow, b: ShipmentRow): number {
   return a.ref.localeCompare(b.ref);
 }
 
-function filterWhere(scope: TenantDb, filter: ShipmentFilter) {
+function filterWhere(filter: ShipmentFilter) {
   const q = filter.q?.trim();
   const customer = aliasedTable(organizations, 'customer');
   return and(
@@ -254,7 +256,8 @@ function filterWhere(scope: TenantDb, filter: ShipmentFilter) {
       ? or(
           ilike(shipments.ref, `%${q}%`),
           sql`array_to_string(${shipments.refsNormalized}, ' ') like ${`%${normalizeRef(q)}%`}`,
-          sql`exists (select 1 from ${customer} where ${customer.id} = ${shipments.customerId} and ${customer.tenantId} = ${scope.tenantId} and ${customer.name} ilike ${`%${q}%`})`,
+          // The customer is joined by baseRows under the same alias.
+          ilike(customer.name, `%${q}%`),
         )
       : undefined,
   );
@@ -275,7 +278,7 @@ export async function listRows(
 ): Promise<ShipmentPage> {
   const filter = options.filter ?? {};
   const pageSize = options.pageSize ?? PAGE_SIZE;
-  const bases = await baseRows(scope, filterWhere(scope, filter));
+  const bases = await baseRows(scope, filterWhere(filter));
   const f = await facts(
     scope,
     bases.map((b) => b.id),
@@ -577,33 +580,36 @@ export async function detail(scope: TenantDb, ref: string, options: { now: Date;
   const attachments = new Map(attachmentRows.map((r) => [r.messageId, r.n]));
   const nameOf = (id: string | null) => parties.find((p) => p.id === id)?.name ?? null;
   const docById = new Map(docRows.map((d) => [d.id, d]));
-  const requirements = reqRows.map((r) => {
-    const doc = r.documentId ? docById.get(r.documentId) : undefined;
-    return {
-      id: r.id,
-      docType: r.docType,
-      label: r.label,
-      status: r.status,
-      requiredForStage: r.requiredForStage,
-      dueAt: r.dueAt,
-      lastChasedAt: r.lastChasedAt,
-      documentId: doc?.id ?? null,
-      fileId: doc?.fileId ?? null,
-      line: requirementLine(
-        r,
-        doc
-          ? {
-              status: doc.status,
-              extracted: doc.extracted,
-              receivedAt: doc.receivedAt,
-              fromName: doc.fromName,
-            }
-          : null,
-        options.now,
-        options.timeZone,
-      ),
-    };
-  });
+  const requirements = [...reqRows]
+    .sort((x, y) => documentOrder(x.docType, x.isDraft) - documentOrder(y.docType, y.isDraft))
+    .map((r) => {
+      const doc = r.documentId ? docById.get(r.documentId) : undefined;
+      return {
+        id: r.id,
+        docType: r.docType,
+        isDraft: r.isDraft,
+        label: r.label,
+        status: r.status,
+        requiredForStage: r.requiredForStage,
+        dueAt: r.dueAt,
+        lastChasedAt: r.lastChasedAt,
+        documentId: doc?.id ?? null,
+        fileId: doc?.fileId ?? null,
+        line: requirementLine(
+          r,
+          doc
+            ? {
+                status: doc.status,
+                extracted: doc.extracted,
+                receivedAt: doc.receivedAt,
+                fromName: doc.fromName,
+              }
+            : null,
+          options.now,
+          options.timeZone,
+        ),
+      };
+    });
   const usedDocs = new Set(reqRows.map((r) => r.documentId).filter(Boolean));
   const base: Base = {
     id: shipment.id,

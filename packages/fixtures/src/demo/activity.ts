@@ -70,7 +70,7 @@ export function pendingApprovals(): SeedApproval[] {
       amountMinor: 547_850,
       currency: 'AED',
       department: 'finance',
-      payload: { invoiceNumber: 'INV-20931', flagged: true, gapMinor: 215_000 },
+      payload: { invoiceNumber: 'INV-20931', flagged: true, issue: 'total', gapMinor: 215_000 },
     },
     {
       key: 'chase10318',
@@ -128,7 +128,7 @@ export function pendingApprovals(): SeedApproval[] {
       amountMinor: 483_000,
       currency: 'AED',
       department: 'finance',
-      payload: { invoiceNumber: 'INV-5521', flagged: true },
+      payload: { invoiceNumber: 'INV-5521', flagged: true, issue: 'vat' },
     },
     {
       key: 'followup1182',

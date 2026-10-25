@@ -151,16 +151,19 @@ export function MobileStat({
   value,
   note,
   noteTone,
+  glow,
   children,
 }: {
   label: ReactNode;
   value: ReactNode;
   note?: ReactNode;
   noteTone?: 'warn' | 'ok' | 'default';
+  /** The single highlighted stat of the screen. */
+  glow?: boolean;
   children?: ReactNode;
 }) {
   return (
-    <div className="mm-stat">
+    <div className={cx('mm-stat', glow && 'mm-stat--glow')}>
       <span className="mm-stat-label">{label}</span>
       <span className="mm-stat-value">{value}</span>
       {note ? (

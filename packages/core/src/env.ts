@@ -114,6 +114,12 @@ const EnvSchema = z.object({
   LANGFUSE_SECRET_KEY: z.string().optional(),
   LANGFUSE_HOST: httpUrl.optional(),
 
+  /**
+   * Pins the business clock ("now" for screens and metrics) to an instant, for E2E and demo
+   * walkthroughs at the canonical anchor. Sign-in and sessions keep real time. Never in production.
+   */
+  APP_NOW: z.iso.datetime({ offset: true, message: 'must be an ISO instant with an offset' }).optional(),
+
   /** Proxies in front of the app that append to X-Forwarded-For (the client IP is read from the right). */
   TRUSTED_PROXY_HOPS: int(1).default(1),
 
@@ -159,6 +165,9 @@ function conditionalIssues(raw: Record<string, string>): EnvIssue[] {
   if (raw.APP_ENV === 'production' || raw.APP_ENV === 'demo') {
     require('SMTP_HOST', `when APP_ENV=${raw.APP_ENV}`);
     require('MAIL_FROM', `when APP_ENV=${raw.APP_ENV}`);
+  }
+  if (raw.APP_ENV === 'production' && raw.APP_NOW !== undefined) {
+    issues.push({ variable: 'APP_NOW', message: 'must not be set in production (the clock is real there)' });
   }
   if (raw.APP_ENV === 'production' && raw.MAILER_DRIVER === 'fake') {
     issues.push({
