@@ -22,3 +22,8 @@ export {
   type PayablesDeps,
 } from './accounts-payable/process-invoice';
 export { prepareBatch } from './accounts-payable/batch';
+export {
+  askSupplierToCorrect,
+  supplierQueryIssues,
+  type AskSupplierResult,
+} from './accounts-payable/ask-supplier';

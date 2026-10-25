@@ -142,3 +142,25 @@ test('record the M6 screens', async ({ page }, info) => {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${DIR}m6-document-check-${width}.png`, fullPage: true });
 });
+
+test('record the M7 screens', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  await signedIn(page, DEMO.faisal, '/app/invoices');
+  for (const [name, path] of [
+    ['invoices', '/app/invoices'],
+    ['invoices-all', '/app/invoices/all'],
+  ] as const) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${DIR}m7-${name}-${width}.png`, fullPage: true });
+  }
+  // The duplicate flag in detail (its own screen on a phone).
+  await page.goto('/app/invoices');
+  await page
+    .getByRole('link', { name: /Sino Bridge Logistics/ })
+    .first()
+    .click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m7-invoice-duplicate-${width}.png`, fullPage: true });
+});

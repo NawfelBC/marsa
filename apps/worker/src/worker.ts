@@ -39,6 +39,8 @@ import {
   batchReadyJob,
   INVOICE_JOB,
   invoiceProcessJob,
+  ASK_SUPPLIER_JOB,
+  askSupplierJob,
 } from './jobs/invoices';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 
@@ -252,6 +254,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[INVOICE_JOB].retryLimit },
           invoiceProcessJob(invoices),
+        );
+        handlers[ASK_SUPPLIER_JOB] = wrapHandler(
+          ASK_SUPPLIER_JOB,
+          { log, system },
+          { retryLimit: JOBS[ASK_SUPPLIER_JOB].retryLimit },
+          askSupplierJob(invoices),
         );
         handlers[INVOICE_BATCH_JOB] = wrapHandler(
           INVOICE_BATCH_JOB,

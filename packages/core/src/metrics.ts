@@ -53,6 +53,14 @@ export function periodSoFar(kind: PeriodKind, now: Date, timeZone: string, workd
   return { start: zonedTime(`${today.slice(0, 8)}01`, '00:00', timeZone), end: now };
 }
 
+/** The calendar quarter so far (Jan, Apr, Jul, Oct), local time: the Invoices screen's "Quarter". */
+export function quarterSoFar(now: Date, timeZone: string): Period {
+  const today = localDateString(now, timeZone);
+  const month = Number(today.slice(5, 7));
+  const first = String(Math.floor((month - 1) / 3) * 3 + 1).padStart(2, '0');
+  return { start: zonedTime(`${today.slice(0, 5)}${first}-01`, '00:00', timeZone), end: now };
+}
+
 /**
  * The same elapsed window one period earlier, so a partial period is compared like for like: Today vs
  * the same hours last week ("vs last Tuesday"), this week so far vs the previous week up to the same
@@ -181,6 +189,11 @@ export function longDate(instant: Date, timeZone: string): string {
 }
 
 /** Local "HH:mm". */
+/** "October": the month's name in the tenant's time zone (the Invoices screen's period control). */
+export function monthName(instant: Date, timeZone: string): string {
+  return MONTHS_LONG[localParts(instant, timeZone).month - 1]!;
+}
+
 export function clockTime(instant: Date, timeZone: string): string {
   return hhmm(instant, timeZone);
 }

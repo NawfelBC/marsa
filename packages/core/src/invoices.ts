@@ -185,6 +185,8 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
       message: `${twice.description} charged twice (${money(twice.amountMinor, c)})`,
       details: {
         ...details,
+        // Without the repeated line (and its VAT): the total the supplier should have asked for.
+        correctTotalMinor: correctTotalMinor - twice.amountMinor - (twice.vatMinor ?? 0),
         printedTotalMinor: inv.totalMinor,
         duplicateLine: twice.description,
         amountAtStakeMinor: toBase(twice.amountMinor, c, t.fx),

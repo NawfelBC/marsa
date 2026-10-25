@@ -1,5 +1,6 @@
 import type { EarlierInvoice, ExpectedCostLine, InvoiceCheck } from '@marsa/core/invoices';
 import type { SupplierInvoiceStatus } from '@marsa/core/enums';
+import { alias } from 'drizzle-orm/pg-core';
 import { and, arrayContains, asc, desc, eq, gte, inArray, like, ne, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -439,6 +440,7 @@ export async function sourceOf(scope: TenantDb, invoiceId: string) {
       receivedAt: messages.receivedAt,
       filename: files.filename,
       fileId: files.id,
+      fileSource: files.source,
     })
     .from(supplierInvoices)
     .leftJoin(
@@ -497,4 +499,243 @@ export async function saveAccountMapping(
       target: [accountingMappings.tenantId, accountingMappings.chargeCode],
       set: { accountCode: input.accountCode, taxCode: input.taxCode },
     });
+}
+
+const holds = (invoiceId: string) =>
+  sql`${approvals.payload}->'invoiceIds' @> ${JSON.stringify([invoiceId])}::jsonb`;
+
+/** The approval still waiting for a decision that would post this invoice: its own, or a batch holding it. */
+export async function pendingPostingApproval(
+  scope: TenantDb,
+  invoiceId: string,
+): Promise<{ id: string; title: string; batch: boolean } | null> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id, title: approvals.title, evidence: approvals.evidence })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'post_supplier_invoice'),
+        eq(approvals.status, 'pending'),
+        holds(invoiceId),
+      ),
+    )
+    .orderBy(desc(approvals.createdAt))
+    .limit(1);
+  return row ? { id: row.id, title: row.title, batch: row.evidence.batch === true } : null;
+}
+
+export interface ReviewItem {
+  id: string;
+  invoiceNumber: string | null;
+  supplierName: string | null;
+  totalMinor: number | null;
+  currency: string;
+  receivedAt: Date | null;
+  failed: Array<{ kind: string; message: string; details: Record<string, unknown> }>;
+  /** Its own approval while it waits for a decision; null once decided (e.g. waiting for the supplier). */
+  approvalId: string | null;
+}
+
+/**
+ * "Needs review" (02 §2.8): flagged invoices, the ones waiting for a decision first (newest first), then
+ * the ones waiting for the supplier (longest waiting first).
+ */
+export async function needsReview(scope: TenantDb): Promise<ReviewItem[]> {
+  const database = unwrap(scope);
+  const rows = await database
+    .select({
+      id: supplierInvoices.id,
+      invoiceNumber: supplierInvoices.invoiceNumber,
+      supplierName: organizations.name,
+      totalMinor: supplierInvoices.totalMinor,
+      currency: supplierInvoices.currency,
+      receivedAt: supplierInvoices.receivedAt,
+    })
+    .from(supplierInvoices)
+    .leftJoin(
+      organizations,
+      and(
+        eq(organizations.id, supplierInvoices.supplierId),
+        eq(organizations.tenantId, supplierInvoices.tenantId),
+      ),
+    )
+    .where(tenantWhere(scope, supplierInvoices.tenantId, eq(supplierInvoices.status, 'flagged')));
+  if (rows.length === 0) return [];
+  const ids = rows.map((r) => r.id);
+  const [failed, pending] = await Promise.all([
+    database
+      .select({
+        invoiceId: checks.subjectId,
+        kind: checks.kind,
+        message: checks.message,
+        details: checks.details,
+      })
+      .from(checks)
+      .where(
+        tenantWhere(
+          scope,
+          checks.tenantId,
+          eq(checks.subjectType, 'supplier_invoice'),
+          inArray(checks.subjectId, ids),
+          eq(checks.result, 'fail'),
+          eq(checks.status, 'open'),
+        ),
+      )
+      .orderBy(asc(checks.createdAt)),
+    database
+      .select({ id: approvals.id, subjectId: approvals.subjectId })
+      .from(approvals)
+      .where(
+        tenantWhere(
+          scope,
+          approvals.tenantId,
+          eq(approvals.kind, 'post_supplier_invoice'),
+          eq(approvals.status, 'pending'),
+          eq(approvals.subjectType, 'supplier_invoice'),
+          inArray(approvals.subjectId, ids),
+        ),
+      ),
+  ]);
+  const items: ReviewItem[] = rows.map((r) => ({
+    ...r,
+    totalMinor: r.totalMinor === null ? null : Number(r.totalMinor),
+    failed: failed.filter((f) => f.invoiceId === r.id).map(({ invoiceId: _id, ...f }) => f),
+    approvalId: pending.find((p) => p.subjectId === r.id)?.id ?? null,
+  }));
+  const at = (i: ReviewItem) => i.receivedAt?.getTime() ?? 0;
+  const waiting = items.filter((i) => i.approvalId).sort((a, b) => at(b) - at(a));
+  const asked = items.filter((i) => !i.approvalId).sort((a, b) => at(a) - at(b));
+  return [...waiting, ...asked];
+}
+
+/** The live batch approval, if today's batch is waiting for a decision (D8). */
+export async function pendingBatch(
+  scope: TenantDb,
+): Promise<{ id: string; count: number; totalMinor: number } | null> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id, payload: approvals.payload, amountMinor: approvals.amountMinor })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'post_supplier_invoice'),
+        eq(approvals.status, 'pending'),
+        sql`${approvals.evidence}->>'batch' = 'true'`,
+      ),
+    )
+    .orderBy(desc(approvals.createdAt))
+    .limit(1);
+  if (!row) return null;
+  const ids = row.payload.invoiceIds;
+  return {
+    id: row.id,
+    count: Array.isArray(ids) ? ids.length : 0,
+    totalMinor: Number(row.amountMinor ?? 0),
+  };
+}
+
+export interface InvoiceListFilters {
+  status?: SupplierInvoiceStatus | undefined;
+  /** Supplier name, invoice number or shipment reference. */
+  q?: string | undefined;
+  /** Received on or after / before, as instants. */
+  from?: Date | undefined;
+  to?: Date | undefined;
+  limit: number;
+  offset: number;
+}
+
+/** The full list (02 §2.8): every supplier invoice, newest first, with filters. */
+export async function listInvoices(scope: TenantDb, filters: InvoiceListFilters) {
+  const q = filters.q?.trim();
+  const pattern = q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null;
+
+  const rows = await unwrap(scope)
+    .select({
+      id: supplierInvoices.id,
+      invoiceNumber: supplierInvoices.invoiceNumber,
+      supplierName: organizations.name,
+      shipmentRef: shipments.ref,
+      status: supplierInvoices.status,
+      totalMinor: supplierInvoices.totalMinor,
+      currency: supplierInvoices.currency,
+      receivedAt: supplierInvoices.receivedAt,
+      total: sql<number>`count(*) over ()::int`,
+    })
+    .from(supplierInvoices)
+    .leftJoin(
+      organizations,
+      and(
+        eq(organizations.id, supplierInvoices.supplierId),
+        eq(organizations.tenantId, supplierInvoices.tenantId),
+      ),
+    )
+    .leftJoin(
+      shipments,
+      and(eq(shipments.id, supplierInvoices.shipmentId), eq(shipments.tenantId, supplierInvoices.tenantId)),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        supplierInvoices.tenantId,
+        filters.status ? eq(supplierInvoices.status, filters.status) : undefined,
+        filters.from ? gte(supplierInvoices.receivedAt, filters.from) : undefined,
+        filters.to ? sql`${supplierInvoices.receivedAt} < ${filters.to}` : undefined,
+        pattern
+          ? or(
+              sql`${organizations.name} ilike ${pattern}`,
+              sql`${supplierInvoices.invoiceNumber} ilike ${pattern}`,
+              sql`${shipments.ref} ilike ${pattern}`,
+            )
+          : undefined,
+      ),
+    )
+    .orderBy(desc(supplierInvoices.receivedAt), desc(supplierInvoices.id))
+    .limit(filters.limit)
+    .offset(filters.offset);
+  return {
+    total: rows[0]?.total ?? 0,
+    rows: rows.map(({ total: _t, ...r }) => ({
+      ...r,
+      totalMinor: r.totalMinor === null ? null : Number(r.totalMinor),
+    })),
+  };
+}
+
+/** What the invoice detail shows around the invoice: supplier, shipment, customer and quote. */
+export async function detailContext(scope: TenantDb, invoiceId: string) {
+  const customers = alias(organizations, 'customers');
+  const [row] = await unwrap(scope)
+    .select({
+      supplierName: organizations.name,
+      shipmentRef: shipments.ref,
+      customerName: customers.name,
+      quoteNumber: quotes.number,
+    })
+    .from(supplierInvoices)
+    .leftJoin(
+      organizations,
+      and(
+        eq(organizations.id, supplierInvoices.supplierId),
+        eq(organizations.tenantId, supplierInvoices.tenantId),
+      ),
+    )
+    .leftJoin(
+      shipments,
+      and(eq(shipments.id, supplierInvoices.shipmentId), eq(shipments.tenantId, supplierInvoices.tenantId)),
+    )
+    .leftJoin(
+      customers,
+      and(eq(customers.id, shipments.customerId), eq(customers.tenantId, shipments.tenantId)),
+    )
+    .leftJoin(
+      quotes,
+      and(eq(quotes.id, supplierInvoices.quoteId), eq(quotes.tenantId, supplierInvoices.tenantId)),
+    )
+    .where(tenantWhere(scope, supplierInvoices.tenantId, eq(supplierInvoices.id, invoiceId)))
+    .limit(1);
+  return row ?? null;
 }

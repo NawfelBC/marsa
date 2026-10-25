@@ -437,6 +437,17 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.filesRepo.getFile(b.scope, aFileId)).toBeNull();
       expect((await repos.filesRepo.getFile(a.scope, aFileId))?.filename).toBe('a.pdf');
     },
+    createUpload: async () => {
+      const id = await repos.filesRepo.createUpload(b.scope, {
+        storageKey: `test/${b.id}/${newTraceId()}.pdf`,
+        filename: 'b.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1,
+        sha256: newTraceId(),
+      });
+      expect(await repos.filesRepo.getFile(a.scope, id)).toBeNull();
+      expect((await repos.filesRepo.getFile(b.scope, id))?.filename).toBe('b.pdf');
+    },
   },
   aiCallsRepo: {
     recordAiCall: async () => {
@@ -838,6 +849,39 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.supplierInvoicesRepo.accountMappings(b.scope)).size).toBe(0);
       expect((await repos.supplierInvoicesRepo.accountMappings(a.scope)).get('FREIGHT')?.accountCode).toBe(
         '5100',
+      );
+    },
+    pendingPostingApproval: async () => {
+      const { id } = await aInvoice();
+      expect(await repos.supplierInvoicesRepo.pendingPostingApproval(b.scope, id)).toBeNull();
+    },
+    needsReview: async () => {
+      const { id } = await aInvoice();
+      await repos.supplierInvoicesRepo.saveChecks(a.scope, {
+        invoiceId: id,
+        checks: [{ kind: 'invoice_trn', result: 'fail', severity: 'crit', message: 'x', details: {} }],
+        status: 'flagged',
+        now: new Date(),
+      });
+      expect((await repos.supplierInvoicesRepo.needsReview(b.scope)).map((i) => i.id)).not.toContain(id);
+      expect((await repos.supplierInvoicesRepo.needsReview(a.scope)).map((i) => i.id)).toContain(id);
+    },
+    detailContext: async () => {
+      const { id } = await aInvoice();
+      expect(await repos.supplierInvoicesRepo.detailContext(b.scope, id)).toBeNull();
+      expect(await repos.supplierInvoicesRepo.detailContext(a.scope, id)).not.toBeNull();
+    },
+    pendingBatch: async () => {
+      expect(await repos.supplierInvoicesRepo.pendingBatch(b.scope)).toBeNull();
+    },
+    listInvoices: async () => {
+      const { id } = await aInvoice();
+      const page = { limit: 500, offset: 0 };
+      expect(
+        (await repos.supplierInvoicesRepo.listInvoices(b.scope, page)).rows.map((r) => r.id),
+      ).not.toContain(id);
+      expect((await repos.supplierInvoicesRepo.listInvoices(a.scope, page)).rows.map((r) => r.id)).toContain(
+        id,
       );
     },
     saveAccountMapping: async () => {

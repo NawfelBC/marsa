@@ -61,3 +61,10 @@ export async function createAccountingAdapter(deps: {
     missing: null,
   };
 }
+
+/** What the screens call the tenant's accounting system ("posted to Zoho Books after approval"). */
+export async function accountingLabel(scope: TenantDb, isDemo: boolean): Promise<string> {
+  if (isDemo) return new DemoAccountingAdapter().label;
+  const [zoho] = await messagesRepo.connectionsOf(scope, ['zoho_books']);
+  return zoho && zoho.status !== 'disconnected' ? 'Zoho Books' : 'your accounting export';
+}

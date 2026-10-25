@@ -13,6 +13,8 @@ import {
   median,
   percentOf,
   periodSoFar,
+  quarterSoFar,
+  monthName,
   previousPeriod,
   sameLocalDay,
   shortDate,
@@ -51,6 +53,11 @@ describe('periods (tenant time zone, D11)', () => {
     expect(periodSoFar('today', anchor, TZ, '07:00').start).toEqual(zonedTime('2026-10-27', '07:00', TZ));
     expect(periodSoFar('week', anchor, TZ, '07:00').start).toEqual(zonedTime('2026-10-26', '00:00', TZ));
     expect(periodSoFar('month', anchor, TZ, '07:00').start).toEqual(zonedTime('2026-10-01', '00:00', TZ));
+    expect(monthName(anchor, TZ)).toBe('October');
+    expect(quarterSoFar(anchor, TZ)).toEqual({ start: zonedTime('2026-10-01', '00:00', TZ), end: anchor });
+    expect(quarterSoFar(zonedTime('2026-03-31', '23:00', TZ), TZ).start).toEqual(
+      zonedTime('2026-01-01', '00:00', TZ),
+    );
     expect(calendarWeek(anchor, TZ)).toEqual({
       start: zonedTime('2026-10-26', '00:00', TZ),
       end: zonedTime('2026-11-02', '00:00', TZ),

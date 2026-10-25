@@ -3,7 +3,7 @@ import type { Clock } from '@marsa/core/clock';
 import { isNoiseAttachment } from '@marsa/core/inbound';
 import { clockTime } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
-import { prepareBatch, processInvoiceFile } from '@marsa/crew';
+import { askSupplierToCorrect, prepareBatch, processInvoiceFile } from '@marsa/crew';
 import {
   forTenant,
   inboxRepo,
@@ -26,6 +26,7 @@ import { z } from 'zod';
 
 export const INVOICE_JOB = 'invoice.process' satisfies JobName;
 export const BATCH_JOB = 'invoices.batch_ready' satisfies JobName;
+export const ASK_SUPPLIER_JOB = 'invoice.ask_supplier' satisfies JobName;
 
 const Payload = z
   .object({
@@ -131,5 +132,39 @@ export function batchReadyJob(deps: InvoiceJobDeps) {
       if (batch)
         deps.log.info({ event: 'invoices.batch_prepared', tenantId: t.tenantId, count: batch.count });
     }
+  };
+}
+
+const AskPayload = z.object({
+  tenantId: z.uuid(),
+  traceId: z.string(),
+  invoiceId: z.uuid(),
+  /** The person's click: the same click queued twice drafts one email. */
+  requestKey: z.string().min(1).max(80),
+});
+
+export function askSupplierJob(deps: InvoiceJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = AskPayload.parse(job.data);
+    const { scope, rules, now } = await setup(deps, data.tenantId, data.traceId);
+    // Asked by a person: drafted even when the crew member is off (nothing is sent without approval).
+    const result = await askSupplierToCorrect(
+      {
+        scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        storage: deps.storage,
+        rules,
+        now,
+        jobId: job.id,
+        log: deps.log,
+      },
+      { invoiceId: data.invoiceId, requestKey: data.requestKey },
+    );
+    deps.log.info({
+      event: 'invoice.ask_supplier',
+      invoiceId: data.invoiceId,
+      ...(result.ok ? { approvalId: result.approvalId } : { reason: result.reason }),
+    });
   };
 }
