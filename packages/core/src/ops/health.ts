@@ -115,3 +115,47 @@ export function tenantHealth(
   };
   return { level: worstLevel(Object.values(metrics)), metrics };
 }
+
+const DOW = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
+
+function dowMatches(field: string, day: number): boolean {
+  if (field === '*') return true;
+  return field.split(',').some((part) => {
+    const range = /^(\d)-(\d)$/.exec(part);
+    if (range) return day >= Number(range[1]) && day <= Number(range[2]);
+    return /^\d$/.test(part) && Number(part) % 7 === day;
+  });
+}
+
+/**
+ * The local time ("HH:MM") a simple daily cron ("30 7 * * 1-5") runs on a date, or null when it does not
+ * run that day or the expression is not a simple daily one.
+ */
+export function cronTimeOn(cron: string, date: string): string | null {
+  const parts = cron.trim().split(/\s+/);
+  if (parts.length !== 5) return null;
+  const [minute, hour, dom, month, dow] = parts as [string, string, string, string, string];
+  if (!/^\d{1,2}$/.test(minute) || !/^\d{1,2}$/.test(hour) || dom !== '*' || month !== '*') return null;
+  if (Number(minute) > 59 || Number(hour) > 23) return null;
+  if (!dowMatches(dow, DOW.indexOf(weekdayOf(date)))) return null;
+  return `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
+}
+
+/**
+ * Today's brief was due (its scheduled time plus the grace period has passed) and none was sent since
+ * the scheduled time (07 §5 brief.missed).
+ */
+export function briefMissed(input: {
+  cron: string;
+  timeZone: string;
+  now: Date;
+  lastSentAt: Date | null;
+  graceMinutes: number;
+}): boolean {
+  const today = localDateString(input.now, input.timeZone);
+  const time = cronTimeOn(input.cron, today);
+  if (!time) return false;
+  const due = zonedTime(today, time, input.timeZone);
+  if (input.now.getTime() < due.getTime() + input.graceMinutes * 60_000) return false;
+  return !input.lastSentAt || input.lastSentAt < due;
+}

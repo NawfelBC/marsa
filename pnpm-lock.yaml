@@ -38,6 +38,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@marsa/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@marsa/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -47,6 +50,9 @@ importers:
       '@marsa/integrations':
         specifier: workspace:*
         version: link:../../packages/integrations
+      '@marsa/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
       '@marsa/observability':
         specifier: workspace:*
         version: link:../../packages/observability

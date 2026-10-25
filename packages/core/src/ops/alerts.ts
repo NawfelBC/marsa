@@ -64,7 +64,7 @@ export const DEFAULT_OPS_THRESHOLDS: OpsThresholds = {
   workerSilentMinutes: 2,
 };
 
-type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
+export type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K] };
 
 function merge<T extends object>(base: T, override: DeepPartial<T> | undefined): T {
   if (!override) return base;

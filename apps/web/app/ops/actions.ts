@@ -2,12 +2,14 @@
 
 import { asOperator, asSystem, authRepo, opsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
+import { cookies } from 'next/headers';
 import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { endImpersonation, IMPERSONATION_TTL_SECONDS, startImpersonation } from '@/lib/impersonation';
 import { requestIp, tracedAction } from '@/lib/request-context';
-import { clock, db } from '@/lib/server';
+import { clock, db, env } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
+import { OPS_TENANT_COOKIE } from './_lib/context';
 
 /** "View as": an operator opens the client app as one of the tenant's users (audited). */
 export const startImpersonationAction = tracedAction(async (formData: FormData) => {
@@ -37,4 +39,22 @@ export const stopImpersonationAction = tracedAction(async () => {
   const operator = await requireOperator();
   const imp = await endImpersonation(operator, 'ended');
   redirect(imp ? `/ops/tenants/${imp.tenantId}` : '/ops');
+});
+
+/** The header's tenant switcher: an empty value means all tenants. */
+export const setOpsTenantAction = tracedAction(async (formData: FormData) => {
+  await requireOperator();
+  const parsed = z.uuid().safeParse(formData.get('tenantId'));
+  const store = await cookies();
+  if (!parsed.success) {
+    store.delete(OPS_TENANT_COOKIE);
+    return;
+  }
+  store.set(OPS_TENANT_COOKIE, parsed.data, {
+    path: '/ops',
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: env().APP_URL.startsWith('https:'),
+    maxAge: 60 * 60 * 12,
+  });
 });

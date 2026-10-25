@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import type { Clock } from '@marsa/core/clock';
 import type { Env } from '@marsa/core/env';
 import type { Db } from '@marsa/db';
@@ -11,6 +13,22 @@ import type { FixtureStore } from './provider/fake';
 
 // One AI runtime per process (web, worker, scripts), built from the validated env so every entry point
 // resolves providers, prices and timeouts the same way.
+
+/**
+ * The recordings directory (packages/fixtures/recordings), found from the working directory upwards: in
+ * a Next bundle `import.meta.url` no longer points at this package.
+ */
+export function findRecordingsDir(from: string = process.cwd()): string | undefined {
+  let dir = from;
+  for (let i = 0; i < 8; i++) {
+    const candidate = join(dir, 'packages', 'fixtures', 'recordings');
+    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) return candidate;
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return undefined;
+}
 
 export function createAiRuntime(options: {
   env: Env;
@@ -36,7 +54,7 @@ export function createAiRuntime(options: {
       AI_FAKE_MODE: options.fakeMode ?? env.AI_FAKE_MODE,
       GEMINI_INLINE_MAX_BYTES: env.GEMINI_INLINE_MAX_BYTES,
     },
-    { fixtureStore: options.fixtureStore, fixturesDir: options.fixturesDir },
+    { fixtureStore: options.fixtureStore, fixturesDir: options.fixturesDir ?? findRecordingsDir() },
   );
   return {
     db: options.db,

@@ -205,12 +205,23 @@ export async function callAi<K extends PromptKey>(
       exampleMaxChars: runtime.memoryExampleMaxChars ?? 2000,
     });
     const jsonSchema = toProviderJsonSchema(def.output);
+    // The rendered prompt for reading, plus the structured input, files and memory scope a replay needs
+    // to run the same call on another version or model (07 §4.3).
     const loggedInput = {
       system: rendered.system,
       parts: rendered.parts.map((p) =>
         'text' in p ? p : { fileId: p.file.fileId, mimeType: p.file.mimeType },
       ),
       memoryIds: rendered.memoryIds,
+      promptInput: input,
+      files: (args.files ?? []).map((f) => ({
+        fileId: f.fileId,
+        sha256: f.sha256,
+        mimeType: f.mimeType,
+        pageRange: f.pageRange ?? null,
+      })),
+      memoryScope: args.memoryScope ?? {},
+      config: { temperature: prompt.temperature, schema: def.outputName, tier: prompt.tier },
     };
     let maxOutputTokens: number | undefined;
     let repairNote: string | null = null;
@@ -299,8 +310,9 @@ export async function callAi<K extends PromptKey>(
           confidence: checked.confidence,
           attempt: attemptNo,
         });
-        // 13. Count memory use.
-        if (scope) await memoryRepo.markMemoryUsed(scope, rendered.memoryIds, runtime.now());
+        // 13. Count memory use (not for replays: they never change production data).
+        if (scope && !args.replayOfId)
+          await memoryRepo.markMemoryUsed(scope, rendered.memoryIds, runtime.now());
         // 11. Escalate when unsure.
         if (
           prompt.escalateTo &&
