@@ -233,3 +233,18 @@ export function sourceFromShipment(s: {
     }),
   };
 }
+
+/** Paths of values read below the review threshold (06 §8.3: not used until a person confirms them). */
+export function unclearPaths(data: unknown, below = 0.6, path: string[] = []): string[] {
+  if (data && typeof data === 'object' && !Array.isArray(data) && 'value' in data && 'confidence' in data) {
+    const f = data as { value: unknown; confidence: unknown };
+    return f.value !== null && typeof f.confidence === 'number' && f.confidence < below
+      ? [path.join('.')]
+      : [];
+  }
+  if (Array.isArray(data)) return data.flatMap((d, i) => unclearPaths(d, below, [...path, String(i)]));
+  if (data && typeof data === 'object') {
+    return Object.entries(data).flatMap(([k, v]) => unclearPaths(v, below, [...path, k]));
+  }
+  return [];
+}

@@ -255,6 +255,32 @@ export default async function DocumentCheckPage({
     </Card>
   ) : null;
 
+  const review = view.needsReview.length ? (
+    <Card as="section" aria-label="Needs a person">
+      <Stack gap={10}>
+        <CardHeader title="Needs a person" titleAs="h3" />
+        <p className="m-meta" style={{ margin: 0 }}>
+          These values were too unclear to use in the comparison. Confirm or correct them from the document.
+        </p>
+        {view.needsReview.map((d) => (
+          <div key={d.id} className="m-head" style={{ gap: 12 }}>
+            <span style={{ fontSize: 13.5 }}>
+              <strong>{d.label}</strong>:{' '}
+              {d.fields.map((f) => `${f.label.toLowerCase()} (read: ${f.current})`).join(', ')}
+            </span>
+            <CorrectValueButton
+              id={id}
+              documentId={d.id}
+              docLabel={d.label}
+              fields={d.fields}
+              actingAs={actingAs}
+            />
+          </div>
+        ))}
+      </Stack>
+    </Card>
+  ) : null;
+
   const comparedHead = `Compared across ${view.columns.length} document${view.columns.length === 1 ? '' : 's'}`;
   const more = view.moreMatches.length
     ? `${view.moreMatches.length} more field${view.moreMatches.length === 1 ? '' : 's'} match: ${view.moreMatches.join(', ')}.`
@@ -309,6 +335,7 @@ export default async function DocumentCheckPage({
             </div>
             {notice}
           </Stack>
+          {review}
           <ComparisonCard view={view} head={comparedHead} more={more} columns={columns} />
           {previews.length || suggestion ? (
             <div

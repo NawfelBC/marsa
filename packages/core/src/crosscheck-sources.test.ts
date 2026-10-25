@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { crossCheck } from './crosscheck';
-import { documentLabel, sourceFromExtraction, sourceFromShipment } from './crosscheck-sources';
+import { documentLabel, sourceFromExtraction, sourceFromShipment, unclearPaths } from './crosscheck-sources';
 import { DEFAULT_RULES } from './rules';
 
 const f = (value: unknown, confidence = 0.97, quote: string | null = null) => ({
@@ -241,5 +241,20 @@ describe('sourceFromExtraction: other document types and odd evidence', () => {
 
   it('a value that is not a list passes through the line helpers', () => {
     expect(src('commercial_invoice', { lines: 'not a list' })).toEqual({});
+  });
+});
+
+describe('unclearPaths (06 §8.3)', () => {
+  it('lists values read below the threshold, never empty ones', () => {
+    expect(
+      unclearPaths({
+        totals: { grossWeightKg: f(18_040, 0.4), netWeightKg: f(null, 0.1) },
+        containers: [{ number: f('MSKU4821930', 0.59) }, { number: f('MSCU6612083', 0.9) }],
+        notes: null,
+        odd: { value: 1, confidence: 'high' },
+      }),
+    ).toEqual(['totals.grossWeightKg', 'containers.0.number']);
+    expect(unclearPaths({ x: f(1, 0.7) }, 0.85)).toEqual(['x']);
+    expect(unclearPaths(null)).toEqual([]);
   });
 });
