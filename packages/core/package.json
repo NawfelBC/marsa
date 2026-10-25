@@ -12,7 +12,12 @@
     "./crew": "./src/crew.ts",
     "./copy": "./src/copy.ts",
     "./clock": "./src/clock.ts",
-    "./result": "./src/result.ts"
+    "./result": "./src/result.ts",
+    "./enums": "./src/enums.ts",
+    "./rules": "./src/rules.ts",
+    "./roles": "./src/roles.ts",
+    "./approvals": "./src/approvals.ts",
+    "./country": "./src/country/ae.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

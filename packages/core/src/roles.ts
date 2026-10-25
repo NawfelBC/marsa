@@ -1,0 +1,43 @@
+import type { ClientRole, Department, Role } from './enums';
+
+// Who may do what (04-architecture §7). Enforced server-side in every action; the UI only mirrors it.
+
+const RANK: Record<ClientRole, number> = { staff: 0, manager: 1, owner: 2 };
+
+export function isClientRole(role: Role): role is ClientRole {
+  return role !== 'operator';
+}
+
+/** True when `role` is at least `minimum` (staff < manager < owner). Operators are not client roles. */
+export function hasAtLeast(role: Role, minimum: ClientRole): boolean {
+  return isClientRole(role) && RANK[role] >= RANK[minimum];
+}
+
+export interface Actor {
+  role: Role;
+  department: Department | null;
+}
+
+/** Settings › Team and access: owners only (and an operator acting through impersonation). */
+export function canManageTeam(actor: Actor): boolean {
+  return actor.role === 'owner';
+}
+
+/** Rules and settings: owners everywhere, managers for their department's sections. */
+export function canEditSettings(actor: Actor, sectionDepartment: Department | 'all'): boolean {
+  if (actor.role === 'owner') return true;
+  if (actor.role !== 'manager') return false;
+  return sectionDepartment !== 'all' && actor.department === sectionDepartment;
+}
+
+/** The operator console (/ops) exists only for operators; everyone else gets a 404. */
+export function canUseOperatorConsole(role: Role): boolean {
+  return role === 'operator';
+}
+
+export const ROLE_LABELS: Record<Role, string> = {
+  owner: 'Owner',
+  manager: 'Manager',
+  staff: 'Staff',
+  operator: 'Marsa operator',
+};

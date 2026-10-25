@@ -4,9 +4,26 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** M0 complete (gate passed 2026-10-25). Next: **M1 — Data model, tenancy, auth, audit**.
-- **Last verified state:** `main` at the "fix(m0): address independent review findings" commit; all local checks green and GitHub Actions CI green (see M0 log below).
-- **Next concrete step:** write the M1 plan at the top of this file (tasks, files, tests from `docs/11-milestones.md` M1 and `docs/05-data-model.md`), then start with the Drizzle schema for every table.
+- **Current milestone:** **M1 — Data model, tenancy, auth, audit** (in progress). M0 complete.
+- **Last verified state:** M0 gate passed; CI green on `main`.
+- **Next concrete step:** see the first task marked `todo` in the M1 plan below.
+
+## M1 plan — Data model, tenancy, auth, audit
+
+Gate (11-milestones.md): login, invite and password reset work for each role; tenant isolation integration suite passes (two tenants, every repo function); audit entries written for login, settings change, impersonation.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Enums (single source), RulesSchema with AE country-pack defaults incl. requirement templates (03 §8), roles/permissions, approval-limit helpers (02 §2.2, 04 §7) | `packages/core/src/{enums,rules,country/ae,roles,approvals}.ts` | table tests: defaults, invalid values with field errors, limit boundaries (≤ limit allowed), below-floor → manager | todo |
+| 2 | Drizzle schema for **every** table in 05 + additions (locations, notifications, charge_codes, accounting_mappings, login_attempts, user_tokens), check constraints for enum columns, indexes incl. `(tenant_id, …)`, partial unique on approvals idempotency, pg_trgm/HNSW indexes, append-only trigger on `audit_log` | `packages/db/src/schema/*`, migration | integration: migrate, audit UPDATE/DELETE refused, unique constraints | todo |
+| 3 | Tenant scope + repositories (`TenantContext` required; no raw tenant access outside `packages/db`), sequences helper, audit writer + `withAudit`, settings repo (zod-validated, diff audit) | `packages/db/src/{scope,repos/*,audit,sequences}.ts` | integration: isolation suite over every exported repo function with two tenants; sequences under concurrency | todo |
+| 4 | SystemMailer (smtp → Mailpit, fake) and `internalNotify` (tenant users + operators only, D4/D5) | `packages/integrations/src/{mailer,notify}` | integration: external recipient refused; email + notification row | todo |
+| 5 | Auth.js v5: credentials (argon2id) + optional Entra, JWT sessions with per-request user check (`is_active`, role, tenant, `session_version`), 12 h sliding / 30 d max, login rate limit (5/15 min), audit `auth.login_*` | `apps/web/auth.ts`, `lib/session.ts`, `app/login/*` | unit + e2e | todo |
+| 6 | Invites (7 days) and password reset (1 h, single use, bumps `session_version`) through `internalNotify`; Settings › Team (owner): list, invite, change role/department/limit, deactivate | `app/invite/[token]`, `app/login/reset/*`, `app/app/settings/team` | e2e via Mailpit for each role | todo |
+| 7 | Operator impersonation: minimal `/ops/tenants` + detail with "View as", signed cookie (2 h), banner on every page, audit start/end, 404 for non-operators | `app/ops/*`, `lib/impersonation.ts` | e2e + integration audit | todo |
+| 8 | Seed v1: operator, Khaleej Cargo Services (growth, demo), its 6 users, crew rows, connections, organizations, a handful of shipments | `packages/db/src/seed/*`, identity in `packages/fixtures/src/demo/identity.ts` | `pnpm db:seed` twice = same result | todo |
+| 9 | Authenticated `/app` placeholder (shell arrives in M2) with sign-out | `app/app/*` | e2e | todo |
+| 10 | CI: Mailpit service; review ritual; PROGRESS | | | todo |
 
 ### How to run (for a fresh session)
 
