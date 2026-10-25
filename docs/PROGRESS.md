@@ -8,6 +8,23 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Last verified state:** M1 gate passed locally (all checks, review findings fixed); see the M1 log.
 - **Next concrete step:** write the M2 plan table (11-milestones.md M2, 08 §4 screens, 09 §1.5 fixed points), then build the app shell.
 
+## M2 plan — App shell and read-only core screens
+
+Gate (11-milestones.md): with seed v2, Mission Control, Shipments and Shipment detail match the mockups (layout and fixed-point numbers, 09 §1.5) at 1440 and 390; empty-tenant versions show proper empty states; Playwright navigation passes on both viewports.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Pure helpers: periods (today from workdayStart, local day, ISO week, month, previous period), greeting, number words, relative time, durations, median, percent/delta; shipment presentation (mode/route/key-date labels, status chip, handled-by, urgency rank, docs counts); requirement generation from templates | `packages/core/src/{metrics,shipments,requirements}` | table tests incl. empty period, rejected-only, midnight boundary | todo |
+| 2 | `audit_log.feed` (activity-feed entries, B32); metric queries shared by UI, brief and seed:verify | migration, `packages/db/src/metrics/*` | integration: each metric against direct SQL; isolation cases | todo |
+| 3 | Screen repositories: Mission Control, shipments list (filters, sort, pagination, URL state), shipment detail (requirements, documents, linked emails, pending draft, parties, money, timeline) | `packages/db/src/repos/*` | integration + isolation | todo |
+| 4 | Seed v2: canonical fixed points (09 §1.5 for these screens) + deterministic generator (DEMO_SEED) for the background (customers, parties, 142 active + 60 closed shipments with requirements/documents/events, crew tasks, approvals history, quotes today, documents/invoices checked today, checks, messages); `pnpm seed:verify` through the same query functions; in CI | `packages/fixtures/src/demo/*`, `packages/db/src/seed/*` | seed:verify, determinism test | todo |
+| 5 | App shell: desktop top bar (pill nav with pending count, package gating, search placeholder, bell with unread dot, settings, avatar menu), mobile top bar + tab bar + `/app/more`, client-side link interceptor, placeholder pages for screens of later milestones | `apps/web/app/app/*`, `packages/ui` | e2e navigation both viewports | todo |
+| 6 | Mission Control desktop + mobile from the database; empty states | `app/app/page.tsx` | e2e fixed points + empty tenant | todo |
+| 7 | Shipments list desktop + mobile (KPIs, filters in URL, pagination, export to Excel, new shipment form generating requirements) | `app/app/shipments/*` | e2e filters/pagination/export, integration create | todo |
+| 8 | Shipment detail desktop + mobile (tracker, documents, linked emails, pending draft, parties, money with visibility rule, timeline) | `app/app/shipments/[ref]` | e2e KCS-10318 fixed points | todo |
+| 9 | Storage adapter (local, fake) + authenticated tenant-scoped `/api/files/[id]` | `packages/integrations`, `app/api/files/[id]` | integration + e2e (other tenant 404) | todo |
+| 10 | Review ritual: all checks, spec re-read, independent reviewer, walkthrough 1440/390, PROGRESS | | | todo |
+
 ## M1 plan — Data model, tenancy, auth, audit
 
 Gate (11-milestones.md): login, invite and password reset work for each role; tenant isolation integration suite passes (two tenants, every repo function); audit entries written for login, settings change, impersonation.
