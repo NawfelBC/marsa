@@ -1,0 +1,51 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "c5a26990c06221241282e81bfaa00bb8c02d221f58198e040a70e8d2dcc8b5bf",
+  "inputPreview": "{\"baseline\":{},\"metrics\":{\"errors caught before payment\":\"AED 2,150\",\"staff time freed (estimated)\":\"~3 h\",\"tasks handled\":\"85\"},\"notableItems\":[\"Document errors caught before filing: 0 (new)\"],\"perCrew\":[{\"crew\":\"Operations Coordinator\",\"tasks\":\"60\"},{\"crew\":\"Documentation Officer\",\"tasks\":\"20\"},{\"",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "During Week 43 · 19 to 25 October, the crew handled 85 tasks and caught AED 2,150 in errors before payment.",
+        "paragraphs": [
+          "With no prior period metrics or baseline recorded, current activity shows the crew assisted the team across 85 tasks, freeing an estimated ~3 h of staff time.",
+          "Operations Coordinator completed 60 tasks, while Documentation Officer handled 20 and Pricing Officer supported 5.",
+          "We recommend continuing to monitor incoming documentation, noting that Document errors caught before filing stood at 0 (new)."
+        ],
+        "highlights": [
+          "Tasks handled: 85",
+          "Staff time freed (estimated): ~3 h",
+          "Errors caught before payment: AED 2,150",
+          "Operations Coordinator: 60 tasks",
+          "Documentation Officer: 20 tasks",
+          "Pricing Officer: 5 tasks"
+        ]
+      },
+      "ar": {
+        "headline": "خلال Week 43 · 19 to 25 October، أنجز الطاقم 85 مهمة واكتشف أخطاء بقيمة AED 2,150 قبل الدفع.",
+        "paragraphs": [
+          "في ظل عدم توفر بيانات لفترة سابقة أو خط أساس، توضح النتائج مساندة الطاقم للفريق في 85 مهمة مع توفير ما يقارب ~3 h من وقت الموظفين.",
+          "أنجز منسق العمليات 60 مهمة، في حين تولى مسؤول التوثيق 20 مهمة ومسؤول التسعير 5 مهام.",
+          "نوصي بالاستمرار في متابعة تدقيق الملفات، مع الإشارة إلى أن بند Document errors caught before filing بلغ 0 (new)."
+        ],
+        "highlights": [
+          "المهام المنجزة: 85",
+          "الوقت المقدر الموفر للموظفين: ~3 h",
+          "أخطاء تم رصدها قبل الدفع: AED 2,150",
+          "منسق العمليات: 60 مهمة",
+          "مسؤول التوثيق: 20 مهمة",
+          "مسؤول التسعير: 5 مهام"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"During Week 43 · 19 to 25 October, the crew handled 85 tasks and caught AED 2,150 in errors before payment.\",\"paragraphs\":[\"With no prior period metrics or baseline recorded, current activity shows the crew assisted the team across 85 tasks, freeing an estimated ~3 h of staff time.\",\"Operations Coordinator completed 60 tasks, while Documentation Officer handled 20 and Pricing Officer supported 5.\",\"We recommend continuing to monitor incoming documentation, noting that Document errors caught before filing stood at 0 (new).\"],\"highlights\":[\"Tasks handled: 85\",\"Staff time freed (estimated): ~3 h\",\"Errors caught before payment: AED 2,150\",\"Operations Coordinator: 60 tasks\",\"Documentation Officer: 20 tasks\",\"Pricing Officer: 5 tasks\"]},\"ar\":{\"headline\":\"خلال Week 43 · 19 to 25 October، أنجز الطاقم 85 مهمة واكتشف أخطاء بقيمة AED 2,150 قبل الدفع.\",\"paragraphs\":[\"في ظل عدم توفر بيانات لفترة سابقة أو خط أساس، توضح النتائج مساندة الطاقم للفريق في 85 مهمة مع توفير ما يقارب ~3 h من وقت الموظفين.\",\"أنجز منسق العمليات 60 مهمة، في حين تولى مسؤول التوثيق 20 مهمة ومسؤول التسعير 5 مهام.\",\"نوصي بالاستمرار في متابعة تدقيق الملفات، مع الإشارة إلى أن بند Document errors caught before filing بلغ 0 (new).\"],\"highlights\":[\"المهام المنجزة: 85\",\"الوقت المقدر الموفر للموظفين: ~3 h\",\"أخطاء تم رصدها قبل الدفع: AED 2,150\",\"منسق العمليات: 60 مهمة\",\"مسؤول التوثيق: 20 مهمة\",\"مسؤول التسعير: 5 مهام\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 779,
+    "outputTokens": 437,
+    "thinkingTokens": 1101
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T20:44:41.274Z"
+}

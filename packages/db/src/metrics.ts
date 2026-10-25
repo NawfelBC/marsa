@@ -4,6 +4,7 @@ import type { BriefFigures } from '@marsa/core/brief';
 import type { Rules } from '@marsa/core/rules';
 import { median, type Period } from '@marsa/core/metrics';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
+import { hoursFreed, type PeriodMeasures } from '@marsa/core/reports';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from './scope';
@@ -432,6 +433,122 @@ export async function arrivalsBetween(scope: TenantDb, period: Period): Promise<
       ),
     );
   return row?.n ?? 0;
+}
+
+export interface ReportFigures {
+  tasks: number;
+  /** Tasks per local day of the period, in order ("Tasks per day", Mon–Sun on a weekly report). */
+  perDay: Array<{ date: string; tasks: number }>;
+  byCrew: Array<{ roleKey: CrewRoleKey; tasks: number }>;
+  hoursFreed: number;
+  /** D14-style money caught before payment: failed invoice checks resolved as corrected or amended. */
+  errorsCaughtMinor: number;
+  measures: PeriodMeasures;
+}
+
+/** The results report's figures (02 §2.12), from the same audit rows and checks as Mission Control. */
+export async function reportFigures(
+  scope: TenantDb,
+  period: Period,
+  input: { timeZone: string; minutesPerTask: Partial<Record<string, number>> },
+): Promise<ReportFigures> {
+  const database = unwrap(scope);
+  const tz = input.timeZone;
+  const taskWhere = tenantWhere(
+    scope,
+    auditLog.tenantId,
+    eq(auditLog.actorType, 'crew'),
+    inArray(auditLog.action, [...TASK_ACTIONS]),
+    within(auditLog.createdAt, period),
+  );
+  const localDate = sql<string>`to_char(${auditLog.createdAt} at time zone ${tz}, 'YYYY-MM-DD')`;
+  const [days, actions, crew] = await Promise.all([
+    database
+      .select({ date: localDate, n: count() })
+      .from(auditLog)
+      .where(taskWhere)
+      .groupBy(sql`1`),
+    database
+      .select({ action: auditLog.action, n: count() })
+      .from(auditLog)
+      .where(taskWhere)
+      .groupBy(auditLog.action),
+    tasksByCrew(scope, period),
+  ]);
+  const [caught] = await database
+    .select({ minor: sql<string>`coalesce(sum((${checks.details}->>'amountAtStakeMinor')::bigint), 0)` })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.subjectType, 'supplier_invoice'),
+        eq(checks.result, 'fail'),
+        inArray(checks.resolution, ['corrected_document', 'requested_amendment']),
+        within(checks.resolvedAt, period),
+      ),
+    );
+  const fromRequest = or(isNotNull(quotes.requestMessageId), eq(quotes.sourceChannel, 'whatsapp'));
+  const sameDay = sql`to_char(${quotes.sentAt} at time zone ${tz}, 'YYYY-MM-DD') = to_char(coalesce(${quotes.requestReceivedAt}, ${quotes.createdAt}) at time zone ${tz}, 'YYYY-MM-DD')`;
+  const [answered] = await database
+    .select({
+      requests: count(),
+      sameDay: sql<number>`count(*) filter (where ${quotes.sentAt} is not null and ${sameDay})::int`,
+    })
+    .from(quotes)
+    .where(tenantWhere(scope, quotes.tenantId, fromRequest, within(quotes.createdAt, period)));
+  // Quotes sent in the period that went two days without an answer, and how many of them were followed up.
+  const twoDays = sql`interval '2 days'`;
+  const [followed] = await database
+    .select({
+      eligible: count(),
+      followed: sql<number>`count(*) filter (where ${quotes.followupCount} >= 1)::int`,
+    })
+    .from(quotes)
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        within(quotes.sentAt, period),
+        sql`${quotes.sentAt} <= ${period.end}::timestamptz - ${twoDays}`,
+        sql`(${quotes.outcomeAt} is null or ${quotes.outcomeAt} > ${quotes.sentAt} + ${twoDays})`,
+      ),
+    );
+  const [docErrors] = await database
+    .select({ n: count() })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.kind, 'doc_crosscheck'),
+        eq(checks.result, 'fail'),
+        within(checks.createdAt, period),
+      ),
+    );
+  const [invoices] = await database
+    .select({ received: count(), checked: sql<number>`count(${supplierInvoices.checkedAt})::int` })
+    .from(supplierInvoices)
+    .where(tenantWhere(scope, supplierInvoices.tenantId, within(supplierInvoices.receivedAt, period)));
+  const requests = await quoteRequestStats(scope, period);
+  const byAction = new Map(actions.map((a) => [a.action, a.n]));
+  const ratio = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : null);
+  return {
+    tasks: actions.reduce((s, a) => s + a.n, 0),
+    perDay: days.map((d) => ({ date: d.date, tasks: d.n })).sort((a, b) => a.date.localeCompare(b.date)),
+    byCrew: [...crew.entries()]
+      .map(([roleKey, tasks]) => ({ roleKey, tasks }))
+      .sort((a, b) => b.tasks - a.tasks),
+    hoursFreed: hoursFreed(byAction, input.minutesPerTask),
+    errorsCaughtMinor: Number(caught?.minor ?? 0),
+    measures: {
+      medianFirstReplySeconds: requests.medianFirstReplySeconds,
+      answeredSameDayPercent: ratio(answered?.sameDay ?? 0, answered?.requests ?? 0),
+      followedUpPercent: ratio(followed?.followed ?? 0, followed?.eligible ?? 0),
+      documentErrorsCaught: docErrors?.n ?? 0,
+      invoicesCheckedPercent: ratio(invoices?.checked ?? 0, invoices?.received ?? 0),
+    },
+  };
 }
 
 export interface ActivityEntry {
