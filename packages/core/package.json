@@ -30,7 +30,8 @@
     "./ops/evaluate": "./src/ops/evaluate.ts",
     "./approval-kinds": "./src/approval-kinds.ts",
     "./quotes": "./src/quotes.ts",
-    "./ref-extract": "./src/ref-extract.ts"
+    "./ref-extract": "./src/ref-extract.ts",
+    "./inbound": "./src/inbound.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
