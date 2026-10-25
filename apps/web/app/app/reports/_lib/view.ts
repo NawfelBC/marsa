@@ -1,6 +1,7 @@
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
 import type { BeforeAfterRow } from '@marsa/core/reports';
+import { TASK_ACTIONS, type TaskAction } from '@marsa/core/rules';
 import { addDays, weekdayOf } from '@marsa/core/time';
 
 // What the Reports page shows (02 §2.12) from a stored report: the period in the URL, the headline
@@ -135,4 +136,31 @@ export function reportView(
     baselineText: from && to ? rangeText(from, to) : null,
     narrative: narrative?.en && narrative.ar ? { en: narrative.en, ar: narrative.ar } : null,
   };
+}
+
+const TASK_LABELS: Record<TaskAction, string> = {
+  'message.processed': 'Email linked to its shipment',
+  'document.extracted': 'Document read',
+  'document.checked': 'Documents cross-checked',
+  'invoice.checked': 'Supplier invoice checked',
+  'quote.drafted': 'Quote drafted',
+  'chase.drafted': 'Chase drafted',
+  'followup.drafted': 'Follow-up drafted',
+  'rate_request.drafted': 'Rate request drafted',
+  'rate_reply.parsed': 'Partner rate read',
+  'whatsapp.answered': 'WhatsApp answered',
+  'reminder.drafted': 'Payment reminder drafted',
+  'brief.sent': 'Morning brief',
+  'report.composed': 'Results report',
+  'tender.priced': 'Tender priced',
+  'knowledge.answered': 'Question answered',
+  'margin.scanned': 'Margin checked',
+  'checkin.drafted': 'Customer check-in drafted',
+};
+
+/** The minutes-per-task table behind "~N h, estimated" (02 §2.12 info tooltip), in the tenant's settings. */
+export function minutesTable(minutesPerTask: Partial<Record<TaskAction, number>>): string[] {
+  return TASK_ACTIONS.filter((a) => (minutesPerTask[a] ?? 0) > 0).map(
+    (a) => `${TASK_LABELS[a]}: ${minutesPerTask[a]} min`,
+  );
 }

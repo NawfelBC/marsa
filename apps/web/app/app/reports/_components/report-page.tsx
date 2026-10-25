@@ -11,6 +11,7 @@ import {
   Download,
   EmptyState,
   GroupedList,
+  Info,
   MobileSection,
   Progress,
   Segmented,
@@ -32,7 +33,7 @@ const MOBILE_LABELS: Record<string, string> = {
   documentErrorsCaught: 'Document errors caught',
   invoicesCheckedPercent: 'Invoices checked line by line',
 };
-import { periodSlug, reportView, type ReportKind, type ReportView } from '../_lib/view';
+import { minutesTable, periodSlug, reportView, type ReportKind, type ReportView } from '../_lib/view';
 
 // Weekly and monthly results (02 §2.12, Reports mockup), from the stored report: the headline figures,
 // tasks per day, the crew ranking, before and after Marsa, and the Chief of Staff's narrative in English
@@ -119,6 +120,28 @@ function Narrative({ view, lang }: { view: ReportView; lang: 'en' | 'ar' }) {
   );
 }
 
+/** How "~N h" is estimated: the minutes-per-task table, on hover or keyboard focus (02 §2.12). */
+function HoursInfo({ id, lines }: { id: string; lines: string[] }) {
+  return (
+    <span className="rp-tip">
+      <button
+        type="button"
+        className="rp-tip-btn"
+        aria-label="How the hours are estimated"
+        aria-describedby={id}
+      >
+        <Info size={14} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <span role="tooltip" id={id} className="rp-tip-pop">
+        <strong>Minutes saved per task</strong>
+        {lines.map((l) => (
+          <span key={l}>{l}</span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 export async function ReportPage({
   period,
   kind: wantedKind,
@@ -130,8 +153,9 @@ export async function ReportPage({
 }) {
   const { scope, user } = await requireAppUser('/app/reports');
   const kind = period?.kind ?? wantedKind;
-  const [tenant, now, list] = await Promise.all([
+  const [tenant, rules, now, list] = await Promise.all([
     tenantsRepo.getTenant(scope),
+    tenantsRepo.getRules(scope),
     businessNow(scope),
     reportsRepo.listReports(scope, kind, 8),
   ]);
@@ -304,7 +328,10 @@ export async function ReportPage({
               <span className="m-stat-value" style={{ fontSize: 52 }}>
                 {view.hours}
               </span>
-              <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>of staff time freed, estimated</span>
+              <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>
+                of staff time freed, estimated{' '}
+                <HoursInfo id="hours-desktop" lines={minutesTable(rules.timeSaved.minutesPerTask)} />
+              </span>
             </div>
             <div className="m-stat">
               <span className="m-stat-value" style={{ fontSize: 52, color: 'var(--accent-text)' }}>
@@ -394,7 +421,9 @@ export async function ReportPage({
         <div className="mm-stat">
           <span className="mm-stat-label">Staff time freed</span>
           <span className="mm-stat-value">{view.hours}</span>
-          <span className="mm-stat-note">estimated</span>
+          <span className="mm-stat-note">
+            estimated <HoursInfo id="hours-mobile" lines={minutesTable(rules.timeSaved.minutesPerTask)} />
+          </span>
         </div>
         <div className="mm-stat">
           <span className="mm-stat-label">Errors caught</span>

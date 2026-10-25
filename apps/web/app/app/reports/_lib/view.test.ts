@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parsePeriod, periodSlug, rangeText, reportView } from './view';
+import { parsePeriod, periodSlug, rangeText, reportView, minutesTable } from './view';
 
 describe('reports view (02 §2.12)', () => {
   it('reads periods from the URL (ISO weeks, months)', () => {
@@ -65,5 +65,14 @@ describe('reports view (02 §2.12)', () => {
       ['Others (3)', '206'],
     ]);
     expect(v.baselineText).toBe('8 to 19 September');
+  });
+});
+
+describe('minutesTable', () => {
+  it('lists the task types that save time, in the settings order', () => {
+    expect(minutesTable({ 'quote.drafted': 12, 'message.processed': 1, 'brief.sent': 0 })).toEqual([
+      'Email linked to its shipment: 1 min',
+      'Quote drafted: 12 min',
+    ]);
   });
 });
