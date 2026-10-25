@@ -1,0 +1,109 @@
+import { DirectoryFixtureStore, FakeLlmProvider, type FakeMode, type FixtureStore } from './fake';
+import { GeminiProvider } from './gemini';
+import type { LlmProvider, Tier } from './types';
+
+// Which provider and model a call uses (06-ai-layer §5): the tenant's ai_config overrides, then the env
+// defaults. Code names tiers, never models. Offline mode (env or the tenant switch) forces recorded
+// answers so a walk-in demo works without network.
+
+export interface AiEnv {
+  AI_PROVIDER: 'gemini' | 'fake';
+  GEMINI_API_KEY?: string;
+  AI_MODEL_FAST?: string;
+  AI_MODEL_SMART?: string;
+  AI_MODEL_EMBED?: string;
+  AI_OFFLINE_MODE: boolean;
+  AI_FAKE_MODE: FakeMode;
+  GEMINI_INLINE_MAX_BYTES: number;
+}
+
+export interface TenantAiConfig {
+  provider?: 'gemini' | 'fake';
+  models?: Partial<Record<Tier, string>>;
+  offline?: boolean;
+  monthlyBudgetUsd?: number;
+  /** Operator lifted the budget hold until this instant (ISO). */
+  holdLiftedUntil?: string;
+}
+
+export function parseTenantAiConfig(raw: unknown): TenantAiConfig {
+  const c = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const models = (c.models && typeof c.models === 'object' ? c.models : {}) as Record<string, unknown>;
+  return {
+    provider: c.provider === 'gemini' || c.provider === 'fake' ? c.provider : undefined,
+    models: Object.fromEntries(
+      (['fast', 'smart', 'embed'] as const).flatMap((t) =>
+        typeof models[t] === 'string' ? [[t, models[t]]] : [],
+      ),
+    ),
+    offline: c.offline === true,
+    monthlyBudgetUsd: typeof c.monthlyBudgetUsd === 'number' ? c.monthlyBudgetUsd : undefined,
+    holdLiftedUntil: typeof c.holdLiftedUntil === 'string' ? c.holdLiftedUntil : undefined,
+  };
+}
+
+export interface Resolved {
+  provider: LlmProvider;
+  model: string;
+  tier: Tier;
+}
+
+export class ProviderSet {
+  private gemini: GeminiProvider | undefined;
+  private readonly fakes = new Map<FakeMode, FakeLlmProvider>();
+  private readonly store: FixtureStore;
+
+  constructor(
+    private readonly env: AiEnv,
+    options: { fixtureStore?: FixtureStore; fixturesDir?: string; fakeLatencyMs?: number } = {},
+  ) {
+    this.store =
+      options.fixtureStore ??
+      new DirectoryFixtureStore(
+        options.fixturesDir ?? new URL('../../../fixtures/recordings', import.meta.url).pathname,
+      );
+    this.fakeLatencyMs = options.fakeLatencyMs ?? 0;
+  }
+
+  private readonly fakeLatencyMs: number;
+
+  private geminiProvider(): GeminiProvider {
+    if (!this.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set');
+    this.gemini ??= new GeminiProvider({
+      apiKey: this.env.GEMINI_API_KEY,
+      inlineMaxBytes: this.env.GEMINI_INLINE_MAX_BYTES,
+    });
+    return this.gemini;
+  }
+
+  fake(mode: FakeMode): FakeLlmProvider {
+    let fake = this.fakes.get(mode);
+    if (!fake) {
+      fake = new FakeLlmProvider({
+        mode,
+        store: this.store,
+        delegate: mode === 'record' ? this.geminiProvider() : undefined,
+        latencyMs: this.fakeLatencyMs,
+      });
+      this.fakes.set(mode, fake);
+    }
+    return fake;
+  }
+
+  resolve(
+    tier: Tier,
+    tenant: TenantAiConfig = {},
+    override?: { provider?: string; model?: string },
+  ): Resolved {
+    const offline = this.env.AI_OFFLINE_MODE || tenant.offline === true;
+    const providerId = offline ? 'fake' : (override?.provider ?? tenant.provider ?? this.env.AI_PROVIDER);
+    const envModel = {
+      fast: this.env.AI_MODEL_FAST,
+      smart: this.env.AI_MODEL_SMART,
+      embed: this.env.AI_MODEL_EMBED,
+    }[tier];
+    const model = override?.model ?? tenant.models?.[tier] ?? envModel ?? `fake-${tier}`;
+    if (providerId === 'gemini') return { provider: this.geminiProvider(), model, tier };
+    return { provider: this.fake(offline ? 'replay' : this.env.AI_FAKE_MODE), model, tier };
+  }
+}
