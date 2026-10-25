@@ -125,10 +125,16 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
     await expect(m.getByRole('heading', { name: 'Air freight, Dubai → Frankfurt' })).toBeVisible();
     await expect(m).toContainText('480 kg');
     const breakdown = m.getByRole('region', { name: 'Price breakdown' });
-    for (const value of ['4,416', '3,648', '5,870', '5,102', '6,692', '5,816', 'margin 822 / 714']) {
-      await expect(breakdown).toContainText(value);
+    if (isMobile(page)) {
+      for (const value of ['4,416 / 3,648', '5,870 / 5,102', '6,692 / 5,816'])
+        await expect(breakdown).toContainText(value);
+      await expect(breakdown).toContainText('Air rate sheet Oct v3 · valid to 31 Oct');
+    } else {
+      for (const value of ['4,416', '3,648', '5,870', '5,102', '6,692', '5,816', 'margin 822 / 714']) {
+        await expect(breakdown).toContainText(value);
+      }
+      await expect(breakdown).toContainText('Air rate sheet Oct v3 · valid to 31 Oct · margin rule 14%');
     }
-    await expect(breakdown).toContainText('Air rate sheet Oct v3 · valid to 31 Oct · margin rule 14%');
     const request = m.getByRole('region', { name: 'Original request' });
     await expect(request.locator('mark')).toHaveText([
       'DXB to Frankfurt',

@@ -47,6 +47,8 @@ export interface WorkbenchProps {
   headerChips?: ReactNode;
   /** Secondary actions before the decision buttons ("Ask customer"). */
   extraActions?: ReactNode;
+  /** Phone: secondary actions under the draft (the sticky bar keeps Edit and Approve only). */
+  mobileExtraActions?: ReactNode;
 }
 
 const LANGUAGE = { en: 'English', ar: 'Arabic' } as const;
@@ -123,15 +125,17 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           {editing ? 'Done editing' : props.variant === 'mobile' ? 'Edit' : 'Edit draft'}
         </Button>
       ) : null}
-      <Button
-        id="approval-reject"
-        variant="ghost"
-        size="lg"
-        aria-keyshortcuts="r"
-        onClick={() => setRejecting(true)}
-      >
-        Reject
-      </Button>
+      {props.variant === 'desktop' ? (
+        <Button
+          id="approval-reject"
+          variant="ghost"
+          size="lg"
+          aria-keyshortcuts="r"
+          onClick={() => setRejecting(true)}
+        >
+          Reject
+        </Button>
+      ) : null}
       <Button
         id="approval-approve"
         variant="primary"
@@ -344,6 +348,14 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {header}
         {props.mobileBefore}
         {draft}
+        {pending ? (
+          <div className="m-cluster" style={{ gap: 8 }}>
+            <Button variant="ghost" onClick={() => setRejecting(true)}>
+              Reject
+            </Button>
+            {props.mobileExtraActions}
+          </div>
+        ) : null}
         {props.mobileAfter}
         {pending ? <StickyActionBar label="Decision">{decision}</StickyActionBar> : null}
         {forms}

@@ -166,6 +166,63 @@ export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone:
   );
 }
 
+/** Phone: the breakdown as compact rows, "A / B" per line (02 §2.5.2 mobile). */
+export function CompactBreakdown({ detail, timeZone }: { detail: Detail; timeZone: string }) {
+  const options = (detail.quote?.options ?? []) as Option[];
+  if (options.length === 0 || !options[0]?.lines) return null;
+  const currency = options[0].currency ?? 'AED';
+  const ids = options.map((o, i) => o.id ?? String.fromCharCode(65 + i)).join(' / ');
+  const joined = (values: Array<number | undefined>) =>
+    values.map((v) => (v === undefined ? '—' : formatAmount(v, currency))).join(' / ');
+  const sheet = detail.approval.evidence.rateSheet as { name?: string; validTo?: string } | undefined;
+  const row = (label: ReactNode, value: string, strong = false) => (
+    <div
+      key={String(label)}
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        gap: 12,
+        padding: '10px 0',
+        borderTop: '1px solid var(--line)',
+        fontSize: 13.5,
+      }}
+    >
+      <span style={{ color: strong ? 'var(--text)' : 'var(--text-2)', fontWeight: strong ? 700 : 400 }}>
+        {label}
+      </span>
+      <span
+        className="m-num"
+        style={{ fontWeight: 700, color: strong ? 'var(--accent-text)' : 'var(--text)' }}
+      >
+        {value}
+      </span>
+    </div>
+  );
+  return (
+    <section aria-label="Price breakdown">
+      <div className="m-head" style={{ marginBottom: 8 }}>
+        <h2 className="m-h3">Price breakdown</h2>
+        <span className="m-desc">
+          {ids}, in {currency}
+        </span>
+      </div>
+      <Card>
+        {options[0].lines.map((line, i) =>
+          row(`${line.label} · ${line.basis}`, joined(options.map((o) => o.lines?.[i]?.costMinor))),
+        )}
+        {row('Cost', joined(options.map((o) => o.costMinor)))}
+        {row('Price to customer', joined(options.map((o) => o.totalMinor)), true)}
+      </Card>
+      {sheet?.name ? (
+        <p className="m-desc" style={{ margin: '8px 2px 0' }}>
+          {sheet.name}
+          {sheet.validTo ? ` · valid to ${shortDate(new Date(`${sheet.validTo}T12:00:00Z`), timeZone)}` : ''}
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 /** Phone: the options as cards, recommended first (02 §2.5.2). */
 export function OptionCards({ detail, usuallyPicks }: { detail: Detail; usuallyPicks: string | null }) {
   const options = (detail.quote?.options ?? []) as Option[];
@@ -257,14 +314,9 @@ export function CustomerCard({ detail }: { detail: Detail }) {
   const c = detail.customer;
   if (!c) return null;
   const row = (label: string, value: string) => (
-    <div
-      className="m-row"
-      style={{ justifyContent: 'space-between', padding: '4px 0', background: 'none', minHeight: 0 }}
-    >
-      <span className="m-desc" style={{ margin: 0 }}>
-        {label}
-      </span>
-      <span className="m-num" style={{ fontWeight: 700 }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: 'var(--text-2)' }}>
+      <span>{label}</span>
+      <span className="m-num" style={{ color: 'var(--text)', fontWeight: 700 }}>
         {value}
       </span>
     </div>

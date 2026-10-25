@@ -5,6 +5,7 @@ import { AutoRefresh } from '../../../_components/auto-refresh';
 import { queueHref, type Detail, type Queue } from '../_lib/load';
 import {
   ChecksCard,
+  CompactBreakdown,
   CustomerCard,
   KindFacts,
   OptionCards,
@@ -71,7 +72,7 @@ export function ApprovalDetail({
         <>
           {' '}
           · shipment{' '}
-          <a className="m-mono" href={`/app/shipments/${quote.shipmentRef}`}>
+          <a className="m-mono" href={`/app/shipments/${quote.shipmentRef}`} style={{ color: 'inherit' }}>
             {quote.shipmentRef}
           </a>
         </>
@@ -188,7 +189,7 @@ export function ApprovalDetail({
                 detail={detail}
                 usuallyPicks={usual === 'cheapest' ? 'cheapest' : usual === 'fastest' ? 'fastest' : null}
               />
-              <PriceBreakdown detail={detail} timeZone={tz} />
+              <CompactBreakdown detail={detail} timeZone={tz} />
               <ChecksCard checks={checks} />
             </>
           ) : (
@@ -199,6 +200,17 @@ export function ApprovalDetail({
           )
         }
         mobileAfter={isQuote ? <CustomerCard detail={detail} /> : null}
+        mobileExtraActions={
+          isQuote ? (
+            <Button
+              variant="ghost"
+              disabled
+              disabledReason="Asking the customer a question arrives with the Pricing Officer."
+            >
+              Ask customer a question
+            </Button>
+          ) : null
+        }
       />
     </>
   );
