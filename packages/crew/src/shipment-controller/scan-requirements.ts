@@ -1,6 +1,7 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import {
   missingDocumentsFlag,
+  neededBy,
   planChases,
   responsibleParty,
   type ChaseCandidate,
@@ -39,6 +40,17 @@ export interface ScanOutcome {
   heldBack: number;
 }
 
+const shipmentOf = (row: {
+  shipmentId: string;
+  shipment: { direction: ChaseShipment['direction']; etd: Date | null; eta: Date | null; stage: string };
+}): ChaseShipment => ({
+  id: row.shipmentId,
+  direction: row.shipment.direction,
+  etd: row.shipment.etd,
+  eta: row.shipment.eta,
+  cancelled: row.shipment.stage === 'cancelled',
+});
+
 const SHIPPER_DOCS = new Set<DocType>(['commercial_invoice', 'packing_list', 'certificate_of_origin']);
 
 /** Why the document is needed, in the words of the chase (code's facts, not the AI's). */
@@ -58,9 +70,16 @@ export async function scanRequirements(
 ): Promise<ScanOutcome> {
   const { scope, rules, now } = deps;
   const tz = input.timeZone;
-  const rows = await chasesRepo.chaseCandidates(
-    scope,
-    input.shipmentId ? { shipmentId: input.shipmentId } : {},
+  // A stable order (the soonest needed first, then by reference): the same chase reads the same way on
+  // every run, and the AI's input does not depend on how the database returned the rows.
+  const rows = (
+    await chasesRepo.chaseCandidates(scope, input.shipmentId ? { shipmentId: input.shipmentId } : {})
+  ).sort(
+    (a, b) =>
+      (neededBy({ dueAt: a.dueAt }, shipmentOf(a))?.getTime() ?? Infinity) -
+        (neededBy({ dueAt: b.dueAt }, shipmentOf(b))?.getTime() ?? Infinity) ||
+      a.shipment.ref.localeCompare(b.shipment.ref) ||
+      a.label.localeCompare(b.label),
   );
   const lead = rules.documents.chaseLeadTimeHours;
   const clock: ChaseClock = {

@@ -1,5 +1,6 @@
 import { err, ok } from '@marsa/core/result';
 import { messagesRepo, type TenantDb } from '@marsa/db';
+import type { WhatsAppTemplate } from './types';
 import type { SystemMailer } from '../mailer/types';
 import type { EmailSender, OutboundEmail, WhatsAppSender } from './types';
 
@@ -72,6 +73,11 @@ export class WhatsAppSimulatorAdapter implements WhatsAppSender {
     private readonly fromNumber: string | null,
     private readonly now: () => Date,
   ) {}
+
+  /** The simulator shows what the owner reads: the template rendered with its variables. */
+  async sendTemplate(to: string, _template: WhatsAppTemplate, rendered: string, idempotencyKey: string) {
+    return this.sendText(to, rendered, idempotencyKey);
+  }
 
   async sendText(to: string, text: string, idempotencyKey: string) {
     const externalId = `sim:${idempotencyKey}`;

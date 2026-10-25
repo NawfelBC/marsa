@@ -1,5 +1,5 @@
 import { err, ok } from '@marsa/core/result';
-import { httpError, type WhatsAppSender } from './types';
+import { httpError, type WhatsAppSender, type WhatsAppTemplate } from './types';
 
 // WhatsApp Cloud API text messages (04 §8). Outside the 24-hour customer window only templates are
 // allowed; Meta answers 131047 then, reported as rejected. The API has no idempotency key and no way to
@@ -27,17 +27,35 @@ export class WhatsAppCloudAdapter implements WhatsAppSender {
   constructor(private readonly config: WhatsAppCloudConfig) {}
 
   async sendText(to: string, text: string, _idempotencyKey: string) {
+    return this.post({
+      messaging_product: 'whatsapp',
+      to: to.replace(/^\+/, ''),
+      type: 'text',
+      text: { body: text },
+    });
+  }
+
+  /** A pre-approved template with its body variables in order (D25: single-line values). */
+  async sendTemplate(to: string, template: WhatsAppTemplate, _rendered: string, _idempotencyKey: string) {
+    return this.post({
+      messaging_product: 'whatsapp',
+      to: to.replace(/^\+/, ''),
+      type: 'template',
+      template: {
+        name: template.name,
+        language: { code: template.language },
+        components: [{ type: 'body', parameters: template.params.map((text) => ({ type: 'text', text })) }],
+      },
+    });
+  }
+
+  private async post(payload: Record<string, unknown>) {
     const base = this.config.baseUrl ?? 'https://graph.facebook.com/v21.0';
     try {
       const res = await fetch(`${base}/${encodeURIComponent(this.config.phoneNumberId)}/messages`, {
         method: 'POST',
         headers: { authorization: `Bearer ${this.config.accessToken}`, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          messaging_product: 'whatsapp',
-          to: to.replace(/^\+/, ''),
-          type: 'text',
-          text: { body: text },
-        }),
+        body: JSON.stringify(payload),
         signal: AbortSignal.timeout(30_000),
       });
       const raw = await res.text();

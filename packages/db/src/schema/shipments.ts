@@ -138,6 +138,8 @@ export const shipmentEvents = pgTable(
       .references(() => shipments.id),
     kind: text().$type<ShipmentEventKind>().notNull(),
     title: text().notNull(),
+    /** For `stage_changed`: the stage the shipment moved to (the brief's "3 delivered"). */
+    toStage: text().$type<ShipmentStage>(),
     body: text(),
     actorType: text().$type<ActorType>().notNull(),
     actorUserId: uuid().references(() => users.id),

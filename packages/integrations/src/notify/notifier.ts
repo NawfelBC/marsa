@@ -1,5 +1,6 @@
 import type { Env } from '@marsa/core/env';
-import type { Db } from '@marsa/db';
+import { forTenant, systemContext, tenantsRepo, type Db } from '@marsa/db';
+import { internalWhatsApp } from './whatsapp';
 import type { Logger } from '@marsa/observability';
 import { createSystemMailer } from '../mailer/factory';
 import { internalNotify, type InternalMessage, type NotifyResult } from './internal-notify';
@@ -13,6 +14,7 @@ export type NotifierEnv = Pick<
   | 'SMTP_PASSWORD'
   | 'MAIL_FROM'
   | 'OPERATOR_ALERT_EMAIL'
+  | 'ENCRYPTION_KEY'
 >;
 
 export interface Notifier {
@@ -29,6 +31,12 @@ export function createNotifier(options: { db: Db; env: NotifierEnv; log?: Logger
     mailer: createSystemMailer(options.env),
     operatorAlertEmail: options.env.OPERATOR_ALERT_EMAIL ?? null,
     log: options.log,
+    // The tenant's own WhatsApp number sends its users' messages (the brief); the demo uses the simulator.
+    whatsappFor: async (tenantId: string, traceId: string) => {
+      const scope = forTenant(options.db, systemContext(tenantId, traceId));
+      const tenant = await tenantsRepo.getTenant(scope);
+      return internalWhatsApp({ scope, isDemo: tenant.isDemo, env: options.env, now: () => new Date() });
+    },
   };
   return { notify: (message) => internalNotify(deps, message) };
 }

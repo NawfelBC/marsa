@@ -51,9 +51,24 @@ export interface EmailSender {
   ): Promise<Result<SendResult, IntegrationError>>;
 }
 
+/** A pre-approved Meta template (D25): fixed body, single-line variables filled in order. */
+export interface WhatsAppTemplate {
+  name: string;
+  /** Meta language code ("en", "ar"). */
+  language: string;
+  params: string[];
+}
+
 export interface WhatsAppSender {
   readonly adapter: string;
   sendText(to: string, text: string, idempotencyKey: string): Promise<Result<SendResult, IntegrationError>>;
+  /** Outside the 24-hour window only templates go out; `rendered` is what the person reads (simulator, records). */
+  sendTemplate(
+    to: string,
+    template: WhatsAppTemplate,
+    rendered: string,
+    idempotencyKey: string,
+  ): Promise<Result<SendResult, IntegrationError>>;
 }
 
 export interface OutboundAdapters {

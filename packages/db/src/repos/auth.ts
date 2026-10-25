@@ -22,6 +22,7 @@ export interface AuthUser {
   sessionVersion: number;
   isActive: boolean;
   approvalLimitMinor: number | null;
+  whatsappPhone: string | null;
   tenantName: string | null;
   tenantSlug: string | null;
   tenantIsDemo: boolean;
@@ -40,6 +41,7 @@ const authColumns = {
   sessionVersion: users.sessionVersion,
   isActive: users.isActive,
   approvalLimitMinor: users.approvalLimitMinor,
+  whatsappPhone: users.whatsappPhone,
   tenantName: tenants.name,
   tenantSlug: tenants.slug,
   tenantIsDemo: sql<boolean>`coalesce(${tenants.isDemo}, false)`,
