@@ -14,6 +14,7 @@ import {
   type RequirementLine,
 } from '@marsa/core/shipments';
 import { documentsRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
+import { tmsDeepLink } from '@marsa/integrations';
 import {
   Breadcrumbs,
   Button,
@@ -202,13 +203,18 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     equipment,
   ].filter(Boolean);
 
-  // "Open in {TMS}" needs a deep link from the TMS connection, which no adapter provides yet; a
-  // configured but disconnected TMS shows the reason instead (09 §1.5: "CargoWise not connected").
+  // "Open in {TMS}" when the shipment is in the TMS and the connection has a link template; a configured
+  // but disconnected TMS shows the reason instead (09 §1.5: "CargoWise not connected").
   const tmsDisconnected = tms !== undefined && tms.status !== 'connected';
+  const tmsLink = tms && !tmsDisconnected ? tmsDeepLink(tms.config, shipment.tmsRef) : null;
   const tmsButton = tmsDisconnected ? (
     <Button size="lg" disabled disabledReason={`${tms!.displayName} not connected`}>
       Open in {tms!.displayName}
     </Button>
+  ) : tmsLink ? (
+    <a className="m-btn m-btn--secondary m-btn--lg" href={tmsLink} target="_blank" rel="noopener noreferrer">
+      Open in {tms!.displayName}
+    </a>
   ) : null;
 
   const chip =

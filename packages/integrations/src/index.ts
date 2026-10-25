@@ -42,3 +42,4 @@ export {
 } from './files/preprocess';
 export { accountingLabel, createAccountingAdapter } from './accounting/factory';
 export type { AccountingAdapter, BillLine, PostedBill, SupplierBill } from './accounting/types';
+export { tmsDeepLink } from './tms/deep-link';
