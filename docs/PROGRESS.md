@@ -5,8 +5,8 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 ## Current state
 
 - **Current milestone:** **M3 — AI layer and Operator Console foundation** (in progress). M0–M2 complete.
-- **Last verified state:** M2 gate passed (all checks, review fixed, CI green); see the M2 log. M3 tasks 1–3 are built on branch `m3-ai` (worktree `../marsa-m3`): providers, registry, rendering, cost, budget, evidence, callAi with ai_calls records (38 unit + 13 integration tests).
-- **Next concrete step:** merge `m3-ai` into main, then M3 task 4 (record a real `message.classify` call with the Gemini key in `.env`, choose model ids and prices), task 5 (request_log, error_events, job_events) and the `/ops` console (task 6).
+- **Last verified state:** M2 gate passed; M3 tasks 1–4 merged into main and CI green. Live Gemini calls work (`pnpm ai:smoke --provider=gemini`, models and prices in B42); `pnpm fixtures:record` writes the recordings that offline mode replays (`AI_OFFLINE_MODE=true pnpm ai:smoke`), and a test replays every smoke case with the network blocked.
+- **Next concrete step:** M3 task 5 (request_log, error_events with fingerprints, job_events in the job runner), then the `/ops` console (task 6).
 
 ## M3 plan — AI layer and Operator Console foundation
 
@@ -14,10 +14,10 @@ Gate (11-milestones.md): a real Gemini call and a fake call both appear in the A
 
 | # | Task | Where | Tests | Status |
 |---|---|---|---|---|
-| 1 | Provider interface, `LlmError`, `GeminiProvider` (`@google/genai` 2.28.0: structured output with zod 4 `toJSONSchema` + Gemini post-processing, inline files, timeouts, error mapping, usage), `FakeLlmProvider` (fixture key with anchor-normalised dates D21, replay / record / generic, latency, injected errors), factory (tenant `ai_config` → env tiers) | `packages/ai/src/provider/*` | unit + MSW (429, 500, timeout, malformed JSON, safety, MAX_TOKENS) | done (branch m3-ai) |
-| 2 | Prompt registry (front-matter validated, one active version per key, versions immutable), render (common system rules 06 §7.2, memory, inputs, files), schemas, cost table (`AI_PRICING_JSON`), budget guard (80/100/150 %, priority), evidence + number guard hooks, memory selection | `packages/ai/src/*` | unit | done (branch m3-ai) |
-| 3 | `callAi()`: validate → resolve → budget → memory → render → call with retries (3, backoff, retry-after) → parse + one repair → post-validate → escalate → persist `ai_calls` per attempt → memory usage → log; never throws provider errors | `packages/ai/src/call.ts`, `packages/db` repos for ai_calls/memory | integration (fake + MSW Gemini) | done (branch m3-ai) |
-| 4 | Smoke prompt `message.classify` v1 + schema + golden cases + recorded fixtures; offline mode (`AI_OFFLINE_MODE`, tenant `ai_config.offline`) | `packages/ai/prompts`, `packages/fixtures/recordings` | e2e of the pipeline with both providers | todo |
+| 1 | Provider interface, `LlmError`, `GeminiProvider` (`@google/genai` 2.28.0: structured output with zod 4 `toJSONSchema` + Gemini post-processing, inline files, timeouts, error mapping, usage), `FakeLlmProvider` (fixture key with anchor-normalised dates D21, replay / record / generic, latency, injected errors), factory (tenant `ai_config` → env tiers) | `packages/ai/src/provider/*` | unit + MSW (429, 500, timeout, malformed JSON, safety, MAX_TOKENS) | done |
+| 2 | Prompt registry (front-matter validated, one active version per key, versions immutable), render (common system rules 06 §7.2, memory, inputs, files), schemas, cost table (`AI_PRICING_JSON`), budget guard (80/100/150 %, priority), evidence + number guard hooks, memory selection | `packages/ai/src/*` | unit | done |
+| 3 | `callAi()`: validate → resolve → budget → memory → render → call with retries (3, backoff, retry-after) → parse + one repair → post-validate → escalate → persist `ai_calls` per attempt → memory usage → log; never throws provider errors | `packages/ai/src/call.ts`, `packages/db` repos for ai_calls/memory | integration (fake + MSW Gemini) | done |
+| 4 | Smoke prompt `message.classify` v1 + schema + golden cases + recorded fixtures; offline mode (`AI_OFFLINE_MODE`, tenant `ai_config.offline`) | `packages/ai/prompts`, `packages/fixtures/recordings` | e2e of the pipeline with both providers | done: `createAiRuntime`, `pnpm ai:smoke`, `pnpm fixtures:record`, committed recordings, offline replay test |
 | 5 | Observability writes: `request_log` (mutating requests and errors), `error_events` with fingerprints (route errors, action wrapper, job wrapper), `job_events` in the job runner, trace links | `apps/web`, `apps/worker`, `packages/db` | integration | todo |
 | 6 | `/ops` console v1: header (tenant switcher, env badge, search by trace code / ref / quote / invoice / email), overview cards with thresholds, AI calls explorer + detail + replay with side-by-side diff, jobs (tabs, retry, cancel), trace view, errors, audit explorer, request log, worker heartbeats, `/ops/quality` shell | `apps/web/app/ops/*` | e2e | todo |
 | 7 | `ops.alerts_check` job (thresholds §5) with alerts through internalNotify; budget alerts | `apps/worker`, `packages/crew` or `apps/worker/jobs` | integration | todo |
@@ -83,7 +83,8 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 
 ## Needs Nawfel
 
-- Nothing blocking. (`GEMINI_API_KEY` is present in `.env`; it will be used from M3. Pushing to GitHub is authorised, B8.)
+- Nothing blocking. Pushing to GitHub is authorised (B8).
+- **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
 
