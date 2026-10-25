@@ -6,13 +6,15 @@ import * as audit from './audit';
 import * as root from './index';
 import { createNotification } from './notify-store';
 import * as repos from './repos';
-import { asOperator, inTransaction, unwrap } from './scope';
+import { asOperator, asSystem, inTransaction, unwrap } from './scope';
 import {
+  aiCalls,
   approvals,
   auditLog,
   checks,
   documentRequirements,
   files,
+  memoryItems,
   notifications,
   organizations,
   sequences,
@@ -38,6 +40,35 @@ let aShipmentId: string;
 let aShipmentRef: string;
 let aNotificationId: string;
 let aFileId: string;
+let aAiCallId: string;
+let aMemoryId: string;
+
+const aiRecord = (traceId: string): repos.aiCallsRepo.AiCallRecord => ({
+  crewRoleKey: 'operations_coordinator',
+  promptKey: 'message.classify',
+  promptVersion: 1,
+  provider: 'fake',
+  model: 'fake',
+  tier: 'fast',
+  input: {},
+  outputRaw: '{}',
+  outputParsed: {},
+  schemaValid: true,
+  repairAttempted: false,
+  errorKind: null,
+  errorMessage: null,
+  tokensIn: 1,
+  tokensOut: 1,
+  costUsd: 0.5,
+  latencyMs: 1,
+  confidence: null,
+  traceId,
+  jobId: null,
+  subjectType: null,
+  subjectId: null,
+  attempt: 1,
+  replayOfId: null,
+});
 
 beforeAll(async () => {
   a = await createTestTenant(db);
@@ -116,6 +147,20 @@ beforeAll(async () => {
         source: 'upload',
       })
       .returning({ id: files.id })
+  )[0]!.id;
+  aAiCallId = await repos.aiCallsRepo.recordAiCall(a.scope, aiRecord(newTraceId()));
+  aMemoryId = (
+    await unwrap(db)
+      .insert(memoryItems)
+      .values({
+        tenantId: a.id,
+        crewRoleKey: 'operations_coordinator',
+        promptKey: 'message.classify',
+        kind: 'rule',
+        title: 'A rule',
+        instruction: 'A only',
+      })
+      .returning({ id: memoryItems.id })
   )[0]!.id;
   await unwrap(db).insert(checks).values({
     tenantId: a.id,
@@ -347,6 +392,55 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.filesRepo.getFile(a.scope, aFileId))?.filename).toBe('a.pdf');
     },
   },
+  aiCallsRepo: {
+    recordAiCall: async () => {
+      const id = await repos.aiCallsRepo.recordAiCall(b.scope, aiRecord(newTraceId()));
+      const [row] = await unwrap(db).select().from(aiCalls).where(eq(aiCalls.id, id));
+      expect(row?.tenantId).toBe(b.id);
+    },
+    recordSystemAiCall: async () => {
+      const id = await repos.aiCallsRepo.recordSystemAiCall(asSystem(db), aiRecord(newTraceId()));
+      const [row] = await unwrap(db).select().from(aiCalls).where(eq(aiCalls.id, id));
+      expect(row?.tenantId).toBeNull();
+      expect(await repos.aiCallsRepo.getAiCall(a.scope, id)).toBeNull();
+    },
+    spendSince: async () => {
+      const since = new Date(Date.now() - 3_600_000);
+      const ofA = await repos.aiCallsRepo.spendSince(a.scope, since);
+      expect(ofA).toBeGreaterThanOrEqual(0.5);
+      // B's own calls only (recordAiCall's case may have added one).
+      const ofB = await repos.aiCallsRepo.spendSince(b.scope, since);
+      const [own] = await unwrap(db)
+        .select({ usd: sql<string>`coalesce(sum(${aiCalls.costUsd}), 0)` })
+        .from(aiCalls)
+        .where(eq(aiCalls.tenantId, b.id));
+      expect(ofB).toBe(Number(own!.usd));
+    },
+    getAiCall: async () => {
+      expect(await repos.aiCallsRepo.getAiCall(b.scope, aAiCallId)).toBeNull();
+      expect((await repos.aiCallsRepo.getAiCall(a.scope, aAiCallId))?.id).toBe(aAiCallId);
+    },
+  },
+  memoryRepo: {
+    memoryForPrompt: async () => {
+      const args = {
+        promptKey: 'message.classify',
+        crewRoleKey: 'operations_coordinator' as const,
+        scope: {},
+        maxRules: 10,
+        maxExamples: 10,
+      };
+      expect(await repos.memoryRepo.memoryForPrompt(b.scope, args)).toEqual({ rules: [], examples: [] });
+      expect((await repos.memoryRepo.memoryForPrompt(a.scope, args)).rules).toEqual([
+        { id: aMemoryId, instruction: 'A only' },
+      ]);
+    },
+    markMemoryUsed: async () => {
+      await repos.memoryRepo.markMemoryUsed(b.scope, [aMemoryId], new Date());
+      const [row] = await unwrap(db).select().from(memoryItems).where(eq(memoryItems.id, aMemoryId));
+      expect(row?.useCount).toBe(0);
+    },
+  },
   approvalsRepo: {
     pendingForUser: async () => {
       const decider = { role: 'owner' as const, approvalLimitMinor: null };
@@ -478,6 +572,8 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'aiCallsRepo',
+  'memoryRepo',
   'filesRepo',
   'shipmentViewsRepo',
   'approvalsRepo',
