@@ -194,7 +194,7 @@ export default tseslint.config(
   },
   {
     // Command-line scripts print to the terminal on purpose.
-    files: ['scripts/**', '**/scripts/**', '**/*.config.{ts,mjs,js}'],
+    files: ['scripts/**', '**/scripts/**', '**/*.config.{ts,mjs,js}', '**/build.mjs'],
     rules: { 'no-console': 'off' },
   },
 );
