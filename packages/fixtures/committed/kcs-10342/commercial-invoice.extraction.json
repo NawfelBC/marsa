@@ -1,0 +1,96 @@
+{
+  "invoiceNumber": {
+    "value": "GSW-INV-2210",
+    "confidence": 0.97,
+    "source": { "quote": "GSW-INV-2210", "page": 1 }
+  },
+  "invoiceDate": {
+    "value": "2026-10-24",
+    "confidence": 0.97,
+    "source": { "quote": "2026-10-24", "page": 1 }
+  },
+  "seller": {
+    "name": {
+      "value": "Gulf Steel Works LLC",
+      "confidence": 0.97,
+      "source": { "quote": "Gulf Steel Works LLC", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": { "value": "AE", "confidence": 0.95, "source": { "quote": "Gulf Steel Works LLC", "page": 1 } }
+  },
+  "buyer": {
+    "name": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "confidence": 0.97,
+      "source": { "quote": "Mundra Pipe Traders Pvt Ltd", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "IN",
+      "confidence": 0.95,
+      "source": { "quote": "Mundra Pipe Traders Pvt Ltd", "page": 1 }
+    }
+  },
+  "consignee": {
+    "name": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } }
+  },
+  "notifyParty": {
+    "name": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "confidence": 0.97,
+      "source": { "quote": "Mundra Pipe Traders Pvt Ltd", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "IN",
+      "confidence": 0.95,
+      "source": { "quote": "Mundra Pipe Traders Pvt Ltd", "page": 1 }
+    }
+  },
+  "vessel": {
+    "value": "MSC TESSA 446E",
+    "confidence": 0.97,
+    "source": { "quote": "MSC TESSA 446E", "page": 1 }
+  },
+  "portOfLoading": {
+    "value": "Jebel Ali, United Arab Emirates",
+    "confidence": 0.97,
+    "source": { "quote": "Jebel Ali, United Arab Emirates", "page": 1 }
+  },
+  "portOfDischarge": {
+    "value": "Mundra, India",
+    "confidence": 0.97,
+    "source": { "quote": "Mundra, India", "page": 1 }
+  },
+  "currency": { "value": "USD", "confidence": 0.97, "source": { "quote": "USD", "page": 1 } },
+  "incoterm": { "value": "CFR", "confidence": 0.97, "source": { "quote": "CFR", "page": 1 } },
+  "lines": [
+    {
+      "description": {
+        "value": "Welded steel pipes, galvanised",
+        "confidence": 0.97,
+        "source": { "quote": "Welded steel pipes, galvanised", "page": 1 }
+      },
+      "hsCode": { "value": "7306.30", "confidence": 0.97, "source": { "quote": "7306.30", "page": 1 } },
+      "quantity": { "value": 42, "confidence": 0.97, "source": { "quote": "42 bundles", "page": 1 } },
+      "unit": { "value": "bundles", "confidence": 0.97, "source": { "quote": "42 bundles", "page": 1 } },
+      "unitPrice": { "value": 612.5, "confidence": 0.97, "source": { "quote": "612.50", "page": 1 } },
+      "amount": { "value": 25725, "confidence": 0.97, "source": { "quote": "25,725.00", "page": 1 } },
+      "countryOfOrigin": { "value": "AE", "confidence": 0.97, "source": { "quote": "AE", "page": 1 } }
+    }
+  ],
+  "subtotal": { "value": 25725, "confidence": 0.97, "source": { "quote": "25,725.00", "page": 1 } },
+  "freight": { "value": 1850, "confidence": 0.97, "source": { "quote": "1,850.00", "page": 1 } },
+  "insurance": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+  "total": { "value": 27575, "confidence": 0.97, "source": { "quote": "27,575.00", "page": 1 } },
+  "packagesTotal": { "value": 42, "confidence": 0.97, "source": { "quote": "Packages: 42", "page": 1 } },
+  "grossWeightKg": {
+    "value": 18040,
+    "confidence": 0.97,
+    "source": { "quote": "Gross weight: 18,040.0 kg", "page": 1 }
+  },
+  "netWeightKg": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+  "notes": null
+}

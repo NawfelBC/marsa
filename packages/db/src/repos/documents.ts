@@ -1,9 +1,10 @@
 import type { FieldResult } from '@marsa/core/crosscheck';
-import { fingerprintOf, mergeCheck } from '@marsa/core/crosscheck-merge';
+import { mergeCheck } from '@marsa/core/crosscheck-merge';
 import { COMPARED_TYPES } from '@marsa/core/crosscheck-sources';
 import type { DocType, DocumentStatus, StatusFlag } from '@marsa/core/enums';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
+import { checkDetails } from './check-details';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -408,16 +409,7 @@ export async function saveCrossCheck(
           : null,
         r,
       );
-      const details = {
-        values: r.values,
-        suspect: r.suspect,
-        majority: r.majority,
-        digitsSwapped: r.digitsSwapped,
-        lowConfidence: r.lowConfidence,
-        currentResult: r.result,
-        fingerprint: fingerprintOf(r.values),
-        checkedAt: input.now.toISOString(),
-      };
+      const details = checkDetails(r, input.now);
       if (write.action === 'keep') continue;
       if (write.action === 'insert') {
         await unwrap(tx).insert(checks).values({

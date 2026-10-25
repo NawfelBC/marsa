@@ -22,6 +22,7 @@ import {
   type ShippingDocument,
 } from '../src/documents/data';
 import { expectedFields } from '../src/documents/expected';
+import { extractionOf } from '../src/documents/extraction';
 import { renderHtml } from '../src/documents/templates';
 
 // `pnpm fixtures:documents`: renders the synthetic shipping documents (09-demo §2) to PDF with Chromium,
@@ -214,6 +215,11 @@ async function main() {
   ] as const) {
     const path = join(kcsDir, name);
     if (!existsSync(path) || force) writeFileSync(path, await render(d));
+    // The extraction a careful reader returns, with quotes from the PDF's own text (the demo seed uses it).
+    const pageTexts = execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8' })
+      .split('\f')
+      .filter((p) => p.trim());
+    await write(join(kcsDir, name.replace('.pdf', '.extraction.json')), extractionOf(d, pageTexts));
     await write(join(kcsDir, name.replace('.pdf', '.expected.json')), {
       docType: docTypeOf(d),
       fields: expectedFields(d),

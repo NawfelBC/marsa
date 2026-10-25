@@ -1,0 +1,161 @@
+{
+  "blNumber": {
+    "value": "MEDU7724519",
+    "confidence": 0.97,
+    "source": { "quote": "B/L NUMBER: MEDU7724519", "page": 1 }
+  },
+  "blKind": { "value": "master", "confidence": 0.9, "source": { "quote": null, "page": 1 } },
+  "isDraft": { "value": true, "confidence": 0.97, "source": { "quote": "DRAFT", "page": 1 } },
+  "carrier": {
+    "value": "MSC Mediterranean Shipping Company",
+    "confidence": 0.97,
+    "source": { "quote": "MSC Mediterranean Shipping Company", "page": 1 }
+  },
+  "shipper": {
+    "name": {
+      "value": "Gulf Steel Works LLC",
+      "confidence": 0.97,
+      "source": { "quote": "SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "AE",
+      "confidence": 0.95,
+      "source": { "quote": "SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai", "page": 1 }
+    }
+  },
+  "consignee": {
+    "name": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "confidence": 0.97,
+      "source": {
+        "quote": "CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD, Survey 141, Mundra, Kutch, Gujarat",
+        "page": 1
+      }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "IN",
+      "confidence": 0.95,
+      "source": {
+        "quote": "CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD, Survey 141, Mundra, Kutch, Gujarat",
+        "page": 1
+      }
+    }
+  },
+  "notifyParty": {
+    "name": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "confidence": 0.97,
+      "source": { "quote": "NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "IN",
+      "confidence": 0.95,
+      "source": { "quote": "NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD", "page": 1 }
+    }
+  },
+  "vessel": {
+    "value": "MSC TESSA",
+    "confidence": 0.97,
+    "source": { "quote": "VESSEL/VOYAGE: MSC TESSA / 446E", "page": 1 }
+  },
+  "voyage": {
+    "value": "446E",
+    "confidence": 0.97,
+    "source": { "quote": "VESSEL/VOYAGE: MSC TESSA / 446E", "page": 1 }
+  },
+  "portOfLoading": {
+    "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "confidence": 0.97,
+    "source": { "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES", "page": 1 }
+  },
+  "portOfDischarge": {
+    "value": "MUNDRA, INDIA",
+    "confidence": 0.97,
+    "source": { "quote": "PORT OF DISCHARGE: MUNDRA, INDIA", "page": 1 }
+  },
+  "placeOfReceipt": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+  "placeOfDelivery": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+  "containers": [
+    {
+      "number": {
+        "value": "MSKU4821930",
+        "confidence": 0.97,
+        "source": {
+          "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS",
+          "page": 1
+        }
+      },
+      "seal": {
+        "value": "0094412",
+        "confidence": 0.97,
+        "source": {
+          "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS",
+          "page": 1
+        }
+      },
+      "type": {
+        "value": "40GP",
+        "confidence": 0.97,
+        "source": {
+          "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS",
+          "page": 1
+        }
+      },
+      "packages": {
+        "value": 42,
+        "confidence": 0.97,
+        "source": {
+          "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 18040,
+        "confidence": 0.97,
+        "source": {
+          "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbm": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } }
+    }
+  ],
+  "packagesTotal": {
+    "value": 42,
+    "confidence": 0.97,
+    "source": { "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS", "page": 1 }
+  },
+  "packageType": {
+    "value": "BUNDLES",
+    "confidence": 0.97,
+    "source": { "quote": "CONTAINER: MSKU4821930 SEAL 0094412 (40GP) 42 BUNDLES 18,040.000 KGS", "page": 1 }
+  },
+  "grossWeightKgTotal": {
+    "value": 18040,
+    "confidence": 0.97,
+    "source": { "quote": "GROSS WEIGHT: 18,040.000 KGS", "page": 1 }
+  },
+  "volumeCbmTotal": {
+    "value": 38.5,
+    "confidence": 0.97,
+    "source": { "quote": "MEASUREMENT: 38.500 CBM", "page": 1 }
+  },
+  "goodsDescription": {
+    "value": "WELDED STEEL PIPES",
+    "confidence": 0.97,
+    "source": { "quote": "42 BUNDLES WELDED STEEL PIPES", "page": 1 }
+  },
+  "hsCodes": [{ "value": "7306.30", "confidence": 0.97, "source": { "quote": "HS 7306.30", "page": 1 } }],
+  "freightTerms": {
+    "value": "prepaid",
+    "confidence": 0.97,
+    "source": { "quote": "FREIGHT PREPAID", "page": 1 }
+  },
+  "issueDate": { "value": "2026-10-26", "confidence": 0.9, "source": { "quote": null, "page": 1 } },
+  "onBoardDate": { "value": "2026-10-30", "confidence": 0.9, "source": { "quote": null, "page": 1 } },
+  "numberOfOriginals": { "value": 3, "confidence": 0.97, "source": { "quote": "ORIGINALS: 3", "page": 1 } },
+  "notes": null
+}

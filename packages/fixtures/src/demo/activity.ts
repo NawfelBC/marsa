@@ -929,25 +929,11 @@ export function supplierInvoices(rng: Rng, backgroundRefs: string[]): SeedInvoic
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Document cross-checks created today (4 mismatches: 2 open, 2 already resolved)
+// Document cross-checks created today besides KCS-10342, whose rows the seed computes with the engine
+// from its documents (4 mismatches in all: 2 open, 2 already resolved)
 
 export function crossChecks(backgroundRefs: string[]): SeedCheck[] {
   return [
-    {
-      kind: 'doc_crosscheck',
-      shipment: 'KCS-10342',
-      field: 'gross_weight',
-      result: 'fail',
-      severity: 'crit',
-      status: 'open',
-      message: 'Draft B/L says 18,400 kg; the packing list says 18,040 kg',
-      details: {
-        docType: 'bill_of_lading',
-        values: { bill_of_lading: 18_400, packing_list: 18_040 },
-        unit: 'kg',
-      },
-      created: when(0, '09:30'),
-    },
     {
       kind: 'doc_crosscheck',
       shipment: 'KCS-10349',

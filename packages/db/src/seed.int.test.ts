@@ -96,6 +96,33 @@ describe('demo seed v2', () => {
     expect(kcs!.containers[0]!.number).toBe('MSCU6612083');
   });
 
+  it('KCS-10342: the engine compares its documents into 12 fields, 11 match, the weight fails (09 §1.6)', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const [kcs] = await handle.db
+      .select({ id: s.shipments.id })
+      .from(s.shipments)
+      .where(and(eq(s.shipments.tenantId, result.tenantId), eq(s.shipments.ref, 'KCS-10342')));
+    const rows = await handle.db
+      .select()
+      .from(s.checks)
+      .where(and(eq(s.checks.tenantId, result.tenantId), eq(s.checks.subjectId, kcs!.id)));
+    expect(rows).toHaveLength(12);
+    expect(rows.filter((r) => r.result === 'pass')).toHaveLength(11);
+    const weight = rows.find((r) => r.field === 'gross_weight')!;
+    expect(weight).toMatchObject({ result: 'fail', status: 'open', message: 'Digits swapped on B/L' });
+    expect(weight.details).toMatchObject({
+      docType: 'bill_of_lading',
+      majority: 18_040,
+      digitsSwapped: true,
+    });
+    const [approval] = await handle.db
+      .select()
+      .from(s.approvals)
+      .where(eq(s.approvals.id, weight.approvalId!));
+    expect(approval).toMatchObject({ kind: 'resolve_mismatch', status: 'pending', subjectType: 'document' });
+    expect(approval!.payload.checkIds).toEqual([weight.id]);
+  });
+
   it('gives every demo user (and the operator) the demo password', async () => {
     const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
     const [faisal] = await handle.db.select().from(s.users).where(eq(s.users.id, result.users.faisal!));

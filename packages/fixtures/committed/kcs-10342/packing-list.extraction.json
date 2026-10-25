@@ -1,0 +1,91 @@
+{
+  "reference": {
+    "value": "GSW-PL-2210",
+    "confidence": 0.97,
+    "source": { "quote": "REF: GSW-PL-2210", "page": 1 }
+  },
+  "date": { "value": "2026-10-24", "confidence": 0.9, "source": { "quote": null, "page": 1 } },
+  "shipper": {
+    "name": {
+      "value": "Gulf Steel Works LLC",
+      "confidence": 0.97,
+      "source": { "quote": "EXPORTER: GULF STEEL WORKS LLC", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "AE",
+      "confidence": 0.95,
+      "source": { "quote": "EXPORTER: GULF STEEL WORKS LLC", "page": 1 }
+    }
+  },
+  "consignee": {
+    "name": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "confidence": 0.97,
+      "source": { "quote": "BUYER: MUNDRA PIPE TRADERS PVT LTD", "page": 1 }
+    },
+    "address": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+    "country": {
+      "value": "IN",
+      "confidence": 0.95,
+      "source": { "quote": "BUYER: MUNDRA PIPE TRADERS PVT LTD", "page": 1 }
+    }
+  },
+  "packages": [
+    {
+      "marks": {
+        "value": "GSW/MUN/01-42",
+        "confidence": 0.97,
+        "source": { "quote": "GSW/MUN/01-42", "page": 1 }
+      },
+      "type": { "value": "BUNDLES", "confidence": 0.97, "source": { "quote": "42 BUNDLES", "page": 1 } },
+      "count": { "value": 42, "confidence": 0.97, "source": { "quote": "42 BUNDLES", "page": 1 } },
+      "netWeightKg": {
+        "value": 17860,
+        "confidence": 0.97,
+        "source": { "quote": "NET WEIGHT: 17,860 KGS", "page": 1 }
+      },
+      "grossWeightKg": {
+        "value": 18040,
+        "confidence": 0.97,
+        "source": { "quote": "GROSS WEIGHT: 18,040 KGS", "page": 1 }
+      },
+      "dimensionsCm": {
+        "l": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+        "w": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+        "h": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } }
+      }
+    }
+  ],
+  "totals": {
+    "packages": { "value": 42, "confidence": 0.97, "source": { "quote": "42 BUNDLES", "page": 1 } },
+    "netWeightKg": {
+      "value": 17860,
+      "confidence": 0.97,
+      "source": { "quote": "NET WEIGHT: 17,860 KGS", "page": 1 }
+    },
+    "grossWeightKg": {
+      "value": 18040,
+      "confidence": 0.97,
+      "source": { "quote": "GROSS WEIGHT: 18,040 KGS", "page": 1 }
+    },
+    "volumeCbm": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } }
+  },
+  "containerNumbers": [
+    { "value": "MSKU4821930", "confidence": 0.97, "source": { "quote": "CONTAINER: MSKU4821930", "page": 1 } }
+  ],
+  "sealNumbers": [
+    { "value": "0094412", "confidence": 0.97, "source": { "quote": "SEAL: 0094412", "page": 1 } }
+  ],
+  "portOfLoading": {
+    "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+    "confidence": 0.97,
+    "source": { "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES", "page": 1 }
+  },
+  "portOfDischarge": {
+    "value": "MUNDRA, INDIA",
+    "confidence": 0.97,
+    "source": { "quote": "PORT OF DISCHARGE: MUNDRA, INDIA", "page": 1 }
+  },
+  "notes": null
+}

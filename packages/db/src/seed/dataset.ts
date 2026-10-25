@@ -2,6 +2,8 @@ import { createHash } from 'node:crypto';
 import { parsePayload } from '@marsa/core/approval-kinds';
 import { requiredRoleFor } from '@marsa/core/approvals';
 import { at, type Anchor, type AnchorOffset } from '@marsa/core/anchor';
+import { crossCheck } from '@marsa/core/crosscheck';
+import { sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck-sources';
 import { normalizeOrganizationName } from '@marsa/core/names';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
@@ -9,6 +11,7 @@ import { newTraceId } from '@marsa/core/trace';
 import type { DemoDataset, DemoOrganization, SeedDocument, SeedMessage, SeedShipment } from '@marsa/fixtures';
 import { and, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../client';
+import { checkDetails } from '../repos/check-details';
 import { normalizeRef } from '../repos/shipments';
 import * as s from '../schema';
 
@@ -195,7 +198,7 @@ export async function insertDataset(
           pageStart: 1,
           pageEnd: 1,
           status: d.status,
-          extracted: d.fields ?? {},
+          extracted: d.extraction ?? d.fields ?? {},
           extractionSchemaVersion: 1,
           overallConfidence: 0.95,
           extractedAt: opt(d.extracted),
@@ -435,6 +438,52 @@ export async function insertDataset(
     });
   }
 
+  // ---- cross-checks computed by the engine: the same rows a live run gives (KCS-10342, B54) ----
+  for (const sh of data.shipments) {
+    const read = [...sh.requirements.map((r) => r.document), ...sh.otherDocuments].filter(
+      (d): d is SeedDocument => Boolean(d?.extraction),
+    );
+    if (read.length < 2) continue;
+    const results = crossCheck(
+      [
+        ...read.map((d) =>
+          sourceFromExtraction({
+            id: documentIds.get(d)!,
+            docType: d.docType,
+            isDraft: d.isDraft ?? false,
+            extracted: d.extraction,
+          }),
+        ),
+        sourceFromShipment({
+          containers: sh.containers,
+          originCode: sh.origin[0],
+          destinationCode: sh.destination[0],
+          incoterm: sh.incoterm ?? null,
+        }),
+      ],
+      DEFAULT_RULES.documents,
+    );
+    // Checked a few minutes after the last document arrived.
+    const checkedAt = new Date(Math.max(...read.map((d) => t(d.received).getTime())) + 6 * 60_000);
+    const approval = data.approvals.find((a) => a.kind === 'resolve_mismatch' && a.shipment === sh.ref);
+    await tx.insert(s.checks).values(
+      results.map((r) => ({
+        tenantId,
+        kind: 'doc_crosscheck' as const,
+        subjectType: 'shipment' as const,
+        subjectId: shipments[sh.ref]!,
+        field: r.field,
+        result: r.result,
+        severity: r.severity,
+        status: r.result === 'pass' ? ('resolved' as const) : ('open' as const),
+        message: r.message,
+        details: checkDetails(r, checkedAt),
+        approvalId: r.result === 'fail' && approval ? (approvalIds.get(approval.key) ?? null) : null,
+        createdAt: checkedAt,
+      })),
+    );
+  }
+
   // ---- crew tasks (audit rows) ----
   const taskRows = data.tasks.map((task) => ({
     tenantId,
@@ -566,7 +615,8 @@ async function resolveDrafts(
           resolution: 'request_correction',
           message,
         };
-        subject = { type: 'shipment', id: shipmentId };
+        // The document to correct is the subject (B54), so shipment updates do not stop the approval.
+        subject = doc ? { type: 'document', id: doc.id } : null;
         break;
       }
       case 'post_supplier_invoice': {
