@@ -171,3 +171,61 @@ describe('documentLabel', () => {
     expect(documentLabel('export_declaration', false)).toBe('export declaration');
   });
 });
+
+describe('sourceFromExtraction: other document types and odd evidence', () => {
+  const src = (docType: string, extracted: unknown) =>
+    sourceFromExtraction({ id: 'd', docType, isDraft: false, extracted }).values;
+
+  it('an air waybill gives pieces, weight, goods and airports', () => {
+    expect(
+      Object.keys(
+        src('air_waybill', {
+          shipper: party('A'),
+          pieces: f(3),
+          grossWeightKg: f(120),
+          natureOfGoods: f('Spare parts'),
+          airportOfDeparture: f('DXB'),
+          airportOfDestination: f('FRA'),
+        }),
+      ).sort(),
+    ).toEqual(['description', 'gross_weight', 'packages', 'port_of_discharge', 'port_of_loading', 'shipper']);
+  });
+
+  it('a certificate of origin, an arrival notice and a delivery order', () => {
+    expect(
+      src('certificate_of_origin', {
+        exporter: party('A'),
+        countryOfOrigin: f('AE'),
+        goods: [{ hsCode: f('7306.30'), description: f('Pipes') }],
+        invoiceReference: f('INV-1'),
+      }),
+    ).toMatchObject({
+      shipper: { value: 'A' },
+      country_of_origin: { value: 'AE' },
+      invoice_reference: { value: 'INV-1' },
+    });
+    expect(
+      Object.keys(src('arrival_notice', { blNumber: f('X1'), vessel: f('V'), consignee: party('C') })).sort(),
+    ).toEqual(['bl_number', 'consignee', 'vessel']);
+    expect(
+      src('delivery_order', { containers: [f('MSKU4821930')], blNumber: f('X1') }).containers?.value,
+    ).toEqual(['MSKU4821930']);
+  });
+
+  it('missing or malformed evidence still gives a value', () => {
+    const s = src('packing_list', {
+      totals: {
+        packages: { value: 42, confidence: 0.9 },
+        grossWeightKg: { value: 1, source: { page: 'one', quote: 5 } },
+      },
+      containerNumbers: [{ value: 'MSKU4821930', confidence: 0.9 }],
+    });
+    expect(s.packages).toEqual({ value: 42, confidence: 0.9 });
+    expect(s.gross_weight).toEqual({ value: 1, confidence: 0, source: { page: null, quote: null } });
+    expect(s.containers).toEqual({ value: ['MSKU4821930'], confidence: 0.9 });
+  });
+
+  it('a value that is not a list passes through the line helpers', () => {
+    expect(src('commercial_invoice', { lines: 'not a list' })).toEqual({});
+  });
+});

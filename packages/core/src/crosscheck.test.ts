@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { crossCheck, invoiceArithmetic, similarity, type CrossSource, type SourceValue } from './crosscheck';
+import {
+  crossCheck,
+  invoiceArithmetic,
+  similarity,
+  wrongShipment,
+  type CrossSource,
+  type SourceValue,
+} from './crosscheck';
 import { DEFAULT_RULES } from './rules';
 
 const tolerances = DEFAULT_RULES.documents;
@@ -326,5 +333,108 @@ describe('invoiceArithmetic', () => {
       difference: 9.7,
     });
     expect(invoiceArithmetic({ lines: [], freight: null, insurance: null, total: 1 })).toBeNull();
+  });
+});
+
+describe('wrongShipment (02 §3.2 edge case 5)', () => {
+  const document = { documentId: 'ci', docType: 'commercial_invoice', label: 'Commercial invoice' };
+  const others = new Map([
+    ['MSKU4821930', [{ id: 's2', ref: 'KCS-10342' }]],
+    ['MEDU7724519', [{ id: 's2', ref: 'KCS-10342' }]],
+    ['MSCU6612083', [{ id: 's3', ref: 'KCS-10318' }]],
+  ]);
+  it('flags a document whose references all point at one other shipment', () => {
+    const r = wrongShipment({
+      document,
+      refs: ['MSKU4821930', 'MEDU7724519'],
+      shipmentRefs: ['KCS10400'],
+      others,
+    });
+    expect(r).toMatchObject({
+      result: 'fail',
+      message: 'This document seems to belong to KCS-10342',
+      majority: { shipmentId: 's2' },
+    });
+  });
+  it('stays quiet when a reference matches this shipment, none is known, or they disagree', () => {
+    expect(
+      wrongShipment({ document, refs: ['MSKU4821930'], shipmentRefs: ['MSKU4821930'], others }),
+    ).toBeNull();
+    expect(wrongShipment({ document, refs: [], shipmentRefs: [], others })).toBeNull();
+    expect(wrongShipment({ document, refs: ['XXXX'], shipmentRefs: [], others })).toBeNull();
+    expect(
+      wrongShipment({ document, refs: ['MSKU4821930', 'MSCU6612083'], shipmentRefs: [], others }),
+    ).toBeNull();
+  });
+});
+
+describe('crossCheck: more field shapes', () => {
+  const two = (field: string, a: unknown, b: unknown, docB = 'packing_list') =>
+    crossCheck(
+      [src('a', 'bill_of_lading', { [field]: v(a) }), src('b', docB, { [field]: v(b) })],
+      tolerances,
+    )[0]!;
+
+  it('net weights use the weight tolerance', () => {
+    expect(two('net_weight', 17_860, 17_861).result).toBe('pass');
+    expect(two('net_weight', 17_860, 17_680).result).toBe('fail');
+  });
+
+  it('a volume mismatch names both values with units', () => {
+    expect(two('volume', 38.5, 42).message).toBe('Volume: 38.5 cbm on the B/L; 42 cbm on the packing list');
+  });
+
+  it('a weight mismatch without swapped digits names both values', () => {
+    expect(two('gross_weight', 18_400, 17_000).message).toBe(
+      'Gross weight: 18,400 kg on the B/L; 17,000 kg on the packing list',
+    );
+  });
+
+  it('a single container or HS code may come as a plain value', () => {
+    expect(two('containers', 'MSKU4821930', [{ number: 'MSKU 4821930' }]).result).toBe('pass');
+    expect(two('containers', 'MSKU4821930', [{ seal: '1' }]).result).toBe('fail');
+    expect(two('hs_code', '7306.30.00', ['730630']).result).toBe('pass');
+  });
+
+  it('the same currency matches', () => {
+    expect(two('currency', 'USD', 'usd', 'commercial_invoice').result).toBe('pass');
+  });
+
+  it('an unknown document type is named in words', () => {
+    expect(two('packages', 42, 41, 'road_consignment_note').message).toBe(
+      'Packages: 42 on the B/L; 41 on the road consignment note',
+    );
+  });
+
+  it('a mismatch on three sources split three ways has no suspect', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { packages: v(40) }),
+        src('b', 'packing_list', { packages: v(41) }),
+        src('c', 'commercial_invoice', { packages: v(42) }),
+      ],
+      tolerances,
+    );
+    expect(row).toMatchObject({ result: 'fail', suspect: null, majority: null });
+  });
+
+  it('digits swapped between two documents without a majority says so', () => {
+    expect(two('gross_weight', 18_400, 18_040).message).toBe('Digits swapped');
+  });
+});
+
+describe('crossCheck: identifiers compare without punctuation', () => {
+  it.each([
+    ['country_of_origin', 'AE', 'ae', 'pass'],
+    ['invoice_reference', 'GSW-INV-2210', 'GSWINV2210', 'pass'],
+    ['bl_number', 'MEDU 7724519', 'MEDU7724519', 'pass'],
+    ['bl_number', 'MEDU7724519', 'MEDU7724591', 'fail'],
+    ['shipment_reference', 'KCS-10342', 'KCS-10342', 'pass'],
+  ])('%s: %s vs %s → %s', (field, a, b, expected) => {
+    const [row] = crossCheck(
+      [src('a', 'bill_of_lading', { [field]: v(a) }), src('b', 'commercial_invoice', { [field]: v(b) })],
+      tolerances,
+    );
+    expect(row!.result).toBe(expected);
   });
 });

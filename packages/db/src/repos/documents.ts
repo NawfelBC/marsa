@@ -2,16 +2,18 @@ import type { FieldResult } from '@marsa/core/crosscheck';
 import { fingerprintOf, mergeCheck } from '@marsa/core/crosscheck-merge';
 import { COMPARED_TYPES } from '@marsa/core/crosscheck-sources';
 import type { DocType, DocumentStatus } from '@marsa/core/enums';
-import { and, asc, desc, eq, inArray, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   checks,
+  contacts,
   documentRequirements,
   documents,
   files,
   memoryItems,
   messages,
+  organizations,
   shipmentEvents,
   shipments,
 } from '../schema';
@@ -620,5 +622,128 @@ export async function correctField(
       details: { path: input.path, before, after: input.value },
     });
     return { ok: true, shipmentId: doc.shipmentId, before };
+  });
+}
+
+const ISSUER: Partial<Record<DocType, 'carrier' | 'shipper'>> = {
+  bill_of_lading: 'carrier',
+  sea_waybill: 'carrier',
+  air_waybill: 'carrier',
+  arrival_notice: 'carrier',
+  delivery_order: 'carrier',
+  commercial_invoice: 'shipper',
+  packing_list: 'shipper',
+  certificate_of_origin: 'shipper',
+};
+
+export interface CorrectionRecipient {
+  email: string | null;
+  name: string | null;
+  organizationId: string | null;
+  organizationName: string | null;
+  language: 'en' | 'ar';
+  /** The mailbox the document came in on, to answer from it, and the email to reply to. */
+  mailboxId: string | null;
+  messageId: string | null;
+}
+
+/**
+ * Who issued a document and should correct it (02 §3.2 step 8): the sender of the email that brought
+ * it, else the shipment's carrier (B/L, AWB, notices) or shipper (invoice, packing list, certificate)
+ * through its primary contact.
+ */
+export async function correctionRecipient(
+  scope: TenantDb,
+  input: { documentId: string; shipmentId: string },
+): Promise<CorrectionRecipient> {
+  const [doc] = await unwrap(scope)
+    .select({
+      docType: documents.docType,
+      messageId: documents.messageId,
+      fromAddress: messages.fromAddress,
+      fromName: messages.fromName,
+      mailboxId: messages.mailboxId,
+      messageOrgId: messages.organizationId,
+    })
+    .from(documents)
+    .leftJoin(messages, and(eq(messages.id, documents.messageId), eq(messages.tenantId, documents.tenantId)))
+    .where(tenantWhere(scope, documents.tenantId, eq(documents.id, input.documentId)))
+    .limit(1);
+  const [shipment] = await unwrap(scope)
+    .select({ carrierId: shipments.carrierId, shipperId: shipments.shipperId })
+    .from(shipments)
+    .where(tenantWhere(scope, shipments.tenantId, eq(shipments.id, input.shipmentId)))
+    .limit(1);
+  const issuer = doc ? ISSUER[doc.docType] : undefined;
+  const organizationId =
+    doc?.messageOrgId ??
+    (issuer === 'carrier' ? shipment?.carrierId : issuer === 'shipper' ? shipment?.shipperId : null) ??
+    null;
+  const [org] = organizationId
+    ? await unwrap(scope)
+        .select({ name: organizations.name, language: organizations.preferredLanguage })
+        .from(organizations)
+        .where(tenantWhere(scope, organizations.tenantId, eq(organizations.id, organizationId)))
+        .limit(1)
+    : [];
+  let email = doc?.fromAddress ?? null;
+  let name = doc?.fromAddress ? doc.fromName : null;
+  if (!email && organizationId) {
+    const [contact] = await unwrap(scope)
+      .select({ email: contacts.email, name: contacts.name })
+      .from(contacts)
+      .where(
+        tenantWhere(
+          scope,
+          contacts.tenantId,
+          eq(contacts.organizationId, organizationId),
+          isNotNull(contacts.email),
+          isNull(contacts.optedOutAt),
+        ),
+      )
+      .orderBy(desc(contacts.isPrimary), asc(contacts.createdAt))
+      .limit(1);
+    email = contact?.email ?? null;
+    name = contact?.name ?? null;
+  }
+  return {
+    email,
+    name,
+    organizationId,
+    organizationName: org?.name ?? null,
+    language: org?.language === 'ar' ? 'ar' : 'en',
+    mailboxId: doc?.mailboxId ?? null,
+    messageId: doc?.messageId ?? null,
+  };
+}
+
+/**
+ * References read from a document fill the shipment's empty reference fields (02 §3.2 step 5: never
+ * overwrite what a person entered), so later emails quoting them link by code.
+ */
+export async function fillShipmentRefs(
+  scope: TenantDb,
+  input: { shipmentId: string; mblNo?: string | null; awbNo?: string | null },
+): Promise<string[]> {
+  return inTransaction(scope, async (tx) => {
+    const [s] = await unwrap(tx)
+      .select({ mblNo: shipments.mblNo, awbNo: shipments.awbNo, refs: shipments.refsNormalized })
+      .from(shipments)
+      .where(tenantWhere(tx, shipments.tenantId, eq(shipments.id, input.shipmentId)))
+      .for('update')
+      .limit(1);
+    if (!s) return [];
+    const set: { mblNo?: string; awbNo?: string } = {};
+    if (!s.mblNo && input.mblNo) set.mblNo = input.mblNo.trim();
+    if (!s.awbNo && input.awbNo) set.awbNo = input.awbNo.trim();
+    const added = Object.values(set)
+      .map((v) => v.toUpperCase().replace(/[\s\-./]/g, ''))
+      .filter((v) => v && !s.refs.includes(v));
+    if (Object.keys(set).length === 0) return [];
+    await unwrap(tx)
+      .update(shipments)
+      .set({ ...set, refsNormalized: [...s.refs, ...added] })
+      .where(tenantWhere(tx, shipments.tenantId, eq(shipments.id, input.shipmentId)));
+    return Object.keys(set);
   });
 }

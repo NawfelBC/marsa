@@ -1,6 +1,7 @@
 import { normalizeOrganizationName } from './names';
 import { portKey } from './ports';
 import type { Rules } from './rules';
+import { DEFAULT_AI_THRESHOLDS, type AiThresholds } from './thresholds';
 
 // The document cross-check (02 §3.2 step 7, 03 §3.2): every field compared across the documents of a
 // shipment (and the shipment record), decided by code alone. A field shown on fewer than two sources
@@ -24,7 +25,9 @@ export type CrossField =
   | 'vessel'
   | 'bl_number'
   | 'incoterm'
-  | 'currency';
+  | 'currency'
+  /** The document's own references point at another shipment (02 §3.2 edge case 5). */
+  | 'shipment_reference';
 
 export const FIELD_LABELS: Record<CrossField, string> = {
   shipper: 'Shipper',
@@ -45,6 +48,7 @@ export const FIELD_LABELS: Record<CrossField, string> = {
   bl_number: 'B/L number',
   incoterm: 'Incoterm',
   currency: 'Currency',
+  shipment_reference: 'Shipment',
 };
 
 export interface SourceValue {
@@ -102,9 +106,6 @@ const SHORT_TYPE: Record<string, string> = {
   shipment: 'shipment record',
 };
 export const shortType = (docType: string) => SHORT_TYPE[docType] ?? docType.replace(/_/g, ' ');
-
-const USED = 0.6;
-const ACCEPTED = 0.85;
 
 // ---------- Similarity ----------
 
@@ -190,8 +191,8 @@ function comparators(
     hs_code: exact((v) => hsKey(v)),
     country_of_origin: exact((v) => normId(String(v))),
     invoice_reference: exact((v) => normId(String(v))),
-    port_of_loading: exact((v) => portKey(String(v)) ?? ''),
-    port_of_discharge: exact((v) => portKey(String(v)) ?? ''),
+    port_of_loading: exact((v) => String(portKey(String(v)))),
+    port_of_discharge: exact((v) => String(portKey(String(v)))),
     // The voyage is often printed with the vessel ("MSC TESSA 446E"): the name alone decides.
     vessel: (a, b) => {
       const x = normText(String(a));
@@ -201,6 +202,7 @@ function comparators(
     bl_number: exact((v) => normId(String(v))),
     incoterm: exact((v) => normId(String(v)).slice(0, 3)),
     currency: warnOnly((v) => normId(String(v))),
+    shipment_reference: exact((v) => String(v)),
   };
 }
 
@@ -238,7 +240,11 @@ function display(field: CrossField, v: unknown): string {
 }
 
 /** Every field shown on two or more sources, compared (02 §3.2 step 7). */
-export function crossCheck(sources: CrossSource[], tolerances: Tolerances): FieldResult[] {
+export function crossCheck(
+  sources: CrossSource[],
+  tolerances: Tolerances,
+  thresholds: AiThresholds = DEFAULT_AI_THRESHOLDS,
+): FieldResult[] {
   const compare = comparators(tolerances);
   const results: FieldResult[] = [];
   for (const field of Object.keys(FIELD_LABELS) as CrossField[]) {
@@ -249,7 +255,7 @@ export function crossCheck(sources: CrossSource[], tolerances: Tolerances): Fiel
         return v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
       })
       // Below 0.60 a value is not used (the document goes to needs review instead).
-      .filter((x) => x.v.confidence >= USED);
+      .filter((x) => x.v.confidence >= thresholds.review);
     if (present.length < 2) continue;
 
     // Group sources by agreement with each other.
@@ -264,7 +270,7 @@ export function crossCheck(sources: CrossSource[], tolerances: Tolerances): Fiel
       if (group) group.push(p);
       else groups.push([p]);
     }
-    const lowConfidence = present.some((p) => p.v.confidence < ACCEPTED);
+    const lowConfidence = present.some((p) => p.v.confidence < thresholds.accepted);
     const values = present.map((p) => ({
       documentId: p.s.documentId,
       docType: p.s.docType,
@@ -337,6 +343,36 @@ function message(
     (g) => `${display(field, g[0]!.v.value)} on the ${g.map((x) => shortType(x.s.docType)).join(' and ')}`,
   );
   return `${FIELD_LABELS[field]}: ${parts.join('; ')}`;
+}
+
+/**
+ * A document whose own references (B/L number, containers, AWB) match none of the shipment's and all
+ * point at one other shipment (02 §3.2 edge case 5): a fail that suggests relinking it.
+ */
+export function wrongShipment(input: {
+  document: { documentId: string; docType: string; label: string };
+  /** The document's normalised references. */
+  refs: string[];
+  shipmentRefs: string[];
+  /** Other shipments carrying each reference. */
+  others: Map<string, Array<{ id: string; ref: string }>>;
+}): FieldResult | null {
+  if (input.refs.length === 0 || input.refs.some((r) => input.shipmentRefs.includes(r))) return null;
+  const candidates = new Map<string, string>();
+  for (const r of input.refs) for (const o of input.others.get(r) ?? []) candidates.set(o.id, o.ref);
+  if (candidates.size !== 1) return null;
+  const [id, ref] = [...candidates][0]!;
+  return {
+    field: 'shipment_reference',
+    result: 'fail',
+    severity: 'crit',
+    message: `This document seems to belong to ${ref}`,
+    values: [{ ...input.document, value: input.refs.join(', ') }],
+    suspect: input.document.documentId,
+    majority: { shipmentId: id, ref },
+    digitsSwapped: false,
+    lowConfidence: false,
+  };
 }
 
 /** Invoice arithmetic (03 §3.2): lines plus freight and insurance equal the total, within 0.01. */
