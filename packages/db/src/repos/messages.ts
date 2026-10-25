@@ -42,6 +42,8 @@ export async function recordOutboundMessage(
     sentAt: Date;
     shipmentId?: string | null;
     organizationId?: string | null;
+    /** Lets a reply to this email inherit its shipment (02 §3.1 step 4). */
+    internetMessageId?: string | null;
   },
 ): Promise<string> {
   const [row] = await unwrap(scope)

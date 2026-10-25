@@ -43,7 +43,14 @@ export interface MailboxPage {
 
 export interface MailboxReader {
   readonly adapter: string;
-  listNewMessages(cursor: string | null): Promise<Result<MailboxPage, IntegrationError>>;
+  /**
+   * What is new since the cursor. Without a cursor (first sync, expired cursor), `since` bounds how far
+   * back to read (B52): never the whole mailbox.
+   */
+  listNewMessages(
+    cursor: string | null,
+    options?: { since?: Date },
+  ): Promise<Result<MailboxPage, IntegrationError>>;
   getAttachment(
     messageExternalId: string,
     attachmentId: string,
@@ -60,6 +67,8 @@ export const KEPT_HEADERS = [
   'x-autorespond',
   'precedence',
   'list-unsubscribe',
+  // Set on every email Marsa sends: a copy arriving in a synced mailbox is Marsa's own (02 §3.1 rule 2).
+  'x-marsa-approval-id',
 ] as const;
 
 export function keptHeaders(all: Array<{ name: string; value: string }>): Record<string, string> {

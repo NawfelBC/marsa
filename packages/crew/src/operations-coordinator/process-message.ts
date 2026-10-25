@@ -3,7 +3,9 @@ import type { LinkMethod, MessageClassification, MessageStatus } from '@marsa/co
 import {
   emailDomain,
   isAutoReply,
+  isDeliveryFailure,
   isFreeMailDomain,
+  isSentByMarsa,
   isNewsletter,
   isNoiseAttachment,
   truncateForAi,
@@ -16,6 +18,7 @@ import {
   REF_STRENGTH,
   stripQuotedHistory,
   type RefHit,
+  type RefKind,
 } from '@marsa/core/ref-extract';
 import type { Rules } from '@marsa/core/rules';
 import { aiThresholds, confidenceBand } from '@marsa/core/thresholds';
@@ -76,6 +79,8 @@ export type ProcessOutcome =
 export class AiUnavailable extends Error {}
 
 const LINK_CANDIDATE_DAYS = 90;
+const MAX_REF_TEXT = 100_000;
+const REPLY_OR_FORWARD = /^\s*(re|fwd?|aw|tr|wg|رد|إعادة توجيه)\s*:/i;
 
 export async function processMessage(deps: CoordinatorDeps, messageId: string): Promise<ProcessOutcome> {
   const { scope } = deps;
@@ -98,23 +103,27 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
 
   // Steps 4–5: thread and references (quoted history removed first, attachment names included).
   const body = stripQuotedHistory(m.bodyText ?? '', { subject: m.subject });
-  const text = [m.subject ?? '', body, ...m.attachments.map((a) => a.filename)].join('\n');
-  const refs = extractReferences(text, {
-    tenantPrefix: tenant.refPrefix,
-    customPatterns: settings.extraRefPatterns,
-  });
-  const code = await codeLink(scope, m, text, refs);
+  // References are read in the first 100,000 characters: enough for any real email, bounded for huge ones.
+  const bodyPart = [body.slice(0, MAX_REF_TEXT), ...m.attachments.map((a) => a.filename)].join('\n');
+  const text = [m.subject ?? '', bodyPart].join('\n');
+  const extract = (t: string) =>
+    extractReferences(t, { tenantPrefix: tenant.refPrefix, customPatterns: settings.extraRefPatterns });
+  const refs = extract(text);
+  const code = await codeLink(scope, m, { text, bodyPart, refs, bodyRefs: extract(bodyPart) });
 
   // Step 2: ignore rules (they still keep a deterministic link, so the email shows on its shipment).
-  const ignoredReason = (await inboxRepo.isOwnMessage(scope, m.internetMessageId))
-    ? 'sent_by_marsa'
-    : isAutoReply(m.headers, m.subject)
-      ? 'auto_reply'
-      : isIgnoredSender(m.fromAddress, settings.ignoreSenders)
-        ? 'ignored_sender'
-        : isNewsletter(m.headers, refs.length)
-          ? 'newsletter'
-          : null;
+  const ignoredReason =
+    isSentByMarsa(m.headers) || (await inboxRepo.isOwnMessage(scope, m.internetMessageId))
+      ? 'sent_by_marsa'
+      : isDeliveryFailure(m.fromAddress, m.subject)
+        ? 'delivery_failure'
+        : isAutoReply(m.headers, m.subject)
+          ? 'auto_reply'
+          : isIgnoredSender(m.fromAddress, settings.ignoreSenders)
+            ? 'ignored_sender'
+            : isNewsletter(m.headers, refs.length)
+              ? 'newsletter'
+              : null;
   if (ignoredReason) return ignore(deps, m.id, ignoredReason, sender, code);
 
   // Step 6: classification.
@@ -148,13 +157,20 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
   if (!classified.ok) {
     if (classified.error.retryable) throw new AiUnavailable(classified.error.message);
     // An answer that cannot be used (blocked, invalid twice): a person sorts it; nothing is lost.
-    await inboxRepo.applyProcessing(scope, m.id, {
-      status: 'needs_review',
-      ...sender,
-      ...linkFields(code),
-      processingError: `Classification failed: ${classified.error.message}`.slice(0, 500),
-      aiCallIds: classified.aiCallId ? [classified.aiCallId] : [],
-    });
+    const written = await inboxRepo.applyProcessing(
+      scope,
+      m.id,
+      {
+        status: 'needs_review',
+        ...sender,
+        ...linkFields(code),
+        processingError: `Classification failed: ${classified.error.message}`.slice(0, 500),
+        aiCallIds: classified.aiCallId ? [classified.aiCallId] : [],
+      },
+      undefined,
+      { onlyIfNew: true },
+    );
+    if (!written) return { kind: 'skipped', reason: 'already_processed' };
     return {
       kind: 'processed',
       status: 'needs_review',
@@ -166,8 +182,9 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
     };
   }
   const c = classified.data;
-  if (c.isAutoReply) return ignore(deps, m.id, 'auto_reply', sender, code, [classified.aiCallId]);
   const sure = classified.confidence >= thresholds.classification;
+  // Only a confident "automatic reply" hides an email: a misread never makes a customer's email vanish.
+  if (c.isAutoReply && sure) return ignore(deps, m.id, 'auto_reply', sender, code, [classified.aiCallId]);
   const classification: MessageClassification = sure ? c.classification : 'other';
   const aiCallIds = [classified.aiCallId];
 
@@ -225,7 +242,9 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
       if (answer.aiCallId) aiCallIds.push(answer.aiCallId);
       const pick = answer.ok ? answer.data.shipmentId : null;
       const band = answer.ok ? confidenceBand(answer.confidence, thresholds) : 'unused';
-      if (pick && band === 'accepted') {
+      // A pick among shipments of other customers is a suggestion at most, never a link (B52).
+      const ownPick = candidates.some((x) => x.shipmentId === pick && x.ownOrganization);
+      if (pick && band === 'accepted' && ownPick) {
         link = {
           shipmentId: pick,
           method: 'ai',
@@ -234,7 +253,7 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
         };
       } else {
         // Not sure enough (or the AI failed): a person picks among the top three (06 §8.3).
-        suggested = pick && band === 'review' ? pick : null;
+        suggested = pick && band !== 'unused' ? pick : null;
         const ordered = [...(pick ? [pick] : []), ...candidates.map((x) => x.shipmentId)];
         reviewCandidates = [...new Set(ordered)].slice(0, 3);
         needsPerson = true;
@@ -243,9 +262,10 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
   }
 
   // Step 8: the outcome, its timeline events and the work for other crew members.
-  const status = needsPerson && !link ? 'needs_review' : 'processed';
+  // Unsure what the email is (step 6), or no shipment found for it: a person looks, link or not.
+  const status = !sure || (needsPerson && !link) ? 'needs_review' : 'processed';
   const title = (c.summary || m.subject || '(no subject)').slice(0, 200);
-  await inboxRepo.applyProcessing(
+  const written = await inboxRepo.applyProcessing(
     scope,
     m.id,
     {
@@ -258,11 +278,14 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
       shipmentId: link?.shipmentId ?? null,
       linkMethod: link?.method ?? null,
       linkConfidence: link?.confidence ?? null,
-      processingError: truncated.truncated ? 'Body truncated for AI (over 8,000 characters)' : null,
+      processingError: null,
       aiCallIds,
     },
     link ? { title, alsoMentioned: link.alsoMentioned, occurredAt: m.receivedAt ?? deps.now } : undefined,
+    // A person who linked it meanwhile, or another run of this job, wins (B52).
+    { onlyIfNew: true },
   );
+  if (!written) return { kind: 'skipped', reason: 'already_processed' };
 
   let approvalId: string | null = null;
   if (!link && reviewCandidates.length > 0) {
@@ -321,31 +344,54 @@ type Message = NonNullable<Awaited<ReturnType<typeof inboxRepo.getForProcessing>
 /**
  * Steps 4–5 in code: every candidate is looked up against stored references (a B/L or booking without
  * its keyword counts only when it equals a stored value, which is exactly what the lookup finds), then
- * the thread and the references decide together.
+ * the thread and the references decide together. In a reply or a forward, references in the new text
+ * win over one left in the subject (edge case 3: "Fwd: KCS-10318 docs" about a new booking).
  */
 async function codeLink(
   scope: TenantDb,
   m: Message,
-  text: string,
-  refs: ReturnType<typeof extractReferences>,
+  input: {
+    text: string;
+    bodyPart: string;
+    refs: ReturnType<typeof extractReferences>;
+    bodyRefs: ReturnType<typeof extractReferences>;
+  },
 ): Promise<CodeLink> {
-  const useful = refs.filter((r) => r.kind !== 'quote');
-  const tokens = bookingTokens(text).filter((t) => !useful.some((r) => r.value === t));
+  const useful = input.refs.filter((r) => r.kind !== 'quote');
+  const tokens = bookingTokens(input.text).filter((t) => !useful.some((r) => r.value === t));
   const found = await inboxRepo.shipmentsByReferences(scope, [...useful.map((r) => r.value), ...tokens]);
-  const hits: RefHit[] = [
-    ...useful.map((r) => ({ kind: r.kind, strength: r.strength, shipmentIds: found.get(r.value) ?? [] })),
-    ...tokens.map((t) => ({
-      kind: 'booking' as const,
-      strength: REF_STRENGTH.booking,
-      shipmentIds: found.get(t) ?? [],
-    })),
-  ];
+  const hitOf = (r: { kind: RefKind; strength: number; value: string }): RefHit => ({
+    kind: r.kind,
+    strength: r.strength,
+    shipmentIds: found.get(r.value) ?? [],
+  });
+  const tokenHits = tokens.map((t) => hitOf({ kind: 'booking', strength: REF_STRENGTH.booking, value: t }));
+  const all = [...useful.map(hitOf), ...tokenHits];
   const thread = await inboxRepo.threadShipment(scope, {
     messageId: m.id,
     threadExternalId: m.threadExternalId,
     replyTo: replyToIds(m.headers),
   });
-  return decideCodeLink(thread, chooseShipment(hits));
+  if (REPLY_OR_FORWARD.test(m.subject ?? '')) {
+    const bodyValues = new Set(input.bodyRefs.map((r) => r.value));
+    const bodyTokens = new Set(bookingTokens(input.bodyPart));
+    const fromBody = chooseShipment([
+      ...useful.filter((r) => bodyValues.has(r.value)).map(hitOf),
+      ...tokens
+        .filter((t) => bodyTokens.has(t))
+        .map((t) => hitOf({ kind: 'booking', strength: REF_STRENGTH.booking, value: t })),
+    ]);
+    if (fromBody.decision === 'link') {
+      const others = [...new Set(all.flatMap((h) => h.shipmentIds))].filter(
+        (id) => id !== fromBody.shipmentId,
+      );
+      return decideCodeLink(thread, {
+        ...fromBody,
+        alsoMentioned: [...new Set([...fromBody.alsoMentioned, ...others])],
+      });
+    }
+  }
+  return decideCodeLink(thread, chooseShipment(all));
 }
 
 function linkFields(code: CodeLink) {
@@ -362,13 +408,21 @@ async function ignore(
   code: CodeLink,
   aiCallIds: string[] = [],
 ): Promise<ProcessOutcome> {
-  await inboxRepo.applyProcessing(deps.scope, messageId, {
-    status: 'ignored',
-    ignoredReason: reason,
-    ...sender,
-    ...linkFields(code),
-    aiCallIds,
-  });
+  const written = await inboxRepo.applyProcessing(
+    deps.scope,
+    messageId,
+    {
+      status: 'ignored',
+      ignoredReason: reason,
+      classification: 'other',
+      ...sender,
+      ...linkFields(code),
+      aiCallIds,
+    },
+    undefined,
+    { onlyIfNew: true },
+  );
+  if (!written) return { kind: 'skipped', reason: 'already_processed' };
   return { kind: 'ignored', reason, shipmentId: code.kind === 'link' ? code.shipmentId : null };
 }
 

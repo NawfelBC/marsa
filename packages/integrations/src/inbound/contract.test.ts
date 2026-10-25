@@ -3,7 +3,17 @@ import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { GmailMailboxReader, googleAccessToken } from './gmail';
 import { createSubscription, GraphMailboxReader, renewSubscription } from './graph';
-import { adminConsentUrl, GraphTokenProvider, graphClientState, verifyGraphClientState } from './graph-auth';
+import {
+  adminConsentUrl,
+  GraphTokenProvider,
+  graphClientState,
+  redeemSignIn,
+  signInUrl,
+  verifiedDomains,
+  verifyGraphClientState,
+} from './graph-auth';
+
+const DIR = '7f0c6c7e-0000-4000-8000-000000000001';
 
 // Contract tests (10-testing §1): the requests the mail readers make and how provider answers map.
 
@@ -128,6 +138,38 @@ describe('Microsoft Graph inbox', () => {
     });
   });
 
+  it('a first sync reads only the window, never the whole mailbox (B52)', async () => {
+    let filter: string | null = null;
+    server.use(
+      http.get(`${G}/users/:user/mailFolders/inbox/messages/delta`, ({ request }) => {
+        filter = new URL(request.url).searchParams.get('$filter');
+        return HttpResponse.json({ value: [], '@odata.deltaLink': `${G}/delta?t=1` });
+      }),
+    );
+    await reader().listNewMessages(null, { since: new Date('2026-10-20T05:46:00Z') });
+    expect(filter).toBe('receivedDateTime ge 2026-10-20T05:46:00.000Z');
+  });
+
+  it('a message Graph refuses to read is skipped, an outage is not', async () => {
+    server.use(
+      http.get(`${G}/delta`, () =>
+        HttpResponse.json({ value: [{ id: 'odd' }, { id: 'm1' }], '@odata.deltaLink': `${G}/delta?t=2` }),
+      ),
+      http.get(`${G}/users/:user/messages/:id`, ({ params }) =>
+        params.id === 'odd'
+          ? HttpResponse.json({ error: {} }, { status: 400 })
+          : HttpResponse.json(message('m1')),
+      ),
+    );
+    const r = await reader().listNewMessages(`${G}/delta?token=abc`);
+    expect(r.ok && r.value.messages.map((m) => m.externalId)).toEqual(['m1']);
+    server.use(http.get(`${G}/users/:user/messages/:id`, () => HttpResponse.text('busy', { status: 503 })));
+    expect(await reader().listNewMessages(`${G}/delta?token=abc`)).toMatchObject({
+      ok: false,
+      error: { retryable: true },
+    });
+  });
+
   it('skips a message deleted before it was read (edge case 15)', async () => {
     server.use(
       http.get(`${G}/delta`, () =>
@@ -231,16 +273,82 @@ describe('Graph subscriptions and app tokens', () => {
     await expect(tokens.token('revoked')).rejects.toMatchObject({ permanent: true });
   });
 
-  it('builds the admin consent link and verifies client states', () => {
-    const url = new URL(
-      adminConsentUrl({ clientId: 'app', redirectUri: 'https://app.marsa.ae/cb', state: 'st' }),
+  it('builds the sign-in and admin consent links and verifies client states', () => {
+    const consent = new URL(
+      adminConsentUrl({
+        clientId: 'app',
+        redirectUri: 'https://app.marsa.ae/cb',
+        state: 'st',
+        directoryId: DIR,
+      }),
     );
-    expect(url.pathname).toBe('/organizations/v2.0/adminconsent');
-    expect(url.searchParams.get('state')).toBe('st');
+    expect(consent.pathname).toBe(`/${DIR}/v2.0/adminconsent`);
+    expect(consent.searchParams.get('state')).toBe('st');
+    const signIn = new URL(
+      signInUrl({ clientId: 'app', redirectUri: 'https://app.marsa.ae/cb', state: 's', nonce: 'n' }),
+    );
+    expect(signIn.pathname).toBe('/organizations/oauth2/v2.0/authorize');
+    expect(signIn.searchParams.get('nonce')).toBe('n');
     const state = graphClientState('server-secret-0123456789abcdef0123', 'mailbox-1');
     expect(verifyGraphClientState('server-secret-0123456789abcdef0123', 'mailbox-1', state)).toBe(true);
     expect(verifyGraphClientState('server-secret-0123456789abcdef0123', 'mailbox-2', state)).toBe(false);
     expect(verifyGraphClientState('server-secret-0123456789abcdef0123', 'mailbox-1', undefined)).toBe(false);
+  });
+
+  describe('verified sign-in (B52)', () => {
+    const now = new Date('2026-10-27T05:46:00Z');
+    const idToken = (claims: Record<string, unknown>) =>
+      `h.${Buffer.from(JSON.stringify(claims)).toString('base64url')}.sig`;
+    const good = {
+      aud: 'app',
+      nonce: 'n-1',
+      exp: now.getTime() / 1000 + 600,
+      tid: DIR,
+      iss: `https://login.microsoftonline.com/${DIR}/v2.0`,
+      name: 'Khalid Al Suwaidi',
+      preferred_username: 'khalid@kcs.ae',
+    };
+    const redeem = (claims: Record<string, unknown>) => {
+      server.use(
+        http.post('https://login.test/organizations/oauth2/v2.0/token', async ({ request }) => {
+          const form = new URLSearchParams(await request.text());
+          expect(form.get('grant_type')).toBe('authorization_code');
+          expect(form.get('client_secret')).toBe('s');
+          return HttpResponse.json({ id_token: idToken(claims) });
+        }),
+      );
+      return redeemSignIn(
+        { clientId: 'app', clientSecret: 's', authorityBase: 'https://login.test' },
+        { code: 'c', redirectUri: 'https://app.marsa.ae/cb', nonce: 'n-1', now },
+      );
+    };
+
+    it('returns the directory the person signed in to', async () =>
+      expect(await redeem(good)).toEqual({
+        directoryId: DIR,
+        name: 'Khalid Al Suwaidi',
+        username: 'khalid@kcs.ae',
+      }));
+
+    it.each([
+      ['another audience', { aud: 'other-app' }],
+      ['a replayed nonce', { nonce: 'n-0' }],
+      ['an expired token', { exp: now.getTime() / 1000 - 1 }],
+      ['an issuer of another directory', { iss: 'https://login.microsoftonline.com/someone-else/v2.0' }],
+    ])('refuses %s', async (_name, change) => {
+      await expect(redeem({ ...good, ...change })).rejects.toMatchObject({ permanent: true });
+    });
+
+    it('reads the verified domains', async () => {
+      server.use(
+        http.get(`${G}/organization`, () =>
+          HttpResponse.json({
+            value: [{ verifiedDomains: [{ name: 'KCS.ae' }, { name: 'kcs.onmicrosoft.com' }] }],
+          }),
+        ),
+      );
+      expect(await verifiedDomains('tok')).toEqual(['kcs.ae', 'kcs.onmicrosoft.com']);
+    });
   });
 });
 
@@ -291,6 +399,22 @@ describe('Gmail inbox (behind configuration)', () => {
       headers: { 'message-id': '<g1@bluewave.in>', 'auto-submitted': 'no' },
     });
     expect(r.value.messages[0]!.bodyText).toContain('MEDU7724519');
+  });
+
+  it('a long history continues from the next page, never from the start (B52)', async () => {
+    const seen: Array<string | null> = [];
+    server.use(
+      http.get(`${B}/history`, ({ request }) => {
+        const token = new URL(request.url).searchParams.get('pageToken');
+        seen.push(token);
+        return HttpResponse.json({ history: [], nextPageToken: `p${seen.length}`, historyId: '1500' });
+      }),
+    );
+    const limited = new GmailMailboxReader({ getAccessToken: async () => 'g', baseUrl: B, maxPages: 2 });
+    const first = await limited.listNewMessages('1000');
+    expect(first).toMatchObject({ ok: true, value: { nextCursor: '1000|p2', more: true } });
+    await limited.listNewMessages('1000|p2');
+    expect(seen).toEqual([null, 'p1', 'p2', 'p3']);
   });
 
   it('an expired history id starts over', async () => {

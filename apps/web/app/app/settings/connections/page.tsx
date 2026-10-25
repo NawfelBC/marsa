@@ -34,6 +34,15 @@ const NOTICES: Record<string, { tone: 'ok' | 'crit' | 'warn'; text: string }> = 
     text: 'Microsoft 365 is not set up on this server yet. Your operator will turn it on.',
   },
   owner_only: { tone: 'warn', text: 'Only the owner can change connections.' },
+  signin: { tone: 'crit', text: 'Microsoft did not confirm the sign-in. Try again.' },
+  taken: {
+    tone: 'crit',
+    text: 'This Microsoft 365 directory is already connected to another Marsa account. Contact your operator.',
+  },
+  domains: {
+    tone: 'warn',
+    text: 'Microsoft 365 is connected, but its domains could not be read yet. Reconnect in a minute to add mailboxes.',
+  },
 };
 
 function statusChip(status: string | undefined) {

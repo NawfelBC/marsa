@@ -21,6 +21,8 @@ export interface SendOptions {
    */
   singletonKey?: string;
   singletonSeconds?: number;
+  /** Higher runs first: work a person is waiting for (an approval being sent) passes housekeeping. */
+  priority?: number;
   startAfterSeconds?: number;
   /** Starts a new trace instead of inheriting the current one. */
   newTrace?: { traceId: string; causedByTraceId: string };
@@ -102,6 +104,8 @@ export function createQueue(options: { connectionString: string; applicationName
           ...queuePolicy(name),
           singletonKey: sendOptions.singletonKey,
           singletonSeconds: sendOptions.singletonSeconds,
+          // pg-boss asserts an integer when the key is present: only set it when given.
+          ...(sendOptions.priority !== undefined ? { priority: sendOptions.priority } : {}),
           startAfter: sendOptions.startAfterSeconds,
         },
       );

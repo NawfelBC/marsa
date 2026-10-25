@@ -2,7 +2,7 @@ import { Writable } from 'node:stream';
 import { LlmError, promptRegistry, SpendCache, type AiRuntime, type LlmProvider } from '@marsa/ai';
 import { fixedClock } from '@marsa/core/clock';
 import { newTraceId } from '@marsa/core/trace';
-import { connect, forTenant, inboxRepo, systemContext, type Db } from '@marsa/db';
+import { connect, forTenant, inboxRepo, mailSyncRepo, systemContext, type Db } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import type { Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
@@ -146,5 +146,41 @@ describe('message.received', () => {
     await expect(run(job(tenantId, messageId, 5))).rejects.toThrow();
     [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, messageId));
     expect(m).toMatchObject({ status: 'new', processingError: WAITING_FOR_AI });
+  });
+
+  it('with the coordinator off, the email waits visibly; a failure that is not the AI is noted too', async () => {
+    const { tenantId, messageId } = await setup();
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId, roleKey: 'operations_coordinator', enabled: true, mode: 'off' });
+    const run = messageReceivedJob({
+      db,
+      ai: ai(new Error('unused')),
+      notifier,
+      clock,
+      log,
+      retryLimit: 5,
+      send: async () => undefined,
+    });
+    await run(job(tenantId, messageId));
+    let [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, messageId));
+    expect(m).toMatchObject({ status: 'new', processingError: mailSyncRepo.CREW_OFF_NOTE });
+
+    const other = await setup();
+    const broken = messageReceivedJob({
+      db,
+      ai: ai(new LlmError('schema_invalid', 'nope', false)),
+      notifier,
+      clock,
+      log,
+      retryLimit: 0,
+      send: async () => {
+        throw new Error('queue down');
+      },
+    });
+    // The classification fails for good (not retryable): needs review, never stuck as `new`.
+    await broken(job(other.tenantId, other.messageId));
+    [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, other.messageId));
+    expect(m!.status).toBe('needs_review');
   });
 });

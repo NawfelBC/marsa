@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import { newTraceId } from '@marsa/core/trace';
 import { rawDb, schema } from '@marsa/db/admin';
@@ -35,7 +36,7 @@ async function company() {
         kind: 'outlook',
         status: 'connected',
         displayName: 'Microsoft 365',
-        config: { directoryId: '7f0c6c7e-0000-4000-8000-000000000001' },
+        config: { directoryId: randomUUID(), verifiedDomains: ['company.test'] },
       })
       .returning({ id: schema.connections.id });
     const subscriptionId = `sub-${newTraceId()}`;
@@ -152,6 +153,9 @@ test.describe('Settings › Connections (M5)', () => {
     await boxes.getByLabel('Mailbox address').fill(address);
     await boxes.getByRole('button', { name: 'Add mailbox' }).click();
     await expect(page.getByText('This mailbox is already connected.')).toBeVisible();
+    await boxes.getByLabel('Mailbox address').fill('ceo@competitor.test');
+    await boxes.getByRole('button', { name: 'Add mailbox' }).click();
+    await expect(page.getByText('This address is not on one of your Microsoft 365 domains.')).toBeVisible();
   });
 
   test('a consent callback without the matching state is refused', async ({ page }, info) => {
@@ -166,7 +170,8 @@ test.describe('Settings › Connections (M5)', () => {
     const conns = await withDb((db) =>
       rawDb(db).select().from(schema.connections).where(eq(schema.connections.tenantId, c.tenantId)),
     );
-    expect(conns.map((x) => x.config)).toEqual([{ directoryId: '7f0c6c7e-0000-4000-8000-000000000001' }]);
+    expect(conns.map((x) => (x.config as { directoryId?: string }).directoryId)).toHaveLength(1);
+    expect(conns[0]!.status).toBe('connected');
   });
 });
 

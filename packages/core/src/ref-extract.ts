@@ -59,9 +59,9 @@ export function normalizeRefKey(value: string): string {
 const FORWARD_MARKER = /^\s*(-{2,}\s*forwarded message\s*-{2,}|begin forwarded message:)/i;
 const REPLY_MARKER = /^\s*-{2,}\s*original message\s*-{2,}/i;
 const HEADER_LINE =
-  /^\s*(From|Date|Sent|To|Cc|Subject|De|Envoyé|À|Objet|Wysłane|من|التاريخ|إلى|نسخة|الموضوع)\s*:/i;
+  /^\s*(From|Date|Sent|To|Cc|Subject|De|Envoyé|À|Objet|Wysłane|من|التاريخ|تاريخ الإرسال|أرسل|إلى|نسخة|الموضوع)\s*:/i;
 const FROM_LINE = /^\s*(From|De|من)\s*:/i;
-const SENT_LINE = /^\s*(Sent|Date|Envoyé|التاريخ|Wysłane)\s*:/i;
+const SENT_LINE = /^\s*(Sent|Date|Envoyé|التاريخ|تاريخ الإرسال|أرسل|Wysłane)\s*:/i;
 
 /**
  * The part of an email worth reading (02 §3.1 step 5, 10-testing §5 edge case 3): quoted lines (">") and
@@ -174,6 +174,8 @@ export function extractReferences(
       continue;
     }
     for (const m of text.matchAll(re)) {
+      // A pattern that matches the empty string yields nothing (and must not look like a reference).
+      if (!(m[1] ?? m[0]).trim()) continue;
       add({
         kind: 'custom',
         value: normalizeRefKey(m[1] ?? m[0]),
@@ -197,6 +199,9 @@ export function extractReferences(
     });
 }
 
+/** At most this many booking-like tokens are looked up (a huge body must not produce thousands). */
+export const MAX_BOOKING_TOKENS = 200;
+
 /** Booking-like tokens (alphanumeric 6–12 with a digit) for matching stored booking numbers. */
 export function bookingTokens(input: string): string[] {
   const text = normalizeDigits(input);
@@ -206,7 +211,7 @@ export function bookingTokens(input: string): string[] {
         .map((m) => m[1]!.toUpperCase())
         .filter((t) => /\d/.test(t)),
     ),
-  ];
+  ].slice(0, MAX_BOOKING_TOKENS);
 }
 
 export interface RefHit {

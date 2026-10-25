@@ -44,6 +44,7 @@ export const JOBS = {
     crewRoleKey: 'operations_coordinator',
   },
   'mail.batch_summary': { retryLimit: 1, expireInSeconds: 120, quiet: true },
+  'messages.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/10 * * * *', quiet: true },
   'graph.subscriptions_renew': { retryLimit: 1, expireInSeconds: 600, cron: '17 */12 * * *' },
   // 02 §3.1 edge case 13: an AI outage retries 5 times over about 30 minutes; nothing is lost.
   'message.received': {

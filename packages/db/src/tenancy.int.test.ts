@@ -548,6 +548,17 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).rejects.toThrow();
     },
+    existingMessage: async () => {
+      const { messageId, connectionId } = await aInbound();
+      const [m] = await unwrap(db)
+        .select({ externalId: messages.externalId })
+        .from(messages)
+        .where(eq(messages.id, messageId));
+      expect(await repos.inboxRepo.existingMessage(b.scope, connectionId, m!.externalId)).toBeNull();
+      expect((await repos.inboxRepo.existingMessage(a.scope, connectionId, m!.externalId))?.id).toBe(
+        messageId,
+      );
+    },
     getForProcessing: async () => {
       const { messageId } = await aInbound();
       expect(await repos.inboxRepo.getForProcessing(b.scope, messageId)).toBeNull();
@@ -727,8 +738,9 @@ const CASES: Record<string, Record<string, Case>> = {
     },
     connectMicrosoft: async () => {
       await repos.mailSyncRepo.connectMicrosoft(b.scope, {
-        directoryId: 'dir-b',
+        directoryId: `dir-b-${newTraceId()}`,
         displayName: 'B 365',
+        verifiedDomains: ['b.test'],
         at: new Date(),
       });
       const ofA = await repos.mailSyncRepo.listMailConnections(a.scope);
@@ -739,6 +751,17 @@ const CASES: Record<string, Record<string, Case>> = {
       await repos.mailSyncRepo.addMailbox(b.scope, { kind: 'outlook', address, purpose: 'quotes' });
       const ofA = await repos.mailSyncRepo.listMailConnections(a.scope);
       expect(ofA.flatMap((c) => c.mailboxes).some((m) => m.address === address)).toBe(false);
+    },
+    CREW_OFF_NOTE: async () => expect(repos.mailSyncRepo.CREW_OFF_NOTE).toContain('switched off'),
+    newMessagesToRetry: async () => {
+      const { messageId } = await aInbound();
+      await unwrap(db)
+        .update(messages)
+        .set({ status: 'new', createdAt: new Date(Date.now() - 3_600_000) })
+        .where(eq(messages.id, messageId));
+      // cross-tenant by design (recovery): every row carries its own tenant.
+      const rows = await repos.mailSyncRepo.newMessagesToRetry(asSystem(db), new Date(), 5000);
+      expect(rows.find((r) => r.id === messageId)?.tenantId).toBe(a.id);
     },
     setMailboxActive: async () => {
       const { mailboxId } = await aMailbox();
@@ -1085,7 +1108,7 @@ async function aMailbox() {
       kind: 'outlook',
       status: 'connected',
       displayName: 'A Outlook',
-      config: { directoryId: 'dir-a' },
+      config: { directoryId: `dir-a-${newTraceId()}`, verifiedDomains: ['a.test'] },
     })
     .returning({ id: connections.id });
   const [box] = await unwrap(db)

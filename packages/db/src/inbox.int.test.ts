@@ -111,7 +111,7 @@ describe('storeInbound', () => {
     const first = await repo.storeInbound(t.scope, input);
     const again = await repo.storeInbound(t.scope, { ...input, subject: 'changed' });
     expect(first.created).toBe(true);
-    expect(again).toEqual({ id: first.id, created: false });
+    expect(again).toMatchObject({ id: first.id, created: false, status: 'new' });
     const rows = await unwrap(db).select().from(messages).where(eq(messages.externalId, input.externalId));
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
@@ -325,5 +325,86 @@ describe('sorting by a person', () => {
     const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Waiting' }));
     await repo.applyProcessing(t.scope, id, { status: 'new', processingError: 'Waiting for AI' });
     expect((await repo.needsReview(t.scope)).find((m) => m.id === id)).toMatchObject({ status: 'new' });
+  });
+});
+
+describe('review fixes (B52)', () => {
+  it('an email reaching two mailboxes is stored twice but processed once', async () => {
+    const [second] = await unwrap(db)
+      .insert(connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Second mailbox' })
+      .returning({ id: connections.id });
+    const internetMessageId = `<${newTraceId()}@bluewave.in>`;
+    const first = await repo.storeInbound(t.scope, inbound({ internetMessageId }));
+    const copy = await repo.storeInbound(t.scope, inbound({ internetMessageId, connectionId: second!.id }));
+    expect(first).toMatchObject({ created: true, duplicate: false, status: 'new' });
+    expect(copy).toMatchObject({ created: true, duplicate: true, status: 'ignored' });
+    expect((await repo.messageDetail(t.scope, copy.id))!).toMatchObject({
+      ignoredReason: 'duplicate',
+      classification: 'other',
+    });
+    // The same copy delivered again is a plain repeat, still marked as the duplicate.
+    expect(
+      await repo.storeInbound(
+        t.scope,
+        inbound({ internetMessageId, connectionId: second!.id, externalId: 'x' }),
+      ),
+    ).toMatchObject({
+      duplicate: true,
+    });
+  });
+
+  it('a repeat reports the stored status, so a message never processed is queued again', async () => {
+    const input = inbound();
+    await repo.storeInbound(t.scope, input);
+    expect(await repo.storeInbound(t.scope, input)).toMatchObject({ created: false, status: 'new' });
+  });
+
+  it('processing writes only while the message is new: a person who linked it first wins', async () => {
+    const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Race' }));
+    await repo.linkManually(t.scope, { messageId: id, shipmentId: s1, userId: t.owner.id, now });
+    const written = await repo.applyProcessing(
+      t.scope,
+      id,
+      { status: 'needs_review', shipmentId: null },
+      undefined,
+      { onlyIfNew: true },
+    );
+    expect(written).toBe(false);
+    expect((await repo.messageDetail(t.scope, id))!).toMatchObject({ status: 'processed', shipmentId: s1 });
+  });
+
+  it('timeline events are written once per email, shipment and kind', async () => {
+    const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Twice' }));
+    const result = { status: 'processed' as const, shipmentId: s2, linkMethod: 'reference_match' as const };
+    const event = { title: 'Twice', alsoMentioned: [s1], occurredAt: now };
+    await repo.applyProcessing(t.scope, id, result, event);
+    await repo.applyProcessing(t.scope, id, result, event);
+    expect(
+      await unwrap(db).select().from(shipmentEvents).where(eq(shipmentEvents.messageId, id)),
+    ).toHaveLength(2);
+  });
+
+  it('relinking moves the email off the wrong shipment timeline', async () => {
+    const { id } = await repo.storeInbound(t.scope, inbound({ subject: 'Wrong first' }));
+    await repo.applyProcessing(
+      t.scope,
+      id,
+      { status: 'processed', shipmentId: s1, linkMethod: 'ai' },
+      {
+        title: 'Wrong first',
+        alsoMentioned: [],
+        occurredAt: now,
+      },
+    );
+    await repo.linkManually(t.scope, { messageId: id, shipmentId: s2, userId: t.owner.id, now });
+    const events = await unwrap(db).select().from(shipmentEvents).where(eq(shipmentEvents.messageId, id));
+    expect(events.map((e) => [e.shipmentId, e.kind])).toEqual([[s2, 'email_linked']]);
+  });
+
+  it('link candidates say which belong to the sender', async () => {
+    const rows = await repo.linkCandidates(t.scope, { organizationId: customerId, since: new Date(0) });
+    expect(rows.find((r) => r.shipmentId === s2)?.ownOrganization).toBe(true);
+    expect(rows.find((r) => r.shipmentId === s1)?.ownOrganization).toBe(false);
   });
 });

@@ -344,6 +344,33 @@ describe('approveApproval', () => {
   });
 });
 
+describe('draft-only and internal decisions (B52)', () => {
+  it('a link approval still applies in draft-only mode: nothing leaves the building', async () => {
+    const other = await createTestTenant(db);
+    await unwrap(db)
+      .insert(tenantCrew)
+      .values({ tenantId: other.id, roleKey: 'operations_coordinator', enabled: true, mode: 'draft_only' })
+      .onConflictDoUpdate({ target: [tenantCrew.tenantId, tenantCrew.roleKey], set: { mode: 'draft_only' } });
+    const messageId = '0b6f2a1e-4c3d-4e5f-9a8b-7c6d5e4f3a2b';
+    const shipmentId = '1c7e3b2f-5d4e-4f6a-8b9c-8d7e6f5a4b3c';
+    const { id } = await repo.createApproval(
+      other.scope,
+      {
+        crewRoleKey: 'operations_coordinator',
+        kind: 'link_message',
+        title: 'Which shipment?',
+        payload: { messageId, candidateShipmentIds: [shipmentId], chosenShipmentId: shipmentId },
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    const owner = { id: other.owner.id, name: 'Owner', role: 'owner' as const, approvalLimitMinor: null };
+    expect(
+      await repo.approveApproval(other.scope, { id, user: owner, rules: DEFAULT_RULES, now, timeZone: TZ }),
+    ).toMatchObject({ ok: true, status: 'approved' });
+  });
+});
+
 describe('rejectApproval and cancelApproval', () => {
   it('needs a note for "Other", stores the reason, and refuses decided approvals', async () => {
     const { id } = await quoteApproval(1000);

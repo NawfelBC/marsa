@@ -154,6 +154,18 @@ export default async function EmailPage({
                   )}
                 </Stack>
               </Card>
+              {m.ingestNotes.length > 0 ? (
+                <Card as="section" aria-label="Not stored">
+                  <Stack gap={6}>
+                    <span className="m-label">Not stored</span>
+                    {m.ingestNotes.map((n) => (
+                      <p key={n} className="m-desc" style={{ margin: 0 }}>
+                        {n}
+                      </p>
+                    ))}
+                  </Stack>
+                </Card>
+              ) : null}
               {m.attachments.length > 0 ? (
                 <Card as="section" aria-label="Attachments">
                   <Stack gap={8}>

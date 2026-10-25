@@ -101,8 +101,16 @@ export class GraphMailboxReader implements MailboxReader {
     }
   }
 
-  async listNewMessages(cursor: string | null): Promise<Result<MailboxPage, IntegrationError>> {
-    let url = cursor ?? `${this.base}/users/${this.user}/mailFolders/inbox/messages/delta?$select=id`;
+  async listNewMessages(
+    cursor: string | null,
+    options: { since?: Date } = {},
+  ): Promise<Result<MailboxPage, IntegrationError>> {
+    // A first sync reads a window, never years of mail (B52); the delta link then carries on from there.
+    const window = options.since
+      ? `&$filter=${encodeURIComponent(`receivedDateTime ge ${options.since.toISOString()}`)}`
+      : '';
+    let url =
+      cursor ?? `${this.base}/users/${this.user}/mailFolders/inbox/messages/delta?$select=id${window}`;
     const ids: string[] = [];
     const maxPages = this.config.maxPages ?? 5;
     for (let page = 0; page < maxPages; page++) {
@@ -144,7 +152,12 @@ export class GraphMailboxReader implements MailboxReader {
       );
       if (!r.ok) return r;
       if (r.value.status === 404) continue; // deleted in Outlook before we read it (edge case 15)
-      if (!r.value.ok) return err(httpError('Microsoft Graph', r.value.status, await r.value.text()));
+      if (!r.value.ok) {
+        const error = httpError('Microsoft Graph', r.value.status, await r.value.text());
+        // A message Graph refuses to read (an odd item type) must not block the mailbox; outages retry.
+        if (error.retryable || error.kind === 'not_configured') return err(error);
+        continue;
+      }
       const raw = await r.value.text();
       messages.push(toInbound(JSON.parse(raw) as GraphMessage, raw));
     }

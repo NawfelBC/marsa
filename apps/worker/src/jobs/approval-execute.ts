@@ -1,4 +1,9 @@
-import { outboundMessages, parsePayload, type MessageDraft } from '@marsa/core/approval-kinds';
+import {
+  EXTERNAL_KINDS,
+  outboundMessages,
+  parsePayload,
+  type MessageDraft,
+} from '@marsa/core/approval-kinds';
 import type { Clock } from '@marsa/core/clock';
 import {
   approvalsRepo,
@@ -122,7 +127,10 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
     const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, approval.crewRoleKey));
     try {
       // 04 §5: the crew member's mode at the moment of sending decides, not the one at approval.
-      const mode = await tenantsRepo.crewMode(scope, approval.crewRoleKey);
+      // Only what leaves the building depends on the mode; an internal decision (a link) always applies.
+      const mode = EXTERNAL_KINDS.includes(approval.kind)
+        ? await tenantsRepo.crewMode(scope, approval.crewRoleKey)
+        : 'normal';
       if (mode === 'draft_only') {
         await approvalsRepo.markCopiedAtExecution(scope, approval.id, deps.clock.now());
         deps.log.info({ event: 'approval.execute.copied', approvalId: approval.id });

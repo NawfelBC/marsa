@@ -39,6 +39,7 @@ import { z } from 'zod';
 export const SYNC_JOB = 'mail.sync' satisfies JobName;
 export const RENEW_JOB = 'graph.subscriptions_renew' satisfies JobName;
 export const BATCH_JOB = 'mail.batch_summary' satisfies JobName;
+export const RECOVER_MESSAGES_JOB = 'messages.recover' satisfies JobName;
 
 type Send = (
   job: JobName,
@@ -86,10 +87,24 @@ export function mailSyncJob(deps: MailDeps) {
   };
 }
 
+/** How far back the first sync of a mailbox reads (B52): recent mail, never years of it. */
+export const INITIAL_SYNC_DAYS = 7;
+
 export async function syncMailbox(deps: MailDeps, mailboxId: string, tenantId: string, traceId: string) {
   const scope = forTenant(deps.db, systemContext(tenantId, traceId, 'operations_coordinator'));
   const row = await mailSyncRepo.mailboxForSync(scope, mailboxId);
   if (!row || !row.mailbox.isActive || row.connection.status !== 'connected') return;
+  // A server without the provider's app credentials is the operator's to fix, not the client's: their
+  // connection is not marked broken and they are not told to reconnect (B52).
+  const serverReady =
+    deps.readerFor !== undefined ||
+    (row.connection.kind === 'outlook'
+      ? deps.graphTokens !== null
+      : Boolean(deps.env.GOOGLE_CLIENT_ID && deps.env.GOOGLE_CLIENT_SECRET));
+  if (!serverReady) {
+    deps.log.warn({ event: 'mail.server_not_configured', kind: row.connection.kind, mailboxId });
+    return;
+  }
   const reader =
     deps.readerFor?.({ address: row.mailbox.address, kind: row.connection.kind }) ??
     (() => {
@@ -107,38 +122,67 @@ export async function syncMailbox(deps: MailDeps, mailboxId: string, tenantId: s
     return;
   }
 
-  let cursor = row.mailbox.syncCursor;
-  let page = await reader.listNewMessages(cursor);
+  try {
+    await readPage(deps, scope, row, reader, tenantId, traceId);
+  } catch (error) {
+    // Visible in Settings › Connections, not only in the logs; the queue retries.
+    await mailSyncRepo.markSyncError(scope, mailboxId, {
+      message: error instanceof Error ? error.message : String(error),
+      connectionBroken: false,
+      at: deps.clock.now(),
+    });
+    throw error;
+  }
+}
+
+async function readPage(
+  deps: MailDeps,
+  scope: ReturnType<typeof forTenant>,
+  row: NonNullable<Awaited<ReturnType<typeof mailSyncRepo.mailboxForSync>>>,
+  reader: MailboxReader,
+  tenantId: string,
+  traceId: string,
+) {
+  const mailboxId = row.mailbox.id;
+  const now = deps.clock.now();
+  // First sync: the last few days. An expired cursor: since the last successful sync, a day of margin.
+  const window = (lastSyncAt: Date | null) =>
+    new Date(
+      (lastSyncAt?.getTime() ?? now.getTime() - INITIAL_SYNC_DAYS * 86_400_000) -
+        (lastSyncAt ? 86_400_000 : 0),
+    );
+  let page = await reader.listNewMessages(row.mailbox.syncCursor, {
+    since: row.mailbox.syncCursor ? undefined : window(null),
+  });
   if (!page.ok && page.error.kind === 'cursor_expired') {
-    // Start over: the provider forgot our position; stored messages are not stored again.
+    // Start over for the window: the provider forgot our position; stored messages are not stored again.
     await mailSyncRepo.resetCursor(scope, mailboxId);
-    cursor = null;
-    page = await reader.listNewMessages(null);
+    page = await reader.listNewMessages(null, { since: window(row.mailbox.lastSyncAt) });
   }
   if (!page.ok) {
     if (page.error.kind === 'not_configured') {
       await broken(deps, scope, mailboxId, page.error.message, traceId);
       return;
     }
-    await mailSyncRepo.markSyncError(scope, mailboxId, {
-      message: page.error.message,
-      connectionBroken: false,
-      at: deps.clock.now(),
-    });
     // Retryable: the queue tries again; the cron would anyway in 2 minutes.
     throw new Error(page.error.message);
   }
 
   const created: string[] = [];
   for (const email of page.value.messages) {
-    const stored = await ingestEmail(
-      { scope, storage: deps.storage, reader },
-      { connectionId: row.connection.id, mailboxId },
-      email,
-    );
-    if (!stored.created) continue;
-    created.push(stored.id);
-    await deps.send(MESSAGE_RECEIVED, { messageId: stored.id, tenantId, traceId });
+    // Already stored (a resync, a second notification): no download, but still processed if it is new.
+    const known = await inboxRepo.existingMessage(scope, row.connection.id, email.externalId);
+    const stored = known
+      ? { id: known.id, created: false, duplicate: known.ignoredReason === 'duplicate', status: known.status }
+      : await ingestEmail(
+          { scope, storage: deps.storage, reader },
+          { connectionId: row.connection.id, mailboxId },
+          email,
+        );
+    if (stored.created && !stored.duplicate) created.push(stored.id);
+    // Every stored message still `new` is queued, not only those stored now: a sync interrupted between
+    // storing and queueing leaves none behind (10-testing §5 edge case 12).
+    if (stored.status === 'new') await queueProcessing(deps, stored.id, tenantId, traceId);
   }
   // The cursor moves only after every message of the page is stored (step 1).
   await mailSyncRepo.saveSyncResult(scope, mailboxId, {
@@ -150,6 +194,36 @@ export async function syncMailbox(deps: MailDeps, mailboxId: string, tenantId: s
   }
   if (page.value.more) await deps.send(SYNC_JOB, { mailboxId, tenantId, traceId });
   deps.log.info({ event: 'mail.synced', mailboxId, stored: created.length, more: page.value.more });
+}
+
+/** One queued processing per message at a time (a 5-minute singleton window). */
+export async function queueProcessing(
+  deps: Pick<MailDeps, 'send'>,
+  messageId: string,
+  tenantId: string,
+  traceId: string,
+) {
+  await deps.send(
+    MESSAGE_RECEIVED,
+    { messageId, tenantId, traceId },
+    { singletonKey: `message:${messageId}`, singletonSeconds: 300 },
+  );
+}
+
+// ---------- messages.recover (every 10 minutes) ----------
+
+/** Messages still `new` this long after being stored are queued again (B52). */
+const STUCK_NEW_MS = 10 * 60_000;
+
+export function messagesRecoverJob(deps: Pick<MailDeps, 'system' | 'clock' | 'send' | 'log'>) {
+  return async (): Promise<void> => {
+    const stuck = await mailSyncRepo.newMessagesToRetry(
+      deps.system(),
+      new Date(deps.clock.now().getTime() - STUCK_NEW_MS),
+    );
+    for (const m of stuck) await queueProcessing(deps, m.id, m.tenantId, newTraceId());
+    if (stuck.length > 0) deps.log.warn({ event: 'messages.recover.requeued', count: stuck.length });
+  };
 }
 
 const MESSAGE_RECEIVED = 'message.received' satisfies JobName;

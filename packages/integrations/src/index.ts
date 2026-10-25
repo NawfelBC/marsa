@@ -21,7 +21,11 @@ export {
   adminConsentUrl,
   GraphTokenProvider,
   graphClientState,
+  redeemSignIn,
+  signInUrl,
+  verifiedDomains,
   verifyGraphClientState,
+  type VerifiedSignIn,
 } from './inbound/graph-auth';
 export { createSubscription, renewSubscription, SUBSCRIPTION_LIFETIME_MS } from './inbound/graph';
 export { ingestEmail, type IngestDeps, type IngestTarget } from './inbound/ingest';

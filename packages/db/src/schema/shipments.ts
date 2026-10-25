@@ -150,6 +150,10 @@ export const shipmentEvents = pgTable(
   },
   (t) => [
     index('shipment_events_shipment_idx').on(t.tenantId, t.shipmentId, t.occurredAt),
+    // One event of a kind per email and shipment, however often processing runs (02 §4.5).
+    uniqueIndex('shipment_events_message_uq')
+      .on(t.tenantId, t.messageId, t.shipmentId, t.kind)
+      .where(sql`${t.messageId} is not null`),
     enumCheck('shipment_events_kind_check', t.kind, SHIPMENT_EVENT_KINDS),
     enumCheck('shipment_events_actor_check', t.actorType, ACTOR_TYPES),
   ],

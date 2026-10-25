@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
 import { fixedClock } from '@marsa/core/clock';
 import { err, ok } from '@marsa/core/result';
@@ -11,7 +12,13 @@ import { createLogger } from '@marsa/observability';
 import { and, eq } from 'drizzle-orm';
 import type { Job } from 'pg-boss';
 import { afterAll, describe, expect, it } from 'vitest';
-import { batchSummaryJob, mailSyncJob, syncMailbox, type MailDeps } from './jobs/mail-sync';
+import {
+  batchSummaryJob,
+  mailSyncJob,
+  messagesRecoverJob,
+  syncMailbox,
+  type MailDeps,
+} from './jobs/mail-sync';
 
 // mail.sync (02 §3.1 step 1, M5 gate): stores each message once however often it is delivered, queues
 // the Operations Coordinator, moves the cursor only after the batch, starts over on an expired cursor,
@@ -61,7 +68,7 @@ async function setup(status: 'connected' | 'error' = 'connected') {
       kind: 'outlook',
       status,
       displayName: 'Microsoft 365',
-      config: { directoryId: '7f0c6c7e-0000-4000-8000-000000000001' },
+      config: { directoryId: randomUUID(), verifiedDomains: ['sync.test'] },
     })
     .returning({ id: schema.connections.id });
   const [box] = await rawDb(db)
@@ -127,7 +134,9 @@ describe('mail.sync', () => {
     const { d, sent } = deps(reader);
     for (let i = 0; i < 3; i++) await syncMailbox(d, s.mailboxId, s.tenantId, newTraceId());
     expect(await messagesOf(s.tenantId)).toHaveLength(2);
-    expect(sent.filter((x) => x.name === 'message.received')).toHaveLength(2);
+    // Queued on every run while still `new` (a singleton key dedupes them in the queue): never lost.
+    const queued = sent.filter((x) => x.name === 'message.received');
+    expect(new Set(queued.map((x) => x.payload.messageId)).size).toBe(2);
     expect(sent.filter((x) => x.name === 'mail.batch_summary')).toHaveLength(1);
     // The cursor moved after the first batch and was used by the next runs.
     expect(reader.cursors).toEqual([null, 'delta-2', 'delta-2']);
@@ -242,5 +251,48 @@ describe('mail.sync', () => {
       actorRoleKey: 'operations_coordinator',
       summary: 'Operations Coordinator linked 2 emails · 1 shipment updated',
     });
+  });
+
+  it('a message stored before a crash but never queued is queued by the next sync (edge case 12)', async () => {
+    const s = await setup();
+    const reader = staticReader([email('crash-1')]);
+    const first = deps(reader);
+    first.d.send = async (name) => {
+      if (name === 'message.received') throw new Error('worker killed');
+    };
+    await expect(syncMailbox(first.d, s.mailboxId, s.tenantId, newTraceId())).rejects.toThrow(
+      'worker killed',
+    );
+    expect(await messagesOf(s.tenantId)).toHaveLength(1);
+    const second = deps(reader);
+    await syncMailbox(second.d, s.mailboxId, s.tenantId, newTraceId());
+    expect(second.sent.filter((x) => x.name === 'message.received')).toHaveLength(1);
+    expect(await messagesOf(s.tenantId)).toHaveLength(1);
+  });
+
+  it('the recovery job queues messages left new, never those waiting for the AI', async () => {
+    const s = await setup();
+    await syncMailbox(deps(staticReader([email('old-1')])).d, s.mailboxId, s.tenantId, newTraceId());
+    await rawDb(db)
+      .update(schema.messages)
+      .set({ createdAt: new Date(Date.now() - 3_600_000) })
+      .where(eq(schema.messages.tenantId, s.tenantId));
+    const { d, sent } = deps(null);
+    await messagesRecoverJob({ ...d, clock: fixedClock(new Date()) })();
+    const [m] = await messagesOf(s.tenantId);
+    expect(sent.some((x) => x.name === 'message.received' && x.payload.messageId === m!.id)).toBe(true);
+  });
+
+  it('a server without the Microsoft app is the operator’s problem: the client is not told to reconnect', async () => {
+    const s = await setup();
+    const { d, notified } = deps(null);
+    d.readerFor = undefined;
+    await syncMailbox(d, s.mailboxId, s.tenantId, newTraceId());
+    const [conn] = await rawDb(db)
+      .select()
+      .from(schema.connections)
+      .where(eq(schema.connections.id, s.connectionId));
+    expect(conn!.status).toBe('connected');
+    expect(notified).toEqual([]);
   });
 });

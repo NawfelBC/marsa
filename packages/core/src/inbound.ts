@@ -61,9 +61,37 @@ export function isAutoReply(headers: Headers, subject: string | null): boolean {
   );
 }
 
-/** A newsletter: a List-Unsubscribe header and no reference numbers in it (rule 2). */
+/** A newsletter or bulk mail: List-Unsubscribe or Precedence bulk/junk, and no reference in it (rule 2). */
 export function isNewsletter(headers: Headers, referenceCount: number): boolean {
-  return Boolean(header(headers, 'List-Unsubscribe')) && referenceCount === 0;
+  const precedence = header(headers, 'Precedence')?.toLowerCase();
+  const bulk = Boolean(header(headers, 'List-Unsubscribe')) || precedence === 'bulk' || precedence === 'junk';
+  return bulk && referenceCount === 0;
+}
+
+/**
+ * A delivery failure notice (NDR, 10-testing §5 edge case 6): from the mail system, or with its
+ * subjects. Ignored, never treated as a reply, never chased.
+ */
+export function isDeliveryFailure(from: string | null, subject: string | null): boolean {
+  const local = (from ?? '').toLowerCase().split('@')[0] ?? '';
+  if (
+    [
+      'mailer-daemon',
+      'postmaster',
+      'mail-daemon',
+      'microsoftexchange329e71ec88ae4615bbc36ab6ce41109e',
+    ].includes(local)
+  ) {
+    return true;
+  }
+  return /^\s*(undeliverable|undelivered mail|delivery status notification|delivery has failed|mail delivery failed|returned mail|failure notice|message not delivered)\b/i.test(
+    subject ?? '',
+  );
+}
+
+/** Marsa's own email arriving in a synced mailbox (it was cc'd there): it carries our header. */
+export function isSentByMarsa(headers: Headers): boolean {
+  return Boolean(header(headers, 'x-marsa-approval-id'));
 }
 
 export interface AttachmentInfo {
@@ -100,9 +128,12 @@ export function attachmentHandling(
   return 'store';
 }
 
-/** AI input limit for a message body (06 §10: the first 8,000 characters); flags the truncation. */
+/**
+ * AI input limit for a message body (06 §10: the first 8,000 characters). A longer body is cut and the
+ * cut is said in the text the AI reads (edge case 8), so it never mistakes a fragment for the whole.
+ */
 export function truncateForAi(body: string, max = 8000): { text: string; truncated: boolean } {
-  return body.length <= max
-    ? { text: body, truncated: false }
-    : { text: body.slice(0, max), truncated: true };
+  if (body.length <= max) return { text: body, truncated: false };
+  const note = `\n[Message truncated: ${body.length.toLocaleString('en-US')} characters in total]`;
+  return { text: `${body.slice(0, max - note.length)}${note}`, truncated: true };
 }

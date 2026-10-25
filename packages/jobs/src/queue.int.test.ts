@@ -48,6 +48,15 @@ describe('queue', () => {
     expect(await queue.cancel('eval.run', [id!])).toBe(0);
   });
 
+  it('passes a priority only when given, so a person’s job runs before housekeeping', async () => {
+    const ctx = { traceId: '01JBX4T7QK2Z9P8M7N6V5C4D3E', tenantId: TENANT };
+    const plain = await runWithContext(ctx, () => queue.send('eval.run', { suite: 'a' }));
+    const urgent = await runWithContext(ctx, () => queue.send('eval.run', { suite: 'b' }, { priority: 10 }));
+    expect((await admin.getJobById('eval.run', plain!))?.priority).toBe(0);
+    expect((await admin.getJobById('eval.run', urgent!))?.priority).toBe(10);
+    await queue.cancel('eval.run', [plain!, urgent!]);
+  });
+
   it('a new trace links back to the trace that caused it', () => {
     const ctx = runWithContext({ traceId: '01JBX4T7QK2Z9P8M7N6V5C4D3E', tenantId: TENANT }, () =>
       jobContext({ newTrace: { traceId: '01JBX4T7QK2Z9P8M7N6V5C4D3F', causedByTraceId: 'old' } }),

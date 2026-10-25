@@ -33,6 +33,8 @@ export interface InboundMessageInput {
   receivedAt: Date;
   headers: Record<string, string>;
   rawStorageKey: string | null;
+  /** What ingestion could not do (an attachment that failed to download). */
+  ingestNotes?: string[];
 }
 
 /** An attachment already put in storage, under a key derived from the message and the file, so a retried sync puts the same key. */
@@ -44,22 +46,60 @@ export interface StoredAttachment {
   sha256: string;
 }
 
+export interface StoredMessage {
+  id: string;
+  created: boolean;
+  /** The same email already arrived through another mailbox (cc'd to ops@ and quotes@): kept, ignored. */
+  duplicate: boolean;
+  /** The stored row's status: a repeat still `new` must be processed (an interrupted sync, B52). */
+  status: MessageStatus;
+}
+
 /**
  * Stores an inbound message once, with its attachments in the same transaction (unique on tenant,
- * connection, external id: webhook and polling may both deliver it, 02 §3.1 edge case 1). `created` is
- * false for a repeat, whose attachments are not written again.
+ * connection, external id: webhook and polling may both deliver it, 02 §3.1 edge case 1). A copy of an
+ * email already stored from another mailbox (same Message-ID) is kept for the record but ignored as
+ * `duplicate`, so it is processed once. A repeat returns `created: false` and the stored status.
  */
 export async function storeInbound(
   scope: TenantDb,
   input: InboundMessageInput,
   attachments: StoredAttachment[] = [],
-): Promise<{ id: string; created: boolean }> {
+): Promise<StoredMessage> {
   return inTransaction(scope, async (tx) => {
+    let duplicate = false;
+    if (input.internetMessageId) {
+      // Serialises copies of one email arriving through two mailboxes at the same time.
+      await unwrap(tx).execute(
+        sql`select pg_advisory_xact_lock(hashtext(${`message:${tx.tenantId}:${input.internetMessageId}`}))`,
+      );
+      const [first] = await unwrap(tx)
+        .select({ id: messages.id })
+        .from(messages)
+        .where(
+          tenantWhere(
+            tx,
+            messages.tenantId,
+            eq(messages.direction, 'inbound'),
+            eq(messages.internetMessageId, input.internetMessageId),
+            or(ne(messages.connectionId, input.connectionId), ne(messages.externalId, input.externalId)),
+          ),
+        )
+        .limit(1);
+      duplicate = Boolean(first);
+    }
     const [row] = await unwrap(tx)
       .insert(messages)
-      .values({ ...input, tenantId: tx.tenantId, direction: 'inbound', status: 'new' })
+      .values({
+        ...input,
+        tenantId: tx.tenantId,
+        direction: 'inbound',
+        status: duplicate ? 'ignored' : 'new',
+        ignoredReason: duplicate ? 'duplicate' : null,
+        classification: duplicate ? 'other' : null,
+      })
       .onConflictDoNothing({ target: [messages.tenantId, messages.connectionId, messages.externalId] })
-      .returning({ id: messages.id });
+      .returning({ id: messages.id, status: messages.status });
     if (row) {
       if (attachments.length > 0) {
         await unwrap(tx)
@@ -75,22 +115,33 @@ export async function storeInbound(
           // A key already written belongs to this message from an earlier, interrupted attempt.
           .onConflictDoNothing({ target: files.storageKey });
       }
-      return { id: row.id, created: true };
+      return { id: row.id, created: true, duplicate, status: row.status };
     }
-    const [existing] = await unwrap(tx)
-      .select({ id: messages.id })
-      .from(messages)
-      .where(
-        tenantWhere(
-          tx,
-          messages.tenantId,
-          eq(messages.connectionId, input.connectionId),
-          eq(messages.externalId, input.externalId),
-        ),
-      )
-      .limit(1);
-    return { id: existing!.id, created: false };
+    const existing = await existingMessage(tx, input.connectionId, input.externalId);
+    return {
+      id: existing!.id,
+      created: false,
+      duplicate: existing!.ignoredReason === 'duplicate',
+      status: existing!.status,
+    };
   });
+}
+
+/** A message already stored for this mailbox connection (sync skips downloading its attachments again). */
+export async function existingMessage(scope: TenantDb, connectionId: string, externalId: string) {
+  const [row] = await unwrap(scope)
+    .select({ id: messages.id, status: messages.status, ignoredReason: messages.ignoredReason })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.connectionId, connectionId),
+        eq(messages.externalId, externalId),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
 }
 
 export async function attachFile(
@@ -196,14 +247,21 @@ export async function linkCandidates(scope: TenantDb, input: { organizationId: s
       mode: shipments.mode,
       eta: shipments.eta,
       keyRefs: shipments.refsNormalized,
+      /** The sender's organization is a party of this shipment (an AI pick of another one is never auto-accepted). */
+      ownOrganization: input.organizationId
+        ? sql<boolean>`coalesce(${shipments.customerId} = ${input.organizationId} or ${shipments.shipperId} = ${input.organizationId} or ${shipments.consigneeId} = ${input.organizationId}, false)`
+        : sql<boolean>`false`,
     })
     .from(shipments)
     .leftJoin(organizations, eq(organizations.id, shipments.customerId))
     .where(tenantWhere(scope, shipments.tenantId, open))
     .orderBy(
-      input.organizationId
-        ? sql`case when ${shipments.customerId} = ${input.organizationId} or ${shipments.shipperId} = ${input.organizationId} or ${shipments.consigneeId} = ${input.organizationId} then 0 else 1 end`
-        : sql`0`,
+      // A bare constant would be read as a column position: without a sender, recency alone orders.
+      ...(input.organizationId
+        ? [
+            sql`case when ${shipments.customerId} = ${input.organizationId} or ${shipments.shipperId} = ${input.organizationId} or ${shipments.consigneeId} = ${input.organizationId} then 0 else 1 end`,
+          ]
+        : []),
       desc(shipments.updatedAt),
     )
     .limit(10);
@@ -286,49 +344,62 @@ export interface ProcessingResult {
   aiCallIds?: string[];
 }
 
-/** Writes the outcome; a linked message also gets its timeline event (step 8). Once per message. */
+/**
+ * Writes the outcome; a linked message also gets its timeline events (step 8). With `onlyIfNew` (the
+ * pipeline), nothing is written unless the message is still `new`: a person who linked it meanwhile, or
+ * a second run of the same job, wins. False when nothing was written. Events are unique per email,
+ * shipment and kind (02 §4.5).
+ */
 export async function applyProcessing(
   scope: TenantDb,
   id: string,
   result: ProcessingResult,
   event?: { title: string; alsoMentioned: string[]; occurredAt: Date },
-): Promise<void> {
-  await unwrap(scope)
-    .update(messages)
-    .set(result)
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.id, id)));
-  if (!event || !result.shipmentId) return;
-  const existing = await unwrap(scope)
-    .select({ id: shipmentEvents.id })
-    .from(shipmentEvents)
-    .where(tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.messageId, id)))
-    .limit(1);
-  if (existing.length > 0) return;
-  await unwrap(scope)
-    .insert(shipmentEvents)
-    .values([
-      {
-        tenantId: scope.tenantId,
-        shipmentId: result.shipmentId,
-        kind: 'email_linked',
-        title: event.title,
-        actorType: 'crew',
-        actorRoleKey: 'operations_coordinator',
-        messageId: id,
-        occurredAt: event.occurredAt,
-      },
-      // An email that also names other shipments leaves an event on them (02 §3.1 edge case 2).
-      ...event.alsoMentioned.map((shipmentId) => ({
-        tenantId: scope.tenantId,
-        shipmentId,
-        kind: 'also_mentioned' as const,
-        title: `Also mentioned in an email: ${event.title}`,
-        actorType: 'crew' as const,
-        actorRoleKey: 'operations_coordinator' as const,
-        messageId: id,
-        occurredAt: event.occurredAt,
-      })),
-    ]);
+  options: { onlyIfNew?: boolean } = {},
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const rows = await unwrap(tx)
+      .update(messages)
+      .set(result)
+      .where(
+        tenantWhere(
+          tx,
+          messages.tenantId,
+          eq(messages.id, id),
+          options.onlyIfNew ? eq(messages.status, 'new') : undefined,
+        ),
+      )
+      .returning({ id: messages.id });
+    if (rows.length === 0) return false;
+    if (!event || !result.shipmentId) return true;
+    await unwrap(tx)
+      .insert(shipmentEvents)
+      .values([
+        {
+          tenantId: tx.tenantId,
+          shipmentId: result.shipmentId,
+          kind: 'email_linked',
+          title: event.title,
+          actorType: 'crew',
+          actorRoleKey: 'operations_coordinator',
+          messageId: id,
+          occurredAt: event.occurredAt,
+        },
+        // An email that also names other shipments leaves an event on them (02 §3.1 edge case 2).
+        ...event.alsoMentioned.map((shipmentId) => ({
+          tenantId: tx.tenantId,
+          shipmentId,
+          kind: 'also_mentioned' as const,
+          title: `Also mentioned in an email: ${event.title}`,
+          actorType: 'crew' as const,
+          actorRoleKey: 'operations_coordinator' as const,
+          messageId: id,
+          occurredAt: event.occurredAt,
+        })),
+      ])
+      .onConflictDoNothing();
+    return true;
+  });
 }
 
 /**
@@ -389,6 +460,7 @@ export async function messageDetail(scope: TenantDb, id: string) {
       status: messages.status,
       ignoredReason: messages.ignoredReason,
       processingError: messages.processingError,
+      ingestNotes: messages.ingestNotes,
       linkMethod: messages.linkMethod,
       organizationId: messages.organizationId,
       organizationName: organizations.name,
@@ -487,6 +559,20 @@ export async function linkManually(
       .set({ shipmentId: shipment.id, linkMethod: 'manual', linkConfidence: 1, status: 'processed' })
       .where(tenantWhere(tx, messages.tenantId, eq(messages.id, message.id)));
     await cancelLinkApproval(tx, message.id, `Linked by a person to ${shipment.ref}`);
+    if (message.shipmentId) {
+      // Relinked: the email leaves the wrong shipment's timeline.
+      await unwrap(tx)
+        .delete(shipmentEvents)
+        .where(
+          tenantWhere(
+            tx,
+            shipmentEvents.tenantId,
+            eq(shipmentEvents.messageId, message.id),
+            eq(shipmentEvents.shipmentId, message.shipmentId),
+            eq(shipmentEvents.kind, 'email_linked'),
+          ),
+        );
+    }
     const title = message.subject?.trim() || '(no subject)';
     await unwrap(tx).insert(shipmentEvents).values({
       tenantId: tx.tenantId,

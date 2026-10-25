@@ -45,7 +45,8 @@ async function decider() {
 async function execute(approvalId: string) {
   // A duplicate execution is harmless: the executor claims under a row lock. If queueing fails after the
   // decision committed, the recovery job queues it again (approvals.recover).
-  await queue().send('approval.execute', { approvalId });
+  // Someone is watching "Sending…": this goes before any recovery or housekeeping work.
+  await queue().send('approval.execute', { approvalId }, { priority: 10 });
 }
 
 export const approveAction = tracedAction(

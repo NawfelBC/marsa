@@ -3,9 +3,11 @@ import {
   attachmentHandling,
   emailDomain,
   isAutoReply,
+  isDeliveryFailure,
   isFreeMailDomain,
   isNewsletter,
   isNoiseAttachment,
+  isSentByMarsa,
   truncateForAi,
 } from './inbound';
 
@@ -75,5 +77,35 @@ describe('truncateForAi (edge case 8)', () => {
     const long = truncateForAi('x'.repeat(9000));
     expect(long.text).toHaveLength(8000);
     expect(long.truncated).toBe(true);
+  });
+});
+
+describe('review fixes (B52)', () => {
+  it.each([
+    ['mailer-daemon@kcs.ae', 'Mail delivery failed', true],
+    ['postmaster@outlook.com', 'Anything', true],
+    ['someone@x.ae', 'Undeliverable: Your quote Q-1190', true],
+    ['someone@x.ae', 'Delivery Status Notification (Failure)', true],
+    ['someone@x.ae', 'Re: delivery schedule', false],
+  ])('isDeliveryFailure(%s, %s)', (from, subject, expected) =>
+    expect(isDeliveryFailure(from, subject)).toBe(expected),
+  );
+
+  it('recognises Marsa’s own email by its header', () => {
+    expect(isSentByMarsa({ 'x-marsa-approval-id': 'a1:0' })).toBe(true);
+    expect(isSentByMarsa({})).toBe(false);
+  });
+
+  it('treats Precedence bulk/junk like a newsletter, unless it carries references', () => {
+    expect(isNewsletter({ Precedence: 'bulk' }, 0)).toBe(true);
+    expect(isNewsletter({ precedence: 'junk' }, 0)).toBe(true);
+    expect(isNewsletter({ Precedence: 'bulk' }, 1)).toBe(false);
+  });
+
+  it('says in the AI text that a long body was cut, within the limit', () => {
+    const { text, truncated } = truncateForAi('x'.repeat(20_000));
+    expect(truncated).toBe(true);
+    expect(text.length).toBeLessThanOrEqual(8000);
+    expect(text).toContain('[Message truncated: 20,000 characters in total]');
   });
 });

@@ -209,3 +209,23 @@ describe('chooseShipment (02 §3.1 step 5)', () => {
     expect(chooseShipment([hit('container', 40)])).toEqual({ decision: 'none' });
   });
 });
+
+describe('review fixes (B52)', () => {
+  it('drops Arabic Outlook reply history', () =>
+    expect(
+      stripQuotedHistory('شكراً، تم الاستلام\nمن: خالد\nتاريخ الإرسال: الأحد\nالحاوية MSCU6612083'),
+    ).toBe('شكراً، تم الاستلام'));
+
+  it('a tenant pattern matching the empty string yields nothing', () =>
+    expect(
+      extractReferences('Hello there', {
+        tenantPrefix: 'KCS',
+        customPatterns: [{ name: 'bad', regex: 'x*', strength: 5 }],
+      }),
+    ).toEqual([]));
+
+  it('caps booking-like tokens', () => {
+    const text = Array.from({ length: 500 }, (_, i) => `AB${String(i).padStart(6, '0')}`).join(' ');
+    expect(bookingTokens(text)).toHaveLength(200);
+  });
+});
