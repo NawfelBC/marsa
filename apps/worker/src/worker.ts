@@ -34,6 +34,12 @@ import {
   SYNC_JOB,
 } from './jobs/mail-sync';
 import { CHECK_JOB, checkDocumentsJob, documentExtractJob, EXTRACT_JOB } from './jobs/documents';
+import {
+  BATCH_JOB as INVOICE_BATCH_JOB,
+  batchReadyJob,
+  INVOICE_JOB,
+  invoiceProcessJob,
+} from './jobs/invoices';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 
 export interface WorkerOptions {
@@ -239,6 +245,19 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[CHECK_JOB].retryLimit },
           checkDocumentsJob({ ...documents, retryLimit: JOBS[CHECK_JOB].retryLimit }),
+        );
+        const invoices = { ...documents, system };
+        handlers[INVOICE_JOB] = wrapHandler(
+          INVOICE_JOB,
+          { log, system },
+          { retryLimit: JOBS[INVOICE_JOB].retryLimit },
+          invoiceProcessJob(invoices),
+        );
+        handlers[INVOICE_BATCH_JOB] = wrapHandler(
+          INVOICE_BATCH_JOB,
+          { log, system },
+          { retryLimit: JOBS[INVOICE_BATCH_JOB].retryLimit, recordSuccess: false },
+          batchReadyJob(invoices),
         );
         handlers[EXECUTE_JOB] = wrapHandler(
           EXECUTE_JOB,

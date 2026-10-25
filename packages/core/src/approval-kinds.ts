@@ -75,6 +75,20 @@ export const PAYLOAD_SCHEMAS = {
   post_supplier_invoice: z.strictObject({
     /** One invoice, or the day's batch of clean invoices (D8); users may remove invoices before approving. */
     invoiceIds: z.array(uuid).min(1, 'The batch is empty'),
+    /**
+     * "Post corrected total" (02 §2.8): post with the total code computed instead of the printed one,
+     * with the person's note. The executor accepts only the arithmetic check's correct total.
+     */
+    corrections: z
+      .array(
+        z.strictObject({
+          invoiceId: uuid,
+          totalMinor: z.number().int(),
+          note: z.string().trim().min(3).max(500),
+        }),
+      )
+      .max(50)
+      .default([]),
   }),
   resolve_mismatch: z.strictObject({
     /** The document to correct, when it is stored (the cross-check names the shipment). */
@@ -194,6 +208,10 @@ export function mergeEdit<K extends ApprovalKind>(
         'Invoices',
         issues,
       );
+      // A corrected total only for invoices still in the approval (the executor checks the amount).
+      merged.corrections = (
+        Array.isArray(e.corrections) ? (e.corrections as Array<{ invoiceId: string }>) : []
+      ).filter((c) => (merged.invoiceIds as string[]).includes(c.invoiceId));
       break;
     case 'bill_unbilled_cost':
       merged.costIds = subsetOf(s.costIds as string[], e.costIds as string[], 'costIds', 'Costs', issues);

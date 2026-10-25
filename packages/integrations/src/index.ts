@@ -40,3 +40,5 @@ export {
   type PreparedFile,
   type PreprocessFailure,
 } from './files/preprocess';
+export { createAccountingAdapter } from './accounting/factory';
+export type { AccountingAdapter, BillLine, PostedBill, SupplierBill } from './accounting/types';

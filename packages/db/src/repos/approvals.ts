@@ -724,7 +724,8 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
       );
     if (accepted && a.shipmentId) await clearMismatchFlag(tx, a.shipmentId, now);
   }
-  if (a.shipmentId && a.kind !== 'link_message') {
+  // Posting a bill is not shipment news; the invoice keeps its own record.
+  if (a.shipmentId && a.kind !== 'link_message' && a.kind !== 'post_supplier_invoice') {
     await unwrap(tx)
       .insert(shipmentEvents)
       .values({
