@@ -191,7 +191,7 @@ export default async function TracePage({ params }: { params: Promise<{ traceId:
     <>
       <PageHead
         eyebrow="Trace"
-        title={<span className="m-mono">{shortTrace(traceId)}</span>}
+        title={<span className="m-mono m-title-mono">{shortTrace(traceId)}</span>}
         sub={
           <span className="m-mono" style={{ overflowWrap: 'anywhere' }}>
             {traceId}

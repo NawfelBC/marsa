@@ -69,3 +69,5 @@ export function pretty(value: unknown): string {
   }
   return JSON.stringify(value, null, 2);
 }
+
+export const ERROR_STATUS_TONE = { open: 'crit', resolved: 'ok', ignored: 'muted' } as const;

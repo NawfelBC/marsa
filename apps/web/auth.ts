@@ -163,7 +163,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   secret: env().AUTH_SECRET,
   providers: providers(),
   logger: {
-    error: (error) => logger().warn({ event: 'auth.error', err: error }),
+    // Auth.js wraps the real failure (a database error in authorize) in `cause.err`; log it too.
+    error: (error) => {
+      const cause = (error as { cause?: { err?: unknown } }).cause?.err;
+      logger().warn({ event: 'auth.error', err: error, ...(cause instanceof Error ? { cause } : {}) });
+    },
     warn: (code) => logger().warn({ event: 'auth.warning', code }),
     debug: () => undefined,
   },

@@ -242,6 +242,7 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
         status: connections.status,
         displayName: connections.displayName,
         lastError: connections.lastError,
+        lastSyncAt: connections.lastSyncAt,
       })
       .from(connections)
       .orderBy(asc(connections.kind)),
@@ -258,6 +259,8 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
   const br = byTenant(briefRows);
   const sc = byTenant(scheduleRows);
   const date = (value: Date | string | null | undefined) => (value ? new Date(value) : null);
+  const latest = (...dates: Array<Date | null>) =>
+    dates.reduce<Date | null>((max, d) => (d && (!max || d > max) ? d : max), null);
   return tenantRows.map((t) => ({
     ...t,
     failedJobs24h: f.get(t.id)?.count ?? 0,
@@ -269,7 +272,13 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
     oldestPendingAt: date(p.get(t.id)?.oldest),
     needsReview: { messages: rm.get(t.id)?.count ?? 0, documents: rd.get(t.id)?.count ?? 0 },
     activeMailboxes: mb.get(t.id)?.count ?? 0,
-    lastMailSyncAt: date(sy.get(t.id)?.at),
+    // The sync job's last success, or the mail connection's own last sync when it is newer.
+    lastMailSyncAt: latest(
+      date(sy.get(t.id)?.at),
+      ...connectionRows
+        .filter((c) => c.tenantId === t.id && (c.kind === 'outlook' || c.kind === 'gmail'))
+        .map((c) => date(c.lastSyncAt)),
+    ),
     lastBriefSentAt: date(br.get(t.id)?.at),
     briefSchedule: sc.get(t.id) ? { cron: sc.get(t.id)!.cron, timezone: sc.get(t.id)!.timezone } : null,
     connections: connectionRows.filter((c) => c.tenantId === t.id).map(({ tenantId: _t, ...c }) => c),

@@ -18,7 +18,7 @@ export default async function AiCallsPage({ searchParams }: { searchParams: Sear
   const role = param(sp, 'role');
   const filter: opsConsoleRepo.AiCallFilter = {
     tenantId,
-    crewRoleKey: role && role in CREW ? (role as CrewRoleKey) : null,
+    crewRoleKey: role && Object.hasOwn(CREW, role) ? (role as CrewRoleKey) : null,
     promptKey: param(sp, 'prompt') ?? null,
     promptVersion: numberParam(sp, 'version'),
     model: param(sp, 'model') ?? null,

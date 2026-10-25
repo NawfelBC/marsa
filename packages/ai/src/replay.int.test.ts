@@ -31,7 +31,10 @@ const runtime: AiRuntime = {
     { fixtureStore: new MemoryFixtureStore() },
   ),
   registry: promptRegistry(),
-  pricing: {},
+  pricing: {
+    'fast-b': { inputPerMTokUsd: 1, outputPerMTokUsd: 1 },
+    generic: { inputPerMTokUsd: 1, outputPerMTokUsd: 1 },
+  },
   now: () => new Date(),
   sleep: async () => {},
   spendCache: new SpendCache(0),
@@ -68,6 +71,8 @@ describe('replayAiCall', () => {
       subjectId: source.id,
       model: 'fake:generic',
       traceId: result.traceId,
+      // Fake answers never cost money, even with a price for the model (B44).
+      costUsd: 0,
     });
     expect((row!.input as { promptInput: unknown }).promptInput).toEqual(SMOKE_CASES[0]!.input);
   });

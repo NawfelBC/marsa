@@ -928,3 +928,30 @@ a.m-row {
     max-width: none;
   }
 }
+.m-ops-metric {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.m-ops-metric:first-of-type {
+  border-top: 0;
+}
+.m-ops-metric-label {
+  color: var(--muted);
+  flex: none;
+}
+.m-ops-metric-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  text-align: right;
+  min-width: 0;
+}
+.m-head .m-mono.m-title-mono {
+  font-size: inherit;
+  letter-spacing: -0.01em;
+}
