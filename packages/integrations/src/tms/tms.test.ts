@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { FakeStorage } from '../storage/fake';
 import { ExportTmsAdapter, universalShipmentXml } from './export';
+import { tmsDeepLink } from './deep-link';
 import { MockTmsAdapter } from './mock';
 import type { TmsShipment } from './types';
 
@@ -62,5 +63,19 @@ describe('MockTmsAdapter', () => {
     await tms.attachDocument('S00012342', { filename: 'invoice.pdf' });
     expect(tms.attachedTo('S00012342')).toEqual(['invoice.pdf']);
     expect(tms.deepLink()).toBeNull();
+  });
+});
+
+describe('tmsDeepLink', () => {
+  it('fills the template with the encoded reference, https only', () => {
+    expect(tmsDeepLink({ deepLinkTemplate: 'https://tms.example.com/jobs/{ref}' }, 'KCS 10342')).toBe(
+      'https://tms.example.com/jobs/KCS%2010342',
+    );
+    expect(tmsDeepLink({ deepLinkTemplate: 'https://tms.example.com/jobs/{ref}' }, null)).toBeNull();
+    expect(tmsDeepLink({ deepLinkTemplate: 'javascript:alert({ref})' }, 'x')).toBeNull();
+    expect(tmsDeepLink({ deepLinkTemplate: 'http://tms.example.com/{ref}' }, 'x')).toBeNull();
+    expect(tmsDeepLink({ deepLinkTemplate: 'no placeholder' }, 'x')).toBeNull();
+    expect(tmsDeepLink({ deepLinkTemplate: '{ref}' }, 'x')).toBeNull();
+    expect(tmsDeepLink({}, 'x')).toBeNull();
   });
 });
