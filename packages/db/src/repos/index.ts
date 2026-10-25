@@ -25,3 +25,4 @@ export * as supplierInvoicesRepo from './supplier-invoices';
 export * as payablesSystemRepo from './payables-system';
 export * as chasesRepo from './chases';
 export * as crewSystemRepo from './crew-system';
+export * as briefsRepo from './briefs';

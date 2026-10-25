@@ -44,6 +44,7 @@ import {
 } from './jobs/invoices';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
+import { BRIEF_JOB, briefJob } from './jobs/brief';
 
 export interface WorkerOptions {
   databaseUrl: string;
@@ -261,6 +262,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[ASK_SUPPLIER_JOB].retryLimit },
           askSupplierJob(invoices),
+        );
+        handlers[BRIEF_JOB] = wrapHandler(
+          BRIEF_JOB,
+          { log, system },
+          { retryLimit: JOBS[BRIEF_JOB].retryLimit, recordSuccess: false },
+          briefJob(invoices),
         );
         handlers[REQUIREMENTS_JOB] = wrapHandler(
           REQUIREMENTS_JOB,

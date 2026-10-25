@@ -100,6 +100,15 @@ export const JOBS = {
     expireInSeconds: 300,
     crewRoleKey: 'documentation_officer',
   },
+  // 02 §3.5: every 5 minutes, the brief goes to each tenant whose local brief time has come (once a day).
+  'brief.compose_and_send': {
+    retryLimit: 2,
+    retryDelay: 60,
+    expireInSeconds: 600,
+    cron: '*/5 * * * *',
+    quiet: true,
+    crewRoleKey: 'chief_of_staff',
+  },
   // 02 §3.3: the hourly scan of missing documents (every tenant), or one shipment's when a payload names it.
   'requirements.scan': {
     retryLimit: 2,
