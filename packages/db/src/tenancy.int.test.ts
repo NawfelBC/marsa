@@ -1401,6 +1401,27 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.messagesRepo.externalIdOf(b.scope, m!.id)).toBeNull();
       expect(await repos.messagesRepo.externalIdOf(a.scope, m!.id)).toBe('A-ext-1');
     },
+    whatsappConversations: async () => {
+      await aWhatsApp();
+      expect(await repos.messagesRepo.whatsappConversations(b.scope)).toEqual([]);
+      expect((await repos.messagesRepo.whatsappConversations(a.scope)).map((c) => c.number)).toContain(
+        '+971500000111',
+      );
+    },
+    whatsappThread: async () => {
+      await aWhatsApp();
+      expect(await repos.messagesRepo.whatsappThread(b.scope, '+971500000111')).toEqual([]);
+      expect((await repos.messagesRepo.whatsappThread(a.scope, '+971500000111')).length).toBeGreaterThan(0);
+    },
+    markHandled: async () => {
+      const id = await aWhatsApp();
+      await repos.messagesRepo.markHandled(b.scope, id, 'B was here');
+      const [row] = await unwrap(db)
+        .select({ summary: messages.summary })
+        .from(messages)
+        .where(eq(messages.id, id));
+      expect(row!.summary).toBeNull();
+    },
   },
   approvalContextRepo: {
     supplierInvoicesByIds: async () => {
@@ -1798,6 +1819,28 @@ async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
     })
     .returning({ id: messages.id });
   return { connectionId: conn!.id, messageId: m!.id, internetMessageId };
+}
+
+/** An inbound WhatsApp message of tenant A from +971500000111. */
+async function aWhatsApp(): Promise<string> {
+  const [conn] = await unwrap(db)
+    .insert(connections)
+    .values({ tenantId: a.id, kind: 'whatsapp_simulator', status: 'connected', displayName: 'A wa' })
+    .returning({ id: connections.id });
+  const [m] = await unwrap(db)
+    .insert(messages)
+    .values({
+      tenantId: a.id,
+      connectionId: conn!.id,
+      channel: 'whatsapp',
+      direction: 'inbound',
+      externalId: `A-wa-${crypto.randomUUID()}`,
+      fromAddress: '+971500000111',
+      bodyText: 'Hello',
+      receivedAt: new Date(),
+    })
+    .returning({ id: messages.id });
+  return m!.id;
 }
 
 const NOT_TENANT_SCOPED = [

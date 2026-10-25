@@ -137,3 +137,9 @@ export function truncateForAi(body: string, max = 8000): { text: string; truncat
   const note = `\n[Message truncated: ${body.length.toLocaleString('en-US')} characters in total]`;
   return { text: `${body.slice(0, max - note.length)}${note}`, truncated: true };
 }
+
+/** The same WhatsApp number whatever the spacing or a leading 00 (users type "+971 50 123 0001"). */
+export function samePhone(a: string | null | undefined, b: string | null | undefined): boolean {
+  const digits = (v: string) => v.replace(/\D/g, '').replace(/^00/, '');
+  return Boolean(a && b && digits(a) !== '' && digits(a) === digits(b));
+}

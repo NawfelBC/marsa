@@ -177,4 +177,10 @@ test('record the M8 screens', async ({ page }, info) => {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${DIR}m8-${name}-${width}.png`, fullPage: true });
   }
+  await page.context().clearCookies();
+  await signedIn(page, DEMO.operator, '/ops/demo/whatsapp');
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m8-whatsapp-${width}.png`, fullPage: true });
+  await page.goto('/ops');
+  await page.screenshot({ path: `${DIR}m8-ops-overview-${width}.png` });
 });

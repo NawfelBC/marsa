@@ -1,5 +1,5 @@
 import type { Channel, ConnectionKind } from '@marsa/core/enums';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { approvals, connections, mailboxes, messages, outboundMessages } from '../schema';
 
@@ -106,4 +106,77 @@ export async function externalIdOf(scope: TenantDb, messageId: string | null): P
     .where(tenantWhere(scope, messages.tenantId, eq(messages.id, messageId)))
     .limit(1);
   return row?.externalId ?? null;
+}
+
+export interface WhatsAppLine {
+  id: string;
+  direction: 'inbound' | 'outbound';
+  externalId: string;
+  from: string | null;
+  to: string[];
+  text: string;
+  at: Date;
+}
+
+/** The latest WhatsApp messages of the tenant's number, newest first (the simulator, 09 §3.8). */
+async function whatsappLines(scope: TenantDb, limit: number, filter?: SQL): Promise<WhatsAppLine[]> {
+  const at = sql<Date>`coalesce(${messages.sentAt}, ${messages.receivedAt}, ${messages.createdAt})`;
+  const rows = await unwrap(scope)
+    .select({
+      id: messages.id,
+      direction: messages.direction,
+      externalId: messages.externalId,
+      from: messages.fromAddress,
+      to: messages.to,
+      text: messages.bodyText,
+      at,
+    })
+    .from(messages)
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.channel, 'whatsapp'), filter))
+    .orderBy(desc(at), desc(messages.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    ...r,
+    direction: r.direction === 'inbound' ? 'inbound' : 'outbound',
+    text: r.text ?? '',
+    at: new Date(r.at),
+  }));
+}
+
+/** The other party's number of a WhatsApp message. */
+function counterpart(line: Pick<WhatsAppLine, 'direction' | 'from' | 'to'>): string | null {
+  return line.direction === 'inbound' ? line.from : (line.to[0] ?? null);
+}
+
+/** One entry per number the tenant talks to on WhatsApp, the most recent conversation first. */
+export async function whatsappConversations(
+  scope: TenantDb,
+): Promise<Array<{ number: string; last: WhatsAppLine }>> {
+  const seen = new Map<string, WhatsAppLine>();
+  for (const line of await whatsappLines(scope, 1000)) {
+    const number = counterpart(line);
+    if (number && !seen.has(number)) seen.set(number, line);
+  }
+  return [...seen].map(([number, last]) => ({ number, last }));
+}
+
+/** A conversation with one number, oldest first (the last `limit` messages). */
+export async function whatsappThread(scope: TenantDb, number: string, limit = 200): Promise<WhatsAppLine[]> {
+  const lines = await whatsappLines(
+    scope,
+    limit,
+    or(
+      and(eq(messages.direction, 'inbound'), eq(messages.fromAddress, number)),
+      and(eq(messages.direction, 'outbound'), sql`${number} = any(${messages.to})`),
+    ),
+  );
+  return lines.reverse();
+}
+
+/** An inbound message handled outside the email pipeline (an owner's reply to the brief). */
+export async function markHandled(scope: TenantDb, id: string, summary: string): Promise<void> {
+  await unwrap(scope)
+    .update(messages)
+    .set({ status: 'processed', classification: 'other', summary })
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.id, id)));
 }

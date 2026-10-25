@@ -17,7 +17,7 @@ export const BRIEF_JOB = 'brief.compose_and_send' satisfies JobName;
 export const OWNER_REPLY_JOB = 'brief.owner_reply' satisfies JobName;
 
 const Payload = z.object({
-  tenantId: z.uuid().optional(),
+  tenantId: z.uuid().nullish(),
   traceId: z.string().optional(),
   demoNow: z.boolean().optional(),
 });

@@ -13,6 +13,7 @@ const SECTIONS = [
   { href: '/ops/quality', label: 'Quality' },
   { href: '/ops/tenants', label: 'Tenants' },
   { href: '/ops/demo/outbox', label: 'Demo outbox' },
+  { href: '/ops/demo/whatsapp', label: 'WhatsApp' },
 ];
 
 export function OpsNav() {

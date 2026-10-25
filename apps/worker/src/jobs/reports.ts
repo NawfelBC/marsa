@@ -26,7 +26,7 @@ import { z } from 'zod';
 export const REPORTS_JOB = 'reports.compose' satisfies JobName;
 
 const Payload = z.object({
-  tenantId: z.uuid().optional(),
+  tenantId: z.uuid().nullish(),
   traceId: z.string().optional(),
   kind: z.enum(['week', 'month']).optional(),
   start: z
