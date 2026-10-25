@@ -13,9 +13,11 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@marsa/ai": "workspace:*",
     "@marsa/core": "workspace:*",
     "@marsa/db": "workspace:*",
     "@marsa/integrations": "workspace:*",
+    "@marsa/jobs": "workspace:*",
     "@marsa/observability": "workspace:*",
     "@marsa/ui": "workspace:*",
     "exceljs": "4.4.0",

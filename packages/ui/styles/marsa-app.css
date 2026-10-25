@@ -828,3 +828,103 @@ a.m-row {
     opacity: 1;
   }
 }
+
+/* ---------- operator console (08-design-system §11: the same kit, denser) ---------- */
+.m-opsnav {
+  max-width: 100%;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  scrollbar-width: none;
+}
+.m-opsnav .m-pill {
+  white-space: nowrap;
+}
+.m-code {
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 420px;
+  overflow: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.m-code--tall {
+  max-height: 720px;
+}
+.m-diff-row td {
+  vertical-align: top;
+}
+.m-diff-changed {
+  background: var(--warn-tint);
+}
+.m-diff-added {
+  background: var(--ok-tint);
+}
+.m-diff-removed {
+  background: var(--crit-tint);
+}
+.m-gantt {
+  position: relative;
+  display: grid;
+  gap: 4px;
+}
+.m-gantt-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 220px) 1fr;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+}
+.m-gantt-track {
+  position: relative;
+  height: 10px;
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.m-gantt-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 4px;
+  border-radius: 999px;
+  background: var(--info);
+}
+.m-gantt-bar--fail {
+  background: var(--crit);
+}
+.m-gantt-bar--ai {
+  background: var(--accent);
+}
+.m-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.m-filters > * {
+  min-width: 140px;
+  flex: 1 1 160px;
+  max-width: 260px;
+}
+.m-ops-banner {
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--crit);
+  background: var(--crit-tint);
+  color: var(--text);
+}
+@media (max-width: 767px) {
+  .m-gantt-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .m-filters > * {
+    max-width: none;
+  }
+}

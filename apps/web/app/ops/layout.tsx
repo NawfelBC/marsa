@@ -1,19 +1,26 @@
-import { AppPage, Avatar, Brand, Button, Chip, TopBar } from '@marsa/ui';
+import { AppPage, Avatar, Brand, Button, Chip, SearchInput, TopBar } from '@marsa/ui';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import { requireOperator } from '@/lib/session';
+import { env } from '@/lib/server';
 import { signOutAction } from '../login/actions';
+import { OpsNav } from './_components/ops-nav';
+import { TenantSwitcher } from './_components/tenant-switcher';
+import { opsContext } from './_lib/context';
+import { setOpsTenantAction } from './actions';
 
-// The operator console (02 §2.17, 08 §11): the same kit, denser, with a muted label so it is never
-// mistaken for a client's app. Operators only; everyone else gets a 404.
+// The operator console (02 §2.17, 07 §4, 08 §11): the same kit, denser, with a muted label so it is
+// never mistaken for a client's app. Operators only; everyone else gets a 404.
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: { default: 'Operator console', template: '%s · Marsa operator' },
   robots: { index: false },
 };
 
+const ENV_LABEL = { production: 'PROD', demo: 'DEMO', development: 'DEV', test: 'TEST' } as const;
+
 export default async function OpsLayout({ children }: { children: ReactNode }) {
-  const operator = await requireOperator();
+  const { operator, tenants, tenantId } = await opsContext();
+  const e = env();
   return (
     <AppPage>
       <TopBar
@@ -21,17 +28,20 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
           <span className="m-cluster" style={{ gap: 12 }}>
             <Brand href="/ops" />
             <Chip tone="muted">Marsa operator</Chip>
+            <Chip tone={e.APP_ENV === 'production' ? 'crit' : 'info'}>{ENV_LABEL[e.APP_ENV]}</Chip>
           </span>
         }
-        nav={
-          <nav className="m-pillnav" aria-label="Operator">
-            <a className="m-pill" href="/ops/tenants">
-              Tenants
-            </a>
-          </nav>
-        }
+        nav={<OpsNav />}
         tools={
           <>
+            <form action="/ops/search" role="search">
+              <SearchInput
+                name="q"
+                label="Search traces, refs, quotes, invoices, emails"
+                placeholder="MR-7K2Q-9XH4, KCS-10318, Q-1194, email"
+              />
+            </form>
+            <TenantSwitcher tenants={tenants} value={tenantId} action={setOpsTenantAction} />
             <Avatar initials={operator.initials} name={operator.name} />
             <form action={signOutAction}>
               <Button type="submit" variant="ghost">
@@ -42,6 +52,10 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
         }
       />
       {children}
+      <footer className="m-sub" style={{ marginTop: 32, fontSize: 12 }}>
+        Marsa {e.MARSA_VERSION}
+        {e.MARSA_COMMIT ? ` · ${e.MARSA_COMMIT.slice(0, 7)}` : ''}
+      </footer>
     </AppPage>
   );
 }

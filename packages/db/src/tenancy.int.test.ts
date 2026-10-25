@@ -561,6 +561,7 @@ const NOT_TENANT_SCOPED = [
   'heartbeatsTableExists',
   'latestHeartbeat',
   'newToken',
+  'opsConsoleRepo',
   'opsRepo',
   'PASSWORD_MIN_LENGTH',
   'passwordProblems',

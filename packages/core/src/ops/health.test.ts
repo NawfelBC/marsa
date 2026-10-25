@@ -3,6 +3,8 @@ import { zonedTime } from '../time';
 import { DEFAULT_OPS_THRESHOLDS, opsThresholds } from './alerts';
 import {
   bandLevel,
+  briefMissed,
+  cronTimeOn,
   businessMinutesBetween,
   tenantHealth,
   workdayMinutes,
@@ -92,4 +94,33 @@ describe('tenantHealth', () => {
     expect(strict.overview.failedJobs24h).toEqual(DEFAULT_OPS_THRESHOLDS.overview.failedJobs24h);
     expect(tenantHealth(quiet, strict, week).metrics.needsReview).toBe('warn');
   });
+});
+
+describe('cronTimeOn', () => {
+  it.each([
+    ['30 7 * * 1-5', '2026-10-27', '07:30'],
+    ['30 7 * * 1-5', '2026-10-31', null],
+    ['0 6 * * 1', '2026-10-26', '06:00'],
+    ['0 6 * * 1', '2026-10-27', null],
+    ['5 9 * * *', '2026-10-31', '09:05'],
+    ['0 6 * * 0,6', '2026-11-01', '06:00'],
+    ['0 6 * * 7', '2026-11-01', '06:00'],
+    ['*/5 * * * *', '2026-10-27', null],
+    ['0 6 1 * *', '2026-10-27', null],
+    ['99 6 * * *', '2026-10-27', null],
+    ['nonsense', '2026-10-27', null],
+  ])('%s on %s → %s', (cron, date, time) => expect(cronTimeOn(cron, date)).toBe(time));
+});
+
+describe('briefMissed', () => {
+  const base = { cron: '30 7 * * 1-5', timeZone: TZ, graceMinutes: 15 };
+  it.each([
+    ['before the grace period ends', at('2026-10-27', '07:44'), null, false],
+    ['after the grace period, nothing sent', at('2026-10-27', '07:46'), null, true],
+    ['sent yesterday only', at('2026-10-27', '09:00'), at('2026-10-26', '07:30'), true],
+    ['sent today', at('2026-10-27', '09:00'), at('2026-10-27', '07:31'), false],
+    ['not a brief day', at('2026-10-31', '09:00'), null, false],
+  ])('%s', (_name, now, lastSentAt, missed) =>
+    expect(briefMissed({ ...base, now, lastSentAt })).toBe(missed),
+  );
 });
