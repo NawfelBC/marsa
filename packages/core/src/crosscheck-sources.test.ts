@@ -66,6 +66,7 @@ describe('sourceFromExtraction', () => {
     expect(s.values.gross_weight).toEqual({
       value: 18_400,
       confidence: 0.96,
+      path: 'grossWeightKgTotal',
       source: { page: 1, quote: 'GROSS WEIGHT: 18,400.000 KGS' },
     });
     expect(s.values.containers?.value).toEqual([{ number: 'MSKU4821930', seal: '0094412' }]);
@@ -228,8 +229,13 @@ describe('sourceFromExtraction: other document types and odd evidence', () => {
       },
       containerNumbers: [{ value: 'MSKU4821930', confidence: 0.9 }],
     });
-    expect(s.packages).toEqual({ value: 42, confidence: 0.9 });
-    expect(s.gross_weight).toEqual({ value: 1, confidence: 0, source: { page: null, quote: null } });
+    expect(s.packages).toEqual({ value: 42, confidence: 0.9, path: 'totals.packages' });
+    expect(s.gross_weight).toEqual({
+      value: 1,
+      confidence: 0,
+      path: 'totals.grossWeightKg',
+      source: { page: null, quote: null },
+    });
     expect(s.containers).toEqual({ value: [{ number: 'MSKU4821930', seal: null }], confidence: 0.9 });
   });
 

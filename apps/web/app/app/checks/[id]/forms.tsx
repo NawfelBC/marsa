@@ -1,9 +1,10 @@
 'use client';
 
-import { Button, Dialog, Label, Textarea } from '@marsa/ui';
+import { Button, Dialog, Input, Label, Select, Textarea } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import { approveAction, type DecisionState } from '../../approvals/actions';
-import { acceptDifferenceAction, type AcceptState } from './actions';
+import { acceptDifferenceAction, correctFieldAction, type AcceptState, type CorrectState } from './actions';
+import type { Correctable } from './view';
 
 function OperatorConfirm({ name }: { name: string }) {
   return (
@@ -104,5 +105,82 @@ export function SendCorrectionButton({ approvalId, next }: { approvalId: string;
         </Button>
       )}
     </form>
+  );
+}
+
+/**
+ * "Correct a value" (02 §3.2 edge case 12): the person types the value the document shows; it becomes the
+ * verified value, the crew remembers it, and the documents are checked again.
+ */
+export function CorrectValueButton({
+  id,
+  documentId,
+  docLabel,
+  fields,
+  actingAs,
+}: {
+  id: string;
+  documentId: string;
+  docLabel: string;
+  fields: Correctable[];
+  actingAs: string | null;
+}) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<CorrectState, FormData>(correctFieldAction, {
+    error: null,
+  });
+  const [path, setPath] = useState(fields[0]?.path ?? '');
+  const [value, setValue] = useState('');
+  const chosen = fields.find((f) => f.path === path) ?? fields[0];
+  if (!chosen) return null;
+  return (
+    <>
+      <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>
+        Correct a value
+      </Button>
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={`Correct a value on the ${docLabel.toLowerCase()}`}
+        description="Type it as the document shows it. The crew remembers the correction and checks the documents again."
+      >
+        <form action={action} className="m-stack" style={{ gap: 12 }}>
+          <input type="hidden" name="id" value={id} />
+          <input type="hidden" name="documentId" value={documentId} />
+          <input type="hidden" name="numeric" value={String(chosen.numeric)} />
+          {actingAs ? <OperatorConfirm name={actingAs} /> : null}
+          <Label label="Field">
+            <Select
+              name="path"
+              value={chosen.path}
+              onChange={(e) => setPath(e.target.value)}
+              options={fields.map((f) => ({ value: f.path, label: `${f.label} (read: ${f.current})` }))}
+            />
+          </Label>
+          <Label label="Correct value">
+            <Input
+              name="value"
+              required
+              inputMode={chosen.numeric ? 'decimal' : 'text'}
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+            />
+          </Label>
+          {state.error ? (
+            <p className="m-field-error" role="alert">
+              {state.error}
+            </p>
+          ) : null}
+          <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" loading={pending}>
+              Save and check again
+            </Button>
+          </div>
+        </form>
+      </Dialog>
+    </>
   );
 }

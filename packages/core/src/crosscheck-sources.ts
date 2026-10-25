@@ -25,6 +25,7 @@ function field(data: unknown, path: string): SourceValue | undefined {
   return {
     value: f.value,
     confidence: typeof f.confidence === 'number' ? f.confidence : 0,
+    path,
     ...(source ? { source } : {}),
   };
 }
@@ -38,6 +39,7 @@ function list(data: unknown, path: string, inner?: string): SourceValue | undefi
     .filter((f): f is SourceValue => !!f);
   if (fields.length === 0) return undefined;
   const first = fields[0]!.source;
+  // A list is corrected value by value, not as one: no path.
   return {
     value: fields.map((f) => f.value),
     confidence: Math.min(...fields.map((f) => f.confidence)),

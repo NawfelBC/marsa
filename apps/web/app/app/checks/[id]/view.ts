@@ -31,8 +31,17 @@ type StoredValue = {
   label: string;
   value: unknown;
   unit?: string;
+  path?: string;
   source?: { page: number | null; quote: string | null };
 };
+
+/** A value a person may correct on a document (02 §3.2 edge case 12). */
+export interface Correctable {
+  path: string;
+  label: string;
+  current: string;
+  numeric: boolean;
+}
 
 export interface Cell {
   text: string;
@@ -84,7 +93,11 @@ export interface CheckView {
     swapped: boolean;
   } | null;
   /** Lines of each document worth showing, with the parts to mark. */
-  previews: Array<{ column: DocColumn; lines: Array<{ text: string; marks: string[] }> }>;
+  previews: Array<{
+    column: DocColumn;
+    lines: Array<{ text: string; marks: string[] }>;
+    correctable: Correctable[];
+  }>;
 }
 
 const MONO_FIELDS = new Set(['containers', 'hs_code', 'bl_number', 'invoice_reference']);
@@ -387,7 +400,17 @@ export function buildCheckView(
     // At most six lines, always keeping the marked ones.
     const marked = all.filter((l) => l.marks.length > 0);
     const rest = all.filter((l) => l.marks.length === 0).slice(0, Math.max(0, 6 - marked.length));
-    return { column, lines: all.filter((l) => marked.includes(l) || rest.includes(l)) };
+    const correctable: Correctable[] = byOrder.flatMap((r) =>
+      valuesOf(r)
+        .filter((v) => v.documentId === column.id && v.path && !Array.isArray(v.value) && v.value !== null)
+        .map((v) => ({
+          path: v.path!,
+          label: FIELD_LABELS[r.field as CrossField] ?? r.field!,
+          current: cellText(r.field!, v),
+          numeric: typeof v.value === 'number',
+        })),
+    );
+    return { column, lines: all.filter((l) => marked.includes(l) || rest.includes(l)), correctable };
   });
 
   return {
