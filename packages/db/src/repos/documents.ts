@@ -339,8 +339,19 @@ export async function latestDocuments(scope: TenantDb, shipmentId: string) {
         fileId: documents.fileId,
         messageId: documents.messageId,
         createdAt: documents.createdAt,
+        senderName: organizations.name,
+        senderOrgId: messages.organizationId,
+        fromName: messages.fromName,
       })
       .from(documents)
+      .leftJoin(
+        messages,
+        and(eq(messages.id, documents.messageId), eq(messages.tenantId, documents.tenantId)),
+      )
+      .leftJoin(
+        organizations,
+        and(eq(organizations.id, messages.organizationId), eq(organizations.tenantId, documents.tenantId)),
+      )
       .where(
         tenantWhere(
           scope,
@@ -843,4 +854,33 @@ export async function recordCheckEvent(
       approvalId: input.approvalId ?? null,
       occurredAt: input.now,
     });
+}
+
+/**
+ * The shipment a cross-check screen shows (02 §2.7: its id is the `resolve_mismatch` approval or one of
+ * its check rows; both lead to the same view).
+ */
+export async function shipmentOfCheck(scope: TenantDb, id: string): Promise<string | null> {
+  const [approval] = await unwrap(scope)
+    .select({ shipmentId: approvals.shipmentId })
+    .from(approvals)
+    .where(
+      tenantWhere(scope, approvals.tenantId, eq(approvals.id, id), eq(approvals.kind, 'resolve_mismatch')),
+    )
+    .limit(1);
+  if (approval?.shipmentId) return approval.shipmentId;
+  const [check] = await unwrap(scope)
+    .select({ shipmentId: checks.subjectId })
+    .from(checks)
+    .where(
+      tenantWhere(
+        scope,
+        checks.tenantId,
+        eq(checks.id, id),
+        eq(checks.kind, 'doc_crosscheck'),
+        eq(checks.subjectType, 'shipment'),
+      ),
+    )
+    .limit(1);
+  return check?.shipmentId ?? null;
 }

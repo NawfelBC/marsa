@@ -1,0 +1,264 @@
+import AxeBuilder from '@axe-core/playwright';
+import { crossCheck } from '@marsa/core/crosscheck';
+import { sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck-sources';
+import { DEFAULT_RULES } from '@marsa/core/rules';
+import { newTraceId } from '@marsa/core/trace';
+import { approvalsRepo, documentsRepo, forTenant, shipmentsRepo, systemContext } from '@marsa/db';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
+import { KCS_10342_EXTRACTIONS } from '@marsa/fixtures';
+import { and, eq } from 'drizzle-orm';
+import { expect, test, type Page } from '@playwright/test';
+import { DEMO, signedIn, uniqueEmail } from './helpers';
+
+// M6: the Document cross-check (02 §2.7) for KCS-10342 at 1440 and 390, from the engine's rows in the
+// seed; and "Mark B/L as correct" in a company of its own, so the canonical demo stays untouched.
+
+const main = (page: Page) => page.locator('main:visible');
+
+async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Promise<T> {
+  const db = testDb();
+  try {
+    return await fn(db);
+  } finally {
+    await db.close();
+  }
+}
+
+/** The demo's KCS-10342 correction request and its failed check row. */
+const kcs = () =>
+  withDb(async (db) => {
+    const [approval] = await rawDb(db)
+      .select({ id: schema.approvals.id })
+      .from(schema.approvals)
+      .innerJoin(schema.tenants, eq(schema.tenants.id, schema.approvals.tenantId))
+      .where(and(eq(schema.tenants.slug, 'khaleej-cargo'), eq(schema.approvals.kind, 'resolve_mismatch')))
+      .limit(1);
+    const [check] = await rawDb(db)
+      .select({ id: schema.checks.id })
+      .from(schema.checks)
+      .where(and(eq(schema.checks.approvalId, approval!.id), eq(schema.checks.field, 'gross_weight')))
+      .limit(1);
+    return { approvalId: approval!.id, checkId: check!.id };
+  });
+
+test.describe('Document cross-check (KCS-10342)', () => {
+  test('desktop: the comparison, the evidence and the fix, as designed', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    const { approvalId } = await kcs();
+    await signedIn(page, DEMO.faisal, `/app/checks/${approvalId}`);
+    const m = main(page);
+    await expect(
+      m.getByRole('heading', { level: 1, name: '1 mismatch before the B/L is final' }),
+    ).toBeVisible();
+    await expect(m.getByText('Fix before 30 Oct sailing')).toBeVisible();
+    await expect(m.getByText('KCS-10342 · Gulf Steel Works')).toBeVisible();
+    await expect(m.locator('p.m-sub')).toContainText('container MSKU 4821930');
+    await expect(m.getByRole('heading', { name: 'Compared across 3 documents' })).toBeVisible();
+    await expect(m.getByText('11 of 12')).toBeVisible();
+    const table = m.getByRole('table', { name: 'Fields compared across the documents' });
+    await expect(table.getByRole('columnheader')).toHaveText([
+      'Field',
+      'Draft Bill of Lading',
+      'Packing list',
+      'Commercial invoice',
+      'Result',
+    ]);
+    const weight = table.getByRole('row').nth(1);
+    await expect(weight).toContainText('Gross weight');
+    await expect(weight).toContainText('18,400 kg');
+    await expect(weight).toContainText('Digits swapped on B/L');
+    await expect(table.getByRole('row', { name: /Container \/ seal/ })).toContainText(
+      'MSKU4821930 / 0094412',
+    );
+    await expect(table.getByRole('row', { name: /Packages/ })).toContainText('42 bundles');
+    await expect(
+      m.getByText('4 more fields match: notify party, vessel, port of loading, Incoterm (CFR).'),
+    ).toBeVisible();
+    // The evidence: the B/L's own line, the mismatching value marked.
+    await expect(m.getByRole('region', { name: 'Draft Bill of Lading' }).locator('mark')).toHaveText(
+      '18,400.000 KGS',
+    );
+    await expect(m.getByRole('region', { name: 'Packing list' }).locator('mark')).toHaveText('18,040 KGS');
+    const fix = m.getByRole('region', { name: 'Suggested fix' });
+    await expect(fix).toContainText(
+      'The packing list and invoice agree on 18,040 kg. The draft B/L looks like a typing error.',
+    );
+    await expect(fix).toContainText('amendment fee once it is final');
+    await expect(fix.getByRole('button', { name: 'Send correction request' })).toBeVisible();
+    await expect(m.getByRole('link', { name: 'Ask carrier to correct B/L' })).toHaveAttribute(
+      'href',
+      `/app/approvals/${approvalId}`,
+    );
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+    ).toEqual([]);
+  });
+
+  test('a check row id opens the same view; Mission Control’s mismatch opens it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    const { approvalId, checkId } = await kcs();
+    await signedIn(page, DEMO.faisal, `/app/checks/${checkId}`);
+    await expect(main(page).getByRole('heading', { level: 1 })).toHaveText(
+      '1 mismatch before the B/L is final',
+    );
+    await page.goto('/app');
+    await expect(main(page).getByRole('link', { name: 'Compare documents' }).first()).toHaveAttribute(
+      'href',
+      `/app/checks/${approvalId}`,
+    );
+  });
+
+  test('phone: the mismatch first, the fix, the list, the sources and the sticky decision', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone layout');
+    const { approvalId } = await kcs();
+    await signedIn(page, DEMO.faisal, `/app/checks/${approvalId}`);
+    const m = main(page);
+    await expect(
+      m.getByRole('heading', { level: 1, name: '1 mismatch before the B/L is final' }),
+    ).toBeVisible();
+    const hero = m.getByRole('region', { name: 'Mismatch' });
+    await expect(hero).toContainText('Draft B/L');
+    await expect(hero).toContainText('18,400 kg');
+    await expect(hero).toContainText('18,040 kg');
+    await expect(hero).toContainText('Looks like swapped digits on the B/L.');
+    await expect(m.getByText('11 of 12 match')).toBeVisible();
+    await expect(m.getByText('Gulf Steel Works LLC, on all 3')).toBeVisible();
+    await expect(m.getByText('Welded steel pipes (invoice adds "galvanised")')).toBeVisible();
+    await expect(m.getByRole('heading', { name: 'Source documents' })).toBeVisible();
+    const bar = page.getByRole('group', { name: 'Actions' });
+    await expect(bar.getByRole('button', { name: 'B/L is correct' })).toBeVisible();
+    await expect(bar.getByRole('link', { name: 'Ask carrier to fix' })).toBeVisible();
+    const width = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(width).toBeLessThanOrEqual(390);
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+    ).toEqual([]);
+  });
+});
+
+test.describe('Mark B/L as correct', () => {
+  test('resolves the mismatch with the reason, withdraws the request and clears the flag', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    const setup = await withDb(async (db) => {
+      const t = await createTestTenant(db, { name: 'Dunes Logistics' });
+      const password = 'check-password-123';
+      const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+      const scope = forTenant(db, systemContext(t.id, newTraceId(), 'documentation_officer'));
+      const s = await shipmentsRepo.createShipment(scope, {
+        mode: 'sea_fcl',
+        direction: 'export',
+        statusFlag: 'attention',
+        containers: [{ number: 'MSKU4821930', type: '40GP' }],
+        originCode: 'AEJEA',
+        destinationCode: 'INMUN',
+        incoterm: 'CFR',
+      });
+      const [file] = await rawDb(db)
+        .insert(schema.files)
+        .values({
+          tenantId: t.id,
+          storageKey: `e2e/${t.id}/docs.pdf`,
+          filename: 'docs.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 1,
+          sha256: newTraceId(),
+          source: 'upload',
+        })
+        .returning({ id: schema.files.id });
+      const docs = await documentsRepo.createDocuments(scope, {
+        fileId: file!.id,
+        messageId: null,
+        shipmentId: s.id,
+        segments: [
+          {
+            docType: 'bill_of_lading',
+            docTypeConfidence: 0.97,
+            isDraft: true,
+            pageStart: 1,
+            pageEnd: 1,
+            status: 'extracted',
+            extracted: KCS_10342_EXTRACTIONS.draftBl,
+          },
+          {
+            docType: 'packing_list',
+            docTypeConfidence: 0.97,
+            isDraft: false,
+            pageStart: 2,
+            pageEnd: 2,
+            status: 'extracted',
+            extracted: KCS_10342_EXTRACTIONS.packingList,
+          },
+        ],
+      });
+      const results = crossCheck(
+        [
+          ...docs.map((d) =>
+            sourceFromExtraction({
+              id: d.id,
+              docType: d.docType,
+              isDraft: d.isDraft,
+              extracted: d.extracted,
+            }),
+          ),
+          sourceFromShipment(s),
+        ],
+        DEFAULT_RULES.documents,
+      );
+      const saved = await documentsRepo.saveCrossCheck(scope, { shipmentId: s.id, results, now: new Date() });
+      const { id: approvalId } = await approvalsRepo.createApproval(
+        scope,
+        {
+          crewRoleKey: 'documentation_officer',
+          kind: 'resolve_mismatch',
+          title: 'Gross weight mismatch on draft B/L',
+          payload: {
+            documentId: docs[0]!.id,
+            checkIds: saved.openFails.map((f) => f.id),
+            resolution: 'request_correction',
+            message: null,
+          },
+          shipmentId: s.id,
+          idempotencyKey: `e2e-mismatch-${s.id}`,
+        },
+        { rules: DEFAULT_RULES, now: new Date() },
+      );
+      return { email: owner.email, password, approvalId, shipmentId: s.id, checkId: saved.openFails[0]!.id };
+    });
+    await signedIn(page, setup.email, `/app/checks/${setup.checkId}`, setup.password);
+    const m = main(page);
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('1 mismatch before the B/L is final');
+    await m.getByRole('button', { name: 'Mark B/L as correct' }).click();
+    const dialog = page.getByRole('dialog', { name: 'The draft B/L is correct' });
+    await dialog.getByRole('button', { name: 'Mark as correct' }).click();
+    // A reason is required.
+    await expect(dialog.getByLabel('Why is it right?')).toBeFocused();
+    await dialog.getByLabel('Why is it right?').fill('The B/L weight includes the dunnage');
+    await dialog.getByRole('button', { name: 'Mark as correct' }).click();
+    await expect(page).toHaveURL(/accepted=1/);
+    await expect(m.getByText('Marked as correct. The correction request was withdrawn.')).toBeVisible();
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Nothing to fix');
+    await expect(m.getByRole('row', { name: /Gross weight/ })).toContainText('Accepted as correct');
+    await withDb(async (db) => {
+      const [approval] = await rawDb(db)
+        .select()
+        .from(schema.approvals)
+        .where(eq(schema.approvals.id, setup.approvalId));
+      expect(approval?.status).toBe('cancelled');
+      const [shipment] = await rawDb(db)
+        .select()
+        .from(schema.shipments)
+        .where(eq(schema.shipments.id, setup.shipmentId));
+      expect(shipment?.statusFlag).toBe('ok');
+      const [check] = await rawDb(db).select().from(schema.checks).where(eq(schema.checks.id, setup.checkId));
+      expect(check).toMatchObject({ status: 'resolved', resolution: 'accepted_difference' });
+      expect(check?.details.acceptedReason).toBe('The B/L weight includes the dunnage');
+    });
+  });
+});

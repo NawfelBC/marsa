@@ -7,7 +7,9 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 function at(data: unknown, path: string): unknown {
-  return path.split('.').reduce<unknown>((o, k) => (isObj(o) ? o[k] : undefined), data);
+  return path
+    .split('.')
+    .reduce<unknown>((o, k) => (Array.isArray(o) ? o[Number(k)] : isObj(o) ? o[k] : undefined), data);
 }
 
 /** One extracted field, or undefined when the document does not show it. */
@@ -57,6 +59,21 @@ function joined(v: SourceValue | undefined): SourceValue | undefined {
 
 const or = (...vs: Array<SourceValue | undefined>) => vs.find((v) => v !== undefined);
 
+/** Containers with their seals where the document shows them: [{ number, seal }]. */
+function containersWithSeals(
+  numbers: SourceValue | undefined,
+  seals: SourceValue | undefined,
+): SourceValue | undefined {
+  if (!numbers || !Array.isArray(numbers.value)) return numbers;
+  const sealList = Array.isArray(seals?.value) ? seals.value : [];
+  return { ...numbers, value: numbers.value.map((n, i) => ({ number: n, seal: sealList[i] ?? null })) };
+}
+
+/** A package count with its unit ("bundles"), when the document names one. */
+function withUnit(count: SourceValue | undefined, unit: SourceValue | undefined): SourceValue | undefined {
+  return count && typeof unit?.value === 'string' ? { ...count, unit: unit.value.toLowerCase() } : count;
+}
+
 function valuesFor(docType: string, d: unknown): Partial<Record<CrossField, SourceValue | undefined>> {
   switch (docType) {
     case 'bill_of_lading':
@@ -65,8 +82,8 @@ function valuesFor(docType: string, d: unknown): Partial<Record<CrossField, Sour
         shipper: field(d, 'shipper.name'),
         consignee: field(d, 'consignee.name'),
         notify_party: field(d, 'notifyParty.name'),
-        containers: list(d, 'containers', 'number'),
-        packages: field(d, 'packagesTotal'),
+        containers: containersWithSeals(list(d, 'containers', 'number'), list(d, 'containers', 'seal')),
+        packages: withUnit(field(d, 'packagesTotal'), field(d, 'packageType')),
         gross_weight: field(d, 'grossWeightKgTotal'),
         volume: field(d, 'volumeCbmTotal'),
         description: field(d, 'goodsDescription'),
@@ -91,7 +108,7 @@ function valuesFor(docType: string, d: unknown): Partial<Record<CrossField, Sour
         shipper: field(d, 'seller.name'),
         consignee: or(field(d, 'consignee.name'), field(d, 'buyer.name')),
         notify_party: field(d, 'notifyParty.name'),
-        packages: field(d, 'packagesTotal'),
+        packages: withUnit(field(d, 'packagesTotal'), field(d, 'lines.0.unit')),
         gross_weight: field(d, 'grossWeightKg'),
         net_weight: field(d, 'netWeightKg'),
         description: joined(list(d, 'lines', 'description')),
@@ -108,8 +125,8 @@ function valuesFor(docType: string, d: unknown): Partial<Record<CrossField, Sour
       return {
         shipper: field(d, 'shipper.name'),
         consignee: field(d, 'consignee.name'),
-        containers: list(d, 'containerNumbers'),
-        packages: field(d, 'totals.packages'),
+        containers: containersWithSeals(list(d, 'containerNumbers'), list(d, 'sealNumbers')),
+        packages: withUnit(field(d, 'totals.packages'), field(d, 'packages.0.type')),
         gross_weight: field(d, 'totals.grossWeightKg'),
         net_weight: field(d, 'totals.netWeightKg'),
         volume: field(d, 'totals.volumeCbm'),
@@ -128,7 +145,7 @@ function valuesFor(docType: string, d: unknown): Partial<Record<CrossField, Sour
     case 'arrival_notice':
       return {
         consignee: field(d, 'consignee.name'),
-        containers: list(d, 'containers', 'number'),
+        containers: containersWithSeals(list(d, 'containers', 'number'), list(d, 'containers', 'seal')),
         port_of_discharge: field(d, 'portOfDischarge'),
         vessel: field(d, 'vessel'),
         bl_number: field(d, 'blNumber'),

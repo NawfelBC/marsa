@@ -42,4 +42,6 @@ export interface CountryPack {
   trn: { length: number; commonPrefix: string };
   workingDays: Weekday[];
   requirementTemplates: RequirementTemplate[];
+  /** What fixing a document costs, shown with a suggested fix (02 §2.7). */
+  correctionHints: { draftBillOfLading: string; default: string };
 }

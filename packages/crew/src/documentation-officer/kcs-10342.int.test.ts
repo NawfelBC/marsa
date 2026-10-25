@@ -122,7 +122,7 @@ async function emailWith(name: string, subject: string): Promise<{ messageId: st
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Bahar Freight Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'documentation_officer'));
   // A fixed prefix keeps the AI inputs (the shipment's references as hints) the same on every run, so the
   // recorded answers replay.
