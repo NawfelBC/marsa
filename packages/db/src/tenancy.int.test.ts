@@ -1513,6 +1513,14 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await metricsModule.checkedStats(b.scope, day)).mismatches).toBe(0);
       expect((await metricsModule.checkedStats(a.scope, day)).mismatches).toBe(1);
     },
+    briefFigures: async () => {
+      const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
+      expect(await metricsModule.briefFigures(b.scope, all, DEFAULT_RULES.invoices.fx)).toMatchObject({
+        shipmentsMoved: 0,
+        quotesWon: 0,
+        checked: 0,
+      });
+    },
     invoiceStats: async () => {
       const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
       expect(await metricsModule.invoiceStats(b.scope, all)).toMatchObject({

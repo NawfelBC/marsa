@@ -1,5 +1,7 @@
 import { TASK_ACTIONS } from '@marsa/core/rules';
-import { flagCategory, moneyAtStake, type FlagCategory } from '@marsa/core/invoices';
+import { flagCategory, moneyAtStake, toBase, type FlagCategory } from '@marsa/core/invoices';
+import type { BriefFigures } from '@marsa/core/brief';
+import type { Rules } from '@marsa/core/rules';
 import { median, type Period } from '@marsa/core/metrics';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
@@ -11,6 +13,7 @@ import {
   documents,
   jobEvents,
   quotes,
+  shipmentEvents,
   supplierInvoices,
   tenantCrew,
 } from './schema';
@@ -358,6 +361,58 @@ export async function invoiceStats(scope: TenantDb, period: Period): Promise<Inv
     flaggedByCategory,
     moneyFlaggedMinor: money.flaggedMinor,
     vatAtRiskMinor: money.vatAtRiskMinor,
+  };
+}
+
+/**
+ * The morning brief's figures for its period (02 §3.5 step 1), from the same metric functions as Mission
+ * Control: shipments that moved (a stage change), delivered, quote requests and the median first reply,
+ * quotes won and their value in the base currency, documents and invoices checked, money flagged (D14).
+ */
+export async function briefFigures(
+  scope: TenantDb,
+  period: Period,
+  fx: Rules['invoices']['fx'],
+): Promise<BriefFigures> {
+  const database = unwrap(scope);
+  const [moves] = await database
+    .select({
+      moved: sql<number>`count(distinct ${shipmentEvents.shipmentId})::int`,
+      delivered: sql<number>`count(distinct ${shipmentEvents.shipmentId}) filter (where ${shipmentEvents.toStage} = 'delivered')::int`,
+    })
+    .from(shipmentEvents)
+    .where(
+      tenantWhere(
+        scope,
+        shipmentEvents.tenantId,
+        eq(shipmentEvents.kind, 'stage_changed'),
+        within(shipmentEvents.occurredAt, period),
+      ),
+    );
+  const won = await database
+    .select({ options: quotes.options, selected: quotes.selectedOptionIndex, currency: quotes.currency })
+    .from(quotes)
+    .where(tenantWhere(scope, quotes.tenantId, eq(quotes.status, 'won'), within(quotes.outcomeAt, period)));
+  const wonValueMinor = won.reduce((sum, q) => {
+    const option = q.options[q.selected ?? 0] ?? q.options[0];
+    const total = typeof option?.totalMinor === 'number' ? option.totalMinor : 0;
+    const currency = typeof option?.currency === 'string' ? option.currency : q.currency;
+    return sum + toBase(total, currency, fx);
+  }, 0);
+  const [requests, checked] = await Promise.all([
+    quoteRequestStats(scope, period),
+    checkedStats(scope, period),
+  ]);
+  return {
+    shipmentsMoved: moves?.moved ?? 0,
+    delivered: moves?.delivered ?? 0,
+    quoteRequests: requests.requests,
+    medianFirstReplySeconds: requests.medianFirstReplySeconds,
+    quotesWon: won.length,
+    wonValueMinor,
+    checked: checked.documents + checked.invoices,
+    flaggedMinor: checked.moneyFlaggedMinor,
+    flaggedInvoices: checked.moneyFlaggedInvoices,
   };
 }
 

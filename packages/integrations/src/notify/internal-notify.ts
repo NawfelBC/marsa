@@ -4,6 +4,7 @@ import { createNotification } from '@marsa/db/notify-store';
 import type { Logger } from '@marsa/observability';
 import { renderSystemEmail, type SystemEmailContent } from '../mailer/template';
 import type { SystemMailer } from '../mailer/types';
+import type { WhatsAppSender, WhatsAppTemplate } from '../outbound/types';
 
 // The single module for internal sends (D4): the tenant's own users and Marsa operators only — briefs,
 // reports, the owner's WhatsApp conversation, notifications, invites, password resets, operator alerts.
@@ -12,7 +13,7 @@ import type { SystemMailer } from '../mailer/types';
 
 export type InternalRecipient = { userId: string } | { operatorAlert: true };
 
-export type InternalChannel = 'email' | 'in_app';
+export type InternalChannel = 'email' | 'in_app' | 'whatsapp';
 
 export interface InternalMessage {
   /** The tenant whose users may receive this; null for operator-only messages. */
@@ -25,6 +26,12 @@ export interface InternalMessage {
   link?: string | null;
   /** Email content when `channels` includes email; defaults to title/body/link. */
   email?: SystemEmailContent;
+  /**
+   * WhatsApp content when `channels` includes whatsapp (the owner's brief, D25): a pre-approved template,
+   * or free text inside the 24-hour window the user's own message opened. A user without a WhatsApp
+   * number, or a send that fails, gets the email instead.
+   */
+  whatsapp?: { template?: WhatsAppTemplate; text: string; key: string };
   traceId: string;
 }
 
@@ -33,6 +40,8 @@ export interface NotifyDeps {
   mailer: SystemMailer;
   /** OPERATOR_ALERT_EMAIL: the operator alert address. */
   operatorAlertEmail?: string | null;
+  /** The tenant's WhatsApp sender (Cloud API, or the simulator for the demo), when one is connected. */
+  whatsappFor?: (tenantId: string, traceId: string) => Promise<WhatsAppSender | null>;
   log?: Logger;
 }
 
@@ -49,6 +58,7 @@ interface ResolvedRecipient {
   tenantId: string | null;
   email: string;
   name: string | null;
+  whatsapp?: string | null;
 }
 
 async function resolveRecipient(
@@ -86,12 +96,23 @@ async function resolveRecipient(
   if (user.role !== 'operator' && user.tenantId !== message.tenantId) {
     throw new InternalNotifyRefused(`user ${userId} is not a user of this tenant`);
   }
-  return { kind: 'user', userId: user.id, tenantId: user.tenantId, email: user.email, name: user.name };
+  return {
+    kind: 'user',
+    userId: user.id,
+    tenantId: user.tenantId,
+    email: user.email,
+    name: user.name,
+    whatsapp: user.whatsappPhone,
+  };
 }
 
 export interface NotifyResult {
   emailed: string[];
   notified: string[];
+  /** WhatsApp messages sent, with the stored message (simulator) when there is one. */
+  whatsapp?: Array<{ userId: string; externalId: string; messageId: string | null }>;
+  /** Users who got the email because WhatsApp could not reach them, and why. */
+  fallbacks?: Array<{ userId: string; reason: string }>;
 }
 
 /** Sends an internal message. Every recipient is validated before anything is sent. */
@@ -131,7 +152,16 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
       );
       result.notified.push(r.userId!);
     }
-    if (message.channels.includes('email')) {
+    let emailInstead = false;
+    if (message.channels.includes('whatsapp') && r.kind === 'user' && r.tenantId && message.whatsapp) {
+      const reason = await sendWhatsApp(deps, message, r, result);
+      if (reason) {
+        (result.fallbacks ??= []).push({ userId: r.userId!, reason });
+        emailInstead = true;
+        deps.log?.warn({ event: 'notify.whatsapp_fallback', userId: r.userId, reason });
+      }
+    }
+    if (message.channels.includes('email') || emailInstead) {
       await deps.mailer.send({ email: r.email, name: r.name }, mail);
       result.emailed.push(r.email);
     }
@@ -143,4 +173,28 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
     notifications: result.notified.length,
   });
   return result;
+}
+
+/** One WhatsApp message to a user; the reason it could not go, or null when it went. */
+async function sendWhatsApp(
+  deps: NotifyDeps,
+  message: InternalMessage,
+  r: ResolvedRecipient,
+  result: NotifyResult,
+): Promise<string | null> {
+  const wa = message.whatsapp!;
+  if (!r.whatsapp) return 'no WhatsApp number';
+  const sender = deps.whatsappFor ? await deps.whatsappFor(r.tenantId!, message.traceId) : null;
+  if (!sender) return 'WhatsApp is not connected';
+  const key = `${wa.key}:${r.userId}`;
+  const sent = wa.template
+    ? await sender.sendTemplate(r.whatsapp, wa.template, wa.text, key)
+    : await sender.sendText(r.whatsapp, wa.text, key);
+  if (!sent.ok) return sent.error.message;
+  (result.whatsapp ??= []).push({
+    userId: r.userId!,
+    externalId: sent.value.externalId,
+    messageId: sent.value.messageId,
+  });
+  return null;
 }

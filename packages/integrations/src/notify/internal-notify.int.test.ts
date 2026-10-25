@@ -1,8 +1,12 @@
+import { err, ok } from '@marsa/core/result';
 import { newTraceId } from '@marsa/core/trace';
 import { notificationsRepo, organizationsRepo } from '@marsa/db';
+import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
+import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { FakeMailer } from '../mailer/fake';
+import type { WhatsAppSender } from '../outbound/types';
 import { internalNotify, InternalNotifyRefused } from './internal-notify';
 
 const db = testDb();
@@ -140,5 +144,106 @@ describe('internalNotify (D4, D5)', () => {
         },
       ),
     ).rejects.toThrow(/OPERATOR_ALERT_EMAIL/);
+  });
+});
+
+describe('internalNotify on WhatsApp (the owner brief, D25)', () => {
+  const sender = () => {
+    const sent: Array<{ to: string; template: string | null; text: string; key: string }> = [];
+    const wa: WhatsAppSender = {
+      adapter: 'whatsapp/test',
+      sendText: async (to, text, key) => {
+        sent.push({ to, template: null, text, key });
+        return ok({ externalId: `x-${sent.length}`, messageId: null });
+      },
+      sendTemplate: async (to, template, rendered, key) => {
+        sent.push({ to, template: template.name, text: rendered, key });
+        return ok({ externalId: `x-${sent.length}`, messageId: null });
+      },
+    };
+    return { wa, sent };
+  };
+
+  it('sends the template to the user’s WhatsApp number, keyed once per user', async () => {
+    const t = await createTestTenant(db);
+    await rawDb(db)
+      .update(schema.users)
+      .set({ whatsappPhone: '+971501234567' })
+      .where(eq(schema.users.id, t.owner.id));
+    const { wa, sent } = sender();
+    const mailer = new FakeMailer();
+    const result = await internalNotify(
+      { db, mailer, whatsappFor: async () => wa },
+      {
+        tenantId: t.id,
+        recipients: [{ userId: t.owner.id }],
+        channels: ['whatsapp'],
+        kind: 'system',
+        title: 'Morning brief',
+        whatsapp: {
+          template: { name: 'marsa_morning_brief', language: 'en', params: ['Mr. Khalid'] },
+          text: 'Good morning, Mr. Khalid',
+          key: 'brief:2026-10-27',
+        },
+        traceId: newTraceId(),
+      },
+    );
+    expect(sent).toEqual([
+      {
+        to: '+971501234567',
+        template: 'marsa_morning_brief',
+        text: 'Good morning, Mr. Khalid',
+        key: `brief:2026-10-27:${t.owner.id}`,
+      },
+    ]);
+    expect(result.whatsapp).toHaveLength(1);
+    expect(mailer.outbox).toHaveLength(0);
+  });
+
+  it('a user without a number, or a failed send, gets the email instead', async () => {
+    const t = await createTestTenant(db);
+    const mailer = new FakeMailer();
+    const result = await internalNotify(
+      { db, mailer, whatsappFor: async () => sender().wa },
+      {
+        tenantId: t.id,
+        recipients: [{ userId: t.owner.id }],
+        channels: ['whatsapp'],
+        kind: 'system',
+        title: 'Morning brief',
+        whatsapp: { text: 'Good morning', key: 'k' },
+        traceId: newTraceId(),
+      },
+    );
+    expect(result.fallbacks).toEqual([{ userId: t.owner.id, reason: 'no WhatsApp number' }]);
+    expect(result.emailed).toEqual([t.owner.email]);
+    await rawDb(db)
+      .update(schema.users)
+      .set({ whatsappPhone: '+971501234567' })
+      .where(eq(schema.users.id, t.owner.id));
+    const failing: WhatsAppSender = {
+      adapter: 'whatsapp/down',
+      sendText: async () => err({ kind: 'unavailable', message: 'WhatsApp is down', retryable: true }),
+      sendTemplate: async () =>
+        err({ kind: 'rejected', message: 'Template not approved yet', retryable: false }),
+    };
+    const again = await internalNotify(
+      { db, mailer, whatsappFor: async () => failing },
+      {
+        tenantId: t.id,
+        recipients: [{ userId: t.owner.id }],
+        channels: ['whatsapp'],
+        kind: 'system',
+        title: 'Morning brief',
+        whatsapp: {
+          template: { name: 'marsa_morning_brief', language: 'en', params: [] },
+          text: 'x',
+          key: 'k2',
+        },
+        traceId: newTraceId(),
+      },
+    );
+    expect(again.fallbacks).toEqual([{ userId: t.owner.id, reason: 'Template not approved yet' }]);
+    expect(again.emailed).toEqual([t.owner.email]);
   });
 });
