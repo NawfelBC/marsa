@@ -1,0 +1,24 @@
+{
+  "name": "@marsa/jobs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint --max-warnings=0 .",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:integration": "vitest run -c vitest.int.config.ts"
+  },
+  "dependencies": {
+    "@marsa/core": "workspace:*",
+    "@marsa/observability": "workspace:*",
+    "pg-boss": "12.38.0"
+  },
+  "devDependencies": {
+    "@marsa/config": "workspace:*",
+    "vitest": "5.0.5"
+  }
+}

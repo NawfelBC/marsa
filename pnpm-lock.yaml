@@ -114,6 +114,9 @@ importers:
       '@marsa/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@marsa/jobs':
+        specifier: workspace:*
+        version: link:../../packages/jobs
       '@marsa/observability':
         specifier: workspace:*
         version: link:../../packages/observability
@@ -297,6 +300,25 @@ importers:
       '@types/nodemailer':
         specifier: 8.0.2
         version: 8.0.2
+      vitest:
+        specifier: 5.0.5
+        version: 5.0.5(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(msw@3.0.2(@types/node@24.19.2)(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/jobs:
+    dependencies:
+      '@marsa/core':
+        specifier: workspace:*
+        version: link:../core
+      '@marsa/observability':
+        specifier: workspace:*
+        version: link:../observability
+      pg-boss:
+        specifier: 12.38.0
+        version: 12.38.0(@opentelemetry/api@1.10.0)
+    devDependencies:
+      '@marsa/config':
+        specifier: workspace:*
+        version: link:../config
       vitest:
         specifier: 5.0.5
         version: 5.0.5(@opentelemetry/api@1.10.0)(@types/node@24.19.2)(@vitest/coverage-v8@5.0.5)(jsdom@30.1.3)(msw@3.0.2(@types/node@24.19.2)(typescript@6.0.3)(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.3.5(@types/node@24.19.2)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1))

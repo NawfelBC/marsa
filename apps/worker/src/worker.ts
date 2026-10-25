@@ -6,7 +6,9 @@ import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } fr
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
-import { wrapHandler } from './job-runner';
+import { JOBS, type JobDefinition, type JobName } from '@marsa/jobs';
+import type { Job } from 'pg-boss';
+import { wrapHandler, type JobPayload } from './job-runner';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 
 export interface WorkerOptions {
@@ -67,18 +69,22 @@ export function createWorker(options: WorkerOptions): Worker {
         throw new Error('The database schema is missing: run `pnpm db:migrate` before starting the worker.');
       }
       await boss.start();
-      await boss.createQueue(HEARTBEAT_JOB, { retryLimit: 0, expireInSeconds: 60 });
-      await boss.schedule(HEARTBEAT_JOB, '* * * * *', {}, { tz: 'UTC' });
-      await boss.work(
-        HEARTBEAT_JOB,
-        { pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2 },
-        wrapHandler(
+      const handlers: Partial<Record<JobName, (jobs: Job<JobPayload>[]) => Promise<void>>> = {
+        [HEARTBEAT_JOB]: wrapHandler(
           HEARTBEAT_JOB,
           { log, system },
-          { retryLimit: 0, recordSuccess: false },
+          { retryLimit: JOBS[HEARTBEAT_JOB].retryLimit, recordSuccess: false },
           heartbeatJob({ system, clock, instanceId, startedAt, version: options.version }),
         ),
-      );
+      };
+      // Every queue exists, so the web app can send to it, even before its handler arrives.
+      for (const [name, def] of Object.entries(JOBS) as Array<[JobName, JobDefinition]>) {
+        await boss.createQueue(name, { retryLimit: def.retryLimit, expireInSeconds: def.expireInSeconds });
+        const handler = handlers[name];
+        if (!handler) continue;
+        if (def.cron) await boss.schedule(name, def.cron, {}, { tz: 'UTC' });
+        await boss.work(name, { pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2 }, handler);
+      }
       state.queueStarted = true;
       await beat();
       interval = setInterval(() => void beat(), beatIntervalMs);

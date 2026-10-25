@@ -1,7 +1,8 @@
 import { pruneHeartbeats, recordHeartbeat, type SystemDb } from '@marsa/db';
 import type { Clock } from '@marsa/core/clock';
+import type { JobName } from '@marsa/jobs';
 
-export const HEARTBEAT_JOB = 'worker.heartbeat';
+export const HEARTBEAT_JOB = 'worker.heartbeat' satisfies JobName;
 
 /** Proves the queue is flowing end to end: a cron job that records when this worker last ran a job. */
 export function heartbeatJob(deps: {

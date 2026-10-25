@@ -24,7 +24,9 @@
     "./metrics": "./src/metrics.ts",
     "./shipments": "./src/shipments.ts",
     "./requirements": "./src/requirements.ts",
-    "./refs": "./src/refs.ts"
+    "./refs": "./src/refs.ts",
+    "./ops/alerts": "./src/ops/alerts.ts",
+    "./ops/health": "./src/ops/health.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
