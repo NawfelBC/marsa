@@ -2,7 +2,16 @@ import type { LinkMethod, MessageClassification, MessageLanguage, MessageStatus 
 import { and, arrayOverlaps, desc, eq, gte, inArray, isNotNull, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
-import { contacts, files, memoryItems, messages, organizations, shipmentEvents, shipments } from '../schema';
+import {
+  approvals,
+  contacts,
+  files,
+  memoryItems,
+  messages,
+  organizations,
+  shipmentEvents,
+  shipments,
+} from '../schema';
 
 // The Operations Coordinator's data (02 §3.1): storing inbound messages once, what processing needs,
 // thread and reference lookups, sender identification and the result of processing.
@@ -322,7 +331,15 @@ export async function applyProcessing(
     ]);
 }
 
-/** Messages waiting for a person (needs review), newest first. */
+/**
+ * Messages waiting for a person, newest first: needs review, failed, and those still waiting for the AI
+ * after the last retry (02 §4.8 "Waiting for AI", never hidden).
+ */
+const reviewWhere = or(
+  inArray(messages.status, ['needs_review', 'failed']),
+  and(eq(messages.status, 'new'), isNotNull(messages.processingError)),
+);
+
 export async function needsReview(scope: TenantDb, limit = 50) {
   return unwrap(scope)
     .select({
@@ -332,14 +349,107 @@ export async function needsReview(scope: TenantDb, limit = 50) {
       fromAddress: messages.fromAddress,
       summary: messages.summary,
       classification: messages.classification,
+      status: messages.status,
+      processingError: messages.processingError,
       receivedAt: messages.receivedAt,
       organizationName: organizations.name,
     })
     .from(messages)
     .leftJoin(organizations, eq(organizations.id, messages.organizationId))
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.status, 'needs_review')))
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), reviewWhere))
     .orderBy(desc(messages.receivedAt))
     .limit(Math.min(limit, 200));
+}
+
+/** How many messages wait for a person (Mission Control: "unsure about 2 emails", 06 §8.3). */
+export async function needsReviewCount(scope: TenantDb): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(messages)
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound'), reviewWhere));
+  return row?.n ?? 0;
+}
+
+/** One inbound message for the email page: what it says, its files and where it is linked. */
+export async function messageDetail(scope: TenantDb, id: string) {
+  const [row] = await unwrap(scope)
+    .select({
+      id: messages.id,
+      subject: messages.subject,
+      fromName: messages.fromName,
+      fromAddress: messages.fromAddress,
+      to: messages.to,
+      cc: messages.cc,
+      bodyText: messages.bodyText,
+      bodyHtmlSanitized: messages.bodyHtmlSanitized,
+      receivedAt: messages.receivedAt,
+      classification: messages.classification,
+      summary: messages.summary,
+      language: messages.language,
+      status: messages.status,
+      ignoredReason: messages.ignoredReason,
+      processingError: messages.processingError,
+      linkMethod: messages.linkMethod,
+      organizationId: messages.organizationId,
+      organizationName: organizations.name,
+      shipmentId: messages.shipmentId,
+      shipmentRef: shipments.ref,
+    })
+    .from(messages)
+    .leftJoin(organizations, eq(organizations.id, messages.organizationId))
+    .leftJoin(shipments, eq(shipments.id, messages.shipmentId))
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.id, id), eq(messages.direction, 'inbound')))
+    .limit(1);
+  if (!row) return null;
+  const attachments = await unwrap(scope)
+    .select({ id: files.id, filename: files.filename, mimeType: files.mimeType, sizeBytes: files.sizeBytes })
+    .from(files)
+    .where(tenantWhere(scope, files.tenantId, eq(files.messageId, id)));
+  return { ...row, attachments };
+}
+
+/** A person decides the email is not about a shipment: it leaves the review list, unlinked. */
+export async function dismissReview(scope: TenantDb, id: string): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const rows = await unwrap(tx)
+      .update(messages)
+      .set({ status: 'processed', processingError: null })
+      .where(tenantWhere(tx, messages.tenantId, eq(messages.id, id), reviewWhere))
+      .returning({ subject: messages.subject });
+    if (rows.length === 0) return false;
+    await cancelLinkApproval(tx, id, 'Sorted by a person: not about a shipment');
+    await writeAudit(tx, {
+      action: 'message.reviewed',
+      summary: `Marked the email “${rows[0]!.subject?.trim() || '(no subject)'}” as not about a shipment`,
+      subjectType: 'message',
+      subjectId: id,
+    });
+    return true;
+  });
+}
+
+/** A pending link question for this email is withdrawn once a person answered it elsewhere (D10). */
+async function cancelLinkApproval(tx: TenantDb, messageId: string, note: string) {
+  const rows = await unwrap(tx)
+    .update(approvals)
+    .set({ status: 'cancelled', decisionNote: note, updatedAt: sql`now()` })
+    .where(
+      tenantWhere(
+        tx,
+        approvals.tenantId,
+        eq(approvals.idempotencyKey, `link_message:${messageId}`),
+        eq(approvals.status, 'pending'),
+      ),
+    )
+    .returning({ id: approvals.id, title: approvals.title });
+  for (const r of rows) {
+    await writeAudit(tx, {
+      action: 'approval.cancelled',
+      summary: `“${r.title}” was withdrawn: ${note}`,
+      subjectType: 'approval',
+      subjectId: r.id,
+    });
+  }
 }
 
 /**
@@ -376,6 +486,7 @@ export async function linkManually(
       .update(messages)
       .set({ shipmentId: shipment.id, linkMethod: 'manual', linkConfidence: 1, status: 'processed' })
       .where(tenantWhere(tx, messages.tenantId, eq(messages.id, message.id)));
+    await cancelLinkApproval(tx, message.id, `Linked by a person to ${shipment.ref}`);
     const title = message.subject?.trim() || '(no subject)';
     await unwrap(tx).insert(shipmentEvents).values({
       tenantId: tx.tenantId,

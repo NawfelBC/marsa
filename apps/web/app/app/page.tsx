@@ -14,7 +14,7 @@ import {
 import { CREW } from '@marsa/core/crew';
 import { modeLabel, routeLabel } from '@marsa/core/shipments';
 import { crewOfJob } from '@marsa/jobs';
-import { metrics, shipmentViewsRepo } from '@marsa/db';
+import { inboxRepo, metrics, shipmentViewsRepo } from '@marsa/db';
 import {
   Button,
   Card,
@@ -76,19 +76,31 @@ export default async function MissionControlPage({
   const outputPeriod = periodSoFar(period, now, tz, workdayStart);
   const todayFromWorkday = periodSoFar('today', now, tz, workdayStart);
   const day = localDay(now, tz);
-  const [tasks, tasksBefore, tasksToday, crew, edits, quotes, checked, activity, attention, troubled] =
-    await Promise.all([
-      metrics.tasksHandled(scope, outputPeriod),
-      metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
-      metrics.tasksHandled(scope, todayFromWorkday),
-      metrics.crewWorking(scope, now),
-      metrics.approvedWithoutEdits(scope, period === 'today' ? day : outputPeriod),
-      metrics.quoteRequestStats(scope, day),
-      metrics.checkedStats(scope, day),
-      metrics.latestCrewActivity(scope, 6, now),
-      shipmentViewsRepo.needingAttention(scope, { now, timeZone: tz }),
-      metrics.crewNeedingAttention(scope, now, crewOfJob),
-    ]);
+  const [
+    tasks,
+    tasksBefore,
+    tasksToday,
+    crew,
+    edits,
+    quotes,
+    checked,
+    activity,
+    attention,
+    troubled,
+    unsure,
+  ] = await Promise.all([
+    metrics.tasksHandled(scope, outputPeriod),
+    metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
+    metrics.tasksHandled(scope, todayFromWorkday),
+    metrics.crewWorking(scope, now),
+    metrics.approvedWithoutEdits(scope, period === 'today' ? day : outputPeriod),
+    metrics.quoteRequestStats(scope, day),
+    metrics.checkedStats(scope, day),
+    metrics.latestCrewActivity(scope, 6, now),
+    shipmentViewsRepo.needingAttention(scope, { now, timeZone: tz }),
+    metrics.crewNeedingAttention(scope, now, crewOfJob),
+    inboxRepo.needsReviewCount(scope),
+  ]);
 
   const firstName = user.name.split(' ')[0];
   const pendingCount = pending.length;
@@ -116,6 +128,15 @@ export default async function MissionControlPage({
           {troubled.length === 1
             ? '1 crew member needs attention'
             : `${troubled.length} crew members need attention`}
+        </Chip>
+      </a>
+    ) : null;
+  // Emails the Operations Coordinator could not place (06 §8.3): a person sorts them.
+  const unsureChip =
+    unsure > 0 ? (
+      <a href="/app/inbox" style={{ textDecoration: 'none' }}>
+        <Chip tone="warn" dot style={{ padding: '8px 14px' }}>
+          {`Operations Coordinator is unsure about ${unsure === 1 ? '1 email' : `${unsure} emails`}`}
         </Chip>
       </a>
     ) : null;
@@ -161,6 +182,7 @@ export default async function MissionControlPage({
               </Chip>
             ) : null}
             {attentionChip}
+            {unsureChip}
             {reviewButton}
           </>
         }
@@ -382,6 +404,13 @@ export default async function MissionControlPage({
             <a href="/app/crew" style={{ textDecoration: 'none' }}>
               <Chip tone="warn" dot>
                 {troubled.length} need attention
+              </Chip>
+            </a>
+          ) : null}
+          {unsure > 0 ? (
+            <a href="/app/inbox" style={{ textDecoration: 'none' }}>
+              <Chip tone="warn" dot>
+                {unsure === 1 ? '1 email to sort' : `${unsure} emails to sort`}
               </Chip>
             </a>
           ) : null}
