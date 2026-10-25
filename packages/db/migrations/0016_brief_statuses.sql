@@ -1,0 +1,2 @@
+ALTER TABLE "briefs" DROP CONSTRAINT "briefs_status_check";--> statement-breakpoint
+ALTER TABLE "briefs" ADD CONSTRAINT "briefs_status_check" CHECK ("briefs"."status" in ('composed', 'sending', 'sent', 'failed', 'skipped'));

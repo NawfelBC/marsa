@@ -1,10 +1,11 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import { CREW } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { durationText, reportMetrics, reportPeriods } from '@marsa/core/reports';
+import { durationText, periodLabel, periodSlug, reportMetrics, reportPeriods } from '@marsa/core/reports';
 import type { Rules } from '@marsa/core/rules';
 import { addDays } from '@marsa/core/time';
-import { metrics, reportsRepo, writeAudit, type TenantDb } from '@marsa/db';
+import { metrics, reportsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
+import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 
 // The weekly and monthly results (02 §2.12, §3.5): figures from the shared metrics, the before-and-after
@@ -91,4 +92,66 @@ export async function composeReport(
     feed: true,
   });
   return { reportId, narrative: narrative !== null };
+}
+
+/**
+ * Sends a report to the brief's recipients (02 §3.5): a short summary with the link, in each language the
+ * owner chose (`brief.weeklyReportLanguages`), through internalNotify on the brief's channel. `key` makes a
+ * repeat (a retry, a double click) reach the same message.
+ */
+export async function sendReportToOwner(
+  deps: { scope: TenantDb; notifier: Notifier; rules: Rules; appUrl: string; currency: string },
+  input: { report: reportsRepo.Report; key: string },
+): Promise<{ ok: true; sentTo: string[] } | { ok: false; error: string }> {
+  const { scope, rules, report } = { ...deps, report: input.report };
+  const team = await usersRepo.listUsers(scope);
+  const recipients = (
+    rules.brief.recipients.length
+      ? team.filter((u) => rules.brief.recipients.includes(u.id))
+      : team.filter((u) => u.role === 'owner')
+  ).filter((u) => u.isActive);
+  if (recipients.length === 0) return { ok: false, error: 'There is no owner to send it to.' };
+  const m = report.metrics as {
+    label?: string;
+    tasks?: number;
+    hoursFreed?: number;
+    errorsCaughtMinor?: number;
+  };
+  const label = m.label ?? periodLabel(report.periodKind, report.periodStart);
+  const tasks = formatNumber(m.tasks ?? 0);
+  const hours = `~${formatNumber(m.hoursFreed ?? 0)} h`;
+  const caught = formatMoney(m.errorsCaughtMinor ?? 0, deps.currency);
+  const narrative = report.narrative as Record<'en' | 'ar', { headline?: string }> | null;
+  const path = `/app/reports/${periodSlug(report.periodKind, report.periodStart)}`;
+  const link = `${deps.appUrl.replace(/\/$/, '')}${path}`;
+  for (const language of rules.brief.weeklyReportLanguages) {
+    const headline = narrative?.[language]?.headline ?? null;
+    const lines =
+      language === 'ar'
+        ? [
+            `نتائج ${label}`,
+            `${tasks} مهمة · ${hours} من وقت الفريق (تقديري) · ${caught} أخطاء اكتُشفت قبل الدفع`,
+            headline,
+            link,
+          ]
+        : [
+            label,
+            `${tasks} tasks · ${hours} of staff time freed (estimated) · ${caught} in errors caught before payment`,
+            headline,
+            link,
+          ];
+    const text = lines.filter(Boolean).join('\n');
+    await deps.notifier.notify({
+      tenantId: scope.tenantId,
+      recipients: recipients.map((u) => ({ userId: u.id })),
+      channels: rules.brief.channel === 'whatsapp' ? ['whatsapp'] : ['email'],
+      kind: 'system',
+      title: `Results · ${label}`,
+      body: text,
+      link: path,
+      whatsapp: { text, key: `${input.key}:${language}` },
+      traceId: scope.ctx.traceId,
+    });
+  }
+  return { ok: true, sentTo: recipients.map((u) => u.salutation ?? u.name) };
 }

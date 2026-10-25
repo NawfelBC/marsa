@@ -1,7 +1,7 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import type { ApprovalKind } from '@marsa/core/enums';
 import { formatMoney } from '@marsa/core/format';
-import { toBase } from '@marsa/core/invoices';
+import { hasRate, toBase } from '@marsa/core/invoices';
 import type { Rules } from '@marsa/core/rules';
 import { addDays, localDateString, zonedTime } from '@marsa/core/time';
 import {
@@ -51,51 +51,29 @@ export const WHATSAPP_APPROVABLE: ApprovalKind[] = [
 const CONFIRM_MINUTES = 10;
 const UNCLEAR = "Sorry, I didn't catch that. Reply 1, 2 or 3, or open Marsa.";
 
-interface Pending {
-  approvalId: string;
-  question: string;
-  expiresAt: string;
-  userId: string;
-}
-
 export async function handleOwnerReply(
   deps: OwnerReplyDeps,
   input: { userId: string; text: string },
 ): Promise<OwnerReplyOutcome> {
   const { scope, rules, now } = deps;
-  const owner = (await usersRepo.listUsers(scope)).find((u) => u.id === input.userId && u.isActive);
+  const team = await usersRepo.listUsers(scope);
+  const owner = team.find((u) => u.id === input.userId && u.isActive);
   if (!owner) throw new Error('The reply is not from an active user of this tenant');
 
   // The decisions the owner can refer to: today's brief's, else what is pending for them now.
   const today = localDateString(now, deps.timeZone);
   const todays = await briefsRepo.briefOn(scope, { userId: owner.id, forDate: today });
-  // A reply hours or days later still resolves against what is pending now; the confirmation is kept on
-  // the latest brief either way.
-  const brief = todays ?? (await briefsRepo.latestBrief(scope, owner.id));
   const decidable = await approvalsRepo.pendingForUser(scope, owner, rules);
   const listed = Array.isArray(todays?.content.decisions)
     ? (todays!.content.decisions as Array<{ index: number; approvalId: string; title: string | null }>)
     : decidable.slice(0, 3).map((a, i) => ({ index: i + 1, approvalId: a.id, title: a.title }));
-  const stored = brief?.content.pending as Pending | undefined;
-  const pending =
-    stored && stored.userId === owner.id && Date.parse(stored.expiresAt) > now.getTime() ? stored : null;
+  const pending = await briefsRepo.pendingConfirmation(scope, owner.id, now);
+  // Approving on WhatsApp is the brief recipients' channel (02 §2.16): others can ask, not decide.
+  const recipients = rules.brief.recipients.length
+    ? rules.brief.recipients
+    : team.filter((u) => u.role === 'owner').map((u) => u.id);
+  const mayDecide = recipients.includes(owner.id);
 
-  const parsed = await callAi(deps.ai, {
-    ctx: {
-      tenantId: scope.tenantId,
-      traceId: scope.ctx.traceId,
-      crewRoleKey: 'chief_of_staff',
-      anchor: deps.anchor ?? null,
-    },
-    promptKey: 'brief.parse_owner_reply',
-    input: {
-      message: input.text.slice(0, 2000),
-      language: /\p{Script=Arabic}/u.test(input.text) ? 'ar' : 'en',
-      briefDecisions: listed.map((d) => ({ index: d.index, title: d.title ?? '' })),
-      pendingConfirmation: pending ? { question: pending.question } : null,
-    },
-    ...(deps.jobId ? { jobId: deps.jobId } : {}),
-  });
   const say = async (reply: string) => {
     await deps.notifier.notify({
       tenantId: scope.tenantId,
@@ -109,56 +87,90 @@ export async function handleOwnerReply(
     });
     return reply;
   };
-  const clearPending = async () => {
-    if (brief && stored) await briefsRepo.updateBriefContent(scope, brief.id, { pending: null });
-  };
+  const clearPending = () => briefsRepo.clearConfirmation(scope, owner.id);
 
-  if (!parsed.ok || parsed.data.confidence < 0.85) {
-    await clearPending();
-    return { kind: 'unclear', reply: await say(UNCLEAR) };
+  // A plain YES needs no AI: a retry, or the AI being down, never loses a confirmed decision.
+  const plainYes = /^\s*(yes|y|yes please|ok yes|نعم|ايوه|أيوه)[\s.!]*$/iu.test(input.text);
+  let intent: { intent: string; decisionIndex: number | null; question: string | null } | null = null;
+  if (!(plainYes && pending)) {
+    const parsed = await callAi(deps.ai, {
+      ctx: {
+        tenantId: scope.tenantId,
+        traceId: scope.ctx.traceId,
+        crewRoleKey: 'chief_of_staff',
+        anchor: deps.anchor ?? null,
+      },
+      promptKey: 'brief.parse_owner_reply',
+      input: {
+        message: input.text.slice(0, 2000),
+        language: /\p{Script=Arabic}/u.test(input.text) ? 'ar' : 'en',
+        briefDecisions: listed.map((d) => ({ index: d.index, title: d.title ?? '' })),
+        pendingConfirmation: pending ? { question: pending.question } : null,
+      },
+      ...(deps.jobId ? { jobId: deps.jobId } : {}),
+    });
+    // Unclear: ask again; a pending confirmation stays until its 10 minutes are up.
+    if (!parsed.ok || parsed.data.confidence < 0.85) return { kind: 'unclear', reply: await say(UNCLEAR) };
+    intent = parsed.data;
   }
-  const intent = parsed.data;
 
-  if (intent.intent === 'confirm_yes' && pending) {
-    await clearPending();
+  if ((plainYes || intent?.intent === 'confirm_yes') && pending) {
     const found = decidable.find((a) => a.id === pending.approvalId);
-    const still = found && !aboveWhatsAppLimit(found, owner, rules) ? found : null;
-    if (!still)
-      return {
-        kind: 'refused',
-        reply: await say(
-          'That one is no longer waiting, or no longer within your limit. Open Marsa to see it.',
-        ),
-      };
+    const reason = !mayDecide
+      ? 'Approvals on WhatsApp are for the brief’s recipients. Open Marsa to decide it.'
+      : !found
+        ? 'That one is no longer waiting for you. Open Marsa to see it.'
+        : refusal(found, owner, rules);
+    if (reason || !found) {
+      await clearPending();
+      return { kind: 'refused', reply: await say(reason ?? 'That one is no longer waiting for you.') };
+    }
     const decided = await approvalsRepo.approveApproval(scope, {
-      id: still.id,
+      id: found.id,
       user: owner,
       rules,
       now,
       timeZone: deps.timeZone,
-      // The owner confirmed what was described, checks included; nothing is edited from WhatsApp.
-      checksConfirmed: true,
+      // A failed check appearing since the question was asked stops it: that needs a look in Marsa.
+      checksConfirmed: false,
       decisionNote: 'via WhatsApp',
     });
-    if (!decided.ok)
+    if (!decided.ok) {
+      await clearPending();
       return {
         kind: 'refused',
         reply: await say(`I couldn't approve it: ${decided.message} It's still waiting in Marsa.`),
       };
-    await writeAudit(scope, {
-      action: 'approval.via_whatsapp',
-      summary: `${owner.name} approved “${still.title}” on WhatsApp after confirming`,
-      subjectType: 'approval',
-      subjectId: still.id,
-    });
-    if (decided.status === 'approved') await deps.execute(still.id);
+    }
+    if (decided.status === 'copied') {
+      await clearPending();
+      return {
+        kind: 'approved',
+        approvalId: found.id,
+        reply: await say(
+          'Approved, but nothing was sent: this crew member works in draft-only mode. The draft is ready to copy in Marsa.',
+        ),
+      };
+    }
+    if (!decided.repeat) {
+      await writeAudit(scope, {
+        action: 'approval.via_whatsapp',
+        summary: `${owner.name} approved “${found.title}” on WhatsApp after confirming`,
+        subjectType: 'approval',
+        subjectId: found.id,
+      });
+    }
+    // Queued before the confirmation is cleared: a retry of this job re-queues it (the executor sends once).
+    await deps.execute(found.id);
+    await clearPending();
     // The executor replies "Done. …" once it has actually sent it.
-    return { kind: 'approved', approvalId: still.id, reply: '' };
+    return { kind: 'approved', approvalId: found.id, reply: '' };
   }
+  if (!intent) return { kind: 'unclear', reply: await say(UNCLEAR) };
   if (pending) {
     // Anything but a YES cancels the confirmation (D6).
     await clearPending();
-    if (intent.intent === 'confirm_no' || intent.intent === 'other') {
+    if (intent.intent === 'confirm_no' || intent.intent === 'other' || intent.intent === 'confirm_yes') {
       return { kind: 'cancelled', reply: await say("OK, I won't send it. It's still waiting in Marsa.") };
     }
   }
@@ -178,6 +190,12 @@ export async function handleOwnerReply(
       };
     }
     const approval = decidable.find((a) => a.id === target.approvalId);
+    if (!mayDecide) {
+      return {
+        kind: 'refused',
+        reply: await say('Approvals on WhatsApp are for the brief’s recipients. Open Marsa to decide it.'),
+      };
+    }
     if (!approval) {
       return {
         kind: 'refused',
@@ -186,29 +204,23 @@ export async function handleOwnerReply(
         ),
       };
     }
-    if (!WHATSAPP_APPROVABLE.includes(approval.kind)) {
+    const reason = refusal(approval, owner, rules);
+    if (reason) return { kind: 'refused', reply: await say(reason) };
+    // A failed check needs "Approve anyway?" with the evidence in front of the approver (02 §2.5.2).
+    const failed = await approvalsRepo.failedChecksOf(scope, approval);
+    if (failed.length > 0) {
       return {
         kind: 'refused',
-        reply: await say('That one needs a look in Marsa: it cannot be approved from WhatsApp.'),
-      };
-    }
-    if (aboveWhatsAppLimit(approval, owner, rules)) {
-      return {
-        kind: 'refused',
-        reply: await say('That one is above your approval limit on WhatsApp: please decide it in Marsa.'),
+        reply: await say(`That one has a failed check (${failed.join('; ')}): please look at it in Marsa.`),
       };
     }
     const question = await confirmationQuestion(scope, approval);
-    if (brief) {
-      await briefsRepo.updateBriefContent(scope, brief.id, {
-        pending: {
-          approvalId: approval.id,
-          question,
-          userId: owner.id,
-          expiresAt: new Date(now.getTime() + CONFIRM_MINUTES * 60_000).toISOString(),
-        } satisfies Pending,
-      });
-    }
+    await briefsRepo.setConfirmation(scope, {
+      userId: owner.id,
+      approvalId: approval.id,
+      question,
+      expiresAt: new Date(now.getTime() + CONFIRM_MINUTES * 60_000),
+    });
     return { kind: 'asked_confirmation', approvalId: approval.id, reply: await say(question) };
   }
   if (intent.intent === 'reject') {
@@ -228,19 +240,27 @@ export async function handleOwnerReply(
   };
 }
 
-/** D6: the owner's personal limit, else the tenant's WhatsApp limit, in the base currency. */
-function aboveWhatsAppLimit(
-  approval: { amountMinor: number | string | null; currency: string | null },
+/**
+ * Why an item cannot be approved on WhatsApp, or null: kinds outside the allow-list, and amounts above the
+ * owner's personal limit, else the tenant's WhatsApp limit, in the base currency (D6). An amount in a
+ * currency without an exchange rate cannot be compared, so it is decided in Marsa.
+ */
+function refusal(
+  approval: { kind: ApprovalKind; amountMinor: number | string | null; currency: string | null },
   owner: { approvalLimitMinor: number | null },
   rules: Rules,
-): boolean {
-  if (approval.amountMinor === null) return false;
-  const amount = toBase(
-    Number(approval.amountMinor),
-    approval.currency ?? rules.invoices.fx.base,
-    rules.invoices.fx,
-  );
-  return amount > (owner.approvalLimitMinor ?? rules.brief.whatsappApprovalLimitMinor);
+): string | null {
+  if (!WHATSAPP_APPROVABLE.includes(approval.kind)) {
+    return 'That one needs a look in Marsa: it cannot be approved from WhatsApp.';
+  }
+  if (approval.amountMinor === null) return null;
+  const fx = rules.invoices.fx;
+  const currency = approval.currency ?? fx.base;
+  if (!hasRate(currency, fx)) return `There is no exchange rate for ${currency}: please decide it in Marsa.`;
+  const amount = toBase(Number(approval.amountMinor), currency, fx);
+  return amount > (owner.approvalLimitMinor ?? rules.brief.whatsappApprovalLimitMinor)
+    ? 'That one is above your approval limit on WhatsApp: please decide it in Marsa.'
+    : null;
 }
 
 /** "Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading." — the facts from code (D6). */

@@ -39,4 +39,4 @@ export {
   type OwnerReplyDeps,
   type OwnerReplyOutcome,
 } from './chief-of-staff/owner-reply';
-export { composeReport, type ReportDeps } from './chief-of-staff/report';
+export { composeReport, sendReportToOwner, type ReportDeps } from './chief-of-staff/report';

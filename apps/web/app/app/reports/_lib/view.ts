@@ -9,28 +9,7 @@ import { addDays, weekdayOf } from '@marsa/core/time';
 
 export type ReportKind = 'week' | 'month';
 
-/** "2026-W43" → the Monday of ISO week 43; "2026-10" → the 1st of October. Null when not a period. */
-export function parsePeriod(value: string): { kind: ReportKind; start: string } | null {
-  const week = /^(\d{4})-W(\d{2})$/.exec(value);
-  if (week) {
-    const year = Number(week[1]);
-    const n = Number(week[2]);
-    if (n < 1 || n > 53) return null;
-    // ISO week 1 holds 4 January.
-    const jan4 = `${year}-01-04`;
-    const offset = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(weekdayOf(jan4));
-    return { kind: 'week', start: addDays(addDays(jan4, -offset), (n - 1) * 7) };
-  }
-  const month = /^(\d{4})-(\d{2})$/.exec(value);
-  if (month && Number(month[2]) >= 1 && Number(month[2]) <= 12)
-    return { kind: 'month', start: `${value}-01` };
-  return null;
-}
-
-/** The URL segment of a report period ("2026-W43", "2026-10"). */
-export function periodSlug(kind: ReportKind, start: string, week: number): string {
-  return kind === 'month' ? start.slice(0, 7) : `${start.slice(0, 4)}-W${String(week).padStart(2, '0')}`;
-}
+export { parsePeriod, periodSlug } from '@marsa/core/reports';
 
 export interface Narrative {
   headline: string;

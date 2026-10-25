@@ -53,21 +53,40 @@ export interface ChaseCandidateRow {
 /** Missing documents on active shipments (one shipment, or all), with their chase history. */
 export async function chaseCandidates(
   scope: TenantDb,
-  input: { shipmentId?: string } = {},
+  input: { shipmentId?: string; now?: Date } = {},
 ): Promise<ChaseCandidateRow[]> {
+  const now = input.now ?? new Date();
+  const forRequirement = (a: typeof approvals) => sql`${a.tenantId} = ${documentRequirements.tenantId}
+      and ${a.kind} = 'send_chase'
+      and (${a.payload}->>'requirementId' = ${documentRequirements.id}::text
+        or ${a.payload}->'alsoRequirementIds' ? ${documentRequirements.id}::text)`;
+  // Covered: a chase waiting or on its way; one a person turned down in the last 3 days, or copied to send
+  // by hand in the last day (draft-only), is not drafted again straight away.
   const coveredBy = sql<boolean>`exists (
     select 1 from ${approvals}
-    where ${approvals.tenantId} = ${documentRequirements.tenantId}
-      and ${approvals.kind} = 'send_chase' and ${approvals.status} in ('pending', 'approved', 'executing')
-      and (${approvals.payload}->>'requirementId' = ${documentRequirements.id}::text
-        or ${approvals.payload}->'alsoRequirementIds' ? ${documentRequirements.id}::text))`;
+    where ${forRequirement(approvals)}
+      and (${approvals.status} in ('pending', 'approved', 'executing')
+        or (${approvals.status} = 'rejected' and ${approvals.decidedAt} > ${now}::timestamptz - interval '72 hours')
+        or (${approvals.status} = 'copied' and ${approvals.decidedAt} > ${now}::timestamptz - interval '24 hours')))`;
+  // A reply restarts the wait only when it comes from someone a chase for this document was sent to (a
+  // carrier's tracking email on the shipment is not the shipper answering).
   const lastReply = sql<Date | null>`(
     select max(${messages.receivedAt}) from ${messages}
     where ${messages.tenantId} = ${documentRequirements.tenantId}
       and ${messages.shipmentId} = ${documentRequirements.shipmentId}
       and ${messages.direction} = 'inbound'
       and ${documentRequirements.lastChasedAt} is not null
-      and ${messages.receivedAt} > ${documentRequirements.lastChasedAt})`;
+      and ${messages.receivedAt} > ${documentRequirements.lastChasedAt}
+      and exists (
+        select 1 from ${approvals}
+        where ${forRequirement(approvals)} and ${approvals.status} = 'executed'
+          and (lower(${approvals.payload}->'message'->>'to') = lower(${messages.fromAddress})
+            or exists (
+              select 1 from jsonb_array_elements(
+                case when jsonb_typeof(${approvals.payload}->'message'->'to') = 'array'
+                  then ${approvals.payload}->'message'->'to' else '[]'::jsonb end) r
+              where lower(r->>'email') = lower(${messages.fromAddress}))))
+    )`;
   const rows = await unwrap(scope)
     .select({
       requirementId: documentRequirements.id,

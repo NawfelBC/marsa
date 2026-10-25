@@ -1,6 +1,7 @@
 import type { MarginScope, Mode, ShipmentDirection, VatCategory } from '../enums';
 import { formatMoney } from '../format';
 import { addDays } from '../time';
+import { quantityText } from './chargeable';
 import { freightCharge, surchargeCharges, type RateRow } from './rates';
 
 // Building quote options (03 §5.7, 02 §3.6 steps 8–11): cost lines from a rate and the local charges,
@@ -15,6 +16,10 @@ export interface LocalCharge {
   name: string;
   basis: 'per_shipment' | 'per_container' | 'per_kg' | 'per_cbm' | 'per_document';
   amountMinor: number;
+  /** Charged at least this much (per the charge, after the quantity). */
+  minChargeMinor?: number | null;
+  /** Per-container charges by size, e.g. { "20": 65000, "40": 95000 }. */
+  amountByContainer?: Record<string, number> | null;
   currency: string;
   vatCategory: VatCategory;
   active: boolean;
@@ -104,6 +109,8 @@ export interface PricingInput {
   /** Chargeable kg (air, road), W/M (LCL), or containers (FCL). */
   chargeableQty: number;
   containers: number;
+  /** FCL containers by size ("20", "40"), for per-container charges that differ by size. */
+  containerSizes?: Array<{ size: string; count: number }>;
   volumeCbm: number;
   currency: string;
   fx: FxTable;
@@ -161,12 +168,24 @@ export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine
           : false;
     if (!c.active || c.mode !== rate.mode || !side) continue;
     const qty = qtyFor(c);
+    const sizes = c.basis === 'per_container' && c.amountByContainer ? (input.containerSizes ?? []) : [];
+    const raw =
+      sizes.length > 0
+        ? sizes.reduce((sum, k) => sum + (c.amountByContainer![k.size] ?? c.amountMinor) * k.count, 0)
+        : Math.round(c.amountMinor * qty);
+    const amount = Math.max(raw, c.minChargeMinor ?? 0);
     lines.push({
       code: c.code,
       label: c.name,
       basis:
-        c.basis === 'per_shipment' ? 'per shipment' : `${qty} × ${formatMoney(c.amountMinor, c.currency)}`,
-      costMinor: convert(Math.round(c.amountMinor * qty), c.currency),
+        amount > raw
+          ? 'minimum charge'
+          : c.basis === 'per_shipment'
+            ? 'per shipment'
+            : sizes.length > 0
+              ? sizes.map((k) => `${k.count} × ${k.size}′`).join(' + ')
+              : `${quantityText(qty)} × ${formatMoney(c.amountMinor, c.currency)}`,
+      costMinor: convert(amount, c.currency),
       vatCategory: c.vatCategory,
     });
   }

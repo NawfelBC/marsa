@@ -171,7 +171,7 @@ export async function ReportPage({
     kind === 'week'
       ? addDays(weekStartDate(today), -7)
       : `${addDays(`${today.slice(0, 8)}01`, -1).slice(0, 8)}01`;
-  const slugOf = (start: string) => periodSlug(kind, start, isoWeek(start).week);
+  const slugOf = (start: string) => periodSlug(kind, start);
   const kindTitle = kind === 'week' ? 'Weekly results' : 'Monthly results';
   const kindSwitch = (fullWidth = false) => (
     <Segmented

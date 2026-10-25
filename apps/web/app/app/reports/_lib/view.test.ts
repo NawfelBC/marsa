@@ -9,8 +9,11 @@ describe('reports view (02 §2.12)', () => {
     expect(parsePeriod('2026-W60')).toBeNull();
     expect(parsePeriod('2026-13')).toBeNull();
     expect(parsePeriod('x')).toBeNull();
-    expect(periodSlug('week', '2026-10-19', 43)).toBe('2026-W43');
-    expect(periodSlug('month', '2026-10-01', 40)).toBe('2026-10');
+    expect(periodSlug('week', '2026-10-19')).toBe('2026-W43');
+    expect(periodSlug('month', '2026-10-01')).toBe('2026-10');
+    // The ISO year at the year boundary: the URL opens the same week again.
+    expect(periodSlug('week', '2025-12-29')).toBe('2026-W01');
+    expect(parsePeriod(periodSlug('week', '2025-12-29'))).toEqual({ kind: 'week', start: '2025-12-29' });
     expect(rangeText('2026-09-08', '2026-09-19')).toBe('8 to 19 September');
     expect(rangeText('2026-09-28', '2026-10-02')).toBe('28 September to 2 October');
   });

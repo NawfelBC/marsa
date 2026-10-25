@@ -788,6 +788,86 @@ const CASES: Record<string, Record<string, Case>> = {
     latestBrief: async () => {
       expect(await repos.briefsRepo.latestBrief(b.scope, a.owner.id)).toBeNull();
     },
+    claimForSending: async () => {
+      const day = `2031-02-${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}`;
+      const { id } = await repos.briefsRepo.saveBrief(a.scope, {
+        forDate: day,
+        periodStart: new Date(),
+        periodEnd: new Date(),
+        recipientUserId: a.owner.id,
+        content: {},
+        textRendered: 'A brief',
+        aiCallId: null,
+      });
+      expect(await repos.briefsRepo.claimForSending(b.scope, id)).toBe(false);
+      expect(await repos.briefsRepo.claimForSending(a.scope, id)).toBe(true);
+    },
+    markBriefFailed: async () => {
+      const latest = await repos.briefsRepo.latestBrief(a.scope, a.owner.id);
+      if (!latest) return;
+      await repos.briefsRepo.markBriefFailed(b.scope, latest.id);
+      expect((await repos.briefsRepo.latestBrief(a.scope, a.owner.id))?.status).toBe(latest.status);
+    },
+    setConfirmation: async () => {
+      const [ap] = await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_email',
+          title: 'A confirmation',
+          status: 'rejected',
+          payload: {},
+          originalPayload: {},
+          idempotencyKey: crypto.randomUUID(),
+          traceId: 'x',
+        })
+        .returning({ id: approvals.id });
+      // B cannot ask A's owner to confirm A's approval (composite foreign keys).
+      await expect(
+        repos.briefsRepo.setConfirmation(b.scope, {
+          userId: a.owner.id,
+          approvalId: ap!.id,
+          question: 'x',
+          expiresAt: new Date(Date.now() + 60_000),
+        }),
+      ).rejects.toThrow();
+      await repos.briefsRepo.setConfirmation(a.scope, {
+        userId: a.owner.id,
+        approvalId: ap!.id,
+        question: 'Reply YES',
+        expiresAt: new Date(Date.now() + 60_000),
+      });
+      expect(await repos.briefsRepo.pendingConfirmation(b.scope, a.owner.id, new Date())).toBeNull();
+    },
+    pendingConfirmation: async () => {
+      expect(await repos.briefsRepo.pendingConfirmation(b.scope, a.owner.id, new Date())).toBeNull();
+    },
+    clearConfirmation: async () => {
+      const [ap] = await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_email',
+          title: 'A confirmation',
+          status: 'rejected',
+          payload: {},
+          originalPayload: {},
+          idempotencyKey: crypto.randomUUID(),
+          traceId: 'x',
+        })
+        .returning({ id: approvals.id });
+      const later = new Date(Date.now() + 60_000);
+      await repos.briefsRepo.setConfirmation(a.scope, {
+        userId: a.owner.id,
+        approvalId: ap!.id,
+        question: 'q',
+        expiresAt: later,
+      });
+      await repos.briefsRepo.clearConfirmation(b.scope, a.owner.id);
+      expect(await repos.briefsRepo.pendingConfirmation(a.scope, a.owner.id, new Date())).not.toBeNull();
+    },
     briefOn: async () => {
       expect(
         await repos.briefsRepo.briefOn(b.scope, { userId: a.owner.id, forDate: '2030-01-01' }),

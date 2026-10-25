@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M8 — Shipment Controller, Chief of Staff, Reports** (tasks 1–8 done; gate passed). M0–M7 complete.
-- **Last verified state:** M7 complete (see the M7 log, B56–B58). M8 core rules for chases and the brief are committed (`packages/core/src/chases.ts`, `brief.ts`).
-- **Next concrete step:** M8 task 9: the review ritual (all checks incl. e2e, spec re-read, independent reviewer on the M8 diff since `fix(invoices): M7 review fixes`), then the M8 log, push, CI; then M9.
+- **Current milestone:** **M9 — Pricing Officer and Procurement Officer** (task 1 done: the freight engine). M0–M8 complete.
+- **Last verified state:** M8 complete (see the M8 log, B61–B62). The pricing engine `packages/core/src/freight` reproduces Q-1194 exactly.
+- **Next concrete step:** M9 task 2: seed "Air rates, October v3" (D3 rows), local charges and margin rules, and compute Q-1194's options with the engine; then the prompts (task 3).
 
 ## M9 plan — Pricing Officer and Procurement Officer
 
@@ -14,7 +14,7 @@ Gate (11-milestones.md): the live scenario "new Al Majid request" produces the Q
 
 | # | Task | Where | Tests | Status |
 |---|---|---|---|---|
-| 1 | Pricing engine: chargeable quantity (air 0.5 kg up, LCL W/M min 1, FCL, road), rate lookup (location groups, validity, breaks + pivot, min charge, surcharge bases), local charges by incoterm, margin rule priority, sell in fils with the option total rounded half up (D1), markup % (D2), options and the recommended one, quote checks, validity | `packages/core/src/pricing` | table tests incl. Q-1194 | todo |
+| 1 | Pricing engine: chargeable quantity (air 0.5 kg up, LCL W/M min 1, FCL, road), rate lookup (location groups, validity, breaks + pivot, min charge, surcharge bases), local charges by incoterm, margin rule priority, sell in fils with the option total rounded half up (D1), markup % (D2), options and the recommended one, quote checks, validity | `packages/core/src/freight` | table tests incl. Q-1194 | done: 38 table tests, Q-1194 exact |
 | 2 | Seed: "Air rates, October v3" (D3 rows), local charges, margin rules (Al Majid floor 10%), other lanes' sheets; Q-1194 options from the engine; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | todo |
 | 3 | Prompts: `quote.extract_request` (evidence per field), `quote.draft_question`, `quote.draft_reply` (placeholders, language, number guard, one regeneration then code template), `rates.draft_request`, `rates.parse_reply`; golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | todo |
 | 4 | Pricing Officer pipeline `quote.price`: quote row, extraction, completeness → ask customer, hand-to-person rules, pricing, needs rates → procurement, draft, `send_quote` approval; executor sends in thread, `first_reply_seconds`; repeat-request and "can you do better" | `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
@@ -37,7 +37,7 @@ Gate (11-milestones.md): the brief goes out at the configured local time (tested
 | 6 | Reports: `report.weekly` (Monday 06:00) and monthly; `metrics.rollup` nightly into `metric_snapshots`; hours freed from `timeSaved`; errors caught; before/after from `baseline`; narrative en + ar (D30); `/app/reports`, `/app/reports/[period]` (Weekly/Monthly, language toggle, Download PDF, Send to owner) | `packages/db`, `packages/crew`, `apps/web` | e2e 1440 + 390, axe | done: `reports.compose`, `composeReport`, `/app/reports` (`e2e/m8.spec.ts`), PDF (English, B61) |
 | 7 | WhatsApp simulator `/ops/demo/whatsapp` (OwnerBrief mockup): brief history, owner conversation, inject a reply | `apps/web` | e2e | done: simulator, `receiveWhatsApp`, Send brief now (kiosk mode with M12) |
 | 8 | Seed: week 43 (3,412 tasks, per day and per crew), today's brief figures (41 moved, 3 delivered, 6 won AED 18,400), the seeded 07:30 brief, 30 days of briefs, baseline, 9 chases today; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | done: quote history, `seed/reporting.ts`, `seed:verify` report and brief checks |
-| 9 | Gate verification and review ritual | | | todo |
+| 9 | Gate verification and review ritual | | | done (see the M8 log) |
 
 ## M7 plan — Accounts Payable Officer and Invoices
 
@@ -186,6 +186,18 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M8 — Shipment Controller, Chief of Staff, Reports · completed 2026-10-26
+
+- **Gate:** the brief goes out at the configured local time with a fake clock, once, and its numbers equal the Mission Control functions for the same day (`apps/worker/src/brief.int.test.ts`); the owner's "Approve the Al Majid quote" approves Q-1194 only after "Reply YES" within 10 minutes and only within the owner's limit (`packages/crew/src/chief-of-staff/owner-reply.int.test.ts`, recorded answers). Live evals: chase 15/15, brief titles 15/15, owner replies 20/20, report narrative 15/15.
+- **Built:**
+  - Core: chases (responsible party, chase window, business-hour spacing, limits, escalation, flags), the brief (period D16, templates by decision count D25/B61, number guard), reports (hours freed, before and after, periods, slugs), and the freight pricing engine started for M9.
+  - AI: `chase.draft`, `brief.write`, `brief.parse_owner_reply`, `report.write_narrative` with golden sets.
+  - Data and jobs: `chasesRepo`, `briefsRepo` (claim, confirmations), `reportsRepo`, `briefFigures`, `reportFigures` (migrations 0014–0017); jobs `requirements.scan`, `brief.compose_and_send`, `brief.owner_reply`, `reports.compose` with `metrics.rollup`; WhatsApp in `internalNotify` with email fallback.
+  - Screens: `/app/reports` and `/app/reports/[period]` (weekly and monthly, English and Arabic narrative, minutes tooltip, PDF, send to owner) at both widths; the WhatsApp simulator `/ops/demo/whatsapp`.
+  - Seed: quote history for September and October, week 43 (3,412 tasks, ~186 h, AED 6,910, 19 document errors, the before-and-after table), weeks 40–42 and September, 30 days of briefs with the 07:30 brief, today's 41 moves, 3 deliveries and 6 wins worth AED 18,400.
+- **Verified:** format, lint (incl. architecture and tenant guard tests), typecheck, unit (core 705), integration (db 319 incl. 210 tenancy cases, crew 71, worker 58), build, e2e (`e2e/m8.spec.ts` at both widths with axe, plus the full suite), `seed:verify` at the canonical anchor (week 43 report, its table, today's brief figures). Screenshots `docs/screenshots/m8-*` match the Reports and OwnerBrief mockups; the differences are the narrative section, the earlier-weeks links and the simulator's contact list (spec additions), and the ISO week range (19 to 25 October, 09 §1.4).
+- **Review:** the independent reviewer found 5 high, 8 medium and 6 low issues. Fixed with tests (B62), except the items B62 lists as deferred or unchanged with reasons.
 
 ### M7 — Accounts Payable Officer and Invoices · completed 2026-10-25
 
