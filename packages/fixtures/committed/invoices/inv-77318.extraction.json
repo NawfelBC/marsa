@@ -1,0 +1,74 @@
+{
+  "supplierName": {
+    "value": "Sino Bridge Logistics",
+    "confidence": 0.97,
+    "source": { "quote": "Sino Bridge Logistics", "page": 1 }
+  },
+  "supplierTrn": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+  "supplierAddress": {
+    "value": "18F Ocean Tower, 550 Yan An East Road, Shanghai",
+    "confidence": 0.97,
+    "source": { "quote": "18F Ocean Tower, 550 Yan An East Road, Shanghai", "page": 1 }
+  },
+  "matchedSupplierId": null,
+  "isTaxInvoice": { "value": false, "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "documentKind": { "value": "invoice", "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "invoiceNumber": {
+    "value": "INV-77318",
+    "confidence": 0.97,
+    "source": { "quote": "Invoice no. INV-77318", "page": 1 }
+  },
+  "invoiceDate": {
+    "value": "2026-10-15",
+    "confidence": 0.97,
+    "source": { "quote": "Date 2026-10-15", "page": 1 }
+  },
+  "dueDate": {
+    "value": "2026-11-14",
+    "confidence": 0.97,
+    "source": { "quote": "Due 2026-11-14", "page": 1 }
+  },
+  "currency": { "value": "USD", "confidence": 0.97, "source": { "quote": "Currency USD", "page": 1 } },
+  "lines": [
+    {
+      "description": {
+        "value": "Origin handling and export customs, Shanghai",
+        "confidence": 0.97,
+        "source": { "quote": "Origin handling and export customs, Shanghai", "page": 1 }
+      },
+      "quantity": {
+        "value": 1,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. INV-77318", "page": 1 }
+      },
+      "unitPrice": { "value": 860, "confidence": 0.97, "source": { "quote": "860.00", "page": 1 } },
+      "amount": { "value": 860, "confidence": 0.97, "source": { "quote": "860.00", "page": 1 } },
+      "vatRate": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+      "vatAmount": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Documentation and telex release",
+        "confidence": 0.97,
+        "source": { "quote": "Documentation and telex release", "page": 1 }
+      },
+      "quantity": {
+        "value": 1,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. INV-77318", "page": 1 }
+      },
+      "unitPrice": { "value": 380, "confidence": 0.97, "source": { "quote": "380.00", "page": 1 } },
+      "amount": { "value": 380, "confidence": 0.97, "source": { "quote": "380.00", "page": 1 } },
+      "vatRate": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+      "vatAmount": { "value": null, "confidence": 1, "source": { "quote": null, "page": null } },
+      "shipmentRefs": []
+    }
+  ],
+  "subtotal": { "value": 1240, "confidence": 0.97, "source": { "quote": "1,240.00", "page": 1 } },
+  "vatTotal": { "value": 0, "confidence": 0.97, "source": { "quote": "Date 2026-10-15", "page": 1 } },
+  "total": { "value": 1240, "confidence": 0.97, "source": { "quote": "1,240.00", "page": 1 } },
+  "shipmentReferences": [],
+  "bankDetailsPresent": { "value": true, "confidence": 0.97, "source": { "quote": "IBAN", "page": 1 } },
+  "notes": null
+}

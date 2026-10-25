@@ -34,6 +34,16 @@ export interface RequirementTemplate {
   label: string;
 }
 
+export interface ChargeCodeDef {
+  code: string;
+  name: string;
+  vatCategory: VatCategory;
+  /** Words suppliers use for it ("gate pass", "waiting time"). */
+  aliases: string[];
+  /** May be billed on to the customer when it is not in the quote (unbilled cost hint, 02 §2.8). */
+  rebillable: boolean;
+}
+
 export interface CountryPack {
   code: string;
   currency: string;
@@ -42,6 +52,11 @@ export interface CountryPack {
   trn: { length: number; commonPrefix: string };
   workingDays: Weekday[];
   requirementTemplates: RequirementTemplate[];
+  /**
+   * Charge codes with their default VAT category (03 §9–10): the AP Officer's VAT check and cost
+   * comparison. A configurable table, confirmed with each client's accountant, not hard-coded truth.
+   */
+  chargeCodes: ChargeCodeDef[];
   /** What fixing a document costs, shown with a suggested fix (02 §2.7). */
   correctionHints: { draftBillOfLading: string; default: string };
 }

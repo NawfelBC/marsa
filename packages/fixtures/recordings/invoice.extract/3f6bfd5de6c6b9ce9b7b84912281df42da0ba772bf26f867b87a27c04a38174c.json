@@ -1,0 +1,178 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "3f6bfd5de6c6b9ce9b7b84912281df42da0ba772bf26f867b87a27c04a38174c",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Desert Logistics",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Desert Logistics",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "supplierAddress": {
+        "value": "Plot 42, Dubai Investments Park, Dubai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Plot 42, Dubai Investments Park, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "INV-5521",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-5521",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-25",
+        "confidence": 0.99,
+        "source": {
+          "quote": "25/10/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-12-09",
+        "confidence": 0.99,
+        "source": {
+          "quote": "09/12/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Warehouse handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Warehouse handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 4600,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,600.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 4600,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,600.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 4600,
+        "confidence": 0.99,
+        "source": {
+          "quote": "4,600.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 230,
+        "confidence": 0.99,
+        "source": {
+          "quote": "230.00",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 4830,
+        "confidence": 0.99,
+        "source": {
+          "quote": "4,830.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Desert Logistics",
+          "page": 1
+        }
+      },
+      "notes": "Supplier TRN is not printed on the tax invoice; the TRN printed (100398765400003) belongs to the billed customer."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Desert Logistics\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Desert Logistics\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Plot 42, Dubai Investments Park, Dubai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Plot 42, Dubai Investments Park, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"INV-5521\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-5521\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-25\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"25/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-12-09\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"09/12/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Warehouse handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Warehouse handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 4600,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,600.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 4600,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,600.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 4600,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"4,600.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 230,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"230.00\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 4830,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"4,830.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Desert Logistics\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Supplier TRN is not printed on the tax invoice; the TRN printed (100398765400003) belongs to the billed customer.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 1238,
+    "thinkingTokens": 1662
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:00:39.613Z"
+}

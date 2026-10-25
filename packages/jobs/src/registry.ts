@@ -68,6 +68,21 @@ export const JOBS = {
     expireInSeconds: 900,
     crewRoleKey: 'documentation_officer',
   },
+  // 02 §3.4: one supplier invoice file (an AI outage retries); the day's batch of clean ones (D8).
+  'invoice.process': {
+    retryLimit: 5,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 900,
+    crewRoleKey: 'accounts_payable_officer',
+  },
+  'invoices.batch_ready': {
+    retryLimit: 1,
+    expireInSeconds: 300,
+    cron: '*/15 * * * *',
+    quiet: true,
+    crewRoleKey: 'accounts_payable_officer',
+  },
   // One run per shipment at a time (review M4): send with singletonKey `check:{shipmentId}`.
   'shipment.check_documents': {
     policy: 'stately',

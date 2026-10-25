@@ -16,3 +16,9 @@ export {
   type ExtractOutcome,
 } from './documentation-officer/extract-file';
 export { checkDocuments, displayValue, type CheckOutcome } from './documentation-officer/check-documents';
+export {
+  processInvoiceFile,
+  type InvoiceOutcome,
+  type PayablesDeps,
+} from './accounts-payable/process-invoice';
+export { prepareBatch } from './accounts-payable/batch';

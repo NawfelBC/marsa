@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-79192", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": "100665544300003", "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "total.value": { "value": 890, "scorer": "numeric", "critical": true, "tolerance": { "absolute": 0.01 } },
+    "vatTotal.value": {
+      "value": 0,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 890,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [240, 650], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-09-27", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Falcon Air Handling FZE", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}

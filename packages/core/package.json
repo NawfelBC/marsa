@@ -37,7 +37,8 @@
     "./ports": "./src/ports.ts",
     "./crosscheck": "./src/crosscheck.ts",
     "./crosscheck-sources": "./src/crosscheck-sources.ts",
-    "./crosscheck-merge": "./src/crosscheck-merge.ts"
+    "./crosscheck-merge": "./src/crosscheck-merge.ts",
+    "./invoices": "./src/invoices.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

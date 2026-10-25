@@ -1,0 +1,30 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-5521", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": null, "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "total.value": {
+      "value": 4830,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "vatTotal.value": {
+      "value": 230,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 4600,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [4600], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-10-25", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Desert Logistics", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}

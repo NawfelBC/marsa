@@ -1,0 +1,30 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "AEJEA-55120", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": "100567891200003", "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "total.value": {
+      "value": 9820,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "vatTotal.value": {
+      "value": 0,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 9820,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [7270, 1900, 450, 200], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-10-22", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "MSC Gulf", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}

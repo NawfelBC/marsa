@@ -1,0 +1,190 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "b51cc4cd3853c9faaab18da242983fc6cae3bdfe2b3b3edf161886535cb9f75c",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Hanseatic Forwarding GmbH",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hanseatic Forwarding GmbH",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "supplierAddress": {
+        "value": "Am Sandtorkai 41, Hamburg",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Am Sandtorkai 41, Hamburg",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "HA/2026/3923",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HA/2026/3923",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-05",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-05",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-05",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-11-05",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EUR",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Documentation fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Documentation fee",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 75,
+            "confidence": 0.99,
+            "source": {
+              "quote": "75.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 150,
+            "confidence": 0.99,
+            "source": {
+              "quote": "150.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 150,
+        "confidence": 0.99,
+        "source": {
+          "quote": "150.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 150,
+        "confidence": 0.99,
+        "source": {
+          "quote": "150.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10256",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Your ref: KCS-10256",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Hanseatic Forwarding GmbH",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Hanseatic Forwarding GmbH\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hanseatic Forwarding GmbH\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Am Sandtorkai 41, Hamburg\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Am Sandtorkai 41, Hamburg\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"HA/2026/3923\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HA/2026/3923\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-05\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-05\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-05\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-11-05\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Documentation fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Documentation fee\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 75,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"75.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 150,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"150.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 150,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"150.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 150,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"150.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10256\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10256\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Hanseatic Forwarding GmbH\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 1283,
+    "thinkingTokens": 237
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:05:55.115Z"
+}

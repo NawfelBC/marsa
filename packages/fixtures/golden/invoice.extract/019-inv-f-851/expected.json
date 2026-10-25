@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "HA/2026/3923", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": null, "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "EUR", "scorer": "exact", "critical": true },
+    "total.value": { "value": 150, "scorer": "numeric", "critical": true, "tolerance": { "absolute": 0.01 } },
+    "vatTotal.value": {
+      "value": null,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 150,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [150], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-10-05", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Hanseatic Forwarding GmbH", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}

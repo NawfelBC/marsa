@@ -1,0 +1,331 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "65ff81cbc3e598faae8c795eecdf96efc9d9a06295b7dc407d6f1c1e21787c62",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Emirates Port Services",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Emirates Port Services",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100456789100003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100456789100003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Gate 5, Jebel Ali Port, Dubai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Gate 5, Jebel Ali Port, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "INV-3307",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. INV-3307",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-26",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 26/10/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-25",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 25/11/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 450,
+            "confidence": 0.99,
+            "source": {
+              "quote": "450.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 450,
+            "confidence": 0.99,
+            "source": {
+              "quote": "450.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Delivery order extension",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order extension",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 970,
+            "confidence": 0.99,
+            "source": {
+              "quote": "970.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 970,
+            "confidence": 0.99,
+            "source": {
+              "quote": "970.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Delivery order extension",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order extension",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 970,
+            "confidence": 0.99,
+            "source": {
+              "quote": "970.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 970,
+            "confidence": 0.99,
+            "source": {
+              "quote": "970.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Documentation fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Documentation fee",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 200,
+            "confidence": 0.99,
+            "source": {
+              "quote": "200.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 200,
+            "confidence": 0.99,
+            "source": {
+              "quote": "200.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 2590,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 2,590.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 0.00",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 2590,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 2,590.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Emirates Port Services",
+          "page": 1
+        }
+      },
+      "notes": "The line item 'Delivery order extension' is printed twice at 970.00 AED each."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Emirates Port Services\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Emirates Port Services\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100456789100003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100456789100003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Gate 5, Jebel Ali Port, Dubai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Gate 5, Jebel Ali Port, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"INV-3307\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. INV-3307\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 26/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-25\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 25/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 450,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"450.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 450,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"450.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order extension\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order extension\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 970,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"970.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 970,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"970.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order extension\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order extension\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 970,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"970.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 970,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"970.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Documentation fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Documentation fee\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 200,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"200.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 200,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"200.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 2590,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 2,590.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 0.00\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 2590,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 2,590.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Emirates Port Services\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"The line item 'Delivery order extension' is printed twice at 970.00 AED each.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 2331,
+    "thinkingTokens": 1119
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:01:03.932Z"
+}

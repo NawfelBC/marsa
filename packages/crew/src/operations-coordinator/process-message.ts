@@ -432,6 +432,8 @@ export function followUps(
   classification: MessageClassification,
   attachments: Array<{ id: string; filename: string; mimeType: string; sizeBytes: number }>,
 ): Downstream[] {
+  // A supplier invoice goes straight to the Accounts Payable Officer, who reads its files (02 §3.4).
+  if (classification === 'supplier_invoice') return [{ job: 'invoice.process', payload: { messageId } }];
   const out: Downstream[] = attachments
     .filter(
       (a) =>
@@ -444,7 +446,6 @@ export function followUps(
     )
     .map((a) => ({ job: 'document.extract' as const, payload: { messageId, fileId: a.id } }));
   if (classification === 'quote_request') out.push({ job: 'quote.price', payload: { messageId } });
-  if (classification === 'supplier_invoice') out.push({ job: 'invoice.process', payload: { messageId } });
   if (classification === 'rate_reply') out.push({ job: 'rates.parse_reply', payload: { messageId } });
   return out;
 }

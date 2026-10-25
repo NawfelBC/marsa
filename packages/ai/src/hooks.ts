@@ -1,5 +1,6 @@
 import { checkCorrectionDraft, checkExtraction, checkIdentification } from './document-checks';
 import { quoteFound, valueInQuote } from './evidence';
+import { checkChargeCodes, checkInvoiceExtraction, checkSupplierQuery } from './invoice-checks';
 import type { PromptInput, PromptKey, PromptOutput } from './prompts/definitions';
 
 // Prompt-specific post-validation (06-ai-layer §6 step 10). A hook may clean the output (drop what is
@@ -64,6 +65,12 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
   }),
   'mismatch.draft_correction': (data, input) => {
     const guard = checkCorrectionDraft(data, input);
+    return guard.ok ? { ok: true, data, confidence: 1 } : guard;
+  },
+  'invoice.extract': (data, input, now) => ({ ok: true, ...checkInvoiceExtraction(data, input, now) }),
+  'invoice.map_charge_codes': (data, input) => ({ ok: true, ...checkChargeCodes(data, input) }),
+  'invoice.draft_supplier_query': (data, input) => {
+    const guard = checkSupplierQuery(data, input);
     return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
 };

@@ -48,6 +48,8 @@ export type ExtractOutcome =
       documents: Array<{ id: string; docType: DocType; status: string }>;
       /** Shipments whose document set changed: their cross-check runs next. */
       shipmentIds: string[];
+      /** The file holds a supplier invoice: the Accounts Payable Officer reads it (02 §3.4 trigger). */
+      supplierInvoice: boolean;
     };
 
 const PROMPT_TYPE: Partial<Record<DocType, string>> = {
@@ -277,6 +279,7 @@ export async function extractFile(
     kind: 'extracted',
     documents: docs.map((d) => ({ id: d.id, docType: d.docType, status: d.status })),
     shipmentIds: [...shipmentIds],
+    supplierInvoice: docs.some((d) => d.docType === 'supplier_invoice' && d.status !== 'needs_review'),
   };
 }
 

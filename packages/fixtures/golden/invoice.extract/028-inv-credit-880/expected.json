@@ -1,0 +1,30 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "CN-777", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": "100345678900003", "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "total.value": {
+      "value": -5837.25,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "vatTotal.value": {
+      "value": -92.25,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": -5745,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [-255, -1080, -3900, -510], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-09-28", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Al Sahraa Transport LLC", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "credit_note", "scorer": "exact" }
+  },
+  "tags": ["en", "credit_note"]
+}

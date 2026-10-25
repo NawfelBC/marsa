@@ -1,0 +1,30 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-77318", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": null, "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "total.value": {
+      "value": 1240,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "vatTotal.value": {
+      "value": null,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 1240,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [860, 380], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-10-15", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Sino Bridge Logistics", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}
