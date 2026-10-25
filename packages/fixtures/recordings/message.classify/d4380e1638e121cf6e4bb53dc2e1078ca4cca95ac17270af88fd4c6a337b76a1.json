@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "d4380e1638e121cf6e4bb53dc2e1078ca4cca95ac17270af88fd4c6a337b76a1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Khaleej team, نحتاج عرض سعر لشحن جوي from Dubai to Cairo, 5 cartons, 85 kg total, mobile accessories. Please advise transit time and the price per kg. Thanks / شكراً\",\"channel\":\"email\",\"from\":{\"address\":\"khaled@nilestar-eg.com\",\"name\":\"Khaled Mostafa\"},\"mailboxPurp",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "The customer requests an air freight quote from Dubai to Cairo for 5 cartons weighing 85 kg of mobile accessories.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer requests an air freight quote from Dubai to Cairo for 5 cartons weighing 85 kg of mobile accessories.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1021,
+    "outputTokens": 92
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:30.060Z"
+}

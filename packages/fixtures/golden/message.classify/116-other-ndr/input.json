@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "mailer-daemon@khaleejcargo.ae",
+    "name": "Mail Delivery System"
+  },
+  "subject": "Undeliverable: Your quote Q-1190",
+  "bodyText": "Delivery has failed to these recipients or groups: buyer@closedcompany.test. The email address you entered could not be found.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "quote_number",
+      "value": "Q1190"
+    }
+  ]
+}

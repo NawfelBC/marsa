@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "ap@almajidtrading.ae",
+    "name": "Al Majid Payables"
+  },
+  "subject": "Remittance advice",
+  "bodyText": "Dear sir, please be informed that we transferred AED 18,450 today against invoices KC-INV-4466 and KC-INV-4471. Remittance copy attached.",
+  "attachments": [
+    {
+      "filename": "remittance.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 25000
+    }
+  ],
+  "regexReferences": []
+}

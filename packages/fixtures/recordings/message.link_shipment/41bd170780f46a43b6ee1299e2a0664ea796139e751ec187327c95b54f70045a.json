@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "41bd170780f46a43b6ee1299e2a0664ea796139e751ec187327c95b54f70045a",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10377\",\"17612345605\"],\"mode\":\"air\",\"ref\":\"KCS-10377\",\"route\":\"Dubai → Frankfurt\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\"},{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10318\",\"MSCU6612083\"]",
+  "response": {
+    "data": {
+      "shipmentId": null,
+      "confidence": 0.1,
+      "reason": "The message only asks about holiday hours and does not contain any shipment references or route details to link it to a specific candidate."
+    },
+    "rawText": "{\n  \"shipmentId\": null,\n  \"confidence\": 0.1,\n  \"reason\": \"The message only asks about holiday hours and does not contain any shipment references or route details to link it to a specific candidate.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1086,
+    "outputTokens": 53
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:59.332Z"
+}

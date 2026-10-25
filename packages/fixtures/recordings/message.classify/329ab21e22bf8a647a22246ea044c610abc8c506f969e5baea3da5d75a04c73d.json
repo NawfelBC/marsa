@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "329ab21e22bf8a647a22246ea044c610abc8c506f969e5baea3da5d75a04c73d",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"AEJEA-55184.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":88000}],\"bodyText\":\"Dear Customer, please find attached freight invoice AEJEA-55184 for B/L MEDU7724519. Kindly arrange payment before cargo release.\",\"channel\":\"email\",\"from\":{\"address\":\"billing@msc.com\",\"name\":\"",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "AEJEA-55184",
+          "quote": "Freight invoice AEJEA-55184"
+        },
+        {
+          "kind": "mbl",
+          "value": "MEDU7724519",
+          "quote": "B/L MEDU7724519"
+        }
+      ],
+      "summary": "MSC Billing sent freight invoice AEJEA-55184 for B/L MEDU7724519 and requested payment before cargo release.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"AEJEA-55184\",\n      \"quote\": \"Freight invoice AEJEA-55184\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU7724519\",\n      \"quote\": \"B/L MEDU7724519\"\n    }\n  ],\n  \"summary\": \"MSC Billing sent freight invoice AEJEA-55184 for B/L MEDU7724519 and requested payment before cargo release.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1089,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:25.649Z"
+}

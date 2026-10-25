@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "shipping@chemline.ae",
+    "name": "Priya Nair"
+  },
+  "subject": "Do you handle lithium batteries?",
+  "bodyText": "Hello, before we send our next enquiry: do you handle shipments containing lithium-ion batteries by sea, and which certifications do you need from us?",
+  "attachments": [],
+  "regexReferences": []
+}

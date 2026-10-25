@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "payment",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": [],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["ar", "payment"]
+}

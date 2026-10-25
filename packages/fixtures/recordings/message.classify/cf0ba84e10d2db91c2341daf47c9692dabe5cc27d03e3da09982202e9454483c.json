@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "cf0ba84e10d2db91c2341daf47c9692dabe5cc27d03e3da09982202e9454483c",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"draft-BL-MEDU7724519.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":140000}],\"bodyText\":\"Dear partner, attached please find the draft B/L MEDU7724519 for KCS-10342. Please check and confirm or send corrections by tomorrow noon.\",\"channel\":\"email\",\"from\":{\"address\":\"docs@s",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "mbl",
+          "value": "MEDU7724519",
+          "quote": "attached please find the draft B/L MEDU7724519"
+        },
+        {
+          "kind": "job_ref",
+          "value": "KCS-10342",
+          "quote": "for KCS-10342"
+        }
+      ],
+      "summary": "Partner sent draft bill of lading MEDU7724519 for job KCS-10342 requiring check and confirmation by tomorrow noon.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MEDU7724519\",\n      \"quote\": \"attached please find the draft B/L MEDU7724519\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"for KCS-10342\"\n    }\n  ],\n  \"summary\": \"Partner sent draft bill of lading MEDU7724519 for job KCS-10342 requiring check and confirmation by tomorrow noon.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1137,
+    "outputTokens": 206
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:10.051Z"
+}

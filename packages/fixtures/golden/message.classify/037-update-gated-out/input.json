@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "alerts@dpworld.test",
+    "name": "DP World Jebel Ali"
+  },
+  "subject": "Gate out notification CSQU3054383",
+  "bodyText": "Container CSQU3054383 gated out of Jebel Ali terminal 2 at 14:32 on 26/10/2026.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "CSQU3054383"
+    }
+  ]
+}

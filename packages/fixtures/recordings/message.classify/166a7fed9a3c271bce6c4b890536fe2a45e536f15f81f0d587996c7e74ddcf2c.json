@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "166a7fed9a3c271bce6c4b890536fe2a45e536f15f81f0d587996c7e74ddcf2c",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, for 410 kg general cargo DXB-FRA via DOH we can offer USD 2.85/kg all-in, departures daily, valid this week.\",\"channel\":\"email\",\"from\":{\"address\":\"sales.dxb@qatarcargo.test\",\"name\":\"Qatar Airways Cargo\"},\"mailboxPurpose\":\"quotes\",\"regexReferences\":[],\"subject\":\"RE: ",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Carrier provided a rate quote of USD 2.85 per kg for 410 kg general cargo from DXB to FRA.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Carrier provided a rate quote of USD 2.85 per kg for 410 kg general cargo from DXB to FRA.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1013,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:41.049Z"
+}

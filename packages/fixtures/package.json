@@ -9,13 +9,15 @@
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "generate": "tsx scripts/generate.ts && prettier --write golden --log-level warn"
   },
   "dependencies": {
     "@marsa/core": "workspace:*"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "tsx": "4.23.15"
   }
 }

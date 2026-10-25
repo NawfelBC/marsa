@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "1c4971f34c9fb108515fb79ceab4d8f47fc335c27a276312c19a255686398c6e",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Join our free webinar on 12 November to learn how forwarders use AI to cut costs. Register now, seats are limited!\",\"channel\":\"email\",\"from\":{\"address\":\"events@supplychainasia.test\",\"name\":\"Supply Chain Asia\"},\"mailboxPurpose\":\"general\",\"regexReferences\":[],\"subject\":\"W",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Supply Chain Asia invites forwarders to a free webinar on AI in freight forwarding on 12 November.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Supply Chain Asia invites forwarders to a free webinar on AI in freight forwarding on 12 November.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 992,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:35.742Z"
+}

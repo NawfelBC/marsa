@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@alshamal-shipping.ae",
+    "name": "محمد الشامسي"
+  },
+  "subject": "تأخير وصول الشحنة",
+  "bodyText": "تحية طيبة،\nنود إبلاغكم بأن الحاوية CMAU7741020 ستتأخر في الوصول إلى ميناء جبل علي حتى يوم الخميس بسبب ازدحام الميناء في صلالة.\nمع التحية",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "CMAU7741020"
+    }
+  ]
+}

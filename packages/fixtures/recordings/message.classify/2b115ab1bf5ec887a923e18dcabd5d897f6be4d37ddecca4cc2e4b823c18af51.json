@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "2b115ab1bf5ec887a923e18dcabd5d897f6be4d37ddecca4cc2e4b823c18af51",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"CI-2026-411.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":90000},{\"filename\":\"PL-2026-411.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":70000}],\"bodyText\":\"Dear team, please find attached the signed commercial invoice and packing list for our shipment of cotton fabrics t",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.98,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "2026-411",
+          "quote": "CI-2026-411.pdf"
+        }
+      ],
+      "summary": "Sunrise Textiles sent the commercial invoice and packing list for a cotton fabrics shipment.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"2026-411\",\n      \"quote\": \"CI-2026-411.pdf\"\n    }\n  ],\n  \"summary\": \"Sunrise Textiles sent the commercial invoice and packing list for a cotton fabrics shipment.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1086,
+    "outputTokens": 136
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:11.268Z"
+}

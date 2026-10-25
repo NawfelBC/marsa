@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "dedec10b7f41966fdb8c03cde3f6d451dffe28dc9ebdf3f2ffaec7d5e76e85fe",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Booking confirmed for AWB 176-12345605: Dubai to Frankfurt, departing 28 Oct, 3 pieces 412 kg. Please tender the cargo at the Emirates cargo terminal by 22:00 the day before.\",\"channel\":\"email\",\"from\":{\"address\":\"cargo.bookings@emirates.test\",\"name\":\"Emirates SkyCargo\"}",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "awb",
+          "value": "17612345605",
+          "quote": "AWB 176-12345605"
+        }
+      ],
+      "summary": "Emirates SkyCargo confirmed booking for AWB 176-12345605 from Dubai to Frankfurt departing 28 Oct.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"17612345605\",\n      \"quote\": \"AWB 176-12345605\"\n    }\n  ],\n  \"summary\": \"Emirates SkyCargo confirmed booking for AWB 176-12345605 from Dubai to Frankfurt departing 28 Oct.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1072,
+    "outputTokens": 157
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:48.369Z"
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "finance@cairocotton.eg",
+    "name": "Cairo Cotton Finance"
+  },
+  "subject": "Payment confirmation / تأكيد الدفع",
+  "bodyText": "Dear sir, we confirm payment of USD 1,980 by wire today. يرجى تأكيد الاستلام. Regards",
+  "attachments": [],
+  "regexReferences": []
+}

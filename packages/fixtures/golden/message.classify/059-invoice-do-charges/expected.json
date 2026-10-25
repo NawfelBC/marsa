@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "supplier_invoice",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["INV-3310"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en", "supplier_invoice"]
+}

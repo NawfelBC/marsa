@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "pricing@alshamal-shipping.ae",
+    "name": "الشمال للشحن"
+  },
+  "subject": "رد: طلب أسعار",
+  "bodyText": "تحية طيبة،\nبالإشارة إلى طلبكم، سعر الحاوية 40 قدم من جدة إلى جبل علي هو 950 دولاراً شاملة الرسوم، والسعر ساري حتى نهاية الشهر.\nمع التحية",
+  "attachments": [],
+  "regexReferences": []
+}

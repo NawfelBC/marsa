@@ -2,8 +2,7 @@
   "fields": {
     "classification": {
       "value": "other",
-      "scorer": "exact",
-      "critical": true
+      "scorer": "exact"
     },
     "language": {
       "value": "en",

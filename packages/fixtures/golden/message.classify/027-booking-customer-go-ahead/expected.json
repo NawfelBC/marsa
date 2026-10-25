@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "booking",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["Q-1194"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en", "booking"]
+}

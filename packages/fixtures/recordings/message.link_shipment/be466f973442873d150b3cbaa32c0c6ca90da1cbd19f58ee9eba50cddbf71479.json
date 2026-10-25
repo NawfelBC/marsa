@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "be466f973442873d150b3cbaa32c0c6ca90da1cbd19f58ee9eba50cddbf71479",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Noor Trading\",\"eta\":\"2026-10-28\",\"keyRefs\":[\"KCS10352\"],\"mode\":\"road\",\"ref\":\"KCS-10352\",\"route\":\"Jebel Ali → Riyadh\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000010\"},{\"customer\":\"Al Noor Trading\",\"eta\":\"2026-11-20\",\"keyRefs\":[\"KCS10368\",\"TCNU4820934\"],\"mode\":\"sea_f",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000011",
+      "confidence": 0.95,
+      "reason": "The message from Al Noor Trading matches the Hamburg route of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000011."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000011\",\n  \"confidence\": 0.95,\n  \"reason\": \"The message from Al Noor Trading matches the Hamburg route of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000011.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 2142,
+    "outputTokens": 115
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:58:04.252Z"
+}

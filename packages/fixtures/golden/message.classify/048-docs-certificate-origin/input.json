@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "docs@hengda-export.cn",
+    "name": "Ms. Chen"
+  },
+  "subject": "Certificate of origin",
+  "bodyText": "Hello, attached is the certificate of origin issued by the chamber for container TGHU8452112. The original will be couriered with the other documents.",
+  "attachments": [
+    {
+      "filename": "COO.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 110000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "TGHU8452112"
+    }
+  ]
+}

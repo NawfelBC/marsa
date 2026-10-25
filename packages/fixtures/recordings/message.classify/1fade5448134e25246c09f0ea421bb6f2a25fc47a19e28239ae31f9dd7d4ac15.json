@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "1fade5448134e25246c09f0ea421bb6f2a25fc47a19e28239ae31f9dd7d4ac15",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"Rahul-Kumar-CV.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":140000}],\"bodyText\":\"Dear Hiring Manager, I am applying for any operations position at your company. I have 4 years of experience in sea freight documentation. My CV is attached.\",\"channel\":\"email\",\"from\":{\"add",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "Job application for an operations executive position with attached CV.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Job application for an operations executive position with attached CV.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1041,
+    "outputTokens": 74
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:46.743Z"
+}

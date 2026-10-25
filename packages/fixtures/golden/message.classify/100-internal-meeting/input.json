@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "khalid@khaleejcargo.ae",
+    "name": "Khalid Al Suwaidi"
+  },
+  "subject": "Team meeting Thursday",
+  "bodyText": "Hi all, reminder that our monthly team meeting is on Thursday at 4 pm in the meeting room. Please bring your open issues. Khalid",
+  "attachments": [],
+  "regexReferences": []
+}

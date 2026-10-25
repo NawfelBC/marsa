@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "finance@emiratesport.ae",
+    "name": "Emirates Port Services Finance"
+  },
+  "subject": "Invoice INV-3310 DO charges",
+  "bodyText": "Dear sir, please see attached invoice INV-3310 for delivery order and THC charges.",
+  "attachments": [
+    {
+      "filename": "INV-3310.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 41000
+    }
+  ],
+  "regexReferences": []
+}

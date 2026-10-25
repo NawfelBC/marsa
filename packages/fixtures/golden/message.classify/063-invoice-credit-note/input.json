@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "billing@msc.com",
+    "name": "MSC Billing"
+  },
+  "subject": "Credit note CN-8820 against AEJEA-55120",
+  "bodyText": "Dear Customer, as agreed we issue credit note CN-8820 for AED 640 against invoice AEJEA-55120. Please find it attached.",
+  "attachments": [
+    {
+      "filename": "CN-8820.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 29000
+    }
+  ],
+  "regexReferences": []
+}

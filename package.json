@@ -20,7 +20,7 @@
     "db:seed": "pnpm --filter @marsa/db seed",
     "ai:smoke": "pnpm --filter @marsa/ai smoke",
     "eval": "pnpm --filter @marsa/ai eval",
-    "fixtures:generate": "node scripts/not-yet.mjs fixtures:generate M5",
+    "fixtures:generate": "pnpm --filter @marsa/fixtures generate",
     "fixtures:record": "pnpm --filter @marsa/ai smoke --record && pnpm --filter @marsa/ai eval --record",
     "seed:verify": "pnpm --filter @marsa/db seed:verify",
     "demo:reset": "node scripts/not-yet.mjs demo:reset M10",

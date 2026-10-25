@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "khaled@nilestar-eg.com",
+    "name": "Khaled Mostafa"
+  },
+  "subject": "Quotation please - شحن جوي إلى القاهرة",
+  "bodyText": "Dear Khaleej team,\nنحتاج عرض سعر لشحن جوي from Dubai to Cairo, 5 cartons, 85 kg total, mobile accessories. Please advise transit time and the price per kg.\nThanks / شكراً",
+  "attachments": [],
+  "regexReferences": []
+}

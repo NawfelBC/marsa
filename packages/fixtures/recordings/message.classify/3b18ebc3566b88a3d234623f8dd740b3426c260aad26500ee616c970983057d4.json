@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3b18ebc3566b88a3d234623f8dd740b3426c260aad26500ee616c970983057d4",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Customer, Container HLXU3509816 was discharged at Jebel Ali on 25 Oct 2026 and is available for pickup. Free time ends on 31 Oct 2026.\",\"channel\":\"email\",\"from\":{\"address\":\"advisories@hapag-lloyd.test\",\"name\":\"Hapag-Lloyd\"},\"mailboxPurpose\":\"operations\",\"regexRefer",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "HLXU3509816",
+          "quote": "HLXU3509816"
+        }
+      ],
+      "summary": "Container HLXU3509816 was discharged at Jebel Ali on 25 Oct 2026 and is available for pickup.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"HLXU3509816\",\n      \"quote\": \"HLXU3509816\"\n    }\n  ],\n  \"summary\": \"Container HLXU3509816 was discharged at Jebel Ali on 25 Oct 2026 and is available for pickup.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1063,
+    "outputTokens": 153
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:08.525Z"
+}

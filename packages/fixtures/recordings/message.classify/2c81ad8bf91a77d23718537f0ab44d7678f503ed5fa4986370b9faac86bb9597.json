@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "2c81ad8bf91a77d23718537f0ab44d7678f503ed5fa4986370b9faac86bb9597",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, please confirm the booking for our air shipment to Muscat tomorrow. نرجو إرسال تفاصيل الاستلام والوقت المتوقع. Thank you.\",\"channel\":\"email\",\"from\":{\"address\":\"ahmed@cityelectronics.ae\",\"name\":\"Ahmed Saleh\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"s",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer asks to confirm the booking for an air shipment to Muscat tomorrow and requests pickup details and expected time.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks to confirm the booking for an air shipment to Muscat tomorrow and requests pickup details and expected time.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 998,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:52.371Z"
+}

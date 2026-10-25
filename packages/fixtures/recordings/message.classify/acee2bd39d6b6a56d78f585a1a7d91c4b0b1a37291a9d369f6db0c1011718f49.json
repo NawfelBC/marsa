@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "acee2bd39d6b6a56d78f585a1a7d91c4b0b1a37291a9d369f6db0c1011718f49",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"77120.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":30000}],\"bodyText\":\"Dear customer, please find attached handling invoice 77120 for AWB 176-12345675. Payment due in 15 days.\",\"channel\":\"email\",\"from\":{\"address\":\"invoices@dnata-cargo.test\",\"name\":\"dnata Cargo\"},\"mailbo",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "awb",
+          "value": "176-12345675",
+          "quote": "AWB 176-12345675"
+        },
+        {
+          "kind": "invoice_number",
+          "value": "77120",
+          "quote": "handling invoice 77120"
+        }
+      ],
+      "summary": "dnata Cargo sent handling invoice 77120 for AWB 176-12345675, due in 15 days.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"176-12345675\",\n      \"quote\": \"AWB 176-12345675\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"77120\",\n      \"quote\": \"handling invoice 77120\"\n    }\n  ],\n  \"summary\": \"dnata Cargo sent handling invoice 77120 for AWB 176-12345675, due in 15 days.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1099,
+    "outputTokens": 206
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:31.345Z"
+}

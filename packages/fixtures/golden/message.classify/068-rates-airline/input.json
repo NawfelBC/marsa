@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "sales.dxb@qatarcargo.test",
+    "name": "Qatar Airways Cargo"
+  },
+  "subject": "RE: Rate request DXB-FRA 410kg",
+  "bodyText": "Hi, for 410 kg general cargo DXB-FRA via DOH we can offer USD 2.85/kg all-in, departures daily, valid this week.",
+  "attachments": [],
+  "regexReferences": []
+}

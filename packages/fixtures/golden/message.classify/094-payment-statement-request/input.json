@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "accounts@bayan-trading.ae",
+    "name": "Bayan Accounts"
+  },
+  "subject": "Statement of account",
+  "bodyText": "Dear accounts team, please send us our statement of account as of 30 September so we can reconcile before paying.",
+  "attachments": [],
+  "regexReferences": []
+}

@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "dispatch@gulfline-haulage.ae",
+    "name": "Gulf Line Dispatch"
+  },
+  "subject": "Delivered - KCS-10291",
+  "bodyText": "Hi team, shipment KCS-10291 was delivered to the customer warehouse in Dubai Investment Park at 11:15 today. Signed POD will be uploaded tonight.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10291"
+    }
+  ]
+}

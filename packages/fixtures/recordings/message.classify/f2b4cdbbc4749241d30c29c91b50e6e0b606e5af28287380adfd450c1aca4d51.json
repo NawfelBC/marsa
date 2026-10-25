@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f2b4cdbbc4749241d30c29c91b50e6e0b606e5af28287380adfd450c1aca4d51",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"FAK-Nov-2026.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":48000}],\"bodyText\":\"Dear valued partner, following your request please find our November FAK rates Asia to Upper Gulf attached. Rates valid 1-30 November, subjec",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "CMA CGM sent November FAK rates from Asia to Upper Gulf following a previous request.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"CMA CGM sent November FAK rates from Asia to Upper Gulf following a previous request.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1064,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:39.673Z"
+}

@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "8a7bdf03911b0cc2c82d9ba50b72ccd4e6693d2faa5c75059bd2250516e930eb",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Customer, Your booking 254781903 is confirmed: 2 x 40HC, POL Ningbo, POD Jebel Ali, vessel MSC ARINA, ETD 4 Nov 2026. Cut-off: 2 Nov 12:00. Empty release reference will follow. MSC\",\"channel\":\"email\",\"from\":{\"address\":\"noreply-bookings@msc.com\",\"name\":\"MSC Booking ",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.98,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "booking",
+          "value": "254781903",
+          "quote": "Your booking 254781903 is confirmed"
+        }
+      ],
+      "summary": "MSC confirmed booking 254781903 for two 40HC containers from Ningbo to Jebel Ali on vessel MSC ARINA.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"booking\",\n      \"value\": \"254781903\",\n      \"quote\": \"Your booking 254781903 is confirmed\"\n    }\n  ],\n  \"summary\": \"MSC confirmed booking 254781903 for two 40HC containers from Ningbo to Jebel Ali on vessel MSC ARINA.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1084,
+    "outputTokens": 153
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:40.963Z"
+}

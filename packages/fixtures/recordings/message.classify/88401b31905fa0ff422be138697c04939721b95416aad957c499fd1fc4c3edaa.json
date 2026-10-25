@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "88401b31905fa0ff422be138697c04939721b95416aad957c499fd1fc4c3edaa",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi Faisal, how many free days do we get at Jebel Ali before storage starts for the container on KCS-10318? We may need a few extra days.\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":\"operations\",\"regexReferen",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10318",
+          "quote": "container on KCS-10318"
+        }
+      ],
+      "summary": "Customer asks about free time storage days at Jebel Ali for a specific container and mentions they might need extra days.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"container on KCS-10318\"\n    }\n  ],\n  \"summary\": \"Customer asks about free time storage days at Jebel Ali for a specific container and mentions they might need extra days.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1037,
+    "outputTokens": 142
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:51.611Z"
+}

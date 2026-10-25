@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "hassan@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "Free time at Jebel Ali?",
+  "bodyText": "Hi Faisal, how many free days do we get at Jebel Ali before storage starts for the container on KCS-10318? We may need a few extra days.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10318"
+    }
+  ]
+}

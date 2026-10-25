@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "ap@modernoffice.ae",
+    "name": "Modern Office Payables"
+  },
+  "subject": "Partial payment",
+  "bodyText": "Hello, we paid AED 5,000 of the AED 8,200 balance today. The rest will follow at the end of the month as agreed with Joseph.",
+  "attachments": [],
+  "regexReferences": []
+}

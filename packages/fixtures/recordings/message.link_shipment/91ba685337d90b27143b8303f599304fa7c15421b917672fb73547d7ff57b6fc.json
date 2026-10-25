@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "91ba685337d90b27143b8303f599304fa7c15421b917672fb73547d7ff57b6fc",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-02\",\"keyRefs\":[\"KCS10342\",\"MEDU7724519\",\"MSKU4821930\"],\"mode\":\"sea_fcl\",\"ref\":\"KCS-10342\",\"route\":\"Nhava Sheva → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\"},{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-09\",\"keyRefs\":",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000005",
+      "confidence": 0.9,
+      "reason": "The message mentions the Chennai sea shipment for Bluewave Textiles, which matches shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000005."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000005\",\n  \"confidence\": 0.9,\n  \"reason\": \"The message mentions the Chennai sea shipment for Bluewave Textiles, which matches shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000005.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1408,
+    "outputTokens": 118
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:58:03.048Z"
+}

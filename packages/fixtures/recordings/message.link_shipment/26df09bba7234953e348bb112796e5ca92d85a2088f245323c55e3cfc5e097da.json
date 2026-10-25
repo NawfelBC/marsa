@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "26df09bba7234953e348bb112796e5ca92d85a2088f245323c55e3cfc5e097da",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Noor Trading\",\"eta\":\"2026-10-28\",\"keyRefs\":[\"KCS10352\"],\"mode\":\"road\",\"ref\":\"KCS-10352\",\"route\":\"Jebel Ali → Riyadh\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000010\"},{\"customer\":\"Al Noor Trading\",\"eta\":\"2026-11-20\",\"keyRefs\":[\"KCS10368\",\"TCNU4820934\"],\"mode\":\"sea_f",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000010",
+      "confidence": 0.9,
+      "reason": "The message is from Al Noor Trading regarding a steel delivery to Riyadh, which matches the customer and route of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000010."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000010\",\n  \"confidence\": 0.9,\n  \"reason\": \"The message is from Al Noor Trading regarding a steel delivery to Riyadh, which matches the customer and route of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000010.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1225,
+    "outputTokens": 124
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:30.872Z"
+}

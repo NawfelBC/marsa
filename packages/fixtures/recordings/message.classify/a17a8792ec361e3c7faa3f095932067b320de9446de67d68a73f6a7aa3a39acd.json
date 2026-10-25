@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a17a8792ec361e3c7faa3f095932067b320de9446de67d68a73f6a7aa3a39acd",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"CN-8820.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":29000}],\"bodyText\":\"Dear Customer, as agreed we issue credit note CN-8820 for AED 640 against invoice AEJEA-55120. Please find it attached.\",\"channel\":\"email\",\"from\":{\"address\":\"billing@msc.com\",\"name\":\"MSC Billing\"},",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "CN-8820",
+          "quote": "credit note CN-8820"
+        },
+        {
+          "kind": "invoice_number",
+          "value": "AEJEA-55120",
+          "quote": "invoice AEJEA-55120"
+        }
+      ],
+      "summary": "MSC Billing issued credit note CN-8820 for AED 640 against invoice AEJEA-55120.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"CN-8820\",\n      \"quote\": \"credit note CN-8820\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"AEJEA-55120\",\n      \"quote\": \"invoice AEJEA-55120\"\n    }\n  ],\n  \"summary\": \"MSC Billing issued credit note CN-8820 for AED 640 against invoice AEJEA-55120.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1059,
+    "outputTokens": 193
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:34.113Z"
+}

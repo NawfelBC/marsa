@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "credit@gulfline-haulage.ae",
+    "name": "Gulf Line Credit Control"
+  },
+  "subject": "Overdue invoices - payment reminder",
+  "bodyText": "Dear customer, our records show invoices INV-20811 and INV-20840 are now 15 days overdue. Please arrange payment or advise the expected payment date.",
+  "attachments": [],
+  "regexReferences": []
+}

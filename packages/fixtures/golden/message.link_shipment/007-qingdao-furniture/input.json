@@ -1,0 +1,49 @@
+{
+  "message": {
+    "subject": "Qingdao order",
+    "summary": "Customer asks for the ETA of the furniture container from Qingdao.",
+    "from": {
+      "address": "ops@orientfurniture.ae",
+      "name": "Li Wei"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000007",
+      "ref": "KCS-10333",
+      "customer": "Orient Furniture",
+      "route": "Qingdao → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-12",
+      "keyRefs": ["KCS10333", "CMAU7741020"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000008",
+      "ref": "KCS-10329",
+      "customer": "Orient Furniture",
+      "route": "Shanghai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-05",
+      "keyRefs": ["KCS10329", "OOLU6172405"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000014",
+      "ref": "KCS-10381",
+      "customer": "City Electronics",
+      "route": "Dubai → Muscat",
+      "mode": "road",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10381"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000015",
+      "ref": "KCS-10363",
+      "customer": "City Electronics",
+      "route": "Shenzhen → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-15",
+      "keyRefs": ["KCS10363", "SEGU9012444"]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "khaled@nilestar-eg.com",
+    "name": "Khaled Mostafa"
+  },
+  "subject": "Re: Rates Alexandria - Jebel Ali / الأسعار",
+  "bodyText": "Dear Faisal, our rate 40HC Alexandria to Jebel Ali is USD 1,450, transit 16 days. السعر ساري حتى 20 نوفمبر. Regards",
+  "attachments": [],
+  "regexReferences": []
+}

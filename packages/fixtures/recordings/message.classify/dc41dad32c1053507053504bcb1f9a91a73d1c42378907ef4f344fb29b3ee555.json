@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "dc41dad32c1053507053504bcb1f9a91a73d1c42378907ef4f344fb29b3ee555",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, We are moving two crane boom sections (each 18.5 m x 2.4 m x 2.6 m, 21 tons) from Hamburg to Jebel Ali. Please advise options (breakbulk or flat rack) and indicative costs including lashing and port charges. Tom Becker Gulf Cranes\",\"channel\":\"email\",\"from\":{\"address",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests quote options and indicative costs for moving two crane boom sections from Hamburg to Jebel Ali.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests quote options and indicative costs for moving two crane boom sections from Hamburg to Jebel Ali.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1037,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:35.372Z"
+}

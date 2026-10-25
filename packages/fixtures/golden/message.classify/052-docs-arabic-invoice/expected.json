@@ -1,0 +1,17 @@
+{
+  "fields": {
+    "classification": {
+      "value": "document_submission",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    }
+  },
+  "tags": ["ar", "document_submission"]
+}

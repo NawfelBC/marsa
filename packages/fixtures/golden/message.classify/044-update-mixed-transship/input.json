@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@ceylonfreight.lk",
+    "name": "Ruwan Perera"
+  },
+  "subject": "Transshipment Colombo - KCS-10356 / تحديث الشحنة",
+  "bodyText": "Dear team, KCS-10356 has been discharged in Colombo for transshipment and will load on the feeder this Friday. الشحنة في الموعد المحدد تقريباً. Regards, Ruwan",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10356"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "offers@gulfprint.test",
+    "name": "مطابع الخليج"
+  },
+  "subject": "عرض خاص على طباعة المطبوعات",
+  "bodyText": "عرض خاص لفترة محدودة: خصم 30% على طباعة بطاقات العمل والمطويات لجميع الشركات. اتصل بنا اليوم للاستفادة من العرض.",
+  "attachments": [],
+  "regexReferences": []
+}

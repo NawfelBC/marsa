@@ -1,0 +1,76 @@
+{
+  "message": {
+    "subject": "Hatta border",
+    "summary": "Trucking company says the City Electronics truck crossed into Oman.",
+    "from": {
+      "address": "dispatch@omanroad.om",
+      "name": "Oman Road Transport"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000014",
+      "ref": "KCS-10381",
+      "customer": "City Electronics",
+      "route": "Dubai → Muscat",
+      "mode": "road",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10381"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000015",
+      "ref": "KCS-10363",
+      "customer": "City Electronics",
+      "route": "Shenzhen → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-15",
+      "keyRefs": ["KCS10363", "SEGU9012444"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000010",
+      "ref": "KCS-10352",
+      "customer": "Al Noor Trading",
+      "route": "Jebel Ali → Riyadh",
+      "mode": "road",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10352"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000011",
+      "ref": "KCS-10368",
+      "customer": "Al Noor Trading",
+      "route": "Hamburg → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-20",
+      "keyRefs": ["KCS10368", "TCNU4820934"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000001",
+      "ref": "KCS-10377",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Frankfurt",
+      "mode": "air",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10377", "17612345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000002",
+      "ref": "KCS-10318",
+      "customer": "Al Majid Trading",
+      "route": "Ningbo → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10318", "MSCU6612083"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000003",
+      "ref": "KCS-10390",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Riyadh",
+      "mode": "road",
+      "eta": "2026-10-31",
+      "keyRefs": ["KCS10390"]
+    }
+  ]
+}

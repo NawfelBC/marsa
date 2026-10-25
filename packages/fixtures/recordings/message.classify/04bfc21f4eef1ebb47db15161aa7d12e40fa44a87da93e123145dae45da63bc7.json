@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "04bfc21f4eef1ebb47db15161aa7d12e40fa44a87da93e123145dae45da63bc7",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"We place experienced freight forwarding staff across the UAE within two weeks. Let us know if you have any open positions this quarter.\",\"channel\":\"email\",\"from\":{\"address\":\"hello@talentbridge.test\",\"name\":\"TalentBridge Recruitment\"},\"mailboxPurpose\":\"general\",\"regexRef",
+  "response": {
+    "data": {
+      "classification": "marketing",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "A recruitment agency offers logistics staff placement services and asks about open positions.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"A recruitment agency offers logistics staff placement services and asks about open positions.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 987,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:41.622Z"
+}

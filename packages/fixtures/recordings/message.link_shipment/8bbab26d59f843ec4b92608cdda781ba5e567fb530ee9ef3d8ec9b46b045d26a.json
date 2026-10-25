@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "8bbab26d59f843ec4b92608cdda781ba5e567fb530ee9ef3d8ec9b46b045d26a",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Zenith Spices\",\"eta\":\"2026-10-30\",\"keyRefs\":[\"KCS10347\",\"HLXU3509816\"],\"mode\":\"sea_lcl\",\"ref\":\"KCS-10347\",\"route\":\"Nhava Sheva → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000009\"},{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-02\",\"keyRefs\":[\"KCS10342\",\"MEDU7",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000009",
+      "confidence": 0.9,
+      "reason": "The message is from Zenith Spices inquiring about LCL spices, which matches the customer and mode of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000009."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000009\",\n  \"confidence\": 0.9,\n  \"reason\": \"The message is from Zenith Spices inquiring about LCL spices, which matches the customer and mode of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000009.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1281,
+    "outputTokens": 123
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:49.315Z"
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "fe4fdff5fd6fd54864121bb5b8b98b8e62394f54dde9e6021b631e6bc81ca722",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Orient Furniture\",\"eta\":\"2026-11-12\",\"keyRefs\":[\"KCS10333\",\"CMAU7741020\"],\"mode\":\"sea_fcl\",\"ref\":\"KCS-10333\",\"route\":\"Qingdao → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000007\"},{\"customer\":\"Orient Furniture\",\"eta\":\"2026-11-05\",\"keyRefs\":[\"KCS10329\",\"OOLU617",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000008",
+      "confidence": 0.9,
+      "reason": "The message is from Orient Furniture asking about a Shanghai container, which matches the customer and route for shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000008."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000008\",\n  \"confidence\": 0.9,\n  \"reason\": \"The message is from Orient Furniture asking about a Shanghai container, which matches the customer and route for shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000008.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1103,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:23.429Z"
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "c1eebeea81c79f52d2b9a5a9cb3553e9b1724a451eccdda264d04e35a5ea3a2f",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-02\",\"keyRefs\":[\"KCS10342\",\"MEDU7724519\",\"MSKU4821930\"],\"mode\":\"sea_fcl\",\"ref\":\"KCS-10342\",\"route\":\"Nhava Sheva → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\"},{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-09\",\"keyRefs\":",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000005",
+      "confidence": 0.95,
+      "reason": "The message explicitly mentions Chennai and Jebel Ali, which matches the route of shipment KCS-10356."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000005\",\n  \"confidence\": 0.95,\n  \"reason\": \"The message explicitly mentions Chennai and Jebel Ali, which matches the route of shipment KCS-10356.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1125,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:19.701Z"
+}

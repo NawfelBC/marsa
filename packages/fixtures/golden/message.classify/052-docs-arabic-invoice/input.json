@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "sales@alwatania-plastics.sa",
+    "name": "مؤسسة الوطنية للبلاستيك"
+  },
+  "subject": "الفاتورة التجارية وقائمة التعبئة",
+  "bodyText": "السادة الكرام،\nمرفق لكم الفاتورة التجارية وقائمة التعبئة الخاصة بشحنة الأنابيب البلاستيكية. يرجى إفادتنا في حال وجود أي ملاحظات.\nوشكراً",
+  "attachments": [
+    {
+      "filename": "commercial-invoice.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 85000
+    },
+    {
+      "filename": "packing-list.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 52000
+    }
+  ],
+  "regexReferences": []
+}

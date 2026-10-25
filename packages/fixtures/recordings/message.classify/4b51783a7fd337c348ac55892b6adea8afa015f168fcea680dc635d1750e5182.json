@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4b51783a7fd337c348ac55892b6adea8afa015f168fcea680dc635d1750e5182",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear customer, our records show invoices INV-20811 and INV-20840 are now 15 days overdue. Please arrange payment or advise the expected payment date.\",\"channel\":\"email\",\"from\":{\"address\":\"credit@gulfline-haulage.ae\",\"name\":\"Gulf Line Credit Control\"},\"mailboxPurpose\":\"a",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-20811",
+          "quote": "INV-20811"
+        },
+        {
+          "kind": "invoice_number",
+          "value": "INV-20840",
+          "quote": "INV-20840"
+        }
+      ],
+      "summary": "Payment reminder for two overdue invoices.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20811\",\n      \"quote\": \"INV-20811\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20840\",\n      \"quote\": \"INV-20840\"\n    }\n  ],\n  \"summary\": \"Payment reminder for two overdue invoices.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1008,
+    "outputTokens": 164
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:19.836Z"
+}

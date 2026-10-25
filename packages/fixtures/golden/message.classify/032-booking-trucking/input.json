@@ -1,0 +1,21 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "dispatch@gulfline-haulage.ae",
+    "name": "Gulf Line Dispatch"
+  },
+  "subject": "Truck booked for KCS-10318 delivery",
+  "bodyText": "Hi, as requested we have booked one truck to deliver container MSCU6612083 from Jebel Ali to Al Quoz on 30 Oct, 08:00 slot. Driver details will be shared the day before.\nGulf Line Haulage",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10318"
+    },
+    {
+      "kind": "container",
+      "value": "MSCU6612083"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "sana@bluewave-logistics.in",
+    "name": "Sana Iyer"
+  },
+  "subject": "Status?",
+  "bodyText": "Hi, any news on our shipment KCS-10342? Our customer is asking when they can expect delivery.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10342"
+    }
+  ]
+}

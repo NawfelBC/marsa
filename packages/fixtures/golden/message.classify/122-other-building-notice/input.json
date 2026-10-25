@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "facilities@goldtower.test",
+    "name": "Gold Tower Management"
+  },
+  "subject": "Water shutdown on floor 12 this Saturday",
+  "bodyText": "Dear tenants, water supply on floor 12 will be off on Saturday from 9 am to 1 pm for pipe repairs. We apologise for the inconvenience.",
+  "attachments": [],
+  "regexReferences": []
+}

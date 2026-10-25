@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "62ac8e56b1144b642e3028da302261721dfbb4295d59cbe0052d529737e7d19c",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Your email address was selected in our annual draw. Send your bank details and a processing fee to claim your prize.\",\"channel\":\"email\",\"from\":{\"address\":\"winner@lottery-intl.test\",\"name\":\"International Lottery\"},\"mailboxPurpose\":\"general\",\"regexReferences\":[],\"subject\"",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "low",
+      "references": [],
+      "summary": "A lottery scam email stating the recipient won USD 1,000,000 and asking for bank details.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"A lottery scam email stating the recipient won USD 1,000,000 and asking for bank details.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 996,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:45.490Z"
+}

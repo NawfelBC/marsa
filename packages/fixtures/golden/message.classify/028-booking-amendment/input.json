@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@sinobridge-log.cn",
+    "name": "Chen Hui"
+  },
+  "subject": "Booking amendment KCS-10342 - change of vessel",
+  "bodyText": "Dear partner,\nPlease note the booking for KCS-10342 has been moved from MSC ARINA to MSC NOA (ETD 6 Nov) due to a schedule change. The container count is unchanged. Kindly update your records.\nChen",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10342"
+    }
+  ]
+}

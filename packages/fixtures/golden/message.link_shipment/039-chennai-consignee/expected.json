@@ -1,0 +1,9 @@
+{
+  "fields": {
+    "shipmentId": {
+      "value": "5b1c0d2e-7f3a-4b6c-9d8e-000000000005",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["link"]
+}

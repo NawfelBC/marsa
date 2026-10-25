@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "sana@bluewave-logistics.in",
+    "name": "Sana Iyer"
+  },
+  "subject": "No reply for 3 days",
+  "bodyText": "I have sent you four emails since Sunday about our shipment and received no answer at all. This is very poor service. Please call me.",
+  "attachments": [],
+  "regexReferences": []
+}

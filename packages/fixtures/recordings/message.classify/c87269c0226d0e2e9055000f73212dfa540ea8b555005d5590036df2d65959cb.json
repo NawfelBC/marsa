@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "c87269c0226d0e2e9055000f73212dfa540ea8b555005d5590036df2d65959cb",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, can you tell me when our shipment KCS-10318 will reach our warehouse? Our team needs to plan the unloading.\",\"channel\":\"email\",\"from\":{\"address\":\"ops@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[{\"kind\":\"job_ref\",\"",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10318",
+          "quote": "shipment KCS-10318"
+        }
+      ],
+      "summary": "Customer is asking about the delivery schedule and warehouse arrival time for shipment KCS-10318.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"shipment KCS-10318\"\n    }\n  ],\n  \"summary\": \"Customer is asking about the delivery schedule and warehouse arrival time for shipment KCS-10318.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1029,
+    "outputTokens": 140
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:15.855Z"
+}

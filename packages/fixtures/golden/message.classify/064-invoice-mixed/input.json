@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "finance@alshamal-shipping.ae",
+    "name": "Al Shamal Shipping"
+  },
+  "subject": "Invoice ASH-2207 / فاتورة",
+  "bodyText": "Dear accounts, please find our invoice ASH-2207 for the feeder freight. المبلغ مستحق خلال 30 يوماً. Thank you.",
+  "attachments": [
+    {
+      "filename": "ASH-2207.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 44000
+    }
+  ],
+  "regexReferences": []
+}

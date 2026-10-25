@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "0baed92e5684d9dd7cb24ce7f96d692dcdbf851c1826bd3ff538af725f42f234",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Faisal, Thanks for your enquiry. Our rates for Shanghai to Jebel Ali: 20GP USD 1,150, 40HC USD 1,820, all-in ocean freight, valid until 15 November, transit 18 days. Origin charges as per our tariff. Best regards\",\"channel\":\"email\",\"from\":{\"address\":\"pricing@sinobr",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Partner provided ocean freight rates for Shanghai to Jebel Ali valid until 15 November.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provided ocean freight rates for Shanghai to Jebel Ali valid until 15 November.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1042,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:38.340Z"
+}

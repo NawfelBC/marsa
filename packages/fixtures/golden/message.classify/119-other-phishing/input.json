@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "security@micr0soft-support.test",
+    "name": "Microsoft Support"
+  },
+  "subject": "Your mailbox will be suspended",
+  "bodyText": "We detected unusual activity on your mailbox. Verify your password within 24 hours using the link below or your account will be suspended.",
+  "attachments": [],
+  "regexReferences": []
+}

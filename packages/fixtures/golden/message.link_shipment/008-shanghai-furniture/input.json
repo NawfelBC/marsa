@@ -1,0 +1,40 @@
+{
+  "message": {
+    "subject": "Shanghai container status",
+    "summary": "Customer asks whether the Shanghai container is still on schedule.",
+    "from": {
+      "address": "ops@orientfurniture.ae",
+      "name": "Li Wei"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000007",
+      "ref": "KCS-10333",
+      "customer": "Orient Furniture",
+      "route": "Qingdao → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-12",
+      "keyRefs": ["KCS10333", "CMAU7741020"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000008",
+      "ref": "KCS-10329",
+      "customer": "Orient Furniture",
+      "route": "Shanghai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-05",
+      "keyRefs": ["KCS10329", "OOLU6172405"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000016",
+      "ref": "KCS-10325",
+      "customer": "Gulf Homeware",
+      "route": "Shanghai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-05",
+      "keyRefs": ["KCS10325", "FCIU3388055"]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "76b2c705fa41a5930f4e940122c829c92794b1a3aaff50643a781964bcfaa8ee",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Team, customer request below, please price today.\",\"channel\":\"email\",\"from\":{\"address\":\"faisal@khaleejcargo.ae\",\"name\":\"Faisal Rahman\"},\"mailboxPurpose\":\"quotes\",\"regexReferences\":[],\"subject\":\"Fwd: Rates for 3x40HC Qingdao - Jebel Ali\"}",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "urgent",
+      "references": [],
+      "summary": "Team member forwards a customer quote request for Qingdao to Jebel Ali and asks for pricing today.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"urgent\",\n  \"references\": [],\n  \"summary\": \"Team member forwards a customer quote request for Qingdao to Jebel Ali and asks for pricing today.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 987,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:38.006Z"
+}

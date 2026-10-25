@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "786ec1ee769ab2a4f9f49182267d73f361cef51f0a616f10c95e046c060397f2",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, we are ordering lunch for everyone tomorrow to celebrate the record month. أرسلوا لي طلباتكم قبل الساعة 11. Sara\",\"channel\":\"email\",\"from\":{\"address\":\"sara@khaleejcargo.ae\",\"name\":\"Sara Ahmed\"},\"mailboxPurpose\":\"general\",\"regexReferences\":[],\"subject\":\"Lunch / ",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 0.99,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Sara Ahmed invites the team to order lunch for tomorrow to celebrate the record month.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Sara Ahmed invites the team to order lunch for tomorrow to celebrate the record month.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 996,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:33.050Z"
+}

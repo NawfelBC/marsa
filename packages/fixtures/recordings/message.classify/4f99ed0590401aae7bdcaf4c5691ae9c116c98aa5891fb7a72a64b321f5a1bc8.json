@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "4f99ed0590401aae7bdcaf4c5691ae9c116c98aa5891fb7a72a64b321f5a1bc8",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"This is the third time this month your driver missed our delivery window. Our store staff waited until 9 pm yesterday. This is unacceptable and we expect an explanation and compensation.\",\"channel\":\"email\",\"from\":{\"address\":\"manager@citymart.ae\",\"name\":\"Omar Saeed\"},\"ma",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer complains about a missed delivery window for the third time this month and expects an explanation and compensation.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about a missed delivery window for the third time this month and expects an explanation and compensation.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 995,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:17.110Z"
+}

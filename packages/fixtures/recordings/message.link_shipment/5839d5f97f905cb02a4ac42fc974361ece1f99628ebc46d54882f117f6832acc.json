@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "5839d5f97f905cb02a4ac42fc974361ece1f99628ebc46d54882f117f6832acc",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10377\",\"17612345605\"],\"mode\":\"air\",\"ref\":\"KCS-10377\",\"route\":\"Dubai → Frankfurt\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000001\"},{\"customer\":\"Al Majid Trading\",\"eta\":\"2026-10-29\",\"keyRefs\":[\"KCS10318\",\"MSCU6612083\"]",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000002",
+      "confidence": 0.7,
+      "reason": "The container reference MSCU6612084 is one character different from candidate MSCU6612083."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000002\",\n  \"confidence\": 0.7,\n  \"reason\": \"The container reference MSCU6612084 is one character different from candidate MSCU6612083.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1596,
+    "outputTokens": 92
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:32.047Z"
+}

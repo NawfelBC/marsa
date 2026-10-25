@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "43a8f198eafd9f222ecb4c818dcb98dbbf0f89b5b56875b62bb5e55faf3d7ad1",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"السادة الكرام، للأسف وصلت الشحنة متأخرة أسبوعاً كاملاً وتلف جزء من البضاعة بسبب سوء التخزين. نطالب بالتعويض وتوضيح ما حدث. خالد\",\"channel\":\"email\",\"from\":{\"address\":\"manager@alrayyan-foods.ae\",\"name\":\"خالد الريان\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"sub",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.99,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer complains about a week-long shipment delay and damaged goods due to poor storage, demanding compensation and an explanation.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about a week-long shipment delay and damaged goods due to poor storage, demanding compensation and an explanation.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1015,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:07.706Z"
+}

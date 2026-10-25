@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "54a7a7942aa8a00d156aff5fde89b89d8847285f4829332e70c194988d53eda2",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"SkyBridge-rates-Q4.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":36000}],\"bodyText\":\"Hello, please find attached our export air rates from Frankfurt to Dubai and Riyadh, valid until year end. Let me know if you need anyt",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "SkyBridge Pricing provided export air rates from Frankfurt to Dubai and Riyadh, valid until year end.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"SkyBridge Pricing provided export air rates from Frankfurt to Dubai and Riyadh, valid until year end.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1059,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:47.798Z"
+}

@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "accounts@riyadhsteel.sa",
+    "name": "قسم الحسابات"
+  },
+  "subject": "تم التحويل",
+  "bodyText": "السلام عليكم،\nنفيدكم بأنه تم تحويل مبلغ الفاتورة اليوم إلى حسابكم البنكي، مرفق إشعار التحويل.\nمع الشكر",
+  "attachments": [
+    {
+      "filename": "transfer.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 22000
+    }
+  ],
+  "regexReferences": []
+}

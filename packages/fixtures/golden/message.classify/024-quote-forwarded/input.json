@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "faisal@khaleejcargo.ae",
+    "name": "Faisal Rahman"
+  },
+  "subject": "Fwd: Rates for 3x40HC Qingdao - Jebel Ali",
+  "bodyText": "Team, customer request below, please price today.",
+  "attachments": [],
+  "regexReferences": []
+}

@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "259b9c133c9d40a28e5f2ef20c52444941816ee673930d385b06a09d95ebdebf",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, customs clearance for KCS-10305 is complete and duties are paid. The delivery order can be collected. Our invoice will follow separately.\",\"channel\":\"email\",\"from\":{\"address\":\"clearance@fastcustoms.ae\",\"name\":\"Fast Customs Brokers\"},\"mailboxPurpose\":\"operations\",",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10305",
+          "quote": "KCS-10305"
+        }
+      ],
+      "summary": "Customs clearance is complete, duties are paid, and the delivery order is ready for collection.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"KCS-10305\"\n    }\n  ],\n  \"summary\": \"Customs clearance is complete, duties are paid, and the delivery order is ready for collection.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1035,
+    "outputTokens": 137
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:58.217Z"
+}

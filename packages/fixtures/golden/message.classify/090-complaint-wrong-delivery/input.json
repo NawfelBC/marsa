@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "logistics@desertbloom.ae",
+    "name": "Maryam Haddad"
+  },
+  "subject": "Delivered to the wrong warehouse!",
+  "bodyText": "Your driver delivered our pallets to our old address in Jebel Ali instead of Al Quoz, even though we confirmed the new address twice. We had to send our own truck.",
+  "attachments": [],
+  "regexReferences": []
+}

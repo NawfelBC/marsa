@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "00840b813402148ac1ccca8df01a29350435970c8531a5d0404fae1ada46c23d",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, shipment KCS-10291 was delivered to the customer warehouse in Dubai Investment Park at 11:15 today. Signed POD will be uploaded tonight.\",\"channel\":\"email\",\"from\":{\"address\":\"dispatch@gulfline-haulage.ae\",\"name\":\"Gulf Line Dispatch\"},\"mailboxPurpose\":\"operation",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10291",
+          "quote": "KCS-10291"
+        }
+      ],
+      "summary": "Shipment KCS-10291 was delivered to the customer warehouse in Dubai Investment Park.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"KCS-10291\"\n    }\n  ],\n  \"summary\": \"Shipment KCS-10291 was delivered to the customer warehouse in Dubai Investment Park.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1043,
+    "outputTokens": 139
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:01.298Z"
+}

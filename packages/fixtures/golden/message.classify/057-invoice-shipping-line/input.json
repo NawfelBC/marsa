@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "billing@msc.com",
+    "name": "MSC Billing"
+  },
+  "subject": "Freight invoice AEJEA-55184",
+  "bodyText": "Dear Customer, please find attached freight invoice AEJEA-55184 for B/L MEDU7724519. Kindly arrange payment before cargo release.",
+  "attachments": [
+    {
+      "filename": "AEJEA-55184.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 88000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "mbl",
+      "value": "MEDU7724519"
+    }
+  ]
+}

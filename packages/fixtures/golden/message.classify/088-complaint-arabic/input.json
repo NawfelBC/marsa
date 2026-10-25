@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "manager@alrayyan-foods.ae",
+    "name": "خالد الريان"
+  },
+  "subject": "شكوى",
+  "bodyText": "السادة الكرام،\nللأسف وصلت الشحنة متأخرة أسبوعاً كاملاً وتلف جزء من البضاعة بسبب سوء التخزين. نطالب بالتعويض وتوضيح ما حدث.\nخالد",
+  "attachments": [],
+  "regexReferences": []
+}

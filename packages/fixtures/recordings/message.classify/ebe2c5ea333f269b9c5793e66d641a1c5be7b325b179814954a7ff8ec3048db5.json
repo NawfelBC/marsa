@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "ebe2c5ea333f269b9c5793e66d641a1c5be7b325b179814954a7ff8ec3048db5",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, before we send our next enquiry: do you handle shipments containing lithium-ion batteries by sea, and which certifications do you need from us?\",\"channel\":\"email\",\"from\":{\"address\":\"shipping@chemline.ae\",\"name\":\"Priya Nair\"},\"mailboxPurpose\":\"operations\",\"regexRe",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer asks if we handle lithium-ion batteries by sea and what certifications are needed.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks if we handle lithium-ion batteries by sea and what certifications are needed.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 992,
+    "outputTokens": 85
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:00.571Z"
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "winner@lottery-intl.test",
+    "name": "International Lottery"
+  },
+  "subject": "Congratulations, you won USD 1,000,000",
+  "bodyText": "Your email address was selected in our annual draw. Send your bank details and a processing fee to claim your prize.",
+  "attachments": [],
+  "regexReferences": []
+}

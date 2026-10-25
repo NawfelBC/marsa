@@ -2,8 +2,7 @@
   "fields": {
     "classification": {
       "value": "marketing",
-      "scorer": "exact",
-      "critical": true
+      "scorer": "exact"
     },
     "language": {
       "value": "en",

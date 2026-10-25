@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "supplier_invoice",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "mixed",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["ASH-2207"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["mixed", "supplier_invoice"]
+}

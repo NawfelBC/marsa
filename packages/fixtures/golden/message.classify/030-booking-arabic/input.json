@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "logistics@riyadhsteel.sa",
+    "name": "فهد العتيبي"
+  },
+  "subject": "حجز شاحنة",
+  "bodyText": "الإخوة الكرام،\nنرجو حجز شاحنة مسطحة لنقل الحديد من جبل علي إلى الرياض يوم الأحد القادم حسب العرض المرسل سابقاً. يرجى تأكيد الحجز وموعد التحميل.\nفهد",
+  "attachments": [],
+  "regexReferences": []
+}

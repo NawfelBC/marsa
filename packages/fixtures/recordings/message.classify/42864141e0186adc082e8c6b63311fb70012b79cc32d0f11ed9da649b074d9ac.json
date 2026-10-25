@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "42864141e0186adc082e8c6b63311fb70012b79cc32d0f11ed9da649b074d9ac",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"arrival-notice.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":84211}],\"bodyText\":\"Vessel MAERSK KENSINGTON 442W ETA Jebel Ali 29 Oct 2026. Container MSKU1234565 is discharged on arrival. يرجى ترتيب التخليص الجمركي قبل نهاية فترة السماح.\",\"channel\":\"email\",\"from\":{\"address",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "mixed",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "MSKU1234565",
+          "quote": "Container MSKU1234565 is discharged on arrival."
+        },
+        {
+          "kind": "mbl",
+          "value": "MAEU245678901",
+          "quote": "B/L MAEU245678901"
+        }
+      ],
+      "summary": "Arrival notice and discharge update for container MSKU1234565 under B/L MAEU245678901 arriving at Jebel Ali.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU1234565\",\n      \"quote\": \"Container MSKU1234565 is discharged on arrival.\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MAEU245678901\",\n      \"quote\": \"B/L MAEU245678901\"\n    }\n  ],\n  \"summary\": \"Arrival notice and discharge update for container MSKU1234565 under B/L MAEU245678901 arriving at Jebel Ali.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1155,
+    "outputTokens": 213
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:58:38.262Z"
+}

@@ -1,0 +1,58 @@
+{
+  "message": {
+    "subject": "Consignee details",
+    "summary": "Customer confirms the consignee details for the Chennai sea shipment.",
+    "from": {
+      "address": "sana@bluewave-logistics.in",
+      "name": "Sana Iyer"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000004",
+      "ref": "KCS-10342",
+      "customer": "Bluewave Textiles",
+      "route": "Nhava Sheva → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-02",
+      "keyRefs": ["KCS10342", "MEDU7724519", "MSKU4821930"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000005",
+      "ref": "KCS-10356",
+      "customer": "Bluewave Textiles",
+      "route": "Chennai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-09",
+      "keyRefs": ["KCS10356", "TGHU8452112"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000006",
+      "ref": "KCS-10361",
+      "customer": "Bluewave Textiles",
+      "route": "Mumbai → Dubai",
+      "mode": "air",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10361", "15712345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000014",
+      "ref": "KCS-10381",
+      "customer": "City Electronics",
+      "route": "Dubai → Muscat",
+      "mode": "road",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10381"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000015",
+      "ref": "KCS-10363",
+      "customer": "City Electronics",
+      "route": "Shenzhen → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-15",
+      "keyRefs": ["KCS10363", "SEGU9012444"]
+    }
+  ]
+}

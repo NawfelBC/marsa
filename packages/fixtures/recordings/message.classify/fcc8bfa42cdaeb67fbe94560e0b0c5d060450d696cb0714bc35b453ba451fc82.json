@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "fcc8bfa42cdaeb67fbe94560e0b0c5d060450d696cb0714bc35b453ba451fc82",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi team, please send your best LCL rate from Nhava Sheva to Jebel Ali for 6 cbm / 2,100 kg of packed spices in 40 cartons. Cargo ready next Wednesday. Include destination charges and delivery to Ras Al Khor. Regards Arun\",\"channel\":\"email\",\"from\":{\"address\":\"imports@zen",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Request for LCL rates from Nhava Sheva to Jebel Ali for 6 cbm and 2100 kg of spices, including destination charges and delivery to Ras Al Khor.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for LCL rates from Nhava Sheva to Jebel Ali for 6 cbm and 2100 kg of spices, including destination charges and delivery to Ras Al Khor.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1036,
+    "outputTokens": 104
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:26.504Z"
+}

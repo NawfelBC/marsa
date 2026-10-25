@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "newsletter@oceanlines.test",
+    "name": "Ocean Lines"
+  },
+  "subject": "Ocean Lines News: new Gulf express service",
+  "bodyText": "Introducing our new weekly Gulf Express service linking Mundra, Jebel Ali and Dammam. Faster transit, more reliability. Read more on our website. Unsubscribe here.",
+  "attachments": [],
+  "regexReferences": []
+}

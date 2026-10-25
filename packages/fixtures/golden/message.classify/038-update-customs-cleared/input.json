@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "clearance@fastcustoms.ae",
+    "name": "Fast Customs Brokers"
+  },
+  "subject": "Cleared: KCS-10305",
+  "bodyText": "Hello, customs clearance for KCS-10305 is complete and duties are paid. The delivery order can be collected. Our invoice will follow separately.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS10305"
+    }
+  ]
+}

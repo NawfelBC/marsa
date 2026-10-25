@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "8495bdfc2742cfb9556624fb00ee1b2507894ff84068bb5c8c988ef9cc0ebbf9",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi! What would it cost to send 2 boxes of samples (12 kg each, 50x40x40 cm) from Dubai to Amsterdam? Please give me an economy and an express option.\",\"channel\":\"email\",\"from\":{\"address\":\"sara@bloomflowers.ae\",\"name\":\"Sara Lindqvist\"},\"mailboxPurpose\":\"quotes\",\"regexRef",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Sara Lindqvist requests economy and express quotes for shipping two boxes of samples from Dubai to Amsterdam.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Sara Lindqvist requests economy and express quotes for shipping two boxes of samples from Dubai to Amsterdam.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1008,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:36.702Z"
+}

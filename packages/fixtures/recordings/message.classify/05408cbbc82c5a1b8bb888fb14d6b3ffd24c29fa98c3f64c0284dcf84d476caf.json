@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "05408cbbc82c5a1b8bb888fb14d6b3ffd24c29fa98c3f64c0284dcf84d476caf",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"DW-10-2026-118.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":36000}],\"bodyText\":\"Hi, attached is invoice DW-10-2026-118 for storage of 14 pallets in our Al Quoz facility for October.\",\"channel\":\"email\",\"from\":{\"address\":\"ar@dubaiwarehousing.ae\",\"name\":\"Dubai Warehousing\"",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "DW-10-2026-118",
+          "quote": "attached is invoice DW-10-2026-118 for storage"
+        }
+      ],
+      "summary": "Dubai Warehousing sent storage invoice DW-10-2026-118 for 14 pallets in Al Quoz for October.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"DW-10-2026-118\",\n      \"quote\": \"attached is invoice DW-10-2026-118 for storage\"\n    }\n  ],\n  \"summary\": \"Dubai Warehousing sent storage invoice DW-10-2026-118 for 14 pallets in Al Quoz for October.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1050,
+    "outputTokens": 163
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:29.918Z"
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "sara@khaleejcargo.ae",
+    "name": "Sara Ahmed"
+  },
+  "subject": "Lunch / غداء الفريق",
+  "bodyText": "Hi team, we are ordering lunch for everyone tomorrow to celebrate the record month. أرسلوا لي طلباتكم قبل الساعة 11. Sara",
+  "attachments": [],
+  "regexReferences": []
+}

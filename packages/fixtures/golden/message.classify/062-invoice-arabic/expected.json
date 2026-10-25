@@ -1,0 +1,22 @@
+{
+  "fields": {
+    "classification": {
+      "value": "supplier_invoice",
+      "scorer": "exact"
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": ["5530"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["ar", "supplier_invoice"]
+}

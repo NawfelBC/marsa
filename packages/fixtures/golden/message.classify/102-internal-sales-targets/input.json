@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "faisal@khaleejcargo.ae",
+    "name": "Faisal Rahman"
+  },
+  "subject": "November sales targets",
+  "bodyText": "Team, attached are the November targets per salesperson. Let us review them in our Sunday huddle before I share them with Khalid.",
+  "attachments": [
+    {
+      "filename": "targets-nov.xlsx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sizeBytes": 18000
+    }
+  ],
+  "regexReferences": []
+}

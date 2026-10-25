@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "fe42c51bf382e6205131801a7511b817654e711a8a66617661c65f06a3ade582",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-02\",\"keyRefs\":[\"KCS10342\",\"MEDU7724519\",\"MSKU4821930\"],\"mode\":\"sea_fcl\",\"ref\":\"KCS-10342\",\"route\":\"Nhava Sheva → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\"},{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-09\",\"keyRefs\":",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000004",
+      "confidence": 0.85,
+      "reason": "The message is from Bluewave Textiles regarding a sea container from Nhava Sheva, matching the customer and route of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000004."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\",\n  \"confidence\": 0.85,\n  \"reason\": \"The message is from Bluewave Textiles regarding a sea container from Nhava Sheva, matching the customer and route of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000004.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1558,
+    "outputTokens": 128
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:18.517Z"
+}

@@ -1,0 +1,18 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "accounts@desertlogistics.ae",
+    "name": "ديزرت للخدمات اللوجستية"
+  },
+  "subject": "فاتورة ضريبية رقم 5530",
+  "bodyText": "السادة المحترمين،\nمرفق الفاتورة الضريبية رقم 5530 عن خدمات النقل لشهر أكتوبر. نرجو السداد خلال ثلاثين يوماً.\nقسم الحسابات",
+  "attachments": [
+    {
+      "filename": "invoice-5530.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 47000
+    }
+  ],
+  "regexReferences": []
+}

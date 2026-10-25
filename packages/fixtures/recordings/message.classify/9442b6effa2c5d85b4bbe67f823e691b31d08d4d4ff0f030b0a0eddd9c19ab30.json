@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "9442b6effa2c5d85b4bbe67f823e691b31d08d4d4ff0f030b0a0eddd9c19ab30",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, any news on our shipment KCS-10342? Our customer is asking when they can expect delivery.\",\"channel\":\"email\",\"from\":{\"address\":\"sana@bluewave-logistics.in\",\"name\":\"Sana Iyer\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[{\"kind\":\"job_ref\",\"value\":\"KCS10342\"}],\"s",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10342",
+          "quote": "shipment KCS-10342"
+        }
+      ],
+      "summary": "Customer asks for a status update and delivery timeframe for shipment KCS-10342.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"shipment KCS-10342\"\n    }\n  ],\n  \"summary\": \"Customer asks for a status update and delivery timeframe for shipment KCS-10342.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1023,
+    "outputTokens": 139
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:52.962Z"
+}

@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "hassan@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "Re: Your quote Q-1182",
+  "bodyText": "Hi Faisal,\nCan you revise Q-1182? The shipment is now 5 pallets instead of 3, same dimensions, total 640 kg. Please send the updated price.\nHassan",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "quote_number",
+      "value": "Q1182"
+    }
+  ]
+}

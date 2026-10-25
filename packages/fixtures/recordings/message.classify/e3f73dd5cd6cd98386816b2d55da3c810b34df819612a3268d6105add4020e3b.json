@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "e3f73dd5cd6cd98386816b2d55da3c810b34df819612a3268d6105add4020e3b",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear partner, Please note the booking for KCS-10342 has been moved from MSC ARINA to MSC NOA (ETD 6 Nov) due to a schedule change. The container count is unchanged. Kindly update your records. Chen\",\"channel\":\"email\",\"from\":{\"address\":\"ops@sinobridge-log.cn\",\"name\":\"Che",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10342",
+          "quote": "Booking amendment KCS-10342 - change of vessel"
+        }
+      ],
+      "summary": "Partner notified of a booking amendment for KCS-10342 due to a vessel and schedule change.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"Booking amendment KCS-10342 - change of vessel\"\n    }\n  ],\n  \"summary\": \"Partner notified of a booking amendment for KCS-10342 due to a vessel and schedule change.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1060,
+    "outputTokens": 144
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:44.591Z"
+}

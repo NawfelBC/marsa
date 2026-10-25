@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "573c517e30a2da8f657294fd2a166399b9057f7fb42807a77d93bdcf1d75e5d7",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"I have sent you four emails since Sunday about our shipment and received no answer at all. This is very poor service. Please call me.\",\"channel\":\"email\",\"from\":{\"address\":\"sana@bluewave-logistics.in\",\"name\":\"Sana Iyer\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[]",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer complains about poor service and no response to four previous emails sent since Sunday, and asks for a phone call.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about poor service and no response to four previous emails sent since Sunday, and asks for a phone call.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 997,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:06.476Z"
+}

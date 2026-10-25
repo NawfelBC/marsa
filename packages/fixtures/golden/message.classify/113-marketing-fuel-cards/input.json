@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "sales@fleetfuel.test",
+    "name": "FleetFuel"
+  },
+  "subject": "Save on your fleet fuel costs",
+  "bodyText": "Manage your trucks' fuel spending with FleetFuel cards. Real-time reports, no setup fee. Reply to this email to get started.",
+  "attachments": [],
+  "regexReferences": []
+}

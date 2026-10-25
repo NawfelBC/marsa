@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "768a0fd954e8f7c577c9f407107b5229d46b0ad99fc6e789506579e752adeede",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"transfer.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":22000}],\"bodyText\":\"السلام عليكم، نفيدكم بأنه تم تحويل مبلغ الفاتورة اليوم إلى حسابكم البنكي، مرفق إشعار التحويل. مع الشكر\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@riyadhsteel.sa\",\"name\":\"قسم الحسابات\"},\"mailbo",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.95,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "The customer informs that the invoice amount was transferred today and attaches the transfer notice.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer informs that the invoice amount was transferred today and attaches the transfer notice.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1042,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:18.359Z"
+}

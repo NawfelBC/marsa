@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b893c44c811e585102ec5753d084b495eca225faed01d3529424049a41dea56c",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear Sir, our rate for a flatbed Jebel Ali to Riyadh is SAR 4,200 including border fees, 3 days transit. Detention after 24 hours SAR 400 per day.\",\"channel\":\"email\",\"from\":{\"address\":\"sales@desertroute.sa\",\"name\":\"Desert Route Transport\"},\"mailboxPurpose\":\"quotes\",\"reg",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Desert Route Transport provides a flatbed rate of SAR 4,200 from Jebel Ali to Riyadh with 3 days transit.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Desert Route Transport provides a flatbed rate of SAR 4,200 from Jebel Ali to Riyadh with 3 days transit.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1011,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:42.369Z"
+}

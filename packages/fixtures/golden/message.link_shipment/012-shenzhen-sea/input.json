@@ -1,0 +1,31 @@
+{
+  "message": {
+    "subject": "Shenzhen phones",
+    "summary": "Customer asks for the vessel name of the Shenzhen container.",
+    "from": {
+      "address": "ahmed@cityelectronics.ae",
+      "name": "Ahmed Saleh"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000014",
+      "ref": "KCS-10381",
+      "customer": "City Electronics",
+      "route": "Dubai → Muscat",
+      "mode": "road",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10381"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000015",
+      "ref": "KCS-10363",
+      "customer": "City Electronics",
+      "route": "Shenzhen → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-15",
+      "keyRefs": ["KCS10363", "SEGU9012444"]
+    }
+  ]
+}

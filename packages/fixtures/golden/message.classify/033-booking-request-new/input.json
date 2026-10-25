@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@orientfurniture.ae",
+    "name": "Li Wei"
+  },
+  "subject": "Please book 1x40HC Qingdao",
+  "bodyText": "Dear team, we accept your rate. Please book 1 x 40HC from Qingdao to Jebel Ali for loading on 9 November. Shipper details: Qingdao Fine Furniture Co., contact Mr. Zhou.",
+  "attachments": [],
+  "regexReferences": []
+}

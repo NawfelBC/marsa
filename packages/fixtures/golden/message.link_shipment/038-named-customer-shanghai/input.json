@@ -1,0 +1,31 @@
+{
+  "message": {
+    "subject": "Release request",
+    "summary": "Agent in Shanghai asks for the release of the Gulf Homeware container.",
+    "from": {
+      "address": "ops@sinobridge-log.cn",
+      "name": "Chen Hui"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000008",
+      "ref": "KCS-10329",
+      "customer": "Orient Furniture",
+      "route": "Shanghai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-05",
+      "keyRefs": ["KCS10329", "OOLU6172405"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000016",
+      "ref": "KCS-10325",
+      "customer": "Gulf Homeware",
+      "route": "Shanghai → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-05",
+      "keyRefs": ["KCS10325", "FCIU3388055"]
+    }
+  ]
+}

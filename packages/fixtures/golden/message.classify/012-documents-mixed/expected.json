@@ -2,8 +2,7 @@
   "fields": {
     "classification": {
       "value": "document_submission",
-      "scorer": "exact",
-      "critical": true
+      "scorer": "exact"
     },
     "language": {
       "value": "mixed",

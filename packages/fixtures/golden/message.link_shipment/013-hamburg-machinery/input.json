@@ -1,0 +1,58 @@
+{
+  "message": {
+    "subject": "Hamburg machines",
+    "summary": "Customer asks if the machinery container from Hamburg has sailed.",
+    "from": {
+      "address": "ops@alnoortrading.ae",
+      "name": "Saeed Al Noor"
+    },
+    "references": []
+  },
+  "candidates": [
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000010",
+      "ref": "KCS-10352",
+      "customer": "Al Noor Trading",
+      "route": "Jebel Ali → Riyadh",
+      "mode": "road",
+      "eta": "2026-10-28",
+      "keyRefs": ["KCS10352"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000011",
+      "ref": "KCS-10368",
+      "customer": "Al Noor Trading",
+      "route": "Hamburg → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-11-20",
+      "keyRefs": ["KCS10368", "TCNU4820934"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000001",
+      "ref": "KCS-10377",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Frankfurt",
+      "mode": "air",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10377", "17612345605"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000002",
+      "ref": "KCS-10318",
+      "customer": "Al Majid Trading",
+      "route": "Ningbo → Jebel Ali",
+      "mode": "sea_fcl",
+      "eta": "2026-10-29",
+      "keyRefs": ["KCS10318", "MSCU6612083"]
+    },
+    {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000003",
+      "ref": "KCS-10390",
+      "customer": "Al Majid Trading",
+      "route": "Dubai → Riyadh",
+      "mode": "road",
+      "eta": "2026-10-31",
+      "keyRefs": ["KCS10390"]
+    }
+  ]
+}

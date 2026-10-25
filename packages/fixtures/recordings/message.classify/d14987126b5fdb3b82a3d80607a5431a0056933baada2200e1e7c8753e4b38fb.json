@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "d14987126b5fdb3b82a3d80607a5431a0056933baada2200e1e7c8753e4b38fb",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hello, is it still possible to deliver to our new warehouse in Dubai South instead of Al Quoz? Would there be any extra charge?\",\"channel\":\"email\",\"from\":{\"address\":\"ops@alnoortrading.ae\",\"name\":\"Saeed Al Noor\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[],\"subjec",
+  "response": {
+    "data": {
+      "classification": "customer_query",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer asks if the delivery address can be changed to Dubai South instead of Al Quoz and if there is any extra charge.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer asks if the delivery address can be changed to Dubai South instead of Al Quoz and if there is any extra charge.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 996,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:55.448Z"
+}

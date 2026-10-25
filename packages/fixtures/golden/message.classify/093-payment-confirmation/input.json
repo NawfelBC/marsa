@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "accounts",
+  "from": {
+    "address": "finance@orientfurniture.ae",
+    "name": "Orient Furniture Finance"
+  },
+  "subject": "Payment done",
+  "bodyText": "Hi, payment for your invoice KC-INV-4459 was made by bank transfer this morning. Please confirm receipt.",
+  "attachments": [],
+  "regexReferences": []
+}

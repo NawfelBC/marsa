@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "noreply-bookings@msc.com",
+    "name": "MSC Booking Desk"
+  },
+  "subject": "Booking Confirmation 254781903 - Jebel Ali",
+  "bodyText": "Dear Customer,\nYour booking 254781903 is confirmed: 2 x 40HC, POL Ningbo, POD Jebel Ali, vessel MSC ARINA, ETD 4 Nov 2026. Cut-off: 2 Nov 12:00. Empty release reference will follow.\nMSC",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "booking",
+      "value": "254781903"
+    }
+  ]
+}

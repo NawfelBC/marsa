@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a7f4385e6468d9958b2427702bbdd12ae4eece701184fbb075350a34269fe0ca",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, payment for your invoice KC-INV-4459 was made by bank transfer this morning. Please confirm receipt.\",\"channel\":\"email\",\"from\":{\"address\":\"finance@orientfurniture.ae\",\"name\":\"Orient Furniture Finance\"},\"mailboxPurpose\":\"accounts\",\"regexReferences\":[],\"subject\":\"Paym",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.98,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "KC-INV-4459",
+          "quote": "payment for your invoice KC-INV-4459 was made"
+        }
+      ],
+      "summary": "Orient Furniture Finance states that payment for invoice KC-INV-4459 was made by bank transfer and asks to confirm receipt.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4459\",\n      \"quote\": \"payment for your invoice KC-INV-4459 was made\"\n    }\n  ],\n  \"summary\": \"Orient Furniture Finance states that payment for invoice KC-INV-4459 was made by bank transfer and asks to confirm receipt.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 985,
+    "outputTokens": 148
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:14.270Z"
+}

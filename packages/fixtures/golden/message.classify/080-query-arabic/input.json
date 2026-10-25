@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "info@hayatfurniture.ae",
+    "name": "شركة حياة للأثاث"
+  },
+  "subject": "استفسار",
+  "bodyText": "مرحباً،\nهل تقدمون خدمة التخزين في دبي بعد وصول الحاوية؟ وما هي المدة القصوى المسموح بها؟\nشكراً",
+  "attachments": [],
+  "regexReferences": []
+}

@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "e55148e727ac43742e85fa1cf814056ea88ea86caf469aad1d1294f71de1c297",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"remittance.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":25000}],\"bodyText\":\"Dear sir, please be informed that we transferred AED 18,450 today against invoices KC-INV-4466 and KC-INV-4471. Remittance copy attached.\",\"channel\":\"email\",\"from\":{\"address\":\"ap@almajidtrading.",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "KC-INV-4466",
+          "quote": "KC-INV-4466"
+        },
+        {
+          "kind": "invoice_number",
+          "value": "KC-INV-4471",
+          "quote": "KC-INV-4471"
+        }
+      ],
+      "summary": "Customer sent remittance advice for AED 18,450 covering invoices KC-INV-4466 and KC-INV-4471.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4466\",\n      \"quote\": \"KC-INV-4466\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4471\",\n      \"quote\": \"KC-INV-4471\"\n    }\n  ],\n  \"summary\": \"Customer sent remittance advice for AED 18,450 covering invoices KC-INV-4466 and KC-INV-4471.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1048,
+    "outputTokens": 195
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:12.994Z"
+}

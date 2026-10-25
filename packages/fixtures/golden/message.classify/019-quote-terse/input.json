@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "quotes",
+  "from": {
+    "address": "hassan@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "pls quote",
+  "bodyText": "pls quote 1x20GP Ningbo to Jebel Ali, FOB, ready 10 Nov. thx",
+  "attachments": [],
+  "regexReferences": []
+}

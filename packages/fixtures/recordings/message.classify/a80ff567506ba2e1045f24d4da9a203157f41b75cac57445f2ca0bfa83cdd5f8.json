@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "a80ff567506ba2e1045f24d4da9a203157f41b75cac57445f2ca0bfa83cdd5f8",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"damage-1.jpg\",\"mimeType\":\"image/jpeg\",\"sizeBytes\":820000}],\"bodyText\":\"Dear team, three of the dining tables in yesterday's delivery (KCS-10291) arrived with broken legs. The cartons were crushed. This is not acceptable. Photos attached; we expect a claim to be filed.\",\"",
+  "response": {
+    "data": {
+      "classification": "complaint",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10291",
+          "quote": "(KCS-10291)"
+        }
+      ],
+      "summary": "Customer complains that three dining tables arrived damaged with broken legs and requests a claim to be filed.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"(KCS-10291)\"\n    }\n  ],\n  \"summary\": \"Customer complains that three dining tables arrived damaged with broken legs and requests a claim to be filed.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1088,
+    "outputTokens": 135
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:55:02.005Z"
+}

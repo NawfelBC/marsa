@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "adf5e9c3dd90800c2a2451918ec9b65d811b5d89665caf4e9c26739378ad3bca",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Please note the flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue. New arrival DXB 27 Oct 23:40.\",\"channel\":\"email\",\"from\":{\"address\":\"ops@skybridge-cargo.de\",\"name\":\"SkyBridge Frankfurt\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[{\"",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.98,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "awb",
+          "value": "15712345605",
+          "quote": "AWB 157-12345605"
+        }
+      ],
+      "summary": "Flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"15712345605\",\n      \"quote\": \"AWB 157-12345605\"\n    }\n  ],\n  \"summary\": \"Flight carrying AWB 157-12345605 is delayed by 9 hours due to a technical issue.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1059,
+    "outputTokens": 156
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:03.021Z"
+}

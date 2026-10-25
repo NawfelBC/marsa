@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "0f551b1c05efd5dc9a4518c4b36ee5d2a83b676df37a000bcc6cffb358340b3a",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-02\",\"keyRefs\":[\"KCS10342\",\"MEDU7724519\",\"MSKU4821930\"],\"mode\":\"sea_fcl\",\"ref\":\"KCS-10342\",\"route\":\"Nhava Sheva → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\"},{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-09\",\"keyRefs\":",
+  "response": {
+    "data": {
+      "shipmentId": "5b1c0d2e-7f3a-4b6c-9d8e-000000000004",
+      "confidence": 0.7,
+      "reason": "The reference MEDU772451 matches the beginning of keyRef MEDU7724519 of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000004."
+    },
+    "rawText": "{\n  \"shipmentId\": \"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\",\n  \"confidence\": 0.7,\n  \"reason\": \"The reference MEDU772451 matches the beginning of keyRef MEDU7724519 of shipment 5b1c0d2e-7f3a-4b6c-9d8e-000000000004.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1902,
+    "outputTokens": 129
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:34.783Z"
+}

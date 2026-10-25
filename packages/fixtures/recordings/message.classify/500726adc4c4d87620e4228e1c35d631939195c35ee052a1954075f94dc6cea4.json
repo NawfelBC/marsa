@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "500726adc4c4d87620e4228e1c35d631939195c35ee052a1954075f94dc6cea4",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Container CSQU3054383 gated out of Jebel Ali terminal 2 at 14:32 on 26/10/2026.\",\"channel\":\"email\",\"from\":{\"address\":\"alerts@dpworld.test\",\"name\":\"DP World Jebel Ali\"},\"mailboxPurpose\":\"operations\",\"regexReferences\":[{\"kind\":\"container\",\"value\":\"CSQU3054383\"}],\"subject\"",
+  "response": {
+    "data": {
+      "classification": "shipment_update",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "CSQU3054383",
+          "quote": "CSQU3054383"
+        }
+      ],
+      "summary": "Container CSQU3054383 gated out of Jebel Ali terminal 2.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"CSQU3054383\",\n      \"quote\": \"CSQU3054383\"\n    }\n  ],\n  \"summary\": \"Container CSQU3054383 gated out of Jebel Ali terminal 2.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1043,
+    "outputTokens": 138
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:53:56.867Z"
+}

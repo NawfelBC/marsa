@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "advisories@hapag-lloyd.test",
+    "name": "Hapag-Lloyd"
+  },
+  "subject": "Your container HLXU3509816: discharge completed",
+  "bodyText": "Dear Customer,\nContainer HLXU3509816 was discharged at Jebel Ali on 25 Oct 2026 and is available for pickup. Free time ends on 31 Oct 2026.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "container",
+      "value": "HLXU3509816"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "f31470664804f77fea102e637d83ab27de2d7baef4908586ab4cf922e1ac85fe",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"City Electronics\",\"eta\":\"2026-10-28\",\"keyRefs\":[\"KCS10381\"],\"mode\":\"road\",\"ref\":\"KCS-10381\",\"route\":\"Dubai → Muscat\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000014\"},{\"customer\":\"City Electronics\",\"eta\":\"2026-11-15\",\"keyRefs\":[\"KCS10363\",\"SEGU9012444\"],\"mode\":\"sea_fcl",
+  "response": {
+    "data": {
+      "shipmentId": null,
+      "confidence": 0.3,
+      "reason": "The message from Ahmed Saleh mentions a reefer container but lacks any specific reference number or route to uniquely link it to one of the two City Electronics shipments."
+    },
+    "rawText": "{\n  \"shipmentId\": null,\n  \"confidence\": 0.3,\n  \"reason\": \"The message from Ahmed Saleh mentions a reefer container but lacks any specific reference number or route to uniquely link it to one of the two City Electronics shipments.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 936,
+    "outputTokens": 60
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:55.942Z"
+}

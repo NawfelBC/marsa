@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "559b2408ab7418a02e57f081a2a37c13f848392763cf0bd7a4fbec272b4afa9d",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"bill-of-entry.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":75000}],\"bodyText\":\"Hello, attached is the bill of entry copy for container EGLU2298718 for your file.\",\"channel\":\"email\",\"from\":{\"address\":\"clearance@fastcustoms.ae\",\"name\":\"Fast Customs Brokers\"},\"mailboxPurpo",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "container",
+          "value": "EGLU2298718",
+          "quote": "container EGLU2298718"
+        }
+      ],
+      "summary": "Fast Customs Brokers sent the bill of entry copy for container EGLU2298718.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"EGLU2298718\",\n      \"quote\": \"container EGLU2298718\"\n    }\n  ],\n  \"summary\": \"Fast Customs Brokers sent the bill of entry copy for container EGLU2298718.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1068,
+    "outputTokens": 142
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:22.477Z"
+}

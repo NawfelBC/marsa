@@ -1,0 +1,23 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "export@sunrise-textiles.in",
+    "name": "Sunrise Textiles"
+  },
+  "subject": "Commercial invoice and packing list",
+  "bodyText": "Dear team, please find attached the signed commercial invoice and packing list for our shipment of cotton fabrics to Al Majid Trading.",
+  "attachments": [
+    {
+      "filename": "CI-2026-411.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 90000
+    },
+    {
+      "filename": "PL-2026-411.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 70000
+    }
+  ],
+  "regexReferences": []
+}

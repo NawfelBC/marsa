@@ -58,6 +58,9 @@ const answer = {
   notes: null,
 };
 
+/** The active message.classify version: recordings and rows are keyed by it. */
+const ACTIVE_CLASSIFY = promptRegistry().get('message.classify').version;
+
 const delays: number[] = [];
 function runtime(overrides: Partial<AiRuntime> & { env?: Partial<AiEnv> } = {}): AiRuntime {
   const { env, ...rest } = overrides;
@@ -138,7 +141,7 @@ describe('callAi (06 §6)', () => {
     expect(row).toMatchObject({
       tenantId: t.id,
       promptKey: 'message.classify',
-      promptVersion: 1,
+      promptVersion: ACTIVE_CLASSIFY,
       provider: 'scripted',
       tier: 'fast',
       schemaValid: true,
@@ -497,8 +500,8 @@ describe('callAi with Gemini (mocked, 10-testing §1)', () => {
     // A recording made earlier (fixtures:record), keyed like the fake provider keys it.
     await store.put({
       promptKey: 'message.classify',
-      promptVersion: 1,
-      key: fixtureKey({ promptKey: 'message.classify', promptVersion: 1, input }),
+      promptVersion: ACTIVE_CLASSIFY,
+      key: fixtureKey({ promptKey: 'message.classify', promptVersion: ACTIVE_CLASSIFY, input }),
       inputPreview: '',
       response: { data: answer, rawText: JSON.stringify(answer) },
       usage: { inputTokens: 1, outputTokens: 1 },

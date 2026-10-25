@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "b70fd275f39fecca0f645cbcfc09c2812cd8d2dbe0cadc1c87268b409ffa73ac",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"SB-77352.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":33000}],\"bodyText\":\"Dear partner, please find attached our debit note SB-77352 for origin charges on KCS-10342 (USD 380). Kindly settle by bank transfer.\",\"channel\":\"email\",\"from\":{\"address\":\"accounts@sinobridge-log.",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "SB-77352",
+          "quote": "Debit note SB-77352 origin charges"
+        },
+        {
+          "kind": "job_ref",
+          "value": "KCS-10342",
+          "quote": "origin charges on KCS-10342"
+        }
+      ],
+      "summary": "Sino Bridge Accounts attached debit note SB-77352 for origin charges on KCS-10342 amounting to USD 380, requesting settlement by bank transfer.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"SB-77352\",\n      \"quote\": \"Debit note SB-77352 origin charges\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"origin charges on KCS-10342\"\n    }\n  ],\n  \"summary\": \"Sino Bridge Accounts attached debit note SB-77352 for origin charges on KCS-10342 amounting to USD 380, requesting settlement by bank transfer.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1094,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:36.858Z"
+}

@@ -6,6 +6,7 @@ import type { AiRuntime } from '../call';
 import { DirectoryFixtureStore } from '../provider/fake';
 import { ProviderSet } from '../provider/factory';
 import { findRecordingsDir } from '../provider/recordings-dir';
+import type { PromptKey } from '../prompts/definitions';
 import { promptRegistry } from '../prompts/registry';
 import { goldenRoot, goldenSuites, loadGoldenSuite } from './golden';
 import { runEvalCases, summarize } from './runner';
@@ -39,36 +40,39 @@ const runtime: AiRuntime = {
 describe('eval runner', () => {
   it('every golden suite has cases with a recording for each, and meets its thresholds offline', async () => {
     const root = goldenRoot(recordings);
-    expect(goldenSuites(root)).toContain('message.classify');
-    const cases = loadGoldenSuite(root, 'message.classify');
-    expect(cases.length).toBeGreaterThanOrEqual(13);
-    const system = asSystem(db);
-    const runId = await evalsRepo.createEvalRun(system, {
-      tenantId: null,
-      suite: 'message.classify',
-      provider: 'fake',
-      modelMap: {},
-      promptVersions: { 'message.classify': 1 },
-    });
-    const results = await runEvalCases(runtime, {
-      suite: 'message.classify',
-      cases,
-      onCase: (r) =>
-        evalsRepo.recordEvalResult(system, {
-          runId,
-          caseId: r.id,
-          passed: r.passed,
-          score: 1,
-          fieldResults: {},
-          aiCallId: r.aiCallId,
-        }),
-    });
-    expect(results.filter((r) => r.error).map((r) => `${r.id}: ${r.error}`)).toEqual([]);
-    const summary = summarize('message.classify', results);
-    expect(summary.thresholdsPassed).toBe(true);
-    await evalsRepo.finishEvalRun(system, runId, { ...summary }, new Date());
-    expect(await evalsRepo.evalRunResults(system, runId)).toHaveLength(cases.length);
-    const [run] = await evalsRepo.listEvalRuns(system, { suite: 'message.classify', limit: 1 });
+    const suites = goldenSuites(root);
+    expect(suites).toEqual(expect.arrayContaining(['message.classify', 'message.link_shipment']));
+    for (const suite of suites as PromptKey[]) {
+      const cases = loadGoldenSuite(root, suite);
+      expect(cases.length, suite).toBeGreaterThanOrEqual(13);
+      const system = asSystem(db);
+      const runId = await evalsRepo.createEvalRun(system, {
+        tenantId: null,
+        suite,
+        provider: 'fake',
+        modelMap: {},
+        promptVersions: { [suite]: runtime.registry.get(suite).version },
+      });
+      const results = await runEvalCases(runtime, {
+        suite,
+        cases,
+        onCase: (r) =>
+          evalsRepo.recordEvalResult(system, {
+            runId,
+            caseId: r.id,
+            passed: r.passed,
+            score: 1,
+            fieldResults: {},
+            aiCallId: r.aiCallId,
+          }),
+      });
+      expect(results.filter((r) => r.error).map((r) => `${r.id}: ${r.error}`)).toEqual([]);
+      const summary = summarize(suite, results);
+      expect(summary.thresholdsPassed, `${suite}: ${summary.failures.join('; ')}`).toBe(true);
+      await evalsRepo.finishEvalRun(system, runId, { ...summary }, new Date());
+      expect(await evalsRepo.evalRunResults(system, runId)).toHaveLength(cases.length);
+    }
+    const [run] = await evalsRepo.listEvalRuns(asSystem(db), { suite: 'message.classify', limit: 1 });
     expect(run?.finishedAt).not.toBeNull();
   });
 });

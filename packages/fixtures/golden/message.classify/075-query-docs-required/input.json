@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "newimport@bayan-trading.ae",
+    "name": "Omar Bayan"
+  },
+  "subject": "Documents needed for import",
+  "bodyText": "Hello, we are importing kitchen equipment from Italy for the first time. Which documents do we need to provide for clearance in Dubai, and do we need an import code?",
+  "attachments": [],
+  "regexReferences": []
+}

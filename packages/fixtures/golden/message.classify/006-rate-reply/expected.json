@@ -2,8 +2,7 @@
   "fields": {
     "classification": {
       "value": "rate_reply",
-      "scorer": "exact",
-      "critical": true
+      "scorer": "exact"
     },
     "language": {
       "value": "en",

@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f7baaf1da8cc709a7e23b95271a61f0ffb170a21228946dbacd65905e0e82efe",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"تحية طيبة، بالإشارة إلى طلبكم، سعر الحاوية 40 قدم من جدة إلى جبل علي هو 950 دولاراً شاملة الرسوم، والسعر ساري حتى نهاية الشهر. مع التحية\",\"channel\":\"email\",\"from\":{\"address\":\"pricing@alshamal-shipping.ae\",\"name\":\"الشمال للشحن\"},\"mailboxPurpose\":\"quotes\",\"regexReferences",
+  "response": {
+    "data": {
+      "classification": "rate_reply",
+      "confidence": 0.99,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Partner provides a rate of 950 USD for a 40-foot container from Jeddah to Jebel Ali valid until month end.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provides a rate of 950 USD for a 40-foot container from Jeddah to Jebel Ali valid until month end.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1020,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:54:43.650Z"
+}

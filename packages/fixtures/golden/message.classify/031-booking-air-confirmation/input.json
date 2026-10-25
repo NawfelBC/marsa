@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "cargo.bookings@emirates.test",
+    "name": "Emirates SkyCargo"
+  },
+  "subject": "Booking confirmed AWB 176-12345605",
+  "bodyText": "Booking confirmed for AWB 176-12345605: Dubai to Frankfurt, departing 28 Oct, 3 pieces 412 kg. Please tender the cargo at the Emirates cargo terminal by 22:00 the day before.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "awb",
+      "value": "17612345605"
+    }
+  ]
+}

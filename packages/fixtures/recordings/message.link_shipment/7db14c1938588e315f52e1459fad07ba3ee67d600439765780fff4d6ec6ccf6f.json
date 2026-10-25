@@ -1,0 +1,20 @@
+{
+  "promptKey": "message.link_shipment",
+  "promptVersion": 2,
+  "key": "7db14c1938588e315f52e1459fad07ba3ee67d600439765780fff4d6ec6ccf6f",
+  "inputPreview": "{\"candidates\":[{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-02\",\"keyRefs\":[\"KCS10342\",\"MEDU7724519\",\"MSKU4821930\"],\"mode\":\"sea_fcl\",\"ref\":\"KCS-10342\",\"route\":\"Nhava Sheva → Jebel Ali\",\"shipmentId\":\"5b1c0d2e-7f3a-4b6c-9d8e-000000000004\"},{\"customer\":\"Bluewave Textiles\",\"eta\":\"2026-11-09\",\"keyRefs\":",
+  "response": {
+    "data": {
+      "shipmentId": null,
+      "confidence": 0.4,
+      "reason": "The message mentions Bluewave Logistics asking about Jebel Ali, but does not specify which shipment or route, and there are multiple candidate shipments for Bluewave Textiles."
+    },
+    "rawText": "{\n  \"shipmentId\": null,\n  \"confidence\": 0.4,\n  \"reason\": \"The message mentions Bluewave Logistics asking about Jebel Ali, but does not specify which shipment or route, and there are multiple candidate shipments for Bluewave Textiles.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1124,
+    "outputTokens": 62
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T14:57:50.694Z"
+}
