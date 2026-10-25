@@ -21,6 +21,7 @@ import {
   bigint,
   index,
   integer,
+  jsonb,
   pgTable,
   real,
   text,
@@ -78,6 +79,10 @@ export const messages = pgTable(
     status: text().$type<MessageStatus>().notNull().default('new'),
     conversationState: text().$type<ConversationState>(),
     processingError: text(),
+    /** The headers the rules read (Auto-Submitted, List-Unsubscribe, In-Reply-To, References, Message-ID). */
+    headers: jsonb().$type<Record<string, string>>().notNull().default({}),
+    /** Why the Operations Coordinator ignored it (auto-reply, newsletter, sent by Marsa). */
+    ignoredReason: text(),
     rawStorageKey: text(),
     aiCallIds: uuid()
       .array()
