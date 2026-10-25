@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { beforeAfter, durationText, hoursFreed, periodEnd, periodLabel } from './reports';
+import {
+  beforeAfter,
+  durationText,
+  hoursFreed,
+  parsePeriod,
+  periodEnd,
+  periodLabel,
+  periodSlug,
+  reportMetrics,
+  reportPeriods,
+} from './reports';
 import { DEFAULT_RULES } from './rules';
 
 describe('report numbers (02 §2.12)', () => {
@@ -75,5 +85,45 @@ describe('report periods (09 §1.4: ISO weeks)', () => {
     expect(periodEnd('week', '2026-10-19')).toBe('2026-10-26');
     expect(periodEnd('month', '2026-10-01')).toBe('2026-11-01');
     expect(periodEnd('month', '2026-12-01')).toBe('2027-01-01');
+  });
+});
+
+describe('report periods and their figures (02 §2.12)', () => {
+  it('parses week and month slugs and refuses anything else', () => {
+    expect(parsePeriod('2026-W43')).toEqual({ kind: 'week', start: '2026-10-19' });
+    expect(parsePeriod('2026-W01')).toEqual({ kind: 'week', start: '2025-12-29' });
+    expect(parsePeriod('2026-10')).toEqual({ kind: 'month', start: '2026-10-01' });
+    expect(periodSlug('week', '2025-12-29')).toBe('2026-W01');
+    expect(periodSlug('month', '2026-10-01')).toBe('2026-10');
+    for (const bad of ['2026-W00', '2026-W54', '2026-00', '2026-13', 'week 43'])
+      expect(parsePeriod(bad)).toBeNull();
+  });
+
+  it('the period and the one before it, in the tenant time zone', () => {
+    const w = reportPeriods('week', '2026-10-19', 'Asia/Dubai');
+    expect(w.end).toBe('2026-10-26');
+    expect(w.period.start.toISOString()).toBe('2026-10-18T20:00:00.000Z');
+    expect(w.previous.start.toISOString()).toBe('2026-10-11T20:00:00.000Z');
+    const jan = reportPeriods('month', '2026-01-01', 'Asia/Dubai');
+    expect(jan.end).toBe('2026-02-01');
+    expect(jan.previous.start.toISOString()).toBe('2025-11-30T20:00:00.000Z');
+  });
+
+  it('stores the figures with the label and the table', () => {
+    const figures = {
+      tasks: 10,
+      measures: {
+        medianFirstReplySeconds: 840,
+        answeredSameDayPercent: 97,
+        followedUpPercent: null,
+        documentErrorsCaught: 2,
+        invoicesCheckedPercent: null,
+      },
+    };
+    const m = reportMetrics(figures, DEFAULT_RULES.baseline, 'week', '2026-10-19');
+    expect(m.label).toBe('Week 43 · 19 to 25 October');
+    expect(m.tasks).toBe(10);
+    expect(m.baselineFrom).toBeNull();
+    expect(m.table.map((r) => r.key)).toContain('medianFirstReply');
   });
 });

@@ -7,3 +7,4 @@ export { agrees, invoiceChecks, type SeedInvoiceChecks } from './demo/invoice-ch
 export { INVOICE_HISTORY } from './demo/invoice-history';
 export { DEMO_BASELINE, DEMO_NARRATIVES, DEMO_TIME_SAVED } from './demo/reports';
 export { QUOTE_HISTORY } from './demo/quote-history';
+export * from './demo/pricing';

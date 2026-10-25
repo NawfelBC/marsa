@@ -1,4 +1,5 @@
-import { anchorNow, type Anchor } from '@marsa/core/anchor';
+import { anchorDate, anchorNow, type Anchor } from '@marsa/core/anchor';
+import { buildOptions } from '@marsa/core/freight';
 import { parsePayload } from '@marsa/core/approval-kinds';
 import {
   calendarWeek,
@@ -16,6 +17,8 @@ import {
   approvalsRepo,
   briefsRepo,
   messagesRepo,
+  organizationsRepo,
+  pricingRepo,
   quotesRepo,
   reportsRepo,
   shipmentViewsRepo,
@@ -240,6 +243,46 @@ export async function verifyDemoSeed(
       ),
     );
   }
+  // Prices (09 §1.5, D3): the engine over the seeded rates gives Q-1194's two options.
+  const lane = await pricingRepo.ratesForLane(scope, {
+    mode: 'air',
+    origins: ['AEDXB'],
+    destinations: ['DEFRA'],
+  });
+  const charges = await pricingRepo.localChargesAt(scope, { mode: 'air', locations: ['AEDXB', 'DEFRA'] });
+  const almajid = (await organizationsRepo.listOrganizations(scope, { kind: 'customer' })).find(
+    (o) => o.name === 'Al Majid Trading',
+  );
+  const engine = buildOptions({
+    mode: 'air',
+    direction: 'export',
+    originCode: 'AEDXB',
+    destinationCode: 'DEFRA',
+    incoterm: null,
+    customerId: almajid?.id ?? null,
+    chargeableQty: 480,
+    containers: 0,
+    volumeCbm: 2.88,
+    currency: 'AED',
+    fx: rules.invoices.fx,
+    localCharges: charges,
+    rates: lane.filter((r) => r.validFrom <= anchorDate(anchor, 2) && anchorDate(anchor, 2) <= r.validTo),
+    marginRules: await pricingRepo.marginRulesOf(scope),
+    defaultMarkupPercent: rules.pricing.defaultMarkupPercent,
+    roundSellTo: rules.pricing.roundSellTo,
+    maxOptions: rules.pricing.maxOptions,
+    order: rules.pricing.defaultOptionOrder,
+    usualPick: 'cheapest',
+  });
+  check(
+    'Q-1194 from the seeded rates: cost / price per option',
+    [
+      [587_000, 669_200],
+      [510_200, 581_600],
+    ],
+    engine.map((o) => [o.costMinor, o.totalMinor]),
+  );
+
   // Reports (09 §1.5 Reports): the last full week's results.
   const report = await reportsRepo.latestReport(scope, 'week');
   const rm = (report?.metrics ?? {}) as {

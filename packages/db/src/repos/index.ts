@@ -24,6 +24,7 @@ export * as documentsRepo from './documents';
 export * as supplierInvoicesRepo from './supplier-invoices';
 export * as payablesSystemRepo from './payables-system';
 export * as chasesRepo from './chases';
+export * as pricingRepo from './pricing';
 export * as crewSystemRepo from './crew-system';
 export * as briefsRepo from './briefs';
 export * as reportsRepo from './reports';

@@ -531,3 +531,178 @@ describe('quote options (03 §5.7, D1, D2)', () => {
     expect(bad.map((c) => c.result)).toEqual(['fail', 'fail', 'pass', 'warn']);
   });
 });
+
+describe('freight edge branches', () => {
+  it('LCL from piece sizes; the formula says when the minimum applies', () => {
+    const fromPieces = lclChargeable({ grossKg: 800, pieces: [{ l: 120, w: 100, h: 150, qty: 2 }] });
+    expect(fromPieces.volumeCbm).toBeCloseTo(3.6);
+    expect(fromPieces.revenueTons).toBe(3.6);
+    expect(fromPieces.formula).toBe('max(0.8 t, 3.6 cbm) = 3.6 W/M');
+    expect(lclChargeable({ grossKg: 300, volumeCbm: 0.4 }).formula).toBe('0.3 t / 0.4 cbm: minimum 1 W/M');
+    expect(lclChargeable({ grossKg: 100 }).revenueTons).toBe(1);
+  });
+
+  it('air with no sizes; unknown container types have no payload check', () => {
+    expect(airChargeable({ grossKg: 37.2, pieces: [], divisor: 6000 }).formula).toBe(
+      '37.5 kg actual = 37.5 kg chargeable',
+    );
+    expect(payloadWarning(90_000, [{ type: '20OT', count: 1 }])).toBeNull();
+  });
+
+  it('a rate without prices is a data error', () => {
+    expect(() => freightCharge({ ...lufthansa, breaks: [] }, 100)).toThrow('has no price');
+  });
+
+  it('describes container and per-shipment rates, and W/M or cbm surcharges', () => {
+    const fcl: RateRow = {
+      ...lufthansa,
+      unit: 'per_40hc',
+      breaks: [{ minQty: 0, priceMinor: 150_000 }],
+      minChargeMinor: null,
+    };
+    expect(freightCharge(fcl, 2).basis).toBe('2 × 40′ HC × AED 1,500.00');
+    const truck: RateRow = {
+      ...lufthansa,
+      unit: 'per_shipment',
+      breaks: [{ minQty: 0, priceMinor: 480_000 }],
+      minChargeMinor: null,
+    };
+    expect(freightCharge(truck, 1)).toMatchObject({ amountMinor: 480_000, basis: 'per shipment' });
+    const lcl: RateRow = {
+      ...lufthansa,
+      unit: 'per_wm',
+      surcharges: [
+        { code: 'LSS', name: 'Low sulphur', basis: 'per_wm', amountMinor: 1_500, currency: 'USD' },
+        { code: 'CFS', name: 'CFS', basis: 'per_cbm', amountMinor: 1_000, currency: 'USD' },
+      ],
+    };
+    expect(
+      surchargeCharges(lcl, { chargeableQty: 2.5, containers: 0, freightMinor: 0 }).map((s) => [
+        s.amountMinor,
+        s.basis,
+      ]),
+    ).toEqual([
+      [3_750, 'USD 15.00/W/M'],
+      [2_500, 'USD 10.00/cbm'],
+    ]);
+  });
+
+  it('filters lanes by container unit', () => {
+    const forty: RateRow = { ...lufthansa, id: 'r-40', mode: 'sea_fcl', unit: 'per_40' };
+    const twenty: RateRow = { ...forty, id: 'r-20', unit: 'per_20' };
+    expect(
+      laneRates([forty, twenty], {
+        mode: 'sea_fcl',
+        originCode: 'AEDXB',
+        destinationCode: 'DEFRA',
+        readyDate: '2026-10-29',
+        unit: 'per_20',
+      }).valid.map((r) => r.id),
+    ).toEqual(['r-20']);
+  });
+
+  it('currency conversion between two foreign currencies, and cross trade charges both sides', () => {
+    expect(convertMinor(10_000, 'EUR', 'USD', fx)).toBe(Math.round((10_000 * 4) / 3.6725));
+    expect(chargeSides('cross_trade', null)).toEqual({ origin: true, destination: true });
+  });
+
+  it('a lane rule for another customer does not apply; a mode rule needs its mode', () => {
+    const lane: MarginRule = {
+      ...marginRules[0]!,
+      scope: 'lane',
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      customerId: 'other',
+      markupValue: 9,
+    };
+    const q = { mode: 'air' as const, customerId: AL_MAJID, originCode: 'AEDXB', destinationCode: 'DEFRA' };
+    expect(marginRuleFor([lane, marginRules[1]!], q)?.scope).toBe('customer');
+    const modeRule: MarginRule = { ...marginRules[0]!, scope: 'mode', mode: 'sea_fcl' };
+    expect(marginRuleFor([modeRule], q)).toBeNull();
+  });
+
+  it('no direct option: a "direct" customer gets the cheapest recommended; options without transit days', () => {
+    const noTransit: RateRow = { ...qatar, transitDays: null };
+    const options = buildOptions({
+      ...q1194,
+      rates: [noTransit],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'fastest_first',
+      usualPick: 'direct',
+    });
+    expect(options).toHaveLength(1);
+    expect(options[0]).toMatchObject({ label: 'Option A · via Doha', recommended: true });
+  });
+
+  it('without any margin rule, the tenant default markup applies', () => {
+    const options = buildOptions({
+      ...q1194,
+      rates: [qatar],
+      marginRules: [],
+      defaultMarkupPercent: 20,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'cheapest_first',
+      usualPick: 'no_history',
+    });
+    expect(options[0]!.markupPercent).toBe(20);
+  });
+
+  it('local charges per cbm and per document', () => {
+    const cfs: LocalCharge = {
+      ...originHandling,
+      code: 'CFS',
+      name: 'CFS handling',
+      basis: 'per_cbm',
+      amountMinor: 4_500,
+    };
+    const bl: LocalCharge = {
+      ...originHandling,
+      code: 'BL',
+      name: 'B/L fee',
+      basis: 'per_document',
+      amountMinor: 25_000,
+    };
+    const off: LocalCharge = { ...originHandling, code: 'OLD', active: false };
+    const lines = costLines(lufthansa, { ...q1194, volumeCbm: 2, localCharges: [cfs, bl, off] }).lines;
+    expect(lines.slice(3).map((l) => [l.code, l.basis, l.costMinor])).toEqual([
+      ['CFS', '2 × AED 45', 9_000],
+      ['BL', '1 × AED 250', 25_000],
+    ]);
+  });
+});
+
+describe('quote checks, the other outcomes', () => {
+  it('special handling warns; a payload warning replaces the formula; no customer name', () => {
+    const options = buildOptions({
+      ...q1194,
+      rates: [qatar],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 1,
+      order: 'cheapest_first',
+      usualPick: 'cheapest',
+    });
+    const checks = quoteChecks({
+      readyDate: '2026-10-29',
+      validUntil: '2026-10-31',
+      options,
+      isHazardous: false,
+      specialHandling: true,
+      chargeableFormula: 'x',
+      floorPercent: 20,
+      customerName: null,
+      payloadWarning: '27,000 kg is over 26,500 kg for 1 × 20GP: check the weight',
+    });
+    expect(checks.map((c) => [c.result, c.message])).toEqual([
+      ['pass', 'Rates still valid on the ready date'],
+      ['warn', 'Not hazardous; special handling requested'],
+      ['warn', '27,000 kg is over 26,500 kg for 1 × 20GP: check the weight'],
+      ['warn', 'Margin below the 20% floor on option A'],
+    ]);
+  });
+});
