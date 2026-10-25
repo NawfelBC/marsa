@@ -7,6 +7,7 @@ const result = (id: string, expected: string, actual: string, refsOk = true): Ca
   id,
   passed: expected === actual && refsOk,
   aiCallId: `call-${id}`,
+  traceId: `trace-${id}`,
   error: null,
   latencyMs: 1000,
   costUsd: null,
@@ -48,7 +49,7 @@ describe('summarize (10-testing §4.3)', () => {
     const s = summarize(
       'message.classify',
       [result('1', 'booking', 'booking'), result('2', 'other', 'other')],
-      new Map([['call-1', 0.001]]),
+      new Map([['trace-1', 0.001]]),
     );
     expect(s).toMatchObject({ cases: 2, passed: 2, passRate: 1, thresholdsPassed: true, costUsd: 0.001 });
     expect(s.latencyP50Ms).toBe(1000);
@@ -80,6 +81,13 @@ describe('summarize (10-testing §4.3)', () => {
     expect(report).toContain('- Thresholds: NOT met');
     expect(report).toContain('| supplier_invoice | 1 | 0 | 0% | quote_request 1 |');
     expect(report).toContain('### x');
+  });
+
+  it('an empty suite fails', () => {
+    expect(summarize('s', [])).toMatchObject({
+      thresholdsPassed: false,
+      failures: ['the suite has no cases'],
+    });
   });
 
   it('a provider error fails the run', () => {

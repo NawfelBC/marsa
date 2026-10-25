@@ -85,6 +85,8 @@ export class LlmError extends Error {
     message: string,
     public readonly retryable: boolean,
     public readonly retryAfterMs?: number,
+    /** What the provider billed and returned before the failure (cut-off or blocked answers). */
+    public readonly billed?: { usage: LlmUsage; rawText: string | null; model: string },
   ) {
     super(message);
     this.name = 'LlmError';

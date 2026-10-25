@@ -142,24 +142,35 @@ export class GeminiProvider implements LlmProvider {
     }
   }
 
-  private check(response: GenerateContentResponse): { text: string; finishReason: string | null } {
+  private check(
+    response: GenerateContentResponse,
+    model: string,
+  ): { text: string; finishReason: string | null } {
+    // A blocked or cut-off answer is still billed: the error carries the usage so callAi records the cost.
+    const billed = {
+      usage: usageOf(response),
+      rawText: response.text ?? null,
+      model: response.modelVersion ?? model,
+    };
     const block = response.promptFeedback?.blockReason;
-    if (block) throw new LlmError('safety_block', `Blocked by Gemini: ${block}`, false);
+    if (block) throw new LlmError('safety_block', `Blocked by Gemini: ${block}`, false, undefined, billed);
     const candidate = response.candidates?.[0];
     const finishReason = candidate?.finishReason ?? null;
     if (finishReason && SAFETY_REASONS.has(finishReason)) {
-      throw new LlmError('safety_block', `Blocked by Gemini: ${finishReason}`, false);
+      throw new LlmError('safety_block', `Blocked by Gemini: ${finishReason}`, false, undefined, billed);
     }
-    if (finishReason === 'MAX_TOKENS') throw new LlmError('max_tokens', 'The answer was cut off', false);
+    if (finishReason === 'MAX_TOKENS') {
+      throw new LlmError('max_tokens', 'The answer was cut off', false, undefined, billed);
+    }
     const text = response.text;
     if (text === undefined || text === '')
-      throw new LlmError('provider_error', 'Gemini returned no text', true);
+      throw new LlmError('provider_error', 'Gemini returned no text', true, undefined, billed);
     return { text, finishReason };
   }
 
   async generateStructured(req: StructuredRequest<unknown>): Promise<LlmResult<unknown>> {
     const { response, latencyMs } = await this.generate(req);
-    const { text, finishReason } = this.check(response);
+    const { text, finishReason } = this.check(response, req.model);
     let data: unknown;
     try {
       data = JSON.parse(text);
@@ -179,7 +190,7 @@ export class GeminiProvider implements LlmProvider {
 
   async generateText(req: TextRequest): Promise<LlmResult<string>> {
     const { response, latencyMs } = await this.generate(req);
-    const { text, finishReason } = this.check(response);
+    const { text, finishReason } = this.check(response, req.model);
     return {
       data: text,
       rawText: text,

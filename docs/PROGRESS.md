@@ -4,9 +4,26 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M3 — AI layer and Operator Console foundation** (in progress). M0–M2 complete.
-- **Last verified state:** M2 gate passed; M3 tasks 1–4 merged into main and CI green. Live Gemini calls work (`pnpm ai:smoke --provider=gemini`, models and prices in B42); `pnpm fixtures:record` writes the recordings that offline mode replays (`AI_OFFLINE_MODE=true pnpm ai:smoke`), and a test replays every smoke case with the network blocked.
-- **Next concrete step:** M3 gate verification (task 9) and the review ritual (task 10).
+- **Current milestone:** **M4 — Approvals engine and outbound channels** (starting). M0–M3 complete.
+- **Last verified state:** M3 gate passed and the independent review is fixed (see the M3 log); all checks green locally and in CI; `pnpm eval` on live Gemini meets thresholds (docs/evals/2026-10-25-message.classify.md).
+- **Next concrete step:** M4 task 1 (approval kinds with payload schemas, `createApproval` with priority, required role and idempotency).
+
+## M4 plan — Approvals engine and outbound channels
+
+Gate (11-milestones.md): create a test approval → approve → message appears in the outbox (demo) or Mailpit; edit → memory item created; reject → reason stored; double-click approve sends once; manager limit enforced server-side.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Approval kinds: zod payload schema per kind (02 §2.5.2), `createApproval` (idempotency key, priority rules 02 §2.5.1, required role from rules and amount, department), cancellation (D10) | `packages/core/src/approvals`, `packages/db` | unit + integration | todo |
+| 2 | Decisions: approve (role and limit, pending, not expired, optimistic lock on the subject, idempotent repeat by the same user), edit then approve (schema validation, `original_payload`, diff, `edited`), reject with reason chips, `draft_only` → copied, concurrency (two approves, one execution) | `apps/web/app/app/approvals/actions.ts`, `packages/db` | integration + e2e | todo |
+| 3 | Executor `approval.execute`: `SELECT … FOR UPDATE`, `executing`, adapter call with `approval.id` as idempotency key, `executed`/`failed`, 3 retries with backoff, final failure → notification + operator alert, audit + timeline; architecture test: external send methods only in the executor | `apps/worker/src/jobs`, `packages/integrations` | integration + architecture | todo |
+| 4 | Outbound adapters: email demo outbox (+ Mailpit forwarding in dev), Graph send/reply behind config, WhatsApp simulator and Cloud API send, `outbound_messages` records; `/ops/demo` outbox view | `packages/integrations/src/adapters/*`, `apps/web/app/ops/demo` | contract + e2e | todo |
+| 5 | Approvals screens: queue (department pills with counts, locked items "Needs {role}", priority order, keyboard j/k/a/e/r and /, legend), detail frame per kind with evidence, checks and draft editor; send_quote as designed (Q-1194); mobile one per screen with sticky action bar; "Sending… / Sent 09:44" | `apps/web/app/app/approvals` | e2e 1440 + 390, axe | todo |
+| 6 | Notifications: approvals assigned to a role/department, failures, mentions (bell) | `packages/db`, web shell | integration + e2e | todo |
+| 7 | Memory capture: an edited approval creates a `memory_items` example (original vs final diff, prompt key); "wrong" reject reasons create candidates | `packages/db/src/repos/memory.ts` | integration | todo |
+| 8 | `approvals.expire` hourly; expired cannot be approved | worker | integration | todo |
+| 9 | Operator WhatsApp alerts through the simulator (B45 follow-up) | worker | integration | todo |
+| 10 | Gate verification and review ritual | | | todo |
 
 ## M3 plan — AI layer and Operator Console foundation
 
@@ -22,8 +39,8 @@ Gate (11-milestones.md): a real Gemini call and a fake call both appear in the A
 | 6 | `/ops` console v1: header (tenant switcher, env badge, search by trace code / ref / quote / invoice / email), overview cards with thresholds, AI calls explorer + detail + replay with side-by-side diff, jobs (tabs, retry, cancel), trace view, errors, audit explorer, request log, worker heartbeats, `/ops/quality` shell | `apps/web/app/ops/*` | e2e | done: `opsConsoleRepo`, `@marsa/jobs`, `replayAiCall`, thresholds and health in `@marsa/core/ops`, all pages, `e2e/ops.spec.ts` |
 | 7 | `ops.alerts_check` job (thresholds §5) with alerts through internalNotify; budget alerts | `apps/worker`, `packages/crew` or `apps/worker/jobs` | integration | done: `evaluateAlerts`/`planAlerts` in core, `ops_alerts` (migration 0007), `opsAlertsRepo`, worker job, alerts card on /ops, Mission Control attention chip (`crewNeedingAttention` + `crewOfJob`) |
 | 8 | `pnpm eval` runner skeleton: suites from golden sets, scorers, `eval_runs`/`eval_results`, markdown report in `docs/evals/` | `packages/ai/src/eval` | unit + CI with fake | done: scorers, golden loader, runner + thresholds, markdown report, `pnpm eval`, 13 `message.classify` golden cases with recordings, CI step |
-| 9 | Real Gemini call recorded (key in `.env`), visible in the explorer; replay on another version/model | | manual + e2e with fake | todo |
-| 10 | Review ritual | | | todo |
+| 9 | Real Gemini call recorded (key in `.env`), visible in the explorer; replay on another version/model | | manual + e2e with fake | done: live smoke and eval runs, live replay on gemini-3.8-flash through the console |
+| 10 | Review ritual | | | done (see the M3 log) |
 
 ## M2 plan — App shell and read-only core screens
 
@@ -74,6 +91,7 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 
 ## Notes carried into later milestones
 
+- **From M3:** per-mailbox sync state and `mail.sync_stalled` per mailbox (M5); job tab paging; audit user filter, daily AI cost report per prompt, `request_log.ip` (M12); bulk replay, replay with original memory ids, console golden cases with files (M5–M6); calibration threshold in `pnpm eval` (M6); `message.classify` golden set to 120 cases with ≥ 15% Arabic/mixed (M5). Crew jobs must set `crewRoleKey` in `@marsa/jobs` so failures reach the Mission Control chip; new queues go in `JOBS`.
 - **M2+:** the crew "need attention" chip (failed jobs, M3); a full shipment timeline page (100 events per page) behind "All activity"; documents open the raw PDF until the viewer drawer (M6); relinking emails (M5); a searchable customer filter. `/api/health/ready` (07 §6: DB, migrations up to date, storage, pg-boss schema) is not built yet. Every server action is wrapped in `tracedAction` and every route handler in `withRequestContext` (B25); add `userId`/`tenantId` to the run context from the session. `job_events` writes belong in `apps/worker/src/job-runner.ts`. New foreign keys between tenant tables need a `(tenant_id, x_id)` twin (B21; the isolation suite fails otherwise). New tenant-scoped repository functions need an isolation case, and new root exports of `@marsa/db` must be classified (tenancy.int.test.ts).
 - **M4:** an impersonating operator approving needs the extra confirmation (02 §2.1, B30).
 - **M2:** `packages/ui` renders plain `<a>` links (it cannot import `next/link`); add a small client-side link interceptor in the app shell so internal navigation is client-side. Both layouts render in one response (B4): avoid duplicate form fields inside a single `<form>` across the two layouts. The Mission Control "Crew output" card uses the `m-span-2` utility.
@@ -87,6 +105,26 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M3 — AI layer and Operator Console foundation · completed 2026-10-25
+
+**Built**
+
+- `@marsa/ai`: Gemini and fake providers (record / replay / generic), prompt registry with a generated catalogue, rendering, cost table (B42 prices), budget guard (default 150 USD, 06 §12), `callAi()` with retries, repair, escalation and an `ai_calls` row per attempt (billed usage kept on cut-off and blocked answers), paid-tier guard (06 §3), `replayAiCall`, `createAiRuntime`, `pnpm ai:smoke`, `pnpm eval` (scorers, thresholds, eval runs, markdown report), 13 `message.classify` golden cases with recordings.
+- Observability: `job_events` from the job wrapper, `request_log` and fingerprinted `error_events` from `tracedAction` / `tracedRoute` / `onRequestError`, user and tenant on the run context, `/api/health/ready`.
+- `@marsa/jobs`: the queue registry (retry limits, crons, `noRerun`, crew role) and a queue client that adds trace, tenant and parent job.
+- `/ops`: overview with per-tenant health (thresholds in `@marsa/core/ops`), alerts, problems and workers; search; trace view (timeline, time strip, Markdown copy, pin, re-run in a new trace); AI calls explorer with detail, replay with field diff and "Add to golden set"; jobs (tabs, retry, bulk retry, cancel, schedules); errors with triage; audit with CSV export; request log; quality (approval outcomes).
+- `ops.alerts_check` (07 §5) with `ops_alerts` state (migration 0007), reminders per alert (budget warning once, overrun hourly, others every 30 min), "Resolved" messages; Mission Control "crew members need attention" chip.
+
+**Verified**
+
+- Gate: live Gemini calls (smoke and eval) and fake replays both shown with full detail in the explorer (screenshots at 1440 and 390); replay of a live call on gemini-3.8-flash through the console; MSW tests for 429, 500, timeout and malformed JSON; every recording replays with the network blocked; `pnpm eval --provider gemini` 13/13, thresholds met.
+- Checks: lint, typecheck, unit, integration (db, ai, worker, jobs), build, 104 E2E tests (desktop and mobile), `seed:verify`, fake eval; CI green on every push.
+- Walkthrough: overview, AI calls, call detail, trace at both widths; fixed metric rows on phones, mono titles, footer commit, mail-sync source, fake calls priced at 0 (B44).
+
+**Independent review (17 findings), all fixed except as noted:** cursor paging lost rows sharing a microsecond (now pages on milliseconds, regression test); budget holds counted as AI errors; replay crashed on missing recordings or provider keys; alert reminders unbounded (per-key cadence from 06 §12); queue age from creation instead of when due; paid-tier guard missing (now in `callAi` + `/ops` banner); fingerprints changed per deploy (Next build frames ignored, test with production stacks); alert save/send order and "Resolved" for unseen alerts; re-run of unfinished jobs and double-clicks (finished jobs only, singleton key); usage lost on cut-off answers; record mode priced at 0; unvalidated numeric query params; readiness leaked driver errors; eval runner aborted on one case, passed empty suites, mislabelled offline runs and costed only the last attempt; repair rows missed the repair note; a model override defeated escalation; CSV truncation unmarked. Fake provider latency now defaults to 300 ms (`AI_FAKE_LATENCY_MS`).
+
+**Deferred, with reasons** (also in "Notes carried into later milestones"): per-mailbox mail sync on the overview and in `mail.sync_stalled` (mailboxes have no sync state until M5); cursor paging of job tabs (100 newest per tab until volume exists); audit filter by user and the daily cost report per prompt (M12 console polish); bulk replay, replay with the original memory items, and golden cases with files (M5–M6, when there are prompts with files and memory); `request_log` IP (M12); confidence calibration threshold (needs extraction suites, M6); `message.classify` golden set at 13 of 120 cases (grows in M5 before the prompt is used in the demo).
 
 ### M2 — App shell and read-only core screens · completed 2026-10-25
 

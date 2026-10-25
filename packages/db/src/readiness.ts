@@ -37,8 +37,9 @@ export async function databaseReadiness(
   const db = unwrap(system);
   try {
     await withTimeout(db.execute(sql`select 1`), timeoutMs);
-  } catch (err) {
-    const failed = { ok: false, detail: err instanceof Error ? err.message : 'unreachable' };
+  } catch {
+    // A fixed message: the endpoint is public, and driver errors name hosts and users.
+    const failed = { ok: false, detail: 'database unreachable or too slow' };
     return {
       database: failed,
       migrations: { ok: false, detail: 'database unreachable' },

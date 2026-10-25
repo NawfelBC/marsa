@@ -36,6 +36,12 @@ const arg = (name: string): string | undefined => {
 };
 const record = process.argv.includes('--record');
 const provider = record ? 'fake' : (arg('provider') ?? env.AI_PROVIDER);
+// AI_OFFLINE_MODE forces recorded answers whatever --provider says; the report must say so.
+const providerLabel = record
+  ? 'gemini (recorded)'
+  : env.AI_OFFLINE_MODE
+    ? `${provider} (offline: recordings)`
+    : provider;
 if (provider !== 'gemini' && provider !== 'fake') throw new Error('--provider must be gemini or fake');
 const models = Object.fromEntries(
   (arg('models') ?? '')
@@ -45,6 +51,11 @@ const models = Object.fromEntries(
 ) as Partial<Record<Tier, string>>;
 const promptVersion = arg('prompt-version') ? Number(arg('prompt-version')) : undefined;
 const limit = arg('limit') ? Number(arg('limit')) : undefined;
+if (limit !== undefined && (!Number.isInteger(limit) || limit < 1))
+  throw new Error('--limit must be a positive integer');
+if (promptVersion !== undefined && (!Number.isInteger(promptVersion) || promptVersion < 1)) {
+  throw new Error('--prompt-version must be a positive integer');
+}
 const recordings = findRecordingsDir();
 if (!recordings) throw new Error('Run pnpm eval inside the workspace');
 const root = goldenRoot(recordings);
@@ -78,7 +89,7 @@ try {
     const runId = await evalsRepo.createEvalRun(system, {
       tenantId: null,
       suite,
-      provider: record ? 'gemini (recorded)' : provider,
+      provider: providerLabel,
       modelMap: Object.fromEntries(
         Object.entries(models).filter((e): e is [string, string] => typeof e[1] === 'string'),
       ),
@@ -101,9 +112,9 @@ try {
         log.info({ event: 'eval.case', suite, case: r.id, passed: r.passed, error: r.error });
       },
     });
-    const costs = await evalsRepo.aiCallCosts(
+    const costs = await evalsRepo.traceCosts(
       system,
-      results.flatMap((r) => (r.aiCallId ? [r.aiCallId] : [])),
+      results.map((r) => r.traceId),
     );
     const summary = summarize(suite, results, costs);
     await evalsRepo.finishEvalRun(system, runId, { ...summary }, new Date());
@@ -116,7 +127,7 @@ try {
         summary,
         results,
         date,
-        provider: record ? 'gemini (recorded)' : provider,
+        provider: providerLabel,
         models,
         promptVersion: version,
         runId,

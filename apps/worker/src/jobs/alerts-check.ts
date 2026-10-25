@@ -1,6 +1,6 @@
 import type { Clock } from '@marsa/core/clock';
 import type { OpsThresholds } from '@marsa/core/ops/alerts';
-import { evaluateAlerts, planAlerts, type AlertCondition } from '@marsa/core/ops/evaluate';
+import { evaluateAlerts, planAlerts, refireMinutesFor, type AlertCondition } from '@marsa/core/ops/evaluate';
 import { opsAlertsRepo, type SystemDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
@@ -57,23 +57,26 @@ export function alertsCheckJob(deps: AlertsDeps) {
       await opsAlertsRepo.alertSnapshot(system, now, deps.thresholds),
       deps.thresholds,
     );
-    const plan = planAlerts(
-      await opsAlertsRepo.activeAlerts(system),
-      conditions,
-      now,
-      deps.thresholds.alerts.refireMinutes,
+    const plan = planAlerts(await opsAlertsRepo.activeAlerts(system), conditions, now, (c) =>
+      refireMinutesFor(c, deps.thresholds),
     );
     for (const c of plan.notify) {
+      // State first, then the send, then the mark: a failure after sending cannot cause a second send on
+      // a retry of this job, and a failed send stays "not sent" for the next run.
+      await opsAlertsRepo.saveFiring(system, c, now, null);
       const label = c.severity === 'critical' ? 'Alert' : 'Warning';
       const sent = await send(`${label}: ${c.message}`, describe(c), c.link);
-      await opsAlertsRepo.saveFiring(system, c, now, sent ? now : null);
+      if (sent) await opsAlertsRepo.markNotified(system, c.key, now);
       deps.log.warn({ event: 'ops.alert.fired', alert: c.key, severity: c.severity, sent });
     }
     for (const c of plan.quiet) await opsAlertsRepo.saveFiring(system, c, now, null);
     for (const stored of plan.resolve) {
       const row = await opsAlertsRepo.getAlert(system, stored.key);
       await opsAlertsRepo.resolveAlert(system, stored.key, now);
-      if (row) await send(`Resolved: ${row.message}`, ['This alert has cleared.'], row.link ?? '/ops');
+      // Only an alert the operator received gets a "Resolved" message. A failed "Resolved" send is logged
+      // and not retried: the alert has cleared and the console shows it resolved.
+      if (row?.lastNotifiedAt)
+        await send(`Resolved: ${row.message}`, ['This alert has cleared.'], row.link ?? '/ops');
       deps.log.info({ event: 'ops.alert.resolved', alert: stored.key });
     }
   };

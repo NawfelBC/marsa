@@ -26,7 +26,6 @@ describe('inAppFrames', () => {
     expect(inAppFrames(stack(41))).toEqual([
       'shipmentRow (packages/db/src/repos/shipment-views.ts)',
       'listRows (packages/db/src/repos/shipment-views.ts)',
-      'Page (apps/web/.next/server/app/app/shipments/page.js)',
     ]);
   });
 
@@ -54,6 +53,29 @@ describe('errorFingerprint', () => {
     expect(errorFingerprint({ ...base, message: 'Other', stack: stack(41) })).not.toBe(fp);
     expect(errorFingerprint({ ...base, stack: stack(41).replace(/shipmentRow/, 'quoteRow') })).not.toBe(fp);
     expect(fp).toMatch(/^[0-9a-f]{16}$/);
+  });
+});
+
+describe('fingerprints across deploys', () => {
+  const prod = (hash: string, fn: string) => `Error: Shipment 7 not found
+    at ${fn} (/app/apps/web/.next/server/chunks/ssr/_${hash}._.js:1:2000)
+    at async ${fn}2 (/app/apps/web/.next/server/chunks/ssr/apps_web_app_page_${hash}._.js:1:910)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)`;
+
+  it('a new build (other chunk hashes, other minified names) keeps the same group', () => {
+    expect(
+      errorFingerprint({
+        type: 'Error',
+        message: 'Shipment 7 not found',
+        stack: prod('1ua_56udh98n7', 'em'),
+      }),
+    ).toBe(
+      errorFingerprint({
+        type: 'Error',
+        message: 'Shipment 9 not found',
+        stack: prod('2kq_x81mmd02a', 'tq'),
+      }),
+    );
   });
 });
 

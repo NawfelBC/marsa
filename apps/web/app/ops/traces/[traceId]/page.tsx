@@ -185,7 +185,12 @@ export default async function TracePage({ params }: { params: Promise<{ traceId:
     .filter((line): line is string => line !== null)
     .join('\n');
   const pinned = t.aiCalls.length > 0 && t.aiCalls.every((c) => c.pinned);
-  const rerunnable = t.queued.filter((j) => isJobName(j.name) && !jobDefinition(j.name)?.noRerun);
+  const rerunnable = t.queued.filter(
+    (j) =>
+      isJobName(j.name) &&
+      !jobDefinition(j.name)?.noRerun &&
+      ['completed', 'failed', 'cancelled'].includes(j.state),
+  );
 
   return (
     <>

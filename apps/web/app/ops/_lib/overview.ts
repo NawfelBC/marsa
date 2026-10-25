@@ -1,6 +1,11 @@
 import 'server-only';
 import { DEFAULT_RULES, parseRules } from '@marsa/core/rules';
-import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
+import {
+  DEFAULT_MONTHLY_AI_BUDGET_USD,
+  opsThresholds,
+  type DeepPartial,
+  type OpsThresholds,
+} from '@marsa/core/ops/alerts';
 import {
   briefMissed,
   businessMinutesBetween,
@@ -50,7 +55,10 @@ export function tenantCards(
 ): TenantCard[] {
   return rows.map((row) => {
     const week = workweekOf(row);
-    const budget = typeof row.aiConfig.monthlyBudgetUsd === 'number' ? row.aiConfig.monthlyBudgetUsd : null;
+    const budget =
+      typeof row.aiConfig.monthlyBudgetUsd === 'number'
+        ? row.aiConfig.monthlyBudgetUsd
+        : DEFAULT_MONTHLY_AI_BUDGET_USD;
     const approvalMinutes = row.oldestPendingAt
       ? businessMinutesBetween(row.oldestPendingAt, now, week)
       : null;

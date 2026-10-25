@@ -1,5 +1,5 @@
 import type { AlertCondition, AlertSnapshot, StoredAlert } from '@marsa/core/ops/evaluate';
-import type { OpsThresholds } from '@marsa/core/ops/alerts';
+import { DEFAULT_MONTHLY_AI_BUDGET_USD, type OpsThresholds } from '@marsa/core/ops/alerts';
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { opsAlerts, tenants } from '../schema';
@@ -48,7 +48,7 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
         select tenant_id, max(last_sync_at) from connections where kind in ('outlook', 'gmail') group by tenant_id
       ) s group by tenant_id`),
       run<{ tenant_id: string; calls: number; errors: number }>(sql`
-      select tenant_id, count(*)::int as calls, count(*) filter (where error_kind is not null)::int as errors
+      select tenant_id, count(*)::int as calls, count(*) filter (where error_kind is not null and error_kind <> 'budget_hold')::int as errors
       from ai_calls where created_at >= ${aiSince} and tenant_id is not null group by tenant_id`),
       run<{ tenant_id: string; usd: string }>(sql`
       select tenant_id, coalesce(sum(cost_usd), 0) as usd from ai_calls
@@ -88,7 +88,7 @@ export async function alertSnapshot(system: SystemDb, now: Date, t: OpsThreshold
         mailTimeZone: tenant.timezone,
         ai: { calls: one(ai, tenant.id)?.calls ?? 0, errors: one(ai, tenant.id)?.errors ?? 0 },
         spendMonthUsd: Number(one(spend, tenant.id)?.usd ?? 0),
-        budgetUsd: typeof budget === 'number' ? budget : null,
+        budgetUsd: typeof budget === 'number' ? budget : DEFAULT_MONTHLY_AI_BUDGET_USD,
         webhookSignatureFailures: one(webhooks, tenant.id)?.n ?? 0,
         briefSchedule: brief ? { cron: brief.cron, timezone: brief.timezone } : null,
         lastBriefSentAt: brief?.last_sent ? new Date(brief.last_sent) : null,
@@ -107,7 +107,7 @@ async function queueOldest(system: SystemDb): Promise<Map<string | null, Date>> 
   );
   if (!exists.rows[0]?.exists) return new Map();
   const result = await db.execute<{ tenant_id: string | null; oldest: Date }>(sql`
-    select data->>'tenantId' as tenant_id, min(created_on) as oldest from pgboss.job
+    select data->>'tenantId' as tenant_id, min(greatest(created_on, start_after)) as oldest from pgboss.job
     where state in ('created', 'retry') and start_after <= now() group by 1`);
   return new Map(result.rows.map((r) => [r.tenant_id, new Date(r.oldest)]));
 }
@@ -150,6 +150,10 @@ export async function saveFiring(
         ...(notifiedAt ? { lastNotifiedAt: notifiedAt } : {}),
       },
     });
+}
+
+export async function markNotified(system: SystemDb, key: string, at: Date): Promise<void> {
+  await unwrap(system).update(opsAlerts).set({ lastNotifiedAt: at }).where(eq(opsAlerts.key, key));
 }
 
 export async function resolveAlert(system: SystemDb, key: string, now: Date): Promise<void> {

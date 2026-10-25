@@ -1,6 +1,9 @@
 // Operator thresholds (07 §4.1 overview, §5 alerts): one table for the overview status dots and the
 // alert job, overridable through OPS_THRESHOLDS_JSON.
 
+/** A tenant's monthly AI budget when `ai_config.monthlyBudgetUsd` is not set (06 §12). */
+export const DEFAULT_MONTHLY_AI_BUDGET_USD = 150;
+
 /** Amber above `amber`, red above `red` (07 §4.1 states every threshold as "more than"). */
 export interface Band {
   amber: number;
@@ -29,7 +32,8 @@ export interface OpsThresholds {
     mailSyncStalledMinutes: number;
     mailSyncActiveHours: { from: number; to: number };
     aiErrorRate: { rate: number; windowMinutes: number; minCalls: number };
-    aiBudget: { warning: number; critical: number };
+    /** 06 §12: one warning at 80 %, then reminders every hour while over 100 %. */
+    aiBudget: { warning: number; critical: number; criticalRefireMinutes: number };
     webhookSignatureFailures: { failures: number; windowMinutes: number };
     briefMissedMinutes: number;
     queueBacklogMinutes: number;
@@ -55,7 +59,7 @@ export const DEFAULT_OPS_THRESHOLDS: OpsThresholds = {
     mailSyncStalledMinutes: 15,
     mailSyncActiveHours: { from: 6, to: 22 },
     aiErrorRate: { rate: 0.05, windowMinutes: 15, minCalls: 20 },
-    aiBudget: { warning: 0.8, critical: 1 },
+    aiBudget: { warning: 0.8, critical: 1, criticalRefireMinutes: 60 },
     webhookSignatureFailures: { failures: 3, windowMinutes: 10 },
     briefMissedMinutes: 15,
     queueBacklogMinutes: 15,

@@ -14,6 +14,8 @@ export interface CaseResult {
   passed: boolean;
   fields: FieldScore[];
   aiCallId: string | null;
+  /** Every attempt of the case (retries, repairs, escalation) shares it. */
+  traceId: string;
   error: string | null;
   latencyMs: number | null;
   costUsd: number | null;
@@ -60,17 +62,38 @@ export async function runEvalCases(runtime: AiRuntime, options: RunOptions): Pro
   const results: CaseResult[] = [];
   for (const c of options.cases) {
     const started = Date.now();
-    const outcome = await callAi(runtime, {
-      ctx: { tenantId: null, traceId: newTraceId() },
-      promptKey: options.suite,
-      input: c.input as never,
-      subject: { type: 'eval', id: c.id },
-      overrides: {
-        promptVersion: options.promptVersion,
-        model: options.models?.[tier],
-        provider: options.provider,
-      },
-    });
+    const traceId = newTraceId();
+    let outcome: Awaited<ReturnType<typeof callAi>>;
+    try {
+      outcome = await callAi(runtime, {
+        ctx: { tenantId: null, traceId },
+        promptKey: options.suite,
+        input: c.input as never,
+        subject: { type: 'eval', id: c.id },
+        overrides: {
+          promptVersion: options.promptVersion,
+          model: options.models?.[tier],
+          provider: options.provider,
+        },
+      });
+    } catch (err) {
+      // A missing recording or an invalid console case fails that case, not the whole run.
+      const result: CaseResult = {
+        id: c.id,
+        passed: false,
+        fields: [],
+        aiCallId: null,
+        traceId,
+        error: err instanceof Error ? err.message : String(err),
+        latencyMs: Date.now() - started,
+        costUsd: null,
+        model: null,
+        output: null,
+      };
+      results.push(result);
+      await options.onCase?.(result);
+      continue;
+    }
     const output = outcome.ok ? outcome.data : null;
     const fields = Object.entries(c.fields).map(([field, expectation]) =>
       scoreField(field, expectation, outcome.ok ? actualValue(output, field) : undefined),
@@ -80,6 +103,7 @@ export async function runEvalCases(runtime: AiRuntime, options: RunOptions): Pro
       passed: outcome.ok && fields.every((f) => f.passed),
       fields,
       aiCallId: outcome.aiCallId,
+      traceId,
       error: outcome.ok ? null : `${outcome.error.kind}: ${outcome.error.message}`,
       latencyMs: Date.now() - started,
       costUsd: null,
@@ -146,12 +170,17 @@ export function summarize(
     fields,
     classification,
     classificationChecks,
-    costUsd: results.reduce((sum, r) => sum + (r.aiCallId ? (costs.get(r.aiCallId) ?? 0) : 0), 0),
+    costUsd: results.reduce((sum, r) => sum + (costs.get(r.traceId) ?? 0), 0),
     latencyP50Ms: latencies.length ? median(latencies) : null,
     latencyP95Ms: percentile(latencies, 0.95),
+    // An empty suite proves nothing: it fails.
     thresholdsPassed:
-      failures.length === 0 && classificationChecks.length === 0 && results.every((r) => r.error === null),
+      results.length > 0 &&
+      failures.length === 0 &&
+      classificationChecks.length === 0 &&
+      results.every((r) => r.error === null),
     failures: [
+      ...(results.length === 0 ? ['the suite has no cases'] : []),
       ...failures,
       ...classificationChecks,
       ...results.filter((r) => r.error).map((r) => `${r.id}: ${r.error}`),

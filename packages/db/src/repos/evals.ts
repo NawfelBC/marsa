@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { aiCalls, evalCases, evalResults, evalRuns } from '../schema';
 
@@ -75,15 +75,16 @@ export async function evalRunResults(op: OperatorDb | SystemDb, runId: string) {
     .orderBy(asc(evalResults.caseId));
 }
 
-/** Cost per AI call, for a run's report (eval calls carry no tenant). */
-export async function aiCallCosts(system: SystemDb, ids: string[]): Promise<Map<string, number>> {
-  if (ids.length === 0) return new Map();
-  // cross-tenant: eval calls are system calls, looked up by id.
+/** Cost per trace (every attempt of an eval case: retries, repairs, escalation), for a run's report. */
+export async function traceCosts(system: SystemDb, traceIds: string[]): Promise<Map<string, number>> {
+  if (traceIds.length === 0) return new Map();
+  // cross-tenant: eval calls are system calls, looked up by trace.
   const rows = await unwrap(system)
-    .select({ id: aiCalls.id, cost: aiCalls.costUsd })
+    .select({ traceId: aiCalls.traceId, cost: sql<string>`coalesce(sum(${aiCalls.costUsd}), 0)` })
     .from(aiCalls)
-    .where(inArray(aiCalls.id, ids));
-  return new Map(rows.map((r) => [r.id, r.cost ?? 0]));
+    .where(inArray(aiCalls.traceId, traceIds))
+    .groupBy(aiCalls.traceId);
+  return new Map(rows.map((r) => [r.traceId, Number(r.cost)]));
 }
 
 /** "Add to golden set" (07 §4.3): an operator saves a call's input with the corrected expected output. */

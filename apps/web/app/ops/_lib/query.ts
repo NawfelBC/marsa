@@ -10,11 +10,21 @@ export function param(sp: Record<string, string | string[] | undefined>, key: st
   return trimmed ? trimmed.slice(0, 500) : undefined;
 }
 
-export function numberParam(sp: Record<string, string | string[] | undefined>, key: string): number | null {
+/**
+ * A non-negative number parameter, or null. Integer filters stay within Postgres integer range and
+ * other numbers within `max`, so a hand-edited URL can never make the query fail.
+ */
+export function numberParam(
+  sp: Record<string, string | string[] | undefined>,
+  key: string,
+  options: { integer?: boolean; max?: number } = {},
+): number | null {
   const raw = param(sp, key);
-  if (raw === undefined) return null;
+  if (raw === undefined || !/^\d+(\.\d+)?$/.test(raw)) return null;
   const n = Number(raw);
-  return Number.isFinite(n) && n >= 0 ? n : null;
+  if (options.integer && !Number.isInteger(n)) return null;
+  const max = options.max ?? (options.integer ? 2_147_483_647 : 1_000_000);
+  return Number.isFinite(n) && n <= max ? n : null;
 }
 
 /** A yyyy-mm-dd parameter as the start of that day in the operator time zone. */

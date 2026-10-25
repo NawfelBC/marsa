@@ -37,7 +37,11 @@ export function createAiRuntime(options: {
       AI_FAKE_MODE: options.fakeMode ?? env.AI_FAKE_MODE,
       GEMINI_INLINE_MAX_BYTES: env.GEMINI_INLINE_MAX_BYTES,
     },
-    { fixtureStore: options.fixtureStore, fixturesDir: options.fixturesDir ?? findRecordingsDir() },
+    {
+      fixtureStore: options.fixtureStore,
+      fixturesDir: options.fixturesDir ?? findRecordingsDir(),
+      fakeLatencyMs: env.AI_FAKE_LATENCY_MS,
+    },
   );
   return {
     db: options.db,
@@ -47,6 +51,7 @@ export function createAiRuntime(options: {
     log: options.log,
     now: () => options.clock.now(),
     spendCache: new SpendCache(),
+    requirePaidTier: env.APP_ENV === 'production' && !env.GEMINI_PAID_TIER_CONFIRMED,
   };
 }
 

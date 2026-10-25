@@ -368,6 +368,56 @@ describe('callAi with Gemini (mocked, 10-testing §1)', () => {
     });
   });
 
+  it('records the usage and raw text of a cut-off answer, so its cost counts', async () => {
+    server.use(
+      http.post('https://generativelanguage.googleapis.com/*', () =>
+        HttpResponse.json({
+          candidates: [
+            {
+              content: { role: 'model', parts: [{ text: '{"classification":' }] },
+              finishReason: 'MAX_TOKENS',
+            },
+          ],
+          usageMetadata: { promptTokenCount: 800, candidatesTokenCount: 4000 },
+          modelVersion: 'gemini-fast-test',
+        }),
+      ),
+    );
+    const trace = newTraceId();
+    await callAi(geminiRuntime(), {
+      ctx: { tenantId: null, traceId: trace },
+      promptKey: 'message.classify',
+      input,
+    });
+    const [first] = await rows(trace);
+    expect(first).toMatchObject({
+      errorKind: 'provider_error',
+      tokensIn: 800,
+      tokensOut: 4000,
+      outputRaw: '{"classification":',
+    });
+    expect(first!.costUsd).toBeGreaterThan(0);
+  });
+
+  it('refuses client tenants until the paid tier is confirmed, but not demo tenants (06 §3)', async () => {
+    server.use(http.post('https://generativelanguage.googleapis.com/*', () => ok()));
+    const guarded = () => ({ ...geminiRuntime(), requirePaidTier: true });
+    const client = await createTestTenant(db);
+    const refused = await callAi(guarded(), {
+      ctx: { tenantId: client.id, traceId: newTraceId() },
+      promptKey: 'message.classify',
+      input,
+    });
+    expect(refused).toMatchObject({ ok: false, error: { kind: 'auth' } });
+    const demo = await createTestTenant(db, { isDemo: true });
+    const allowed = await callAi(guarded(), {
+      ctx: { tenantId: demo.id, traceId: newTraceId() },
+      promptKey: 'message.classify',
+      input,
+    });
+    expect(allowed.ok).toBe(true);
+  });
+
   it('repairs malformed JSON', async () => {
     let calls = 0;
     server.use(
