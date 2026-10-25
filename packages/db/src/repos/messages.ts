@@ -95,20 +95,6 @@ export async function outbox(scope: TenantDb, limit = 50) {
     .limit(Math.min(limit, 200));
 }
 
-/** link_message approvals: the coordinator's uncertain email is linked to the shipment a person chose. */
-export async function linkMessageToShipment(
-  scope: TenantDb,
-  messageId: string,
-  shipmentId: string,
-): Promise<boolean> {
-  const rows = await unwrap(scope)
-    .update(messages)
-    .set({ shipmentId, linkMethod: 'manual', linkConfidence: 1 })
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.id, messageId)))
-    .returning({ id: messages.id });
-  return rows.length > 0;
-}
-
 /** The provider's id of a stored message (a reply needs it to stay in the thread). */
 export async function externalIdOf(scope: TenantDb, messageId: string | null): Promise<string | null> {
   if (!messageId) return null;

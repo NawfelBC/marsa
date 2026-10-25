@@ -14,6 +14,7 @@ import {
   checks,
   documentRequirements,
   connections,
+  contacts,
   files,
   jobEvents,
   mailboxes,
@@ -23,6 +24,7 @@ import {
   organizations,
   quotes,
   sequences,
+  shipmentEvents,
   shipments,
   supplierInvoices,
   tenantCrew,
@@ -480,6 +482,139 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.quotesRepo.checksFor(a.scope, 'shipment', aShipmentId)).length).toBeGreaterThan(0);
     },
   },
+  inboxRepo: {
+    storeInbound: async () => {
+      const { connectionId } = await aInbound();
+      // B cannot store a message against A's connection (composite foreign key).
+      await expect(
+        repos.inboxRepo.storeInbound(b.scope, {
+          connectionId,
+          mailboxId: null,
+          channel: 'email',
+          externalId: newTraceId(),
+          internetMessageId: null,
+          threadExternalId: null,
+          fromAddress: null,
+          fromName: null,
+          to: [],
+          cc: [],
+          subject: null,
+          bodyText: null,
+          bodyHtmlSanitized: null,
+          receivedAt: new Date(),
+          headers: {},
+          rawStorageKey: null,
+        }),
+      ).rejects.toThrow();
+    },
+    attachFile: async () => {
+      const { messageId } = await aInbound();
+      await expect(
+        repos.inboxRepo.attachFile(b.scope, {
+          messageId,
+          storageKey: `b/${newTraceId()}`,
+          filename: 'x.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 1,
+          sha256: 'b'.repeat(64),
+          source: 'email_attachment',
+        }),
+      ).rejects.toThrow();
+    },
+    getForProcessing: async () => {
+      const { messageId } = await aInbound();
+      expect(await repos.inboxRepo.getForProcessing(b.scope, messageId)).toBeNull();
+      expect((await repos.inboxRepo.getForProcessing(a.scope, messageId))?.id).toBe(messageId);
+    },
+    threadShipment: async () => {
+      const { internetMessageId } = await aInbound();
+      const probe = {
+        messageId: '00000000-0000-4000-8000-000000000000',
+        threadExternalId: 'conv-a',
+        replyTo: [internetMessageId],
+      };
+      expect(await repos.inboxRepo.threadShipment(b.scope, probe)).toBeNull();
+      expect(await repos.inboxRepo.threadShipment(a.scope, probe)).toBe(aShipmentId);
+    },
+    shipmentsByReferences: async () => {
+      const [row] = await unwrap(db)
+        .select({ refs: shipments.refsNormalized })
+        .from(shipments)
+        .where(eq(shipments.id, aShipmentId));
+      const ref = row!.refs[0]!;
+      // B may hold the same ref (getShipmentByRef's case creates one): never A's shipment.
+      expect((await repos.inboxRepo.shipmentsByReferences(b.scope, [ref])).get(ref)).not.toContain(
+        aShipmentId,
+      );
+      expect((await repos.inboxRepo.shipmentsByReferences(a.scope, [ref])).get(ref)).toEqual([aShipmentId]);
+    },
+    linkCandidates: async () => {
+      const since = new Date(Date.now() - 86_400_000);
+      expect(
+        (await repos.inboxRepo.linkCandidates(b.scope, { organizationId: aOrgId, since })).map(
+          (c) => c.shipmentId,
+        ),
+      ).not.toContain(aShipmentId);
+    },
+    findSender: async () => {
+      const [contact] = await unwrap(db)
+        .select({ email: contacts.email })
+        .from(contacts)
+        .where(eq(contacts.organizationId, aOrgId));
+      const email = contact?.email ?? null;
+      expect(
+        await repos.inboxRepo.findSender(b.scope, {
+          email,
+          domain: email?.split('@')[1] ?? null,
+          domainUsable: true,
+        }),
+      ).toEqual({ organizationId: null, contactId: null });
+    },
+    isOwnMessage: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A sent' })
+        .returning({ id: connections.id });
+      const id = `<${newTraceId()}@a.test>`;
+      await unwrap(db).insert(messages).values({
+        tenantId: a.id,
+        connectionId: conn!.id,
+        channel: 'email',
+        direction: 'outbound',
+        externalId: newTraceId(),
+        internetMessageId: id,
+      });
+      expect(await repos.inboxRepo.isOwnMessage(b.scope, id)).toBe(false);
+      expect(await repos.inboxRepo.isOwnMessage(a.scope, id)).toBe(true);
+    },
+    applyProcessing: async () => {
+      const { messageId } = await aInbound();
+      await repos.inboxRepo.applyProcessing(b.scope, messageId, { status: 'ignored', ignoredReason: 'x' });
+      const [row] = await unwrap(db).select().from(messages).where(eq(messages.id, messageId));
+      expect(row!.status).toBe('processed');
+    },
+    needsReview: async () => {
+      const { messageId } = await aInbound('needs_review');
+      expect((await repos.inboxRepo.needsReview(b.scope)).map((m) => m.id)).not.toContain(messageId);
+      expect((await repos.inboxRepo.needsReview(a.scope)).map((m) => m.id)).toContain(messageId);
+    },
+    linkManually: async () => {
+      const { messageId } = await aInbound('needs_review');
+      expect(
+        await repos.inboxRepo.linkManually(b.scope, {
+          messageId,
+          shipmentId: aShipmentId,
+          userId: b.owner.id,
+          now: new Date(),
+        }),
+      ).toBe(false);
+      const events = await unwrap(db)
+        .select()
+        .from(shipmentEvents)
+        .where(eq(shipmentEvents.messageId, messageId));
+      expect(events).toEqual([]);
+    },
+  },
   messagesRepo: {
     connectionsOf: async () => {
       await unwrap(db)
@@ -523,11 +658,6 @@ const CASES: Record<string, Record<string, Case>> = {
     outbox: async () => {
       const ofB = await repos.messagesRepo.outbox(b.scope);
       expect(ofB.every((m) => m.subject !== 'A only outbound')).toBe(true);
-    },
-    linkMessageToShipment: async () => {
-      expect(await repos.messagesRepo.linkMessageToShipment(b.scope, crypto.randomUUID(), aShipmentId)).toBe(
-        false,
-      );
     },
     externalIdOf: async () => {
       const [conn] = await unwrap(db)
@@ -814,6 +944,32 @@ const TOP_LEVEL: Record<string, Case> = {
 };
 
 /** Root exports that take no tenant scope (handles, auth, passwords, system jobs). */
+
+/** An inbound message of tenant A, linked to A's shipment, in thread `conv-a`. */
+async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
+  const [conn] = await unwrap(db)
+    .insert(connections)
+    .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A inbox' })
+    .returning({ id: connections.id });
+  const internetMessageId = `<${newTraceId()}@a.test>`;
+  const [m] = await unwrap(db)
+    .insert(messages)
+    .values({
+      tenantId: a.id,
+      connectionId: conn!.id,
+      channel: 'email',
+      direction: 'inbound',
+      externalId: newTraceId(),
+      internetMessageId,
+      threadExternalId: 'conv-a',
+      shipmentId: aShipmentId,
+      status,
+      fromAddress: 'a-contact@a.test',
+    })
+    .returning({ id: messages.id });
+  return { connectionId: conn!.id, messageId: m!.id, internetMessageId };
+}
+
 const NOT_TENANT_SCOPED = [
   'approvalExpiryRepo',
   'asOperator',
@@ -846,6 +1002,7 @@ const NOT_TENANT_SCOPED = [
 
 const TENANT_SCOPED = [
   'approvalContextRepo',
+  'inboxRepo',
   'aiCallsRepo',
   'memoryRepo',
   'messagesRepo',
