@@ -184,3 +184,18 @@ test('record the M8 screens', async ({ page }, info) => {
   await page.goto('/ops');
   await page.screenshot({ path: `${DIR}m8-ops-overview-${width}.png` });
 });
+
+test('record the M9 screens', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  await signedIn(page, DEMO.khalid, '/app/settings/pricing');
+  for (const [name, path] of [
+    ['settings-pricing', '/app/settings/pricing'],
+    ['settings-rate-sheets', '/app/settings/rate-sheets'],
+    ['settings-local-charges', '/app/settings/local-charges'],
+  ] as const) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${DIR}m9-${name}-${width}.png`, fullPage: true });
+  }
+});

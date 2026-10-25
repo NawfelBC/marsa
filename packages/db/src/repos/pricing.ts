@@ -1,8 +1,16 @@
-import type { LocalCharge, MarginRule, RateRow } from '@marsa/core/freight';
+import type { LocalCharge, MarginRule, RateRow, RateUnit } from '@marsa/core/freight';
 import type { Mode } from '@marsa/core/enums';
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
-import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { localCharges, marginRules, organizations, rateSheets, rates } from '../schema';
+import { and, asc, desc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
+import {
+  localCharges,
+  marginRules,
+  organizations,
+  rateMappingTemplates,
+  rateSheets,
+  rates,
+  type RateSurcharge,
+} from '../schema';
 
 // The Pricing Officer's inputs (02 §3.6): rates from active sheets, the local charges and the margin rules,
 // in the shapes the freight engine takes.
@@ -110,4 +118,325 @@ export async function marginRulesOf(scope: TenantDb): Promise<MarginRule[]> {
     floorPercent: r.floorPercent === null ? null : Number(r.floorPercent),
     priority: r.priority,
   }));
+}
+
+// ---- Settings › Pricing (02 §2.11, §2.11.2) ----
+
+/** Every rate sheet, newest first, with its carrier's name. */
+export async function listRateSheets(scope: TenantDb) {
+  return unwrap(scope)
+    .select({
+      id: rateSheets.id,
+      name: rateSheets.name,
+      mode: rateSheets.mode,
+      currency: rateSheets.currency,
+      validFrom: rateSheets.validFrom,
+      validTo: rateSheets.validTo,
+      status: rateSheets.status,
+      rowCount: rateSheets.rowCount,
+      routeCount: rateSheets.routeCount,
+      importErrors: rateSheets.importErrors,
+      carrierName: organizations.name,
+      createdAt: rateSheets.createdAt,
+    })
+    .from(rateSheets)
+    .leftJoin(
+      organizations,
+      and(eq(organizations.id, rateSheets.carrierId), eq(organizations.tenantId, rateSheets.tenantId)),
+    )
+    .where(tenantWhere(scope, rateSheets.tenantId))
+    .orderBy(desc(rateSheets.createdAt));
+}
+
+export async function getRateSheet(scope: TenantDb, id: string) {
+  const [row] = await unwrap(scope)
+    .select()
+    .from(rateSheets)
+    .where(tenantWhere(scope, rateSheets.tenantId, eq(rateSheets.id, id)))
+    .limit(1);
+  return row ?? null;
+}
+
+/** A sheet being imported (status `importing`) from an uploaded file. */
+export async function createRateSheet(
+  scope: TenantDb,
+  input: {
+    name: string;
+    carrierId: string | null;
+    mode: Mode;
+    currency: string;
+    validFrom: string;
+    validTo: string | null;
+    fileId: string | null;
+    uploadedBy: string | null;
+  },
+): Promise<string> {
+  const [row] = await unwrap(scope)
+    .insert(rateSheets)
+    .values({ ...input, tenantId: scope.tenantId, status: 'importing' })
+    .returning({ id: rateSheets.id });
+  return row!.id;
+}
+
+/**
+ * The parsed rows go live (02 §2.11.2 steps 5–6): rates written, the row errors kept, the sheet active,
+ * and an older active sheet of the same carrier and mode expires when the new one starts. Importing a
+ * sheet twice replaces its rates.
+ */
+export async function activateRateSheet(
+  scope: TenantDb,
+  sheetId: string,
+  input: {
+    rates: Array<{
+      originCode: string;
+      destinationCode: string;
+      viaCode: string | null;
+      carrierId: string | null;
+      service: string;
+      routing: string | null;
+      transitDays: number | null;
+      unit: RateUnit;
+      breaks: Array<{ minQty: number; priceMinor: number }>;
+      minChargeMinor: number | null;
+      currency: string;
+      surcharges: Array<{
+        code: string;
+        name: string;
+        basis: string;
+        amountMinor: number;
+        currency: string;
+        percent?: number;
+      }>;
+      validFrom: string;
+      validTo: string;
+      notes: string | null;
+    }>;
+    errors: Array<{ row: number; message: string }>;
+    routeCount: number;
+    mappingTemplateId: string | null;
+  },
+): Promise<{ expired: number }> {
+  return inTransaction(scope, async (tx) => {
+    const [sheet] = await unwrap(tx)
+      .select()
+      .from(rateSheets)
+      .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, sheetId)))
+      .limit(1);
+    if (!sheet) throw new Error('rate sheet not found');
+    await unwrap(tx)
+      .delete(rates)
+      .where(tenantWhere(tx, rates.tenantId, eq(rates.rateSheetId, sheetId)));
+    for (let i = 0; i < input.rates.length; i += 500) {
+      await unwrap(tx)
+        .insert(rates)
+        .values(
+          input.rates.slice(i, i + 500).map((r) => ({
+            ...r,
+            surcharges: r.surcharges as RateSurcharge[],
+            tenantId: tx.tenantId,
+            rateSheetId: sheetId,
+            mode: sheet.mode,
+          })),
+        );
+    }
+    await unwrap(tx)
+      .update(rateSheets)
+      .set({
+        status: 'active',
+        rowCount: input.rates.length,
+        routeCount: input.routeCount,
+        importErrors: input.errors,
+        mappingTemplateId: input.mappingTemplateId,
+      })
+      .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, sheetId)));
+    if (!sheet.carrierId) return { expired: 0 };
+    const older = await unwrap(tx)
+      .update(rateSheets)
+      .set({ status: 'expired' })
+      .where(
+        tenantWhere(
+          tx,
+          rateSheets.tenantId,
+          eq(rateSheets.carrierId, sheet.carrierId),
+          eq(rateSheets.mode, sheet.mode),
+          eq(rateSheets.status, 'active'),
+          ne(rateSheets.id, sheetId),
+        ),
+      )
+      .returning({ id: rateSheets.id });
+    if (older.length && sheet.validFrom) {
+      // Their rates stop the day before the new sheet starts.
+      await unwrap(tx)
+        .update(rates)
+        .set({ validTo: sql`least(${rates.validTo}, (${sheet.validFrom}::date - 1))` })
+        .where(
+          tenantWhere(
+            tx,
+            rates.tenantId,
+            inArray(
+              rates.rateSheetId,
+              older.map((o) => o.id),
+            ),
+          ),
+        );
+    }
+    return { expired: older.length };
+  });
+}
+
+/** A saved column mapping for a carrier's format, by its header signature (02 §2.11.2 step 2). */
+export async function templateBySignature(scope: TenantDb, headerSignature: string) {
+  const [row] = await unwrap(scope)
+    .select()
+    .from(rateMappingTemplates)
+    .where(
+      tenantWhere(
+        scope,
+        rateMappingTemplates.tenantId,
+        eq(rateMappingTemplates.headerSignature, headerSignature),
+      ),
+    )
+    .orderBy(desc(rateMappingTemplates.createdAt))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function saveTemplate(
+  scope: TenantDb,
+  input: {
+    name: string;
+    carrierId: string | null;
+    headerSignature: string;
+    mapping: Record<string, unknown>;
+  },
+): Promise<string> {
+  const [row] = await unwrap(scope)
+    .insert(rateMappingTemplates)
+    .values({ ...input, tenantId: scope.tenantId })
+    .returning({ id: rateMappingTemplates.id });
+  return row!.id;
+}
+
+/** Every local charge, by location, mode and direction (02 §2.11 local-charges). */
+export async function listLocalCharges(scope: TenantDb) {
+  const rows = await unwrap(scope)
+    .select()
+    .from(localCharges)
+    .where(tenantWhere(scope, localCharges.tenantId))
+    .orderBy(
+      asc(localCharges.locationCode),
+      asc(localCharges.mode),
+      asc(localCharges.direction),
+      asc(localCharges.code),
+    );
+  return rows.map((c) => ({
+    ...c,
+    amountMinor: Number(c.amountMinor),
+    minChargeMinor: c.minChargeMinor === null ? null : Number(c.minChargeMinor),
+  }));
+}
+
+export interface LocalChargeInput {
+  locationCode: string;
+  mode: Mode;
+  direction: 'import' | 'export' | 'cross_trade';
+  code: string;
+  name: string;
+  basis: 'per_shipment' | 'per_container' | 'per_kg' | 'per_cbm' | 'per_document';
+  amountMinor: number;
+  minChargeMinor: number | null;
+  currency: string;
+  vatCategory: 'standard' | 'zero' | 'exempt' | 'out_of_scope';
+  active: boolean;
+}
+
+export async function saveLocalCharge(
+  scope: TenantDb,
+  id: string | null,
+  input: LocalChargeInput,
+): Promise<string> {
+  if (id) {
+    const [row] = await unwrap(scope)
+      .update(localCharges)
+      .set(input)
+      .where(tenantWhere(scope, localCharges.tenantId, eq(localCharges.id, id)))
+      .returning({ id: localCharges.id });
+    if (!row) throw new Error('local charge not found');
+    return row.id;
+  }
+  const [row] = await unwrap(scope)
+    .insert(localCharges)
+    .values({ ...input, tenantId: scope.tenantId })
+    .returning({ id: localCharges.id });
+  return row!.id;
+}
+
+export async function deleteLocalCharge(scope: TenantDb, id: string): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .delete(localCharges)
+    .where(tenantWhere(scope, localCharges.tenantId, eq(localCharges.id, id)))
+    .returning({ id: localCharges.id });
+  return rows.length > 0;
+}
+
+/** Margin rules with the customer's name, the most specific first (02 §2.11 pricing › Manage). */
+export async function listMarginRules(scope: TenantDb) {
+  const rows = await unwrap(scope)
+    .select({ rule: marginRules, customerName: organizations.name })
+    .from(marginRules)
+    .leftJoin(
+      organizations,
+      and(eq(organizations.id, marginRules.customerId), eq(organizations.tenantId, marginRules.tenantId)),
+    )
+    .where(tenantWhere(scope, marginRules.tenantId))
+    .orderBy(asc(marginRules.scope), desc(marginRules.priority), asc(organizations.name));
+  return rows.map((r) => ({
+    ...r.rule,
+    markupValue: Number(r.rule.markupValue),
+    floorPercent: r.rule.floorPercent === null ? null : Number(r.rule.floorPercent),
+    minMarginMinor: r.rule.minMarginMinor === null ? null : Number(r.rule.minMarginMinor),
+    customerName: r.customerName,
+  }));
+}
+
+export interface MarginRuleInput {
+  scope: 'default' | 'mode' | 'customer' | 'lane';
+  mode: Mode | null;
+  customerId: string | null;
+  originCode: string | null;
+  destinationCode: string | null;
+  markupType: 'percent' | 'fixed';
+  markupValue: number;
+  floorPercent: number | null;
+  minMarginMinor: number | null;
+  priority: number;
+}
+
+export async function saveMarginRule(
+  scope: TenantDb,
+  id: string | null,
+  input: MarginRuleInput,
+): Promise<string> {
+  if (id) {
+    const [row] = await unwrap(scope)
+      .update(marginRules)
+      .set(input)
+      .where(tenantWhere(scope, marginRules.tenantId, eq(marginRules.id, id)))
+      .returning({ id: marginRules.id });
+    if (!row) throw new Error('margin rule not found');
+    return row.id;
+  }
+  const [row] = await unwrap(scope)
+    .insert(marginRules)
+    .values({ ...input, tenantId: scope.tenantId })
+    .returning({ id: marginRules.id });
+  return row!.id;
+}
+
+export async function deleteMarginRule(scope: TenantDb, id: string): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .delete(marginRules)
+    .where(tenantWhere(scope, marginRules.tenantId, eq(marginRules.id, id)))
+    .returning({ id: marginRules.id });
+  return rows.length > 0;
 }

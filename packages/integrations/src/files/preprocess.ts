@@ -1,5 +1,6 @@
 import { err, ok, type Result } from '@marsa/core/result';
 import ExcelJS from 'exceljs';
+import { cellText } from './table';
 import mammoth from 'mammoth';
 import { PDFDocument } from 'pdf-lib';
 import { extractText, getDocumentProxy } from 'unpdf';
@@ -144,18 +145,6 @@ async function textLayer(bytes: Uint8Array): Promise<string[] | null> {
     return null;
   }
 }
-
-const cellText = (v: ExcelJS.CellValue): string => {
-  if (v === null || v === undefined) return '';
-  if (v instanceof Date) return v.toISOString().slice(0, 10);
-  if (typeof v === 'object') {
-    if ('result' in v) return cellText(v.result as ExcelJS.CellValue);
-    if ('richText' in v) return v.richText.map((r) => r.text).join('');
-    if ('text' in v) return String(v.text);
-    if ('error' in v) return '';
-  }
-  return String(v).replace(/\s+/g, ' ').trim();
-};
 
 /** Every visible sheet as a pipe table, so the model reads rows and columns as they are. */
 async function prepareSpreadsheet(bytes: Uint8Array): Promise<Result<PreparedFile, PreprocessFailure>> {
