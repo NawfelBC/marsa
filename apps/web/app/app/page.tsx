@@ -270,7 +270,9 @@ export default async function MissionControlPage({
           {waiting.length === 0 ? (
             <EmptyState>Nothing is waiting for your decision.</EmptyState>
           ) : (
-            waiting.map((a) => <ApprovalRow key={a.id} approval={a} now={now} />)
+            waiting.map((a) => (
+              <ApprovalRow key={a.id} approval={a} now={now} actingAs={user.operator !== null} />
+            ))
           )}
         </Card>
         <Card
@@ -447,7 +449,13 @@ export default async function MissionControlPage({
         ) : (
           <MobileList>
             {pending.slice(0, 4).map((a, i) => (
-              <ApprovalItem key={a.id} approval={a} now={now} first={i === 0} />
+              <ApprovalItem
+                key={a.id}
+                approval={a}
+                now={now}
+                first={i === 0}
+                actingAs={user.operator !== null}
+              />
             ))}
           </MobileList>
         )}

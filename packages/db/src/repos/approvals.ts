@@ -20,6 +20,7 @@ import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
   customerInvoices,
+  memoryItems,
   outboundMessages,
   quotes,
   rateRequests,
@@ -49,6 +50,9 @@ async function pending(scope: TenantDb) {
       subjectType: approvals.subjectType,
       subjectId: approvals.subjectId,
       payload: approvals.payload,
+      evidence: approvals.evidence,
+      requiredRole: approvals.requiredRole,
+      expiresAt: approvals.expiresAt,
       createdAt: approvals.createdAt,
     })
     .from(approvals)
@@ -56,6 +60,19 @@ async function pending(scope: TenantDb) {
 }
 
 export type PendingApproval = Awaited<ReturnType<typeof pending>>[number];
+
+/**
+ * Every pending approval, in queue order (priority, then newest first: B34), including those the user
+ * cannot decide: the queue shows them locked with "Needs {role}" (02 §2.5.1).
+ */
+export async function pendingQueue(scope: TenantDb): Promise<PendingApproval[]> {
+  const rows = await pending(scope);
+  return rows.sort(
+    (a, b) =>
+      APPROVAL_PRIORITIES.indexOf(a.priority) - APPROVAL_PRIORITIES.indexOf(b.priority) ||
+      b.createdAt.getTime() - a.createdAt.getTime(),
+  );
+}
 
 /**
  * Pending approvals the user can decide (role, amount limits, margin floor), ordered by priority, then
@@ -231,6 +248,33 @@ export async function getApproval(scope: TenantDb, id: string) {
   return row ? { ...row.approval, deciderName: row.deciderName } : null;
 }
 
+/**
+ * A memory candidate from a decision (02 §4.1): an edited draft or a "wrong …" rejection becomes an
+ * active example for the prompt that drafted it (D20), scoped to the customer.
+ */
+async function recordMemoryCandidate(
+  tx: TenantDb,
+  a: typeof approvals.$inferSelect,
+  input: { title: string; after: unknown; context: Record<string, unknown>; userId: string },
+) {
+  await unwrap(tx)
+    .insert(memoryItems)
+    .values({
+      tenantId: tx.tenantId,
+      crewRoleKey: a.crewRoleKey,
+      promptKey: typeof a.evidence.promptKey === 'string' ? a.evidence.promptKey : `approval.${a.kind}`,
+      kind: 'example',
+      title: input.title,
+      context: { approvalId: a.id, kind: a.kind, ...input.context },
+      before: a.originalPayload,
+      after: input.after as Record<string, unknown> | null,
+      scope: a.organizationId ? { organizationId: a.organizationId } : {},
+      sourceApprovalId: a.id,
+      createdBy: input.userId,
+      active: true,
+    });
+}
+
 export interface ApprovingUser extends Decider {
   id: string;
   name: string;
@@ -360,6 +404,14 @@ export async function approveApproval(
         updatedAt: input.now,
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
+    if (diff.length > 0) {
+      await recordMemoryCandidate(tx, a, {
+        title: `Edited “${a.title}”`,
+        after: payload,
+        context: { changed: diff.map((d) => d.path) },
+        userId: input.user.id,
+      });
+    }
     await writeAudit(tx, {
       action:
         status === 'copied' ? 'approval.copied' : edited ? 'approval.approved_edited' : 'approval.approved',
@@ -418,6 +470,14 @@ export async function rejectApproval(
         updatedAt: input.now,
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
+    if (REJECT_REASONS.find((r) => r.key === input.reason)?.wrong) {
+      await recordMemoryCandidate(tx, a, {
+        title: `Rejected “${a.title}”: ${label}`,
+        after: null,
+        context: { rejectReason: input.reason, note },
+        userId: input.user.id,
+      });
+    }
     await writeAudit(tx, {
       action: 'approval.rejected',
       summary: `${input.user.name} rejected “${a.title}”: ${label}${note ? ` (${note})` : ''}`,

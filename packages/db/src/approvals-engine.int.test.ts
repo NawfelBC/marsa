@@ -3,9 +3,9 @@ import { newTraceId } from '@marsa/core/trace';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
-import { approvalsRepo as repo } from './repos';
-import { unwrap } from './scope';
-import { approvals, auditLog, quotes, tenantCrew } from './schema';
+import { approvalExpiryRepo, approvalsRepo as repo } from './repos';
+import { asSystem, unwrap } from './scope';
+import { approvals, auditLog, memoryItems, quotes, tenantCrew } from './schema';
 
 // The approvals engine (02 §2.5.3 acceptance criteria): idempotent creation, limits, edits, concurrency,
 // expiry, draft-only mode, the subject lock, rejection reasons and executor claims.
@@ -153,6 +153,17 @@ describe('approveApproval', () => {
     expect(a!.edited).toBe(true);
     expect((a!.originalPayload.message as { body: string }).body).toBe(email().body);
     expect((a!.payload.message as { body: string }).body).toBe('Dear Hassan, our best offer is attached.');
+    // The edit becomes an active example for the prompt that drafted it (02 §4.1, D20).
+    const [memory] = await unwrap(db).select().from(memoryItems).where(eq(memoryItems.sourceApprovalId, id));
+    expect(memory).toMatchObject({
+      kind: 'example',
+      active: true,
+      crewRoleKey: 'pricing_officer',
+      promptKey: 'approval.send_quote',
+    });
+    expect((memory!.after as { message: { body: string } }).message.body).toBe(
+      'Dear Hassan, our best offer is attached.',
+    );
   });
 
   it('refuses an expired approval', async () => {
@@ -217,6 +228,8 @@ describe('rejectApproval and cancelApproval', () => {
       status: 'rejected',
     });
     expect((await repo.getApproval(t.scope, id))!.decisionNote).toBe('wrong_price: Margin too low');
+    const [memory] = await unwrap(db).select().from(memoryItems).where(eq(memoryItems.sourceApprovalId, id));
+    expect(memory).toMatchObject({ kind: 'example', active: true, context: { rejectReason: 'wrong_price' } });
     expect(await repo.rejectApproval(t.scope, { ...base, reason: 'wrong_price', note: null })).toMatchObject({
       ok: true,
       repeat: true,
@@ -229,6 +242,22 @@ describe('rejectApproval and cancelApproval', () => {
     expect(await repo.cancelApproval(t.scope, id, 'The customer answered meanwhile', now)).toBe(true);
     expect(await repo.cancelApproval(t.scope, id, 'again', now)).toBe(false);
     expect((await repo.getApproval(t.scope, id))!.status).toBe('cancelled');
+  });
+});
+
+describe('expiry and the full queue', () => {
+  it('expires pending approvals past their time once, and lists locked approvals in the queue', async () => {
+    const { id } = await quoteApproval(30_000_000);
+    expect((await repo.pendingQueue(t.scope)).some((a) => a.id === id && a.requiredRole === 'owner')).toBe(
+      true,
+    );
+    await unwrap(db)
+      .update(approvals)
+      .set({ expiresAt: new Date(now.getTime() - 1) })
+      .where(eq(approvals.id, id));
+    expect(await approvalExpiryRepo.expireDueApprovals(asSystem(db), now)).toBeGreaterThanOrEqual(1);
+    expect((await repo.getApproval(t.scope, id))!.status).toBe('expired');
+    expect(await approvalExpiryRepo.expireDueApprovals(asSystem(db), now)).toBe(0);
   });
 });
 

@@ -1,53 +1,79 @@
-import { CREW } from '@marsa/core/crew';
-import { agoLabel } from '@marsa/core/metrics';
-import { Breadcrumbs, Card, CardHeader, EmptyState, Inset, MobileCard, PageHead, Stack } from '@marsa/ui';
+import { MobileIconButton, PageHead } from '@marsa/ui';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
+import { ApprovalDetail } from '../_components/detail';
+import { DepartmentFilter, QueueList } from '../_components/queue';
+import { ApprovalKeys } from '../_components/workbench';
+import { loadDetail, loadQueue, queueHref } from '../_lib/load';
+import { headline, SUB } from '../_lib/copy';
 
 export const metadata: Metadata = { title: 'Approval' };
 
-// Read-only until the approvals engine (M4): what the crew prepared, without the decision buttons.
-export default async function ApprovalPage({ params }: { params: Promise<{ id: string }> }) {
+// One approval (02 §2.5.2): on desktop the queue stays beside it; on a phone it is its own screen,
+// "Approval 1 of 7", with the decision in a sticky bar.
+export default async function ApprovalPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ dept?: string }>;
+}) {
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
-  const { pending, now } = await shellData();
-  const approval = pending.find((a) => a.id === id);
-  if (!approval) notFound();
-  const body = typeof approval.payload.body === 'string' ? approval.payload.body : null;
-  const meta = `${CREW[approval.crewRoleKey].title} · ${agoLabel(approval.createdAt, now)}`;
-  const content = (
-    <Card>
-      <Stack gap={14}>
-        <CardHeader title={approval.title} subtitle={approval.summary} />
-        {body ? (
-          <Inset>
-            <p style={{ whiteSpace: 'pre-line', margin: 0 }}>{body}</p>
-          </Inset>
-        ) : null}
-        <EmptyState>
-          Approving, editing and rejecting from this page arrive with the approvals engine.
-        </EmptyState>
-      </Stack>
-    </Card>
-  );
+  const { dept } = await searchParams;
+  const queue = await loadQueue(dept);
+  const detail = await loadDetail(queue, id);
+  if (!detail) notFound();
+  const { position, prev, next, approval, quote } = detail;
+  const kindLine = quote ? `Quote ${quote.number} · ${detail.crewTitle}` : detail.crewTitle;
   return (
     <AppScreen
       active="approvals"
       desktop={
         <>
-          <Breadcrumbs items={[{ label: 'Approvals', href: '/app/approvals' }, { label: approval.title }]} />
-          <PageHead eyebrow={meta} title={approval.title} />
-          {content}
+          <PageHead
+            eyebrow="Approvals"
+            title={headline(queue.decidableCount)}
+            sub={SUB}
+            actions={<DepartmentFilter queue={queue} variant="desktop" />}
+          />
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+            <QueueList queue={queue} selectedId={approval.id} />
+            <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
+          </div>
+          <ApprovalKeys
+            prevHref={prev ? queueHref(queue.dept, prev.id) : null}
+            nextHref={next ? queueHref(queue.dept, next.id) : null}
+          />
         </>
       }
       mobile={{
-        title: CREW[approval.crewRoleKey].title,
-        subtitle: agoLabel(approval.createdAt, now),
-        back: { href: '/app/approvals', label: 'Back to approvals' },
-        body: <MobileCard>{content}</MobileCard>,
+        title: position >= 0 ? `Approval ${position + 1} of ${queue.visible.length}` : 'Approval',
+        subtitle: kindLine,
+        back: { href: queueHref(queue.dept), label: 'Back to approvals' },
+        actions: (
+          <>
+            <MobileIconButton
+              label="Previous approval"
+              href={prev ? queueHref(queue.dept, prev.id) : undefined}
+              icon={<ChevronUp size={20} aria-hidden="true" />}
+            />
+            <MobileIconButton
+              label="Next approval"
+              href={next ? queueHref(queue.dept, next.id) : undefined}
+              icon={<ChevronDown size={20} aria-hidden="true" />}
+            />
+          </>
+        ),
+        body: (
+          <>
+            <DepartmentFilter queue={queue} variant="mobile" />
+            <ApprovalDetail detail={detail} queue={queue} variant="mobile" />
+          </>
+        ),
       }}
     />
   );

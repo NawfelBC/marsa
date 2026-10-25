@@ -5,6 +5,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { E2E_NOW, E2E_PASSWORD, TEST_DATABASE_URL } from './e2e/env';
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
+const WORKER_PORT = Number(process.env.E2E_WORKER_PORT ?? 3102);
 
 export default defineConfig({
   testDir: './e2e',
@@ -34,22 +35,42 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `pnpm exec next start --port ${PORT}`,
-    url: `http://localhost:${PORT}/api/health`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-    stdout: process.env.E2E_SERVER_LOGS ? 'pipe' : 'ignore',
-    env: {
-      APP_ENV: 'test',
-      DATABASE_URL: TEST_DATABASE_URL,
-      APP_URL: `http://localhost:${PORT}`,
-      DEMO_PASSWORD: E2E_PASSWORD,
-      APP_NOW: E2E_NOW,
-      MAILER_DRIVER: 'smtp',
-      SMTP_HOST: process.env.SMTP_HOST ?? 'localhost',
-      SMTP_PORT: process.env.SMTP_PORT ?? '1025',
-      LOG_LEVEL: 'warn',
+  webServer: [
+    {
+      command: `pnpm exec next start --port ${PORT}`,
+      url: `http://localhost:${PORT}/api/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      stdout: process.env.E2E_SERVER_LOGS ? 'pipe' : 'ignore',
+      env: {
+        APP_ENV: 'test',
+        DATABASE_URL: TEST_DATABASE_URL,
+        APP_URL: `http://localhost:${PORT}`,
+        DEMO_PASSWORD: E2E_PASSWORD,
+        APP_NOW: E2E_NOW,
+        MAILER_DRIVER: 'smtp',
+        SMTP_HOST: process.env.SMTP_HOST ?? 'localhost',
+        SMTP_PORT: process.env.SMTP_PORT ?? '1025',
+        LOG_LEVEL: 'warn',
+      },
     },
-  },
+    // The worker runs the jobs a click starts (the approval executor), against the same test database.
+    {
+      command: 'pnpm --filter @marsa/worker start',
+      url: `http://localhost:${WORKER_PORT}/health`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+      stdout: process.env.E2E_SERVER_LOGS ? 'pipe' : 'ignore',
+      env: {
+        APP_ENV: 'test',
+        DATABASE_URL: TEST_DATABASE_URL,
+        APP_URL: `http://localhost:${PORT}`,
+        WORKER_HEALTH_PORT: String(WORKER_PORT),
+        MAILER_DRIVER: 'smtp',
+        SMTP_HOST: process.env.SMTP_HOST ?? 'localhost',
+        SMTP_PORT: process.env.SMTP_PORT ?? '1025',
+        LOG_LEVEL: 'warn',
+      },
+    },
+  ],
 });

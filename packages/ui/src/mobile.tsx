@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import type { HTMLAttributes, ReactNode } from 'react';
+import { Children, type HTMLAttributes, type ReactNode } from 'react';
 import { LogoMark } from './brand';
 import { cx } from './cx';
 import { ICON_STROKE } from './icons';
@@ -205,9 +205,18 @@ export function FilterChips({ items, label }: { items: FilterChip[]; label: stri
 }
 
 export function MobileList({ children, label }: { children: ReactNode; label?: string }) {
+  // A named list is a real list: each item is a listitem (the wrapper adds no box of its own).
   return (
     <div className="mm-list" role={label ? 'list' : undefined} aria-label={label}>
-      {children}
+      {label
+        ? Children.map(children, (child) =>
+            child === null || child === undefined || child === false ? null : (
+              <div role="listitem" style={{ display: 'contents' }}>
+                {child}
+              </div>
+            ),
+          )
+        : children}
     </div>
   );
 }

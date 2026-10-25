@@ -7,6 +7,8 @@ import {
   type SettingsChange,
 } from '@marsa/core/rules';
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
+import type { CrewRoleKey } from '@marsa/core/crew';
+import type { CrewMode } from '@marsa/core/enums';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -157,4 +159,14 @@ export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null>
   const anchor = row?.details.anchor as Anchor | undefined;
   if (!row || !anchor) return null;
   return anchorNow(anchor).getTime() - row.at.getTime();
+}
+
+/** A crew member's mode for the tenant, or null when it is not hired. */
+export async function crewMode(scope: TenantDb, roleKey: CrewRoleKey): Promise<CrewMode | null> {
+  const [row] = await unwrap(scope)
+    .select({ mode: tenantCrew.mode, enabled: tenantCrew.enabled })
+    .from(tenantCrew)
+    .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.roleKey, roleKey)))
+    .limit(1);
+  return row && row.enabled ? row.mode : null;
 }
