@@ -21,7 +21,6 @@ import {
 
 export type DocumentRow = typeof documents.$inferSelect;
 
-
 /** A file with the message it came with, for extraction. */
 export async function fileForExtraction(scope: TenantDb, fileId: string) {
   const [row] = await unwrap(scope)
