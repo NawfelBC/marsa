@@ -1,3 +1,4 @@
+import { currencyExponent } from '@marsa/core/format';
 import { err, ok, type Result } from '@marsa/core/result';
 import type { IntegrationError } from '../outbound/types';
 import type { AccountingAdapter, PostedBill, SupplierBill } from './types';
@@ -149,11 +150,13 @@ export class ZohoBooksAdapter implements AccountingAdapter {
     if (already.value) return ok(already.value);
     const vendor = await this.vendorId(bill);
     if (!vendor.ok) return vendor;
+    // Amounts in major units of the bill's currency (KWD has 3 decimals, AED 2).
+    const unit = 10 ** currencyExponent(bill.currency);
     const lineItems = bill.lines.map((l) => ({
       account_id: l.accountCode,
       description: l.description,
       quantity: l.quantity,
-      rate: Math.abs(l.rateMinor) / 100,
+      rate: Math.abs(l.rateMinor) / unit,
       ...(l.taxCode ? { tax_id: l.taxCode } : {}),
     }));
     const common = {
@@ -165,10 +168,14 @@ export class ZohoBooksAdapter implements AccountingAdapter {
       ...(bill.note ? { notes: bill.note } : {}),
     };
     const created = bill.isCreditNote
-      ? await this.call<{ vendor_credit?: { vendor_credit_id: string } }>('POST', '/vendorcredits', {
-          json: { ...common, vendor_credit_number: bill.billNumber },
-        })
-      : await this.call<{ bill?: { bill_id: string } }>('POST', '/bills', {
+      ? await this.call<{ vendor_credit?: { vendor_credit_id: string; total?: number } }>(
+          'POST',
+          '/vendorcredits',
+          {
+            json: { ...common, vendor_credit_number: bill.billNumber },
+          },
+        )
+      : await this.call<{ bill?: { bill_id: string; total?: number } }>('POST', '/bills', {
           json: {
             ...common,
             bill_number: bill.billNumber,
@@ -177,10 +184,15 @@ export class ZohoBooksAdapter implements AccountingAdapter {
         });
     if (!created.ok) return created;
     const value = created.value as {
-      bill?: { bill_id: string };
-      vendor_credit?: { vendor_credit_id: string };
+      bill?: { bill_id: string; total?: number };
+      vendor_credit?: { vendor_credit_id: string; total?: number };
     };
     const id = value.bill?.bill_id ?? value.vendor_credit?.vendor_credit_id;
+    // Zoho computes the total from the lines and their tax codes: what it shows is reported back, so a
+    // missing tax code that dropped the VAT is caught against the approved total.
+    const shown = value.bill?.total ?? value.vendor_credit?.total;
+    const postedTotalMinor =
+      typeof shown === 'number' ? Math.round(shown * unit) * (bill.isCreditNote ? -1 : 1) : null;
     if (!id)
       return err({ kind: 'unavailable', message: 'Zoho Books did not return the bill', retryable: true });
     if (bill.attachment && !bill.isCreditNote) {
@@ -196,6 +208,6 @@ export class ZohoBooksAdapter implements AccountingAdapter {
       // The bill exists; a failed attachment is reported but never undoes it.
       await this.call('POST', `/bills/${id}/attachment`, { form });
     }
-    return ok({ postingRef: id });
+    return ok({ postingRef: id, postedTotalMinor });
   }
 }

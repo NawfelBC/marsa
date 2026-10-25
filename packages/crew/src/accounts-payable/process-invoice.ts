@@ -7,16 +7,19 @@ import {
   moneyAtStake,
   normalizeInvoiceNumber,
   normalizeTrn,
+  toBase,
   type InvoiceCheck,
   type InvoiceInput,
 } from '@marsa/core/invoices';
 import { emailDomain, normalizeOrganizationName } from '@marsa/core/names';
-import { normalizeRefKey } from '@marsa/core/ref-extract';
+import { normalizeDigits, normalizeRefKey } from '@marsa/core/ref-extract';
 import type { Rules } from '@marsa/core/rules';
 import { aiThresholds } from '@marsa/core/thresholds';
 import {
+  approvalsRepo,
   documentsRepo,
   inboxRepo,
+  organizationsRepo,
   supplierInvoicesRepo,
   tenantsRepo,
   writeAudit,
@@ -56,7 +59,10 @@ const value = <T>(f: unknown): T | null => {
 const toMinor = (n: number | null, currency: string) =>
   n === null ? null : Math.round(n * 10 ** currencyExponent(currency));
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-const isoDate = (v: unknown) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null);
+const isoDate = (v: unknown) => {
+  const d = typeof v === 'string' ? normalizeDigits(v).trim() : null;
+  return d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
+};
 
 const ISSUE_TITLES: Record<string, string> = {
   invoice_arithmetic: "Total doesn't match lines",
@@ -72,7 +78,30 @@ export async function processInvoiceFile(
 ): Promise<InvoiceOutcome> {
   const { scope } = deps;
   const existing = await supplierInvoicesRepo.byFile(scope, input.fileId);
-  if (existing && existing.status !== 'checking') return { kind: 'skipped', reason: 'done' };
+  if (existing && existing.status !== 'checking') {
+    // A run that stopped between flagging and proposing (a crash, a deploy) leaves an invoice flagged with
+    // no approval at all: the retry proposes it. A decided approval is never re-proposed.
+    if (
+      existing.status === 'flagged' &&
+      !(await supplierInvoicesRepo.approvalEverProposed(scope, `post_supplier_invoice:${existing.id}`))
+    ) {
+      const rows = await supplierInvoicesRepo.checksOf(scope, existing.id);
+      const supplier = existing.supplierId
+        ? await organizationsRepo.getOrganization(scope, existing.supplierId)
+        : null;
+      await proposeFlagged(deps, {
+        invoiceId: existing.id,
+        checks: rows.map((r) => ({ kind: r.kind, result: r.result, message: r.message, details: r.details })),
+        supplierId: existing.supplierId,
+        supplierName: supplier?.name ?? 'Unknown supplier',
+        invoiceNumber: existing.invoiceNumber,
+        currency: existing.currency,
+        totalMinor: existing.totalMinor === null ? null : Number(existing.totalMinor),
+        shipmentId: existing.shipmentId,
+      });
+    }
+    return { kind: 'skipped', reason: 'done' };
+  }
   const found = await documentsRepo.fileForExtraction(scope, input.fileId);
   if (!found) return { kind: 'skipped', reason: 'not_found' };
   const { file } = found;
@@ -190,8 +219,9 @@ export async function processInvoiceFile(
   );
   const lines = rawLines.map((l, i) => ({
     description: value<string>(l.description) ?? '',
-    qty: value<number>(l.quantity) ?? 1,
-    unitPriceMinor: toMinor(value<number>(l.unitPrice), currency) ?? 0,
+    // A lump-sum line prints no quantity or rate: kept as unknown, never as 1 × 0.
+    qty: value<number>(l.quantity),
+    unitPriceMinor: toMinor(value<number>(l.unitPrice), currency),
     amountMinor: toMinor(value<number>(l.amount), currency) ?? 0,
     vatRate: value<number>(l.vatRate),
     vatMinor: toMinor(value<number>(l.vatAmount), currency),
@@ -236,6 +266,7 @@ export async function processInvoiceFile(
     invoiceDate,
     currency,
     documentKind,
+    isTaxInvoice: value<boolean>(data.isTaxInvoice) === true,
     lines: lines.map((l) => ({
       description: l.description,
       quantity: l.qty,
@@ -250,6 +281,22 @@ export async function processInvoiceFile(
     totalMinor: record.totalMinor,
     fileSha256: file.sha256,
   };
+  // A corrected copy of a flagged invoice replaces it instead of being flagged as its duplicate.
+  if (supplier?.id && record.invoiceNumberNormalized) {
+    const replaced = await supplierInvoicesRepo.supersedeFlagged(scope, {
+      supplierId: supplier.id,
+      invoiceNumberNormalized: record.invoiceNumberNormalized,
+      keepId: invoiceId,
+      fileSha256: file.sha256,
+      now: deps.now,
+    });
+    for (const id of replaced) {
+      const pending = await supplierInvoicesRepo.pendingPostingApproval(scope, id);
+      if (pending && !pending.batch) {
+        await approvalsRepo.cancelApproval(scope, pending.id, 'a corrected copy arrived', deps.now);
+      }
+    }
+  }
   const since = new Date(
     (invoiceDate ? Date.parse(invoiceDate) : deps.now.getTime()) -
       deps.rules.invoices.duplicateWindowDays * 86_400_000,
@@ -276,50 +323,19 @@ export async function processInvoiceFile(
     now: deps.now,
   });
 
-  let approvalId: string | null = null;
-  if (status === 'flagged') {
-    const first = checks.find((c) => c.result === 'fail');
-    const { flaggedMinor, vatAtRiskMinor } = moneyAtStake(checks);
-    const supplierName = supplier?.name ?? name ?? 'Unknown supplier';
-    const result = await proposeApproval(
-      {
-        scope,
-        notifier: deps.notifier,
-        rules: deps.rules,
-        now: deps.now,
-        ...(deps.log ? { log: deps.log } : {}),
-      },
-      {
-        crewRoleKey: 'accounts_payable_officer',
-        kind: 'post_supplier_invoice',
-        title: first ? (ISSUE_TITLES[first.kind] ?? first.message) : "Couldn't read the invoice clearly",
-        summary:
-          first?.kind === 'invoice_arithmetic' && typeof first.details.differenceMinor === 'number'
-            ? `${supplierName} · ${formatMoney(Math.abs(first.details.differenceMinor), currency)} gap`
-            : `${supplierName} · ${invoiceNumber ?? 'no number'}`,
-        payload: { invoiceIds: [invoiceId] },
-        evidence: {
+  const approvalId =
+    status === 'flagged'
+      ? await proposeFlagged(deps, {
+          invoiceId,
+          checks,
+          supplierId: supplier?.id ?? null,
+          supplierName: supplier?.name ?? name ?? 'Unknown supplier',
           invoiceNumber,
-          issue: first?.kind ?? 'unclear',
-          message: first?.message ?? null,
-          flaggedMinor,
-          vatAtRiskMinor,
-        },
-        subjectType: 'supplier_invoice',
-        subjectId: invoiceId,
-        shipmentId,
-        organizationId: supplier?.id ?? null,
-        amountMinor: record.totalMinor,
-        currency,
-        idempotencyKey: `post_supplier_invoice:${invoiceId}`,
-        priorityContext: {
-          mismatchOrVatIssue: first?.kind === 'invoice_vat' || first?.kind === 'invoice_trn',
-        },
-        auditSummary: `Accounts Payable Officer flagged ${supplierName} ${invoiceNumber ?? ''}: ${first?.message ?? 'unclear values'}`,
-      },
-    );
-    approvalId = result.id;
-  }
+          currency,
+          totalMinor: record.totalMinor,
+          shipmentId,
+        })
+      : null;
   await writeAudit(scope, {
     action: 'invoice.checked',
     summary: `Accounts Payable Officer checked ${supplier?.name ?? name ?? 'a supplier'} ${invoiceNumber ?? ''} line by line: ${status === 'flagged' ? 'flagged' : status === 'rejected' ? 'not for payment' : 'ready to post'}`,
@@ -329,6 +345,70 @@ export async function processInvoiceFile(
     feed: true,
   });
   return { kind: 'checked', invoiceId, status, approvalId, checks };
+}
+
+/** A flagged invoice's own approval (D8): one per invoice, keyed by it; amounts in the base currency. */
+async function proposeFlagged(
+  deps: PayablesDeps,
+  input: {
+    invoiceId: string;
+    checks: Array<
+      | Pick<InvoiceCheck, 'kind' | 'result' | 'message' | 'details'>
+      | { kind: string; result: string; message: string; details: Record<string, unknown> }
+    >;
+    supplierId: string | null;
+    supplierName: string;
+    invoiceNumber: string | null;
+    currency: string;
+    totalMinor: number | null;
+    shipmentId: string | null;
+  },
+): Promise<string> {
+  const { scope } = deps;
+  const first = input.checks.find((c) => c.result === 'fail');
+  const { flaggedMinor, vatAtRiskMinor } = moneyAtStake(
+    input.checks.map((c) => ({ result: c.result as InvoiceCheck['result'], details: c.details })),
+  );
+  const fx = deps.rules.invoices.fx;
+  const result = await proposeApproval(
+    {
+      scope,
+      notifier: deps.notifier,
+      rules: deps.rules,
+      now: deps.now,
+      ...(deps.log ? { log: deps.log } : {}),
+    },
+    {
+      crewRoleKey: 'accounts_payable_officer',
+      kind: 'post_supplier_invoice',
+      title: first ? (ISSUE_TITLES[first.kind] ?? first.message) : "Couldn't read the invoice clearly",
+      summary:
+        first?.kind === 'invoice_arithmetic' && typeof first.details.differenceMinor === 'number'
+          ? `${input.supplierName} · ${formatMoney(Math.abs(first.details.differenceMinor), input.currency)} gap`
+          : `${input.supplierName} · ${input.invoiceNumber ?? 'no number'}`,
+      payload: { invoiceIds: [input.invoiceId] },
+      evidence: {
+        invoiceNumber: input.invoiceNumber,
+        issue: first?.kind ?? 'unclear',
+        message: first?.message ?? null,
+        flaggedMinor,
+        vatAtRiskMinor,
+      },
+      subjectType: 'supplier_invoice',
+      subjectId: input.invoiceId,
+      shipmentId: input.shipmentId,
+      organizationId: input.supplierId,
+      // Approval limits are in the base currency: a USD 10,000 bill is AED 36,725 to decide.
+      amountMinor: input.totalMinor === null ? null : toBase(input.totalMinor, input.currency, fx),
+      currency: fx.base,
+      idempotencyKey: `post_supplier_invoice:${input.invoiceId}`,
+      priorityContext: {
+        mismatchOrVatIssue: first?.kind === 'invoice_vat' || first?.kind === 'invoice_trn',
+      },
+      auditSummary: `Accounts Payable Officer flagged ${input.supplierName} ${input.invoiceNumber ?? ''}: ${first?.message ?? 'unclear values'}`,
+    },
+  );
+  return result.id;
 }
 
 function emptyRecord(fileId: string, now: Date): supplierInvoicesRepo.InvoiceRecord {

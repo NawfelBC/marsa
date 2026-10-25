@@ -2,7 +2,7 @@ import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { isNoiseAttachment } from '@marsa/core/inbound';
 import { clockTime } from '@marsa/core/metrics';
-import { localDateString } from '@marsa/core/time';
+import { localDateString, zonedTime } from '@marsa/core/time';
 import { askSupplierToCorrect, prepareBatch, processInvoiceFile } from '@marsa/crew';
 import {
   forTenant,
@@ -115,7 +115,9 @@ export function batchReadyJob(deps: InvoiceJobDeps) {
       if (off) continue;
       // At or after the tenant's batch time, local time, once a day.
       if (clockTime(now, tenant.timezone) < rules.invoices.invoiceBatchTime) continue;
-      if (await supplierInvoicesRepo.batchPreparedOn(scope, localDateString(now, tenant.timezone))) continue;
+      const day = localDateString(now, tenant.timezone);
+      const batchTime = zonedTime(day, rules.invoices.invoiceBatchTime, tenant.timezone);
+      if (await supplierInvoicesRepo.batchPreparedOn(scope, day, batchTime)) continue;
       const batch = await prepareBatch(
         {
           scope,

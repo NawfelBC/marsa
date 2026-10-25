@@ -177,7 +177,9 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
           approvalId: approval.id,
           payload: parsed.payload,
           requireMappings: accounting.adapter.adapter === 'accounting/zoho',
+          chargeCodes: (await tenantsRepo.getRules(scope)).invoices.chargeCodes,
           now: businessNow,
+          log: deps.log,
         });
         result = { posted: done.posted, adapter: accounting.adapter.adapter };
         summary = `Posted ${done.posted.length} invoice${done.posted.length === 1 ? '' : 's'} to ${accounting.adapter.label}`;

@@ -851,6 +851,37 @@ const CASES: Record<string, Record<string, Case>> = {
         '5100',
       );
     },
+    claimReadyToPost: async () => {
+      const { id } = await aInvoice('ready_to_post');
+      expect(
+        (await repos.supplierInvoicesRepo.claimReadyToPost(b.scope, new Date())).map((r) => r.id),
+      ).not.toContain(id);
+      expect((await repos.supplierInvoicesRepo.getInvoice(a.scope, id))?.status).toBe('ready_to_post');
+    },
+    approvalEverProposed: async () => {
+      expect(await repos.supplierInvoicesRepo.approvalEverProposed(b.scope, 'post_supplier_invoice:x')).toBe(
+        false,
+      );
+    },
+    supersedeFlagged: async () => {
+      const { id } = await aInvoice();
+      const inv = await repos.supplierInvoicesRepo.getInvoice(a.scope, id);
+      await repos.supplierInvoicesRepo.saveChecks(a.scope, {
+        invoiceId: id,
+        checks: [],
+        status: 'flagged',
+        now: new Date(),
+      });
+      const replaced = await repos.supplierInvoicesRepo.supersedeFlagged(b.scope, {
+        supplierId: inv!.supplierId ?? crypto.randomUUID(),
+        invoiceNumberNormalized: inv!.invoiceNumberNormalized ?? 'x',
+        keepId: crypto.randomUUID(),
+        fileSha256: 'other',
+        now: new Date(),
+      });
+      expect(replaced).toEqual([]);
+      expect((await repos.supplierInvoicesRepo.getInvoice(a.scope, id))?.status).toBe('flagged');
+    },
     replaceAccountMappings: async () => {
       await repos.supplierInvoicesRepo.replaceAccountMappings(b.scope, [
         { chargeCode: 'DOC', accountCode: '7777', taxCode: null },

@@ -52,7 +52,11 @@ export default async function InvoiceSettingsPage() {
             <Stack gap={12}>
               <CardHeader
                 title="Charge codes and accounts"
-                subtitle={`Batch of clean invoices prepared daily at ${rules.invoices.invoiceBatchTime}. Ask your accountant to confirm the VAT column.`}
+                subtitle={`Batch of clean invoices prepared daily at ${rules.invoices.invoiceBatchTime}. Ask your accountant to confirm the VAT column.${
+                  zoho
+                    ? ' For Zoho Books, enter the account ID and tax ID as Zoho shows them; standard-rated codes need a tax ID.'
+                    : ''
+                }`}
                 action={
                   unmapped === 0 ? (
                     <Chip tone="ok" dot>

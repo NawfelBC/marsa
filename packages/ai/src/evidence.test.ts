@@ -24,6 +24,7 @@ describe('evidence (06 §8.2)', () => {
     expect(quoteFound(body, 'sea freight to Hamburg')).toBe(false);
     expect(quoteFound(body, '')).toBe(false);
     expect(numbersIn('18,400 kg vs 5,478.50 and ٤٢٠')).toEqual([18400, 5478.5, 420]);
+    expect(numbersIn('المبلغ ٥٬٤٧٨٫٥٠ درهم')).toEqual([5478.5]);
     expect(valueInQuote(420, 'total 420 kg')).toBe(true);
     expect(valueInQuote(480, 'total 420 kg')).toBe(false);
     expect(valueInQuote('MSCU6612083', 'container MSCU 661208-3')).toBe(true);

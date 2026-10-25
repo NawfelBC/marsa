@@ -36,6 +36,7 @@ const bill = (over: Partial<SupplierBill> = {}): SupplierBill => ({
       quantity: 2,
       rateMinor: 120_000,
       amountMinor: 240_000,
+      vatMinor: 12_000,
     },
   ],
   totalMinor: 252_000,
@@ -76,7 +77,7 @@ function zohoServer() {
       const body = (await request.json()) as Record<string, unknown>;
       const id = `b${bills.length + 1}`;
       bills.push({ bill_id: id, reference_number: String(body.reference_number), body });
-      return HttpResponse.json({ code: 0, bill: { bill_id: id } });
+      return HttpResponse.json({ code: 0, bill: { bill_id: id, total: 2520 } });
     }),
     http.post(`${API}/bills/:id/attachment`, () => {
       seen.attachments++;
@@ -90,7 +91,7 @@ describe('Zoho Books adapter', () => {
   it('creates the bill with the vendor, lines, taxes and reference, and attaches the PDF', async () => {
     const { bills, seen } = zohoServer();
     const posted = await zoho().postSupplierBill(bill());
-    expect(posted).toEqual({ ok: true, value: { postingRef: 'b1' } });
+    expect(posted).toEqual({ ok: true, value: { postingRef: 'b1', postedTotalMinor: 252_000 } });
     expect(bills[0]!.body).toMatchObject({
       vendor_id: 'v1',
       bill_number: 'INV-20931',
@@ -160,11 +161,11 @@ describe('Zoho Books adapter', () => {
     server.use(
       http.post(`${API}/vendorcredits`, async ({ request }) => {
         credit = (await request.json()) as Record<string, unknown>;
-        return HttpResponse.json({ code: 0, vendor_credit: { vendor_credit_id: 'vc1' } });
+        return HttpResponse.json({ code: 0, vendor_credit: { vendor_credit_id: 'vc1', total: 2520 } });
       }),
     );
     const r = await zoho().postSupplierBill(bill({ isCreditNote: true, billNumber: 'CN-12' }));
-    expect(r).toEqual({ ok: true, value: { postingRef: 'vc1' } });
+    expect(r).toEqual({ ok: true, value: { postingRef: 'vc1', postedTotalMinor: -252_000 } });
     expect(credit).toMatchObject({
       vendor_credit_number: 'CN-12',
       reference_number: 'marsa:approval-1:inv-1',

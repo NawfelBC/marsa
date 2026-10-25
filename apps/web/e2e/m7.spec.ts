@@ -327,3 +327,33 @@ test('Settings › Invoices maps charge codes to accounts', async ({ page }, inf
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations).toEqual([]);
 });
+
+test('upload: a scanned invoice over 1 MB is stored and queued for reading', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop layout');
+  const c = await company();
+  await signedIn(page, c.email, '/app/invoices', c.password);
+  await main(page).getByRole('button', { name: 'Upload invoice' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Upload a supplier invoice' });
+  // A 1.5 MB "scan": what Next refused before the body limit was raised.
+  const bytes = Buffer.concat([
+    Buffer.from('%PDF-1.4\n'),
+    Buffer.alloc(1_500_000, 32),
+    Buffer.from('\n%%EOF'),
+  ]);
+  await dialog
+    .locator('input[type=file]')
+    .setInputFiles({ name: 'scan-INV-881.pdf', mimeType: 'application/pdf', buffer: bytes });
+  await dialog.getByRole('button', { name: 'Upload' }).click();
+  await expect(page.getByRole('status')).toContainText('Uploaded.');
+  const queued = await withDb(async (db) => {
+    const [file] = await rawDb(db)
+      .select({ id: schema.files.id, size: schema.files.sizeBytes })
+      .from(schema.files)
+      .where(and(eq(schema.files.tenantId, c.tenantId), eq(schema.files.filename, 'scan-INV-881.pdf')));
+    const jobs = await rawDb(db).execute(
+      sql`select count(*)::int as n from pgboss.job where name = 'invoice.process' and data->>'fileId' = ${file!.id}`,
+    );
+    return { size: file!.size, jobs: (jobs.rows[0] as { n: number }).n };
+  });
+  expect(queued).toEqual({ size: bytes.length, jobs: 1 });
+});

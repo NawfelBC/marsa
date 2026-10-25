@@ -8,13 +8,18 @@ const DIACRITICS = /[ً-ٰٟـ]/g;
 
 /** Case, whitespace, Arabic diacritics and tatweel removed; Arabic-Indic digits made Western. */
 export function normalizeText(text: string): string {
-  return text
-    .replace(DIACRITICS, '')
-    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim();
+  return (
+    text
+      .replace(DIACRITICS, '')
+      .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+      .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+      // Arabic thousands and decimal separators ("٥٬٤٧٨٫٥٠" is 5,478.50).
+      .replace(/٬/g, ',')
+      .replace(/٫/g, '.')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
 }
 
 const tokens = (text: string) =>

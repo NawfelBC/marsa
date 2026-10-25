@@ -168,6 +168,13 @@ export const askSupplierAction = tracedAction(
     if (!source?.fromAddress && !supplier?.emails?.[0]) {
       return { error: `Add an email address for ${supplier?.name ?? 'the supplier'} first.` };
     }
+    // Only an invoice with something to ask about: one flagged only because it was hard to read is
+    // corrected in Marsa, not by the supplier.
+    const failed = (await supplierInvoicesRepo.checksOf(d.scope, invoice.id)).some(
+      (c) => c.result === 'fail',
+    );
+    if (!failed)
+      return { error: 'Nothing on this invoice failed a check: open it to correct what was misread.' };
     const approval = await ownApproval(d.scope, invoice.id);
     if (approval) {
       const rejected = await approvalsRepo.rejectApproval(d.scope, {

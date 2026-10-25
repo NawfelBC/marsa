@@ -387,6 +387,102 @@ export async function readyToPost(scope: TenantDb) {
     .orderBy(asc(supplierInvoices.receivedAt));
 }
 
+/**
+ * Claims every invoice ready to post for a new batch in one statement (ready → waiting for approval), so
+ * two batches prepared at the same moment never hold the same invoice.
+ */
+export async function claimReadyToPost(scope: TenantDb, now: Date) {
+  return unwrap(scope)
+    .update(supplierInvoices)
+    .set({ status: 'pending_approval', updatedAt: now })
+    .where(tenantWhere(scope, supplierInvoices.tenantId, eq(supplierInvoices.status, 'ready_to_post')))
+    .returning({
+      id: supplierInvoices.id,
+      invoiceNumber: supplierInvoices.invoiceNumber,
+      totalMinor: supplierInvoices.totalMinor,
+      currency: supplierInvoices.currency,
+    });
+}
+
+/**
+ * A supplier's corrected copy (same supplier and number, another file) replaces a flagged original: the
+ * original is closed as not for payment, its open checks resolved, so the copy is checked on its own and
+ * not flagged as a duplicate of the invoice it corrects. Returns the originals replaced.
+ */
+export async function supersedeFlagged(
+  scope: TenantDb,
+  input: {
+    supplierId: string;
+    invoiceNumberNormalized: string;
+    keepId: string;
+    fileSha256: string;
+    now: Date;
+  },
+): Promise<string[]> {
+  return inTransaction(scope, async (tx) => {
+    const originals = await unwrap(tx)
+      .select({ id: supplierInvoices.id, sha: files.sha256, number: supplierInvoices.invoiceNumber })
+      .from(supplierInvoices)
+      .leftJoin(
+        files,
+        and(eq(files.id, supplierInvoices.fileId), eq(files.tenantId, supplierInvoices.tenantId)),
+      )
+      .where(
+        tenantWhere(
+          tx,
+          supplierInvoices.tenantId,
+          eq(supplierInvoices.supplierId, input.supplierId),
+          eq(supplierInvoices.invoiceNumberNormalized, input.invoiceNumberNormalized),
+          eq(supplierInvoices.status, 'flagged'),
+          ne(supplierInvoices.id, input.keepId),
+        ),
+      );
+    // The very same file again is a re-send, not a correction: the duplicate check handles it.
+    const replaced = originals.filter((o) => o.sha !== input.fileSha256).map((o) => o.id);
+    if (replaced.length === 0) return [];
+    await unwrap(tx)
+      .update(supplierInvoices)
+      .set({
+        status: 'rejected',
+        rejectedReason: 'Replaced by a corrected copy from the supplier',
+        updatedAt: input.now,
+      })
+      .where(tenantWhere(tx, supplierInvoices.tenantId, inArray(supplierInvoices.id, replaced)));
+    await unwrap(tx)
+      .update(checks)
+      .set({ status: 'resolved', resolution: 'corrected_document', resolvedAt: input.now })
+      .where(
+        tenantWhere(
+          tx,
+          checks.tenantId,
+          eq(checks.subjectType, 'supplier_invoice'),
+          inArray(checks.subjectId, replaced),
+          eq(checks.status, 'open'),
+        ),
+      );
+    for (const id of replaced) {
+      await writeAudit(tx, {
+        action: 'invoice.superseded',
+        summary: 'Closed: the supplier sent a corrected copy',
+        subjectType: 'supplier_invoice',
+        subjectId: id,
+        details: { replacedBy: input.keepId },
+      });
+    }
+    return replaced;
+  });
+}
+
+/** Whether any approval (whatever its state) ever used this key: a decided one is never re-proposed. */
+export async function approvalEverProposed(scope: TenantDb, idempotencyKey: string): Promise<boolean> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id })
+    .from(approvals)
+    .where(tenantWhere(scope, approvals.tenantId, eq(approvals.idempotencyKey, idempotencyKey)))
+    .limit(1);
+  return Boolean(row);
+}
+
 export async function setStatus(
   scope: TenantDb,
   ids: string[],
@@ -411,13 +507,31 @@ export async function setStatus(
 /** A bill posted to the accounting system (02 §3.4 step 5): its reference, and the audit line. */
 export async function markPosted(
   scope: TenantDb,
-  input: { invoiceId: string; postingRef: string; now: Date; summary: string },
+  input: { invoiceId: string; postingRef: string; now: Date; summary: string; corrected?: boolean },
 ) {
   await inTransaction(scope, async (tx) => {
     await unwrap(tx)
       .update(supplierInvoices)
       .set({ status: 'posted', postingRef: input.postingRef, postedAt: input.now, updatedAt: input.now })
       .where(tenantWhere(tx, supplierInvoices.tenantId, eq(supplierInvoices.id, input.invoiceId)));
+    // Decided and paid: what was flagged on it is settled.
+    await unwrap(tx)
+      .update(checks)
+      .set({
+        status: 'resolved',
+        // Posted with the corrected total, the error was caught; posted as it is, the difference was accepted.
+        resolution: input.corrected ? 'corrected_document' : 'accepted_difference',
+        resolvedAt: input.now,
+      })
+      .where(
+        tenantWhere(
+          tx,
+          checks.tenantId,
+          eq(checks.subjectType, 'supplier_invoice'),
+          eq(checks.subjectId, input.invoiceId),
+          eq(checks.status, 'open'),
+        ),
+      );
     await writeAudit(tx, {
       action: 'invoice.posted',
       summary: input.summary,
@@ -456,8 +570,11 @@ export async function sourceOf(scope: TenantDb, invoiceId: string) {
   return row ?? null;
 }
 
-/** Whether today's batch was already prepared (D8: one a day; "Prepare now" makes another on purpose). */
-export async function batchPreparedOn(scope: TenantDb, day: string): Promise<boolean> {
+/**
+ * Whether today's batch was already prepared at or after the batch time (D8: one a day). A batch decided
+ * earlier with "Post all" does not count, so invoices that became ready later still go out today.
+ */
+export async function batchPreparedOn(scope: TenantDb, day: string, since?: Date): Promise<boolean> {
   const [row] = await unwrap(scope)
     .select({ id: approvals.id })
     .from(approvals)
@@ -467,6 +584,7 @@ export async function batchPreparedOn(scope: TenantDb, day: string): Promise<boo
         approvals.tenantId,
         eq(approvals.kind, 'post_supplier_invoice'),
         like(approvals.idempotencyKey, `post_supplier_invoice:batch:${day}:%`),
+        since ? gte(approvals.createdAt, since) : undefined,
       ),
     )
     .limit(1);

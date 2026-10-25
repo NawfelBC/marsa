@@ -1,5 +1,6 @@
 import type { CheckResult, Severity, SupplierInvoiceStatus, VatCategory } from './enums';
-import { formatMoney } from './format';
+import { currencyExponent, formatMoney } from './format';
+import { normalizeDigits } from './ref-extract';
 import type { Rules } from './rules';
 
 // The Accounts Payable Officer's checks (02 §3.4 step 3): pure functions over an invoice in minor units.
@@ -33,6 +34,8 @@ export interface InvoiceInput {
   invoiceDate: string | null;
   currency: string;
   documentKind: 'invoice' | 'credit_note' | 'proforma';
+  /** Titled "Tax Invoice" / "فاتورة ضريبية": only a UAE VAT-registered supplier issues one. */
+  isTaxInvoice?: boolean;
   lines: InvoiceLineInput[];
   subtotalMinor: number | null;
   vatMinor: number | null;
@@ -73,7 +76,7 @@ export type Tolerances = Rules['invoices'];
 
 /** "INV-077318", "inv 77318", "No. 77318" → "77318" (02 §3.4 duplicates; 10-testing edge 40). */
 export function normalizeInvoiceNumber(value: string | null): string {
-  return (value ?? '')
+  return normalizeDigits(value ?? '')
     .toUpperCase()
     .replace(/[\s\-./#:_]/g, '')
     .replace(/^(INVOICE|INV|TAXINVOICE|TI|SI|BILL|NO|NUMBER)+/, '')
@@ -81,7 +84,7 @@ export function normalizeInvoiceNumber(value: string | null): string {
 }
 
 export function normalizeTrn(value: string | null): string | null {
-  const digits = (value ?? '').replace(/[\s\-.]/g, '');
+  const digits = normalizeDigits(value ?? '').replace(/[\s\-.]/g, '');
   return digits ? digits : null;
 }
 
@@ -101,11 +104,20 @@ function editDistance(a: string, b: string): number {
 
 const days = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
 
-/** An amount in the tenant's base currency (USD peg 3.6725 by default), for money at stake (D14). */
+/**
+ * An amount in the tenant's base currency (USD peg 3.6725 by default), for money at stake (D14), across
+ * minor units of different sizes (KWD has 3 decimals, AED 2). A currency without a rate is counted 1:1
+ * here and the currency check flags the invoice, so the figure is never trusted silently.
+ */
 export function toBase(amountMinor: number, currency: string, fx: Tolerances['fx']): number {
   if (currency === fx.base) return amountMinor;
   const rate = fx.rates[currency];
-  return rate ? Math.round(amountMinor * rate) : amountMinor;
+  const scale = 10 ** (currencyExponent(fx.base) - currencyExponent(currency));
+  return Math.round(amountMinor * (rate ?? 1) * scale);
+}
+
+export function hasRate(currency: string, fx: Tolerances['fx']): boolean {
+  return currency === fx.base || typeof fx.rates[currency] === 'number';
 }
 
 /** The VAT rate a charge code carries for UAE suppliers (country pack table, tenant-editable). */
@@ -168,6 +180,43 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
       details,
     };
   }
+  // The printed subtotal, VAT and total agree with each other but the lines do not reach the subtotal:
+  // most likely a line that was not read (a continuation page), so no "correct" total is offered.
+  const printedVat = inv.vatMinor ?? vat;
+  if (
+    inv.subtotalMinor !== null &&
+    Math.abs(inv.subtotalMinor + printedVat - inv.totalMinor) <= t.arithmeticToleranceMinor &&
+    Math.abs(inv.subtotalMinor - lineSum) > t.arithmeticToleranceMinor
+  ) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'fail',
+      severity: 'crit',
+      message: `Lines add up to ${money(lineSum, c)}; the subtotal says ${money(inv.subtotalMinor, c)} (a line may be missing)`,
+      details: {
+        ...details,
+        correctTotalMinor: null,
+        printedTotalMinor: inv.totalMinor,
+        amountAtStakeMinor: toBase(Math.abs(inv.subtotalMinor - lineSum), c, t.fx),
+      },
+    };
+  }
+  const differenceMinor = inv.totalMinor - correctTotalMinor;
+  if (Math.abs(differenceMinor) > t.arithmeticToleranceMinor) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'fail',
+      severity: 'crit',
+      message: `Printed total ${money(inv.totalMinor, c)}; lines and VAT add up to ${money(correctTotalMinor, c)}`,
+      details: {
+        ...details,
+        printedTotalMinor: inv.totalMinor,
+        differenceMinor,
+        // D14: the gap is money at stake, in the tenant's currency.
+        amountAtStakeMinor: toBase(Math.abs(differenceMinor), c, t.fx),
+      },
+    };
+  }
   // The same charge twice on one invoice (same description and amount) asks for more than it should:
   // a totals issue (INV-3307, the delivery order extension charged twice), whatever the quote says.
   const seen = new Set<string>();
@@ -190,22 +239,6 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
         printedTotalMinor: inv.totalMinor,
         duplicateLine: twice.description,
         amountAtStakeMinor: toBase(twice.amountMinor, c, t.fx),
-      },
-    };
-  }
-  const differenceMinor = inv.totalMinor - correctTotalMinor;
-  if (Math.abs(differenceMinor) > t.arithmeticToleranceMinor) {
-    return {
-      kind: 'invoice_arithmetic',
-      result: 'fail',
-      severity: 'crit',
-      message: `Printed total ${money(inv.totalMinor, c)}; lines and VAT add up to ${money(correctTotalMinor, c)}`,
-      details: {
-        ...details,
-        printedTotalMinor: inv.totalMinor,
-        differenceMinor,
-        // D14: the gap is money at stake, in the tenant's currency.
-        amountAtStakeMinor: toBase(Math.abs(differenceMinor), c, t.fx),
       },
     };
   }
@@ -243,8 +276,17 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
   });
 }
 
-const isUae = (inv: InvoiceInput) =>
-  inv.supplier.country === 'AE' || Boolean(normalizeTrn(inv.trn ?? inv.supplier.trn));
+/**
+ * A UAE supplier: the country on file, or a TRN. A supplier not yet on file (no country) also counts as one
+ * when the document is a tax invoice or charges VAT in AED, so a missing TRN is never waved through as
+ * "foreign" (INV-5521 from an unknown supplier).
+ */
+const isUae = (inv: InvoiceInput) => {
+  if (inv.supplier.country === 'AE' || normalizeTrn(inv.trn ?? inv.supplier.trn)) return true;
+  if (inv.supplier.country !== null) return false;
+  const charged = Math.abs(inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0));
+  return inv.isTaxInvoice === true || (inv.currency === 'AED' && charged > 0);
+};
 
 /**
  * VAT per line category (02 §3.4): for UAE suppliers each line's rate must be its charge code's rate
@@ -256,7 +298,8 @@ export function checkVat(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
   const c = inv.currency;
   const standard = t.vatRatePercent;
   const categories = new Map(t.chargeCodes.map((cc) => [cc.code, cc.vatCategory]));
-  const charged = inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0);
+  // A credit note's VAT is negative: the same rules apply to its size.
+  const charged = Math.abs(inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0));
   if (!isUae(inv)) {
     return charged > 0
       ? {
@@ -351,7 +394,7 @@ export function checkVat(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
 export function checkTrn(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
   const c = inv.currency;
   const printed = normalizeTrn(inv.trn);
-  const charged = inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0);
+  const charged = Math.abs(inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0));
   if (!isUae(inv)) return pass('invoice_trn', 'Not needed (foreign supplier)');
   if (!printed) {
     if (charged > 0 && t.requireSupplierTrnForUae) {
@@ -418,6 +461,16 @@ export function checkDuplicate(inv: InvoiceInput, earlier: EarlierInvoice[], t: 
       editDistance(number, other) <= 2
     );
   });
+  // Without a number the invoice cannot be told apart from a re-send, nor posted (02 §3.4 edge case).
+  if (!hit && !number) {
+    return {
+      kind: 'invoice_duplicate',
+      result: 'fail',
+      severity: 'warn',
+      message: 'No invoice number: ask the supplier for one',
+      details: { missingNumber: true },
+    };
+  }
   if (!hit) return pass('invoice_duplicate', 'None found');
   return {
     kind: 'invoice_duplicate',
@@ -433,7 +486,21 @@ export function checkDuplicate(inv: InvoiceInput, earlier: EarlierInvoice[], t: 
 }
 
 /** Currency (02 §3.4): a different currency than the supplier usually bills or the quoted cost is a warning. */
-export function checkCurrency(inv: InvoiceInput, expectedCurrency: string | null): InvoiceCheck | null {
+export function checkCurrency(
+  inv: InvoiceInput,
+  expectedCurrency: string | null,
+  fx?: Tolerances['fx'],
+): InvoiceCheck | null {
+  // Without a rate, money at stake and approval limits cannot be worked out in the base currency.
+  if (fx && !hasRate(inv.currency, fx)) {
+    return {
+      kind: 'invoice_currency',
+      result: 'fail',
+      severity: 'warn',
+      message: `No exchange rate for ${inv.currency}: add it in Settings › Invoices`,
+      details: { missingRate: inv.currency },
+    };
+  }
   const usual = inv.supplier.usualCurrency;
   if (usual && usual !== inv.currency) {
     return {
@@ -468,8 +535,8 @@ export function checkExpectedCost(
 ): InvoiceCheck | null {
   const c = inv.currency;
   const rebillable = new Set(t.chargeCodes.filter((cc) => cc.rebillable).map((cc) => cc.code));
-  // A quote without cost lines says nothing about the cost either.
-  if (!expected || expected.length === 0) return null;
+  // A quote without cost lines says nothing about the cost either; a credit note gives money back.
+  if (!expected || expected.length === 0 || inv.documentKind === 'credit_note') return null;
   const pool = expected.map((e) => ({ ...e, used: false }));
   const lines = inv.lines.map((l, index) => {
     const match =
@@ -546,7 +613,7 @@ export function checkInvoice(input: {
     checkVat(invoice, t),
     checkTrn(invoice, t),
     checkDuplicate(invoice, input.earlier, t),
-    checkCurrency(invoice, input.expected?.[0]?.currency ?? null),
+    checkCurrency(invoice, input.expected?.[0]?.currency ?? null, t.fx),
     checkExpectedCost(invoice, input.expected, t),
   ].filter((c): c is InvoiceCheck => c !== null);
 }
