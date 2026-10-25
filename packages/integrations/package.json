@@ -4,21 +4,25 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./adapters": "./src/adapters/index.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "test:integration": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
     "@marsa/core": "workspace:*",
     "@marsa/observability": "workspace:*",
     "@marsa/db": "workspace:*",
-    "@marsa/ai": "workspace:*"
+    "@marsa/ai": "workspace:*",
+    "nodemailer": "8.0.11"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "@types/nodemailer": "8.0.2"
   }
 }

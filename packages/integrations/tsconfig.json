@@ -1,4 +1,4 @@
 {
   "extends": "@marsa/config/tsconfig.base.json",
-  "include": ["src"]
+  "include": ["src", "*.config.ts"]
 }
