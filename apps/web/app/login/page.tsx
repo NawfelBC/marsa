@@ -41,7 +41,7 @@ export default async function LoginPage({
   return (
     <AuthCard title="Sign in" footer={<a href="/login/forgot">Forgot your password?</a>}>
       {notice ? <AuthNotice tone={notice.tone}>{notice.text}</AuthNotice> : null}
-      <LoginForm next={next} initialEmail={typeof params.email === 'string' ? params.email : ''} />
+      <LoginForm next={next} />
       {microsoft || isDemo ? (
         <>
           <Divider />

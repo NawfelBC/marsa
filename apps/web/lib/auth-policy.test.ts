@@ -4,6 +4,7 @@ import {
   initials,
   lockState,
   safeNextPath,
+  clientIpFrom,
   SESSION_IDLE_MS,
   SESSION_MAX_MS,
 } from './auth-policy';
@@ -52,8 +53,25 @@ describe('initials and safeNextPath', () => {
     ['//evil.com', '/app'],
     ['/\\evil.com', '/app'],
     ['https://evil.com', '/app'],
+    ['/\t/evil.com', '/app'],
+    ['/\n/evil.com', '/app'],
+    ['/%2F/evil.com', '/%2F/evil.com'],
+    ['/app/shipments?q=KCS-10318', '/app/shipments?q=KCS-10318'],
     [null, '/app'],
   ])('%s → %s', (input, expected) => {
     expect(safeNextPath(input)).toBe(expected);
+  });
+});
+
+describe('clientIpFrom', () => {
+  it.each([
+    [null, 1, null],
+    ['203.0.113.7', 1, '203.0.113.7'],
+    // A client-sent value is ignored: the load balancer's entry is the last one.
+    ['6.6.6.6, 203.0.113.7', 1, '203.0.113.7'],
+    ['6.6.6.6, 203.0.113.7, 10.0.0.2', 2, '203.0.113.7'],
+    ['203.0.113.7', 3, '203.0.113.7'],
+  ])('%s with %d trusted hops → %s', (header, hops, expected) => {
+    expect(clientIpFrom(header, hops)).toBe(expected);
   });
 });

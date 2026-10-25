@@ -163,7 +163,10 @@ test.describe('/dev/kit', () => {
 
   test('visual record of the kit', async ({ page }, testInfo) => {
     await page.evaluate(() => document.fonts.ready);
-    mkdirSync(SCREENSHOTS, { recursive: true });
-    await page.screenshot({ path: `${SCREENSHOTS}m0-kit-${testInfo.project.name}.png`, fullPage: true });
+    // The committed records in docs/screenshots change only on purpose (RECORD_SCREENSHOTS=1).
+    const name = `m0-kit-${testInfo.project.name}.png`;
+    if (process.env.RECORD_SCREENSHOTS) mkdirSync(SCREENSHOTS, { recursive: true });
+    const path = process.env.RECORD_SCREENSHOTS ? `${SCREENSHOTS}${name}` : testInfo.outputPath(name);
+    await page.screenshot({ path, fullPage: true });
   });
 });

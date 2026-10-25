@@ -1,7 +1,10 @@
 import 'server-only';
 import { jwtVerify, SignJWT } from 'jose';
 import { cookies } from 'next/headers';
-import { env } from './server';
+import { asOperator, opsRepo } from '@marsa/db';
+import { currentTraceId } from '@marsa/observability';
+import { requestIp } from './request-context';
+import { db, env } from './server';
 
 // Operator "View as" (02 §2.1, 07 §4.8): a signed, httpOnly cookie naming the user the operator views
 // the app as. It is bound to the operator who created it and expires after 2 hours.
@@ -52,4 +55,31 @@ export async function readImpersonation(operatorId: string): Promise<Impersonati
 
 export async function stopImpersonation(): Promise<void> {
   (await cookies()).delete(IMPERSONATION_COOKIE);
+}
+
+/**
+ * Ends this operator's impersonation, if any, and records it. Expiry needs no row of its own: the start
+ * row carries `expiresAt`, and no request is guaranteed to arrive after the cookie lapses.
+ */
+export async function endImpersonation(
+  operator: { id: string; name: string },
+  reason: 'ended' | 'signed_out',
+): Promise<Impersonation | null> {
+  const imp = await readImpersonation(operator.id);
+  await stopImpersonation();
+  if (!imp) return null;
+  const op = asOperator(db(), { userId: operator.id, role: 'operator' }, currentTraceId());
+  await opsRepo.writeOperatorAudit(op, {
+    tenantId: imp.tenantId,
+    action: 'operator.impersonation_ended',
+    summary:
+      reason === 'signed_out'
+        ? `${operator.name} signed out while viewing as a client user`
+        : `${operator.name} stopped viewing as a client user`,
+    subjectType: 'user',
+    subjectId: imp.userId,
+    details: { impersonatedUserId: imp.userId, durationMs: Date.now() - imp.startedAt, reason },
+    ip: await requestIp(),
+  });
+  return imp;
 }

@@ -2,7 +2,8 @@ import type { UserTokenPurpose } from '@marsa/core/enums';
 import { normalizeEmail } from '@marsa/core/names';
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
 import { hashToken } from '../passwords';
-import { unwrap, type SystemDb } from '../scope';
+import type { Database } from '../client';
+import { rewrap, unwrap, type SystemDb } from '../scope';
 import { loginAttempts, tenants, users, userTokens } from '../schema';
 
 // Authentication happens before a tenant is known, so these functions take a SystemDb. They return only
@@ -113,12 +114,57 @@ export async function markLoggedIn(system: SystemDb, userId: string, at: Date) {
   await unwrap(system).update(users).set({ lastLoginAt: at }).where(eq(users.id, userId));
 }
 
-/** Links a Microsoft Entra account to an existing user on first sign-in. */
-export async function linkEntraAccount(system: SystemDb, userId: string, entraOid: string) {
-  await unwrap(system)
+/**
+ * Runs a sign-in attempt under a per-email advisory lock, in one transaction: concurrent attempts for the
+ * same email queue up, so each one sees the failures recorded before it and the lock limit holds.
+ * Attempts must be recorded through the `locked` handle so they commit before the lock is released.
+ */
+export async function withLoginLock<T>(
+  system: SystemDb,
+  email: string,
+  fn: (locked: SystemDb) => Promise<T>,
+): Promise<T> {
+  return unwrap(system).transaction(async (tx) => {
+    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${'login:' + normalizeEmail(email)}))`);
+    return fn(rewrap(system, tx as unknown as Database));
+  });
+}
+
+export type EntraLink = 'linked' | 'matches' | 'mismatch';
+
+/**
+ * Binds a user to one Microsoft Entra identity (the immutable object id). The first sign-in links it;
+ * later sign-ins must present the same oid, so an Entra account that merely claims the email is refused.
+ */
+export async function linkEntraAccount(
+  system: SystemDb,
+  userId: string,
+  entraOid: string,
+): Promise<EntraLink> {
+  const linked = await unwrap(system)
     .update(users)
     .set({ entraOid })
-    .where(and(eq(users.id, userId), isNull(users.entraOid)));
+    .where(and(eq(users.id, userId), isNull(users.entraOid)))
+    .returning({ id: users.id });
+  if (linked.length > 0) return 'linked';
+  const rows = await unwrap(system).select({ oid: users.entraOid }).from(users).where(eq(users.id, userId));
+  return rows[0]?.oid === entraOid ? 'matches' : 'mismatch';
+}
+
+/** Email links of one purpose issued to a user since a moment (rate limit for reset requests). */
+export async function countTokensSince(
+  system: SystemDb,
+  userId: string,
+  purpose: UserTokenPurpose,
+  since: Date,
+): Promise<number> {
+  const rows = await unwrap(system)
+    .select({ n: count() })
+    .from(userTokens)
+    .where(
+      and(eq(userTokens.userId, userId), eq(userTokens.purpose, purpose), gt(userTokens.createdAt, since)),
+    );
+  return rows[0]?.n ?? 0;
 }
 
 export async function createUserToken(
@@ -172,12 +218,15 @@ export async function inspectUserToken(
   if (token.expiresAt <= now) return { ok: false, problem: 'expired' };
   const user = await findUserById(system, token.userId);
   if (!user || !user.isActive) return { ok: false, problem: 'inactive' };
+  // An invite is for choosing the first password; once one is set, old invite links are dead.
+  if (purpose === 'invite' && user.passwordHash) return { ok: false, problem: 'used' };
   return { ok: true, user, tokenId: token.id };
 }
 
 /**
  * Consumes a token and sets the user's password in one transaction. Single use: a concurrent second
- * request finds the token already used. Bumps session_version so every old session ends (02 §2.1).
+ * request finds the token already used. Every other outstanding link of the user (any purpose) is
+ * revoked too, and session_version is bumped so every old session ends (02 §2.1).
  */
 export async function consumeTokenAndSetPassword(
   system: SystemDb,
@@ -193,6 +242,10 @@ export async function consumeTokenAndSetPassword(
       .where(and(eq(userTokens.id, inspected.tokenId), isNull(userTokens.usedAt)))
       .returning({ id: userTokens.id });
     if (updated.length === 0) return false;
+    await tx
+      .update(userTokens)
+      .set({ usedAt: input.now })
+      .where(and(eq(userTokens.userId, inspected.user.id), isNull(userTokens.usedAt)));
     await tx
       .update(users)
       .set({ passwordHash: input.passwordHash, sessionVersion: sql`${users.sessionVersion} + 1` })

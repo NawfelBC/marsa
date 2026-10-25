@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./admin": "./src/admin.ts",
+    "./notify-store": "./src/notify-store.ts",
     "./schema": "./src/schema/index.ts",
     "./testing": "./test/factories.ts"
   },

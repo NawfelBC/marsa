@@ -125,6 +125,20 @@ describe('parseEnv', () => {
     }
   });
 
+  it('refuses the fake mailer in production', () => {
+    const prod = {
+      ...minimal,
+      APP_ENV: 'production',
+      SMTP_HOST: 'smtp',
+      MAIL_FROM: 'Marsa <a@b.c>',
+      AI_OFFLINE_MODE: 'true',
+    };
+    expect(errorOf({ ...prod, MAILER_DRIVER: 'fake' }).issues.map((i) => i.variable)).toEqual([
+      'MAILER_DRIVER',
+    ]);
+    expect(parseEnv({ ...prod, APP_ENV: 'test', MAILER_DRIVER: 'fake' }).MAILER_DRIVER).toBe('fake');
+  });
+
   it('refuses the fake AI provider in production unless offline mode is on', () => {
     const prod = { ...minimal, APP_ENV: 'production', SMTP_HOST: 'smtp', MAIL_FROM: 'Marsa <a@b.c>' };
     expect(errorOf(prod).issues.map((i) => i.variable)).toEqual(['AI_PROVIDER']);

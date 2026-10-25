@@ -6,7 +6,8 @@ import { AuthError, CredentialsSignin } from 'next-auth';
 import { z } from 'zod';
 import { signIn, signOut } from '@/auth';
 import { safeNextPath } from '@/lib/auth-policy';
-import { stopImpersonation } from '@/lib/impersonation';
+import { endImpersonation } from '@/lib/impersonation';
+import { requestIp, tracedAction } from '@/lib/request-context';
 import { db, env } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
 
@@ -26,35 +27,37 @@ const MESSAGES: Record<string, string> = {
   locked: 'Too many attempts with this email. Wait 15 minutes, then try again.',
 };
 
-export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  const parsed = LoginInput.safeParse({
-    email: formData.get('email'),
-    password: formData.get('password'),
-    next: formData.get('next') ?? undefined,
-  });
-  const email = String(formData.get('email') ?? '');
-  if (!parsed.success)
-    return { error: parsed.error.issues[0]?.message ?? 'Enter your email and password.', email };
-  try {
-    await signIn('credentials', {
-      email: parsed.data.email,
-      password: parsed.data.password,
-      redirectTo: safeNextPath(parsed.data.next),
+export const loginAction = tracedAction(
+  async (_previous: LoginState, formData: FormData): Promise<LoginState> => {
+    const parsed = LoginInput.safeParse({
+      email: formData.get('email'),
+      password: formData.get('password'),
+      next: formData.get('next') ?? undefined,
     });
-  } catch (err) {
-    if (err instanceof CredentialsSignin) return { error: MESSAGES[err.code] ?? MESSAGES.invalid!, email };
-    if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
-    throw err; // the redirect after a successful sign-in
-  }
-  return { error: null, email };
-}
+    const email = String(formData.get('email') ?? '');
+    if (!parsed.success)
+      return { error: parsed.error.issues[0]?.message ?? 'Enter your email and password.', email };
+    try {
+      await signIn('credentials', {
+        email: parsed.data.email,
+        password: parsed.data.password,
+        redirectTo: safeNextPath(parsed.data.next),
+      });
+    } catch (err) {
+      if (err instanceof CredentialsSignin) return { error: MESSAGES[err.code] ?? MESSAGES.invalid!, email };
+      if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
+      throw err; // the redirect after a successful sign-in
+    }
+    return { error: null, email };
+  },
+);
 
-export async function microsoftLoginAction(formData: FormData) {
+export const microsoftLoginAction = tracedAction(async (formData: FormData) => {
   await signIn('microsoft-entra-id', { redirectTo: safeNextPath(String(formData.get('next') ?? '')) });
-}
+});
 
 /** Demo environments only: one click signs in as Faisal (09-demo §1.2). The password comes from env. */
-export async function demoLoginAction() {
+export const demoLoginAction = tracedAction(async () => {
   const e = env();
   if (e.APP_ENV !== 'demo' || !e.DEMO_PASSWORD)
     throw new Error('Demo sign-in is only available in the demo environment');
@@ -63,17 +66,19 @@ export async function demoLoginAction() {
     password: e.DEMO_PASSWORD,
     redirectTo: '/app',
   });
-}
+});
 
-export async function signOutAction() {
+export const signOutAction = tracedAction(async () => {
   const user = await getSignedInUser();
   if (user) {
     const traceId = currentTraceId();
+    const ip = await requestIp();
     if (user.tenantId) {
       await writeAudit(
         forTenant(db(), {
           tenantId: user.tenantId,
           traceId,
+          ip,
           actor: { type: 'user', userId: user.id, role: user.role },
         }),
         {
@@ -90,9 +95,10 @@ export async function signOutAction() {
         actorUserId: user.id,
         action: 'auth.logout',
         summary: `${user.name} signed out`,
+        ip,
       });
+      await endImpersonation(user, 'signed_out');
     }
   }
-  await stopImpersonation();
   await signOut({ redirectTo: '/login' });
-}
+});

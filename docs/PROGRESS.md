@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M1 — Data model, tenancy, auth, audit** (in progress). M0 complete.
-- **Last verified state:** M0 gate passed; CI green on `main`.
-- **Next concrete step:** see the first task marked `todo` in the M1 plan below.
+- **Current milestone:** **M2 — App shell, Mission Control, Shipments** (starting). M0 and M1 complete.
+- **Last verified state:** M1 gate passed locally (all checks, review findings fixed); see the M1 log.
+- **Next concrete step:** write the M2 plan table (11-milestones.md M2, 08 §4 screens, 09 §1.5 fixed points), then build the app shell.
 
 ## M1 plan — Data model, tenancy, auth, audit
 
@@ -14,16 +14,16 @@ Gate (11-milestones.md): login, invite and password reset work for each role; te
 
 | # | Task | Where | Tests | Status |
 |---|---|---|---|---|
-| 1 | Enums (single source), RulesSchema with AE country-pack defaults incl. requirement templates (03 §8), roles/permissions, approval-limit helpers (02 §2.2, 04 §7) | `packages/core/src/{enums,rules,country/ae,roles,approvals}.ts` | table tests: defaults, invalid values with field errors, limit boundaries (≤ limit allowed), below-floor → manager | todo |
-| 2 | Drizzle schema for **every** table in 05 + additions (locations, notifications, charge_codes, accounting_mappings, login_attempts, user_tokens), check constraints for enum columns, indexes incl. `(tenant_id, …)`, partial unique on approvals idempotency, pg_trgm/HNSW indexes, append-only trigger on `audit_log` | `packages/db/src/schema/*`, migration | integration: migrate, audit UPDATE/DELETE refused, unique constraints | todo |
-| 3 | Tenant scope + repositories (`TenantContext` required; no raw tenant access outside `packages/db`), sequences helper, audit writer + `withAudit`, settings repo (zod-validated, diff audit) | `packages/db/src/{scope,repos/*,audit,sequences}.ts` | integration: isolation suite over every exported repo function with two tenants; sequences under concurrency | todo |
-| 4 | SystemMailer (smtp → Mailpit, fake) and `internalNotify` (tenant users + operators only, D4/D5) | `packages/integrations/src/{mailer,notify}` | integration: external recipient refused; email + notification row | todo |
-| 5 | Auth.js v5: credentials (argon2id) + optional Entra, JWT sessions with per-request user check (`is_active`, role, tenant, `session_version`), 12 h sliding / 30 d max, login rate limit (5/15 min), audit `auth.login_*` | `apps/web/auth.ts`, `lib/session.ts`, `app/login/*` | unit + e2e | todo |
-| 6 | Invites (7 days) and password reset (1 h, single use, bumps `session_version`) through `internalNotify`; Settings › Team (owner): list, invite, change role/department/limit, deactivate | `app/invite/[token]`, `app/login/reset/*`, `app/app/settings/team` | e2e via Mailpit for each role | todo |
-| 7 | Operator impersonation: minimal `/ops/tenants` + detail with "View as", signed cookie (2 h), banner on every page, audit start/end, 404 for non-operators | `app/ops/*`, `lib/impersonation.ts` | e2e + integration audit | todo |
-| 8 | Seed v1: operator, Khaleej Cargo Services (growth, demo), its 6 users, crew rows, connections, organizations, a handful of shipments | `packages/db/src/seed/*`, identity in `packages/fixtures/src/demo/identity.ts` | `pnpm db:seed` twice = same result | todo |
-| 9 | Authenticated `/app` placeholder (shell arrives in M2) with sign-out | `app/app/*` | e2e | todo |
-| 10 | CI: Mailpit service; review ritual; PROGRESS | | | todo |
+| 1 | Enums (single source), RulesSchema with AE country-pack defaults incl. requirement templates (03 §8), roles/permissions, approval-limit helpers (02 §2.2, 04 §7) | `packages/core/src/{enums,rules,country/ae,roles,approvals}.ts` | table tests: defaults, invalid values with field errors, limit boundaries (≤ limit allowed), below-floor → manager | done |
+| 2 | Drizzle schema for **every** table in 05 + additions (locations, notifications, charge_codes, accounting_mappings, login_attempts, user_tokens), check constraints for enum columns, indexes incl. `(tenant_id, …)`, partial unique on approvals idempotency, pg_trgm/HNSW indexes, append-only trigger on `audit_log` | `packages/db/src/schema/*`, migration | integration: migrate, audit UPDATE/DELETE refused, unique constraints | done |
+| 3 | Tenant scope + repositories (`TenantContext` required; no raw tenant access outside `packages/db`), sequences helper, audit writer + `withAudit`, settings repo (zod-validated, diff audit) | `packages/db/src/{scope,repos/*,audit,sequences}.ts` | integration: isolation suite over every exported repo function with two tenants; sequences under concurrency | done |
+| 4 | SystemMailer (smtp → Mailpit, fake) and `internalNotify` (tenant users + operators only, D4/D5) | `packages/integrations/src/{mailer,notify}` | integration: external recipient refused; email + notification row | done |
+| 5 | Auth.js v5: credentials (argon2id) + optional Entra, JWT sessions with per-request user check (`is_active`, role, tenant, `session_version`), 12 h sliding / 30 d max, login rate limit (5/15 min), audit `auth.login_*` | `apps/web/auth.ts`, `lib/session.ts`, `app/login/*` | unit + e2e | done |
+| 6 | Invites (7 days) and password reset (1 h, single use, bumps `session_version`) through `internalNotify`; Settings › Team (owner): list, invite, change role/department/limit, deactivate | `app/invite/[token]`, `app/login/reset/*`, `app/app/settings/team` | e2e via Mailpit for each role | done |
+| 7 | Operator impersonation: minimal `/ops/tenants` + detail with "View as", signed cookie (2 h), banner on every page, audit start/end, 404 for non-operators | `app/ops/*`, `lib/impersonation.ts` | e2e + integration audit | done |
+| 8 | Seed v1: operator, Khaleej Cargo Services (growth, demo), its 6 users, crew rows, connections, organizations, a handful of shipments | `packages/db/src/seed/*`, identity in `packages/fixtures/src/demo/identity.ts` | `pnpm db:seed` twice = same result | done |
+| 9 | Authenticated `/app` placeholder (shell arrives in M2) with sign-out | `app/app/*` | e2e | done |
+| 10 | CI: Mailpit service; review ritual; PROGRESS | | | done |
 
 ### How to run (for a fresh session)
 
@@ -40,7 +40,8 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 
 ## Notes carried into later milestones
 
-- **M1:** `/api/health/ready` (07 §6: DB, migrations up to date, storage, pg-boss schema) is not built yet; add it with the migration metadata. `withRequestContext()` (`apps/web/lib/request-context.ts`) must wrap every route handler and server action; add `userId`/`tenantId` to it once sessions exist. `job_events` writes belong in `apps/worker/src/job-runner.ts`.
+- **M2+:** `/api/health/ready` (07 §6: DB, migrations up to date, storage, pg-boss schema) is not built yet. Every server action is wrapped in `tracedAction` and every route handler in `withRequestContext` (B25); add `userId`/`tenantId` to the run context from the session. `job_events` writes belong in `apps/worker/src/job-runner.ts`. New foreign keys between tenant tables need a `(tenant_id, x_id)` twin (B21; the isolation suite fails otherwise). New tenant-scoped repository functions need an isolation case, and new root exports of `@marsa/db` must be classified (tenancy.int.test.ts).
+- **M4:** an impersonating operator approving needs the extra confirmation (02 §2.1, B30).
 - **M2:** `packages/ui` renders plain `<a>` links (it cannot import `next/link`); add a small client-side link interceptor in the app shell so internal navigation is client-side. Both layouts render in one response (B4): avoid duplicate form fields inside a single `<form>` across the two layouts. The Mission Control "Crew output" card uses the `m-span-2` utility.
 - **M3:** persist errors to `error_events` from `onRequestError` (`apps/web/instrumentation-node.ts`) and from the worker job wrapper; choose Gemini model ids and record them in DECISIONS.
 - **M12/M13:** `X-Frame-Options: DENY` must be relaxed for `/addin/*` (Office hosts) together with the full CSP and HSTS. Docker images and Terraform are not started (`infra/` is empty). E2E is not sharded (suite runs in ~4 s).
@@ -51,6 +52,34 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - Nothing blocking. (`GEMINI_API_KEY` is present in `.env`; it will be used from M3. Pushing to GitHub is authorised, B8.)
 
 ## Milestone log
+
+### M1 — Data model, tenancy, auth, audit · completed 2026-10-25
+
+**Built**
+
+- `@marsa/core`: every enum in one place; RulesSchema (strict, AE defaults incl. the 03 §8 requirement templates), settings diff and operator-only paths; roles and approval limits (inclusive limits, personal overrides, margin floor, unknown amount needs the owner, operators never approve); names, local time and demo-anchor helpers.
+- `@marsa/db`: the whole 05 data model (54 tables, enum CHECKs, tenant indexes, pg_trgm and HNSW), audit log append-only by trigger and deletable only for demo tenants (B18, B23), composite tenant foreign keys (B21). Opaque handles: `forTenant` / `asSystem` / `asOperator` (B16), `tenantWhere`, sequences, `writeAudit` / `withAudit`, repositories for auth, tenants and settings (overrides, strict, tenant-derived defaults: B17, B29), users and team (owner lock, link revocation: B27, B28), organizations, shipments, notifications, audit, operator console. Seed v1 (09 §1.1–1.2): operator, Khaleej Cargo Services and its six users, crew, connections, organizations, four fixed-point shipments.
+- `@marsa/integrations`: system mailer (SMTP to Mailpit, fake) kept private, `createNotifier()` / internalNotify as the only internal send path; in-app notifications only through it (B24).
+- `apps/web`: Auth.js v5 credentials (argon2id, per-email lock under an advisory lock, timing equaliser) and optional Entra bound to one directory and oid (B26); JWT with a per-request DB check (active, role, tenant, session version, 12 h idle / 30 d max); sign-in, forgot / reset (after-response, rate-limited), invite acceptance, sign-out; Settings › Team and access (owner only: invite, resend, edit role/department/limit/WhatsApp, deactivate); operator console `/ops/tenants` with "View as" (signed 2 h cookie, banner on every page, audited start/end); 404 for pages a role may not use; traced server actions and trusted client IPs (B25).
+
+**Verified (and how)**
+
+| Check | Result |
+|---|---|
+| `pnpm format:check`, `lint`, `typecheck` | pass |
+| `pnpm test` | core 215 (≥ 95 % coverage enforced), ui 63, web 25, db 15 (static tenant guard, B22), observability 10, worker 4, integrations 1, architecture guards 40 |
+| `pnpm test:integration` | db 78 (isolation over every repository function and top-level export, forged cross-tenant references refused, composite-key guard, settings, invites/reset/link revocation, concurrent owner removal, serialised login attempts, Entra oid binding, audit append-only and demo-only delete, constraints), integrations 6, worker 5 |
+| `pnpm build` | pass |
+| `pnpm e2e` | 70 passing (2 run on one width only) at 1440 and 390: sign-in for owner/manager/staff/operator, return to the requested page, audit rows, 404 rules, login lock, invites (staff, manager, owner) and resets (owner, manager, staff, operator) through Mailpit, single-use links, sessions ended by reset and deactivation, forged cross-tenant id refused by a server action, impersonation banner and audit |
+| Gate: login, invite, reset for each role | covered by the E2E rows above |
+| Gate: isolation suite | passes (two tenants, every exported function; root exports must be classified) |
+| Gate: audit for login, settings, impersonation | integration + E2E assertions |
+| Walkthrough 1440 / 390 | `docs/screenshots/m1-{login,team,edit}-{desktop,mobile}.png`; fixed: dialog text inherited table-cell alignment |
+| Independent review | 19 findings + 6 nits; all fixed (B19 corrected, B21–B31) except as noted below |
+
+**Review findings handled differently:** the invite form still says that an email "can't be invited" when it belongs to another tenant (emails are unique across Marsa, so some signal is unavoidable; the wording no longer says where). Impersonating operators keep Team powers; the extra confirmation applies to approvals in M4 (B30).
+
+**Known limitations:** `/app` is a placeholder until the M2 shell; the Team table scrolls sideways at 390 px (the M2 shell brings the phone list layout); Entra sign-in is untested against a real directory (no app registration yet).
 
 ### M0 — Foundation and tooling · completed 2026-10-25
 

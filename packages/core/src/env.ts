@@ -83,7 +83,8 @@ const EnvSchema = z.object({
 
   MS_CLIENT_ID: z.string().optional(),
   MS_CLIENT_SECRET: z.string().optional(),
-  MS_TENANT: z.string().optional(),
+  // A directory id: multi-tenant values (common, organizations) would accept any directory's email claims.
+  MS_TENANT: z.uuid('must be the directory (tenant) id, not common or organizations').optional(),
 
   META_APP_SECRET: z.string().optional(),
   META_VERIFY_TOKEN: z.string().optional(),
@@ -112,6 +113,9 @@ const EnvSchema = z.object({
   LANGFUSE_PUBLIC_KEY: z.string().optional(),
   LANGFUSE_SECRET_KEY: z.string().optional(),
   LANGFUSE_HOST: httpUrl.optional(),
+
+  /** Proxies in front of the app that append to X-Forwarded-For (the client IP is read from the right). */
+  TRUSTED_PROXY_HOPS: int(1).default(1),
 
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   WORKER_HEALTH_PORT: port.default(3001),
@@ -155,6 +159,12 @@ function conditionalIssues(raw: Record<string, string>): EnvIssue[] {
   if (raw.APP_ENV === 'production' || raw.APP_ENV === 'demo') {
     require('SMTP_HOST', `when APP_ENV=${raw.APP_ENV}`);
     require('MAIL_FROM', `when APP_ENV=${raw.APP_ENV}`);
+  }
+  if (raw.APP_ENV === 'production' && raw.MAILER_DRIVER === 'fake') {
+    issues.push({
+      variable: 'MAILER_DRIVER',
+      message: 'must be smtp in production (the fake mailer drops every email)',
+    });
   }
   // Real client data must never be answered by the stub provider; offline replay is the only exception.
   if (

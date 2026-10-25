@@ -14,6 +14,7 @@ import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
 import { z } from 'zod';
 import { authConfig } from './auth.config';
 import { lockState, LOCK_WINDOW_MS } from './lib/auth-policy';
+import { requestIp } from './lib/request-context';
 import { clock, db, env, logger } from './lib/server';
 import { currentTraceId, hashIdentifier } from '@marsa/observability';
 
@@ -39,11 +40,6 @@ let dummyHash: Promise<string> | undefined;
 function timingEqualiserHash(): Promise<string> {
   dummyHash ??= hashPassword(`timing-equaliser-${Math.random()}`);
   return dummyHash;
-}
-
-function clientIp(request: Request | undefined): string | null {
-  const forwarded = request?.headers.get('x-forwarded-for');
-  return forwarded ? forwarded.split(',')[0]!.trim() : null;
 }
 
 async function auditLogin(user: authRepo.AuthUser, ip: string | null, method: 'password' | 'microsoft') {
@@ -104,34 +100,36 @@ function providers(): NextAuthConfig['providers'] {
   const list: NextAuthConfig['providers'] = [
     Credentials({
       credentials: { email: {}, password: {} },
-      async authorize(raw, request) {
+      async authorize(raw) {
         const parsed = CredentialsInput.safeParse(raw);
         if (!parsed.success) throw new InvalidCredentials();
         const { email, password } = parsed.data;
-        const ip = clientIp(request);
+        const ip = await requestIp();
         const system = asSystem(db(), currentTraceId());
         const now = clock.now();
         const windowStart = new Date(now.getTime() - LOCK_WINDOW_MS);
-        const failures = await authRepo.countFailedLogins(system, email, windowStart);
-        const lock = lockState(failures, await authRepo.oldestFailedLoginSince(system, email, windowStart));
-        const user = await authRepo.findUserByEmail(system, email);
-        if (lock.locked) {
-          await auditFailure(email, user, 'locked', ip);
-          throw new LockedAccount();
+        // Count, verify and record under one per-email lock, so parallel attempts cannot all slip under
+        // the limit. Audits are written after the lock is released.
+        const outcome = await authRepo.withLoginLock(system, email, async (locked) => {
+          const failures = await authRepo.countFailedLogins(locked, email, windowStart);
+          const lock = lockState(failures, await authRepo.oldestFailedLoginSince(locked, email, windowStart));
+          const user = await authRepo.findUserByEmail(locked, email);
+          if (lock.locked) return { user, failure: 'locked' as const };
+          const ok = await verifyPassword(user?.passwordHash ?? (await timingEqualiserHash()), password);
+          if (!user || !ok || !user.isActive) {
+            await authRepo.recordLoginAttempt(locked, { email, ip, succeeded: false });
+            const failure = !user ? 'unknown_email' : !user.isActive ? 'inactive' : 'wrong_password';
+            return { user, failure } as const;
+          }
+          await authRepo.recordLoginAttempt(locked, { email, ip, succeeded: true });
+          await authRepo.markLoggedIn(locked, user.id, now);
+          return { user, failure: null };
+        });
+        if (outcome.failure) {
+          await auditFailure(email, outcome.user, outcome.failure, ip);
+          throw outcome.failure === 'locked' ? new LockedAccount() : new InvalidCredentials();
         }
-        const ok = await verifyPassword(user?.passwordHash ?? (await timingEqualiserHash()), password);
-        if (!user || !ok || !user.isActive) {
-          await authRepo.recordLoginAttempt(system, { email, ip, succeeded: false });
-          await auditFailure(
-            email,
-            user,
-            !user ? 'unknown_email' : !user.isActive ? 'inactive' : 'wrong_password',
-            ip,
-          );
-          throw new InvalidCredentials();
-        }
-        await authRepo.recordLoginAttempt(system, { email, ip, succeeded: true });
-        await authRepo.markLoggedIn(system, user.id, now);
+        const user = outcome.user!;
         await auditLogin(user, ip, 'password');
         return { id: user.id, email: user.email, name: user.name, sessionVersion: user.sessionVersion };
       },
@@ -147,6 +145,11 @@ function providers(): NextAuthConfig['providers'] {
     );
   }
   return list;
+}
+
+/** Only tokens issued by the configured directory (MS_TENANT is a directory id, never "common"). */
+function entraTenantAllowed(tid: string): boolean {
+  return Boolean(tid) && tid.toLowerCase() === (env().MS_TENANT ?? '').toLowerCase();
 }
 
 /** Microsoft sign-in is offered only when the app registration is configured. */
@@ -166,21 +169,33 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   },
   callbacks: {
     ...authConfig.callbacks,
-    // Entra users must already exist in a tenant (no self sign-up); emails match case-insensitively.
+    // Entra users must already exist in a tenant (no self sign-up). The account is found by the verified
+    // email claim of a token issued by an allowed directory, and bound to the Entra object id on first
+    // use; later sign-ins must present the same oid, so a directory account that merely claims a user's
+    // email cannot take it over.
     async signIn({ user, account, profile }) {
       if (account?.provider !== 'microsoft-entra-id') return true;
-      const email = String(
-        profile?.email ?? (profile as { preferred_username?: string } | undefined)?.preferred_username ?? '',
-      );
+      const claims = (profile ?? {}) as { email?: unknown; oid?: unknown; tid?: unknown };
+      const email = typeof claims.email === 'string' ? claims.email : '';
+      const oid = typeof claims.oid === 'string' ? claims.oid : '';
+      const tid = typeof claims.tid === 'string' ? claims.tid : '';
+      const ip = await requestIp();
       const system = asSystem(db(), currentTraceId());
-      const dbUser = email ? await authRepo.findUserByEmail(system, email) : null;
-      if (!dbUser || !dbUser.isActive) {
-        await auditFailure(email, dbUser, 'entra_not_set_up', null);
+      if (!email || !oid || !entraTenantAllowed(tid)) {
+        await auditFailure(email || 'unknown', null, 'entra_claims_refused', ip);
         return '/login?error=not_setup';
       }
-      if (profile?.oid) await authRepo.linkEntraAccount(system, dbUser.id, String(profile.oid));
+      const dbUser = await authRepo.findUserByEmail(system, email);
+      if (!dbUser || !dbUser.isActive) {
+        await auditFailure(email, dbUser, 'entra_not_set_up', ip);
+        return '/login?error=not_setup';
+      }
+      if ((await authRepo.linkEntraAccount(system, dbUser.id, oid)) === 'mismatch') {
+        await auditFailure(email, dbUser, 'entra_oid_mismatch', ip);
+        return '/login?error=not_setup';
+      }
       await authRepo.markLoggedIn(system, dbUser.id, clock.now());
-      await auditLogin(dbUser, null, 'microsoft');
+      await auditLogin(dbUser, ip, 'microsoft');
       user.id = dbUser.id;
       user.sessionVersion = dbUser.sessionVersion;
       return true;

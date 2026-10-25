@@ -53,13 +53,29 @@ const CROSS_PACKAGE_RELATIVE = {
     'Import other workspace packages by name (@marsa/...), never by relative path (04-architecture §3).',
 };
 
-function packageRestrictions(pkg, { allowNode = false } = {}) {
+// D4: nothing is sent except through internalNotify (internal) or the approval executor (external). The
+// mail library and the in-app notification store are reachable only from the modules that own them.
+const SEND_GUARD = {
+  nodemailer: {
+    group: ['nodemailer', 'nodemailer/*'],
+    message:
+      'Only the SMTP mailer adapter imports nodemailer; system email goes through internalNotify (D4).',
+  },
+  notifyStore: {
+    group: ['@marsa/db/notify-store'],
+    message: 'In-app notifications are created only by internalNotify (D4).',
+  },
+};
+
+function packageRestrictions(pkg, { allowNode = false, allowSend = [] } = {}) {
   const allowed = new Set([...ALLOWED_INTERNAL[pkg], 'config']);
   const patterns = ALL_INTERNAL.filter((name) => name !== pkg && !allowed.has(name)).map((name) => ({
     group: [`@marsa/${name}`, `@marsa/${name}/*`],
     message: `packages/${pkg} must not import @marsa/${name} (dependency direction, 04-architecture §3).`,
   }));
   patterns.push(CROSS_PACKAGE_RELATIVE);
+  for (const [key, pattern] of Object.entries(SEND_GUARD))
+    if (!allowSend.includes(key)) patterns.push(pattern);
   const externals = EXTERNAL_ALLOW[pkg];
   if (externals) {
     const ok = [...externals, ...ALLOWED_INTERNAL[pkg].map((n) => `@marsa/${n}`), `@marsa/${pkg}`];
@@ -76,28 +92,36 @@ function packageRestrictions(pkg, { allowNode = false } = {}) {
   return ['error', { patterns }];
 }
 
+const RAW_DB = {
+  group: ['@marsa/db/admin', '@marsa/db/testing'],
+  message:
+    'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
+};
+
+function withRawDbGuard(pkg, options) {
+  const [level, config] = packageRestrictions(pkg, options);
+  return [level, { patterns: [...config.patterns, RAW_DB] }];
+}
+
 const packageRules = Object.keys(ALLOWED_INTERNAL).flatMap((pkg) => {
+  const guarded = ['ai', 'integrations', 'crew'].includes(pkg);
   const rules = [
     {
       files: [`packages/${pkg}/**/*.{ts,tsx}`],
-      rules: { 'no-restricted-imports': packageRestrictions(pkg) },
+      rules: { 'no-restricted-imports': guarded ? withRawDbGuard(pkg) : packageRestrictions(pkg) },
     },
   ];
-  if (['ai', 'integrations', 'crew'].includes(pkg)) {
-    const [level, options] = packageRestrictions(pkg);
-    rules[0].rules['no-restricted-imports'] = [
-      level,
+  if (pkg === 'integrations') {
+    rules.push(
       {
-        patterns: [
-          ...options.patterns,
-          {
-            group: ['@marsa/db/admin', '@marsa/db/testing'],
-            message:
-              'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
-          },
-        ],
+        files: ['packages/integrations/src/mailer/smtp.ts'],
+        rules: { 'no-restricted-imports': withRawDbGuard(pkg, { allowSend: ['nodemailer'] }) },
       },
-    ];
+      {
+        files: ['packages/integrations/src/notify/internal-notify.ts'],
+        rules: { 'no-restricted-imports': withRawDbGuard(pkg, { allowSend: ['notifyStore'] }) },
+      },
+    );
   }
   if (pkg === 'core') {
     rules.push({
@@ -177,11 +201,8 @@ export default tseslint.config(
                 'Apps get adapters from the integrations factory, never a concrete adapter (04-architecture §3).',
             },
             CROSS_PACKAGE_RELATIVE,
-            {
-              group: ['@marsa/db/admin', '@marsa/db/testing'],
-              message:
-                'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
-            },
+            RAW_DB,
+            ...Object.values(SEND_GUARD),
           ],
         },
       ],
