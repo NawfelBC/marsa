@@ -12,6 +12,7 @@ import {
   approvals,
   auditLog,
   checks,
+  documents,
   documentRequirements,
   connections,
   contacts,
@@ -507,6 +508,142 @@ const CASES: Record<string, Record<string, Case>> = {
     checksFor: async () => {
       expect(await repos.quotesRepo.checksFor(b.scope, 'shipment', aShipmentId)).toEqual([]);
       expect((await repos.quotesRepo.checksFor(a.scope, 'shipment', aShipmentId)).length).toBeGreaterThan(0);
+    },
+  },
+  documentsRepo: {
+    fileForExtraction: async () => {
+      expect(await repos.documentsRepo.fileForExtraction(b.scope, aFileId)).toBeNull();
+      expect((await repos.documentsRepo.fileForExtraction(a.scope, aFileId))?.file.id).toBe(aFileId);
+    },
+    documentsOfFile: async () => {
+      await aDocument();
+      expect(await repos.documentsRepo.documentsOfFile(b.scope, aFileId)).toEqual([]);
+      expect((await repos.documentsRepo.documentsOfFile(a.scope, aFileId)).length).toBeGreaterThan(0);
+    },
+    earlierCopy: async () => {
+      await aDocument();
+      const probe = { fileId: crypto.randomUUID(), sha256: 'x' };
+      expect(await repos.documentsRepo.earlierCopy(b.scope, probe)).toEqual([]);
+      expect((await repos.documentsRepo.earlierCopy(a.scope, probe)).length).toBeGreaterThan(0);
+    },
+    setPageCount: async () => {
+      await repos.documentsRepo.setPageCount(b.scope, aFileId, 99);
+      const [f] = await unwrap(db)
+        .select({ pageCount: files.pageCount })
+        .from(files)
+        .where(eq(files.id, aFileId));
+      expect(f!.pageCount).not.toBe(99);
+    },
+    createDocuments: async () => {
+      // B cannot put a document on A's file (composite foreign key).
+      await expect(
+        repos.documentsRepo.createDocuments(b.scope, {
+          fileId: aFileId,
+          messageId: null,
+          shipmentId: null,
+          segments: [{ docType: 'other', docTypeConfidence: 1, isDraft: false, pageStart: 90, pageEnd: 90 }],
+        }),
+      ).rejects.toThrow();
+    },
+    startExtraction: async () => {
+      const id = await aDocument();
+      expect(await repos.documentsRepo.startExtraction(b.scope, id)).toBe(false);
+      expect(await repos.documentsRepo.startExtraction(a.scope, id)).toBe(true);
+    },
+    saveExtraction: async () => {
+      const id = await aDocument();
+      await repos.documentsRepo.saveExtraction(b.scope, id, {
+        extracted: { x: 1 },
+        overallConfidence: 1,
+        status: 'extracted',
+        aiCallId: null,
+        schemaVersion: 1,
+        now: new Date(),
+      });
+      expect((await repos.documentsRepo.getDocument(a.scope, id))?.extracted).toBeNull();
+    },
+    markFailed: async () => {
+      const id = await aDocument();
+      await repos.documentsRepo.markFailed(b.scope, id, 'x');
+      expect((await repos.documentsRepo.getDocument(a.scope, id))?.status).toBe('received');
+    },
+    getDocument: async () => {
+      const id = await aDocument();
+      expect(await repos.documentsRepo.getDocument(b.scope, id)).toBeNull();
+      expect((await repos.documentsRepo.getDocument(a.scope, id))?.id).toBe(id);
+    },
+    attachToShipment: async () => {
+      const id = await aDocument();
+      expect(
+        await repos.documentsRepo.attachToShipment(b.scope, {
+          documentId: id,
+          shipmentId: aShipmentId,
+          now: new Date(),
+        }),
+      ).toEqual({ attached: false, requirementId: null, supersededId: null });
+      expect((await repos.documentsRepo.getDocument(a.scope, id))?.shipmentId).toBeNull();
+    },
+    latestDocuments: async () => {
+      const id = await aDocument();
+      await unwrap(db)
+        .update(documents)
+        .set({ shipmentId: aShipmentId, status: 'extracted', docType: 'packing_list' })
+        .where(eq(documents.id, id));
+      expect(await repos.documentsRepo.latestDocuments(b.scope, aShipmentId)).toEqual([]);
+      expect((await repos.documentsRepo.latestDocuments(a.scope, aShipmentId)).map((d) => d.id)).toContain(
+        id,
+      );
+    },
+    saveCrossCheck: async () => {
+      const saved = await repos.documentsRepo.saveCrossCheck(b.scope, {
+        shipmentId: aShipmentId,
+        results: [],
+        now: new Date(),
+      });
+      expect(saved.openFails).toEqual([]);
+      // A's open cross-check row was not dismissed by B's empty run.
+      expect((await repos.documentsRepo.crossCheckRows(a.scope, aShipmentId)).length).toBeGreaterThan(0);
+    },
+    crossCheckRows: async () => {
+      expect(await repos.documentsRepo.crossCheckRows(b.scope, aShipmentId)).toEqual([]);
+      expect((await repos.documentsRepo.crossCheckRows(a.scope, aShipmentId)).length).toBeGreaterThan(0);
+    },
+    linkChecksToApproval: async () => {
+      const [row] = await repos.documentsRepo.crossCheckRows(a.scope, aShipmentId);
+      await repos.documentsRepo.linkChecksToApproval(b.scope, [row!.id], crypto.randomUUID());
+      const [after] = await unwrap(db)
+        .select({ approvalId: checks.approvalId })
+        .from(checks)
+        .where(eq(checks.id, row!.id));
+      expect(after!.approvalId).toBe(row!.approvalId);
+    },
+    acceptDifference: async () => {
+      const [row] = await repos.documentsRepo.crossCheckRows(a.scope, aShipmentId);
+      expect(
+        await repos.documentsRepo.acceptDifference(b.scope, {
+          shipmentId: aShipmentId,
+          checkIds: [row!.id],
+          reason: 'x',
+          userId: crypto.randomUUID(),
+          now: new Date(),
+        }),
+      ).toEqual([]);
+    },
+    correctField: async () => {
+      const id = await aDocument();
+      await unwrap(db)
+        .update(documents)
+        .set({ extracted: { total: { value: 1, confidence: 0.9, source: { quote: null, page: 1 } } } })
+        .where(eq(documents.id, id));
+      expect(
+        await repos.documentsRepo.correctField(b.scope, {
+          documentId: id,
+          path: 'total',
+          value: 2,
+          userId: crypto.randomUUID(),
+          now: new Date(),
+        }),
+      ).toEqual({ ok: false, code: 'not_found' });
     },
   },
   inboxRepo: {
@@ -1124,6 +1261,16 @@ async function aMailbox() {
 }
 
 /** An inbound message of tenant A, linked to A's shipment, in thread `conv-a`. */
+/** A document of tenant A on its file, at a fresh page range. */
+async function aDocument(): Promise<string> {
+  const page = Math.floor(Math.random() * 1_000_000) + 1;
+  const [row] = await unwrap(db)
+    .insert(documents)
+    .values({ tenantId: a.id, fileId: aFileId, docType: 'other', pageStart: page, pageEnd: page })
+    .returning({ id: documents.id });
+  return row!.id;
+}
+
 async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
   const [conn] = await unwrap(db)
     .insert(connections)
@@ -1179,6 +1326,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'documentsRepo',
   'approvalContextRepo',
   'inboxRepo',
   'mailSyncRepo',
