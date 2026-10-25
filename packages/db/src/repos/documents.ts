@@ -1,6 +1,6 @@
 import type { FieldResult } from '@marsa/core/crosscheck';
 import { mergeCheck } from '@marsa/core/crosscheck-merge';
-import { COMPARED_TYPES } from '@marsa/core/crosscheck-sources';
+import { COMPARED_TYPES, unclearPaths } from '@marsa/core/crosscheck-sources';
 import type { DocType, DocumentStatus, StatusFlag } from '@marsa/core/enums';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, notInArray, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
@@ -591,9 +591,16 @@ export async function correctField(
     field.value = input.value;
     field.confidence = 1;
     field.correctedBy = input.userId;
+    // The last value too unclear to use is now confirmed: the document is used in checks again (06 §8.3).
+    const stillUnclear = unclearPaths(extracted).length > 0;
     await unwrap(tx)
       .update(documents)
-      .set({ extracted, verifiedBy: input.userId, verifiedAt: input.now })
+      .set({
+        extracted,
+        verifiedBy: input.userId,
+        verifiedAt: input.now,
+        ...(doc.status === 'needs_review' && !stillUnclear ? { status: 'extracted' as const } : {}),
+      })
       .where(tenantWhere(tx, documents.tenantId, eq(documents.id, doc.id)));
     const [message] = doc.messageId
       ? await unwrap(tx)

@@ -1,5 +1,5 @@
 import { FIELD_LABELS, shortType, type CrossField } from '@marsa/core/crosscheck';
-import { documentLabel } from '@marsa/core/crosscheck-sources';
+import { documentLabel, unclearPaths } from '@marsa/core/crosscheck-sources';
 
 // The Document cross-check screen's content (02 §2.7), built only from stored `checks` rows and the
 // compared documents: results come from code, never from the AI.
@@ -23,6 +23,7 @@ export interface ComparedDocument {
   senderOrgId?: string | null;
   fromName: string | null;
   extracted?: unknown;
+  status?: string;
 }
 
 type StoredValue = {
@@ -93,6 +94,8 @@ export interface CheckView {
     swapped: boolean;
   } | null;
   /** Lines of each document worth showing, with the parts to mark. */
+  /** Documents with values read too unclearly to use (06 §8.3), for a person to confirm. */
+  needsReview: Array<{ id: string; label: string; fields: Correctable[] }>;
   previews: Array<{
     column: DocColumn;
     lines: Array<{ text: string; marks: string[] }>;
@@ -278,6 +281,35 @@ function joinWords(w: string[]): string {
   return w.length <= 1 ? (w[0] ?? '') : `${w.slice(0, -1).join(', ')} and ${w.at(-1)}`;
 }
 
+/** "totals.grossWeightKg" → "Gross weight", "shipper.name" → "Shipper", "containers.0.number" → "Container number". */
+export function pathLabel(path: string): string {
+  const parts = path.split('.').filter((p) => !/^\d+$/.test(p) && p !== 'totals');
+  const last = parts.at(-1) ?? path;
+  const base = last === 'name' && parts.length > 1 ? parts.at(-2)! : last;
+  const known: Record<string, string> = {
+    blNumber: 'B/L number',
+    awbNumber: 'AWB number',
+    hawbNumber: 'House AWB number',
+    hsCode: 'HS code',
+    doNumber: 'D/O number',
+  };
+  if (known[base]) return known[base]!;
+  const words = base
+    .replace(/(KgTotal|Kg|CbmTotal|Cbm|Total)$/, '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase();
+  const singular =
+    parts.length > 1 && parts[0] === 'containers' && last !== 'name' ? `container ${words}` : words;
+  return singular.charAt(0).toUpperCase() + singular.slice(1);
+}
+
+function fieldAt(data: unknown, path: string): { value: unknown } | null {
+  let node: unknown = data;
+  for (const k of path.split('.'))
+    node = node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined;
+  return node && typeof node === 'object' && 'value' in node ? (node as { value: unknown }) : null;
+}
+
 /** The document's own date: the B/L's issue date, the invoice's date. */
 function dateOf(extracted: unknown): string | null {
   const d = (extracted ?? {}) as Record<string, { value?: unknown } | undefined>;
@@ -413,8 +445,26 @@ export function buildCheckView(
     return { column, lines: all.filter((l) => marked.includes(l) || rest.includes(l)), correctable };
   });
 
+  const needsReview = documents
+    .filter((d) => d.status === 'needs_review' && d.extracted)
+    .map((d) => ({
+      id: d.id,
+      label: documentLabel(d.docType, d.isDraft),
+      fields: unclearPaths(d.extracted).map((path) => {
+        const value = fieldAt(d.extracted, path)?.value;
+        return {
+          path,
+          label: pathLabel(path),
+          current: typeof value === 'number' ? fmt(value) : String(value),
+          numeric: typeof value === 'number',
+        };
+      }),
+    }))
+    .filter((d) => d.fields.length > 0);
+
   return {
     columns,
+    needsReview,
     rows: [...attention, ...mainMatches],
     moreMatches,
     fieldCount: compared.length,

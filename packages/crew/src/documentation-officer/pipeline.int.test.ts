@@ -340,6 +340,16 @@ describe('confidence routing (06 §8.3)', () => {
       kind: 'extracted',
       documents: [{ docType: 'packing_list', status: 'needs_review' }],
     });
+    // A person confirms the unclear value: the document is used in checks again.
+    const [doc] = await documentsRepo.documentsOfFile(scope, fileId);
+    await documentsRepo.correctField(scope, {
+      documentId: doc!.id,
+      path: 'totals.grossWeightKg',
+      value: 18_040,
+      userId: t.owner.id,
+      now,
+    });
+    expect((await documentsRepo.getDocument(scope, doc!.id))?.status).toBe('extracted');
   });
 
   it('a document type identified below 0.60 is not read', async () => {
@@ -488,7 +498,7 @@ describe('people decide (02 §2.7, edge case 12)', () => {
           eq(schema.memoryItems.promptKey, 'document.extract.packing_list'),
         ),
       );
-    expect(memory).toHaveLength(1);
+    expect(memory.filter((x) => x.context.documentId === plId)).toHaveLength(1);
     expect(
       await documentsRepo.correctField(scope, {
         documentId: plId,

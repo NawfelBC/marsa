@@ -3,7 +3,14 @@ import { sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { KCS_10342_EXTRACTIONS } from '@marsa/fixtures';
 import { describe, expect, it } from 'vitest';
-import { buildCheckView, markFor, readable, type ComparedDocument, type StoredCheckRow } from './view';
+import {
+  buildCheckView,
+  markFor,
+  pathLabel,
+  readable,
+  type ComparedDocument,
+  type StoredCheckRow,
+} from './view';
 
 // The Document cross-check content for KCS-10342 (09-demo §1.6), from the engine's rows.
 
@@ -171,5 +178,35 @@ describe('helpers', () => {
     expect(markFor('SHIPPER: GULF STEEL WORKS LLC, JAFZA', 'Gulf Steel Works LLC')).toEqual([
       'GULF STEEL WORKS LLC',
     ]);
+  });
+});
+
+describe('needs a person (06 §8.3)', () => {
+  it('lists the values read too unclearly, with labels a person understands', () => {
+    const unclear = {
+      totals: { grossWeightKg: { value: 18_040, confidence: 0.4, source: { quote: null, page: 1 } } },
+      shipper: { name: { value: 'Gulf Steel', confidence: 0.5, source: { quote: null, page: 1 } } },
+      containerNumbers: [{ value: 'MSKU4821930', confidence: 0.99, source: { quote: null, page: 1 } }],
+    };
+    const v = buildCheckView([], [{ ...docs[2]!, status: 'needs_review', extracted: unclear }]);
+    expect(v.needsReview).toEqual([
+      {
+        id: 'pl',
+        label: 'Packing list',
+        fields: [
+          { path: 'totals.grossWeightKg', label: 'Gross weight', current: '18,040', numeric: true },
+          { path: 'shipper.name', label: 'Shipper', current: 'Gulf Steel', numeric: false },
+        ],
+      },
+    ]);
+    expect(buildCheckView([], docs).needsReview).toEqual([]);
+  });
+
+  it('pathLabel', () => {
+    expect(pathLabel('grossWeightKgTotal')).toBe('Gross weight');
+    expect(pathLabel('containers.0.number')).toBe('Container number');
+    expect(pathLabel('consignee.name')).toBe('Consignee');
+    expect(pathLabel('blNumber')).toBe('B/L number');
+    expect(pathLabel('lines.0.hsCode')).toBe('HS code');
   });
 });
