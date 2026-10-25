@@ -29,6 +29,8 @@ export const proxy = auth((request) => {
   } else {
     const headers = new Headers(request.headers);
     headers.set('x-trace-id', traceId);
+    // Server actions post to the page URL; the request log records it (lib/request-context.ts).
+    headers.set('x-marsa-path', pathname);
     response = NextResponse.next({ request: { headers } });
   }
   response.headers.set('x-trace-id', traceId);

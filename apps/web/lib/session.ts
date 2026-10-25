@@ -1,7 +1,7 @@
 import 'server-only';
 import type { Department, Role } from '@marsa/core/enums';
 import { asSystem, authRepo, forTenant, type TenantDb } from '@marsa/db';
-import { currentTraceId } from '@marsa/observability';
+import { annotateContext, currentTraceId } from '@marsa/observability';
 import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { auth } from '@/auth';
@@ -55,6 +55,7 @@ export const getSignedInUser = cache(async (): Promise<SessionUser | null> => {
   if (!userId) return null;
   const user = await authRepo.findUserById(asSystem(db(), currentTraceId()), userId);
   if (!user || !user.isActive || user.sessionVersion !== session.sv) return null;
+  annotateContext({ userId: user.id, tenantId: user.tenantId });
   return toSessionUser(user);
 });
 
@@ -68,6 +69,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const target = await authRepo.findUserById(asSystem(db(), currentTraceId()), imp.userId);
   if (!target || !target.isActive || !target.tenantId || target.role === 'operator')
     return { ...signedIn, operator: null };
+  annotateContext({ tenantId: target.tenantId });
   return { ...toSessionUser(target), operator: { id: signedIn.id, name: signedIn.name } };
 });
 

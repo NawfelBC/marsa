@@ -74,7 +74,8 @@ export function createWorker(options: WorkerOptions): Worker {
         { pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2 },
         wrapHandler(
           HEARTBEAT_JOB,
-          log,
+          { log, system },
+          { retryLimit: 0, recordSuccess: false },
           heartbeatJob({ system, clock, instanceId, startedAt, version: options.version }),
         ),
       );

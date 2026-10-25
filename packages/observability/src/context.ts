@@ -40,3 +40,12 @@ export function getContext(): RunContext | undefined {
 export function currentTraceId(): TraceId {
   return storage.getStore()?.traceId ?? newTraceId();
 }
+
+/**
+ * Adds who is acting to the current context once it is known (the session is read after the context
+ * starts), so later log lines and the request log carry the user and tenant.
+ */
+export function annotateContext(fields: Pick<RunContext, 'tenantId' | 'userId'>): void {
+  const store = storage.getStore();
+  if (store) Object.assign(store, fields);
+}

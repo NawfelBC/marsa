@@ -2,6 +2,14 @@
 // Raw database access is in `@marsa/db/admin` (migrations, seed, tests) and is not importable by apps.
 export { writeAudit, withAudit, type AuditEntry } from './audit';
 export { connect, type ConnectOptions } from './client';
+export {
+  recordErrorEvent,
+  recordJobEvent,
+  recordRequest,
+  type ErrorEventInput,
+  type JobEventInput,
+  type RequestLogInput,
+} from './observability';
 export { heartbeatsTableExists, latestHeartbeat, pruneHeartbeats, recordHeartbeat } from './heartbeats';
 export {
   hashPassword,

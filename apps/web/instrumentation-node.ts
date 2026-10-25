@@ -28,7 +28,7 @@ try {
 
 type RequestErrorArgs = Parameters<Instrumentation.onRequestError>;
 
-export function logRequestError(
+export async function logRequestError(
   err: RequestErrorArgs[0],
   request: RequestErrorArgs[1],
   context: RequestErrorArgs[2],
@@ -36,7 +36,7 @@ export function logRequestError(
   const header = request.headers['x-trace-id'];
   const traceId = acceptTraceId(Array.isArray(header) ? header[0] : header);
   const digest = typeof err === 'object' && err !== null && 'digest' in err ? String(err.digest) : undefined;
-  runWithContext({ traceId }, () => {
+  await runWithContext({ traceId }, async () => {
     log?.error({
       event: 'web.request_error',
       digest,
@@ -46,5 +46,16 @@ export function logRequestError(
       routePath: context.routePath,
       err,
     });
+    // Loaded lazily: the database client is only needed once something has failed.
+    const { controlFlowStatus, logError, logRequest } = await import('./lib/observe');
+    if (controlFlowStatus(err) !== null) return;
+    const path = request.path.split('?')[0] ?? request.path;
+    const recorded = await logError(err, `request.${context.routeType}`, {
+      method: request.method,
+      path,
+      routePath: context.routePath,
+      digest,
+    });
+    if (recorded) await logRequest({ method: request.method, path, status: 500, durationMs: null });
   });
 }

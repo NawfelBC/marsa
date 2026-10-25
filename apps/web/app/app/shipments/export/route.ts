@@ -5,12 +5,12 @@ import { shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import ExcelJS from 'exceljs';
 import type { NextRequest } from 'next/server';
 import { parseListQuery } from '@/lib/shipment-filters';
-import { withRequestContext } from '@/lib/request-context';
+import { tracedRoute, withRequestContext } from '@/lib/request-context';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 // Export to Excel (02 §2.6): the same rows as the list with the current filter, every page.
-export function GET(request: NextRequest) {
+function handle(request: NextRequest) {
   return withRequestContext(async () => {
     const { scope } = await requireAppUser('/app/shipments');
     const tenant = await tenantsRepo.getTenant(scope);
@@ -57,3 +57,5 @@ export function GET(request: NextRequest) {
     });
   });
 }
+
+export const GET = tracedRoute(handle);

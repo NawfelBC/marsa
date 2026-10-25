@@ -1,7 +1,7 @@
 import { filesRepo, tenantsRepo } from '@marsa/db';
 import type { NextRequest } from 'next/server';
 import { z } from 'zod';
-import { withRequestContext } from '@/lib/request-context';
+import { tracedRoute, withRequestContext } from '@/lib/request-context';
 import { samplePdf } from '@/lib/sample-pdf';
 import { storage } from '@/lib/server';
 import { getCurrentUser, scopeFor } from '@/lib/session';
@@ -13,7 +13,7 @@ const INLINE_TYPES = new Set(['application/pdf', 'image/png', 'image/jpeg', 'ima
 
 const notFound = () => new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
 
-export function GET(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+function handle(_request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   return withRequestContext(async () => {
     const user = await getCurrentUser();
     if (!user || !user.tenantId || user.role === 'operator') return notFound();
@@ -49,3 +49,5 @@ export function GET(_request: NextRequest, { params }: { params: Promise<{ id: s
     });
   });
 }
+
+export const GET = tracedRoute(handle);

@@ -331,6 +331,23 @@ test.describe('New shipment', () => {
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('Frankfurt → Dubai');
     await expect(m).toContainText('Air waybill');
     await expect(m).toContainText('Commercial invoice');
+    // Both submissions are in the request log with the user, tenant and page (07 §4.2).
+    const requests = await withDb((db) =>
+      rawDb(db)
+        .select()
+        .from(schema.requestLog)
+        .where(
+          and(
+            eq(schema.requestLog.tenantId, owner.tenantId!),
+            eq(schema.requestLog.path, '/app/shipments/new'),
+          ),
+        ),
+    );
+    expect(requests.map((r) => [r.method, r.status, r.userId]).sort()).toEqual([
+      ['POST', 200, owner.id],
+      ['POST', 303, owner.id],
+    ]);
+    expect(requests.every((r) => r.traceId.length === 26 && r.durationMs !== null)).toBe(true);
   });
 });
 
