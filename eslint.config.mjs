@@ -91,7 +91,7 @@ const packageRules = Object.keys(ALLOWED_INTERNAL).flatMap((pkg) => {
         patterns: [
           ...options.patterns,
           {
-            group: ['@marsa/db/admin'],
+            group: ['@marsa/db/admin', '@marsa/db/testing'],
             message:
               'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
           },
@@ -178,7 +178,7 @@ export default tseslint.config(
             },
             CROSS_PACKAGE_RELATIVE,
             {
-              group: ['@marsa/db/admin'],
+              group: ['@marsa/db/admin', '@marsa/db/testing'],
               message:
                 'Raw database access is for migrations, the seed and tests; use tenant-scoped repositories (04 §6).',
             },

@@ -95,6 +95,7 @@ const EnvSchema = z.object({
   ZOHO_ORGANIZATION_ID: z.string().optional(),
   ZOHO_API_DOMAIN: httpUrl.optional(),
 
+  MAILER_DRIVER: z.enum(['smtp', 'fake']).default('smtp'),
   SMTP_HOST: z.string().optional(),
   SMTP_PORT: port.default(1025),
   SMTP_USER: z.string().optional(),
