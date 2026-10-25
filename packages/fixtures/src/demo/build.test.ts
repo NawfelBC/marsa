@@ -1,6 +1,8 @@
 import { TASK_ACTIONS } from '@marsa/core/rules';
 import { at, CANONICAL_ANCHOR, type AnchorOffset } from '@marsa/core/anchor';
 import { flagCategory, moneyAtStake } from '@marsa/core/invoices';
+import { hoursFreed } from '@marsa/core/reports';
+import { DEMO_TIME_SAVED } from './reports';
 import { agrees, invoiceChecks } from './invoice-checks';
 import { describe, expect, it } from 'vitest';
 import {
@@ -11,7 +13,7 @@ import {
   documentsComplete,
 } from './build';
 import { containerCheckDigit } from '@marsa/core/refs';
-import { minutesOf, wallClock } from './time';
+import { minutesOf, wallClock, when } from './time';
 
 const data = buildDemoDataset(43);
 const engine = invoiceChecks(data, (o: AnchorOffset) => at(CANONICAL_ANCHOR, o).toISOString().slice(0, 10));
@@ -183,5 +185,96 @@ describe('demo dataset (09 §1.5–1.6)', () => {
       .filter((s) => !DEMO_CANONICAL.shipments.firstPage.includes(s.ref as never) && s.stage !== 'closed')
       .map((s) => Math.max(...s.events.map((e) => minutesOf(e.at))));
     expect(Math.max(...others)).toBeLessThan(sixLatest);
+  });
+});
+
+describe('quote history (09 §1.5 Quotes, Reports)', () => {
+  const day = (o: AnchorOffset) => wallClock(o).day;
+  const oct = (o: AnchorOffset | undefined) => o !== undefined && day(o) >= -26 && day(o) <= 0;
+  const sep = (o: AnchorOffset | undefined) => o !== undefined && day(o) >= -56 && day(o) < -26;
+  const w43 = (o: AnchorOffset | undefined) => o !== undefined && day(o) >= -8 && day(o) <= -2;
+  const median = (v: number[]) => {
+    const s = [...v].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m]! : (s[m - 1]! + s[m]!) / 2;
+  };
+  const q = data.quotes;
+
+  it('October: 386 requests, 34 handed to a person, median first reply 14 min; September 354', () => {
+    expect(q.filter((x) => oct(x.requestReceived))).toHaveLength(386);
+    expect(q.filter((x) => sep(x.requestReceived))).toHaveLength(354);
+    expect(q.filter((x) => oct(x.requestReceived) && x.handedToPerson)).toHaveLength(34);
+    expect(
+      median(
+        q.filter((x) => oct(x.sent) && x.firstReplySeconds !== undefined).map((x) => x.firstReplySeconds!),
+      ),
+    ).toBe(840);
+    const numbers = q.map((x) => x.number);
+    expect(new Set(numbers).size).toBe(numbers.length);
+  });
+
+  it('October decisions: 104 won, 41 lost (24 price, 9 transit time, 8 others), 27%; 34/22/11 by speed; 17 won after a follow-up', () => {
+    const decided = q.filter((x) => ['won', 'lost', 'expired'].includes(x.status) && oct(x.outcomeAt));
+    const won = decided.filter((x) => x.status === 'won');
+    const lost = decided.filter((x) => x.status === 'lost');
+    expect(won).toHaveLength(104);
+    expect(lost).toHaveLength(41);
+    expect(Math.round((won.length / decided.length) * 100)).toBe(27);
+    const reasons = (r: string) => lost.filter((x) => x.outcomeReason === r).length;
+    expect([reasons('price'), reasons('transit_time'), reasons('other')]).toEqual([24, 9, 8]);
+    const rate = (lo: number, hi: number) => {
+      const set = decided.filter((x) => (x.firstReplySeconds ?? 0) >= lo && (x.firstReplySeconds ?? 0) < hi);
+      return Math.round((set.filter((x) => x.status === 'won').length / set.length) * 100);
+    };
+    expect([rate(0, 1800), rate(1800, 7200), rate(7200, Infinity)]).toEqual([34, 22, 11]);
+    expect(won.filter((x) => (x.followupCount ?? 0) >= 1)).toHaveLength(17);
+    const sepDecided = q.filter((x) => ['won', 'lost', 'expired'].includes(x.status) && sep(x.outcomeAt));
+    expect(Math.round((sepDecided.filter((x) => x.status === 'won').length / sepDecided.length) * 100)).toBe(
+      21,
+    );
+  });
+
+  it('week 43: median 14 min, 97% answered the same day, every lingering quote followed up', () => {
+    const sentIn = q.filter((x) => w43(x.sent) && x.firstReplySeconds !== undefined);
+    expect(median(sentIn.map((x) => x.firstReplySeconds!))).toBe(840);
+    const requests = q.filter((x) => w43(x.requestReceived));
+    const sameDay = requests.filter((x) => x.sent && day(x.sent) === day(x.requestReceived)).length;
+    expect(Math.round((sameDay / requests.length) * 100)).toBe(97);
+    const eligible = q.filter(
+      (x) =>
+        w43(x.sent) &&
+        minutesOf(x.sent!) <= minutesOf(when(-1, '00:00')) - 2 * 1440 &&
+        (x.outcomeAt === undefined || minutesOf(x.outcomeAt) > minutesOf(x.sent!) + 2 * 1440),
+    );
+    expect(eligible.length).toBeGreaterThan(0);
+    expect(eligible.every((x) => (x.followupCount ?? 0) >= 1)).toBe(true);
+  });
+});
+
+describe('the brief and the weekly report (09 §1.5 Owner brief, Reports)', () => {
+  it('today so far: 41 shipments moved, 3 delivered, 6 quotes won worth AED 18,400', () => {
+    const moved = (stage?: string) =>
+      data.shipments.filter((s) =>
+        s.events.some(
+          (e) => e.kind === 'stage_changed' && today(e.at) && (stage === undefined || e.toStage === stage),
+        ),
+      ).length;
+    const t = DEMO_CANONICAL.briefToday;
+    expect(moved()).toBe(t.shipmentsMoved);
+    expect(moved('delivered')).toBe(t.delivered);
+    const won = data.quotes.filter((q) => q.status === 'won' && q.outcomeAt && today(q.outcomeAt));
+    expect(won).toHaveLength(t.quotesWon);
+    expect(won.reduce((sum, q) => sum + Number(q.options[q.selectedOptionIndex ?? 0]!.totalMinor), 0)).toBe(
+      t.wonValueMinor,
+    );
+  });
+
+  it('week 43: 3,412 crew tasks and the minutes table gives ~186 h', () => {
+    const w43 = (o: AnchorOffset) => wallClock(o).day >= -8 && wallClock(o).day <= -2;
+    const byAction = new Map<string, number>();
+    for (const task of data.tasks.filter((x) => w43(x.at) && isTask(x.action)))
+      byAction.set(task.action, (byAction.get(task.action) ?? 0) + 1);
+    expect([...byAction.values()].reduce((a, b) => a + b, 0)).toBe(3412);
+    expect(hoursFreed(byAction, DEMO_TIME_SAVED)).toBe(186);
   });
 });

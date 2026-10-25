@@ -21,6 +21,7 @@
     "@marsa/jobs": "workspace:*",
     "@marsa/observability": "workspace:*",
     "@marsa/ui": "workspace:*",
+    "pdf-lib": "1.17.1",
     "exceljs": "4.4.0",
     "jose": "6.2.13",
     "lucide-react": "1.61.0",

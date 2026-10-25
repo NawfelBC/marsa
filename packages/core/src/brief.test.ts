@@ -119,7 +119,7 @@ describe('briefTemplate (02 §3.5)', () => {
     );
   });
 
-  it('a title with a number not in its facts falls back to the facts; missing lines are dashes', () => {
+  it('a title with a number not in its facts falls back to the facts; one decision uses the one-line template', () => {
     const t = briefTemplate({
       salutation: 'Mr. Khalid',
       period,
@@ -127,7 +127,9 @@ describe('briefTemplate (02 §3.5)', () => {
       currency: 'AED',
       decisions: [{ facts: 'Q-1194 for Al Majid Trading, AED 5,816', title: 'Al Majid quote, AED 9,999' }],
     });
-    expect(t.params.slice(11)).toEqual(['Q-1194 for Al Majid Trading, AED 5,816', '—', '—']);
+    expect(t.params.slice(11)).toEqual(['Q-1194 for Al Majid Trading, AED 5,816']);
+    expect(t.template).toBe('marsa_morning_brief_1');
+    expect(renderBrief(t)).toMatch(/1\. Q-1194 for Al Majid Trading, AED 5,816$/);
   });
 
   it('nothing pending uses the quiet template', () => {

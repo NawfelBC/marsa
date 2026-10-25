@@ -129,6 +129,11 @@ export function rewrap<T extends SystemDb | OperatorDb>(handle: T, database: Dat
   return wrap({ ...handle } as T, database);
 }
 
+/** A tenant scope bound to a drizzle instance (the demo seed's transaction). Internal to packages/db. */
+export function tenantScopeOn(database: Database, ctx: TenantContext): TenantDb {
+  return wrap({ ctx, tenantId: ctx.tenantId } as unknown as TenantDb, database);
+}
+
 /** Runs `fn` in one transaction with a scope bound to it. */
 export async function inTransaction<T>(scope: TenantDb, fn: (tx: TenantDb) => Promise<T>): Promise<T> {
   return unwrap(scope).transaction(async (tx) =>

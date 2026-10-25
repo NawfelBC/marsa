@@ -1,4 +1,5 @@
 import type { AnchorOffset } from '@marsa/core/anchor';
+import type { ShipmentStage } from '@marsa/core/enums';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
 import {
   crossChecks,
@@ -13,9 +14,10 @@ import {
 } from './activity';
 import { backgroundShipments } from './background';
 import { invoiceHistory } from './invoice-history';
+import { quoteHistory } from './quote-history';
 import { canonicalShipments } from './canonical';
 import { createRng, type Rng } from './rng';
-import { minutesOf, wallClock } from './time';
+import { minutesOf, wallClock, when } from './time';
 import type { DemoDataset, SeedDocument, SeedShipment } from './types';
 
 // Assembles the demo dataset and tunes the background so every fixed point of 09 §1.5 that the M2
@@ -84,6 +86,8 @@ export const DEMO_CANONICAL = {
     costMinor: 1_198_000,
   },
   closed: 60,
+  /** The live brief's "Yesterday" block at the demo moment (09 §1.5 Owner brief): today's figures so far. */
+  briefToday: { shipmentsMoved: 41, delivered: 3, quotesWon: 6, wonValueMinor: 1_840_000 },
   invoices: {
     /** October to the anchor (the Invoices screen's KPIs, D14 money flagged, VAT at risk apart). */
     month: {
@@ -229,6 +233,60 @@ function tuneDocumentsToday(rng: Rng, shipments: SeedShipment[], background: Set
   });
 }
 
+const STEP_TITLES: Partial<Record<ShipmentStage, string>> = {
+  delivered: 'Delivered to the consignee',
+  customs: 'Customs declaration filed',
+  documents_pending: 'Booking confirmed, documents requested',
+  booked: 'Booking confirmed by the carrier',
+};
+
+const movedToday = (s: SeedShipment, stage?: ShipmentStage) =>
+  s.events.some(
+    (e) =>
+      e.kind === 'stage_changed' &&
+      wallClock(e.at).day === 0 &&
+      minutesOf(e.at) <= 0 &&
+      (stage === undefined || e.toStage === stage),
+  );
+
+/**
+ * Stage changes since midnight on background shipments until today reads "41 shipments moved, 3
+ * delivered" (the brief at the demo moment, 09 §1.5): each one moves the shipment to the stage it is in.
+ */
+function tuneMovesToday(shipments: SeedShipment[], background: Set<SeedShipment>) {
+  const target = DEMO_CANONICAL.briefToday;
+  let slot = 0;
+  const move = (s: SeedShipment) => {
+    // Spread between 00:30 and 09:30.
+    const minute = 30 + ((slot++ * 47) % 540);
+    const time = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+    s.events.push({
+      kind: 'stage_changed',
+      title: STEP_TITLES[s.stage]!,
+      at: when(0, time),
+      actor: 'operations_coordinator',
+      toStage: s.stage,
+    });
+  };
+  const pool = shipments.filter((s) => background.has(s));
+  let delivered = shipments.filter((s) => movedToday(s, 'delivered')).length;
+  // Arrived and delivered the same day first (air), then other delivered shipments.
+  const deliverable = pool
+    .filter((s) => s.stage === 'delivered')
+    .sort((a, b) => Number(movedToday(b)) - Number(movedToday(a)));
+  for (const s of deliverable) {
+    if (delivered >= target.delivered) break;
+    move(s);
+    delivered++;
+  }
+  let moved = shipments.filter((s) => movedToday(s)).length;
+  for (const s of pool.filter((x) => STEP_TITLES[x.stage] && x.stage !== 'delivered' && !movedToday(x))) {
+    if (moved >= target.shipmentsMoved) break;
+    move(s);
+    moved++;
+  }
+}
+
 export function buildDemoDataset(seed = 43): DemoDataset {
   const rng = createRng(seed);
   const canonical = canonicalShipments();
@@ -250,6 +308,7 @@ export function buildDemoDataset(seed = 43): DemoDataset {
   const backgroundSet = new Set(background);
   tuneDocumentsComplete(rng, shipments, backgroundSet);
   tuneDocumentsToday(rng, shipments, backgroundSet);
+  tuneMovesToday(shipments, backgroundSet);
 
   const backgroundActiveRefs = background.filter(isActive).map((s) => s.ref);
   const invoices = supplierInvoices(rng, backgroundActiveRefs);
@@ -263,7 +322,9 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     ),
   );
   const recent = [...todaysQuotes(rng), ...referencedQuotes()];
-  const quotes = [...recent, ...customerHistory(recent)];
+  const story = [...recent, ...customerHistory(recent)];
+  // September and October requests behind the Quotes screen and the weekly report, on their own stream.
+  const quotes = [...story, ...quoteHistory(createRng(seed + 202), story)];
   // Today's decisions and crew tasks come from today's quotes only; the history only feeds statistics.
   const approvals = [...pendingApprovals(), ...decidedApprovals(recent, rng)];
   const checks = crossChecks(backgroundActiveRefs);

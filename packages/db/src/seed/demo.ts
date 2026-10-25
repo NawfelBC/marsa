@@ -1,4 +1,5 @@
 import { at, type Anchor } from '@marsa/core/anchor';
+import { parseRules } from '@marsa/core/rules';
 import { CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
 import { newTraceId } from '@marsa/core/trace';
 import {
@@ -8,12 +9,15 @@ import {
   DEMO_OPERATOR,
   DEMO_TENANT,
   DEMO_USERS,
+  DEMO_BASELINE,
+  DEMO_TIME_SAVED,
 } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { hashPassword } from '../passwords';
 import * as s from '../schema';
 import { insertDataset } from './dataset';
+import { seedReporting } from './reporting';
 import { deleteTenantData } from './reset';
 
 // Demo seed (09-demo): the operator, Khaleej Cargo Services, its users, crew and connections, and the
@@ -112,6 +116,8 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
           escalation: { operationsUserId: users.faisal, financeUserId: users.reema, salesUserId: users.sara },
           concierge: { handoverUserIds: [users.faisal] },
           operator: { qualityReviewDay: 'thu', whatsappSupportNumber: '+971500000000' },
+          timeSaved: { minutesPerTask: DEMO_TIME_SAVED },
+          baseline: DEMO_BASELINE,
         },
       })
       .where(eq(s.tenants.id, tenantId));
@@ -191,6 +197,23 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
       ALL_DEMO_ORGANIZATIONS,
       buildDemoDataset(options.seed ?? 43),
     );
+
+    // The Chief of Staff's reports and briefs, from the figures of the rows just written.
+    const [tenantRow] = await tx
+      .select({ settings: s.tenants.settings })
+      .from(s.tenants)
+      .where(eq(s.tenants.id, tenantId));
+    const parsed = parseRules(tenantRow?.settings);
+    if (!parsed.ok) throw new Error(`demo settings invalid: ${parsed.errors.map((e) => e.path).join(', ')}`);
+    const khalid = DEMO_USERS.find((u) => u.key === 'khalid')!;
+    await seedReporting(tx as unknown as Database, {
+      tenantId,
+      anchor: options.anchor,
+      timeZone: DEMO_TENANT.timezone,
+      currency: 'AED',
+      rules: parsed.rules,
+      owner: { id: users.khalid!, salutation: khalid.salutation ?? khalid.name },
+    });
 
     // Reference counters continue after the seeded history.
     await tx.insert(s.sequences).values([

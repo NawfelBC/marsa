@@ -77,6 +77,8 @@ export interface SeedEvent {
   title: string;
   at: AnchorOffset;
   actor: 'system' | CrewRoleKey;
+  /** The stage a `stage_changed` event moved the shipment to. */
+  toStage?: ShipmentStage;
 }
 
 export interface SeedShipment {
@@ -193,6 +195,12 @@ export interface SeedQuote {
   extractedEvidence?: Record<string, unknown>;
   validUntil?: AnchorOffset;
   outcomeAt?: AnchorOffset;
+  /** Why a lost quote was lost ("price", "transit_time", "other"). */
+  outcomeReason?: string;
+  /** Priced by a person instead of the Pricing Officer (hazardous, oversize, no rate). */
+  handedToPerson?: string;
+  followupCount?: number;
+  lastFollowupAt?: AnchorOffset;
   /** Checks run on the quote (rates valid, hazardous, chargeable weight, margin floor). */
   checks?: Array<{
     kind: 'quote_rules' | 'margin_floor';
@@ -230,6 +238,8 @@ export interface SeedInvoice {
   posted?: AnchorOffset;
   /** Why a flagged invoice was rejected (the October history's resolved flags). */
   rejectedReason?: string;
+  /** When its flags were settled (the supplier corrected it): the report's "errors caught". */
+  resolved?: AnchorOffset;
   /** The quote whose cost lines the invoice is compared with (Q-1101 for INV-20931). */
   quote?: string;
   /** Expected cost lines given directly, when no seeded quote carries them. */
@@ -246,6 +256,8 @@ export interface SeedCheck {
   message: string;
   details: Record<string, unknown>;
   created: AnchorOffset;
+  /** When a resolved check was corrected (defaults to 20 minutes ago). */
+  resolved?: AnchorOffset;
 }
 
 export interface SeedTask {

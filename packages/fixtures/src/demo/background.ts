@@ -515,6 +515,7 @@ export function backgroundShipments(o: BackgroundOptions): Array<Omit<SeedShipme
         kind: 'stage_changed',
         title: `Departed ${d.lane.origin[1]}`,
         at: d.etd,
+        toStage: 'in_transit',
         actor: 'operations_coordinator',
       });
     if (arrived)
@@ -522,6 +523,7 @@ export function backgroundShipments(o: BackgroundOptions): Array<Omit<SeedShipme
         kind: 'stage_changed',
         title: `Arrived ${d.lane.destination[1]}`,
         at: d.eta,
+        toStage: 'arrived',
         actor: 'operations_coordinator',
       });
     if (minutesOf(latestActivity) > minutesOf(events[events.length - 1]!.at)) {
