@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "internal",
-      "confidence": 0.95,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -22,15 +22,15 @@
           "quote": "KCS-10356"
         }
       ],
-      "summary": "Colleague Reema asks Sara to take over open shipments KCS-10342 and KCS-10356 while on leave.",
+      "summary": "Reema asks Sara to take over open shipments KCS-10342 and KCS-10356 while she is on leave.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"KCS-10342\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10356\",\n      \"quote\": \"KCS-10356\"\n    }\n  ],\n  \"summary\": \"Colleague Reema asks Sara to take over open shipments KCS-10342 and KCS-10356 while on leave.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"KCS-10342\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10356\",\n      \"quote\": \"KCS-10356\"\n    }\n  ],\n  \"summary\": \"Reema asks Sara to take over open shipments KCS-10342 and KCS-10356 while she is on leave.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1086,
     "outputTokens": 193
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:25.483Z"
+  "recordedAt": "2026-10-25T15:08:13.315Z"
 }

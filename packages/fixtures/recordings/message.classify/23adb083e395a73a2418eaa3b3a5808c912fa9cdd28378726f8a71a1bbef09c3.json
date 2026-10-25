@@ -14,18 +14,18 @@
         {
           "kind": "hbl",
           "value": "KHLC2210045",
-          "quote": "HBL KHLC2210045"
+          "quote": "telex release has been done for HBL KHLC2210045"
         }
       ],
-      "summary": "Ceylon Freight Docs sent a telex release copy for HBL KHLC2210045.",
+      "summary": "Sender provides the telex release copy for house bill KHLC2210045.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"hbl\",\n      \"value\": \"KHLC2210045\",\n      \"quote\": \"HBL KHLC2210045\"\n    }\n  ],\n  \"summary\": \"Ceylon Freight Docs sent a telex release copy for HBL KHLC2210045.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"hbl\",\n      \"value\": \"KHLC2210045\",\n      \"quote\": \"telex release has been done for HBL KHLC2210045\"\n    }\n  ],\n  \"summary\": \"Sender provides the telex release copy for house bill KHLC2210045.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1068,
-    "outputTokens": 142
+    "outputTokens": 147
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:16.603Z"
+  "recordedAt": "2026-10-25T15:07:05.779Z"
 }

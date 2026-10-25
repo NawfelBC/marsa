@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "other",
-      "confidence": 0.9,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "low",
       "references": [],
-      "summary": "Customer acknowledged receipt with a brief note.",
+      "summary": "Customer acknowledged receipt of pickup details.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.9,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Customer acknowledged receipt with a brief note.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Customer acknowledged receipt of pickup details.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 968,
     "outputTokens": 73
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:50.925Z"
+  "recordedAt": "2026-10-25T15:08:39.642Z"
 }

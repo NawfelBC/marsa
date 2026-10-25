@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "The customer informs that the invoice amount was transferred today and attaches the transfer notice.",
+      "summary": "The customer sent a payment transfer notice and attached the transfer receipt.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer informs that the invoice amount was transferred today and attaches the transfer notice.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer sent a payment transfer notice and attached the transfer receipt.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1042,
-    "outputTokens": 82
+    "outputTokens": 79
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:18.359Z"
+  "recordedAt": "2026-10-25T15:08:06.263Z"
 }

@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Partner provided ocean freight rates for Shanghai to Jebel Ali valid until 15 November.",
+      "summary": "Sino Bridge Pricing provided ocean freight rates for Shanghai to Jebel Ali, valid until 15 November with an 18-day transit time.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provided ocean freight rates for Shanghai to Jebel Ali valid until 15 November.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Sino Bridge Pricing provided ocean freight rates for Shanghai to Jebel Ali, valid until 15 November with an 18-day transit time.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1042,
-    "outputTokens": 86
+    "outputTokens": 99
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:38.340Z"
+  "recordedAt": "2026-10-25T15:07:27.474Z"
 }

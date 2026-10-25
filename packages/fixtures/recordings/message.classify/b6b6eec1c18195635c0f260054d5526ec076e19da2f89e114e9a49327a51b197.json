@@ -17,15 +17,15 @@
           "quote": "Your invoice KC-INV-4480 charges AED 900 more than the agreed quote."
         }
       ],
-      "summary": "The customer complains about an overcharge of AED 900 on invoice KC-INV-4480 and requests a revised invoice before payment.",
+      "summary": "The customer complains that invoice KC-INV-4480 is overcharged by AED 900 and requests a revised invoice before payment.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4480\",\n      \"quote\": \"Your invoice KC-INV-4480 charges AED 900 more than the agreed quote.\"\n    }\n  ],\n  \"summary\": \"The customer complains about an overcharge of AED 900 on invoice KC-INV-4480 and requests a revised invoice before payment.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4480\",\n      \"quote\": \"Your invoice KC-INV-4480 charges AED 900 more than the agreed quote.\"\n    }\n  ],\n  \"summary\": \"The customer complains that invoice KC-INV-4480 is overcharged by AED 900 and requests a revised invoice before payment.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1007,
     "outputTokens": 160
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:05.085Z"
+  "recordedAt": "2026-10-25T15:07:53.522Z"
 }

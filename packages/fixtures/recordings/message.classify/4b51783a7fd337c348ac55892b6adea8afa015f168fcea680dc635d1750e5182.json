@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "payment",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -22,15 +22,15 @@
           "quote": "INV-20840"
         }
       ],
-      "summary": "Payment reminder for two overdue invoices.",
+      "summary": "Payment reminder for two overdue invoices, INV-20811 and INV-20840, asking for payment or expected payment date.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20811\",\n      \"quote\": \"INV-20811\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20840\",\n      \"quote\": \"INV-20840\"\n    }\n  ],\n  \"summary\": \"Payment reminder for two overdue invoices.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20811\",\n      \"quote\": \"INV-20811\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20840\",\n      \"quote\": \"INV-20840\"\n    }\n  ],\n  \"summary\": \"Payment reminder for two overdue invoices, INV-20811 and INV-20840, asking for payment or expected payment date.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1008,
-    "outputTokens": 164
+    "outputTokens": 187
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:19.836Z"
+  "recordedAt": "2026-10-25T15:08:07.649Z"
 }

@@ -9,17 +9,17 @@
       "confidence": 1,
       "language": "en",
       "isAutoReply": false,
-      "urgency": "normal",
+      "urgency": "low",
       "references": [],
-      "summary": "Phishing email claiming the mailbox will be suspended unless password verification is completed.",
-      "notes": "Phishing attempt"
+      "summary": "Phishing email claiming mailbox suspension due to unusual activity.",
+      "notes": null
     },
-    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Phishing email claiming the mailbox will be suspended unless password verification is completed.\",\n  \"notes\": \"Phishing attempt\"\n}"
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Phishing email claiming mailbox suspension due to unusual activity.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 992,
-    "outputTokens": 84
+    "outputTokens": 76
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:48.391Z"
+  "recordedAt": "2026-10-25T15:08:37.098Z"
 }

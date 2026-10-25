@@ -14,18 +14,18 @@
         {
           "kind": "job_ref",
           "value": "KCS-10305",
-          "quote": "KCS-10305"
+          "quote": "Delivery order KCS-10305"
         }
       ],
-      "summary": "Emirates Port Services sent the delivery order for shipment KCS-10305, valid until 2 Nov.",
+      "summary": "Emirates Port Services sent the delivery order for shipment KCS-10305.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"KCS-10305\"\n    }\n  ],\n  \"summary\": \"Emirates Port Services sent the delivery order for shipment KCS-10305, valid until 2 Nov.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"Delivery order KCS-10305\"\n    }\n  ],\n  \"summary\": \"Emirates Port Services sent the delivery order for shipment KCS-10305.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1080,
-    "outputTokens": 143
+    "outputTokens": 139
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:15.372Z"
+  "recordedAt": "2026-10-25T15:07:04.339Z"
 }

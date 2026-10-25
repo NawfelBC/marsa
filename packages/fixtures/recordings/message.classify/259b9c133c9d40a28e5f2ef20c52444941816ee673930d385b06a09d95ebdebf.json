@@ -14,18 +14,18 @@
         {
           "kind": "job_ref",
           "value": "KCS-10305",
-          "quote": "KCS-10305"
+          "quote": "Cleared: KCS-10305"
         }
       ],
-      "summary": "Customs clearance is complete, duties are paid, and the delivery order is ready for collection.",
+      "summary": "Customs clearance for shipment KCS-10305 is complete, duties are paid, and the delivery order is ready for collection.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"KCS-10305\"\n    }\n  ],\n  \"summary\": \"Customs clearance is complete, duties are paid, and the delivery order is ready for collection.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10305\",\n      \"quote\": \"Cleared: KCS-10305\"\n    }\n  ],\n  \"summary\": \"Customs clearance for shipment KCS-10305 is complete, duties are paid, and the delivery order is ready for collection.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1035,
-    "outputTokens": 137
+    "outputTokens": 149
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:58.217Z"
+  "recordedAt": "2026-10-25T15:06:47.274Z"
 }

@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -22,15 +22,15 @@
           "quote": "origin charges on KCS-10342"
         }
       ],
-      "summary": "Sino Bridge Accounts attached debit note SB-77352 for origin charges on KCS-10342 amounting to USD 380, requesting settlement by bank transfer.",
+      "summary": "Partner sent debit note SB-77352 for origin charges on KCS-10342 for USD 380.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"SB-77352\",\n      \"quote\": \"Debit note SB-77352 origin charges\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"origin charges on KCS-10342\"\n    }\n  ],\n  \"summary\": \"Sino Bridge Accounts attached debit note SB-77352 for origin charges on KCS-10342 amounting to USD 380, requesting settlement by bank transfer.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"SB-77352\",\n      \"quote\": \"Debit note SB-77352 origin charges\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"origin charges on KCS-10342\"\n    }\n  ],\n  \"summary\": \"Partner sent debit note SB-77352 for origin charges on KCS-10342 for USD 380.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1094,
-    "outputTokens": 205
+    "outputTokens": 198
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:36.858Z"
+  "recordedAt": "2026-10-25T15:07:26.033Z"
 }

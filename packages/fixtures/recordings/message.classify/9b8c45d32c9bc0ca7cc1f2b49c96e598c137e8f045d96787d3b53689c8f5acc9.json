@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Cairo Cotton Finance confirms wire payment of USD 1,980 today and asks for receipt confirmation.",
+      "summary": "Cairo Cotton Finance confirms wire payment of USD 1,980 today and requests receipt confirmation.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Cairo Cotton Finance confirms wire payment of USD 1,980 today and asks for receipt confirmation.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 0.95,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Cairo Cotton Finance confirms wire payment of USD 1,980 today and requests receipt confirmation.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 995,
-    "outputTokens": 87
+    "outputTokens": 86
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:22.573Z"
+  "recordedAt": "2026-10-25T15:08:10.153Z"
 }

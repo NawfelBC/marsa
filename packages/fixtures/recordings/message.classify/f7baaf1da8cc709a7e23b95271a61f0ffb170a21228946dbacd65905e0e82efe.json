@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "rate_reply",
-      "confidence": 0.99,
+      "confidence": 0.95,
       "language": "ar",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Partner provides a rate of 950 USD for a 40-foot container from Jeddah to Jebel Ali valid until month end.",
+      "summary": "Al Shamal Shipping replied with a rate of USD 950 for a 40-foot container from Jeddah to Jebel Ali, valid until month end.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provides a rate of 950 USD for a 40-foot container from Jeddah to Jebel Ali valid until month end.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Al Shamal Shipping replied with a rate of USD 950 for a 40-foot container from Jeddah to Jebel Ali, valid until month end.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1020,
-    "outputTokens": 97
+    "outputTokens": 102
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:43.650Z"
+  "recordedAt": "2026-10-25T15:07:32.763Z"
 }

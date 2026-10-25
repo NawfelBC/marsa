@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "mixed",
       "isAutoReply": false,
       "urgency": "normal",
@@ -14,18 +14,18 @@
         {
           "kind": "invoice_number",
           "value": "ASH-2207",
-          "quote": "our invoice ASH-2207 for the feeder freight"
+          "quote": "our invoice ASH-2207"
         }
       ],
-      "summary": "Al Shamal Shipping sent invoice ASH-2207 for feeder freight, payable within 30 days.",
+      "summary": "Al Shamal Shipping sent invoice ASH-2207 for feeder freight, due in 30 days.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"ASH-2207\",\n      \"quote\": \"our invoice ASH-2207 for the feeder freight\"\n    }\n  ],\n  \"summary\": \"Al Shamal Shipping sent invoice ASH-2207 for feeder freight, payable within 30 days.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"ASH-2207\",\n      \"quote\": \"our invoice ASH-2207\"\n    }\n  ],\n  \"summary\": \"Al Shamal Shipping sent invoice ASH-2207 for feeder freight, due in 30 days.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1050,
-    "outputTokens": 141
+    "outputTokens": 138
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:35.419Z"
+  "recordedAt": "2026-10-25T15:07:24.645Z"
 }

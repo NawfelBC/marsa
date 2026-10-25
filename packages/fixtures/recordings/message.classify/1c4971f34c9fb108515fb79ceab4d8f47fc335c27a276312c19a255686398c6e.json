@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "low",
       "references": [],
-      "summary": "Supply Chain Asia invites forwarders to a free webinar on AI in freight forwarding on 12 November.",
+      "summary": "Invitation to a free webinar about AI in freight forwarding on 12 November.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Supply Chain Asia invites forwarders to a free webinar on AI in freight forwarding on 12 November.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Invitation to a free webinar about AI in freight forwarding on 12 November.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 992,
-    "outputTokens": 84
+    "outputTokens": 79
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:35.742Z"
+  "recordedAt": "2026-10-25T15:08:23.671Z"
 }

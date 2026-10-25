@@ -17,15 +17,15 @@
           "quote": "Your quote Q-1190"
         }
       ],
-      "summary": "Automatic delivery failure notification for an email regarding quote Q-1190.",
+      "summary": "Undeliverable mail notification regarding quote Q-1190.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1190\",\n      \"quote\": \"Your quote Q-1190\"\n    }\n  ],\n  \"summary\": \"Automatic delivery failure notification for an email regarding quote Q-1190.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1190\",\n      \"quote\": \"Your quote Q-1190\"\n    }\n  ],\n  \"summary\": \"Undeliverable mail notification regarding quote Q-1190.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1031,
-    "outputTokens": 128
+    "outputTokens": 127
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:44.323Z"
+  "recordedAt": "2026-10-25T15:08:32.931Z"
 }

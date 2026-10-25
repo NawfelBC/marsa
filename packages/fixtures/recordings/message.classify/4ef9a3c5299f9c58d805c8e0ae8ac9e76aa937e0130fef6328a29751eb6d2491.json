@@ -17,15 +17,15 @@
           "quote": "We accept your quote Q-1188."
         }
       ],
-      "summary": "Customer requests a booking for 1x20GP from Jebel Ali to Mundra accepting quote Q-1188.",
+      "summary": "Customer requests a booking for 1 x 20GP from Jebel Ali to Mundra accepting quote Q-1188.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1188\",\n      \"quote\": \"We accept your quote Q-1188.\"\n    }\n  ],\n  \"summary\": \"Customer requests a booking for 1x20GP from Jebel Ali to Mundra accepting quote Q-1188.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1188\",\n      \"quote\": \"We accept your quote Q-1188.\"\n    }\n  ],\n  \"summary\": \"Customer requests a booking for 1 x 20GP from Jebel Ali to Mundra accepting quote Q-1188.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1071,
-    "outputTokens": 142
+    "outputTokens": 143
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:12.991Z"
+  "recordedAt": "2026-10-25T15:06:01.540Z"
 }

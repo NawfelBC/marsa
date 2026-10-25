@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Partner provided a rate of USD 1,450 for a 40HC from Alexandria to Jebel Ali with a 16-day transit time, valid until November 20.",
+      "summary": "Partner provides a rate of USD 1,450 for a 40HC from Alexandria to Jebel Ali with a 16 days transit time, valid until November 20.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provided a rate of USD 1,450 for a 40HC from Alexandria to Jebel Ali with a 16-day transit time, valid until November 20.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Partner provides a rate of USD 1,450 for a 40HC from Alexandria to Jebel Ali with a 16 days transit time, valid until November 20.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1013,
-    "outputTokens": 109
+    "outputTokens": 108
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:46.437Z"
+  "recordedAt": "2026-10-25T15:07:35.235Z"
 }

@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "booking",
-      "confidence": 0.95,
+      "confidence": 0.98,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "AWB 176-12345605"
         }
       ],
-      "summary": "Emirates SkyCargo confirmed booking for AWB 176-12345605 from Dubai to Frankfurt departing 28 Oct.",
+      "summary": "Booking confirmed for AWB 176-12345605 from Dubai to Frankfurt on 28 Oct.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"17612345605\",\n      \"quote\": \"AWB 176-12345605\"\n    }\n  ],\n  \"summary\": \"Emirates SkyCargo confirmed booking for AWB 176-12345605 from Dubai to Frankfurt departing 28 Oct.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"awb\",\n      \"value\": \"17612345605\",\n      \"quote\": \"AWB 176-12345605\"\n    }\n  ],\n  \"summary\": \"Booking confirmed for AWB 176-12345605 from Dubai to Frankfurt on 28 Oct.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1072,
-    "outputTokens": 157
+    "outputTokens": 152
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:48.369Z"
+  "recordedAt": "2026-10-25T15:06:37.889Z"
 }

@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "complaint",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "ar",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer complains about a week-long shipment delay and damaged goods due to poor storage, demanding compensation and an explanation.",
+      "summary": "The customer is complaining about a one-week shipment delay and damaged goods due to poor storage, and is demanding compensation and an explanation.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer complains about a week-long shipment delay and damaged goods due to poor storage, demanding compensation and an explanation.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"complaint\",\n  \"confidence\": 1,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"The customer is complaining about a one-week shipment delay and damaged goods due to poor storage, and is demanding compensation and an explanation.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1015,
-    "outputTokens": 90
+    "outputTokens": 91
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:07.706Z"
+  "recordedAt": "2026-10-25T15:07:56.130Z"
 }

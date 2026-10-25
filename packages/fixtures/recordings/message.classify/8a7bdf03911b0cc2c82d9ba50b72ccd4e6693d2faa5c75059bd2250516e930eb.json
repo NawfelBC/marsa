@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "booking",
-      "confidence": 0.98,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "Your booking 254781903 is confirmed"
         }
       ],
-      "summary": "MSC confirmed booking 254781903 for two 40HC containers from Ningbo to Jebel Ali on vessel MSC ARINA.",
+      "summary": "MSC confirmed booking 254781903 for 2 x 40HC from Ningbo to Jebel Ali on vessel MSC ARINA, ETD 4 Nov 2026.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"booking\",\n      \"value\": \"254781903\",\n      \"quote\": \"Your booking 254781903 is confirmed\"\n    }\n  ],\n  \"summary\": \"MSC confirmed booking 254781903 for two 40HC containers from Ningbo to Jebel Ali on vessel MSC ARINA.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"booking\",\n      \"value\": \"254781903\",\n      \"quote\": \"Your booking 254781903 is confirmed\"\n    }\n  ],\n  \"summary\": \"MSC confirmed booking 254781903 for 2 x 40HC from Ningbo to Jebel Ali on vessel MSC ARINA, ETD 4 Nov 2026.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1084,
-    "outputTokens": 153
+    "outputTokens": 165
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:40.963Z"
+  "recordedAt": "2026-10-25T15:06:31.038Z"
 }

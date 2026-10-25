@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "low",
       "references": [],
-      "summary": "Cold sales email offering a transport management system demo for Khaleej Cargo.",
+      "summary": "Cold sales email from a TMS vendor offering a software demo.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Cold sales email offering a transport management system demo for Khaleej Cargo.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Cold sales email from a TMS vendor offering a software demo.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1006,
-    "outputTokens": 78
+    "outputTokens": 77
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:36.994Z"
+  "recordedAt": "2026-10-25T15:08:25.002Z"
 }

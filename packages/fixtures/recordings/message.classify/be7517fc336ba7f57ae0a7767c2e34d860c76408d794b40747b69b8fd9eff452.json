@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Internal notice about office internet downtime on Saturday due to router maintenance.",
+      "summary": "Internal notice about office internet downtime on Saturday from 8 to 10 am for router maintenance.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Internal notice about office internet downtime on Saturday due to router maintenance.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Internal notice about office internet downtime on Saturday from 8 to 10 am for router maintenance.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 997,
-    "outputTokens": 76
+    "outputTokens": 83
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:28.063Z"
+  "recordedAt": "2026-10-25T15:08:15.774Z"
 }

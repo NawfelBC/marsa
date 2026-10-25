@@ -35,7 +35,7 @@ function classify() {
   CLASSIFY_EMAILS.forEach((e, i) => {
     const folder = join(dir, `${String(FIRST_GENERATED + i).padStart(3, '0')}-${e.slug}`);
     mkdirSync(folder, { recursive: true });
-    const body = stripQuotedHistory(e.body) || e.body;
+    const body = stripQuotedHistory(e.body, { subject: e.subject }) || e.body;
     const attachments = (e.attachments ?? []).map(([filename, mimeType, sizeBytes]) => ({
       filename,
       mimeType,

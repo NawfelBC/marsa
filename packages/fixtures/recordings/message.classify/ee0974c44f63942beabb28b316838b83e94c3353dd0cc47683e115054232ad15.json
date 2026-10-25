@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "document_submission",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "mixed",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Mona Farouk sent the certificate of origin and insurance certificate as attachments and asked for receipt confirmation.",
+      "summary": "Mona Farouk submitted the certificate of origin and insurance certificate for a shipment and requested confirmation of receipt.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 1.0,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Mona Farouk sent the certificate of origin and insurance certificate as attachments and asked for receipt confirmation.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.99,\n  \"language\": \"mixed\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Mona Farouk submitted the certificate of origin and insurance certificate for a shipment and requested confirmation of receipt.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1082,
-    "outputTokens": 87
+    "outputTokens": 89
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:18.996Z"
+  "recordedAt": "2026-10-25T15:07:08.817Z"
 }

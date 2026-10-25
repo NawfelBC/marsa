@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Maryam Haddad requests an air freight quote for 3 pallets of cosmetics from Dubai to London Heathrow.",
+      "summary": "Request for an air freight quote from Dubai to London Heathrow for 3 pallets of cosmetics.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Maryam Haddad requests an air freight quote for 3 pallets of cosmetics from Dubai to London Heathrow.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for an air freight quote from Dubai to London Heathrow for 3 pallets of cosmetics.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1035,
-    "outputTokens": 88
+    "outputTokens": 83
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:25.194Z"
+  "recordedAt": "2026-10-25T15:06:13.964Z"
 }

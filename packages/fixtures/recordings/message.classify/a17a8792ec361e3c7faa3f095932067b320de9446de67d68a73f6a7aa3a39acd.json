@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 0.99,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -25,12 +25,12 @@
       "summary": "MSC Billing issued credit note CN-8820 for AED 640 against invoice AEJEA-55120.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"CN-8820\",\n      \"quote\": \"credit note CN-8820\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"AEJEA-55120\",\n      \"quote\": \"invoice AEJEA-55120\"\n    }\n  ],\n  \"summary\": \"MSC Billing issued credit note CN-8820 for AED 640 against invoice AEJEA-55120.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"CN-8820\",\n      \"quote\": \"credit note CN-8820\"\n    },\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"AEJEA-55120\",\n      \"quote\": \"invoice AEJEA-55120\"\n    }\n  ],\n  \"summary\": \"MSC Billing issued credit note CN-8820 for AED 640 against invoice AEJEA-55120.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1059,
     "outputTokens": 193
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:34.113Z"
+  "recordedAt": "2026-10-25T15:07:23.422Z"
 }

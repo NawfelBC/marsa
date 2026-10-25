@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Faisal Rahman shared the November sales targets attachment for team review in the Sunday huddle.",
+      "summary": "Faisal Rahman shares November sales targets for team review during Sunday's huddle.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Faisal Rahman shared the November sales targets attachment for team review in the Sunday huddle.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Faisal Rahman shares November sales targets for team review during Sunday's huddle.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1046,
-    "outputTokens": 83
+    "outputTokens": 80
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:26.834Z"
+  "recordedAt": "2026-10-25T15:08:14.558Z"
 }

@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Request for LCL rates from Nhava Sheva to Jebel Ali for 6 cbm and 2100 kg of spices, including destination charges and delivery to Ras Al Khor.",
+      "summary": "Arun Pillai requests LCL rates and destination charges from Nhava Sheva to Jebel Ali for 6 cbm of spices.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for LCL rates from Nhava Sheva to Jebel Ali for 6 cbm and 2100 kg of spices, including destination charges and delivery to Ras Al Khor.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Arun Pillai requests LCL rates and destination charges from Nhava Sheva to Jebel Ali for 6 cbm of spices.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1036,
-    "outputTokens": 104
+    "outputTokens": 97
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:26.504Z"
+  "recordedAt": "2026-10-25T15:06:16.478Z"
 }

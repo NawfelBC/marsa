@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "supplier_invoice",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -14,23 +14,23 @@
         {
           "kind": "invoice_number",
           "value": "DLT-2026-4471",
-          "quote": "invoice DLT-2026-4471"
+          "quote": "Invoice DLT-2026-4471 for KCS-10291"
         },
         {
           "kind": "job_ref",
           "value": "KCS-10291",
-          "quote": "job KCS-10291"
+          "quote": "Invoice DLT-2026-4471 for KCS-10291"
         }
       ],
-      "summary": "Desert Line Transport sent invoice DLT-2026-4471 for trucking services under job KCS-10291.",
+      "summary": "Desert Line Transport sent invoice DLT-2026-4471 for trucking services related to job KCS-10291, amounting to AED 4,250 plus VAT.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"DLT-2026-4471\",\n      \"quote\": \"invoice DLT-2026-4471\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"job KCS-10291\"\n    }\n  ],\n  \"summary\": \"Desert Line Transport sent invoice DLT-2026-4471 for trucking services under job KCS-10291.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"DLT-2026-4471\",\n      \"quote\": \"Invoice DLT-2026-4471 for KCS-10291\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"Invoice DLT-2026-4471 for KCS-10291\"\n    }\n  ],\n  \"summary\": \"Desert Line Transport sent invoice DLT-2026-4471 for trucking services related to job KCS-10291, amounting to AED 4,250 plus VAT.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1144,
-    "outputTokens": 203
+    "outputTokens": 239
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:11.561Z"
+  "recordedAt": "2026-10-25T15:06:00.237Z"
 }

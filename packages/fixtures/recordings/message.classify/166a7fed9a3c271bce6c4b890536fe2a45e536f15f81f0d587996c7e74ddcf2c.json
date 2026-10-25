@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "rate_reply",
-      "confidence": 0.99,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Carrier provided a rate quote of USD 2.85 per kg for 410 kg general cargo from DXB to FRA.",
+      "summary": "Qatar Airways Cargo provided a rate of USD 2.85/kg for 410 kg general cargo from DXB to FRA.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Carrier provided a rate quote of USD 2.85 per kg for 410 kg general cargo from DXB to FRA.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Qatar Airways Cargo provided a rate of USD 2.85/kg for 410 kg general cargo from DXB to FRA.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1013,
     "outputTokens": 97
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:41.049Z"
+  "recordedAt": "2026-10-25T15:07:30.218Z"
 }

@@ -127,6 +127,52 @@ describe('stripQuotedHistory', () => {
     ['Line one\n> quoted\nLine two', 'Line one\nLine two'],
     ['No history here', 'No history here'],
   ])('%#', (body, expected) => expect(stripQuotedHistory(body)).toBe(expected));
+
+  it('keeps the forwarded email, without its headers, and still drops its reply history (edge case 3)', () => {
+    const body = [
+      'Team, customer request below, please price today.',
+      '',
+      '---------- Forwarded message ----------',
+      'From: Li Wei <liwei@orientfurniture.ae>',
+      'Date: Mon, 26 Oct 2026',
+      'Subject: Rates for 3x40HC Qingdao',
+      'To: Faisal <faisal@kcs.ae>',
+      '',
+      'Dear Faisal, please quote 3 x 40HC from Qingdao to Jebel Ali.',
+      '',
+      'On Sun, 25 Oct 2026, Faisal wrote:',
+      '> Happy to help, send me the details.',
+    ].join('\n');
+    expect(stripQuotedHistory(body)).toBe(
+      'Team, customer request below, please price today.\n\nDear Faisal, please quote 3 x 40HC from Qingdao to Jebel Ali.',
+    );
+  });
+
+  it('reads an Outlook forward when the subject says so; the same block in a reply is history', () => {
+    const body =
+      'FYI\n________________________________\nFrom: MSC <an@msc.com>\nSent: Monday\nSubject: Arrival notice\n\nContainer MSCU6612083 arrives 29 Oct.';
+    expect(stripQuotedHistory(body, { subject: 'FW: Arrival notice' })).toBe(
+      'FYI\nContainer MSCU6612083 arrives 29 Oct.',
+    );
+    expect(stripQuotedHistory(body, { subject: 'RE: Arrival notice' })).toBe(
+      'FYI\n________________________________',
+    );
+  });
+
+  it('keeps nested forwards: the request three levels down still counts', () => {
+    const body = [
+      'pls handle',
+      '---------- Forwarded message ----------',
+      'From: Sales',
+      'see below',
+      '---------- Forwarded message ----------',
+      'From: Customer <c@x.ae>',
+      'Subject: RFQ',
+      '',
+      'Please quote 1x20GP Ningbo to Jebel Ali.',
+    ].join('\n');
+    expect(stripQuotedHistory(body)).toBe('pls handle\nsee below\nPlease quote 1x20GP Ningbo to Jebel Ali.');
+  });
 });
 
 describe('chooseShipment (02 §3.1 step 5)', () => {

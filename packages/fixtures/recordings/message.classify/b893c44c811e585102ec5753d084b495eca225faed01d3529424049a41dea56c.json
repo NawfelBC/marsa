@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Desert Route Transport provides a flatbed rate of SAR 4,200 from Jebel Ali to Riyadh with 3 days transit.",
+      "summary": "Desert Route Transport provided a rate of SAR 4,200 for a flatbed from Jebel Ali to Riyadh with 3 days transit.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Desert Route Transport provides a flatbed rate of SAR 4,200 from Jebel Ali to Riyadh with 3 days transit.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"rate_reply\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Desert Route Transport provided a rate of SAR 4,200 for a flatbed from Jebel Ali to Riyadh with 3 days transit.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1011,
-    "outputTokens": 97
+    "outputTokens": 98
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:42.369Z"
+  "recordedAt": "2026-10-25T15:07:31.532Z"
 }

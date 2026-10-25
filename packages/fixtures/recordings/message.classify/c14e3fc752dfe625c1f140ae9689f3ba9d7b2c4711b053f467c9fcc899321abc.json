@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests a price for a full truck flatbed from Dubai to Riyadh including border clearance.",
+      "summary": "Customer requests a quote for a full truck flatbed transport from Jebel Ali Free Zone to Riyadh with border clearance.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a price for a full truck flatbed from Dubai to Riyadh including border clearance.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a quote for a full truck flatbed transport from Jebel Ali Free Zone to Riyadh with border clearance.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1025,
-    "outputTokens": 83
+    "outputTokens": 88
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:27.674Z"
+  "recordedAt": "2026-10-25T15:06:17.692Z"
 }

@@ -14,18 +14,18 @@
         {
           "kind": "invoice_number",
           "value": "KC-INV-4471",
-          "quote": "KC-INV-4471"
+          "quote": "invoice KC-INV-4471"
         }
       ],
-      "summary": "Customer asks for a copy of invoice KC-INV-4471 as they cannot find it in their system.",
+      "summary": "The customer is asking for a copy of invoice KC-INV-4471 to be resent.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4471\",\n      \"quote\": \"KC-INV-4471\"\n    }\n  ],\n  \"summary\": \"Customer asks for a copy of invoice KC-INV-4471 as they cannot find it in their system.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-4471\",\n      \"quote\": \"invoice KC-INV-4471\"\n    }\n  ],\n  \"summary\": \"The customer is asking for a copy of invoice KC-INV-4471 to be resent.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 991,
-    "outputTokens": 141
+    "outputTokens": 139
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:54.325Z"
+  "recordedAt": "2026-10-25T15:07:43.100Z"
 }

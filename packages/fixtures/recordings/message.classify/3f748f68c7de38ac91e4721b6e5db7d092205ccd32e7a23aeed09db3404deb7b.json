@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 0.99,
+      "confidence": 0.98,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Priya Nair requests a quote for an air shipment of 12 drums of paint from DWC to Nairobi, with MSDS attached.",
+      "summary": "Priya Nair requests a quote for an air shipment of 12 drums of paint from DWC to Nairobi.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Priya Nair requests a quote for an air shipment of 12 drums of paint from DWC to Nairobi, with MSDS attached.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Priya Nair requests a quote for an air shipment of 12 drums of paint from DWC to Nairobi.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1070,
-    "outputTokens": 97
+    "outputTokens": 91
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:32.498Z"
+  "recordedAt": "2026-10-25T15:06:22.935Z"
 }

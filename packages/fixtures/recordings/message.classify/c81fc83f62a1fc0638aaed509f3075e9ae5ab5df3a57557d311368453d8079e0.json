@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "shipment_update",
-      "confidence": 0.99,
+      "confidence": 0.98,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -14,18 +14,18 @@
         {
           "kind": "container",
           "value": "MSKU4821930",
-          "quote": "container MSKU4821930 has been rolled"
+          "quote": "Container MSKU4821930 rolled to next vessel"
         }
       ],
-      "summary": "Container MSKU4821930 was rolled from MAERSK ESSEN to MAERSK ELBA with new ETD and ETA dates.",
+      "summary": "Container MSKU4821930 was rolled from MAERSK ESSEN to MAERSK ELBA with new dates provided.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU4821930\",\n      \"quote\": \"container MSKU4821930 has been rolled\"\n    }\n  ],\n  \"summary\": \"Container MSKU4821930 was rolled from MAERSK ESSEN to MAERSK ELBA with new ETD and ETA dates.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU4821930\",\n      \"quote\": \"Container MSKU4821930 rolled to next vessel\"\n    }\n  ],\n  \"summary\": \"Container MSKU4821930 was rolled from MAERSK ESSEN to MAERSK ELBA with new dates provided.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1071,
-    "outputTokens": 154
+    "outputTokens": 152
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:53.713Z"
+  "recordedAt": "2026-10-25T15:06:43.055Z"
 }

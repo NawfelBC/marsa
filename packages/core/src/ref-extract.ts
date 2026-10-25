@@ -56,19 +56,45 @@ export function normalizeRefKey(value: string): string {
     .replace(/[\s\-./]/g, '');
 }
 
+const FORWARD_MARKER = /^\s*(-{2,}\s*forwarded message\s*-{2,}|begin forwarded message:)/i;
+const REPLY_MARKER = /^\s*-{2,}\s*original message\s*-{2,}/i;
+const HEADER_LINE =
+  /^\s*(From|Date|Sent|To|Cc|Subject|De|Envoyé|À|Objet|Wysłane|من|التاريخ|إلى|نسخة|الموضوع)\s*:/i;
+const FROM_LINE = /^\s*(From|De|من)\s*:/i;
+const SENT_LINE = /^\s*(Sent|Date|Envoyé|التاريخ|Wysłane)\s*:/i;
+
 /**
- * The new part of an email: quoted lines (">"), and everything from a reply header ("On … wrote:",
- * "-----Original Message-----", "From: … Sent:") onwards are removed (02 §3.1 step 5).
+ * The part of an email worth reading (02 §3.1 step 5, 10-testing §5 edge case 3): quoted lines (">") and
+ * reply history ("On … wrote:", "-----Original Message-----", a "From: … Sent:" block) are removed. A
+ * forward is different: the forwarded email is its content ("please price the request below"), so the
+ * forwarded text is kept without its header block. A subject starting with "Fwd:" marks the first
+ * "From: … Sent:" block as a forward too (Outlook writes forwards that way).
  */
-export function stripQuotedHistory(body: string): string {
+export function stripQuotedHistory(body: string, options: { subject?: string | null } = {}): string {
   const lines = body.replace(/\r\n/g, '\n').split('\n');
   const out: string[] = [];
+  let outlookForward = /^\s*(fwd?|tr|wg)\s*:/i.test(options.subject ?? '');
+  const skipHeaders = (from: number) => {
+    let j = from;
+    while (j < lines.length && (HEADER_LINE.test(lines[j]!) || lines[j]!.trim() === '')) j++;
+    return j - 1;
+  };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     const next = lines[i + 1] ?? '';
-    if (/^\s*-{2,}\s*(original message|forwarded message)\s*-{2,}/i.test(line)) break;
+    if (FORWARD_MARKER.test(line)) {
+      i = skipHeaders(i + 1);
+      continue;
+    }
+    if (REPLY_MARKER.test(line)) break;
     if (/^\s*On .{3,200} wrote:\s*$/i.test(line)) break;
-    if (/^\s*(From|De|من)\s*:/i.test(line) && /^\s*(Sent|Date|Envoyé|التاريخ|Wysłane)\s*:/i.test(next)) break;
+    if (FROM_LINE.test(line) && SENT_LINE.test(next)) {
+      if (!outlookForward) break;
+      outlookForward = false;
+      i = skipHeaders(i);
+      continue;
+    }
+    if (/^\s*_{8,}\s*$/.test(line) && outlookForward) continue;
     if (/^\s*>/.test(line)) continue;
     out.push(line);
   }

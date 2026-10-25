@@ -14,23 +14,23 @@
         {
           "kind": "job_ref",
           "value": "KCS10318",
-          "quote": "KCS-10318"
+          "quote": "Truck booked for KCS-10318 delivery"
         },
         {
           "kind": "container",
           "value": "MSCU6612083",
-          "quote": "MSCU6612083"
+          "quote": "deliver container MSCU6612083 from Jebel Ali"
         }
       ],
-      "summary": "Gulf Line Haulage confirmed a truck booking to deliver container MSCU6612083 for KCS-10318 on 30 Oct.",
+      "summary": "Gulf Line Dispatch confirmed a truck booking for container delivery on 30 Oct.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS10318\",\n      \"quote\": \"KCS-10318\"\n    },\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSCU6612083\",\n      \"quote\": \"MSCU6612083\"\n    }\n  ],\n  \"summary\": \"Gulf Line Haulage confirmed a truck booking to deliver container MSCU6612083 for KCS-10318 on 30 Oct.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS10318\",\n      \"quote\": \"Truck booked for KCS-10318 delivery\"\n    },\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSCU6612083\",\n      \"quote\": \"deliver container MSCU6612083 from Jebel Ali\"\n    }\n  ],\n  \"summary\": \"Gulf Line Dispatch confirmed a truck booking for container delivery on 30 Oct.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1095,
-    "outputTokens": 196
+    "outputTokens": 186
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:49.853Z"
+  "recordedAt": "2026-10-25T15:06:39.309Z"
 }

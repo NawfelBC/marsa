@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Internal notice that Al Noor Trading is near its credit limit, asking to check before accepting new bookings.",
+      "summary": "Internal notice that Al Noor Trading is near its credit limit and new bookings require prior check.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Internal notice that Al Noor Trading is near its credit limit, asking to check before accepting new bookings.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Internal notice that Al Noor Trading is near its credit limit and new bookings require prior check.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 991,
-    "outputTokens": 86
+    "outputTokens": 84
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:31.962Z"
+  "recordedAt": "2026-10-25T15:08:19.677Z"
 }

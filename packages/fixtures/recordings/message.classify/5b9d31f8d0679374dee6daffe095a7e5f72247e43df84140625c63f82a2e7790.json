@@ -22,15 +22,15 @@
           "quote": "Container MSKU4821930 under B/L MAEU245678901 is affected."
         }
       ],
-      "summary": "Carrier informs that vessel MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion.",
+      "summary": "Carrier informs that MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion, with new ETA Jebel Ali on 31 Oct 2026.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU4821930\",\n      \"quote\": \"Container MSKU4821930 under B/L MAEU245678901 is affected.\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MAEU245678901\",\n      \"quote\": \"Container MSKU4821930 under B/L MAEU245678901 is affected.\"\n    }\n  ],\n  \"summary\": \"Carrier informs that vessel MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"shipment_update\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"container\",\n      \"value\": \"MSKU4821930\",\n      \"quote\": \"Container MSKU4821930 under B/L MAEU245678901 is affected.\"\n    },\n    {\n      \"kind\": \"mbl\",\n      \"value\": \"MAEU245678901\",\n      \"quote\": \"Container MSKU4821930 under B/L MAEU245678901 is affected.\"\n    }\n  ],\n  \"summary\": \"Carrier informs that MAERSK KENSINGTON voyage 442W is delayed by 2 days due to port congestion, with new ETA Jebel Ali on 31 Oct 2026.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1112,
-    "outputTokens": 230
+    "outputTokens": 246
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:53:08.462Z"
+  "recordedAt": "2026-10-25T15:05:57.468Z"
 }

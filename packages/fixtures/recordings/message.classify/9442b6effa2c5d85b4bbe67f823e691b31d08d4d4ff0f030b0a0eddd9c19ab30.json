@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "customer_query",
-      "confidence": 0.95,
+      "confidence": 1,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -17,15 +17,15 @@
           "quote": "shipment KCS-10342"
         }
       ],
-      "summary": "Customer asks for a status update and delivery timeframe for shipment KCS-10342.",
+      "summary": "Customer is asking for a status update and expected delivery date for shipment KCS-10342.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"shipment KCS-10342\"\n    }\n  ],\n  \"summary\": \"Customer asks for a status update and delivery timeframe for shipment KCS-10342.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"customer_query\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10342\",\n      \"quote\": \"shipment KCS-10342\"\n    }\n  ],\n  \"summary\": \"Customer is asking for a status update and expected delivery date for shipment KCS-10342.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1023,
-    "outputTokens": 139
+    "outputTokens": 138
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:52.962Z"
+  "recordedAt": "2026-10-25T15:07:41.765Z"
 }

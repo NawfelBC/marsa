@@ -6,26 +6,20 @@
   "response": {
     "data": {
       "classification": "document_submission",
-      "confidence": 0.98,
+      "confidence": 0.95,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
-      "references": [
-        {
-          "kind": "invoice_number",
-          "value": "2026-411",
-          "quote": "CI-2026-411.pdf"
-        }
-      ],
-      "summary": "Sunrise Textiles sent the commercial invoice and packing list for a cotton fabrics shipment.",
+      "references": [],
+      "summary": "Sunrise Textiles submitted the commercial invoice and packing list for a cotton fabrics shipment.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"2026-411\",\n      \"quote\": \"CI-2026-411.pdf\"\n    }\n  ],\n  \"summary\": \"Sunrise Textiles sent the commercial invoice and packing list for a cotton fabrics shipment.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Sunrise Textiles submitted the commercial invoice and packing list for a cotton fabrics shipment.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1086,
-    "outputTokens": 136
+    "outputTokens": 83
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:54:11.268Z"
+  "recordedAt": "2026-10-25T15:07:00.253Z"
 }

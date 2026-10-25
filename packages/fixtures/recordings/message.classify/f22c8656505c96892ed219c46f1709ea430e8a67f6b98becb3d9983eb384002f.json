@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "low",
       "references": [],
-      "summary": "Ocean Lines newsletter introducing a new weekly Gulf Express service linking Mundra, Jebel Ali, and Dammam.",
+      "summary": "Ocean Lines newsletter announcing a new weekly Gulf Express service linking Mundra, Jebel Ali, and Dammam.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Ocean Lines newsletter introducing a new weekly Gulf Express service linking Mundra, Jebel Ali, and Dammam.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"marketing\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"low\",\n  \"references\": [],\n  \"summary\": \"Ocean Lines newsletter announcing a new weekly Gulf Express service linking Mundra, Jebel Ali, and Dammam.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 998,
     "outputTokens": 87
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T14:55:34.388Z"
+  "recordedAt": "2026-10-25T15:08:22.443Z"
 }
