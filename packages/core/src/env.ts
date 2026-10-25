@@ -79,6 +79,8 @@ const EnvSchema = z.object({
   EMBED_DIM: int(1).default(768),
   AI_PRICING_JSON: jsonString.pipe(pricingTable).optional(),
   AI_CALLS_RETENTION_DAYS: int(1).default(90),
+  /** Partial override of DEFAULT_OPS_THRESHOLDS (07 §5), e.g. {"overview":{"needsReview":{"amber":5}}}. */
+  OPS_THRESHOLDS_JSON: jsonString.pipe(z.record(z.string(), z.unknown())).optional(),
   MEMORY_EXAMPLE_MAX_CHARS: int(1).default(2000),
 
   MS_CLIENT_ID: z.string().optional(),

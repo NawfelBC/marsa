@@ -1,0 +1,32 @@
+// Every queue the worker runs (04-architecture §5), with its retry policy. The worker creates the queues
+// from this table, the job wrapper reads the retry limit, and the operator console uses it to tell
+// "retrying" from "failed" and to refuse re-runs that could send twice.
+
+export interface JobDefinition {
+  retryLimit: number;
+  /** Seconds before an active job is considered stuck. */
+  expireInSeconds: number;
+  /** Cron (UTC) for system-wide schedules; per-tenant schedules live in the `schedules` table. */
+  cron?: string;
+  /** Records only failures in job_events (frequent housekeeping). */
+  quiet?: boolean;
+  /** Re-running would repeat an external side effect: the console never re-runs it (07 §4.2). */
+  noRerun?: boolean;
+}
+
+export const JOBS = {
+  'worker.heartbeat': { retryLimit: 0, expireInSeconds: 60, cron: '* * * * *', quiet: true },
+  'ops.alerts_check': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *' },
+  'eval.run': { retryLimit: 0, expireInSeconds: 3600 },
+  'approval.execute': { retryLimit: 3, expireInSeconds: 300, noRerun: true },
+} as const satisfies Record<string, JobDefinition>;
+
+export type JobName = keyof typeof JOBS;
+
+export function isJobName(name: string): name is JobName {
+  return Object.hasOwn(JOBS, name);
+}
+
+export function jobDefinition(name: string): JobDefinition | null {
+  return isJobName(name) ? JOBS[name] : null;
+}
