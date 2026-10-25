@@ -1,0 +1,182 @@
+import { DirectoryFixtureStore, ProviderSet, promptRegistry, SpendCache, type AiRuntime } from '@marsa/ai';
+import { DEFAULT_RULES } from '@marsa/core/rules';
+import { newTraceId } from '@marsa/core/trace';
+import {
+  approvalsRepo,
+  briefsRepo,
+  forTenant,
+  organizationsRepo,
+  systemContext,
+  type TenantDb,
+} from '@marsa/db';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, testDb, type TestTenant } from '@marsa/db/testing';
+import type { InternalMessage, Notifier } from '@marsa/integrations';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { handleOwnerReply, type OwnerReplyDeps } from './owner-reply';
+
+// The M8 gate, second half (11-milestones M8, D6): the owner's "approve the Al Majid quote" approves Q-1194
+// only after "Reply YES" is answered within 10 minutes, and only within the owner's limit. Recorded
+// answers for brief.parse_owner_reply; set MARSA_RECORD=1 (with GEMINI_API_KEY) to record new ones.
+
+const RECORD = process.env.MARSA_RECORD === '1';
+if (RECORD) vi.setConfig({ testTimeout: 300_000 });
+const FIXTURES = new URL('../../../fixtures/', import.meta.url).pathname;
+const db = testDb();
+afterAll(() => db.close());
+
+let now = new Date('2026-10-27T03:41:00Z'); // 07:41 Dubai
+const replies: string[] = [];
+const notifier: Notifier = {
+  notify: async (m: InternalMessage) => {
+    replies.push(m.whatsapp?.text ?? '');
+    return { emailed: [], notified: [] };
+  },
+};
+const executed: string[] = [];
+const runtime: AiRuntime = {
+  db,
+  providers: new ProviderSet(
+    {
+      AI_PROVIDER: RECORD ? 'fake' : 'gemini',
+      GEMINI_API_KEY: RECORD ? process.env.GEMINI_API_KEY : 'unused-offline',
+      AI_MODEL_FAST: process.env.AI_MODEL_FAST,
+      AI_MODEL_SMART: process.env.AI_MODEL_SMART,
+      AI_OFFLINE_MODE: !RECORD,
+      AI_FAKE_MODE: RECORD ? 'record' : 'replay',
+      GEMINI_INLINE_MAX_BYTES: 20_000_000,
+    },
+    { fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`) },
+  ),
+  registry: promptRegistry(),
+  pricing: {},
+  now: () => now,
+  sleep: async () => {},
+  spendCache: new SpendCache(0),
+};
+
+let t: TestTenant;
+let scope: TenantDb;
+let almajid: string;
+let quoteId: string;
+const deps = (): OwnerReplyDeps => ({
+  scope,
+  ai: runtime,
+  notifier,
+  rules: DEFAULT_RULES,
+  now,
+  timeZone: 'Asia/Dubai',
+  execute: async (id) => {
+    executed.push(id);
+  },
+});
+const reply = (text: string) => handleOwnerReply(deps(), { userId: t.owner.id, text });
+
+/** Q-1194 for Al Majid Trading, AED 5,816, waiting for approval; listed first in today's brief. */
+async function quoteApproval(amountMinor = 581_600): Promise<string> {
+  const { id } = await approvalsRepo.createApproval(
+    scope,
+    {
+      crewRoleKey: 'pricing_officer',
+      kind: 'send_quote',
+      title: 'Quote ready: Air DXB → FRA',
+      summary: 'Al Majid Trading · best AED 5,816',
+      payload: {
+        quoteId,
+        message: {
+          channel: 'email',
+          to: [{ email: 'hassan@almajid.example', name: 'Hassan Al Majid' }],
+          subject: 'Quote Q-1194',
+          body: 'Dear Mr. Hassan',
+        },
+      },
+      amountMinor,
+      currency: 'AED',
+      idempotencyKey: newTraceId(),
+    },
+    { rules: DEFAULT_RULES, now },
+  );
+  await briefsRepo.saveBrief(scope, {
+    forDate: '2026-10-27',
+    periodStart: new Date('2026-10-26T20:00:00Z'),
+    periodEnd: new Date('2026-10-27T03:30:00Z'),
+    recipientUserId: t.owner.id,
+    content: { decisions: [{ index: 1, approvalId: id, title: 'Al Majid quote, AED 5,816' }] },
+    textRendered: 'Good morning, Mr. Khalid',
+    aiCallId: null,
+    replace: true,
+  });
+  return id;
+}
+
+beforeAll(async () => {
+  t = await createTestTenant(db, { name: 'Bahar Freight Services' });
+  scope = forTenant(db, systemContext(t.id, newTraceId(), 'chief_of_staff'));
+  await rawDb(db)
+    .update(schema.users)
+    .set({ salutation: 'Mr. Khalid', whatsappPhone: '+971501112233' })
+    .where(eq(schema.users.id, t.owner.id));
+  almajid = (
+    await organizationsRepo.createOrganization(scope, { name: 'Al Majid Trading', kind: 'customer' })
+  ).id;
+  const [q] = await rawDb(db)
+    .insert(schema.quotes)
+    .values({ tenantId: t.id, number: 'Q-1194', customerId: almajid, status: 'pending_approval' })
+    .returning({ id: schema.quotes.id });
+  quoteId = q!.id;
+});
+
+describe('the owner approves from WhatsApp (D6)', () => {
+  it('"Approve the Al Majid quote" asks for YES first; YES within 10 minutes approves it via WhatsApp', async () => {
+    const id = await quoteApproval();
+    const asked = await reply('Approve the Al Majid quote');
+    expect(asked).toMatchObject({
+      kind: 'asked_confirmation',
+      approvalId: id,
+      reply: 'Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading.',
+    });
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('pending');
+    now = new Date('2026-10-27T03:42:00Z');
+    const done = await reply('YES');
+    expect(done).toMatchObject({ kind: 'approved', approvalId: id });
+    expect(await approvalsRepo.getApproval(scope, id)).toMatchObject({
+      status: 'approved',
+      decidedBy: t.owner.id,
+      decisionNote: 'via WhatsApp',
+    });
+    expect(executed).toEqual([id]);
+  });
+
+  it('a YES after 10 minutes approves nothing', async () => {
+    const id = await quoteApproval();
+    await reply('Approve the Al Majid quote');
+    now = new Date(now.getTime() + 11 * 60_000);
+    const late = await reply('YES');
+    expect(late.kind).not.toBe('approved');
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('pending');
+  });
+
+  it('anything but YES cancels the confirmation', async () => {
+    const id = await quoteApproval();
+    await reply('Approve the Al Majid quote');
+    expect((await reply('wait, not yet')).kind).toBe('cancelled');
+    expect((await reply('YES')).kind).not.toBe('approved');
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('pending');
+  });
+
+  it('above the owner’s limit it is refused, never asked', async () => {
+    await rawDb(db)
+      .update(schema.users)
+      .set({ approvalLimitMinor: 500_000 })
+      .where(eq(schema.users.id, t.owner.id));
+    const id = await quoteApproval(581_600);
+    const r = await reply('Approve the Al Majid quote');
+    expect(r.kind).toBe('refused');
+    expect((await approvalsRepo.getApproval(scope, id))?.status).toBe('pending');
+    await rawDb(db)
+      .update(schema.users)
+      .set({ approvalLimitMinor: null })
+      .where(eq(schema.users.id, t.owner.id));
+  });
+});

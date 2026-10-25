@@ -5,12 +5,14 @@ import {
   type MessageDraft,
 } from '@marsa/core/approval-kinds';
 import type { Clock } from '@marsa/core/clock';
+import { clockTime } from '@marsa/core/metrics';
 import {
   approvalsRepo,
   filesRepo,
   forTenant,
   inboxRepo,
   messagesRepo,
+  quotesRepo,
   systemContext,
   tenantsRepo,
   type Db,
@@ -245,6 +247,15 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         summary = `Sent “${approval.title}”`;
       }
       await approvalsRepo.markExecuted(scope, approval.id, result, await businessNow(), summary);
+      if (approval.decisionNote === 'via WhatsApp' && approval.decidedBy) {
+        await tellOwner(
+          deps,
+          scope,
+          data,
+          approval.decidedBy,
+          await doneText(scope, approval, await businessNow()),
+        );
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
       const final = error instanceof PermanentFailure || job.retryCount >= deps.retryLimit;
@@ -265,6 +276,15 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
           deps.log.warn({ event: 'approval.execute.notify_failed', err: notifyError });
         }
       }
+      if (final && approval.decisionNote === 'via WhatsApp' && approval.decidedBy) {
+        await tellOwner(
+          deps,
+          scope,
+          data,
+          approval.decidedBy,
+          `I couldn't send it: ${message} It's still waiting in Marsa.`,
+        );
+      }
       // A permanent failure is final: rethrowing would only make the queue retry a closed approval.
       if (error instanceof PermanentFailure) {
         deps.log.error({ event: 'approval.execute.failed', approvalId: approval.id, err: error });
@@ -273,4 +293,53 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
       throw error;
     }
   };
+}
+
+/**
+ * D6: the owner who approved on WhatsApp hears the outcome there, once it really happened ("Done. Quote
+ * Q-1194 was sent to Hassan Al Majid at 07:42, from quotes@khaleejcargo.ae."). Internal send (D4).
+ */
+async function tellOwner(
+  deps: ExecuteDeps,
+  scope: TenantDb,
+  data: { tenantId: string; traceId: string },
+  userId: string,
+  text: string,
+): Promise<void> {
+  try {
+    await deps.notifier.notify({
+      tenantId: data.tenantId,
+      recipients: [{ userId }],
+      channels: ['whatsapp'],
+      kind: 'system',
+      title: 'Marsa',
+      body: text,
+      whatsapp: { text, key: `executed:${data.traceId}:${scope.tenantId}` },
+      traceId: data.traceId,
+    });
+  } catch (error) {
+    deps.log.warn({ event: 'approval.execute.owner_reply_failed', err: error });
+  }
+}
+
+async function doneText(
+  scope: TenantDb,
+  approval: { kind: string; title: string; summary: string | null; payload: Record<string, unknown> },
+  at: Date,
+): Promise<string> {
+  const tz = (await tenantsRepo.getTenant(scope)).timezone;
+  const message = approval.payload.message as
+    | { to?: Array<{ email: string; name: string | null }> | string; fromMailboxId?: string | null }
+    | undefined;
+  const to = Array.isArray(message?.to) ? (message.to[0]?.name ?? message.to[0]?.email) : message?.to;
+  const from = message?.fromMailboxId
+    ? await messagesRepo.mailboxAddress(scope, message.fromMailboxId)
+    : null;
+  const when = `at ${clockTime(at, tz)}${from ? `, from ${from}` : ''}`;
+  if (approval.kind === 'send_quote' && typeof approval.payload.quoteId === 'string') {
+    const quote = await quotesRepo.getQuoteDetail(scope, approval.payload.quoteId);
+    return `Done. Quote${quote ? ` ${quote.number}` : ''} was sent to ${to ?? quote?.customerName ?? 'the customer'} ${when}.`;
+  }
+  if (approval.kind === 'post_supplier_invoice') return `Done. “${approval.title}” was posted ${when}.`;
+  return `Done. “${approval.title}” was sent${to ? ` to ${to}` : ''} ${when}.`;
 }

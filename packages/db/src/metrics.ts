@@ -3,6 +3,7 @@ import { flagCategory, moneyAtStake, toBase, type FlagCategory } from '@marsa/co
 import type { BriefFigures } from '@marsa/core/brief';
 import type { Rules } from '@marsa/core/rules';
 import { median, type Period } from '@marsa/core/metrics';
+import { ACTIVE_STAGES } from '@marsa/core/shipments';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from './scope';
@@ -14,6 +15,7 @@ import {
   jobEvents,
   quotes,
   shipmentEvents,
+  shipments,
   supplierInvoices,
   tenantCrew,
 } from './schema';
@@ -414,6 +416,22 @@ export async function briefFigures(
     flaggedMinor: checked.moneyFlaggedMinor,
     flaggedInvoices: checked.moneyFlaggedInvoices,
   };
+}
+
+/** Active shipments arriving in a period (the owner's "how many arrive tomorrow?"). */
+export async function arrivalsBetween(scope: TenantDb, period: Period): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: count() })
+    .from(shipments)
+    .where(
+      tenantWhere(
+        scope,
+        shipments.tenantId,
+        inArray(shipments.stage, ACTIVE_STAGES),
+        within(shipments.eta, period),
+      ),
+    );
+  return row?.n ?? 0;
 }
 
 export interface ActivityEntry {

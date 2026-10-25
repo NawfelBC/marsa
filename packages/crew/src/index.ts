@@ -33,3 +33,9 @@ export {
   type ScanOutcome,
 } from './shipment-controller/scan-requirements';
 export { composeAndSendBrief, type BriefOutcome, type ChiefDeps } from './chief-of-staff/brief';
+export {
+  handleOwnerReply,
+  WHATSAPP_APPROVABLE,
+  type OwnerReplyDeps,
+  type OwnerReplyOutcome,
+} from './chief-of-staff/owner-reply';

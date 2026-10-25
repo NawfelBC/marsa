@@ -109,6 +109,14 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'chief_of_staff',
   },
+  // 02 §2.16: a tenant user's WhatsApp message to the Chief of Staff (the owner's reply to the brief).
+  'brief.owner_reply': {
+    retryLimit: 3,
+    retryDelay: 20,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    crewRoleKey: 'chief_of_staff',
+  },
   // 02 §3.3: the hourly scan of missing documents (every tenant), or one shipment's when a payload names it.
   'requirements.scan': {
     retryLimit: 2,
