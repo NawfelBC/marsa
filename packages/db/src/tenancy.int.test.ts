@@ -1,10 +1,14 @@
 import { newTraceId } from '@marsa/core/trace';
-import { eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
+import { createTestTenant, createTestUser, dbErrorText, testDb, type TestTenant } from '../test/factories';
+import * as audit from './audit';
+import * as root from './index';
+import { createNotification } from './notify-store';
 import * as repos from './repos';
-import { asOperator, unwrap } from './scope';
-import { notifications, organizations, shipments, users } from './schema';
+import { asOperator, inTransaction, unwrap } from './scope';
+import { auditLog, notifications, organizations, sequences, shipments, tenantCrew, users } from './schema';
+import * as seq from './sequences';
 
 // Tenant isolation (04 §6, 10-testing §3.2): two tenants, and every exported tenant-scoped repository
 // function is called with tenant B's scope against tenant A's data. A new repository function without a
@@ -42,8 +46,16 @@ beforeAll(async () => {
   });
   aShipmentId = shipment.id;
   aShipmentRef = shipment.ref;
+  for (const t of [a, b]) {
+    await unwrap(db)
+      .insert(tenantCrew)
+      .values([
+        { tenantId: t.id, roleKey: 'operations_coordinator', enabled: true, mode: 'normal' },
+        { tenantId: t.id, roleKey: 'pricing_officer', enabled: true, mode: 'normal' },
+      ]);
+  }
   aNotificationId = (
-    await repos.notificationsRepo.createNotification(a.scope, {
+    await createNotification(a.scope, {
       userId: aStaffId,
       kind: 'system',
       title: 'Hello A',
@@ -68,8 +80,12 @@ const CASES: Record<string, Record<string, Case>> = {
     },
     mergeSettings: async () =>
       expect(repos.tenantsRepo.mergeSettings({ a: 1 }, { b: 2 })).toEqual({ a: 1, b: 2 }),
-    listCrew: async () =>
-      expect((await repos.tenantsRepo.listCrew(b.scope)).every((r) => r.tenantId === b.id)).toBe(true),
+    listCrew: async () => {
+      const ofB = await repos.tenantsRepo.listCrew(b.scope);
+      expect(ofB.length).toBeGreaterThan(0);
+      expect(ofB.every((r) => r.tenantId === b.id)).toBe(true);
+      expect((await repos.tenantsRepo.listCrew(a.scope)).every((r) => r.tenantId === a.id)).toBe(true);
+    },
     listConnections: async () => expect(await repos.tenantsRepo.listConnections(b.scope)).toEqual([]),
   },
   usersRepo: {
@@ -78,7 +94,10 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(ids).not.toContain(aStaffId);
       expect(ids).not.toContain(a.owner.id);
     },
-    getUser: async () => expect(await repos.usersRepo.getUser(b.scope, aStaffId)).toBeNull(),
+    getUser: async () => {
+      expect(await repos.usersRepo.getUser(b.scope, aStaffId)).toBeNull();
+      expect((await repos.usersRepo.getUser(a.scope, aStaffId))?.id).toBe(aStaffId);
+    },
     updateUser: async () => {
       expect(await repos.usersRepo.updateUser(b.scope, aStaffId, { name: 'Hijacked' })).toEqual({
         ok: false,
@@ -122,8 +141,10 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect(await repos.organizationsRepo.getOrganization(a.scope, org.id)).toBeNull();
     },
-    getOrganization: async () =>
-      expect(await repos.organizationsRepo.getOrganization(b.scope, aOrgId)).toBeNull(),
+    getOrganization: async () => {
+      expect(await repos.organizationsRepo.getOrganization(b.scope, aOrgId)).toBeNull();
+      expect((await repos.organizationsRepo.getOrganization(a.scope, aOrgId))?.id).toBe(aOrgId);
+    },
     listOrganizations: async () =>
       expect((await repos.organizationsRepo.listOrganizations(b.scope)).map((o) => o.id)).not.toContain(
         aOrgId,
@@ -138,12 +159,28 @@ const CASES: Record<string, Record<string, Case>> = {
     createShipment: async () => {
       const s = await repos.shipmentsRepo.createShipment(b.scope, { mode: 'road', direction: 'export' });
       expect(await repos.shipmentsRepo.getShipment(a.scope, s.id)).toBeNull();
+      // Forged references to A's rows are refused by the database (composite tenant keys, 0004).
+      for (const forged of [{ customerId: aOrgId }, { carrierId: aOrgId }, { assignedUserId: aStaffId }]) {
+        expect(
+          await dbErrorText(
+            repos.shipmentsRepo.createShipment(b.scope, { mode: 'road', direction: 'export', ...forged }),
+          ),
+        ).toMatch(/tenant_fk/);
+      }
     },
-    getShipment: async () => expect(await repos.shipmentsRepo.getShipment(b.scope, aShipmentId)).toBeNull(),
+    getShipment: async () => {
+      expect(await repos.shipmentsRepo.getShipment(b.scope, aShipmentId)).toBeNull();
+      expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.id).toBe(aShipmentId);
+    },
     getShipmentByRef: async () => {
-      const found = await repos.shipmentsRepo.getShipmentByRef(b.scope, aShipmentRef);
-      expect(found?.id).not.toBe(aShipmentId);
-      expect(found === null || found.tenantId === b.id).toBe(true);
+      // Both tenants can hold the same ref; each sees only its own.
+      const sameRef = await repos.shipmentsRepo.createShipment(b.scope, {
+        ref: aShipmentRef,
+        mode: 'sea_fcl',
+        direction: 'import',
+      });
+      expect((await repos.shipmentsRepo.getShipmentByRef(b.scope, aShipmentRef))?.id).toBe(sameRef.id);
+      expect((await repos.shipmentsRepo.getShipmentByRef(a.scope, aShipmentRef))?.id).toBe(aShipmentId);
     },
     listShipments: async () =>
       expect((await repos.shipmentsRepo.listShipments(b.scope)).map((s) => s.id)).not.toContain(aShipmentId),
@@ -153,12 +190,12 @@ const CASES: Record<string, Record<string, Case>> = {
     SHIPMENT_SEQUENCE_START: async () => expect(repos.shipmentsRepo.SHIPMENT_SEQUENCE_START).toBe(10001),
   },
   notificationsRepo: {
-    createNotification: async () =>
-      expect(
-        repos.notificationsRepo.createNotification(b.scope, { userId: aStaffId, kind: 'system', title: 'x' }),
-      ).rejects.toThrow(/not a user of this tenant/),
-    listNotifications: async () =>
-      expect(await repos.notificationsRepo.listNotifications(b.scope, aStaffId)).toEqual([]),
+    listNotifications: async () => {
+      expect(await repos.notificationsRepo.listNotifications(b.scope, aStaffId)).toEqual([]);
+      expect((await repos.notificationsRepo.listNotifications(a.scope, aStaffId)).map((n) => n.id)).toContain(
+        aNotificationId,
+      );
+    },
     countUnreadNotifications: async () =>
       expect(await repos.notificationsRepo.countUnreadNotifications(b.scope, aStaffId)).toBe(0),
     markAllNotificationsRead: async () => {
@@ -178,6 +215,64 @@ const CASES: Record<string, Record<string, Case>> = {
   },
 };
 
+// Tenant-scoped functions exported outside the repository namespaces.
+const TOP_LEVEL: Record<string, Case> = {
+  writeAudit: async () => {
+    const id = await audit.writeAudit(b.scope, { action: 'test.isolation', summary: 'B' });
+    const [row] = await unwrap(db).select().from(auditLog).where(eq(auditLog.id, id));
+    expect(row?.tenantId).toBe(b.id);
+  },
+  withAudit: async () => {
+    const id = await audit.withAudit(b.scope, { action: 'test.isolation', summary: 'B' }, async () => 'x');
+    expect(id).toBe('x');
+    const rows = await repos.auditRepo.listAudit(a.scope, { action: 'test.isolation' });
+    expect(rows).toEqual([]);
+  },
+  nextSequenceValue: async () => {
+    const first = await seq.nextSequenceValue(a.scope, 'isolation', 100);
+    expect(await seq.nextSequenceValue(b.scope, 'isolation', 100)).toBe(first);
+    expect(await seq.nextSequenceValue(a.scope, 'isolation', 100)).toBe(first + 1);
+  },
+  bumpSequenceTo: async () => {
+    await seq.bumpSequenceTo(b.scope, 'bump', 5000);
+    const rows = await unwrap(db)
+      .select()
+      .from(sequences)
+      .where(and(eq(sequences.tenantId, a.id), eq(sequences.name, 'bump')));
+    expect(rows).toEqual([]);
+  },
+  inTransaction: async () => {
+    const seen = await inTransaction(b.scope, async (tx) => tx.tenantId);
+    expect(seen).toBe(b.id);
+  },
+  createNotification: async () =>
+    expect(createNotification(b.scope, { userId: aStaffId, kind: 'system', title: 'x' })).rejects.toThrow(
+      /not a user of this tenant/,
+    ),
+};
+
+/** Root exports that take no tenant scope (handles, auth, passwords, system jobs). */
+const NOT_TENANT_SCOPED = [
+  'asOperator',
+  'asSystem',
+  'authRepo',
+  'connect',
+  'forTenant',
+  'hashPassword',
+  'hashToken',
+  'heartbeatsTableExists',
+  'latestHeartbeat',
+  'newToken',
+  'opsRepo',
+  'PASSWORD_MIN_LENGTH',
+  'passwordProblems',
+  'pruneHeartbeats',
+  'recordHeartbeat',
+  'systemContext',
+  'verifyPassword',
+  'writeSystemAudit',
+];
+
 const TENANT_SCOPED = [
   'tenantsRepo',
   'usersRepo',
@@ -193,6 +288,13 @@ describe('tenant isolation', () => {
       expect(Object.keys(CASES[name] ?? {}).sort(), name).toEqual(Object.keys(repos[name]).sort());
     }
   });
+
+  it('classifies every root export of @marsa/db as covered or not tenant-scoped', () => {
+    const covered = new Set([...TENANT_SCOPED, ...Object.keys(TOP_LEVEL), ...NOT_TENANT_SCOPED]);
+    expect(Object.keys(root).filter((name) => !covered.has(name))).toEqual([]);
+  });
+
+  for (const [fn, run] of Object.entries(TOP_LEVEL)) it(`${fn} never crosses tenants`, run);
 
   for (const [repoName, cases] of Object.entries(CASES)) {
     for (const [fn, run] of Object.entries(cases)) {
@@ -211,6 +313,26 @@ describe('tenant isolation', () => {
       .from(shipments)
       .where(eq(shipments.tenantId, b.id));
     expect(shipmentsOfB.every((s) => s.tenantId === b.id)).toBe(true);
+  });
+
+  it('every foreign key between tenant tables has its composite tenant twin (0004)', async () => {
+    // Columns that may hold an operator (a user without a tenant).
+    const exempt = new Set(['approvals.decided_by_operator_id']);
+    const result = await unwrap(db).execute(sql`
+      select c.conrelid::regclass::text as tbl, a.attname as col, c.confrelid::regclass::text as ref
+      from pg_constraint c
+      join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+      join pg_attribute t on t.attrelid = c.conrelid and t.attname = 'tenant_id' and t.attnotnull
+      where c.contype = 'f' and array_length(c.conkey, 1) = 1 and c.confrelid <> 'tenants'::regclass
+        and exists (select 1 from pg_attribute r where r.attrelid = c.confrelid and r.attname = 'tenant_id')
+        and not exists (
+          select 1 from pg_constraint twin
+          where twin.contype = 'f' and twin.conrelid = c.conrelid and twin.confrelid = c.confrelid
+            and array_length(twin.conkey, 1) = 2 and c.conkey[1] = any(twin.conkey))`);
+    const missing = (result.rows as Array<{ tbl: string; col: string; ref: string }>)
+      .map((r) => `${r.tbl}.${r.col}`)
+      .filter((name) => !exempt.has(name));
+    expect(missing).toEqual([]);
   });
 
   it('operator access requires the operator role', async () => {

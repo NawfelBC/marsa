@@ -5,10 +5,10 @@ import { useActionState } from 'react';
 import { AuthNotice } from '../_components/auth-card';
 import { loginAction, type LoginState } from './actions';
 
-export function LoginForm({ next, initialEmail }: { next: string; initialEmail: string }) {
+export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {
     error: null,
-    email: initialEmail,
+    email: '',
   });
   return (
     <form action={action} className="m-stack" style={{ gap: 14 }} noValidate>

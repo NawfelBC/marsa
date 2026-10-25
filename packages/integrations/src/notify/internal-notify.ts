@@ -1,5 +1,6 @@
 import type { NotificationKind } from '@marsa/core/enums';
-import { asSystem, authRepo, forTenant, notificationsRepo, type Db } from '@marsa/db';
+import { asSystem, authRepo, forTenant, type Db } from '@marsa/db';
+import { createNotification } from '@marsa/db/notify-store';
 import type { Logger } from '@marsa/observability';
 import { renderSystemEmail, type SystemEmailContent } from '../mailer/template';
 import type { SystemMailer } from '../mailer/types';
@@ -110,7 +111,7 @@ export async function internalNotify(deps: NotifyDeps, message: InternalMessage)
   );
   for (const r of resolved) {
     if (message.channels.includes('in_app') && r.kind === 'user' && r.tenantId) {
-      await notificationsRepo.createNotification(
+      await createNotification(
         forTenant(deps.db, {
           tenantId: r.tenantId,
           traceId: message.traceId,

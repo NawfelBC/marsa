@@ -90,6 +90,8 @@ describe('RulesSchema defaults (02 §2.2)', () => {
     [{ collections: { cadenceDaysOverdue: [10, 3] } }, 'collections.cadenceDaysOverdue'],
     [{ invoices: { flagDifferencesAboveMinor: 12.5 } }, 'invoices.flagDifferencesAboveMinor'],
     [{ operator: { whatsappSupportNumber: '0501234567' } }, 'operator.whatsappSupportNumber'],
+    [{ pricing: { defaultMarkupPrcent: 5 } }, 'pricing.defaultMarkupPrcent'],
+    [{ pricng: { defaultMarkupPercent: 5 } }, 'pricng'],
   ])('rejects %j with a field error at %s', (input, path) => {
     const result = parseRules(input);
     expect(result.ok).toBe(false);

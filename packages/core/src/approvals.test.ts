@@ -18,6 +18,8 @@ describe('requiredRoleFor', () => {
     ['post_supplier_invoice', 10_000_001, false, 'owner'],
     ['bill_unbilled_cost', 60_000, false, 'staff'],
     ['bill_unbilled_cost', 500_001, false, 'manager'],
+    ['send_quote', null, false, 'owner'], // amount unknown: the highest level
+    ['post_supplier_invoice', null, false, 'owner'],
     ['submit_tender', null, false, 'manager'],
     ['send_chase', null, false, 'staff'],
     ['resolve_mismatch', null, false, 'staff'],

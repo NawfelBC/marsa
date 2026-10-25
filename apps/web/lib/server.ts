@@ -1,7 +1,7 @@
 import 'server-only';
 import { systemClock, type Clock } from '@marsa/core/clock';
 import { connect, type Db } from '@marsa/db';
-import { createSystemMailer, type SystemMailer } from '@marsa/integrations';
+import { createNotifier, type Notifier } from '@marsa/integrations';
 import { env } from './env';
 import { logger } from './logger';
 
@@ -10,7 +10,7 @@ import { logger } from './logger';
 
 interface Services {
   db: Db;
-  mailer: SystemMailer;
+  notifier: Notifier;
 }
 
 const globalForServices = globalThis as unknown as { __marsaServices?: Services };
@@ -18,9 +18,10 @@ const globalForServices = globalThis as unknown as { __marsaServices?: Services 
 function services(): Services {
   if (!globalForServices.__marsaServices) {
     const e = env();
+    const database = connect(e.DATABASE_URL, { max: 10, applicationName: 'marsa-web' });
     globalForServices.__marsaServices = {
-      db: connect(e.DATABASE_URL, { max: 10, applicationName: 'marsa-web' }),
-      mailer: createSystemMailer(e),
+      db: database,
+      notifier: createNotifier({ db: database, env: e, log: logger() }),
     };
   }
   return globalForServices.__marsaServices;
@@ -30,8 +31,9 @@ export function db(): Db {
   return services().db;
 }
 
-export function mailer(): SystemMailer {
-  return services().mailer;
+/** internalNotify bound to the app's services (D4): the only way the web app sends anything. */
+export function notifier(): Notifier {
+  return services().notifier;
 }
 
 export const clock: Clock = systemClock;

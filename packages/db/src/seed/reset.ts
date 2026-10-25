@@ -56,8 +56,16 @@ const ORDER: TenantTable[] = [
   s.errorEvents,
 ] as unknown as TenantTable[];
 
-/** Must run inside a transaction. Leaves the tenant row itself in place. */
+/**
+ * Must run inside a transaction. Leaves the tenant row itself in place. Refuses any tenant that is not a
+ * demo tenant (the audit trigger refuses those rows too).
+ */
 export async function deleteTenantData(tx: Database, tenantId: string): Promise<void> {
+  const [tenant] = await tx
+    .select({ isDemo: s.tenants.isDemo })
+    .from(s.tenants)
+    .where(eq(s.tenants.id, tenantId));
+  if (!tenant?.isDemo) throw new Error('deleteTenantData only clears demo tenants');
   await tx.execute(
     sql`delete from eval_results where run_id in (select id from eval_runs where tenant_id = ${tenantId})`,
   );

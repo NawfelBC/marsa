@@ -6,10 +6,10 @@ import {
   type Rules,
   type SettingsChange,
 } from '@marsa/core/rules';
-import { eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { unwrap, type TenantDb } from '../scope';
-import { connections, tenantCrew, tenants } from '../schema';
+import { connections, tenantCrew, tenants, users } from '../schema';
 
 export type Tenant = typeof tenants.$inferSelect;
 
@@ -19,10 +19,35 @@ export async function getTenant(scope: TenantDb): Promise<Tenant> {
   return rows[0];
 }
 
+async function activeOwnerIds(scope: TenantDb): Promise<string[]> {
+  const rows = await unwrap(scope)
+    .select({ id: users.id })
+    .from(users)
+    .where(and(eq(users.tenantId, scope.tenantId), eq(users.role, 'owner'), eq(users.isActive, true)))
+    .orderBy(asc(users.createdAt));
+  return rows.map((r) => r.id);
+}
+
+/**
+ * Stored overrides plus the defaults that come from the tenant itself: timezone and currency from the
+ * tenant row (its one source of truth), and the morning brief going to the owner (02 §2.2) until someone
+ * picks recipients.
+ */
+function withTenantDefaults(settings: unknown, tenant: Tenant, ownerIds: string[]): Record<string, unknown> {
+  const stored = isPlainObject(settings) ? settings : {};
+  return mergeSettings(
+    {
+      general: { timezone: tenant.timezone, currency: tenant.currency },
+      brief: { recipients: ownerIds.slice(0, 1) },
+    },
+    stored,
+  ) as Record<string, unknown>;
+}
+
 /** The tenant's rules with defaults applied, read fresh every time (no cache longer than one job). */
 export async function getRules(scope: TenantDb): Promise<Rules> {
   const tenant = await getTenant(scope);
-  const parsed = parseRules(tenant.settings);
+  const parsed = parseRules(withTenantDefaults(tenant.settings, tenant, await activeOwnerIds(scope)));
   if (!parsed.ok)
     throw new Error(
       `Stored settings for tenant ${scope.tenantId} are invalid: ${JSON.stringify(parsed.errors)}`,
@@ -55,12 +80,15 @@ export async function updateSettings(
   patch: Record<string, unknown>,
 ): Promise<UpdateSettingsResult> {
   const tenant = await getTenant(scope);
-  const before = parseRules(tenant.settings);
+  const owners = await activeOwnerIds(scope);
+  const before = parseRules(withTenantDefaults(tenant.settings, tenant, owners));
   if (!before.ok) throw new Error('Stored settings are invalid');
   const merged = mergeSettings(tenant.settings, patch) as Record<string, unknown>;
-  const after = parseRules(merged);
+  const after = parseRules(withTenantDefaults(merged, tenant, owners));
   if (!after.ok) return after;
   const changes = diffSettings(before.rules, after.rules);
+  // Nothing changed: nothing to save and nothing to record.
+  if (changes.length === 0) return { ok: true, rules: after.rules, changes };
   const isOperator = scope.ctx.actor.type === 'operator' || Boolean(scope.ctx.actor.operatorId);
   const forbidden = isOperator ? [] : changes.filter((c) => isOperatorOnlyPath(c.path));
   if (forbidden.length > 0) {
@@ -79,7 +107,14 @@ export async function updateSettings(
       details: { changes },
     },
     async (tx) => {
-      await unwrap(tx).update(tenants).set({ settings: merged }).where(eq(tenants.id, scope.tenantId));
+      await unwrap(tx)
+        .update(tenants)
+        .set({
+          settings: merged,
+          timezone: after.rules.general.timezone,
+          currency: after.rules.general.currency,
+        })
+        .where(eq(tenants.id, scope.tenantId));
     },
   );
   return { ok: true, rules: after.rules, changes };

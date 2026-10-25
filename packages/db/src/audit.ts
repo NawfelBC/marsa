@@ -68,6 +68,7 @@ export async function writeSystemAudit(
     ip?: string | null;
   },
 ): Promise<string> {
+  // cross-tenant: system events (sign-in, operator actions) are recorded before or outside a tenant scope.
   const [row] = await unwrap(system)
     .insert(auditLog)
     .values({

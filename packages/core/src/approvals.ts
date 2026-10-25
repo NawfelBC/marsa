@@ -25,9 +25,16 @@ export function requiredRoleFor(input: LimitInput, rules: Rules): ClientRole {
     input.kind === 'bill_unbilled_cost'
   ) {
     const limit = limits[input.kind];
-    const amount = input.amountMinor ?? 0;
+    const amount = input.amountMinor;
+    // An amount-based approval whose amount is unknown needs the highest level, never the lowest.
     required =
-      amount <= limit.staffMaxMinor ? 'staff' : amount <= limit.managerMaxMinor ? 'manager' : 'owner';
+      amount === null
+        ? 'owner'
+        : amount <= limit.staffMaxMinor
+          ? 'staff'
+          : amount <= limit.managerMaxMinor
+            ? 'manager'
+            : 'owner';
   }
   if (input.kind === 'send_quote' && input.belowMarginFloor) {
     required = maxRole(required, rules.approvals.belowMinimumMarginRequires);
@@ -77,7 +84,8 @@ export function canDecide(decider: Decider, input: LimitInput, rules: Rules): De
         needs: roleRule,
       };
     }
-    if ((input.amountMinor ?? 0) <= decider.approvalLimitMinor) return { allowed: true };
+    if (input.amountMinor !== null && input.amountMinor <= decider.approvalLimitMinor)
+      return { allowed: true };
     return {
       allowed: false,
       reason: `Above your approval limit. Needs ${ROLE_NAME[required]}.`,

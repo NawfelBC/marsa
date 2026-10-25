@@ -21,6 +21,12 @@ const anchor = anchorArg
   ? parseAnchor(anchorArg, DEMO_TENANT.timezone)
   : anchorFromInstant(new Date(), DEMO_TENANT.timezone, { workingDay: !args.includes('--no-working-day') });
 
+// The seed wipes the demo tenant and resets the operator's password: never on a production database.
+if (env.APP_ENV === 'production') {
+  log.fatal({ event: 'db.seed.failed' }, 'The demo seed never runs with APP_ENV=production.');
+  process.exit(1);
+}
+
 if (!env.DEMO_PASSWORD) {
   log.fatal(
     { event: 'db.seed.failed' },

@@ -114,6 +114,11 @@ export function systemContext(
   };
 }
 
+/** The same handle kind bound to another drizzle instance (a transaction). Internal to packages/db. */
+export function rewrap<T extends SystemDb | OperatorDb>(handle: T, database: Database): T {
+  return wrap({ ...handle } as T, database);
+}
+
 /** Runs `fn` in one transaction with a scope bound to it. */
 export async function inTransaction<T>(scope: TenantDb, fn: (tx: TenantDb) => Promise<T>): Promise<T> {
   return unwrap(scope).transaction(async (tx) =>

@@ -55,8 +55,9 @@ export interface ShipmentInput {
 export const SHIPMENT_SEQUENCE_START = 10001;
 
 export async function createShipment(scope: TenantDb, input: ShipmentInput): Promise<Shipment> {
+  // Stored uppercase, the form getShipmentByRef looks up.
   const ref =
-    input.ref ??
+    input.ref?.trim().toUpperCase() ??
     `${(await getTenant(scope)).refPrefix}-${await nextSequenceValue(scope, 'shipment', SHIPMENT_SEQUENCE_START)}`;
   const containers = input.containers ?? [];
   const refsNormalized = [

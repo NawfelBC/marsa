@@ -6,7 +6,8 @@ import { writeAudit } from './audit';
 import { hashPassword, newToken, verifyPassword } from './passwords';
 import { authRepo, auditRepo, tenantsRepo, usersRepo } from './repos';
 import { asSystem, forTenant, unwrap } from './scope';
-import { approvals, auditLog, users } from './schema';
+import { approvals, auditLog, tenants, users } from './schema';
+import { deleteTenantData } from './seed';
 import { nextSequenceValue } from './sequences';
 
 const db = testDb();
@@ -69,6 +70,36 @@ describe('settings (02 §2.2)', () => {
     expect((await tenantsRepo.updateSettings(asOp, { invoices: { fx: { rates: { USD: 3.7 } } } })).ok).toBe(
       true,
     );
+  });
+
+  it('unknown keys save nothing, and a save that changes nothing writes no audit entry', async () => {
+    const t = await createTestTenant(db);
+    const typo = await tenantsRepo.updateSettings(t.scope, { pricing: { defaultMarkupPrcent: -5 } });
+    expect(typo.ok).toBe(false);
+    if (!typo.ok) expect(typo.errors.map((e) => e.path)).toEqual(['pricing.defaultMarkupPrcent']);
+    const same = await tenantsRepo.updateSettings(t.scope, { pricing: { defaultMarkupPercent: 14 } });
+    expect(same).toMatchObject({ ok: true, changes: [] });
+    expect(await auditRows(t.id, 'settings.updated')).toHaveLength(0);
+    const [row] = await unwrap(db)
+      .select({ settings: tenants.settings })
+      .from(tenants)
+      .where(eq(tenants.id, t.id));
+    expect(row?.settings).toEqual({});
+  });
+
+  it('the brief goes to the owner until recipients are chosen; timezone follows the tenant row', async () => {
+    const t = await createTestTenant(db);
+    const rules = await tenantsRepo.getRules(t.scope);
+    expect(rules.brief.recipients).toEqual([t.owner.id]);
+    expect(rules.general.timezone).toBe('Asia/Dubai');
+    await tenantsRepo.updateSettings(t.scope, { general: { timezone: 'Asia/Riyadh' } });
+    const [row] = await unwrap(db)
+      .select({ timezone: tenants.timezone })
+      .from(tenants)
+      .where(eq(tenants.id, t.id));
+    expect(row?.timezone).toBe('Asia/Riyadh');
+    await tenantsRepo.updateSettings(t.scope, { brief: { recipients: [] } });
+    expect((await tenantsRepo.getRules(t.scope)).brief.recipients).toEqual([]);
   });
 
   it('the next read uses the new values (no stale cache)', async () => {
@@ -191,10 +222,88 @@ describe('invites and password reset (02 §2.1)', () => {
     );
     if (!invite.ok) throw new Error('invite failed');
     await usersRepo.setUserActive(t.scope, invite.userId, false);
+    // Deactivation revokes outstanding links, so reactivating does not bring them back.
     expect(await authRepo.inspectUserToken(asSystem(db), 'invite', invite.rawToken, new Date())).toEqual({
       ok: false,
-      problem: 'inactive',
+      problem: 'used',
     });
+    await usersRepo.setUserActive(t.scope, invite.userId, true);
+    expect(await authRepo.inspectUserToken(asSystem(db), 'invite', invite.rawToken, new Date())).toEqual({
+      ok: false,
+      problem: 'used',
+    });
+  });
+
+  it('using one link revokes every other outstanding link of the user', async () => {
+    const t = await createTestTenant(db);
+    const invite = await usersRepo.inviteUser(
+      t.scope,
+      { email: `both-${Date.now()}@test.marsa`, name: 'Both Links', role: 'staff', department: null },
+      new Date(),
+    );
+    if (!invite.ok) throw new Error('invite failed');
+    const system = asSystem(db);
+    const reset = newToken();
+    await authRepo.createUserToken(system, {
+      userId: invite.userId,
+      tenantId: t.id,
+      purpose: 'password_reset',
+      tokenHash: reset.hash,
+      expiresAt: new Date(Date.now() + 3600_000),
+      createdBy: null,
+    });
+    const used = await authRepo.consumeTokenAndSetPassword(system, {
+      purpose: 'password_reset',
+      raw: reset.raw,
+      passwordHash: await hashPassword('reset-password-123'),
+      now: new Date(),
+    });
+    expect(used.ok).toBe(true);
+    // The old invite link can no longer set a password.
+    expect(
+      await authRepo.consumeTokenAndSetPassword(system, {
+        purpose: 'invite',
+        raw: invite.rawToken,
+        passwordHash: await hashPassword('hijack-password-123'),
+        now: new Date(),
+      }),
+    ).toEqual({ ok: false, problem: 'used' });
+  });
+
+  it('an invite link is dead once the user has a password, even if unused', async () => {
+    const t = await createTestTenant(db);
+    const invite = await usersRepo.inviteUser(
+      t.scope,
+      { email: `pw-${Date.now()}@test.marsa`, name: 'Has Password', role: 'staff', department: null },
+      new Date(),
+    );
+    if (!invite.ok) throw new Error('invite failed');
+    await unwrap(db)
+      .update(users)
+      .set({ passwordHash: await hashPassword('set-elsewhere-123') })
+      .where(eq(users.id, invite.userId));
+    expect(await authRepo.inspectUserToken(asSystem(db), 'invite', invite.rawToken, new Date())).toEqual({
+      ok: false,
+      problem: 'used',
+    });
+  });
+
+  it('counts recent reset links for the rate limit', async () => {
+    const t = await createTestTenant(db);
+    const system = asSystem(db);
+    for (let i = 0; i < 2; i++) {
+      await authRepo.createUserToken(system, {
+        userId: t.owner.id,
+        tenantId: t.id,
+        purpose: 'password_reset',
+        tokenHash: newToken().hash,
+        expiresAt: new Date(Date.now() + 3600_000),
+        createdBy: null,
+      });
+    }
+    const since = new Date(Date.now() - 3600_000);
+    expect(await authRepo.countTokensSince(system, t.owner.id, 'password_reset', since)).toBe(2);
+    expect(await authRepo.countTokensSince(system, t.owner.id, 'invite', since)).toBe(0);
   });
 
   it('refuses inviting an email that already exists (case-insensitive)', async () => {
@@ -204,7 +313,16 @@ describe('invites and password reset (02 §2.1)', () => {
       { email: t.owner.email.toUpperCase(), name: 'Dup', role: 'staff', department: null },
       new Date(),
     );
-    expect(result).toEqual({ ok: false, error: 'email_taken' });
+    expect(result).toEqual({ ok: false, error: 'on_team' });
+    // An account in another tenant is reported without saying where it lives.
+    const other = await createTestTenant(db);
+    expect(
+      await usersRepo.inviteUser(
+        other.scope,
+        { email: t.owner.email, name: 'Dup', role: 'staff', department: null },
+        new Date(),
+      ),
+    ).toEqual({ ok: false, error: 'email_unavailable' });
   });
 });
 
@@ -244,6 +362,33 @@ describe('team rules', () => {
       error: 'last_owner',
     });
   });
+
+  it('two owners removing each other at the same moment still leave one active owner', async () => {
+    for (let run = 0; run < 10; run++) {
+      const t = await createTestTenant(db);
+      const second = await createTestUser(db, t.id, { role: 'owner' });
+      const results = await Promise.all([
+        usersRepo.setUserActive(t.scope, second.id, false),
+        usersRepo.updateUser(t.scopeFor(second.id), t.owner.id, { role: 'manager' }),
+      ]);
+      expect(results.filter((r) => r.ok)).toHaveLength(1);
+      const owners = await unwrap(db)
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.tenantId, t.id), eq(users.role, 'owner'), eq(users.isActive, true)));
+      expect(owners).toHaveLength(1);
+    }
+  });
+
+  it('the user.updated entry records only the changed fields, before and after', async () => {
+    const t = await createTestTenant(db);
+    const staff = await createTestUser(db, t.id, { role: 'staff', department: 'sales' });
+    await usersRepo.updateUser(t.scope, staff.id, { role: 'manager', department: 'sales' });
+    const [row] = await auditRows(t.id, 'user.updated');
+    expect(row?.details).toEqual({ changes: { role: { from: 'staff', to: 'manager' } } });
+    expect(await usersRepo.updateUser(t.scope, staff.id, { role: 'manager' })).toEqual({ ok: true });
+    expect(await auditRows(t.id, 'user.updated')).toHaveLength(1);
+  });
 });
 
 describe('login attempts', () => {
@@ -259,6 +404,32 @@ describe('login attempts', () => {
     await authRepo.recordLoginAttempt(system, { email, ip: null, succeeded: true });
     expect(await authRepo.countFailedLogins(system, email, new Date(Date.now() - 15 * 60_000))).toBe(3);
     expect(await authRepo.countFailedLogins(system, email, new Date(Date.now() + 1000))).toBe(0);
+  });
+
+  it('serialises attempts for one email, so parallel attempts each see the ones before them', async () => {
+    const system = asSystem(db);
+    const email = `parallel-${Date.now()}@test.marsa`;
+    const since = new Date(Date.now() - 60_000);
+    const seen = await Promise.all(
+      Array.from({ length: 8 }, () =>
+        authRepo.withLoginLock(system, email, async (locked) => {
+          const before = await authRepo.countFailedLogins(locked, email, since);
+          await authRepo.recordLoginAttempt(locked, { email, ip: null, succeeded: false });
+          return before;
+        }),
+      ),
+    );
+    expect(seen.sort((x, y) => x - y)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  });
+});
+
+describe('Microsoft Entra link', () => {
+  it('binds the first oid and refuses a different one later', async () => {
+    const t = await createTestTenant(db);
+    const system = asSystem(db);
+    expect(await authRepo.linkEntraAccount(system, t.owner.id, 'oid-real')).toBe('linked');
+    expect(await authRepo.linkEntraAccount(system, t.owner.id, 'oid-real')).toBe('matches');
+    expect(await authRepo.linkEntraAccount(system, t.owner.id, 'oid-attacker')).toBe('mismatch');
   });
 });
 
@@ -285,8 +456,23 @@ describe('audit log', () => {
     expect(await dbErrorText(unwrap(db).execute(sql`truncate audit_log`))).toMatch(/append-only/);
   });
 
-  it('only a transaction that opts in (demo reset) may delete rows', async () => {
+  it('even with the opt-in, rows of a non-demo tenant cannot be deleted', async () => {
     const t = await createTestTenant(db);
+    const id = await writeAudit(t.scope, { action: 'test.real_client', summary: 'test' });
+    const error = await dbErrorText(
+      unwrap(db).transaction(async (tx) => {
+        await tx.execute(sql`set local marsa.allow_audit_delete = 'on'`);
+        await tx.delete(auditLog).where(eq(auditLog.id, id));
+      }),
+    );
+    expect(error).toMatch(/append-only/);
+    expect(await dbErrorText(unwrap(db).transaction((tx) => deleteTenantData(tx as never, t.id)))).toMatch(
+      /only clears demo tenants/,
+    );
+  });
+
+  it('only a transaction that opts in (demo reset) may delete rows', async () => {
+    const t = await createTestTenant(db, { isDemo: true });
     const id = await writeAudit(t.scope, { action: 'test.demo_reset', summary: 'test' });
     await unwrap(db).transaction(async (tx) => {
       await tx.execute(sql`set local marsa.allow_audit_delete = 'on'`);

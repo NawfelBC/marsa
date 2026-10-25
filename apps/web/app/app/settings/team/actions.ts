@@ -9,6 +9,7 @@ import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { appUrl, notify } from '@/lib/notify';
+import { tracedAction } from '@/lib/request-context';
 import { clock, logger } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
@@ -71,44 +72,51 @@ async function sendInviteEmail(input: {
   });
 }
 
-export async function inviteUserAction(_previous: TeamFormState, formData: FormData): Promise<TeamFormState> {
-  const { user, scope } = await requireTeamManager();
-  const parsed = InviteInput.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ok: false, message: null, fieldErrors: fieldErrors(parsed.error) };
-  const result = await usersRepo.inviteUser(scope, parsed.data, clock.now());
-  if (!result.ok) {
-    return {
-      ok: false,
-      message: null,
-      fieldErrors: {
-        email: 'This email already has a Marsa account. Ask your operator if it needs to move.',
-      },
-    };
-  }
-  try {
-    await sendInviteEmail({
-      userId: result.userId,
-      tenantId: scope.tenantId,
-      name: parsed.data.name,
-      inviterName: user.name,
-      tenantName: user.tenantName ?? 'your company',
-      rawToken: result.rawToken,
-    });
-  } catch (err) {
-    logger().error({ event: 'team.invite_email_failed', err });
+export const inviteUserAction = tracedAction(
+  async (_previous: TeamFormState, formData: FormData): Promise<TeamFormState> => {
+    const { user, scope } = await requireTeamManager();
+    const parsed = InviteInput.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { ok: false, message: null, fieldErrors: fieldErrors(parsed.error) };
+    const result = await usersRepo.inviteUser(scope, parsed.data, clock.now());
+    if (!result.ok) {
+      return {
+        ok: false,
+        message: null,
+        fieldErrors: {
+          email:
+            result.error === 'on_team'
+              ? 'This person is already on your team.'
+              : "This email can't be invited. Ask your operator for help.",
+        },
+      };
+    }
+    try {
+      await sendInviteEmail({
+        userId: result.userId,
+        tenantId: scope.tenantId,
+        name: parsed.data.name,
+        inviterName: user.name,
+        tenantName: user.tenantName ?? 'your company',
+        rawToken: result.rawToken,
+      });
+    } catch (err) {
+      logger().error({ event: 'team.invite_email_failed', err });
+      revalidatePath('/app/settings/team');
+      return {
+        ok: false,
+        message: `${parsed.data.name} was added, but the invite email could not be sent. Use "Resend invite".`,
+      };
+    }
     revalidatePath('/app/settings/team');
-    return {
-      ok: false,
-      message: `${parsed.data.name} was added, but the invite email could not be sent. Use "Resend invite".`,
-    };
-  }
-  revalidatePath('/app/settings/team');
-  return { ok: true, message: `Invite sent to ${parsed.data.email}.` };
-}
+    return { ok: true, message: `Invite sent to ${parsed.data.email}.` };
+  },
+);
 
-export async function resendInviteAction(formData: FormData): Promise<void> {
+export const resendInviteAction = tracedAction(async (formData: FormData): Promise<void> => {
   const { user, scope } = await requireTeamManager();
-  const userId = z.uuid().parse(formData.get('userId'));
+  const parsedId = z.uuid().safeParse(formData.get('userId'));
+  if (!parsedId.success) notFound();
+  const userId = parsedId.data;
   const member = await usersRepo.getUser(scope, userId);
   if (!member) notFound();
   const reissued = await usersRepo.reissueInvite(scope, userId, clock.now());
@@ -123,7 +131,7 @@ export async function resendInviteAction(formData: FormData): Promise<void> {
     });
   }
   revalidatePath('/app/settings/team');
-}
+});
 
 const UpdateInput = z.object({
   userId: z.uuid(),
@@ -142,60 +150,64 @@ const UpdateInput = z.object({
     ),
 });
 
-export async function updateUserAction(_previous: TeamFormState, formData: FormData): Promise<TeamFormState> {
-  const { scope } = await requireTeamManager();
-  const parsed = UpdateInput.safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return { ok: false, message: null, fieldErrors: fieldErrors(parsed.error) };
-  let approvalLimitMinor: number | null = null;
-  if (parsed.data.approvalLimit !== '') {
-    approvalLimitMinor = parseMoneyToMinor(parsed.data.approvalLimit, 'AED');
-    if (approvalLimitMinor === null || approvalLimitMinor < 0) {
+export const updateUserAction = tracedAction(
+  async (_previous: TeamFormState, formData: FormData): Promise<TeamFormState> => {
+    const { scope } = await requireTeamManager();
+    const parsed = UpdateInput.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { ok: false, message: null, fieldErrors: fieldErrors(parsed.error) };
+    let approvalLimitMinor: number | null = null;
+    if (parsed.data.approvalLimit !== '') {
+      approvalLimitMinor = parseMoneyToMinor(parsed.data.approvalLimit, 'AED');
+      if (approvalLimitMinor === null || approvalLimitMinor < 0) {
+        return {
+          ok: false,
+          message: null,
+          fieldErrors: {
+            approvalLimit: 'Enter an amount in AED, like 50,000, or leave empty for the role default.',
+          },
+        };
+      }
+    }
+    const result = await usersRepo.updateUser(scope, parsed.data.userId, {
+      role: parsed.data.role,
+      department: parsed.data.department,
+      approvalLimitMinor,
+      whatsappPhone: parsed.data.whatsappPhone,
+    });
+    if (!result.ok) {
       return {
         ok: false,
-        message: null,
-        fieldErrors: {
-          approvalLimit: 'Enter an amount in AED, like 50,000, or leave empty for the role default.',
-        },
+        message:
+          result.error === 'last_owner'
+            ? 'The company needs at least one active owner.'
+            : 'This person is no longer on the team.',
       };
     }
-  }
-  const result = await usersRepo.updateUser(scope, parsed.data.userId, {
-    role: parsed.data.role,
-    department: parsed.data.department,
-    approvalLimitMinor,
-    whatsappPhone: parsed.data.whatsappPhone,
-  });
-  if (!result.ok) {
-    return {
-      ok: false,
-      message:
-        result.error === 'last_owner'
-          ? 'The company needs at least one active owner.'
-          : 'This person is no longer on the team.',
-    };
-  }
-  revalidatePath('/app/settings/team');
-  return { ok: true, message: 'Saved.' };
-}
+    revalidatePath('/app/settings/team');
+    return { ok: true, message: 'Saved.' };
+  },
+);
 
-export async function setUserActiveAction(
-  _previous: TeamFormState,
-  formData: FormData,
-): Promise<TeamFormState> {
-  const { user, scope } = await requireTeamManager();
-  const userId = z.uuid().parse(formData.get('userId'));
-  const active = formData.get('active') === 'true';
-  if (!active && userId === user.id) return { ok: false, message: "You can't deactivate your own account." };
-  const result = await usersRepo.setUserActive(scope, userId, active);
-  if (!result.ok) {
-    return {
-      ok: false,
-      message:
-        result.error === 'last_owner'
-          ? 'The company needs at least one active owner.'
-          : 'This person is no longer on the team.',
-    };
-  }
-  revalidatePath('/app/settings/team');
-  return { ok: true, message: active ? 'Reactivated.' : 'Deactivated. They are signed out everywhere.' };
-}
+export const setUserActiveAction = tracedAction(
+  async (_previous: TeamFormState, formData: FormData): Promise<TeamFormState> => {
+    const { user, scope } = await requireTeamManager();
+    const parsedId = z.uuid().safeParse(formData.get('userId'));
+    if (!parsedId.success) notFound();
+    const userId = parsedId.data;
+    const active = formData.get('active') === 'true';
+    if (!active && userId === user.id)
+      return { ok: false, message: "You can't deactivate your own account." };
+    const result = await usersRepo.setUserActive(scope, userId, active);
+    if (!result.ok) {
+      return {
+        ok: false,
+        message:
+          result.error === 'last_owner'
+            ? 'The company needs at least one active owner.'
+            : 'This person is no longer on the team.',
+      };
+    }
+    revalidatePath('/app/settings/team');
+    return { ok: true, message: active ? 'Reactivated.' : 'Deactivated. They are signed out everywhere.' };
+  },
+);

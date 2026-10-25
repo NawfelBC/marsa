@@ -1,6 +1,6 @@
 import type { ClientRole, Department } from '@marsa/core/enums';
 import { normalizeEmail } from '@marsa/core/names';
-import { and, asc, count, eq, ne, sql } from 'drizzle-orm';
+import { asc, count, eq, isNull, ne, sql } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { newToken } from '../passwords';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -52,7 +52,8 @@ export interface InviteInput {
 }
 
 export type InviteResult =
-  { ok: true; userId: string; rawToken: string; expiresAt: Date } | { ok: false; error: 'email_taken' };
+  | { ok: true; userId: string; rawToken: string; expiresAt: Date }
+  | { ok: false; error: 'on_team' | 'email_unavailable' };
 
 /**
  * Creates the user (no password yet) and a 7-day invite token. The caller emails the raw token through
@@ -60,12 +61,18 @@ export type InviteResult =
  */
 export async function inviteUser(scope: TenantDb, input: InviteInput, now: Date): Promise<InviteResult> {
   const email = normalizeEmail(input.email);
+  // cross-tenant: emails are unique across Marsa, so the check spans every tenant (nothing is returned
+  // but whether it is this tenant).
   const existing = await unwrap(scope)
-    .select({ id: users.id })
+    .select({ tenantId: users.tenantId })
     .from(users)
     .where(sql`lower(${users.email}) = ${email}`)
     .limit(1);
-  if (existing[0]) return { ok: false, error: 'email_taken' };
+  // Emails are unique across Marsa. Only "already on your team" is said plainly; any other account is
+  // reported without naming where it lives.
+  if (existing[0]) {
+    return { ok: false, error: existing[0].tenantId === scope.tenantId ? 'on_team' : 'email_unavailable' };
+  }
   const token = newToken();
   const expiresAt = new Date(now.getTime() + INVITE_TTL_MS);
   const userId = await withAudit(
@@ -126,10 +133,12 @@ export async function reissueInvite(
         .update(userTokens)
         .set({ usedAt: now })
         .where(
-          and(
+          tenantWhere(
+            tx,
+            userTokens.tenantId,
             eq(userTokens.userId, userId),
             eq(userTokens.purpose, 'invite'),
-            sql`${userTokens.usedAt} is null`,
+            isNull(userTokens.usedAt),
           ),
         );
       await unwrap(tx).insert(userTokens).values({
@@ -173,6 +182,27 @@ async function activeOwnersExcept(scope: TenantDb, userId: string): Promise<numb
   return rows[0]?.n ?? 0;
 }
 
+class LastOwner extends Error {}
+
+/**
+ * Serialises owner changes per tenant: the "at least one active owner" check and the write happen in one
+ * transaction under a tenant-wide advisory lock, so two owners demoting each other cannot both succeed.
+ */
+async function lockOwners(tx: TenantDb, userId: string) {
+  await unwrap(tx).execute(sql`select pg_advisory_xact_lock(hashtext(${'owners:' + tx.tenantId}))`);
+  if ((await activeOwnersExcept(tx, userId)) === 0) throw new LastOwner();
+}
+
+async function guardLastOwner(fn: () => Promise<void>): Promise<UpdateUserResult> {
+  try {
+    await fn();
+    return { ok: true };
+  } catch (error) {
+    if (error instanceof LastOwner) return { ok: false, error: 'last_owner' };
+    throw error;
+  }
+}
+
 /** Updates a team member. A role change signs them out everywhere (permissions are re-read). */
 export async function updateUser(
   scope: TenantDb,
@@ -181,35 +211,43 @@ export async function updateUser(
 ): Promise<UpdateUserResult> {
   const user = await getUser(scope, userId);
   if (!user) return { ok: false, error: 'not_found' };
-  if (
-    user.role === 'owner' &&
-    patch.role &&
-    patch.role !== 'owner' &&
-    (await activeOwnersExcept(scope, userId)) === 0
-  ) {
-    return { ok: false, error: 'last_owner' };
-  }
-  const roleChanged = patch.role !== undefined && patch.role !== user.role;
-  await withAudit(
-    scope,
-    {
-      action: 'user.updated',
-      summary: roleChanged ? `Changed ${user.name}'s role to ${patch.role}` : `Updated ${user.name}`,
-      subjectType: 'user',
-      subjectId: userId,
-      details: { patch },
-    },
-    async (tx) => {
-      await unwrap(tx)
-        .update(users)
-        .set({ ...patch, ...(roleChanged ? { sessionVersion: sql`${users.sessionVersion} + 1` } : {}) })
-        .where(tenantWhere(scope, users.tenantId, eq(users.id, userId)));
-    },
+  const changes = Object.fromEntries(
+    Object.entries(patch).filter(
+      ([key, value]) => value !== undefined && value !== user[key as keyof typeof user],
+    ),
+  ) as UserPatch;
+  if (Object.keys(changes).length === 0) return { ok: true };
+  const roleChanged = changes.role !== undefined;
+  const demotesOwner = user.role === 'owner' && roleChanged && changes.role !== 'owner';
+  return guardLastOwner(() =>
+    withAudit(
+      scope,
+      {
+        action: 'user.updated',
+        summary: roleChanged ? `Changed ${user.name}'s role to ${changes.role}` : `Updated ${user.name}`,
+        subjectType: 'user',
+        subjectId: userId,
+        details: {
+          changes: Object.fromEntries(
+            Object.entries(changes).map(([key, to]) => [key, { from: user[key as keyof typeof user], to }]),
+          ),
+        },
+      },
+      async (tx) => {
+        if (demotesOwner) await lockOwners(tx, userId);
+        await unwrap(tx)
+          .update(users)
+          .set({ ...changes, ...(roleChanged ? { sessionVersion: sql`${users.sessionVersion} + 1` } : {}) })
+          .where(tenantWhere(tx, users.tenantId, eq(users.id, userId)));
+      },
+    ),
   );
-  return { ok: true };
 }
 
-/** Deactivates a user and ends all their sessions (02 §2.1). The last active owner cannot be removed. */
+/**
+ * Deactivates a user, ends all their sessions and revokes their outstanding email links (02 §2.1). The
+ * last active owner cannot be removed.
+ */
 export async function setUserActive(
   scope: TenantDb,
   userId: string,
@@ -217,23 +255,31 @@ export async function setUserActive(
 ): Promise<UpdateUserResult> {
   const user = await getUser(scope, userId);
   if (!user) return { ok: false, error: 'not_found' };
-  if (!active && user.role === 'owner' && (await activeOwnersExcept(scope, userId)) === 0) {
-    return { ok: false, error: 'last_owner' };
-  }
-  await withAudit(
-    scope,
-    {
-      action: active ? 'user.reactivated' : 'user.deactivated',
-      summary: `${active ? 'Reactivated' : 'Deactivated'} ${user.name}`,
-      subjectType: 'user',
-      subjectId: userId,
-    },
-    async (tx) => {
-      await unwrap(tx)
-        .update(users)
-        .set({ isActive: active, sessionVersion: sql`${users.sessionVersion} + 1` })
-        .where(tenantWhere(scope, users.tenantId, eq(users.id, userId)));
-    },
+  if (user.isActive === active) return { ok: true };
+  return guardLastOwner(() =>
+    withAudit(
+      scope,
+      {
+        action: active ? 'user.reactivated' : 'user.deactivated',
+        summary: `${active ? 'Reactivated' : 'Deactivated'} ${user.name}`,
+        subjectType: 'user',
+        subjectId: userId,
+      },
+      async (tx) => {
+        if (!active && user.role === 'owner') await lockOwners(tx, userId);
+        await unwrap(tx)
+          .update(users)
+          .set({ isActive: active, sessionVersion: sql`${users.sessionVersion} + 1` })
+          .where(tenantWhere(tx, users.tenantId, eq(users.id, userId)));
+        if (!active) {
+          await unwrap(tx)
+            .update(userTokens)
+            .set({ usedAt: new Date() })
+            .where(
+              tenantWhere(tx, userTokens.tenantId, eq(userTokens.userId, userId), isNull(userTokens.usedAt)),
+            );
+        }
+      },
+    ),
   );
-  return { ok: true };
 }

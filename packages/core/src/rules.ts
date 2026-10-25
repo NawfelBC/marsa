@@ -93,9 +93,11 @@ export const POLICY_KEYS = [
 ] as const;
 export type PolicyKey = (typeof POLICY_KEYS)[number];
 
-export const RulesSchema = z.object({
+// Strict at every level: an unknown or misspelt key is an error, so a typo can never be saved silently
+// (02 §2.2: invalid values save nothing).
+export const RulesSchema = z.strictObject({
   general: z
-    .object({
+    .strictObject({
       timezone: timezone.default(AE.timezone),
       currency: z
         .string()
@@ -106,7 +108,7 @@ export const RulesSchema = z.object({
       workdayEnd: time.default('19:00'),
       publicHolidays: z.array(isoDate).default([]),
       languages: z
-        .object({
+        .strictObject({
           ui: z.literal('en').default('en'),
           draftDefault: z.enum(['en', 'ar']).default('en'),
           replyInCustomerLanguage: z.boolean().default(true),
@@ -120,16 +122,16 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   documents: z
-    .object({
+    .strictObject({
       weightTolerance: z
-        .object({ percent: percent.default(0.5), absoluteKg: z.number().min(0).default(5) })
+        .strictObject({ percent: percent.default(0.5), absoluteKg: z.number().min(0).default(5) })
         .prefault({}),
       volumeTolerance: z
-        .object({ percent: percent.default(1), absoluteCbm: z.number().min(0).default(0.05) })
+        .strictObject({ percent: percent.default(1), absoluteCbm: z.number().min(0).default(0.05) })
         .prefault({}),
       pieceCountExact: z.boolean().default(true),
       nameMatch: z
-        .object({
+        .strictObject({
           matchAt: z.number().min(0).max(1).default(0.92),
           warnAt: z.number().min(0).max(1).default(0.75),
         })
@@ -140,12 +142,12 @@ export const RulesSchema = z.object({
         .prefault({}),
       requirementTemplates: z.array(RequirementTemplateSchema).default(AE.requirementTemplates),
       chaseLeadTimeHours: z
-        .object({ beforeEta: positiveInt.default(72), beforeEtd: positiveInt.default(48) })
+        .strictObject({ beforeEta: positiveInt.default(72), beforeEtd: positiveInt.default(48) })
         .prefault({}),
     })
     .prefault({}),
   pricing: z
-    .object({
+    .strictObject({
       defaultMarkupPercent: z.number().min(0, 'must be 0 or more').max(500).default(14),
       minimumMarginPercent: z.number().min(0, 'must be 0 or more').max(500).default(10),
       roundSellTo: z.union([z.literal(1), z.literal(5), z.literal(10), z.literal(50)]).default(1),
@@ -157,16 +159,20 @@ export const RulesSchema = z.object({
       allInWording: z.boolean().default(true),
       hazardousHandling: z.literal('hand_to_person').default('hand_to_person'),
       oversize: z
-        .object({
+        .strictObject({
           maxPieceCm: z
-            .object({ l: positiveInt.default(300), w: positiveInt.default(200), h: positiveInt.default(160) })
+            .strictObject({
+              l: positiveInt.default(300),
+              w: positiveInt.default(200),
+              h: positiveInt.default(160),
+            })
             .prefault({}),
         })
         .prefault({}),
     })
     .prefault({}),
   procurement: z
-    .object({
+    .strictObject({
       partnersPerRequest: z.number().int().min(1).max(10).default(4),
       responseDeadlineBusinessHours: positiveInt.default(4),
       chaseNonRespondersAtPercent: z.number().int().min(1).max(99).default(50),
@@ -174,12 +180,12 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   sales: z
-    .object({
+    .strictObject({
       followUpAfterBusinessDays: positiveInt.default(2),
       secondFollowUpAfterBusinessDays: positiveInt.default(3),
       maxFollowUps: z.number().int().min(0).max(5).default(2),
       dormantCustomer: z
-        .object({
+        .strictObject({
           minShipmentsPerMonth: z.number().min(0).default(2),
           gapMultiplier: z.number().min(1).default(2),
           minGapDays: positiveInt.default(30),
@@ -188,19 +194,19 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   invoices: z
-    .object({
+    .strictObject({
       vatRatePercent: percent.default(AE.vat.standardRate * 100),
       requireSupplierTrnForUae: z.boolean().default(true),
       arithmeticToleranceMinor: minor.default(100),
       expectedCostThreshold: z
-        .object({ amountMinor: minor.default(10_000), percent: percent.default(2) })
+        .strictObject({ amountMinor: minor.default(10_000), percent: percent.default(2) })
         .prefault({}),
       duplicateWindowDays: positiveInt.default(60),
       invoiceBatchTime: time.default('16:00'),
       unbilledMinimumMinor: minor.default(5000),
       flagDifferencesAboveMinor: minor.default(5000),
       fx: z
-        .object({
+        .strictObject({
           base: z
             .string()
             .regex(/^[A-Z]{3}$/)
@@ -212,7 +218,7 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   collections: z
-    .object({
+    .strictObject({
       cadenceDaysOverdue: z
         .array(positiveInt)
         .min(1)
@@ -228,20 +234,20 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   approvals: z
-    .object({
+    .strictObject({
       limits: z
-        .object({
+        .strictObject({
           send_quote: limitPair.default({ staffMaxMinor: 5_000_000, managerMaxMinor: 20_000_000 }),
           post_supplier_invoice: limitPair.default({ staffMaxMinor: 2_000_000, managerMaxMinor: 10_000_000 }),
           bill_unbilled_cost: limitPair.default({ staffMaxMinor: 500_000, managerMaxMinor: 5_000_000 }),
           submit_tender: z
-            .object({ requiredRole: z.enum(['staff', 'manager', 'owner']) })
+            .strictObject({ requiredRole: z.enum(['staff', 'manager', 'owner']) })
             .default({ requiredRole: 'manager' }),
         })
         .prefault({}),
       belowMinimumMarginRequires: z.enum(['manager', 'owner']).default('manager'),
       expiryHours: z
-        .object({
+        .strictObject({
           send_quote: positiveInt.default(72),
           send_chase: positiveInt.default(48),
           send_followup: positiveInt.default(72),
@@ -252,7 +258,7 @@ export const RulesSchema = z.object({
         .array(z.enum(['post_supplier_invoice', 'send_chase']))
         .default(['post_supplier_invoice']),
       policies: z
-        .object({
+        .strictObject({
           allowPolicyApprovals: z.boolean().default(false),
           autoSendRoutineChases: z.boolean().default(false),
           autoPostCleanInvoices: z.boolean().default(false),
@@ -267,7 +273,7 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   brief: z
-    .object({
+    .strictObject({
       enabled: z.boolean().default(true),
       time: time.default('07:30'),
       days: weekdays.default(['mon', 'tue', 'wed', 'thu', 'fri']),
@@ -281,7 +287,7 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   concierge: z
-    .object({
+    .strictObject({
       regularRoutesInstantPrice: z.boolean().default(false),
       instantPriceMaxMinor: minor.default(1_000_000),
       handoverUserIds: z.array(uuid).default([]),
@@ -289,21 +295,21 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   escalation: z
-    .object({
+    .strictObject({
       operationsUserId: uuid.optional(),
       financeUserId: uuid.optional(),
       salesUserId: uuid.optional(),
     })
     .prefault({}),
   display: z
-    .object({
+    .strictObject({
       showFinancialsToOperations: z.boolean().default(true),
       digits: z.enum(['latin', 'arabic_indic']).default('latin'),
       bilingualDrafts: z.boolean().default(false),
     })
     .prefault({}),
   operator: z
-    .object({
+    .strictObject({
       debugLogging: z.boolean().default(false),
       debugLoggingUntil: z.string().datetime().nullable().default(null),
       outboundKillSwitch: z.boolean().default(false),
@@ -315,7 +321,7 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   timeSaved: z
-    .object({
+    .strictObject({
       minutesPerTask: z
         .partialRecord(z.enum(TASK_ACTIONS), z.number().min(0))
         .default(DEFAULT_MINUTES_PER_TASK)
@@ -323,7 +329,7 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   baseline: z
-    .object({
+    .strictObject({
       measuredFrom: isoDate.optional(),
       measuredTo: isoDate.optional(),
       metrics: z
@@ -332,7 +338,7 @@ export const RulesSchema = z.object({
     })
     .prefault({}),
   dataRetention: z
-    .object({ aiCallInputsDays: positiveInt.default(90), rawEmailDays: positiveInt.default(730) })
+    .strictObject({ aiCallInputsDays: positiveInt.default(90), rawEmailDays: positiveInt.default(730) })
     .prefault({}),
 });
 
@@ -363,7 +369,15 @@ export function parseRules(input: unknown): ParseRulesResult {
   if (result.success) return { ok: true, rules: result.data };
   return {
     ok: false,
-    errors: result.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+    errors: result.error.issues.flatMap((issue) =>
+      // One error per unknown key, at the key's own path, so a form can point at the misspelt field.
+      issue.code === 'unrecognized_keys'
+        ? issue.keys.map((key) => ({
+            path: [...issue.path, key].join('.'),
+            message: 'is not a setting Marsa knows',
+          }))
+        : [{ path: issue.path.join('.'), message: issue.message }],
+    ),
   };
 }
 

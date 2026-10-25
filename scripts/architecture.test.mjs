@@ -34,6 +34,15 @@ const IMPORTS = [
   ['apps/web/app/x.ts', '@marsa/db/admin', true],
   ['packages/crew/src/x.ts', '@marsa/db/admin', true],
   ['apps/web/app/x.ts', '@marsa/db', false],
+  // D4: the mail library and the in-app notification store belong to internalNotify alone.
+  ['apps/web/lib/x.ts', 'nodemailer', true],
+  ['packages/crew/src/x.ts', 'nodemailer', true],
+  ['packages/integrations/src/notify/x.ts', 'nodemailer', true],
+  ['packages/integrations/src/mailer/smtp.ts', 'nodemailer', false],
+  ['apps/web/app/x.ts', '@marsa/db/notify-store', true],
+  ['packages/crew/src/x.ts', '@marsa/db/notify-store', true],
+  ['packages/integrations/src/mailer/x.ts', '@marsa/db/notify-store', true],
+  ['packages/integrations/src/notify/internal-notify.ts', '@marsa/db/notify-store', false],
   // core is an allow-list: zod and test tools only, no IO.
   ['packages/core/src/x.ts', 'node:fs', true],
   ['packages/core/src/x.ts', 'node:http2', true],
@@ -74,4 +83,13 @@ test('forbids network globals and dynamic imports in core', async () => {
 test('forbids console.log in app code', async () => {
   const rules = (await messages('apps/worker/src/x.ts', "console.log('x');\n")).map((m) => m.ruleId);
   assert.ok(rules.includes('no-console'));
+});
+
+// D4/D5: the system mailer never leaves @marsa/integrations: apps get only the notifier.
+test('the integrations root exports no mailer', async () => {
+  const { readFileSync } = await import('node:fs');
+  const root = readFileSync('packages/integrations/src/index.ts', 'utf8');
+  for (const name of ['createSystemMailer', 'SmtpMailer', 'FakeMailer', 'internalNotify,', 'SystemMailer']) {
+    assert.ok(!root.includes(name), `packages/integrations/src/index.ts must not export ${name}`);
+  }
 });
