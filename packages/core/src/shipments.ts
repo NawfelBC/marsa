@@ -657,3 +657,20 @@ export function grossMarginPercent(billedMinor: number, costMinor: number): numb
   if (billedMinor <= 0) return null;
   return Math.round(((billedMinor - costMinor) / billedMinor) * 1000) / 10;
 }
+
+/**
+ * The deadline a document problem must be fixed by (02 §2.7 "Fix before 30 Oct sailing"): the next of
+ * departure and arrival still ahead. Within 48 hours a mismatch blocks the shipment (02 §3.2 step 8).
+ */
+export function documentDeadline(
+  s: { mode: Mode; etd: Date | null; eta: Date | null },
+  now: Date,
+): { at: Date; event: 'sailing' | 'departure' | 'arrival'; blocking: boolean } | null {
+  const ahead = (d: Date | null) => (d && d > now ? d : null);
+  const etd = ahead(s.etd);
+  const at = etd ?? ahead(s.eta);
+  if (!at) return null;
+  const event =
+    at === etd ? (s.mode === 'sea_fcl' || s.mode === 'sea_lcl' ? 'sailing' : 'departure') : 'arrival';
+  return { at, event, blocking: at.getTime() - now.getTime() <= 48 * 3_600_000 };
+}

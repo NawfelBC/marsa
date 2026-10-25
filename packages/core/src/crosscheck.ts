@@ -273,19 +273,32 @@ export function crossCheck(
       .filter((x) => x.v.confidence >= thresholds.review);
     if (present.length < 2) continue;
 
-    // Group sources by agreement with each other.
-    const groups: Array<typeof present> = [];
+    // Group sources by agreement: a value joins a group only when it agrees with every member, so the
+    // result does not depend on the order the documents arrive in.
     let warnPair = false;
-    for (const p of present) {
-      const group = groups.find((g) => {
-        const verdict = compare[field](g[0]!.v.value, p.v.value);
-        if (verdict === 'warn') warnPair = true;
-        return verdict !== 'differ';
-      });
-      if (group) group.push(p);
-      else groups.push([p]);
-    }
-    const lowConfidence = present.some((p) => p.v.confidence < thresholds.accepted);
+    const group = (list: typeof present) => {
+      const out: Array<typeof present> = [];
+      for (const p of list) {
+        const found = out.find((g) =>
+          g.every((m) => {
+            const verdict = compare[field](m.v.value, p.v.value);
+            if (verdict === 'warn') warnPair = true;
+            return verdict !== 'differ';
+          }),
+        );
+        if (found) found.push(p);
+        else out.push([p]);
+      }
+      return out;
+    };
+    const groups = group(present);
+    // 06 §8.3: a value read below the accepted threshold softens only the disagreement it takes part in.
+    // When the clearly read values alone still disagree, it stays a hard mismatch.
+    const clear = present.filter((p) => p.v.confidence >= thresholds.accepted);
+    const lowConfidence =
+      present.some((p) => p.v.confidence < thresholds.accepted) &&
+      groups.length > 1 &&
+      group(clear).length < 2;
     const values = present.map((p) => ({
       documentId: p.s.documentId,
       docType: p.s.docType,
@@ -329,12 +342,20 @@ export function crossCheck(
       groups.length === 2 &&
       digitsOf(Number(groups[0]![0]!.v.value)) === digitsOf(Number(groups[1]![0]!.v.value));
     const softField = field === 'description' || field === 'vessel' || field === 'currency';
-    const result: FieldResult['result'] = softField || lowConfidence ? 'warn' : 'fail';
+    // The documents agree and only the shipment record differs: the record is out of date, not the
+    // documents. A warning for a person; nobody outside is asked to correct anything.
+    const recordOnly =
+      groups.length === 2 &&
+      sorted[1]!.every((x) => x.s.documentId === null) &&
+      sorted[0]!.every((x) => x.s.documentId !== null);
+    const result: FieldResult['result'] = softField || lowConfidence || recordOnly ? 'warn' : 'fail';
     results.push({
       field,
       result,
       severity: result === 'fail' ? 'crit' : 'warn',
-      message: message(field, groups, suspectSource, swapped, lowConfidence),
+      message: recordOnly
+        ? `${FIELD_LABELS[field]}: the documents say ${display(field, sorted[0]![0]!.v.value)}; the shipment record says ${display(field, sorted[1]![0]!.v.value)}`
+        : message(field, groups, suspectSource, swapped, lowConfidence),
       values,
       suspect: suspectSource?.documentId ?? null,
       majority,

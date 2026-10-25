@@ -8,6 +8,7 @@ import {
   type LlmResult,
   type StructuredRequest,
 } from '@marsa/ai';
+import { WAITING_FOR_AI_DOCUMENT } from '@marsa/core/copy';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
 import {
@@ -23,7 +24,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb, type TestTenant } from '@marsa/db/testing';
 import type { FileStorage, Notifier, StoredObject } from '@marsa/integrations';
 import { and, eq } from 'drizzle-orm';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 import { checkDocuments } from './check-documents';
@@ -465,6 +466,14 @@ describe('people decide (02 §2.7, edge case 12)', () => {
       now,
     });
     expect(resolved).toHaveLength(1);
+    // As the "Mark as correct" action does: the flag clears when nothing else blocks.
+    await documentsRepo.applyMismatchFlag(scope, {
+      shipmentId,
+      openFails: 0,
+      blocking: false,
+      now,
+      hadOpenFails: true,
+    });
     const outcome = await checkDocuments(deps(), shipmentId);
     expect(outcome).toMatchObject({ openFails: 0, approvalId: null });
     expect((await shipmentsRepo.getShipment(scope, shipmentId))?.statusFlag).toBe('ok');
@@ -508,5 +517,276 @@ describe('people decide (02 §2.7, edge case 12)', () => {
         now,
       }),
     ).toEqual({ ok: false, code: 'invalid_path' });
+  });
+});
+
+const ci = (over: Record<string, unknown> = {}) => ({
+  invoiceNumber: f('GSW-INV-1'),
+  invoiceDate: f(null),
+  seller: party('Gulf Steel Works LLC'),
+  buyer: party('Mundra Pipe Traders Pvt Ltd'),
+  consignee: party(null),
+  notifyParty: party(null),
+  vessel: f(null),
+  portOfLoading: f(null),
+  portOfDischarge: f(null),
+  currency: f('USD'),
+  incoterm: f(null),
+  lines: [],
+  subtotal: f(null),
+  freight: f(null),
+  insurance: f(null),
+  total: f(null),
+  packagesTotal: f(42),
+  grossWeightKg: f(18_040),
+  netWeightKg: f(null),
+  notes: null,
+  ...over,
+});
+
+/** One email with one file on the shipment, read with the scripted answers. */
+async function read(
+  shipmentId: string,
+  scripted: Record<string, Answer | Answer[]>,
+  pages = 1,
+  from?: string,
+) {
+  const fileId = await file(await blankPdf(pages), { shipmentId, ...(from ? { from } : {}) });
+  answers = scripted;
+  const outcome = await extractFile(deps(), { fileId });
+  return { fileId, outcome, docs: await documentsRepo.documentsOfFile(scope, fileId) };
+}
+
+const draftWord = { 'mismatch.draft_correction': new LlmError('provider_error', 'down', false) };
+
+describe('review fixes (M6 review)', () => {
+  it('H1: a newer B/L whose weight is unreadable does not "correct" the open mismatch', async () => {
+    const s = await newShipment(['MSKU4821930']);
+    await read(
+      s.id,
+      {
+        'document.identify_type': identify(
+          ['bill_of_lading', 1, 1, true],
+          ['packing_list', 2, 2],
+          ['commercial_invoice', 3, 3],
+        ),
+        'document.extract.bill_of_lading': bl(),
+        'document.extract.packing_list': pl(),
+        'document.extract.commercial_invoice': ci(),
+        ...draftWord,
+      },
+      3,
+    );
+    expect(await checkDocuments(deps(), s.id)).toMatchObject({ openFails: 1 });
+    await read(s.id, {
+      'document.identify_type': identify(['bill_of_lading', 1, 1, true]),
+      'document.extract.bill_of_lading': bl({ grossWeightKgTotal: f(18_040, 0.4) }),
+    });
+    const after = await checkDocuments(deps(), s.id);
+    expect(after).toMatchObject({ openFails: 1 });
+    const weight = (await documentsRepo.crossCheckRows(scope, s.id)).find((r) => r.field === 'gross_weight');
+    expect(weight).toMatchObject({ status: 'open', result: 'fail' });
+    expect((await documentsRepo.pendingMismatchApprovals(scope, s.id)).length).toBe(1);
+  });
+
+  it('H2: a document whose type is unsure neither replaces the real one nor satisfies its requirement', async () => {
+    const s = await newShipment(['MSKU4821930']);
+    const first = await read(s.id, {
+      'document.identify_type': identify(['bill_of_lading', 1, 1, true]),
+      'document.extract.bill_of_lading': bl(),
+    });
+    await read(s.id, {
+      'document.identify_type': {
+        documents: [
+          {
+            docType: 'bill_of_lading',
+            pageStart: 1,
+            pageEnd: 1,
+            isDraft: true,
+            title: null,
+            confidence: 0.4,
+          },
+        ],
+        notes: null,
+      },
+    });
+    expect((await documentsRepo.getDocument(scope, first.docs[0]!.id))?.supersededById).toBeNull();
+    expect((await documentsRepo.latestDocuments(scope, s.id)).map((d) => d.id)).toContain(first.docs[0]!.id);
+  });
+
+  it('H3: a retry after "Waiting for AI" reads the documents', async () => {
+    const s = await newShipment(['MSKU4821930']);
+    const fileId = await file(await blankPdf(1), { shipmentId: s.id });
+    answers = {
+      'document.identify_type': identify(['packing_list', 1, 1]),
+      'document.extract.packing_list': [
+        new LlmError('timeout', 'slow', true),
+        new LlmError('timeout', 'slow', true),
+        new LlmError('timeout', 'slow', true),
+      ],
+    };
+    await expect(extractFile(deps(), { fileId })).rejects.toBeInstanceOf(AiUnavailable);
+    const [doc] = await documentsRepo.documentsOfFile(scope, fileId);
+    // What the job does after the last attempt.
+    await documentsRepo.markFailed(scope, doc!.id, WAITING_FOR_AI_DOCUMENT);
+    answers = { 'document.extract.packing_list': pl() };
+    expect(await extractFile(deps(), { fileId })).toMatchObject({
+      kind: 'extracted',
+      documents: [{ status: 'extracted' }],
+    });
+  });
+
+  it('H4: a B/L of another shipment does not lend its number, and the check flags it', async () => {
+    const other = await newShipment(['TCNU7654324'], { mblNo: 'ONEYJEA7777' });
+    await rawDb(db)
+      .update(schema.shipments)
+      .set({ refsNormalized: ['ONEYJEA7777', 'TCNU7654324'] })
+      .where(eq(schema.shipments.id, other.id));
+    const s = await newShipment(['CMAU1234564']);
+    await read(s.id, {
+      'document.identify_type': identify(['bill_of_lading', 1, 1, true]),
+      'document.extract.bill_of_lading': bl({
+        blNumber: f('ONEYJEA7777'),
+        containers: [container('TCNU7654324')],
+      }),
+    });
+    expect((await shipmentsRepo.getShipment(scope, s.id))?.mblNo).toBeNull();
+    await checkDocuments(deps(), s.id);
+    expect(
+      (await documentsRepo.crossCheckRows(scope, s.id)).find((r) => r.field === 'shipment_reference'),
+    ).toMatchObject({
+      result: 'fail',
+      message: `This document seems to belong to ${other.ref}`,
+    });
+    // Nobody outside is asked about it: a person relinks it.
+    expect(await documentsRepo.pendingMismatchApprovals(scope, s.id)).toEqual([]);
+  });
+
+  it('M2: only the shipment record differs: a warning, no email to the carrier', async () => {
+    const s = await newShipment(['MSCU6612083']);
+    await read(
+      s.id,
+      {
+        'document.identify_type': identify(['bill_of_lading', 1, 1, true], ['packing_list', 2, 2]),
+        'document.extract.bill_of_lading': bl({ grossWeightKgTotal: f(18_040) }),
+        'document.extract.packing_list': pl(),
+      },
+      2,
+    );
+    const outcome = await checkDocuments(deps(), s.id);
+    expect(outcome).toMatchObject({ openFails: 0, approvalId: null });
+    expect(
+      (await documentsRepo.crossCheckRows(scope, s.id)).find((r) => r.field === 'containers'),
+    ).toMatchObject({ result: 'warn' });
+  });
+
+  it('M3: each document to correct gets its own request, to its own issuer', async () => {
+    const s = await newShipment(['MSKU4821930']);
+    await read(
+      s.id,
+      {
+        'document.identify_type': identify(
+          ['bill_of_lading', 1, 1, true],
+          ['packing_list', 2, 2],
+          ['commercial_invoice', 3, 3],
+        ),
+        'document.extract.bill_of_lading': bl({ grossWeightKgTotal: f(18_400) }),
+        'document.extract.packing_list': pl(),
+        'document.extract.commercial_invoice': ci({ buyer: party('Atlas Ceramics Trading LLC') }),
+        ...draftWord,
+      },
+      3,
+      'docs@carrier.example',
+    );
+    expect(await checkDocuments(deps(), s.id)).toMatchObject({ openFails: 2 });
+    const pending = await documentsRepo.pendingMismatchApprovals(scope, s.id);
+    expect(pending).toHaveLength(2);
+    const fields = await Promise.all(
+      pending.map(
+        async (p) => ((await approvalsRepo.getApproval(scope, p.id))!.payload.checkIds as string[]).length,
+      ),
+    );
+    expect(fields).toEqual([1, 1]);
+    // Checking again drafts nothing new and keeps both.
+    expect((await checkDocuments(deps(), s.id)).kind).toBe('checked');
+    expect(await documentsRepo.pendingMismatchApprovals(scope, s.id)).toHaveLength(2);
+  });
+
+  it('M5: an older version that finishes reading late does not replace the newer one', async () => {
+    const s = await newShipment(['MSKU4821930']);
+    const olderFile = await file(await blankPdf(1), { shipmentId: s.id });
+    const newer = await read(s.id, {
+      'document.identify_type': identify(['bill_of_lading', 1, 1, true]),
+      'document.extract.bill_of_lading': bl({ grossWeightKgTotal: f(18_040) }),
+    });
+    // The older file arrived first (earlier storage time) but is read after the newer one.
+    await rawDb(db)
+      .update(schema.files)
+      .set({ createdAt: new Date(Date.now() - 3_600_000) })
+      .where(eq(schema.files.id, olderFile));
+    answers = {
+      'document.identify_type': identify(['bill_of_lading', 1, 1, true]),
+      'document.extract.bill_of_lading': bl(),
+    };
+    await extractFile(deps(), { fileId: olderFile });
+    const [older] = await documentsRepo.documentsOfFile(scope, olderFile);
+    expect(older?.supersededById).toBe(newer.docs[0]!.id);
+    expect((await documentsRepo.getDocument(scope, newer.docs[0]!.id))?.supersededById).toBeNull();
+  });
+
+  it('M6: a scanned page inside a text PDF is treated as a scan (no quote check)', async () => {
+    const pdf = await PDFDocument.create();
+    const font = await pdf.embedFont(StandardFonts.Helvetica);
+    pdf
+      .addPage([400, 400])
+      .drawText('BILL OF LADING MEDU7724519 SHIPPER GULF STEEL WORKS LLC GROSS WEIGHT 18,400 KGS', {
+        x: 10,
+        y: 200,
+        size: 8,
+        font,
+      });
+    pdf.addPage([400, 400]);
+    pdf.setTitle(newTraceId());
+    const s = await newShipment(['MSKU4821930']);
+    const fileId = await file(await pdf.save(), { shipmentId: s.id });
+    answers = {
+      'document.identify_type': identify(['bill_of_lading', 1, 1, true], ['packing_list', 2, 2]),
+      'document.extract.bill_of_lading': bl(),
+      'document.extract.packing_list': pl(),
+    };
+    await extractFile(deps(), { fileId });
+    const [, packing] = await documentsRepo.documentsOfFile(scope, fileId);
+    // The scanned page's values keep their confidence; they were not "not found" in an empty text.
+    expect(packing).toMatchObject({ status: 'extracted', overallConfidence: 0.97 });
+  });
+
+  it('the same file on another shipment is read from the first copy (no AI) and counts there', async () => {
+    const a = await newShipment(['MSKU4821930']);
+    const b = await newShipment(['MSKU4821930']);
+    const bytes = await blankPdf(1);
+    const first = await file(bytes, { shipmentId: a.id });
+    answers = {
+      'document.identify_type': identify(['packing_list', 1, 1]),
+      'document.extract.packing_list': pl(),
+    };
+    await extractFile(deps(), { fileId: first });
+    const second = await file(bytes, { shipmentId: b.id });
+    calls.length = 0;
+    const outcome = await extractFile(deps(), { fileId: second });
+    expect(outcome).toMatchObject({ kind: 'extracted', shipmentIds: [b.id] });
+    expect(calls).toEqual([]);
+    expect((await documentsRepo.latestDocuments(scope, b.id)).map((d) => d.docType)).toEqual([
+      'packing_list',
+    ]);
+  });
+
+  it('M7: a flag raised for something else is not cleared by a check without mismatches', async () => {
+    const s = await newShipment(['MSKU4821930'], { statusFlag: 'attention' });
+    await read(s.id, {
+      'document.identify_type': identify(['packing_list', 1, 1]),
+      'document.extract.packing_list': pl(),
+    });
+    await checkDocuments(deps(), s.id);
+    expect((await shipmentsRepo.getShipment(scope, s.id))?.statusFlag).toBe('attention');
   });
 });

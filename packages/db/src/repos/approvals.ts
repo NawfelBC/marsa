@@ -20,6 +20,7 @@ import { and, eq, inArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
+import { clearMismatchFlag } from './check-details';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -721,6 +722,7 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
           eq(checks.status, 'open'),
         ),
       );
+    if (accepted && a.shipmentId) await clearMismatchFlag(tx, a.shipmentId, now);
   }
   if (a.shipmentId && a.kind !== 'link_message') {
     await unwrap(tx)

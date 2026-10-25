@@ -668,6 +668,7 @@ const CASES: Record<string, Record<string, Case>> = {
           openFails: 1,
           blocking: true,
           now: new Date(),
+          hadOpenFails: false,
         }),
       ).toBeNull();
       expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.statusFlag).not.toBe('blocked');
@@ -709,6 +710,10 @@ const CASES: Record<string, Record<string, Case>> = {
       const [row] = await repos.documentsRepo.crossCheckRows(a.scope, aShipmentId);
       expect(await repos.documentsRepo.shipmentOfCheck(b.scope, row!.id)).toBeNull();
       expect(await repos.documentsRepo.shipmentOfCheck(a.scope, row!.id)).toBe(aShipmentId);
+    },
+    approvalForKey: async () => {
+      expect(await repos.documentsRepo.approvalForKey(b.scope, `iso-${a.id}`)).toBeNull();
+      expect(await repos.documentsRepo.approvalForKey(a.scope, `iso-${a.id}`)).toBe(aApprovalId);
     },
   },
   inboxRepo: {

@@ -19,6 +19,11 @@ export interface JobDefinition {
   noRerun?: boolean;
   /** The crew member who runs it: a failure shows on Mission Control as "needs attention" (02 §2.4). */
   crewRoleKey?: CrewRoleKey;
+  /**
+   * pg-boss queue policy. `stately` keeps one queued and one running job per singleton key: runs for one
+   * subject never overlap, and sends while one waits fold into it.
+   */
+  policy?: 'standard' | 'stately';
 }
 
 export const JOBS = {
@@ -63,7 +68,9 @@ export const JOBS = {
     expireInSeconds: 900,
     crewRoleKey: 'documentation_officer',
   },
+  // One run per shipment at a time (review M4): send with singletonKey `check:{shipmentId}`.
   'shipment.check_documents': {
+    policy: 'stately',
     retryLimit: 3,
     retryDelay: 30,
     retryBackoff: true,

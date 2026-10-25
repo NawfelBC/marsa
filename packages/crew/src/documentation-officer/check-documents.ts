@@ -9,6 +9,7 @@ import {
   type FieldResult,
 } from '@marsa/core/crosscheck';
 import { documentLabel, sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck-sources';
+import { documentDeadline } from '@marsa/core/shipments';
 import { aiThresholds } from '@marsa/core/thresholds';
 import { approvalsRepo, documentsRepo, inboxRepo, shipmentsRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { proposeApproval } from '../shared/propose';
@@ -29,8 +30,6 @@ export type CheckOutcome =
       openWarns: number;
       approvalId: string | null;
     };
-
-const BLOCKING_MS = 48 * 3_600_000;
 
 /** How a value reads in an email and on the screen ("18,040 kg", "42 bundles"). */
 export function displayValue(field: CrossField, value: unknown): string {
@@ -95,48 +94,65 @@ export async function checkDocuments(deps: DocumentationDeps, shipmentId: string
     }
   }
 
+  const hadOpenFails = (await documentsRepo.crossCheckRows(scope, shipmentId)).some(
+    (r) => r.status === 'open' && r.result === 'fail',
+  );
   const saved = await documentsRepo.saveCrossCheck(scope, { shipmentId, results, now: deps.now });
   const rows = await documentsRepo.crossCheckRows(scope, shipmentId);
   const fails = rows.filter((r) => r.status === 'open' && r.result === 'fail');
 
-  // The deadline: the B/L is due before sailing, everything else before arrival (02 §2.7 urgency chip).
-  const deadline =
-    [shipment.etd, shipment.eta].filter((d): d is Date => d !== null && d > deps.now)[0] ?? null;
-  const blocking = deadline !== null && deadline.getTime() - deps.now.getTime() <= BLOCKING_MS;
+  const deadline = documentDeadline(shipment, deps.now);
   await documentsRepo.applyMismatchFlag(scope, {
     shipmentId,
     openFails: fails.length,
-    blocking,
+    blocking: deadline?.blocking ?? false,
     now: deps.now,
+    hadOpenFails,
   });
 
-  const pending = await documentsRepo.pendingMismatchApprovals(scope, shipmentId);
-  let approvalId: string | null = null;
-  if (fails.length === 0) {
-    for (const p of pending) {
-      await approvalsCancel(deps, p.id, 'The documents now agree');
-    }
-  } else {
-    // One open correction request per shipment, for the current set of mismatches.
-    const print = createHash('sha256')
+  // One correction request per document to correct, to the party that issued it (review M3): a
+  // carrier is never asked to fix the shipper's invoice. A document that seems to belong to another
+  // shipment is for a person to relink, not for an email.
+  const byTarget = new Map<string, CheckRow[]>();
+  for (const f of fails.filter((x) => x.field !== 'shipment_reference')) {
+    const target = typeof f.details.suspect === 'string' ? f.details.suspect : await draftAmong(deps, [f]);
+    if (target) byTarget.set(target, [...(byTarget.get(target) ?? []), f]);
+  }
+  const keyOf = (documentId: string, group: CheckRow[]) =>
+    `resolve_mismatch:${shipmentId}:${documentId}:${createHash('sha256')
       .update(
-        fails
+        group
           .map((f) => `${f.field}:${String(f.details.fingerprint ?? '')}`)
           .sort()
           .join('|'),
       )
       .digest('hex')
-      .slice(0, 16);
-    const key = `resolve_mismatch:${shipmentId}:${print}`;
-    for (const p of pending) {
-      if (p.idempotencyKey !== key)
-        await approvalsCancel(deps, p.id, 'The documents changed; a new request replaces it');
-    }
-    approvalId = await proposeCorrection(deps, { shipment, fails, key, blocking, deadline });
+      .slice(0, 16)}`;
+  const keys = new Map([...byTarget].map(([documentId, group]) => [documentId, keyOf(documentId, group)]));
+  const wanted = new Set(keys.values());
+  for (const p of await documentsRepo.pendingMismatchApprovals(scope, shipmentId)) {
+    if (wanted.has(p.idempotencyKey)) continue;
+    await approvalsCancel(
+      deps,
+      p.id,
+      fails.length === 0 ? 'The documents now agree' : 'The documents changed; a new request replaces it',
+    );
+  }
+  let approvalId: string | null = null;
+  for (const [documentId, group] of byTarget) {
+    const id = await proposeCorrection(deps, {
+      shipment,
+      fails: group,
+      suspectId: documentId,
+      key: keys.get(documentId)!,
+      blocking: deadline?.blocking ?? false,
+      deadline: deadline?.at ?? null,
+    });
+    approvalId ??= id;
     await documentsRepo.linkChecksToApproval(
       scope,
-      fails.map((f) => f.id),
-      approvalId,
+      group.map((f) => f.id),
+      id,
     );
   }
 
@@ -196,18 +212,18 @@ async function proposeCorrection(
   input: {
     shipment: NonNullable<Awaited<ReturnType<typeof shipmentsRepo.getShipment>>>;
     fails: CheckRow[];
+    /** The document to correct: the one the others outvote, or with no majority the draft. */
+    suspectId: string;
     key: string;
     blocking: boolean;
     deadline: Date | null;
   },
 ): Promise<string> {
   const { scope } = deps;
-  const { shipment, fails } = input;
-  // The document to correct: the one the others outvote; with no majority, the draft (it is the one that
-  // can still change for free), whose issuer is asked to confirm the right value.
-  const suspectId =
-    fails.map((f) => f.details.suspect).find((s): s is string => typeof s === 'string') ??
-    (await draftAmong(deps, fails));
+  const { shipment, fails, suspectId } = input;
+  // Already drafted (or sent) for these exact mismatches: never ask the AI again (review M8, B54).
+  const held = await documentsRepo.approvalForKey(scope, input.key);
+  if (held) return held;
   const suspectValue = suspectId ? valuesOf(fails[0]!).find((v) => v.documentId === suspectId) : undefined;
   const suspectDoc = suspectId ? await documentsRepo.getDocument(scope, suspectId) : null;
   const recipient = suspectId

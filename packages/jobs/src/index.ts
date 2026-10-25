@@ -3,6 +3,7 @@ export {
   createQueue,
   ensureQueueSchema,
   jobContext,
+  queueCreatePolicy,
   queuePolicy,
   type JobContext,
   type Queue,

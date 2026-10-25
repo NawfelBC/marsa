@@ -186,6 +186,15 @@ describe('verifyEvidence (06 §8.2)', () => {
     expect(r.flags).toEqual([]);
   });
 
+  it('a kilogram value read from pounds without converting is lowered (edge case 6)', () => {
+    const r = verifyEvidence('packing_list', { totals: { grossWeightKg: f(40_000, '40,000 LBS') } }, null);
+    expect(r.flags).toEqual([{ path: 'totals.grossWeightKg', flag: 'value_not_in_quote' }]);
+    // A count in the same line is not a weight: no unit rule.
+    expect(
+      verifyEvidence('packing_list', { totals: { packages: f(42, '42 PKGS 40,000 LBS') } }, null).flags,
+    ).toEqual([]);
+  });
+
   it('scans have no text layer: only the value-in-quote check runs', () => {
     const data = { ...bl(), blNumber: f('MEDU7724519', 'something else') };
     const r = verifyEvidence('bill_of_lading', data, null);

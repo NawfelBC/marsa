@@ -322,7 +322,13 @@ describe('crossCheck: what gives no row and low confidence (06 §8.3)', () => {
       ],
       tolerances,
     )[0]!;
-    expect(record).toMatchObject({ result: 'fail', suspect: null, majority: 42 });
+    // Only the record differs: a warning for a person, never a request to the carrier (review M2).
+    expect(record).toMatchObject({
+      result: 'warn',
+      suspect: null,
+      majority: 42,
+      message: 'Packages: the documents say 42; the shipment record says 40',
+    });
   });
 });
 
@@ -451,5 +457,44 @@ describe('crossCheck: identifiers compare without punctuation', () => {
       tolerances,
     );
     expect(row!.result).toBe(expected);
+  });
+});
+
+describe('crossCheck: review fixes', () => {
+  it('a value read unclearly does not soften a mismatch the clear values show (06 §8.3)', () => {
+    const [row] = crossCheck(
+      [
+        src('bl', 'bill_of_lading', { gross_weight: v(18_400, 0.95) }),
+        src('pl', 'packing_list', { gross_weight: v(18_040, 0.95) }),
+        src('ci', 'commercial_invoice', { gross_weight: v(18_040, 0.7) }),
+      ],
+      tolerances,
+    );
+    expect(row).toMatchObject({ result: 'fail', lowConfidence: false, suspect: 'bl' });
+  });
+
+  it('when only the unclear value differs, it is a warning to verify', () => {
+    const [row] = crossCheck(
+      [
+        src('bl', 'bill_of_lading', { gross_weight: v(18_400, 0.7) }),
+        src('pl', 'packing_list', { gross_weight: v(18_040, 0.95) }),
+        src('ci', 'commercial_invoice', { gross_weight: v(18_040, 0.95) }),
+      ],
+      tolerances,
+    );
+    expect(row).toMatchObject({ result: 'warn', lowConfidence: true });
+  });
+
+  it('grouping does not depend on the order of the documents', () => {
+    // 1,000 and 1,009 are each within 5 kg of 1,004.5 but not of each other.
+    const values = [1_000, 1_004.5, 1_009];
+    const results = [values, [...values].reverse(), [1_004.5, 1_000, 1_009]].map(
+      (order) =>
+        crossCheck(
+          order.map((w, i) => src(`d${i}`, 'packing_list', { gross_weight: v(w) })),
+          tolerances,
+        )[0]!.result,
+    );
+    expect(new Set(results).size).toBe(1);
   });
 });

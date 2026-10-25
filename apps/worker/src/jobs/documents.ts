@@ -1,5 +1,6 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
+import { WAITING_FOR_AI_DOCUMENT } from '@marsa/core/copy';
 import { AiUnavailable, checkDocuments, extractFile } from '@marsa/crew';
 import { documentsRepo, forTenant, systemContext, tenantsRepo, type Db } from '@marsa/db';
 import type { FileStorage, Notifier } from '@marsa/integrations';
@@ -35,7 +36,7 @@ export interface DocumentJobDeps {
   ) => Promise<void>;
 }
 
-export const WAITING_FOR_AI_DOC = 'Waiting for AI: the provider was unavailable, retry from /ops/jobs';
+export const WAITING_FOR_AI_DOC = WAITING_FOR_AI_DOCUMENT;
 
 async function setup(deps: DocumentJobDeps, tenantId: string, traceId: string) {
   const scope = forTenant(deps.db, systemContext(tenantId, traceId, 'documentation_officer'));
@@ -82,11 +83,13 @@ export function documentExtractJob(deps: DocumentJobDeps) {
     }
     const shipmentIds = 'shipmentIds' in outcome ? outcome.shipmentIds : [];
     for (const shipmentId of shipmentIds) {
-      // Several files of one email land within seconds: one check after the last of them.
+      // The queue keeps one waiting and one running check per shipment (stately): files of one email that
+      // land within seconds fold into the waiting check, and a file read while a check runs queues the
+      // next one, so the last file is always checked and two checks never overlap (review M4).
       await deps.send(
         CHECK_JOB,
         { shipmentId, tenantId: data.tenantId, traceId: data.traceId, parentJobId: job.id },
-        { singletonKey: `check:${shipmentId}`, singletonSeconds: 20, startAfterSeconds: 5 },
+        { singletonKey: `check:${shipmentId}`, startAfterSeconds: 5 },
       );
     }
   };

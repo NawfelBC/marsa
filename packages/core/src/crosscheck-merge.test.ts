@@ -119,3 +119,25 @@ describe('mergeCheck: matches that stay matches', () => {
     });
   });
 });
+
+describe('mergeCheck: review fixes', () => {
+  it('a newer version without a usable value keeps the mismatch open (review H1)', () => {
+    const open = stored({ docTypes: ['bill_of_lading', 'packing_list'] });
+    const withoutBl = {
+      ...row('pass'),
+      values: row('pass').values.filter((v) => v.docType !== 'bill_of_lading'),
+    };
+    expect(mergeCheck(open, withoutBl)).toEqual({ action: 'keep' });
+    expect(mergeCheck(open, row('pass', 18_040))).toMatchObject({ corrected: true });
+  });
+
+  it('a warning that becomes a hard mismatch is raised', () => {
+    expect(mergeCheck(stored({ result: 'warn' }), row('fail'))).toMatchObject({ reopened: true });
+  });
+
+  it('an accepted row set aside and compared again unchanged shows as accepted', () => {
+    expect(
+      mergeCheck(stored({ status: 'dismissed', resolution: 'accepted_difference' }), row('fail')),
+    ).toMatchObject({ action: 'update', status: 'resolved', resolution: 'accepted_difference' });
+  });
+});

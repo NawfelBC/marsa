@@ -17,12 +17,15 @@ function OperatorConfirm({ name }: { name: string }) {
 /** "Mark B/L as correct" (02 §2.7): resolves the mismatch as accepted, with the reason. */
 export function MarkCorrectButton({
   id,
+  checkIds,
   label,
   docLabel,
   actingAs,
   variant,
 }: {
   id: string;
+  /** The open mismatches shown, the only ones accepted. */
+  checkIds: string[];
   label: string;
   /** "draft B/L", for the dialog's words. */
   docLabel: string;
@@ -48,6 +51,9 @@ export function MarkCorrectButton({
       >
         <form action={action}>
           <input type="hidden" name="id" value={id} />
+          {checkIds.map((c) => (
+            <input key={c} type="hidden" name="checkId" value={c} />
+          ))}
           {actingAs ? <OperatorConfirm name={actingAs} /> : null}
           <Label label="Why is it right?" help="Kept with the check, e.g. “The B/L weight includes dunnage”">
             <Textarea

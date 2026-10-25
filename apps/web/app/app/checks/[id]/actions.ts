@@ -1,5 +1,6 @@
 'use server';
 
+import { documentDeadline } from '@marsa/core/shipments';
 import { approvalsRepo, documentsRepo, shipmentsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -34,8 +35,10 @@ export const acceptDifferenceAction = tracedAction(
     const shipmentId = await documentsRepo.shipmentOfCheck(scope, id);
     if (!shipmentId) return { error: 'This check no longer exists.' };
     const now = await businessNow(scope);
+    // Only the mismatches the person saw (a mismatch raised since the page loaded is not accepted unseen).
+    const seen = new Set(formData.getAll('checkId').map(String));
     const open = (await documentsRepo.crossCheckRows(scope, shipmentId)).filter(
-      (r) => r.status === 'open' && r.result === 'fail',
+      (r) => r.status === 'open' && r.result === 'fail' && seen.has(r.id),
     );
     if (open.length === 0) return { error: 'Nothing is waiting here any more.' };
     await documentsRepo.acceptDifference(scope, {
@@ -54,12 +57,15 @@ export const acceptDifferenceAction = tracedAction(
       );
     }
     const shipment = await shipmentsRepo.getShipment(scope, shipmentId);
-    const etd = shipment?.etd && shipment.etd > now ? shipment.etd : null;
+    const remaining = (await documentsRepo.crossCheckRows(scope, shipmentId)).filter(
+      (r) => r.status === 'open' && r.result === 'fail',
+    ).length;
     await documentsRepo.applyMismatchFlag(scope, {
       shipmentId,
-      openFails: 0,
-      blocking: etd !== null && etd.getTime() - now.getTime() <= 48 * 3_600_000,
+      openFails: remaining,
+      blocking: shipment ? (documentDeadline(shipment, now)?.blocking ?? false) : false,
       now,
+      hadOpenFails: true,
     });
     revalidatePath(`/app/checks/${id}`);
     redirect(`/app/checks/${id}?accepted=1`);
@@ -109,7 +115,11 @@ export const correctFieldAction = tracedAction(
       now: await businessNow(scope),
     });
     if (!result.ok) return { error: 'This value can no longer be corrected.' };
-    await queue().send('shipment.check_documents', { shipmentId }, { priority: 10 });
+    await queue().send(
+      'shipment.check_documents',
+      { shipmentId },
+      { priority: 10, singletonKey: `check:${shipmentId}` },
+    );
     revalidatePath(`/app/checks/${id}`);
     redirect(`/app/checks/${id}?corrected=1`);
   },

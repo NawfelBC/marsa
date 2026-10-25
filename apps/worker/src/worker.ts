@@ -11,7 +11,7 @@ import type { Env } from '@marsa/core/env';
 import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
 import { createAiRuntime } from '@marsa/ai';
 import { createNotifier, createStorage, graphTokenProvider } from '@marsa/integrations';
-import { JOBS, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
+import { JOBS, queueCreatePolicy, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload } from './job-runner';
 import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
@@ -257,7 +257,14 @@ export function createWorker(options: WorkerOptions): Worker {
       }
       // Every queue exists, so the web app can send to it, even before its handler arrives.
       for (const [name, def] of Object.entries(JOBS) as Array<[JobName, JobDefinition]>) {
-        await boss.createQueue(name, queuePolicy(name));
+        // pg-boss fixes a queue's policy when it is created: a queue made before its policy changed is
+        // recreated (its waiting jobs are re-derivable runs, such as a shipment's cross-check).
+        const existing = await boss.getQueue(name);
+        if (existing && def.policy && existing.policy !== def.policy) {
+          log.warn({ event: 'queue.recreated', queue: name, from: existing.policy, to: def.policy });
+          await boss.deleteQueue(name);
+        }
+        await boss.createQueue(name, queueCreatePolicy(name));
         const handler = handlers[name];
         if (!handler) continue;
         if (def.cron) await boss.schedule(name, def.cron, {}, { tz: 'UTC' });
