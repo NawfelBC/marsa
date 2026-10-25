@@ -8,6 +8,21 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Last verified state:** M5 gate passed and the independent review is fixed (see the M5 log, B52); all checks green locally.
 - **Next concrete step:** write the M6 plan (02 §3.2, §2.7; 11 M6 gate), then start with the document fixtures generator (PDFs for the golden sets and KCS-10342).
 
+## M6 plan — Documentation Officer and document cross-check
+
+Gate (11-milestones.md): extraction eval meets 10-testing §4 (critical fields ≥ 98%) over the golden documents, including one Arabic invoice, one scanned or rotated page and one multi-document PDF; the KCS-10342 scenario reproduces the 18,400 vs 18,040 kg mismatch from real generated PDFs (exactly one fail, "Digits swapped on B/L", and 11 matches).
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Document fixtures generator: PDFs from structured data with sidecar expected values (B/L, sea waybill, AWB, CI incl. Arabic, PL, CoO, arrival notice, DO), several layouts, degraded scans (skew, rotation, noise), a multi-document PDF, the KCS-10342 set; committed set under `packages/fixtures/committed` | `packages/fixtures` | generator determinism | todo |
+| 2 | Core: normalisation (weights and units, number conventions, dates, container/seal, ports via a UN/LOCODE alias table, party names), combined confidence (06 §8.2), cross-check engine (fields and tolerances from rules, digits swapped, suspect document, description containment, HS 6 digits, name similarity bands), confidence routing | `packages/core` | table tests incl. 0.49% / 0.51% tolerance edges | todo |
+| 3 | Prompts and schemas: `document.identify_type`, `document.extract.<doc_type>` (B/L incl. sea waybill, AWB, CI, PL, CoO, arrival notice, DO), `mismatch.draft_correction` with the number guard; post-checks (page ranges) | `packages/ai` | unit | todo |
+| 4 | File preprocessing: MIME by content, page count, text layer (quote check), size/page limits, encrypted or corrupt files, images sent as images, Excel packing lists as tables, DOCX as text | `packages/integrations` or `packages/core` | unit + integration | todo |
+| 5 | Documents repository and the Documentation Officer pipeline: `document.extract` (identify, split, extract, normalise, link, requirements, versions, duplicates by sha256) and `shipment.check_documents` (latest version per type, checks rows, auto-resolve on corrected documents, status flag, one open `resolve_mismatch` with the AI-drafted correction); executor for `resolve_mismatch` | `packages/db`, `packages/crew`, `apps/worker` | integration with recorded AI | todo |
+| 6 | Document check screen `/app/checks/[id]` desktop and phone (comparison table, previews with highlights, suggested fix, Mark as correct with reason, Ask carrier to correct), shipment documents card, manual field correction (memory example, re-check) | `apps/web` | e2e 1440 + 390, axe | todo |
+| 7 | Golden sets (identify 30, extraction 25 per type incl. Arabic, degraded, multi-document), evals with recordings, live Gemini runs meeting thresholds; KCS-10342 end-to-end from generated PDFs | `packages/fixtures/golden`, `packages/ai/src/eval` | `pnpm eval` | todo |
+| 8 | Gate verification and review ritual | | | todo |
+
 ## M5 plan — Inbound email and the Operations Coordinator
 
 Gate (11-milestones.md): a golden set of ≥ 100 synthetic emails classified and linked at ≥ 95% with Gemini (`pnpm eval`); 100% deterministic tests for the reference parsers; re-delivered webhooks never duplicate messages.
