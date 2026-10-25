@@ -8,6 +8,21 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Last verified state:** M6 gate passed and the independent review is fixed (see the M6 log, B53–B55); unit, integration (core coverage 96%), build and 128 e2e tests green locally.
 - **Next concrete step:** write the M7 plan (02 §3.4, §2.8; 06 §10 invoice.extract, invoice.map_charge_codes, invoice.draft_supplier_query; 09-demo invoices; 11 M7 gate), then start with the supplier invoice fixtures (INV-20931, INV-5521, INV-77318/77310, AEJEA-55120, INV-3307, 20 clean ones) and the `invoice.extract` golden set.
 
+## M7 plan — Accounts Payable Officer and Invoices
+
+Gate (11-milestones.md): the invoice eval meets 10-testing §4 (critical fields incl. totals, VAT and TRN ≥ 98%). INV-20931 and Desert Logistics INV-5521 are flagged correctly from generated PDFs. Posting to the Zoho sandbox works when credentials are present, and export works always.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Supplier invoice fixtures: the demo set (INV-20931, INV-5521, INV-77318/77310, AEJEA-55120, INV-3307) and 20+ others (UAE tax invoices with TRN, foreign USD/EUR without VAT, an Arabic tax invoice, a credit note, a proforma, scans); golden `invoice.extract`; committed extractions for the seed | `packages/fixtures` | generator | todo |
+| 2 | Core invoice checks: arithmetic per line, Σ lines, subtotal + VAT = total (fils tolerance); VAT per line category from the charge-code table (country pack, tenant-editable); TRN format (fail when missing on a VAT-charging UAE supplier, warn on the "100" prefix); duplicates (normalised number, file hash, near match within the window); currency; expected cost against the quote's cost lines; money at stake (D14); status | `packages/core/src/invoices.ts` | table tests (fils rounding) | todo |
+| 3 | Prompts: `invoice.extract` (supplier candidates post-check), `invoice.map_charge_codes` (candidates only, cache), `invoice.draft_supplier_query` (number guard); live evals | `packages/ai` | unit + `pnpm eval` | todo |
+| 4 | Data and pipeline: supplier invoices repository (supplier match TRN → name → domain, shipment by refs, lines, checks, status, charge-code cache); `invoice.process` from the coordinator, documents and upload; flagged → individual `post_supplier_invoice`; `invoices.batch_ready` daily batch (D8); "Ask supplier to correct" and "Post corrected total" | `packages/db`, `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
+| 5 | Adapters: `AccountingAdapter` (Zoho Books sandbox behind MSW contract tests, monthly CSV/XLSX export, demo), executor posting (idempotency by approval id, lookup before re-post, vendor missing); `TmsAdapter` (CSV/XLSX + CargoWise-style XML export, mock) and "Open in TMS"; executor: `resolve_mismatch` without a message | `packages/integrations`, `apps/worker` | contract + integration | todo |
+| 6 | Screens: `/app/invoices` (period stats, needs review, ready to post banner, detail with check tiles, lines against the quote, unbilled hint view-only for Core/Growth per D31), `/app/invoices/[id]`, list with filters, upload, phone layout; Settings › Invoices (charge code → account and tax code; posting enabled only when mapped) | `apps/web` | e2e 1440 + 390, axe | todo |
+| 7 | Seed: flagged invoices' checks from the engine over committed extractions; `seed:verify` stays green | `packages/fixtures`, `packages/db/src/seed` | seed tests | todo |
+| 8 | Gate verification and review ritual | | | todo |
+
 ## M6 plan — Documentation Officer and document cross-check
 
 Gate (11-milestones.md): extraction eval meets 10-testing §4 (critical fields ≥ 98%) over the golden documents, including one Arabic invoice, one scanned or rotated page and one multi-document PDF; the KCS-10342 scenario reproduces the 18,400 vs 18,040 kg mismatch from real generated PDFs (exactly one fail, "Digits swapped on B/L", and 11 matches).
