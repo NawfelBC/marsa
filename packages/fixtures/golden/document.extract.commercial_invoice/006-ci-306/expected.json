@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-557", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 470942.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [20740.61, 309264.48, 43476.5, 96340.42],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Qingdao Fine Furniture Co., Ltd.", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 469822.01, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 100, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 7488, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 7200, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en", "degraded", "noise"]
+}

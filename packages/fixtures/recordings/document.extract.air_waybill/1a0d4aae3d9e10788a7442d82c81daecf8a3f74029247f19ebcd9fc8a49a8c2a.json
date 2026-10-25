@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "1a0d4aae3d9e10788a7442d82c81daecf8a3f74029247f19ebcd9fc8a49a8c2a",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "607-35749044",
+        "confidence": 0.99,
+        "source": {
+          "quote": "607-35749044",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS224837",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS224837",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Etihad Cargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Etihad Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Qingdao Fine Furniture Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Qingdao Fine Furniture Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "201 Huangdao Industrial Park, Qingdao",
+          "confidence": 0.98,
+          "source": {
+            "quote": "201 Huangdao Industrial Park, Qingdao",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "FRA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FRA",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "DXB",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DXB",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EY895",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EY895",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-02",
+            "confidence": 0.97,
+            "source": {
+              "quote": "02/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 20,
+        "confidence": 0.99,
+        "source": {
+          "quote": "20",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 1800,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,800.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 2036.9,
+        "confidence": 0.99,
+        "source": {
+          "quote": "2,036.9 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Welded steel pipes",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Welded steel pipes",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-02",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-02",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"607-35749044\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"607-35749044\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS224837\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS224837\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Etihad Cargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Etihad Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Qingdao Fine Furniture Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Qingdao Fine Furniture Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"201 Huangdao Industrial Park, Qingdao\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"201 Huangdao Industrial Park, Qingdao\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"FRA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FRA\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"DXB\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EY895\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EY895\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-02\",\n        \"confidence\": 0.97,\n        \"source\": {\n          \"quote\": \"02/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 20,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"20\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 1800,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,800.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 2036.9,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2,036.9 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Welded steel pipes\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Welded steel pipes\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-02\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-02\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1233,
+    "thinkingTokens": 535
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:44.854Z"
+}

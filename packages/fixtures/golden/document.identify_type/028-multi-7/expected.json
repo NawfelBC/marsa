@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "documents.*.docType": {
+      "value": ["bill_of_lading", "packing_list", "commercial_invoice"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "documents.*.pageStart": { "value": [1, 2, 3], "scorer": "setMatch" }
+  },
+  "tags": ["multi"]
+}

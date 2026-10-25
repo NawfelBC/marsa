@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "CI-2026-2227", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 5398.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "SAR", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [4198.5], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "شركة الخليج للصلب ذ.م.م", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "شركة النور للتجارة", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 4198.5, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 386, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 129263.7, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 124292, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["ar"]
+}

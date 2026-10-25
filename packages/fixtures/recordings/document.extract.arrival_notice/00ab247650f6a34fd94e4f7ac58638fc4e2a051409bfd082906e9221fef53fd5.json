@@ -1,0 +1,307 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "00ab247650f6a34fd94e4f7ac58638fc4e2a051409bfd082906e9221fef53fd5",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "CMA CGM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMA CGM",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "CMDU4554231",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMDU4554231",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "CMA CGM TIGRIS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "CMA CGM TIGRIS",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "495W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "495W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-08",
+        "confidence": 0.99,
+        "source": {
+          "quote": "08-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "CMAU9936398",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CMAU9936398",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "5956020",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5956020",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 186,
+            "confidence": 0.99,
+            "source": {
+              "quote": "186",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 3819.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3,819.8 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "CMAU4080610",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CMAU4080610",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "9570224",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9570224",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 186,
+            "confidence": 0.99,
+            "source": {
+              "quote": "186",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 3819.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3,819.8 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "CMAU4820532",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CMAU4820532",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "6965284",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6965284",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 187,
+            "confidence": 0.99,
+            "source": {
+              "quote": "187",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 3819.9,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3,819.9 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 14,
+        "confidence": 0.99,
+        "source": {
+          "quote": "14 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 691,
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 691.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 465,
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 465.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"CMA CGM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMA CGM\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"CMDU4554231\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMDU4554231\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"CMA CGM TIGRIS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"CMA CGM TIGRIS\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"495W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"495W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-08\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"08-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"CMAU9936398\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CMAU9936398\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"5956020\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5956020\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 186,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"186\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 3819.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3,819.8 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"CMAU4080610\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CMAU4080610\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"9570224\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9570224\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 186,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"186\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 3819.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3,819.8 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"CMAU4820532\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CMAU4820532\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"6965284\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6965284\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 187,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"187\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 3819.9,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3,819.9 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 14,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"14 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 691.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 691.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 465.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 465.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 2117,
+    "thinkingTokens": 1504
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:20.045Z"
+}

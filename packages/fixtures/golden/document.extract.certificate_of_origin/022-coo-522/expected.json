@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "SA", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-1470", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/86409", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,227 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "c5f9a79c4341b1222cc5f0b588a93a6bee6a3534c6c57e2584aea1cfe9b74fbe",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-7965",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ref. PL-7965",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-23",
+        "confidence": 0.98,
+        "source": {
+          "quote": "2026-10-23",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "BW/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "BW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "18 CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 18,
+            "confidence": 0.98,
+            "source": {
+              "quote": "18 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 239.4,
+            "confidence": 0.98,
+            "source": {
+              "quote": "239.4",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 246.6,
+            "confidence": 0.98,
+            "source": {
+              "quote": "246.6",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 18,
+          "confidence": 0.98,
+          "source": {
+            "quote": "TOTAL 18",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 239.4,
+          "confidence": 0.98,
+          "source": {
+            "quote": "239.4",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 246.6,
+          "confidence": 0.98,
+          "source": {
+            "quote": "246.6",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 45.1,
+          "confidence": 0.98,
+          "source": {
+            "quote": "Total volume: 45.100 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU8036132",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Containers: MRKU8036132",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "5320788",
+          "confidence": 0.98,
+          "source": {
+            "quote": "(seal 5320788)",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "Ambarli, Turkey",
+        "confidence": 0.95,
+        "source": {
+          "quote": "From Ambarli, Turkey",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.95,
+        "source": {
+          "quote": "to Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-7965\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ref. PL-7965\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-23\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"2026-10-23\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"BW/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"BW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"18 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 18,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"18 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 239.4,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"239.4\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 246.6,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"246.6\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 18,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"TOTAL 18\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 239.4,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"239.4\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 246.6,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"246.6\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 45.1,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Total volume: 45.100 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU8036132\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Containers: MRKU8036132\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"5320788\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"(seal 5320788)\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"Ambarli, Turkey\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"From Ambarli, Turkey\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"to Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1531,
+    "thinkingTokens": 631
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:08:52.105Z"
+}

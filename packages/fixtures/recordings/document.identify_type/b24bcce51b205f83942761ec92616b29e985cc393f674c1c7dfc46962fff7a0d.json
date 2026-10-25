@@ -1,0 +1,36 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "b24bcce51b205f83942761ec92616b29e985cc393f674c1c7dfc46962fff7a0d",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"multi-3.pdf\",\"pageCount\":2}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "bill_of_lading",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "BILL OF LADING",
+          "confidence": 1
+        },
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "INVOICE",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"bill_of_lading\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"BILL OF LADING\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"INVOICE\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1808,
+    "outputTokens": 142
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:56.042Z"
+}

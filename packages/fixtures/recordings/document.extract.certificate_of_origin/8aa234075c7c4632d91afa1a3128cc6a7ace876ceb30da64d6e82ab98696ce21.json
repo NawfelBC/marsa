@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "8aa234075c7c4632d91afa1a3128cc6a7ace876ceb30da64d6e82ab98696ce21",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/73762",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/73762",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Ningbo Hengda Export Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ningbo Hengda Export Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Unit 12, Dubai Textile City, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Unit 12, Dubai Textile City, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "CN",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: CN",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Jeddah, Saudi Arabia to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Jeddah, Saudi Arabia to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.98,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "202 pallets",
+            "confidence": 0.98,
+            "source": {
+              "quote": "202 pallets",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 13675,
+            "confidence": 0.98,
+            "source": {
+              "quote": "13,675 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-9940",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-9940",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-17",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 17-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/73762\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/73762\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Ningbo Hengda Export Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ningbo Hengda Export Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Unit 12, Dubai Textile City, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Unit 12, Dubai Textile City, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"CN\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: CN\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Jeddah, Saudi Arabia to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Jeddah, Saudi Arabia to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"202 pallets\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"202 pallets\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 13675,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"13,675 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-9940\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-9940\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-17\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 17-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1137,
+    "thinkingTokens": 971
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:58:04.274Z"
+}

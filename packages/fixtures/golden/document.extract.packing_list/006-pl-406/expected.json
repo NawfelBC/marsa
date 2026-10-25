@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 173, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 8125.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 7888.8, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MRKU3843825", "MRKU4666447"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Chennai Fresh Exports", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Orient Furniture Trading LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

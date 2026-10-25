@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "23cae5815ad5123743803d81cc3667c9e40ef4e7b6031d834ca9b0c003cba3ac",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/42183",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/42183",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "DE",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: DE",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Welded steel pipes",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Welded steel pipes",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.98,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "447 bundles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "447 bundles",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 3681,
+            "confidence": 0.98,
+            "source": {
+              "quote": "3,681 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-7347",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-7347",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-14",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 14-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\"certificateNumber\":{\"value\":\"COO/2026/42183\",\"confidence\":0.98,\"source\":{\"quote\":\"COO/2026/42183\",\"page\":1}},\"issuingBody\":{\"value\":\"Dubai Chamber\",\"confidence\":0.98,\"source\":{\"quote\":\"Dubai Chamber\",\"page\":1}},\"exporter\":{\"name\":{\"value\":\"Hamburg Maschinenbau GmbH\",\"confidence\":0.98,\"source\":{\"quote\":\"Hamburg Maschinenbau GmbH\",\"page\":1}},\"address\":{\"value\":\"Billstrasse 118, 20539 Hamburg\",\"confidence\":0.98,\"source\":{\"quote\":\"Billstrasse 118, 20539 Hamburg\",\"page\":1}},\"country\":{\"value\":\"DE\",\"confidence\":0.98,\"source\":{\"quote\":\"DE\",\"page\":1}}},\"consignee\":{\"name\":{\"value\":\"City Electronics LLC\",\"confidence\":0.98,\"source\":{\"quote\":\"City Electronics LLC\",\"page\":1}},\"address\":{\"value\":\"Shop 18, Naif Road, Deira, Dubai\",\"confidence\":0.98,\"source\":{\"quote\":\"Shop 18, Naif Road, Deira, Dubai\",\"page\":1}},\"country\":{\"value\":\"AE\",\"confidence\":0.98,\"source\":{\"quote\":\"AE\",\"page\":1}}},\"countryOfOrigin\":{\"value\":\"DE\",\"confidence\":0.98,\"source\":{\"quote\":\"Country of origin: DE\",\"page\":1}},\"transportDetails\":{\"value\":\"By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates\",\"confidence\":0.98,\"source\":{\"quote\":\"Transport: By sea from Nhava Sheva, India to Jebel Ali, United Arab Emirates\",\"page\":1}},\"goods\":[{\"description\":{\"value\":\"Welded steel pipes\",\"confidence\":0.98,\"source\":{\"quote\":\"Welded steel pipes\",\"page\":1}},\"hsCode\":{\"value\":\"7306.30\",\"confidence\":0.98,\"source\":{\"quote\":\"7306.30\",\"page\":1}},\"quantity\":{\"value\":\"447 bundles\",\"confidence\":0.98,\"source\":{\"quote\":\"447 bundles\",\"page\":1}},\"grossWeightKg\":{\"value\":3681,\"confidence\":0.98,\"source\":{\"quote\":\"3,681 kg\",\"page\":1}}}],\"invoiceReference\":{\"value\":\"INV-2026-7347\",\"confidence\":0.98,\"source\":{\"quote\":\"Invoice reference: INV-2026-7347\",\"page\":1}},\"issueDate\":{\"value\":\"2026-10-14\",\"confidence\":0.98,\"source\":{\"quote\":\"Issued 14-OCT-2026\",\"page\":1}},\"isLegalised\":{\"value\":false,\"confidence\":0.95,\"source\":{\"quote\":null,\"page\":null}},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 630,
+    "thinkingTokens": 1087
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:06.659Z"
+}

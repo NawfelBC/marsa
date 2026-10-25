@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "020-90978775", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 23, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 1817,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "IST", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "BOM", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 2090.6, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "prepaid", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

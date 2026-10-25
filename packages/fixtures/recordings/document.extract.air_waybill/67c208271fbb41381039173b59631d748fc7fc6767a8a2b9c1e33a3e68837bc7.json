@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "67c208271fbb41381039173b59631d748fc7fc6767a8a2b9c1e33a3e68837bc7",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-78119322",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-78119322",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Ningbo Hengda Export Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Ningbo Hengda Export Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "MAA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAA",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK536",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EK536 / 21-OCT-2026",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EK536 / 21-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 18,
+        "confidence": 0.99,
+        "source": {
+          "quote": "18",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 1692,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,692.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 1737,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,737.0 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Mobile phone accessories",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mobile phone accessories",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-21",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Executed on 2026-10-21 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-78119322\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-78119322\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Ningbo Hengda Export Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Ningbo Hengda Export Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"MAA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAA\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK536\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EK536 / 21-OCT-2026\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EK536 / 21-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 18,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"18\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 1692,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,692.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 1737,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,737.0 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Mobile phone accessories\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mobile phone accessories\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Charges: PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-21\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-21 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1250,
+    "thinkingTokens": 995
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:58:38.339Z"
+}

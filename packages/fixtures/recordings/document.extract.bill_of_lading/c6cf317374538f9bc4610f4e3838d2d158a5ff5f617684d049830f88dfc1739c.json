@@ -1,0 +1,361 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "c6cf317374538f9bc4610f4e3838d2d158a5ff5f617684d049830f88dfc1739c",
+  "inputPreview": "{\"docType\":\"sea_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "MAEU5797533",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAEU5797533",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "sea_waybill",
+        "confidence": 0.99,
+        "source": {
+          "quote": "SEA WAYBILL — DRAFT",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "SEA WAYBILL — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Maersk A/S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Maersk A/S",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Ningbo Hengda Export Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Ningbo Hengda Export Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo\nCN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo\nCN",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MAERSK ESSEN",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MAERSK ESSEN",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "464W",
+        "confidence": 0.99,
+        "source": {
+          "quote": "464W",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Qingdao, China",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Qingdao, China",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MRKU9036097",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MRKU9036097",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "9980800",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9980800",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 549,
+            "confidence": 0.99,
+            "source": {
+              "quote": "549",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 61491.4,
+            "confidence": 0.99,
+            "source": {
+              "quote": "61.491,400 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 50.7,
+            "confidence": 0.99,
+            "source": {
+              "quote": "50.700 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "MRKU3300068",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MRKU3300068",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "6009736",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6009736",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 549,
+            "confidence": 0.99,
+            "source": {
+              "quote": "549",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 61491.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "61.491,300 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 61.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "61.200 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 1098,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1098",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "BUNDLES",
+        "confidence": 0.95,
+        "source": {
+          "quote": "1098 BUNDLES PLASTIC PIPES AND FITTINGS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 122982.7,
+        "confidence": 0.99,
+        "source": {
+          "quote": "122.982,700 kg",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 111.9,
+        "confidence": 0.99,
+        "source": {
+          "quote": "111.900 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "1098 BUNDLES PLASTIC PIPES AND FITTINGS\nHS CODE: 3917.23",
+        "confidence": 0.99,
+        "source": {
+          "quote": "1098 BUNDLES PLASTIC PIPES AND FITTINGS\nHS CODE: 3917.23",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "3917.23",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS CODE: 3917.23",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-21",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai, 21/10/2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-04",
+        "confidence": 0.98,
+        "source": {
+          "quote": "04/10/2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ZERO (0) — SEA WAYBILL",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"MAEU5797533\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAEU5797533\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"sea_waybill\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"SEA WAYBILL — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"SEA WAYBILL — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Maersk A/S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Maersk A/S\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Ningbo Hengda Export Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Ningbo Hengda Export Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\\nCN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\\nCN\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MAERSK ESSEN\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MAERSK ESSEN\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"464W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"464W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Qingdao, China\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Qingdao, China\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MRKU9036097\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MRKU9036097\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"9980800\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9980800\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 549,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"549\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 61491.4,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"61.491,400 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 50.7,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"50.700 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"MRKU3300068\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MRKU3300068\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"6009736\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6009736\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 549,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"549\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 61491.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"61.491,300 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 61.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"61.200 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 1098,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1098\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"BUNDLES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"1098 BUNDLES PLASTIC PIPES AND FITTINGS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 122982.7,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"122.982,700 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 111.9,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"111.900 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"1098 BUNDLES PLASTIC PIPES AND FITTINGS\\nHS CODE: 3917.23\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1098 BUNDLES PLASTIC PIPES AND FITTINGS\\nHS CODE: 3917.23\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"3917.23\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS CODE: 3917.23\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-21\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai, 21/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-04\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"04/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ZERO (0) — SEA WAYBILL\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1561,
+    "outputTokens": 2667,
+    "thinkingTokens": 1365
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:01:25.593Z"
+}

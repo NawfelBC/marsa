@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 388, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 45559,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 44232, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU3291585", "MSKU7742814"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Chennai Fresh Exports", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "b312c013e7349f64292c18bb4f049ae36977f14256f658a4ad8abc14cf33ddad",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-53860671",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-53860671",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS425208",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS425208",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Sunrise Textiles Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Sunrise Textiles Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+          "confidence": 0.95,
+          "source": {
+            "quote": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "IST",
+        "confidence": 0.99,
+        "source": {
+          "quote": "IST",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "FRA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FRA",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK207",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EK207",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-09",
+            "confidence": 0.95,
+            "source": {
+              "quote": "09/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 20,
+        "confidence": 0.99,
+        "source": {
+          "quote": "20",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 980,
+        "confidence": 0.99,
+        "source": {
+          "quote": "980.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 1242.1,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,242.1 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Mobile phone accessories",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mobile phone accessories",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-09",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Executed on 2026-10-09 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\"awbNumber\":{\"value\":\"176-53860671\",\"confidence\":0.99,\"source\":{\"quote\":\"176-53860671\",\"page\":1}},\"hawbNumber\":{\"value\":\"KCS425208\",\"confidence\":0.99,\"source\":{\"quote\":\"KCS425208\",\"page\":1}},\"airline\":{\"value\":\"Emirates SkyCargo\",\"confidence\":0.99,\"source\":{\"quote\":\"Emirates SkyCargo\",\"page\":1}},\"shipper\":{\"name\":{\"value\":\"Sunrise Textiles Pvt Ltd\",\"confidence\":0.99,\"source\":{\"quote\":\"Sunrise Textiles Pvt Ltd\",\"page\":1}},\"address\":{\"value\":\"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\"confidence\":0.95,\"source\":{\"quote\":\"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\"page\":1}},\"country\":{\"value\":\"IN\",\"confidence\":0.99,\"source\":{\"quote\":\"IN\",\"page\":1}}},\"consignee\":{\"name\":{\"value\":\"Mundra Pipe Traders Pvt Ltd\",\"confidence\":0.99,\"source\":{\"quote\":\"Mundra Pipe Traders Pvt Ltd\",\"page\":1}},\"address\":{\"value\":\"Survey 141, Mundra, Kutch, Gujarat\",\"confidence\":0.95,\"source\":{\"quote\":\"Survey 141, Mundra, Kutch, Gujarat\",\"page\":1}},\"country\":{\"value\":\"IN\",\"confidence\":0.99,\"source\":{\"quote\":\"IN\",\"page\":1}}},\"airportOfDeparture\":{\"value\":\"IST\",\"confidence\":0.99,\"source\":{\"quote\":\"IST\",\"page\":1}},\"airportOfDestination\":{\"value\":\"FRA\",\"confidence\":0.99,\"source\":{\"quote\":\"FRA\",\"page\":1}},\"flights\":[{\"flight\":{\"value\":\"EK207\",\"confidence\":0.99,\"source\":{\"quote\":\"EK207\",\"page\":1}},\"date\":{\"value\":\"2026-10-09\",\"confidence\":0.95,\"source\":{\"quote\":\"09/10/2026\",\"page\":1}}}],\"pieces\":{\"value\":20,\"confidence\":0.99,\"source\":{\"quote\":\"20\",\"page\":1}},\"grossWeightKg\":{\"value\":980.0,\"confidence\":0.99,\"source\":{\"quote\":\"980.0 K\",\"page\":1}},\"chargeableWeightKg\":{\"value\":1242.1,\"confidence\":0.99,\"source\":{\"quote\":\"1,242.1 K\",\"page\":1}},\"dimensions\":[],\"natureOfGoods\":{\"value\":\"Mobile phone accessories\",\"confidence\":0.99,\"source\":{\"quote\":\"Mobile phone accessories\",\"page\":1}},\"chargesTerms\":{\"value\":\"collect\",\"confidence\":0.99,\"source\":{\"quote\":\"Charges: COLLECT\",\"page\":1}},\"issueDate\":{\"value\":\"2026-10-09\",\"confidence\":0.99,\"source\":{\"quote\":\"Executed on 2026-10-09 at Dubai\",\"page\":1}},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 672,
+    "thinkingTokens": 1828
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:54:44.155Z"
+}

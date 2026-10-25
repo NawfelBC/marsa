@@ -1,0 +1,207 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "26134994ad9a71f9331a4b2743696dc9ed3502130b64c2b945b808ae5d550ad9",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "Ocean Network Express",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ocean Network Express",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "ONEY4457437",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONEY4457437",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "ONE OLYMPUS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ONE OLYMPUS / 487W",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "487W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ONE OLYMPUS / 487W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-07",
+        "confidence": 0.99,
+        "source": {
+          "quote": "07-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "TCNU1644364",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TCNU1644364",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "7293526",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7293526",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 329,
+            "confidence": 0.99,
+            "source": {
+              "quote": "329",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 6744.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "6,744.5 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 14,
+        "confidence": 0.99,
+        "source": {
+          "quote": "14 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 748,
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 748.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 748.00",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 378,
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 378.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED 378.00",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"Ocean Network Express\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ocean Network Express\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"ONEY4457437\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONEY4457437\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"ONE OLYMPUS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ONE OLYMPUS / 487W\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"487W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ONE OLYMPUS / 487W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-07\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"07-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"TCNU1644364\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TCNU1644364\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"7293526\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7293526\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 329,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"329\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 6744.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6,744.5 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 14,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"14 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 748,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 748.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 748.00\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 378,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 378.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED 378.00\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 1400,
+    "thinkingTokens": 1822
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:08.667Z"
+}

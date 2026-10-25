@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "7024c64a4013f482c3cf4ac0e8ec4bc445f23c5e57bcdd94a7d76f97fe0a2bbe",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/36728",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/36728",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "الغرفة التجارية بالقاهرة",
+        "confidence": 0.95,
+        "source": {
+          "quote": "الغرفة التجارية بالقاهرة",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "شركة القاهرة للأقطان",
+          "confidence": 0.98,
+          "source": {
+            "quote": "شركة القاهرة للأقطان",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "مدينة نصر، القاهرة",
+          "confidence": 0.95,
+          "source": {
+            "quote": "مدينة نصر، القاهرة",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "مؤسسة الريان للمواد الغذائية",
+          "confidence": 0.98,
+          "source": {
+            "quote": "مؤسسة الريان للمواد الغذائية",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "رأس الخور، دبي",
+          "confidence": 0.95,
+          "source": {
+            "quote": "رأس الخور، دبي",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "EG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EG",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "بحراً من ميناء جدة إلى ميناء جبل علي",
+        "confidence": 0.95,
+        "source": {
+          "quote": "وسيلة النقل: بحراً من ميناء جدة إلى ميناء جبل علي",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "أقمشة قطنية",
+            "confidence": 0.98,
+            "source": {
+              "quote": "أقمشة قطنية",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.98,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "32 لفة",
+            "confidence": 0.95,
+            "source": {
+              "quote": "32 لفة",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 5200,
+            "confidence": 0.95,
+            "source": {
+              "quote": "٥,٢٠٠ كغ",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-6983",
+        "confidence": 0.98,
+        "source": {
+          "quote": "INV-2026-6983",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-13",
+        "confidence": 0.98,
+        "source": {
+          "quote": "١٣/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/36728\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/36728\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"الغرفة التجارية بالقاهرة\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"الغرفة التجارية بالقاهرة\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"شركة القاهرة للأقطان\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"شركة القاهرة للأقطان\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"مدينة نصر، القاهرة\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"مدينة نصر، القاهرة\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"مؤسسة الريان للمواد الغذائية\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"مؤسسة الريان للمواد الغذائية\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"رأس الخور، دبي\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"رأس الخور، دبي\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"EG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EG\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"بحراً من ميناء جدة إلى ميناء جبل علي\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"وسيلة النقل: بحراً من ميناء جدة إلى ميناء جبل علي\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"أقمشة قطنية\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"أقمشة قطنية\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"32 لفة\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"32 لفة\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 5200,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"٥,٢٠٠ كغ\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-6983\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"INV-2026-6983\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-13\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"١٣/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1115,
+    "thinkingTokens": 1344
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:45.814Z"
+}

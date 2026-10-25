@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "3bcb5c8ad0715593221b34885cad7fd87e3d36bbbf31c1b4456982372a30e89a",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/28506",
+        "confidence": 0.98,
+        "source": {
+          "quote": "No. COO/2026/28506",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Unit 12, Dubai Textile City, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Unit 12, Dubai Textile City, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "DE",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Country of origin: DE",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Chennai, India to Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Chennai, India to Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.98,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "376 pallets",
+            "confidence": 0.98,
+            "source": {
+              "quote": "376 pallets",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8205,
+            "confidence": 0.98,
+            "source": {
+              "quote": "8,205 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-4975",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-4975",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-20",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 20-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/28506\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"No. COO/2026/28506\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Unit 12, Dubai Textile City, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Unit 12, Dubai Textile City, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"DE\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Country of origin: DE\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Chennai, India to Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Chennai, India to Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"376 pallets\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"376 pallets\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8205,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8,205 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-4975\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-4975\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-20\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 20-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1131,
+    "thinkingTokens": 851
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:33.794Z"
+}

@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "1268db105b98cfd04d1f52d18a30fa3223c0dfe39134ced64709a56da5dbdb0e",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-1017",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ref. PL-1017",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-15",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Unit 12, Dubai Textile City, Dubai",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Unit 12, Dubai Textile City, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "OF/01",
+            "confidence": 0.99,
+            "source": {
+              "quote": "OF/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 115,
+            "confidence": 0.99,
+            "source": {
+              "quote": "115 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 107065,
+            "confidence": 0.99,
+            "source": {
+              "quote": "107,065.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 110277,
+            "confidence": 0.99,
+            "source": {
+              "quote": "110,277.0",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "BW/02",
+            "confidence": 0.99,
+            "source": {
+              "quote": "BW/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 273,
+            "confidence": 0.99,
+            "source": {
+              "quote": "273 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 254163,
+            "confidence": 0.99,
+            "source": {
+              "quote": "254,163.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 261787.9,
+            "confidence": 0.99,
+            "source": {
+              "quote": "261,787.9",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 388,
+          "confidence": 0.99,
+          "source": {
+            "quote": "388",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 361228,
+          "confidence": 0.99,
+          "source": {
+            "quote": "361,228.0",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 372064.9,
+          "confidence": 0.99,
+          "source": {
+            "quote": "372,064.9",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 45.3,
+          "confidence": 0.99,
+          "source": {
+            "quote": "Total volume: 45.300 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU9542243",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MRKU9542243",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "6898223",
+          "confidence": 0.99,
+          "source": {
+            "quote": "6898223",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "Ningbo, China",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ningbo, China",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-1017\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ref. PL-1017\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-15\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Unit 12, Dubai Textile City, Dubai\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Unit 12, Dubai Textile City, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"OF/01\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"OF/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 115,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"115 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 107065,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"107,065.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 110277,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"110,277.0\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"BW/02\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"BW/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 273,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"273 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 254163,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"254,163.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 261787.9,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"261,787.9\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 388,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"388\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 361228,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"361,228.0\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 372064.9,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"372,064.9\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 45.3,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Total volume: 45.300 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU9542243\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MRKU9542243\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"6898223\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"6898223\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"Ningbo, China\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ningbo, China\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2005,
+    "thinkingTokens": 1343
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:14:37.830Z"
+}

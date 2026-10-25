@@ -1,0 +1,363 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "98f5b4c72c2d88404ff5ece8570a4f2dfd1c024bfaa195535059e5b73f631b90",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-2730",
+        "confidence": 0.98,
+        "source": {
+          "quote": "REF: PL-2730",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-11",
+        "confidence": 0.85,
+        "source": {
+          "quote": "DATE: 11/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "GULF STEEL WORKS LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EXPORTER: GULF STEEL WORKS LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "CITY ELECTRONICS LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "BUYER: CITY ELECTRONICS LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "GSW/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "9 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 9,
+            "confidence": 0.98,
+            "source": {
+              "quote": "9 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 428,
+            "confidence": 0.98,
+            "source": {
+              "quote": "428",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 440,
+            "confidence": 0.98,
+            "source": {
+              "quote": "440",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/02",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "233 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 233,
+            "confidence": 0.98,
+            "source": {
+              "quote": "233 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 11068,
+            "confidence": 0.98,
+            "source": {
+              "quote": "11,068",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 11400,
+            "confidence": 0.98,
+            "source": {
+              "quote": "11,400",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "OF/03",
+            "confidence": 0.98,
+            "source": {
+              "quote": "OF/03",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "183 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 183,
+            "confidence": 0.98,
+            "source": {
+              "quote": "183 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 8693,
+            "confidence": 0.98,
+            "source": {
+              "quote": "8,693",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8953,
+            "confidence": 0.98,
+            "source": {
+              "quote": "8,953",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 425,
+          "confidence": 0.98,
+          "source": {
+            "quote": "425 BAGS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 20188,
+          "confidence": 0.95,
+          "source": {
+            "quote": "NET WEIGHT: 20,188 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 20793,
+          "confidence": 0.98,
+          "source": {
+            "quote": "GROSS WEIGHT: 20,793 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 25.5,
+          "confidence": 0.98,
+          "source": {
+            "quote": "VOLUME: 25.50 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "HLXU3962592",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONTAINER: HLXU3962592",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "9711605",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SEAL: 9711605",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": "Calculated net weight total is 20,189 kg (428 + 11,068 + 8,693), whereas the printed total net weight is 20,188 kg."
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-2730\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"REF: PL-2730\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-11\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"DATE: 11/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"GULF STEEL WORKS LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EXPORTER: GULF STEEL WORKS LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"CITY ELECTRONICS LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"BUYER: CITY ELECTRONICS LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"GSW/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"9 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 9,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"9 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 428,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"428\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 440,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"440\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/02\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"233 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 233,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"233 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 11068,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"11,068\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 11400,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"11,400\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"OF/03\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"OF/03\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"183 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 183,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"183 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 8693,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8,693\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8953,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8,953\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 425,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"425 BAGS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 20188,\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 20,188 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 20793,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 20,793 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 25.5,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"VOLUME: 25.50 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"HLXU3962592\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONTAINER: HLXU3962592\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"9711605\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SEAL: 9711605\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": \"Calculated net weight total is 20,189 kg (428 + 11,068 + 8,693), whereas the printed total net weight is 20,188 kg.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2431,
+    "thinkingTokens": 1297
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:14:14.984Z"
+}

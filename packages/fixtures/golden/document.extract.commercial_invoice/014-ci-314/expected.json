@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-3206", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 323980.81,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [265293.84, 54217.5], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CIF", "scorer": "exact" },
+    "subtotal.value": { "value": 319511.34, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 735, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 15288, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 14700, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en"]
+}

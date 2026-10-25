@@ -154,6 +154,10 @@ export const shipmentEvents = pgTable(
     uniqueIndex('shipment_events_message_uq')
       .on(t.tenantId, t.messageId, t.shipmentId, t.kind)
       .where(sql`${t.messageId} is not null`),
+    // One "received" event per document and shipment, however often extraction runs.
+    uniqueIndex('shipment_events_document_uq')
+      .on(t.tenantId, t.documentId, t.shipmentId, t.kind)
+      .where(sql`${t.documentId} is not null`),
     enumCheck('shipment_events_kind_check', t.kind, SHIPMENT_EVENT_KINDS),
     enumCheck('shipment_events_actor_check', t.actorType, ACTOR_TYPES),
   ],

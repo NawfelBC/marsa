@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "CN", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-5417", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/97578", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Qingdao Fine Furniture Co., Ltd.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

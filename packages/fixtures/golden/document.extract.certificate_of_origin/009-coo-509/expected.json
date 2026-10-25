@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "CN", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-3292", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/11561", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Ningbo Hengda Export Co., Ltd.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "AE", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-1931", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/19168", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

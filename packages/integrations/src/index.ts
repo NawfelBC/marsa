@@ -31,3 +31,12 @@ export { createSubscription, renewSubscription, SUBSCRIPTION_LIFETIME_MS } from 
 export { ingestEmail, type IngestDeps, type IngestTarget } from './inbound/ingest';
 export { sanitizeEmailHtml } from './inbound/sanitize';
 export type { InboundAttachment, InboundEmail, MailboxPage, MailboxReader } from './inbound/types';
+export {
+  MAX_FILE_BYTES,
+  MAX_PAGES,
+  preprocessFile,
+  sniffMime,
+  type FileKind,
+  type PreparedFile,
+  type PreprocessFailure,
+} from './files/preprocess';

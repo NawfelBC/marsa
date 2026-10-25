@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 134, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 1835.7,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 1782.2, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU6488726"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Nhava Sheva, India", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

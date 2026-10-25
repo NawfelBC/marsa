@@ -1,0 +1,69 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "9a1ee7f51468ed702648b72783fef2998b462674e487300df9eca71a1e4889ad",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-729262",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-729262",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MEDU3573918",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU3573918",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "MSKU3523973",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU3523973",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-06",
+        "confidence": 0.99,
+        "source": {
+          "quote": "06-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Mundra Pipe Traders Pvt Ltd",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra Pipe Traders Pvt Ltd",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "MSC Mediterranean Shipping Company, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-729262\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-729262\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MEDU3573918\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU3573918\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"MSKU3523973\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU3523973\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-06\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"06-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"MSC Mediterranean Shipping Company, Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 420,
+    "thinkingTokens": 404
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:54:44.830Z"
+}

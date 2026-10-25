@@ -1,0 +1,44 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "b1c0dcce9f8cb03fae05f2a5f3171628d3c6ba98c158a44a167549b51c0fd226",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"multi-6.pdf\",\"pageCount\":3}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "air_waybill",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "AIR WAYBILL",
+          "confidence": 1
+        },
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "COMMERCIAL INVOICE",
+          "confidence": 1
+        },
+        {
+          "docType": "packing_list",
+          "pageStart": 3,
+          "pageEnd": 3,
+          "isDraft": false,
+          "title": "PACKING LIST",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"air_waybill\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"AIR WAYBILL\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"COMMERCIAL INVOICE\",\n      \"confidence\": 1\n    },\n    {\n      \"docType\": \"packing_list\",\n      \"pageStart\": 3,\n      \"pageEnd\": 3,\n      \"isDraft\": false,\n      \"title\": \"PACKING LIST\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2340,
+    "outputTokens": 201
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:55:04.083Z"
+}

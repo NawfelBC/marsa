@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "3d19f7c7f3c2c82a335bc12b3ca19670aeb096758e3f8549e749b03fbbd7e527",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/97578",
+        "confidence": 0.99,
+        "source": {
+          "quote": "COO/2026/97578",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "China Council for the Promotion of International Trade",
+        "confidence": 0.99,
+        "source": {
+          "quote": "China Council for the Promotion of International Trade",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Qingdao Fine Furniture Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Qingdao Fine Furniture Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "201 Huangdao Industrial Park, Qingdao",
+          "confidence": 0.99,
+          "source": {
+            "quote": "201 Huangdao Industrial Park, Qingdao",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "CN",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Country of origin: CN",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Port Said, Egypt to Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Transport: By sea from Port Said, Egypt to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "65 bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "65 bags",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 13677,
+            "confidence": 0.99,
+            "source": {
+              "quote": "13,677 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-5417",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-5417",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Issued 15-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/97578\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"COO/2026/97578\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"China Council for the Promotion of International Trade\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"China Council for the Promotion of International Trade\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Qingdao Fine Furniture Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Qingdao Fine Furniture Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"201 Huangdao Industrial Park, Qingdao\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"201 Huangdao Industrial Park, Qingdao\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"CN\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Country of origin: CN\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Port Said, Egypt to Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Port Said, Egypt to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"65 bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"65 bags\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 13677,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"13,677 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-5417\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-5417\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Issued 15-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1141,
+    "thinkingTokens": 1063
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:54:40.388Z"
+}

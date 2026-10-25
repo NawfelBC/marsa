@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "e62dd85bc2a6ebd6920aaa039356c6ba175540e8f6fec9267c294a44d096022e",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "020-90978775",
+        "confidence": 0.99,
+        "source": {
+          "quote": "020-90978775",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS194531",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS194531",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Lufthansa Cargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Lufthansa Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Unit 12, Dubai Textile City, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Unit 12, Dubai Textile City, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "IST",
+        "confidence": 0.99,
+        "source": {
+          "quote": "IST",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "LH218",
+            "confidence": 0.99,
+            "source": {
+              "quote": "LH218",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-04",
+            "confidence": 0.99,
+            "source": {
+              "quote": "04/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 23,
+        "confidence": 0.99,
+        "source": {
+          "quote": "23",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 1817,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,817.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 2090.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "2,090.6 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Cotton fabric rolls",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Cotton fabric rolls",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-04",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Executed on 2026-10-04 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"020-90978775\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"020-90978775\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS194531\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS194531\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Lufthansa Cargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Lufthansa Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Unit 12, Dubai Textile City, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Unit 12, Dubai Textile City, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"IST\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"IST\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"LH218\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"LH218\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-04\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"04/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 23,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"23\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 1817,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,817.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 2090.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2,090.6 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Cotton fabric rolls\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Cotton fabric rolls\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Charges: PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-04\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-04 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1238,
+    "thinkingTokens": 1174
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:19.753Z"
+}

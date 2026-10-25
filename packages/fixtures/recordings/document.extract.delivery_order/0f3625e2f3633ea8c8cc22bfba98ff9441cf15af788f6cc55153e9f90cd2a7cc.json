@@ -1,0 +1,85 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "0f3625e2f3633ea8c8cc22bfba98ff9441cf15af788f6cc55153e9f90cd2a7cc",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-674929",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-674929",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "ONEY5171158",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONEY5171158",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "TCNU2919002",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU2919002",
+            "page": 1
+          }
+        },
+        {
+          "value": "TCNU3539331",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU3539331",
+            "page": 1
+          }
+        },
+        {
+          "value": "TCNU4228777",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU4228777",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-13",
+        "confidence": 0.99,
+        "source": {
+          "quote": "13-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Al Majid Trading LLC",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Al Majid Trading LLC",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Ocean Network Express, Jebel Ali",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ocean Network Express, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-674929\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-674929\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"ONEY5171158\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONEY5171158\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"TCNU2919002\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU2919002\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"TCNU3539331\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU3539331\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"TCNU4228777\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU4228777\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-13\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"13-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Al Majid Trading LLC\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Al Majid Trading LLC\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"Ocean Network Express, Jebel Ali\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ocean Network Express, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 550,
+    "thinkingTokens": 489
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:51.203Z"
+}

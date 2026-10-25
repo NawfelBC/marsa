@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "EXP-2026-8303", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 405510.68,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "EUR", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [14474.88, 42368.94, 12817.42, 165948.3, 167802.76],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CIF", "scorer": "exact" },
+    "subtotal.value": { "value": 403412.3, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 488, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 159868.8, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 153720, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "MAERSK ESSEN V.438W", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Chennai, India", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

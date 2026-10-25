@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "c1188d28c5438d54c878aa58d457607e685c72301c4e8026477c1fdd8db0cc27",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"coo-ar-532.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "certificate_of_origin",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "شهادة منشأ CERTIFICATE OF ORIGIN",
+          "confidence": 0.99
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"certificate_of_origin\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"شهادة منشأ CERTIFICATE OF ORIGIN\",\n      \"confidence\": 0.99\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1281,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:36.902Z"
+}

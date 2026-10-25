@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "documents.*.docType": {
+      "value": ["air_waybill", "commercial_invoice", "packing_list"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "documents.*.pageStart": { "value": [1, 2, 3], "scorer": "setMatch" }
+  },
+  "tags": ["multi"]
+}

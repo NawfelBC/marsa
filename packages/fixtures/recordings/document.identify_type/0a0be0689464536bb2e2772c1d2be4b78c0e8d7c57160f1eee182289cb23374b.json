@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "0a0be0689464536bb2e2772c1d2be4b78c0e8d7c57160f1eee182289cb23374b",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"ci-301.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "INVOICE",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"INVOICE\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1278,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:21.507Z"
+}

@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "IN", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-193", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/50727", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

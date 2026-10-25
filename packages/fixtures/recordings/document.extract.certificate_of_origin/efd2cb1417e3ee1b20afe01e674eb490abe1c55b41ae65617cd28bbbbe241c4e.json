@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "efd2cb1417e3ee1b20afe01e674eb490abe1c55b41ae65617cd28bbbbe241c4e",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/80292",
+        "confidence": 0.99,
+        "source": {
+          "quote": "COO/2026/80292",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "غرفة دبي",
+        "confidence": 0.95,
+        "source": {
+          "quote": "غرفة دبي",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "شركة الخليج للصلب ذ.م.م",
+          "confidence": 0.98,
+          "source": {
+            "quote": "شركة الخليج للصلب ذ.م.م",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "المنطقة الحرة بجبل علي، دبي",
+          "confidence": 0.98,
+          "source": {
+            "quote": "المنطقة الحرة بجبل علي، دبي",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "شركة النور للتجارة",
+          "confidence": 0.98,
+          "source": {
+            "quote": "شركة النور للتجارة",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "المنطقة الصناعية ٢، الشارقة",
+          "confidence": 0.98,
+          "source": {
+            "quote": "المنطقة الصناعية ٢، الشارقة",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "AE",
+        "confidence": 0.99,
+        "source": {
+          "quote": "AE",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "بحراً من ميناء جدة إلى ميناء جبل علي",
+        "confidence": 0.95,
+        "source": {
+          "quote": "وسيلة النقل: بحراً من ميناء جدة إلى ميناء جبل علي",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "أنابيب فولاذية ملحومة",
+            "confidence": 0.98,
+            "source": {
+              "quote": "أنابيب فولاذية ملحومة",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "31 ربطة",
+            "confidence": 0.98,
+            "source": {
+              "quote": "31 ربطة",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4700,
+            "confidence": 0.98,
+            "source": {
+              "quote": "٤,٧٠٠ كغ",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-1536",
+        "confidence": 0.98,
+        "source": {
+          "quote": "INV-2026-1536",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-03",
+        "confidence": 0.95,
+        "source": {
+          "quote": "٠٣/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": "ختم الغرفة",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/80292\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"COO/2026/80292\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"غرفة دبي\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"غرفة دبي\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"شركة الخليج للصلب ذ.م.م\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"شركة الخليج للصلب ذ.م.م\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"المنطقة الحرة بجبل علي، دبي\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"المنطقة الحرة بجبل علي، دبي\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"شركة النور للتجارة\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"شركة النور للتجارة\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"المنطقة الصناعية ٢، الشارقة\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"المنطقة الصناعية ٢، الشارقة\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"AE\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AE\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"بحراً من ميناء جدة إلى ميناء جبل علي\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"وسيلة النقل: بحراً من ميناء جدة إلى ميناء جبل علي\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"أنابيب فولاذية ملحومة\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"أنابيب فولاذية ملحومة\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"31 ربطة\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"31 ربطة\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4700,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"٤,٧٠٠ كغ\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-1536\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"INV-2026-1536\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-03\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"٠٣/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"ختم الغرفة\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1150,
+    "thinkingTokens": 540
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:27.384Z"
+}

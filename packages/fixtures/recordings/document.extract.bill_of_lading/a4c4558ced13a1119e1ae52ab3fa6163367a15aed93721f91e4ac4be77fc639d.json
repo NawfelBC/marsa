@@ -1,0 +1,311 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "a4c4558ced13a1119e1ae52ab3fa6163367a15aed93721f91e4ac4be77fc639d",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "HLCU7852828",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HLCU7852828",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BILL OF LADING\nHapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Hapag-Lloyd AG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Shenzhen Brightway Electronics Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Shenzhen Brightway Electronics Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Bao An District, Shenzhen",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bao An District, Shenzhen",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Noor Trading Co.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Noor Trading Co.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Industrial Area 2, Sharjah",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Industrial Area 2, Sharjah",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "AL ZUBARA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "AL ZUBARA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "427N",
+        "confidence": 0.99,
+        "source": {
+          "quote": "427N",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Ningbo, China",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ningbo, China",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "HLXU2188408",
+            "confidence": 0.99,
+            "source": {
+              "quote": "HLXU2188408",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "5456605",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5456605",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.98,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 569,
+            "confidence": 0.98,
+            "source": {
+              "quote": "569",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 66126.9,
+            "confidence": 0.95,
+            "source": {
+              "quote": "66.126,900 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 58.3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "58.300 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 569,
+        "confidence": 0.99,
+        "source": {
+          "quote": "569",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "BUNDLES",
+        "confidence": 0.95,
+        "source": {
+          "quote": "569 BUNDLES PLASTIC PIPES AND FITTINGS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 66126.9,
+        "confidence": 0.95,
+        "source": {
+          "quote": "66.126,900 kg",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 58.3,
+        "confidence": 0.98,
+        "source": {
+          "quote": "58.300 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "569 BUNDLES PLASTIC PIPES AND FITTINGS\nHS CODE: 3917.23",
+        "confidence": 0.98,
+        "source": {
+          "quote": "569 BUNDLES PLASTIC PIPES AND FITTINGS\nHS CODE: 3917.23",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "3917.23",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS CODE: 3917.23",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-09",
+        "confidence": 0.95,
+        "source": {
+          "quote": "09/10/2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-11",
+        "confidence": 0.95,
+        "source": {
+          "quote": "11/10/2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "THREE (3)",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU7852828\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU7852828\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\\nHapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd AG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Bao An District, Shenzhen\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bao An District, Shenzhen\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Noor Trading Co.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Noor Trading Co.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Industrial Area 2, Sharjah\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Industrial Area 2, Sharjah\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"AL ZUBARA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AL ZUBARA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"427N\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"427N\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Ningbo, China\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ningbo, China\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"HLXU2188408\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"HLXU2188408\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"5456605\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5456605\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 569,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"569\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 66126.9,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"66.126,900 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 58.3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"58.300 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 569,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"569\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"BUNDLES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"569 BUNDLES PLASTIC PIPES AND FITTINGS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 66126.9,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"66.126,900 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 58.3,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"58.300 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"569 BUNDLES PLASTIC PIPES AND FITTINGS\\nHS CODE: 3917.23\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"569 BUNDLES PLASTIC PIPES AND FITTINGS\\nHS CODE: 3917.23\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"3917.23\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS CODE: 3917.23\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-09\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"09/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-11\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"11/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2229,
+    "thinkingTokens": 1713
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:45.210Z"
+}

@@ -1,0 +1,85 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "9e6bfd0f5a0bc82548c49dd11401f54801b0455ede525c8b30ea44651624b3ef",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-110873",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-110873",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MEDU2487380",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU2487380",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "MSKU9716619",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU9716619",
+            "page": 1
+          }
+        },
+        {
+          "value": "MSKU5893128",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU5893128",
+            "page": 1
+          }
+        },
+        {
+          "value": "MSKU5514775",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU5514775",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-19",
+        "confidence": 0.99,
+        "source": {
+          "quote": "19-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Al Majid Trading LLC",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Al Majid Trading LLC",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "MSC Mediterranean Shipping Company, Jebel Ali",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-110873\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-110873\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MEDU2487380\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU2487380\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"MSKU9716619\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU9716619\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MSKU5893128\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU5893128\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MSKU5514775\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU5514775\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-19\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"19-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Al Majid Trading LLC\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Al Majid Trading LLC\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"MSC Mediterranean Shipping Company, Jebel Ali\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 546,
+    "thinkingTokens": 675
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:42.132Z"
+}

@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "6a62d5570efc91ca7326222533cae217e85fe4ad60cb851ef78eb646a06fa3b2",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/11561",
+        "confidence": 0.98,
+        "source": {
+          "quote": "No. COO/2026/11561",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Ningbo Hengda Export Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ningbo Hengda Export Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Noor Trading Co.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Noor Trading Co.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Industrial Area 2, Sharjah",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Industrial Area 2, Sharjah",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "CN",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Country of origin: CN",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Jeddah, Saudi Arabia to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Jeddah, Saudi Arabia to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.98,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "267 cartons",
+            "confidence": 0.98,
+            "source": {
+              "quote": "267 cartons",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 15161,
+            "confidence": 0.98,
+            "source": {
+              "quote": "15,161 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-3292",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-3292",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-05",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 05-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": "CHAMBER STAMP",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/11561\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"No. COO/2026/11561\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Ningbo Hengda Export Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ningbo Hengda Export Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Noor Trading Co.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Noor Trading Co.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Industrial Area 2, Sharjah\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Industrial Area 2, Sharjah\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"CN\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Country of origin: CN\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Jeddah, Saudi Arabia to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Jeddah, Saudi Arabia to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"267 cartons\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"267 cartons\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 15161,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"15,161 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-3292\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-3292\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-05\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 05-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CHAMBER STAMP\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1130,
+    "thinkingTokens": 753
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:30.450Z"
+}

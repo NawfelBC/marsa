@@ -1,0 +1,356 @@
+import { normalizeOrganizationName } from './names';
+import { portKey } from './ports';
+import type { Rules } from './rules';
+
+// The document cross-check (02 §3.2 step 7, 03 §3.2): every field compared across the documents of a
+// shipment (and the shipment record), decided by code alone. A field shown on fewer than two sources
+// gives no row. Values read with low confidence never produce a silent pass or a hard fail (06 §8.3).
+
+export type CrossField =
+  | 'shipper'
+  | 'consignee'
+  | 'notify_party'
+  | 'containers'
+  | 'packages'
+  | 'gross_weight'
+  | 'net_weight'
+  | 'volume'
+  | 'description'
+  | 'hs_code'
+  | 'country_of_origin'
+  | 'invoice_reference'
+  | 'port_of_loading'
+  | 'port_of_discharge'
+  | 'vessel'
+  | 'bl_number'
+  | 'incoterm'
+  | 'currency';
+
+export const FIELD_LABELS: Record<CrossField, string> = {
+  shipper: 'Shipper',
+  consignee: 'Consignee',
+  notify_party: 'Notify party',
+  containers: 'Container / seal',
+  packages: 'Packages',
+  gross_weight: 'Gross weight',
+  net_weight: 'Net weight',
+  volume: 'Volume',
+  description: 'Description',
+  hs_code: 'HS code',
+  country_of_origin: 'Country of origin',
+  invoice_reference: 'Invoice reference',
+  port_of_loading: 'Port of loading',
+  port_of_discharge: 'Port of discharge',
+  vessel: 'Vessel',
+  bl_number: 'B/L number',
+  incoterm: 'Incoterm',
+  currency: 'Currency',
+};
+
+export interface SourceValue {
+  value: unknown;
+  /** Combined confidence (06 §8.2); a manual value or the shipment record is 1. */
+  confidence: number;
+  /** For evidence: where on the document it was read. */
+  source?: { page: number | null; quote: string | null };
+}
+
+export interface CrossSource {
+  /** The document id, or null for the shipment record. */
+  documentId: string | null;
+  docType: string;
+  /** "Draft Bill of Lading", "Packing list", "Shipment record". */
+  label: string;
+  isDraft?: boolean;
+  values: Partial<Record<CrossField, SourceValue>>;
+}
+
+export interface FieldResult {
+  field: CrossField;
+  result: 'pass' | 'warn' | 'fail';
+  severity: 'info' | 'warn' | 'crit';
+  /** Plain English: "Digits swapped on B/L", "Different consignee name", "Match". */
+  message: string;
+  values: Array<{
+    documentId: string | null;
+    docType: string;
+    label: string;
+    value: unknown;
+    source?: SourceValue['source'];
+  }>;
+  /** The document that disagrees with the others (2+ agree, one differs). */
+  suspect: string | null;
+  /** The value the other sources agree on, for the suggested fix. */
+  majority: unknown;
+  digitsSwapped: boolean;
+  /** A value read with confidence between 0.60 and 0.85 took part: never a hard fail. */
+  lowConfidence: boolean;
+}
+
+export type Tolerances = Rules['documents'];
+
+const SHORT_TYPE: Record<string, string> = {
+  bill_of_lading: 'B/L',
+  sea_waybill: 'sea waybill',
+  air_waybill: 'AWB',
+  commercial_invoice: 'invoice',
+  packing_list: 'packing list',
+  certificate_of_origin: 'certificate of origin',
+  arrival_notice: 'arrival notice',
+  delivery_order: 'delivery order',
+  booking_confirmation: 'booking',
+  shipment: 'shipment record',
+};
+export const shortType = (docType: string) => SHORT_TYPE[docType] ?? docType.replace(/_/g, ' ');
+
+const USED = 0.6;
+const ACCEPTED = 0.85;
+
+// ---------- Similarity ----------
+
+function levenshtein(a: string, b: string): number {
+  const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0]!;
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = dp[j]!;
+      dp[j] = Math.min(dp[j]! + 1, dp[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[b.length]!;
+}
+
+const ratio = (a: string, b: string) => (a || b ? 1 - levenshtein(a, b) / Math.max(a.length, b.length) : 1);
+
+/**
+ * Token similarity (0–1): word order and repeated words do not matter. One name being the other plus
+ * extra words ("Al Noor Trading" / "Al Noor General Trading") scores 0.9: close, but worth a look.
+ */
+export function similarity(a: string, b: string): number {
+  const ta = [...new Set(a.split(/\s+/).filter(Boolean))].sort();
+  const tb = [...new Set(b.split(/\s+/).filter(Boolean))].sort();
+  const common = ta.filter((t) => tb.includes(t));
+  const joined = (x: string[]) => x.join(' ');
+  const rest = (x: string[]) => joined([...common, ...x.filter((t) => !common.includes(t))]);
+  const score = Math.max(ratio(joined(ta), joined(tb)), ratio(rest(ta), rest(tb)));
+  const subset = common.length > 0 && (common.length === ta.length || common.length === tb.length);
+  return subset ? Math.max(score, 0.9) : score;
+}
+
+const normText = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+const normId = (s: string) => s.toUpperCase().replace(/[\s\-./]/g, '');
+const digitsOf = (n: number) => String(Math.round(n)).split('').sort().join('');
+
+// ---------- Comparison per field ----------
+
+const numeric = (tolerance: (a: number, b: number) => number) => (a: unknown, b: unknown) =>
+  Math.abs(Number(a) - Number(b)) <= tolerance(Number(a), Number(b));
+
+function comparators(
+  t: Tolerances,
+): Record<CrossField, (a: unknown, b: unknown) => 'match' | 'warn' | 'differ'> {
+  const names = (a: unknown, b: unknown) => {
+    // An Arabic name against a Latin one cannot be compared letter by letter: a person checks it.
+    if (ARABIC.test(String(a)) !== ARABIC.test(String(b))) return 'warn';
+    const s = similarity(normalizeOrganizationName(String(a)), normalizeOrganizationName(String(b)));
+    return s >= t.nameMatch.matchAt ? 'match' : s >= t.nameMatch.warnAt ? 'warn' : 'differ';
+  };
+  const exact = (f: (v: unknown) => string) => (a: unknown, b: unknown) =>
+    f(a) === f(b) ? 'match' : 'differ';
+  const weight = numeric((a, b) =>
+    Math.max((t.weightTolerance.percent / 100) * Math.max(a, b), t.weightTolerance.absoluteKg),
+  );
+  const volume = numeric((a, b) =>
+    Math.max((t.volumeTolerance.percent / 100) * Math.max(a, b), t.volumeTolerance.absoluteCbm),
+  );
+  const warnOnly = (f: (v: unknown) => string) => (a: unknown, b: unknown) =>
+    f(a) === f(b) ? 'match' : 'warn';
+  return {
+    shipper: names,
+    consignee: names,
+    notify_party: names,
+    containers: exact((v) => containerKey(v)),
+    packages: exact((v) => String(Math.round(Number(v)))),
+    gross_weight: (a, b) => (weight(a, b) ? 'match' : 'differ'),
+    net_weight: (a, b) => (weight(a, b) ? 'match' : 'differ'),
+    volume: (a, b) => (volume(a, b) ? 'match' : 'differ'),
+    // Description: containment or similarity ≥ 0.8 is a match, otherwise warn, never fail (03 §3.2).
+    description: (a, b) => {
+      const x = normText(String(a));
+      const y = normText(String(b));
+      return x.includes(y) || y.includes(x) || similarity(x, y) >= 0.8 ? 'match' : 'warn';
+    },
+    hs_code: exact((v) => hsKey(v)),
+    country_of_origin: exact((v) => normId(String(v))),
+    invoice_reference: exact((v) => normId(String(v))),
+    port_of_loading: exact((v) => portKey(String(v)) ?? ''),
+    port_of_discharge: exact((v) => portKey(String(v)) ?? ''),
+    // The voyage is often printed with the vessel ("MSC TESSA 446E"): the name alone decides.
+    vessel: (a, b) => {
+      const x = normText(String(a));
+      const y = normText(String(b));
+      return x.startsWith(y) || y.startsWith(x) ? 'match' : 'warn';
+    },
+    bl_number: exact((v) => normId(String(v))),
+    incoterm: exact((v) => normId(String(v)).slice(0, 3)),
+    currency: warnOnly((v) => normId(String(v))),
+  };
+}
+
+/** Containers and seals as one comparable set: "MSKU4821930/0094412". Seals count only where shown. */
+function containerKey(v: unknown): string {
+  const list = Array.isArray(v) ? v : [v];
+  return list
+    .map((c) => {
+      const o = (c && typeof c === 'object' ? c : { number: c }) as { number?: unknown };
+      return normId(String(o.number ?? ''));
+    })
+    .filter(Boolean)
+    .sort()
+    .join(',');
+}
+
+const hsKey = (v: unknown) =>
+  (Array.isArray(v) ? v : [v])
+    .map((h) => String(h).replace(/\D/g, '').slice(0, 6))
+    .filter((h) => h.length >= 6)
+    .sort()
+    .filter((h, i, a) => a.indexOf(h) === i)
+    .join(',');
+
+const ARABIC = /[\u0600-\u06FF]/;
+const NAME_FIELDS: CrossField[] = ['shipper', 'consignee', 'notify_party'];
+const NUMERIC_FIELDS: CrossField[] = ['gross_weight', 'net_weight', 'volume', 'packages'];
+
+function display(field: CrossField, v: unknown): string {
+  if (field === 'gross_weight' || field === 'net_weight')
+    return `${Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 })} kg`;
+  if (field === 'volume') return `${Number(v).toLocaleString('en-US', { maximumFractionDigits: 3 })} cbm`;
+  if (field === 'containers') return containerKey(v);
+  return String(v);
+}
+
+/** Every field shown on two or more sources, compared (02 §3.2 step 7). */
+export function crossCheck(sources: CrossSource[], tolerances: Tolerances): FieldResult[] {
+  const compare = comparators(tolerances);
+  const results: FieldResult[] = [];
+  for (const field of Object.keys(FIELD_LABELS) as CrossField[]) {
+    const present = sources
+      .map((s) => ({ s, v: s.values[field] }))
+      .filter((x): x is { s: CrossSource; v: SourceValue } => {
+        const v = x.v?.value;
+        return v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
+      })
+      // Below 0.60 a value is not used (the document goes to needs review instead).
+      .filter((x) => x.v.confidence >= USED);
+    if (present.length < 2) continue;
+
+    // Group sources by agreement with each other.
+    const groups: Array<typeof present> = [];
+    let warnPair = false;
+    for (const p of present) {
+      const group = groups.find((g) => {
+        const verdict = compare[field](g[0]!.v.value, p.v.value);
+        if (verdict === 'warn') warnPair = true;
+        return verdict !== 'differ';
+      });
+      if (group) group.push(p);
+      else groups.push([p]);
+    }
+    const lowConfidence = present.some((p) => p.v.confidence < ACCEPTED);
+    const values = present.map((p) => ({
+      documentId: p.s.documentId,
+      docType: p.s.docType,
+      label: p.s.label,
+      value: p.v.value,
+      ...(p.v.source ? { source: p.v.source } : {}),
+    }));
+
+    if (groups.length === 1) {
+      const warn = warnPair;
+      results.push({
+        field,
+        result: warn ? 'warn' : 'pass',
+        severity: warn ? 'warn' : 'info',
+        message: !warn
+          ? 'Match'
+          : NAME_FIELDS.includes(field) &&
+              present.some((p) => ARABIC.test(String(p.v.value))) &&
+              present.some((p) => !ARABIC.test(String(p.v.value)))
+            ? `${FIELD_LABELS[field]} is in Arabic on one document — please verify`
+            : `${FIELD_LABELS[field]} differs slightly`,
+        values,
+        suspect: null,
+        majority: present[0]!.v.value,
+        digitsSwapped: false,
+        lowConfidence,
+      });
+      continue;
+    }
+
+    // The odd one out: the largest group agrees; a single dissenting document is the suspect.
+    const sorted = [...groups].sort((a, b) => b.length - a.length);
+    const majorityGroup = sorted[0]!.length > sorted[1]!.length ? sorted[0]! : null;
+    const odd = majorityGroup && groups.length === 2 ? sorted[1]! : null;
+    const suspectSource = odd && odd.length === 1 && odd[0]!.s.documentId ? odd[0]!.s : null;
+    const majority = majorityGroup ? majorityGroup[0]!.v.value : null;
+    const swapped =
+      NUMERIC_FIELDS.includes(field) &&
+      groups.length === 2 &&
+      digitsOf(Number(groups[0]![0]!.v.value)) === digitsOf(Number(groups[1]![0]!.v.value));
+    const softField = field === 'description' || field === 'vessel' || field === 'currency';
+    const result: FieldResult['result'] = softField || lowConfidence ? 'warn' : 'fail';
+    results.push({
+      field,
+      result,
+      severity: result === 'fail' ? 'crit' : 'warn',
+      message: message(field, groups, suspectSource, swapped, lowConfidence),
+      values,
+      suspect: suspectSource?.documentId ?? null,
+      majority,
+      digitsSwapped: swapped,
+      lowConfidence,
+    });
+  }
+  return results;
+}
+
+function message(
+  field: CrossField,
+  groups: Array<Array<{ s: CrossSource; v: SourceValue }>>,
+  suspect: CrossSource | null,
+  swapped: boolean,
+  lowConfidence: boolean,
+): string {
+  if (lowConfidence) return `Couldn't read ${FIELD_LABELS[field].toLowerCase()} clearly — please verify`;
+  if (swapped && suspect) return `Digits swapped on ${shortType(suspect.docType)}`;
+  if (swapped) return 'Digits swapped';
+  if (NAME_FIELDS.includes(field)) return `Different ${FIELD_LABELS[field].toLowerCase()} name`;
+  const parts = groups.map(
+    (g) => `${display(field, g[0]!.v.value)} on the ${g.map((x) => shortType(x.s.docType)).join(' and ')}`,
+  );
+  return `${FIELD_LABELS[field]}: ${parts.join('; ')}`;
+}
+
+/** Invoice arithmetic (03 §3.2): lines plus freight and insurance equal the total, within 0.01. */
+export function invoiceArithmetic(input: {
+  lines: number[];
+  freight: number | null;
+  insurance: number | null;
+  total: number | null;
+}): { ok: boolean; computed: number; difference: number } | null {
+  if (input.total === null || input.lines.length === 0) return null;
+  const computed =
+    Math.round(
+      (input.lines.reduce((s, n) => s + n, 0) + (input.freight ?? 0) + (input.insurance ?? 0)) * 100,
+    ) / 100;
+  const difference = Math.round((input.total - computed) * 100) / 100;
+  return { ok: Math.abs(difference) <= 0.01, computed, difference };
+}

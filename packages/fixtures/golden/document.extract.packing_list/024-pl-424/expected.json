@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 388, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 372064.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 361228, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MRKU9542243"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

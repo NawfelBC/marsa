@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "f2a67759f31efd3e3468cab4dab785619ff9b1d7ce4d88d6064c183b2d2af694",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/37040",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/37040",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "EG",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: EG",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Shanghai, China to Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "By sea from Shanghai, China to Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.98,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "597 pallets",
+            "confidence": 0.98,
+            "source": {
+              "quote": "597 pallets",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 17572,
+            "confidence": 0.98,
+            "source": {
+              "quote": "17,572 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-7089",
+        "confidence": 0.98,
+        "source": {
+          "quote": "INV-2026-7089",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-02",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 02-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/37040\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/37040\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"EG\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: EG\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Shanghai, China to Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"By sea from Shanghai, China to Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"597 pallets\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"597 pallets\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 17572,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"17,572 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-7089\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"INV-2026-7089\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-02\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 02-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1112,
+    "thinkingTokens": 1490
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:44.459Z"
+}

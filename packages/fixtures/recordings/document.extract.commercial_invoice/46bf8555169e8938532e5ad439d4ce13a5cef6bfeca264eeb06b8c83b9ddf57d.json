@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "46bf8555169e8938532e5ad439d4ce13a5cef6bfeca264eeb06b8c83b9ddf57d",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "CI-2026-8022",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CI-2026-8022",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-09",
+        "confidence": 0.95,
+        "source": {
+          "quote": "٠٩/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "مصنع الوطنية للبلاستيك",
+          "confidence": 0.99,
+          "source": {
+            "quote": "مصنع الوطنية للبلاستيك",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "المدينة الصناعية الثانية، الرياض",
+          "confidence": 0.98,
+          "source": {
+            "quote": "المدينة الصناعية الثانية، الرياض",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "مؤسسة المجد التجارية",
+          "confidence": 0.99,
+          "source": {
+            "quote": "مؤسسة المجد التجارية",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "القوز الصناعية ٣، دبي",
+          "confidence": 0.98,
+          "source": {
+            "quote": "القوز الصناعية ٣، دبي",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "AED",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CFR",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "أنابيب بلاستيكية وملحقاتها",
+            "confidence": 0.99,
+            "source": {
+              "quote": "أنابيب بلاستيكية وملحقاتها",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 20,
+            "confidence": 0.99,
+            "source": {
+              "quote": "٢٠",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "ربطة",
+            "confidence": 0.99,
+            "source": {
+              "quote": "ربطة",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 145.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "١٤٥.٥٠",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 2910,
+            "confidence": 0.99,
+            "source": {
+              "quote": "٢,٩١٠.٠٠",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.99,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 2910,
+        "confidence": 0.99,
+        "source": {
+          "quote": "٢,٩١٠.٠٠",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1200,
+        "confidence": 0.99,
+        "source": {
+          "quote": "١,٢٠٠.٠٠",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "٠.٠٠",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 4110,
+        "confidence": 0.99,
+        "source": {
+          "quote": "AED ٤,١١٠.٠٠",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 156,
+        "confidence": 0.99,
+        "source": {
+          "quote": "١٥٦",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 30501.1,
+        "confidence": 0.99,
+        "source": {
+          "quote": "٣٠,٥٠١.١ كغ",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 29328,
+        "confidence": 0.99,
+        "source": {
+          "quote": "٢٩,٣٢٨.٠ كغ",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"CI-2026-8022\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CI-2026-8022\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-09\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"٠٩/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"مصنع الوطنية للبلاستيك\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"مصنع الوطنية للبلاستيك\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"المدينة الصناعية الثانية، الرياض\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"المدينة الصناعية الثانية، الرياض\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"مؤسسة المجد التجارية\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"مؤسسة المجد التجارية\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"القوز الصناعية ٣، دبي\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"القوز الصناعية ٣، دبي\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AED\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"أنابيب بلاستيكية وملحقاتها\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"أنابيب بلاستيكية وملحقاتها\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 20,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"٢٠\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"ربطة\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"ربطة\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 145.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"١٤٥.٥٠\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 2910,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"٢,٩١٠.٠٠\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 2910,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"٢,٩١٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1200,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"١,٢٠٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 4110,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AED ٤,١١٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 156,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"١٥٦\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 30501.1,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"٣٠,٥٠١.١ كغ\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 29328,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"٢٩,٣٢٨.٠ كغ\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 1970,
+    "thinkingTokens": 1498
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:17:09.019Z"
+}

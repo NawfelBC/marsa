@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "HLCU4681840", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["HLXU8500180"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 598, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 27161.8,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Qingdao, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["8773124"], "scorer": "setMatch" },
+    "vessel.value": { "value": "BERLIN EXPRESS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "401N", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["5208.12"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

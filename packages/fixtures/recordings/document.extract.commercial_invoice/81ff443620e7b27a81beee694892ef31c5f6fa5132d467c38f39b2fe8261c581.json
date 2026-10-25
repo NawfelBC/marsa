@@ -1,0 +1,353 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "81ff443620e7b27a81beee694892ef31c5f6fa5132d467c38f39b2fe8261c581",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-3206",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-3206",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-02",
+        "confidence": 0.99,
+        "source": {
+          "quote": "02-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Al Watania Plastics Factory",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Watania Plastics Factory",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Second Industrial City, Riyadh",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Second Industrial City, Riyadh",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CIF",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.98,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 294,
+            "confidence": 0.98,
+            "source": {
+              "quote": "294",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 902.36,
+            "confidence": 0.98,
+            "source": {
+              "quote": "902.36",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 265293.84,
+            "confidence": 0.98,
+            "source": {
+              "quote": "265,293.84",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.98,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.98,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 75,
+            "confidence": 0.98,
+            "source": {
+              "quote": "75",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.98,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 722.9,
+            "confidence": 0.98,
+            "source": {
+              "quote": "722.90",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 54217.5,
+            "confidence": 0.98,
+            "source": {
+              "quote": "54,217.50",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.98,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 319511.34,
+        "confidence": 0.99,
+        "source": {
+          "quote": "319,511.34",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 3510.94,
+        "confidence": 0.99,
+        "source": {
+          "quote": "3,510.94",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 958.53,
+        "confidence": 0.99,
+        "source": {
+          "quote": "958.53",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 323980.81,
+        "confidence": 0.99,
+        "source": {
+          "quote": "323,980.81",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 735,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 735",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 15288,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 15,288.0 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 14700,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 14,700.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-3206\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-3206\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-02\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"02-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Al Watania Plastics Factory\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Watania Plastics Factory\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Second Industrial City, Riyadh\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Second Industrial City, Riyadh\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CIF\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 294,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"294\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 902.36,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"902.36\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 265293.84,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"265,293.84\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 75,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"75\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 722.9,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"722.90\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 54217.5,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"54,217.50\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 319511.34,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"319,511.34\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 3510.94,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"3,510.94\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 958.53,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"958.53\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 323980.81,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"323,980.81\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 735,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 735\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 15288,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 15,288.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 14700,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 14,700.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2403,
+    "thinkingTokens": 1024
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:12:20.954Z"
+}

@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "661d7dc14faf623b65b38d87aa02c2c954de1c169ac5462b8050f35daea426b7",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-12593114",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-12593114",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS666419",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS666419",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Chennai Fresh Exports",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Chennai Fresh Exports",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "45 Ennore High Road, Chennai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "45 Ennore High Road, Chennai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "LHR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "LHR",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK718",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EK718",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-15",
+            "confidence": 0.99,
+            "source": {
+              "quote": "15/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 36,
+        "confidence": 0.99,
+        "source": {
+          "quote": "36",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 3312,
+        "confidence": 0.99,
+        "source": {
+          "quote": "3,312.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 3919.8,
+        "confidence": 0.99,
+        "source": {
+          "quote": "3,919.8 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Welded steel pipes",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Welded steel pipes",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-15",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-12593114\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-12593114\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS666419\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS666419\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Chennai Fresh Exports\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Chennai Fresh Exports\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"45 Ennore High Road, Chennai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"45 Ennore High Road, Chennai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"LHR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"LHR\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK718\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EK718\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-15\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"15/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 36,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"36\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 3312,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"3,312.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 3919.8,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"3,919.8 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Welded steel pipes\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Welded steel pipes\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-15\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1219,
+    "thinkingTokens": 1148
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:36.037Z"
+}

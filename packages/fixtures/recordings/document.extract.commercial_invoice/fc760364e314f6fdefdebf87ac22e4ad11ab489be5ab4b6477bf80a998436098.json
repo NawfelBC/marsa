@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "fc760364e314f6fdefdebf87ac22e4ad11ab489be5ab4b6477bf80a998436098",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "EXP-2026-1558",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXP-2026-1558",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-07",
+        "confidence": 0.95,
+        "source": {
+          "quote": "٠٧/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "شركة القاهرة للأقطان",
+          "confidence": 0.98,
+          "source": {
+            "quote": "شركة القاهرة للأقطان",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "مدينة نصر، القاهرة",
+          "confidence": 0.98,
+          "source": {
+            "quote": "مدينة نصر، القاهرة",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "مؤسسة الريان للمواد الغذائية",
+          "confidence": 0.98,
+          "source": {
+            "quote": "مؤسسة الريان للمواد الغذائية",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "رأس الخور، دبي",
+          "confidence": 0.98,
+          "source": {
+            "quote": "رأس الخور، دبي",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "AED",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CFR",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "أقمشة قطنية",
+            "confidence": 0.98,
+            "source": {
+              "quote": "أقمشة قطنية",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 34,
+            "confidence": 0.98,
+            "source": {
+              "quote": "٣٤",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "لفة",
+            "confidence": 0.98,
+            "source": {
+              "quote": "لفة",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 165.5,
+            "confidence": 0.98,
+            "source": {
+              "quote": "١٦٥.٥٠",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 5627,
+            "confidence": 0.98,
+            "source": {
+              "quote": "٥,٦٢٧.٠٠",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 5627,
+        "confidence": 0.98,
+        "source": {
+          "quote": "٥,٦٢٧.٠٠",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1200,
+        "confidence": 0.98,
+        "source": {
+          "quote": "١,٢٠٠.٠٠",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 0,
+        "confidence": 0.98,
+        "source": {
+          "quote": "٠.٠٠",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 6827,
+        "confidence": 0.99,
+        "source": {
+          "quote": "AED ٦,٨٢٧.٠٠",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 668,
+        "confidence": 0.98,
+        "source": {
+          "quote": "عدد الطرود: ٦٦٨",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 207721.3,
+        "confidence": 0.98,
+        "source": {
+          "quote": "الوزن القائم: ٢٠٧,٧٢١.٣ كغ",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 199732,
+        "confidence": 0.98,
+        "source": {
+          "quote": "الوزن الصافي: ١٩٩,٧٣٢.٠ كغ",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"EXP-2026-1558\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXP-2026-1558\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-07\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"٠٧/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"شركة القاهرة للأقطان\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"شركة القاهرة للأقطان\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"مدينة نصر، القاهرة\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"مدينة نصر، القاهرة\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"مؤسسة الريان للمواد الغذائية\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"مؤسسة الريان للمواد الغذائية\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"رأس الخور، دبي\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"رأس الخور، دبي\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AED\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"أقمشة قطنية\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"أقمشة قطنية\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 34,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"٣٤\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"لفة\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"لفة\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 165.5,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"١٦٥.٥٠\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 5627.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"٥,٦٢٧.٠٠\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 5627.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"٥,٦٢٧.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1200.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"١,٢٠٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 0.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 6827.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AED ٦,٨٢٧.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 668,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"عدد الطرود: ٦٦٨\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 207721.3,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"الوزن القائم: ٢٠٧,٧٢١.٣ كغ\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 199732.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"الوزن الصافي: ١٩٩,٧٣٢.٠ كغ\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 1989,
+    "thinkingTokens": 1463
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:17:57.371Z"
+}

@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "awbNumber.value": { "value": "176-32480582", "scorer": "normalizedId", "critical": true },
+    "pieces.value": { "value": 33, "scorer": "numeric", "critical": true },
+    "grossWeightKg.value": {
+      "value": 1188,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "airportOfDeparture.value": { "value": "IST", "scorer": "normalizedId", "critical": true },
+    "airportOfDestination.value": { "value": "CDG", "scorer": "normalizedId", "critical": true },
+    "chargeableWeightKg.value": { "value": 1253.5, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" },
+    "chargesTerms.value": { "value": "collect", "scorer": "exact" }
+  },
+  "tags": ["en"]
+}

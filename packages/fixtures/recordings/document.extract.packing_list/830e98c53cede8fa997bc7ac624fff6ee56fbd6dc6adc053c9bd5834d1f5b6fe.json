@@ -1,0 +1,311 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "830e98c53cede8fa997bc7ac624fff6ee56fbd6dc6adc053c9bd5834d1f5b6fe",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-6833",
+        "confidence": 0.99,
+        "source": {
+          "quote": "REF: PL-6833",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-07",
+        "confidence": 0.9,
+        "source": {
+          "quote": "DATE: 07/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "CHENNAI FRESH EXPORTS",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EXPORTER: CHENNAI FRESH EXPORTS",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "GULF HOMEWARE TRADING LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "BUYER: GULF HOMEWARE TRADING LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "GSW/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BUNDLES",
+            "confidence": 0.98,
+            "source": {
+              "quote": "268 BUNDLES",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 268,
+            "confidence": 0.98,
+            "source": {
+              "quote": "268 BUNDLES",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 30552,
+            "confidence": 0.98,
+            "source": {
+              "quote": "30,552",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 31469,
+            "confidence": 0.98,
+            "source": {
+              "quote": "31,469",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/02",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BUNDLES",
+            "confidence": 0.98,
+            "source": {
+              "quote": "120 BUNDLES",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 120,
+            "confidence": 0.98,
+            "source": {
+              "quote": "120 BUNDLES",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 13680,
+            "confidence": 0.98,
+            "source": {
+              "quote": "13,680",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 14090,
+            "confidence": 0.98,
+            "source": {
+              "quote": "14,090",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 388,
+          "confidence": 0.98,
+          "source": {
+            "quote": "388 BUNDLES",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 44232,
+          "confidence": 0.98,
+          "source": {
+            "quote": "NET WEIGHT: 44,232 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 45559,
+          "confidence": 0.98,
+          "source": {
+            "quote": "GROSS WEIGHT: 45,559 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 52.4,
+          "confidence": 0.98,
+          "source": {
+            "quote": "VOLUME: 52.40 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MSKU3291585",
+          "confidence": 0.98,
+          "source": {
+            "quote": "MSKU3291585",
+            "page": 1
+          }
+        },
+        {
+          "value": "MSKU7742814",
+          "confidence": 0.98,
+          "source": {
+            "quote": "MSKU7742814",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "7489399",
+          "confidence": 0.98,
+          "source": {
+            "quote": "7489399",
+            "page": 1
+          }
+        },
+        {
+          "value": "3656469",
+          "confidence": 0.98,
+          "source": {
+            "quote": "3656469",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "NINGBO, CHINA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: NINGBO, CHINA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "MUNDRA, INDIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: MUNDRA, INDIA",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-6833\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"REF: PL-6833\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-07\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"DATE: 07/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"CHENNAI FRESH EXPORTS\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EXPORTER: CHENNAI FRESH EXPORTS\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"GULF HOMEWARE TRADING LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"BUYER: GULF HOMEWARE TRADING LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"GSW/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BUNDLES\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"268 BUNDLES\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 268,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"268 BUNDLES\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 30552.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"30,552\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 31469.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"31,469\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/02\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BUNDLES\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"120 BUNDLES\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 120,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"120 BUNDLES\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 13680.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"13,680\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 14090.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"14,090\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 388,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"388 BUNDLES\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 44232.0,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 44,232 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 45559.0,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 45,559 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 52.4,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"VOLUME: 52.40 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MSKU3291585\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"MSKU3291585\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MSKU7742814\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"MSKU7742814\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"7489399\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"7489399\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"3656469\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"3656469\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"NINGBO, CHINA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: NINGBO, CHINA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"MUNDRA, INDIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: MUNDRA, INDIA\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2116,
+    "thinkingTokens": 1172
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:11:57.821Z"
+}

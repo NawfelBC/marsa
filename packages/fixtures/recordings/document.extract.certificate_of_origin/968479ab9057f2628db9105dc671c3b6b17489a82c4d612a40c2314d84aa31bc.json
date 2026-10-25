@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "968479ab9057f2628db9105dc671c3b6b17489a82c4d612a40c2314d84aa31bc",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/49302",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/49302",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "AE",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: AE",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Port Said, Egypt to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Port Said, Egypt to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.98,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "57 cartons",
+            "confidence": 0.98,
+            "source": {
+              "quote": "57 cartons",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 9187,
+            "confidence": 0.98,
+            "source": {
+              "quote": "9,187 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-2958",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-2958",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-25",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 25-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\"certificateNumber\":{\"value\":\"COO/2026/49302\",\"confidence\":0.98,\"source\":{\"quote\":\"COO/2026/49302\",\"page\":1}},\"issuingBody\":{\"value\":\"Dubai Chamber\",\"confidence\":0.98,\"source\":{\"quote\":\"Dubai Chamber\",\"page\":1}},\"exporter\":{\"name\":{\"value\":\"Gulf Steel Works LLC\",\"confidence\":0.98,\"source\":{\"quote\":\"Gulf Steel Works LLC\",\"page\":1}},\"address\":{\"value\":\"Plot S30219, JAFZA South, Dubai\",\"confidence\":0.95,\"source\":{\"quote\":\"Plot S30219, JAFZA South, Dubai\",\"page\":1}},\"country\":{\"value\":\"AE\",\"confidence\":0.98,\"source\":{\"quote\":\"AE\",\"page\":1}}},\"consignee\":{\"name\":{\"value\":\"Al Majid Trading LLC\",\"confidence\":0.98,\"source\":{\"quote\":\"Al Majid Trading LLC\",\"page\":1}},\"address\":{\"value\":\"Warehouse 7, Al Quoz Industrial 3, Dubai\",\"confidence\":0.95,\"source\":{\"quote\":\"Warehouse 7, Al Quoz Industrial 3, Dubai\",\"page\":1}},\"country\":{\"value\":\"AE\",\"confidence\":0.98,\"source\":{\"quote\":\"AE\",\"page\":1}}},\"countryOfOrigin\":{\"value\":\"AE\",\"confidence\":0.98,\"source\":{\"quote\":\"Country of origin: AE\",\"page\":1}},\"transportDetails\":{\"value\":\"By sea from Port Said, Egypt to Mundra, India\",\"confidence\":0.98,\"source\":{\"quote\":\"Transport: By sea from Port Said, Egypt to Mundra, India\",\"page\":1}},\"goods\":[{\"description\":{\"value\":\"Wooden dining tables\",\"confidence\":0.98,\"source\":{\"quote\":\"Wooden dining tables\",\"page\":1}},\"hsCode\":{\"value\":\"9403.60\",\"confidence\":0.98,\"source\":{\"quote\":\"9403.60\",\"page\":1}},\"quantity\":{\"value\":\"57 cartons\",\"confidence\":0.98,\"source\":{\"quote\":\"57 cartons\",\"page\":1}},\"grossWeightKg\":{\"value\":9187,\"confidence\":0.98,\"source\":{\"quote\":\"9,187 kg\",\"page\":1}}}],\"invoiceReference\":{\"value\":\"INV-2026-2958\",\"confidence\":0.98,\"source\":{\"quote\":\"Invoice reference: INV-2026-2958\",\"page\":1}},\"issueDate\":{\"value\":\"2026-10-25\",\"confidence\":0.98,\"source\":{\"quote\":\"Issued 25-OCT-2026\",\"page\":1}},\"isLegalised\":{\"value\":false,\"confidence\":0.95,\"source\":{\"quote\":null,\"page\":1}},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 616,
+    "thinkingTokens": 1315
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:44.988Z"
+}

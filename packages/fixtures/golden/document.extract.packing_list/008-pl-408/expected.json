@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 18, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 246.6,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 239.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MRKU8036132"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ambarli, Turkey", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "DE", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-4975", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/28506", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

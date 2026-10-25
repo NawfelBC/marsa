@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "82788527aba035c83fb3ab2552ee5e18c7cefb68bd955422dfc0d5fd50dc2368",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "607-78308801",
+        "confidence": 0.99,
+        "source": {
+          "quote": "607-78308801",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Etihad Cargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Etihad Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Istanbul Ceramic Tiles A.S.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Istanbul Ceramic Tiles A.S.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "TR",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TR",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "LHR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "LHR",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "CDG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CDG",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EY746",
+            "confidence": 0.98,
+            "source": {
+              "quote": "EY746",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-27",
+            "confidence": 0.98,
+            "source": {
+              "quote": "27-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "3",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 252,
+        "confidence": 0.99,
+        "source": {
+          "quote": "252.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 349.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "349.6 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Industrial pumps",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Industrial pumps",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-27",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Executed on 2026-10-27 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"607-78308801\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"607-78308801\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Etihad Cargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Etihad Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Istanbul Ceramic Tiles A.S.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Istanbul Ceramic Tiles A.S.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"TR\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TR\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"LHR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"LHR\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"CDG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CDG\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EY746\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"EY746\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-27\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"27-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"3\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 252,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"252.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 349.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"349.6 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Industrial pumps\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Industrial pumps\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-27 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1205,
+    "thinkingTokens": 659
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:54:59.167Z"
+}

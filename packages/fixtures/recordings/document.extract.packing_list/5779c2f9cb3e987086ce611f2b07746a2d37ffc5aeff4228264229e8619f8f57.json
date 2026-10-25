@@ -1,0 +1,363 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "5779c2f9cb3e987086ce611f2b07746a2d37ffc5aeff4228264229e8619f8f57",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-8152",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ref. PL-8152",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-02",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-02",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Istanbul Ceramic Tiles A.S.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Istanbul Ceramic Tiles A.S.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "TR",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TR",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "GSW/01",
+            "confidence": 0.99,
+            "source": {
+              "quote": "GSW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CRATES",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CRATES",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 126,
+            "confidence": 0.99,
+            "source": {
+              "quote": "126 CRATES",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 76608,
+            "confidence": 0.99,
+            "source": {
+              "quote": "76,608.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 78906.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "78,906.2",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "KCS/02",
+            "confidence": 0.99,
+            "source": {
+              "quote": "KCS/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CRATES",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CRATES",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 291,
+            "confidence": 0.99,
+            "source": {
+              "quote": "291 CRATES",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 176928,
+            "confidence": 0.99,
+            "source": {
+              "quote": "176,928.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 182235.8,
+            "confidence": 0.99,
+            "source": {
+              "quote": "182,235.8",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "KCS/03",
+            "confidence": 0.99,
+            "source": {
+              "quote": "KCS/03",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CRATES",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CRATES",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 52,
+            "confidence": 0.99,
+            "source": {
+              "quote": "52 CRATES",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 31616,
+            "confidence": 0.99,
+            "source": {
+              "quote": "31,616.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 32564.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "32,564.5",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 469,
+          "confidence": 0.99,
+          "source": {
+            "quote": "TOTAL 469",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 285152,
+          "confidence": 0.99,
+          "source": {
+            "quote": "285,152.0",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 293706.5,
+          "confidence": 0.99,
+          "source": {
+            "quote": "293,706.5",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 50.8,
+          "confidence": 0.99,
+          "source": {
+            "quote": "Total volume: 50.800 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU1499367",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Containers: MRKU1499367",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "3401964",
+          "confidence": 0.99,
+          "source": {
+            "quote": "seal 3401964",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-8152\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ref. PL-8152\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-02\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-02\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Istanbul Ceramic Tiles A.S.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Istanbul Ceramic Tiles A.S.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"TR\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TR\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"GSW/01\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"GSW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CRATES\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CRATES\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 126,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"126 CRATES\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 76608,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"76,608.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 78906.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"78,906.2\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"KCS/02\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"KCS/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CRATES\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CRATES\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 291,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"291 CRATES\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 176928,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"176,928.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 182235.8,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"182,235.8\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"KCS/03\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"KCS/03\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CRATES\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CRATES\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 52,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"52 CRATES\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 31616,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"31,616.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 32564.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"32,564.5\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 469,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TOTAL 469\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 285152,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"285,152.0\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 293706.5,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"293,706.5\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 50.8,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Total volume: 50.800 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU1499367\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Containers: MRKU1499367\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"3401964\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"seal 3401964\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2445,
+    "thinkingTokens": 1396
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:13:04.024Z"
+}

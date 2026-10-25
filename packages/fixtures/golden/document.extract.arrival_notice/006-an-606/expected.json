@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY9047719", "scorer": "normalizedId", "critical": true },
+    "eta.value": { "value": "2026-11-07", "scorer": "exact", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU4117330", "TCNU2695941", "TCNU5634087"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "vessel.value": { "value": "ONE HARMONY", "scorer": "fuzzyText" },
+    "freeTimeDays.value": { "value": 14, "scorer": "numeric" }
+  },
+  "tags": ["en"]
+}

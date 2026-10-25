@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "d6ddd5fd9b9df2a06cb98d3aef320e6bbde02b95adb977be50ff57d312138f8c",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/50727",
+        "confidence": 0.98,
+        "source": {
+          "quote": "No. COO/2026/50727",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "China Council for the Promotion of International Trade",
+        "confidence": 0.98,
+        "source": {
+          "quote": "China Council for the Promotion of International Trade",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Sunrise Textiles Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Sunrise Textiles Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+          "confidence": 0.98,
+          "source": {
+            "quote": "14 MIDC Industrial Area, Bhiwandi, Maharashtra",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "IN",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: IN",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Nhava Sheva, India to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Nhava Sheva, India to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.98,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "847 bundles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "847 bundles",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 20986,
+            "confidence": 0.98,
+            "source": {
+              "quote": "20,986 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-193",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-193",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-16",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 16-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/50727\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"No. COO/2026/50727\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"China Council for the Promotion of International Trade\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"China Council for the Promotion of International Trade\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Sunrise Textiles Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Sunrise Textiles Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"14 MIDC Industrial Area, Bhiwandi, Maharashtra\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"IN\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: IN\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Nhava Sheva, India to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Nhava Sheva, India to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"847 bundles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"847 bundles\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 20986,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"20,986 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-193\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-193\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-16\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 16-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1133,
+    "thinkingTokens": 1521
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:06.116Z"
+}

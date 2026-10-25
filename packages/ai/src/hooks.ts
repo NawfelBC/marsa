@@ -1,3 +1,4 @@
+import { checkCorrectionDraft, checkExtraction, checkIdentification } from './document-checks';
 import { quoteFound, valueInQuote } from './evidence';
 import type { PromptInput, PromptKey, PromptOutput } from './prompts/definitions';
 
@@ -31,6 +32,39 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
           data: { ...data, shipmentId: null },
           confidence: data.shipmentId === null ? data.confidence : 0,
         };
+  },
+  'document.identify_type': (data, input) => checkIdentification(data, input.pageCount),
+  'document.extract.bill_of_lading': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'document.extract.air_waybill': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'document.extract.commercial_invoice': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'document.extract.packing_list': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'document.extract.certificate_of_origin': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'document.extract.arrival_notice': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'document.extract.delivery_order': (data, input, now) => ({
+    ok: true,
+    ...checkExtraction(input.docType, data, now),
+  }),
+  'mismatch.draft_correction': (data, input) => {
+    const guard = checkCorrectionDraft(data, input);
+    return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
 };
 

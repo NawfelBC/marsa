@@ -1,0 +1,31 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "MEDU7676301", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["MSKU3804116", "MSKU3437875", "MSKU3894188", "MSKU9863800"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 1131, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 73704.6,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Hamburg, Germany", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": {
+      "value": ["8618375", "9051950", "8978896", "9269951"],
+      "scorer": "setMatch"
+    },
+    "vessel.value": { "value": "MSC ARINA", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "477W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["9403.60"], "scorer": "setMatch" }
+  },
+  "tags": ["en", "degraded", "skew"]
+}

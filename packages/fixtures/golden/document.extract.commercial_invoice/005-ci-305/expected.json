@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-7436", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 455315.6,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [74542.66, 8248.14, 26996.4, 345528.4],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "FOB", "scorer": "exact" },
+    "subtotal.value": { "value": 455315.6, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 597, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 101824.3, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 97908, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en"]
+}

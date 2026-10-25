@@ -1,0 +1,243 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "44040d1c811c16da9d29fe89db42efe228a86cf72cc5cdff1b81fff65f8dd722",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-9196",
+        "confidence": 0.99,
+        "source": {
+          "quote": "REF: PL-9196",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-08",
+        "confidence": 0.85,
+        "source": {
+          "quote": "DATE: 08/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "HAMBURG MASCHINENBAU GMBH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EXPORTER: HAMBURG MASCHINENBAU GMBH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "ORIENT FURNITURE TRADING LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "BUYER: ORIENT FURNITURE TRADING LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "GSW/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "244 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 244,
+            "confidence": 0.99,
+            "source": {
+              "quote": "244 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 11590,
+            "confidence": 0.99,
+            "source": {
+              "quote": "11,590",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 11938,
+            "confidence": 0.99,
+            "source": {
+              "quote": "11,938",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 244,
+          "confidence": 0.99,
+          "source": {
+            "quote": "244 BAGS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 11590,
+          "confidence": 0.99,
+          "source": {
+            "quote": "NET WEIGHT: 11,590 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 11938,
+          "confidence": 0.99,
+          "source": {
+            "quote": "GROSS WEIGHT: 11,938 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 9.1,
+          "confidence": 0.99,
+          "source": {
+            "quote": "VOLUME: 9.10 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MSKU6030158",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU6030158",
+            "page": 1
+          }
+        },
+        {
+          "value": "MSKU5528399",
+          "confidence": 0.99,
+          "source": {
+            "quote": "MSKU5528399",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "3838608",
+          "confidence": 0.99,
+          "source": {
+            "quote": "3838608",
+            "page": 1
+          }
+        },
+        {
+          "value": "3862114",
+          "confidence": 0.99,
+          "source": {
+            "quote": "3862114",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "DAMMAM, SAUDI ARABIA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PORT OF LOADING: DAMMAM, SAUDI ARABIA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-9196\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"REF: PL-9196\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-08\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"DATE: 08/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"HAMBURG MASCHINENBAU GMBH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EXPORTER: HAMBURG MASCHINENBAU GMBH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"ORIENT FURNITURE TRADING LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"BUYER: ORIENT FURNITURE TRADING LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"GSW/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"244 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 244,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"244 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 11590.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"11,590\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 11938.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"11,938\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 244,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"244 BAGS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 11590.0,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 11,590 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 11938.0,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 11,938 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 9.1,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"VOLUME: 9.10 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MSKU6030158\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU6030158\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"MSKU5528399\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"MSKU5528399\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"3838608\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"3838608\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"3862114\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"3862114\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"DAMMAM, SAUDI ARABIA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: DAMMAM, SAUDI ARABIA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1673,
+    "thinkingTokens": 1367
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:07:57.909Z"
+}

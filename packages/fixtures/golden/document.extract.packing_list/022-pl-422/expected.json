@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 59, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 2771.1,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 2690.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["CMAU3280933", "CMAU7581180"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Cairo Cotton Company", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Jeddah, Saudi Arabia", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

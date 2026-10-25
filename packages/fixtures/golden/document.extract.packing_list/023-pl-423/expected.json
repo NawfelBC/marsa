@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 425, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 20793.1,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 20187.5, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["HLXU3962592"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

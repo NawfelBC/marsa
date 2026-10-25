@@ -1,0 +1,227 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "325532f761f124fff25ee9b9baa263c6594bb26731d4764b746d6693eeac633b",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-1169",
+        "confidence": 0.98,
+        "source": {
+          "quote": "REF: PL-1169",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-10",
+        "confidence": 0.95,
+        "source": {
+          "quote": "DATE: 10/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "SHENZHEN BRIGHTWAY ELECTRONICS CO., LTD.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EXPORTER: SHENZHEN BRIGHTWAY ELECTRONICS CO., LTD.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "MUNDRA PIPE TRADERS PVT LTD",
+          "confidence": 0.98,
+          "source": {
+            "quote": "BUYER: MUNDRA PIPE TRADERS PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "KCS/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "KCS/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.95,
+            "source": {
+              "quote": "86 CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 86,
+            "confidence": 0.98,
+            "source": {
+              "quote": "86 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 5065,
+            "confidence": 0.98,
+            "source": {
+              "quote": "5,065",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 5217,
+            "confidence": 0.98,
+            "source": {
+              "quote": "5,217",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 86,
+          "confidence": 0.98,
+          "source": {
+            "quote": "86 CARTONS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 5065,
+          "confidence": 0.98,
+          "source": {
+            "quote": "NET WEIGHT: 5,065 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 5217,
+          "confidence": 0.98,
+          "source": {
+            "quote": "GROSS WEIGHT: 5,217 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 35.2,
+          "confidence": 0.98,
+          "source": {
+            "quote": "VOLUME: 35.20 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "HLXU2711550",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONTAINER: HLXU2711550",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "2608820",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SEAL: 2608820",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "DAMMAM, SAUDI ARABIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: DAMMAM, SAUDI ARABIA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-1169\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"REF: PL-1169\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-10\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"DATE: 10/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"SHENZHEN BRIGHTWAY ELECTRONICS CO., LTD.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EXPORTER: SHENZHEN BRIGHTWAY ELECTRONICS CO., LTD.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"MUNDRA PIPE TRADERS PVT LTD\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"BUYER: MUNDRA PIPE TRADERS PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"KCS/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"KCS/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"86 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 86,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"86 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 5065,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5,065\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 5217,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5,217\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 86,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"86 CARTONS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 5065,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 5,065 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 5217,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 5,217 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 35.2,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"VOLUME: 35.20 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"HLXU2711550\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONTAINER: HLXU2711550\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"2608820\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SEAL: 2608820\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"DAMMAM, SAUDI ARABIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: DAMMAM, SAUDI ARABIA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1548,
+    "thinkingTokens": 966
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:07:12.018Z"
+}

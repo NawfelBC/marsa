@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-5790", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 100034.57,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [96536.37], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Chennai Fresh Exports", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CIF", "scorer": "exact" },
+    "subtotal.value": { "value": 96536.37, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 483, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 61785.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 59409, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en"]
+}

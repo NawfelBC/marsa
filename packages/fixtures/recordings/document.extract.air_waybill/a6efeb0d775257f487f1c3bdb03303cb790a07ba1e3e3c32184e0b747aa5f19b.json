@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "a6efeb0d775257f487f1c3bdb03303cb790a07ba1e3e3c32184e0b747aa5f19b",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "020-71423973",
+        "confidence": 0.99,
+        "source": {
+          "quote": "020-71423973",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "airline": {
+        "value": "Lufthansa Cargo",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Lufthansa Cargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Shenzhen Brightway Electronics Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Shenzhen Brightway Electronics Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Bao An District, Shenzhen",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bao An District, Shenzhen",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Unit 12, Dubai Textile City, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Unit 12, Dubai Textile City, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "CAI",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CAI",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "BOM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "BOM",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "LH398",
+            "confidence": 0.99,
+            "source": {
+              "quote": "LH398",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-14",
+            "confidence": 0.99,
+            "source": {
+              "quote": "14-OCT-2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 22,
+        "confidence": 0.99,
+        "source": {
+          "quote": "22",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 1188,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,188.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 1650.2,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,650.2 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Mobile phone accessories",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mobile phone accessories",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Charges: PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-14",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-14",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"020-71423973\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"020-71423973\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"airline\": {\n    \"value\": \"Lufthansa Cargo\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Lufthansa Cargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Bao An District, Shenzhen\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bao An District, Shenzhen\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Unit 12, Dubai Textile City, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Unit 12, Dubai Textile City, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"CAI\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CAI\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"BOM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BOM\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"LH398\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"LH398\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-14\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"14-OCT-2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 22,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"22\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 1188.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,188.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 1650.2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,650.2 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Mobile phone accessories\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mobile phone accessories\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Charges: PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-14\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-14\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1210,
+    "thinkingTokens": 775
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:30.067Z"
+}

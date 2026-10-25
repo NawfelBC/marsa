@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-7696", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 179896.13,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [178224.84], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Qingdao Fine Furniture Co., Ltd.", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Al Majid Trading LLC", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CIF", "scorer": "exact" },
+    "subtotal.value": { "value": 178224.84, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 707, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 294112, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 282800, "scorer": "numeric", "tolerance": { "absolute": 0.5 } }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 656, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 8986.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 8724.8, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU7874908"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

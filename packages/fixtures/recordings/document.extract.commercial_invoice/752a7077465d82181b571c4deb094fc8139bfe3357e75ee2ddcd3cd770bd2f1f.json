@@ -1,0 +1,527 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "752a7077465d82181b571c4deb094fc8139bfe3357e75ee2ddcd3cd770bd2f1f",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "CI-2026-9189",
+        "confidence": 0.99,
+        "source": {
+          "quote": "No. CI-2026-9189",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-04",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date: 04-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Qingdao Fine Furniture Co., Ltd.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Qingdao Fine Furniture Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "201 Huangdao Industrial Park, Qingdao",
+          "confidence": 0.98,
+          "source": {
+            "quote": "201 Huangdao Industrial Park, Qingdao",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Bluewave Textiles FZE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bluewave Textiles FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC TESSA V.619N",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC TESSA V.619N",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Port Said, Egypt",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Port Said, Egypt",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF · AED",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CIF",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF · AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 377,
+            "confidence": 0.99,
+            "source": {
+              "quote": "377 pallets",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "pallets",
+            "confidence": 0.99,
+            "source": {
+              "quote": "377 pallets",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 396.41,
+            "confidence": 0.99,
+            "source": {
+              "quote": "396.41",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 149446.57,
+            "confidence": 0.99,
+            "source": {
+              "quote": "149,446.57",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 307,
+            "confidence": 0.99,
+            "source": {
+              "quote": "307 rolls",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "307 rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 580.75,
+            "confidence": 0.99,
+            "source": {
+              "quote": "580.75",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 178290.25,
+            "confidence": 0.99,
+            "source": {
+              "quote": "178,290.25",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 489,
+            "confidence": 0.99,
+            "source": {
+              "quote": "489 crates",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.99,
+            "source": {
+              "quote": "489 crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 279.26,
+            "confidence": 0.99,
+            "source": {
+              "quote": "279.26",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 136558.14,
+            "confidence": 0.99,
+            "source": {
+              "quote": "136,558.14",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Welded steel pipes",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Welded steel pipes",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 282,
+            "confidence": 0.99,
+            "source": {
+              "quote": "282 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "282 bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 665.72,
+            "confidence": 0.99,
+            "source": {
+              "quote": "665.72",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 187733.04,
+            "confidence": 0.99,
+            "source": {
+              "quote": "187,733.04",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "DE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "DE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 110,
+            "confidence": 0.99,
+            "source": {
+              "quote": "110 rolls",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "110 rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 377.64,
+            "confidence": 0.99,
+            "source": {
+              "quote": "377.64",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 41540.4,
+            "confidence": 0.99,
+            "source": {
+              "quote": "41,540.40",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.99,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 693568.4,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 693,568.40",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 3400.31,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Freight 3,400.31",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 2080.71,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Insurance 2,080.71",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 699049.42,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 699,049.42",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 849,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Packages: 849",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 247228.8,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 247,228.8 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 237720,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 237,720.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Total packages stated as 849 does not match the sum of individual line item quantities (1,565 packages)."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"CI-2026-9189\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"No. CI-2026-9189\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-04\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date: 04-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Qingdao Fine Furniture Co., Ltd.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Qingdao Fine Furniture Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"201 Huangdao Industrial Park, Qingdao\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"201 Huangdao Industrial Park, Qingdao\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Bluewave Textiles FZE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bluewave Textiles FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC TESSA V.619N\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC TESSA V.619N\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Port Said, Egypt\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Port Said, Egypt\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF · AED\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CIF\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF · AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 377,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"377 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"pallets\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"377 pallets\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 396.41,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"396.41\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 149446.57,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"149,446.57\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 307,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"307 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"307 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 580.75,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"580.75\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 178290.25,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"178,290.25\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 489,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"489 crates\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"489 crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 279.26,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"279.26\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 136558.14,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"136,558.14\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Welded steel pipes\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Welded steel pipes\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 282,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"282 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"282 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 665.72,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"665.72\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 187733.04,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"187,733.04\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"DE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"DE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 110,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"110 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"110 rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 377.64,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"377.64\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 41540.4,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"41,540.40\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 693568.4,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 693,568.40\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 3400.31,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Freight 3,400.31\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 2080.71,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Insurance 2,080.71\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 699049.42,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 699,049.42\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 849,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Packages: 849\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 247228.8,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 247,228.8 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 237720.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 237,720.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Total packages stated as 849 does not match the sum of individual line item quantities (1,565 packages).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3826,
+    "thinkingTokens": 1916
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:16:44.803Z"
+}

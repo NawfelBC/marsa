@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "documents.*.docType": {
+      "value": ["certificate_of_origin", "commercial_invoice"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "documents.*.pageStart": { "value": [1, 2], "scorer": "setMatch" }
+  },
+  "tags": ["multi"]
+}

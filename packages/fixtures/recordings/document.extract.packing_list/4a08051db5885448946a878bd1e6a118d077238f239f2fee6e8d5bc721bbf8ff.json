@@ -1,0 +1,431 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "4a08051db5885448946a878bd1e6a118d077238f239f2fee6e8d5bc721bbf8ff",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-7516",
+        "confidence": 0.98,
+        "source": {
+          "quote": "REF: PL-7516",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-15",
+        "confidence": 0.98,
+        "source": {
+          "quote": "DATE: 15/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "SUNRISE TEXTILES PVT LTD",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EXPORTER: SUNRISE TEXTILES PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "GULF HOMEWARE TRADING LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "BUYER: GULF HOMEWARE TRADING LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "GSW/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "94 PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 94,
+            "confidence": 0.98,
+            "source": {
+              "quote": "94 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 87514,
+            "confidence": 0.98,
+            "source": {
+              "quote": "87,514",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 90139,
+            "confidence": 0.98,
+            "source": {
+              "quote": "90,139",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/02",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "232 PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 232,
+            "confidence": 0.98,
+            "source": {
+              "quote": "232 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 215992,
+            "confidence": 0.98,
+            "source": {
+              "quote": "215,992",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 222472,
+            "confidence": 0.98,
+            "source": {
+              "quote": "222,472",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/03",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/03",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "44 PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 44,
+            "confidence": 0.98,
+            "source": {
+              "quote": "44 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 40964,
+            "confidence": 0.98,
+            "source": {
+              "quote": "40,964",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 42193,
+            "confidence": 0.98,
+            "source": {
+              "quote": "42,193",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/04",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/04",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "PALLETS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "82 PALLETS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 82,
+            "confidence": 0.98,
+            "source": {
+              "quote": "82 PALLETS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 76342,
+            "confidence": 0.98,
+            "source": {
+              "quote": "76,342",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 78632,
+            "confidence": 0.98,
+            "source": {
+              "quote": "78,632",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 452,
+          "confidence": 0.98,
+          "source": {
+            "quote": "452 PALLETS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 420812,
+          "confidence": 0.98,
+          "source": {
+            "quote": "NET WEIGHT: 420,812 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 433436,
+          "confidence": 0.98,
+          "source": {
+            "quote": "GROSS WEIGHT: 433,436 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 21.5,
+          "confidence": 0.98,
+          "source": {
+            "quote": "VOLUME: 21.50 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MRKU8757308",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONTAINER: MRKU8757308",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "1312575",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SEAL: 1312575",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "JEDDAH, SAUDI ARABIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: JEDDAH, SAUDI ARABIA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "MUNDRA, INDIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: MUNDRA, INDIA",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-7516\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"REF: PL-7516\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"DATE: 15/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"SUNRISE TEXTILES PVT LTD\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EXPORTER: SUNRISE TEXTILES PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"GULF HOMEWARE TRADING LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"BUYER: GULF HOMEWARE TRADING LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"GSW/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"94 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 94,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"94 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 87514,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"87,514\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 90139,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"90,139\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/02\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"232 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 232,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"232 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 215992,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"215,992\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 222472,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"222,472\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/03\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/03\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"44 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 44,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"44 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 40964,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"40,964\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 42193,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"42,193\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/04\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/04\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"PALLETS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"82 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 82,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"82 PALLETS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 76342,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"76,342\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 78632,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"78,632\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 452,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"452 PALLETS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 420812,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 420,812 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 433436,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 433,436 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 21.5,\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"VOLUME: 21.50 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MRKU8757308\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONTAINER: MRKU8757308\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"1312575\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SEAL: 1312575\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"JEDDAH, SAUDI ARABIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: JEDDAH, SAUDI ARABIA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"MUNDRA, INDIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: MUNDRA, INDIA\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2933,
+    "thinkingTokens": 671
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:15:02.296Z"
+}

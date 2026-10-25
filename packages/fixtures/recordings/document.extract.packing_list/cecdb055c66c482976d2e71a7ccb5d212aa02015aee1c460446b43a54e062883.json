@@ -1,0 +1,431 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "cecdb055c66c482976d2e71a7ccb5d212aa02015aee1c460446b43a54e062883",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-2219",
+        "confidence": 0.99,
+        "source": {
+          "quote": "REF: PL-2219",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-18",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DATE: 18/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "ISTANBUL CERAMIC TILES A.S.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EXPORTER: ISTANBUL CERAMIC TILES A.S.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "MUNDRA PIPE TRADERS PVT LTD",
+          "confidence": 0.99,
+          "source": {
+            "quote": "BUYER: MUNDRA PIPE TRADERS PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "OF/01",
+            "confidence": 0.99,
+            "source": {
+              "quote": "OF/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "43 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 43,
+            "confidence": 0.99,
+            "source": {
+              "quote": "43 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 2043,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2,043",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 2104,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2,104",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "BW/02",
+            "confidence": 0.99,
+            "source": {
+              "quote": "BW/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "176 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 176,
+            "confidence": 0.99,
+            "source": {
+              "quote": "176 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 8360,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8,360",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8611,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8,611",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "OF/03",
+            "confidence": 0.99,
+            "source": {
+              "quote": "OF/03",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "11 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 11,
+            "confidence": 0.99,
+            "source": {
+              "quote": "11 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 523,
+            "confidence": 0.99,
+            "source": {
+              "quote": "523",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 538,
+            "confidence": 0.99,
+            "source": {
+              "quote": "538",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "OF/04",
+            "confidence": 0.99,
+            "source": {
+              "quote": "OF/04",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "BAGS",
+            "confidence": 0.99,
+            "source": {
+              "quote": "279 BAGS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 279,
+            "confidence": 0.99,
+            "source": {
+              "quote": "279 BAGS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 13253,
+            "confidence": 0.99,
+            "source": {
+              "quote": "13,253",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 13650,
+            "confidence": 0.99,
+            "source": {
+              "quote": "13,650",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 509,
+          "confidence": 0.99,
+          "source": {
+            "quote": "509 BAGS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 24178,
+          "confidence": 0.99,
+          "source": {
+            "quote": "NET WEIGHT: 24,178 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 24903,
+          "confidence": 0.99,
+          "source": {
+            "quote": "GROSS WEIGHT: 24,903 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 41.3,
+          "confidence": 0.99,
+          "source": {
+            "quote": "VOLUME: 41.30 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "HLXU6564458",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CONTAINER: HLXU6564458",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "5025089",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SEAL: 5025089",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-2219\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"REF: PL-2219\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-18\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DATE: 18/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"ISTANBUL CERAMIC TILES A.S.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EXPORTER: ISTANBUL CERAMIC TILES A.S.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"MUNDRA PIPE TRADERS PVT LTD\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"BUYER: MUNDRA PIPE TRADERS PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"OF/01\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"OF/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"43 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 43,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"43 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 2043.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2,043\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 2104.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2,104\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"BW/02\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"BW/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"176 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 176,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"176 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 8360.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8,360\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8611.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8,611\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"OF/03\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"OF/03\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"11 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 11,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"11 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 523.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"523\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 538.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"538\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"OF/04\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"OF/04\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"BAGS\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"279 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 279,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"279 BAGS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 13253.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"13,253\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 13650.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"13,650\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 509,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"509 BAGS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 24178.0,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 24,178 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 24903.0,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 24,903 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 41.3,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"VOLUME: 41.30 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"HLXU6564458\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CONTAINER: HLXU6564458\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"5025089\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SEAL: 5025089\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2875,
+    "thinkingTokens": 936
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:10:00.628Z"
+}

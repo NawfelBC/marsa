@@ -1,0 +1,431 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "39c0917890380f75921746d974e031079a0b94bb437cdcd093e5e5fe0a03affa",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-8350",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PL-8350",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-09",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-09",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "KCS/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "KCS/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 47,
+            "confidence": 0.99,
+            "source": {
+              "quote": "47 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 2768.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2,768.3",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 2851.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2,851.3",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "BW/02",
+            "confidence": 0.98,
+            "source": {
+              "quote": "BW/02",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 150,
+            "confidence": 0.99,
+            "source": {
+              "quote": "150 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 8835,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8,835.0",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 9100.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "9,100.1",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/03",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/03",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 219,
+            "confidence": 0.99,
+            "source": {
+              "quote": "219 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 12899.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "12,899.1",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 13286.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "13,286.1",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        },
+        {
+          "marks": {
+            "value": "GSW/04",
+            "confidence": 0.98,
+            "source": {
+              "quote": "GSW/04",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 81,
+            "confidence": 0.99,
+            "source": {
+              "quote": "81 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 4770.9,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,770.9",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4914,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4,914.0",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 497,
+          "confidence": 0.99,
+          "source": {
+            "quote": "497",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 29273.3,
+          "confidence": 0.99,
+          "source": {
+            "quote": "29,273.3",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 30151.5,
+          "confidence": 0.99,
+          "source": {
+            "quote": "30,151.5",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 51.4,
+          "confidence": 0.99,
+          "source": {
+            "quote": "Total volume: 51.400 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "TCNU5766226",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TCNU5766226",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "6817490",
+          "confidence": 0.99,
+          "source": {
+            "quote": "6817490",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "Ningbo, China",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ningbo, China",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-8350\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PL-8350\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-09\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-09\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"KCS/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"KCS/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 47,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"47 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 2768.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2,768.3\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 2851.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2,851.3\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"BW/02\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"BW/02\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 150,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"150 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 8835.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8,835.0\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 9100.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9,100.1\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/03\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/03\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 219,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"219 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 12899.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"12,899.1\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 13286.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"13,286.1\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    },\n    {\n      \"marks\": {\n        \"value\": \"GSW/04\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"GSW/04\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 81,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"81 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 4770.9,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,770.9\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4914.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4,914.0\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 497,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"497\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 29273.3,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"29,273.3\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 30151.5,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"30,151.5\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 51.4,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Total volume: 51.400 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"TCNU5766226\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TCNU5766226\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"6817490\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"6817490\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"Ningbo, China\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ningbo, China\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 2936,
+    "thinkingTokens": 1112
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:07:37.219Z"
+}

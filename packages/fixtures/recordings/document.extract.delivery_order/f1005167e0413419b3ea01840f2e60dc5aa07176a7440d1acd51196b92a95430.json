@@ -1,0 +1,85 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "f1005167e0413419b3ea01840f2e60dc5aa07176a7440d1acd51196b92a95430",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-739215",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-739215",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "HLCU5615963",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HLCU5615963",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "HLXU8417651",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HLXU8417651",
+            "page": 1
+          }
+        },
+        {
+          "value": "HLXU7399738",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HLXU7399738",
+            "page": 1
+          }
+        },
+        {
+          "value": "HLXU4076515",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HLXU4076515",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-25",
+        "confidence": 0.99,
+        "source": {
+          "quote": "25-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Al Noor Trading Co.",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Al Noor Trading Co.",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Hapag-Lloyd AG, Jebel Ali",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hapag-Lloyd AG, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"doNumber\": {\n    \"value\": \"DO-739215\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DO-739215\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"HLCU5615963\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU5615963\",\n      \"page\": 1\n    }\n  },\n  \"containers\": [\n    {\n      \"value\": \"HLXU8417651\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HLXU8417651\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"HLXU7399738\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HLXU7399738\",\n        \"page\": 1\n      }\n    },\n    {\n      \"value\": \"HLXU4076515\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HLXU4076515\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"validUntil\": {\n    \"value\": \"2026-11-25\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"25-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"issuedTo\": {\n    \"value\": \"Al Noor Trading Co.\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Al Noor Trading Co.\",\n      \"page\": 1\n    }\n  },\n  \"releasingParty\": {\n    \"value\": \"Hapag-Lloyd AG, Jebel Ali\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd AG, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 556,
+    "thinkingTokens": 555
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:32.727Z"
+}

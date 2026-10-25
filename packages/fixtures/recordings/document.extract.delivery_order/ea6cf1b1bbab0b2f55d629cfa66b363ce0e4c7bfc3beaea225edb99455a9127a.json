@@ -1,0 +1,85 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "ea6cf1b1bbab0b2f55d629cfa66b363ce0e4c7bfc3beaea225edb99455a9127a",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-832797",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-832797",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "CMDU2364681",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMDU2364681",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "CMAU1145889",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CMAU1145889",
+            "page": 1
+          }
+        },
+        {
+          "value": "CMAU5885902",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CMAU5885902",
+            "page": 1
+          }
+        },
+        {
+          "value": "CMAU8115470",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CMAU8115470",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-06",
+        "confidence": 0.99,
+        "source": {
+          "quote": "06-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Zenith Spices Trading",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Zenith Spices Trading",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "CMA CGM, Jebel Ali",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMA CGM, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\"doNumber\":{\"value\":\"DO-832797\",\"confidence\":0.99,\"source\":{\"quote\":\"DO-832797\",\"page\":1}},\"blNumber\":{\"value\":\"CMDU2364681\",\"confidence\":0.99,\"source\":{\"quote\":\"CMDU2364681\",\"page\":1}},\"containers\":[{\"value\":\"CMAU1145889\",\"confidence\":0.99,\"source\":{\"quote\":\"CMAU1145889\",\"page\":1}},{\"value\":\"CMAU5885902\",\"confidence\":0.99,\"source\":{\"quote\":\"CMAU5885902\",\"page\":1}},{\"value\":\"CMAU8115470\",\"confidence\":0.99,\"source\":{\"quote\":\"CMAU8115470\",\"page\":1}}],\"validUntil\":{\"value\":\"2026-11-06\",\"confidence\":0.99,\"source\":{\"quote\":\"06-NOV-2026\",\"page\":1}},\"issuedTo\":{\"value\":\"Zenith Spices Trading\",\"confidence\":0.99,\"source\":{\"quote\":\"Zenith Spices Trading\",\"page\":1}},\"releasingParty\":{\"value\":\"CMA CGM, Jebel Ali\",\"confidence\":0.99,\"source\":{\"quote\":\"CMA CGM, Jebel Ali\",\"page\":1}},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 321,
+    "thinkingTokens": 422
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:19.245Z"
+}

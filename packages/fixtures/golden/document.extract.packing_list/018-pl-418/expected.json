@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 82, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 4974.7,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 4829.8, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MRKU2143600"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Shenzhen Brightway Electronics Co., Ltd.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "City Electronics LLC", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Port Said, Egypt", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

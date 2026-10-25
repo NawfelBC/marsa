@@ -1,0 +1,180 @@
+{
+  "promptKey": "document.extract.air_waybill",
+  "promptVersion": 1,
+  "key": "58ad923f7b0de6f27b64e917c3e50bc33c5a5ebdd0de2fd069828ab8673d95d6",
+  "inputPreview": "{\"docType\":\"air_waybill\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "awbNumber": {
+        "value": "176-32480582",
+        "confidence": 0.99,
+        "source": {
+          "quote": "176-32480582",
+          "page": 1
+        }
+      },
+      "hawbNumber": {
+        "value": "KCS311115",
+        "confidence": 0.99,
+        "source": {
+          "quote": "KCS311115",
+          "page": 1
+        }
+      },
+      "airline": {
+        "value": "Emirates SkyCargo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Emirates SkyCargo",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Istanbul Ceramic Tiles A.S.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Istanbul Ceramic Tiles A.S.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "TR",
+          "confidence": 0.99,
+          "source": {
+            "quote": "TR",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "airportOfDeparture": {
+        "value": "IST",
+        "confidence": 0.99,
+        "source": {
+          "quote": "IST",
+          "page": 1
+        }
+      },
+      "airportOfDestination": {
+        "value": "CDG",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CDG",
+          "page": 1
+        }
+      },
+      "flights": [
+        {
+          "flight": {
+            "value": "EK828",
+            "confidence": 0.98,
+            "source": {
+              "quote": "EK828",
+              "page": 1
+            }
+          },
+          "date": {
+            "value": "2026-10-22",
+            "confidence": 0.98,
+            "source": {
+              "quote": "22/10/2026",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "pieces": {
+        "value": 33,
+        "confidence": 0.99,
+        "source": {
+          "quote": "33",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 1188,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,188.0 K",
+          "page": 1
+        }
+      },
+      "chargeableWeightKg": {
+        "value": 1253.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,253.5 K",
+          "page": 1
+        }
+      },
+      "dimensions": [],
+      "natureOfGoods": {
+        "value": "Ceramic floor tiles",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ceramic floor tiles",
+          "page": 1
+        }
+      },
+      "chargesTerms": {
+        "value": "collect",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Charges: COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-22",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Executed on 2026-10-22 at Dubai",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"awbNumber\": {\n    \"value\": \"176-32480582\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"176-32480582\",\n      \"page\": 1\n    }\n  },\n  \"hawbNumber\": {\n    \"value\": \"KCS311115\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"KCS311115\",\n      \"page\": 1\n    }\n  },\n  \"airline\": {\n    \"value\": \"Emirates SkyCargo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Emirates SkyCargo\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Istanbul Ceramic Tiles A.S.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Istanbul Ceramic Tiles A.S.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"TR\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"TR\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"airportOfDeparture\": {\n    \"value\": \"IST\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"IST\",\n      \"page\": 1\n    }\n  },\n  \"airportOfDestination\": {\n    \"value\": \"CDG\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CDG\",\n      \"page\": 1\n    }\n  },\n  \"flights\": [\n    {\n      \"flight\": {\n        \"value\": \"EK828\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"EK828\",\n          \"page\": 1\n        }\n      },\n      \"date\": {\n        \"value\": \"2026-10-22\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"22/10/2026\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"pieces\": {\n    \"value\": 33,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"33\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 1188,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,188.0 K\",\n      \"page\": 1\n    }\n  },\n  \"chargeableWeightKg\": {\n    \"value\": 1253.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,253.5 K\",\n      \"page\": 1\n    }\n  },\n  \"dimensions\": [],\n  \"natureOfGoods\": {\n    \"value\": \"Ceramic floor tiles\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ceramic floor tiles\",\n      \"page\": 1\n    }\n  },\n  \"chargesTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Charges: COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-22\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Executed on 2026-10-22 at Dubai\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1437,
+    "outputTokens": 1243,
+    "thinkingTokens": 1288
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:59:28.207Z"
+}

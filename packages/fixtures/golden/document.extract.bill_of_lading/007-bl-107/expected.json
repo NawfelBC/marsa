@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY5543779", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU4019165", "TCNU4018770"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 839, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 52068.3,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Qingdao, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.seal.value": { "value": ["2459643", "1404041"], "scorer": "setMatch" },
+    "vessel.value": { "value": "ONE HARMONY", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "470W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["9403.60"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

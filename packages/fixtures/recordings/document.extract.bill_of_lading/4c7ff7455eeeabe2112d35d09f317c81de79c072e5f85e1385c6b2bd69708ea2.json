@@ -1,0 +1,411 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "4c7ff7455eeeabe2112d35d09f317c81de79c072e5f85e1385c6b2bd69708ea2",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "ONEY7865929",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONEY7865929",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Ocean Network Express",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Ocean Network Express",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ocean Network Express",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park\nAE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "ONE HARMONY",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ONE HARMONY",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "430W",
+        "confidence": 0.99,
+        "source": {
+          "quote": "430W",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Dammam, Saudi Arabia",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dammam, Saudi Arabia",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "TCNU8647982",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TCNU8647982",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "7298434",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7298434",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 123,
+            "confidence": 0.99,
+            "source": {
+              "quote": "123",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 16265,
+            "confidence": 0.99,
+            "source": {
+              "quote": "16,265 KG",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 44.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "44.100 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "TCNU4144974",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TCNU4144974",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "3333529",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3333529",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 123,
+            "confidence": 0.99,
+            "source": {
+              "quote": "123",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 16265,
+            "confidence": 0.99,
+            "source": {
+              "quote": "16,265 KG",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 43.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "43.100 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "TCNU2598828",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TCNU2598828",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "6601322",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6601322",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 125,
+            "confidence": 0.99,
+            "source": {
+              "quote": "125",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 16264,
+            "confidence": 0.99,
+            "source": {
+              "quote": "16,264 KG",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 60.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "60.300 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 371,
+        "confidence": 0.99,
+        "source": {
+          "quote": "371",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "BUNDLES",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BUNDLES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 48793,
+        "confidence": 0.99,
+        "source": {
+          "quote": "48,793 KG",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 147.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "147.500 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "371 BUNDLES PLASTIC PIPES AND FITTINGS\nHS CODE: 3917.23",
+        "confidence": 0.98,
+        "source": {
+          "quote": "371 BUNDLES PLASTIC PIPES AND FITTINGS\nHS CODE: 3917.23",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "3917.23",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS CODE: 3917.23",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-22",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dubai, 2026-10-22",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-02",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-02",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "THREE (3)",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"ONEY7865929\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONEY7865929\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Ocean Network Express\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Ocean Network Express\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ocean Network Express\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"ONE HARMONY\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ONE HARMONY\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"430W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"430W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Dammam, Saudi Arabia\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dammam, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"TCNU8647982\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TCNU8647982\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"7298434\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7298434\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 123,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"123\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 16265,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"16,265 KG\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 44.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"44.100 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"TCNU4144974\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TCNU4144974\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"3333529\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3333529\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 123,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"123\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 16265,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"16,265 KG\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 43.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"43.100 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"TCNU2598828\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TCNU2598828\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"6601322\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6601322\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 125,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"125\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 16264,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"16,264 KG\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 60.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"60.300 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 371,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"371\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"BUNDLES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BUNDLES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 48793,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"48,793 KG\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 147.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"147.500 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"371 BUNDLES PLASTIC PIPES AND FITTINGS\\nHS CODE: 3917.23\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"371 BUNDLES PLASTIC PIPES AND FITTINGS\\nHS CODE: 3917.23\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"3917.23\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS CODE: 3917.23\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-22\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai, 2026-10-22\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-02\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-02\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2992,
+    "thinkingTokens": 777
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:02:14.377Z"
+}

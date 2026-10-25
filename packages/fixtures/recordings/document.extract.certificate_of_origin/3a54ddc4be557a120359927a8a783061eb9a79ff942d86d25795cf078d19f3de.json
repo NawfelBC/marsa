@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "3a54ddc4be557a120359927a8a783061eb9a79ff942d86d25795cf078d19f3de",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/91746",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/91746",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Shenzhen Brightway Electronics Co., Ltd.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shenzhen Brightway Electronics Co., Ltd.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Bao An District, Shenzhen",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Bao An District, Shenzhen",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Showroom 3, Sheikh Zayed Road, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Showroom 3, Sheikh Zayed Road, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "CN",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Country of origin: CN",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Port Said, Egypt to Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Port Said, Egypt to Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.98,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "233 pallets",
+            "confidence": 0.98,
+            "source": {
+              "quote": "233 pallets",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8285,
+            "confidence": 0.98,
+            "source": {
+              "quote": "8,285 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-2543",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-2543",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-17",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 17-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/91746\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/91746\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shenzhen Brightway Electronics Co., Ltd.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Bao An District, Shenzhen\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Bao An District, Shenzhen\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Showroom 3, Sheikh Zayed Road, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"CN\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Country of origin: CN\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Port Said, Egypt to Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Port Said, Egypt to Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"233 pallets\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"233 pallets\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8285,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8,285 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-2543\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-2543\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-17\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 17-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1119,
+    "thinkingTokens": 909
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:17.386Z"
+}

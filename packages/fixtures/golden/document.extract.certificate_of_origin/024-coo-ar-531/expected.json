@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "countryOfOrigin.value": { "value": "AE", "scorer": "normalizedId", "critical": true },
+    "invoiceReference.value": { "value": "INV-2026-1536", "scorer": "normalizedId", "critical": true },
+    "certificateNumber.value": { "value": "COO/2026/80292", "scorer": "normalizedId" },
+    "exporter.name.value": { "value": "شركة الخليج للصلب ذ.م.م", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "شركة النور للتجارة", "scorer": "fuzzyText" }
+  },
+  "tags": ["ar"]
+}

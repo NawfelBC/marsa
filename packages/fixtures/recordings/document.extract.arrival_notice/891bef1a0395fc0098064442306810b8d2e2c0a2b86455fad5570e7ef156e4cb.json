@@ -1,0 +1,207 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "891bef1a0395fc0098064442306810b8d2e2c0a2b86455fad5570e7ef156e4cb",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "MEDU3659101",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU3659101",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "MSC ARINA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC ARINA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "474W",
+        "confidence": 0.99,
+        "source": {
+          "quote": "474W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-18",
+        "confidence": 0.99,
+        "source": {
+          "quote": "18-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU8908474",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU8908474",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "4176468",
+            "confidence": 0.99,
+            "source": {
+              "quote": "4176468",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 761,
+            "confidence": 0.99,
+            "source": {
+              "quote": "761",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 15600.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "15,600.5 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 14,
+        "confidence": 0.99,
+        "source": {
+          "quote": "14 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 820,
+            "confidence": 0.99,
+            "source": {
+              "quote": "820.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 449,
+            "confidence": 0.99,
+            "source": {
+              "quote": "449.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"MEDU3659101\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU3659101\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC ARINA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC ARINA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"474W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"474W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-18\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"18-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU8908474\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU8908474\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"4176468\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4176468\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 761,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"761\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 15600.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"15,600.5 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 14,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"14 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 820.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"820.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 449.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"449.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 1377,
+    "thinkingTokens": 1017
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:54:47.655Z"
+}

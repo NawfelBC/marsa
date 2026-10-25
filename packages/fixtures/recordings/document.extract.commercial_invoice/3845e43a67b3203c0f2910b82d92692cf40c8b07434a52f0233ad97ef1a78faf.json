@@ -1,0 +1,527 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "3845e43a67b3203c0f2910b82d92692cf40c8b07434a52f0233ad97ef1a78faf",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "EXP-2026-832",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXP-2026-832",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-26",
+        "confidence": 0.99,
+        "source": {
+          "quote": "26-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "EXW",
+        "confidence": 0.99,
+        "source": {
+          "quote": "EXW",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 104,
+            "confidence": 0.99,
+            "source": {
+              "quote": "104 bags",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 152.06,
+            "confidence": 0.99,
+            "source": {
+              "quote": "152.06",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 15814.24,
+            "confidence": 0.99,
+            "source": {
+              "quote": "15,814.24",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 225,
+            "confidence": 0.99,
+            "source": {
+              "quote": "225 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 895.23,
+            "confidence": 0.99,
+            "source": {
+              "quote": "895.23",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 201426.75,
+            "confidence": 0.99,
+            "source": {
+              "quote": "201,426.75",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.99,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 243,
+            "confidence": 0.99,
+            "source": {
+              "quote": "243 crates",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.99,
+            "source": {
+              "quote": "crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 523.53,
+            "confidence": 0.99,
+            "source": {
+              "quote": "523.53",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 127217.79,
+            "confidence": 0.99,
+            "source": {
+              "quote": "127,217.79",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "SA",
+            "confidence": 0.99,
+            "source": {
+              "quote": "SA",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Welded steel pipes",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Welded steel pipes",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 363,
+            "confidence": 0.99,
+            "source": {
+              "quote": "363 bundles",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 731.73,
+            "confidence": 0.99,
+            "source": {
+              "quote": "731.73",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 265617.99,
+            "confidence": 0.99,
+            "source": {
+              "quote": "265,617.99",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 188,
+            "confidence": 0.99,
+            "source": {
+              "quote": "188 bags",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 210.47,
+            "confidence": 0.99,
+            "source": {
+              "quote": "210.47",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 39568.36,
+            "confidence": 0.99,
+            "source": {
+              "quote": "39,568.36",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 649645.13,
+        "confidence": 0.99,
+        "source": {
+          "quote": "649,645.13",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 649645.13,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 649,645.13",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 101,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 101",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 11869.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 11,869.5 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 11413,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 11,413.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"EXP-2026-832\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXP-2026-832\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"26-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"EXW\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"EXW\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 104,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"104 bags\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 152.06,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"152.06\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 15814.24,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"15,814.24\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 225,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"225 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 895.23,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"895.23\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 201426.75,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"201,426.75\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 243,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"243 crates\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 523.53,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"523.53\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 127217.79,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"127,217.79\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"SA\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"SA\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Welded steel pipes\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Welded steel pipes\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 363,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"363 bundles\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 731.73,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"731.73\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 265617.99,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"265,617.99\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 188,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"188 bags\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 210.47,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"210.47\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 39568.36,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"39,568.36\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 649645.13,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"649,645.13\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 649645.13,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 649,645.13\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 101,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 101\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 11869.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 11,869.5 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 11413.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 11,413.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3675,
+    "thinkingTokens": 917
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:07:02.398Z"
+}

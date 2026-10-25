@@ -1,0 +1,527 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "be7c7fe7441a57805ca5de0c8f6147fa7f022613ecb279c4276b07fa18b1e262",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-7364",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-2026-7364",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-20",
+        "confidence": 0.99,
+        "source": {
+          "quote": "2026-10-20",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.99,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "City Electronics LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "City Electronics LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Shop 18, Naif Road, Deira, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Shop 18, Naif Road, Deira, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Orient Furniture Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Orient Furniture Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC NOA V.600S",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC NOA V.600S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Hamburg, Germany",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Hamburg, Germany",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "FOB",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FOB",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 175,
+            "confidence": 0.99,
+            "source": {
+              "quote": "175",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 259.66,
+            "confidence": 0.99,
+            "source": {
+              "quote": "259.66",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 45440.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "45,440.50",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "EG",
+            "confidence": 0.99,
+            "source": {
+              "quote": "EG",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 368,
+            "confidence": 0.99,
+            "source": {
+              "quote": "368",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 410.13,
+            "confidence": 0.99,
+            "source": {
+              "quote": "410.13",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 150927.84,
+            "confidence": 0.99,
+            "source": {
+              "quote": "150,927.84",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Cotton fabric rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Cotton fabric rolls",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "5208.12",
+            "confidence": 0.99,
+            "source": {
+              "quote": "5208.12",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 205,
+            "confidence": 0.99,
+            "source": {
+              "quote": "205",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "rolls",
+            "confidence": 0.99,
+            "source": {
+              "quote": "rolls",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 671.59,
+            "confidence": 0.99,
+            "source": {
+              "quote": "671.59",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 137675.95,
+            "confidence": 0.99,
+            "source": {
+              "quote": "137,675.95",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "DE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "DE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 32,
+            "confidence": 0.99,
+            "source": {
+              "quote": "32",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.99,
+            "source": {
+              "quote": "crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 96.55,
+            "confidence": 0.99,
+            "source": {
+              "quote": "96.55",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 3089.6,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3,089.60",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 187,
+            "confidence": 0.99,
+            "source": {
+              "quote": "187",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 148.99,
+            "confidence": 0.99,
+            "source": {
+              "quote": "148.99",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 27861.13,
+            "confidence": 0.99,
+            "source": {
+              "quote": "27,861.13",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "DE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "DE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 364995.02,
+        "confidence": 0.99,
+        "source": {
+          "quote": "364,995.02",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 364995.02,
+        "confidence": 0.99,
+        "source": {
+          "quote": "364,995.02",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 555,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Packages: 555",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 47330.4,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 47,330.4 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 45510,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 45,510.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Packages count stated as 555 does not match the sum of all line item quantities (967 units), though it equals the sum of bag quantities (368 + 187)."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-7364\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-2026-7364\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-20\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2026-10-20\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"City Electronics LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"City Electronics LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Shop 18, Naif Road, Deira, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Shop 18, Naif Road, Deira, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Orient Furniture Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Orient Furniture Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC NOA V.600S\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC NOA V.600S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Hamburg, Germany\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Hamburg, Germany\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"FOB\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FOB\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 175,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"175\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 259.66,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"259.66\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 45440.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"45,440.50\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"EG\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"EG\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 368,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"368\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 410.13,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"410.13\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 150927.84,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"150,927.84\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Cotton fabric rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Cotton fabric rolls\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"5208.12\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5208.12\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 205,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"205\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"rolls\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"rolls\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 671.59,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"671.59\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 137675.95,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"137,675.95\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"DE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"DE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 32,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"32\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 96.55,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"96.55\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 3089.6,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3,089.60\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 187,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"187\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 148.99,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"148.99\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 27861.13,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"27,861.13\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"DE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"DE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 364995.02,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"364,995.02\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 364995.02,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"364,995.02\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 555,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Packages: 555\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 47330.4,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 47,330.4 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 45510.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 45,510.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Packages count stated as 555 does not match the sum of all line item quantities (967 units), though it equals the sum of bag quantities (368 + 187).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3745,
+    "thinkingTokens": 1105
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:12:53.962Z"
+}

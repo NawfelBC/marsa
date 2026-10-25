@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 92, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 57614.1,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 55936, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU1924766", "MSKU1516569"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

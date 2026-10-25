@@ -1,0 +1,207 @@
+{
+  "promptKey": "document.extract.arrival_notice",
+  "promptVersion": 1,
+  "key": "ee8f792dc68a86356481ff713cf58490684f91dc3a8989383b6cb6eb1bdb6cc7",
+  "inputPreview": "{\"docType\":\"arrival_notice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "carrier": {
+        "value": "CMA CGM",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMA CGM",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "CMDU3362450",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMDU3362450",
+          "page": 1
+        }
+      },
+      "vessel": {
+        "value": "CMA CGM TIGRIS",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CMA CGM TIGRIS",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "438W",
+        "confidence": 0.99,
+        "source": {
+          "quote": "438W",
+          "page": 1
+        }
+      },
+      "eta": {
+        "value": "2026-11-28",
+        "confidence": 0.99,
+        "source": {
+          "quote": "28-NOV-2026",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Gulf Homeware Trading LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Homeware Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "CMAU1426952",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CMAU1426952",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "4452347",
+            "confidence": 0.99,
+            "source": {
+              "quote": "4452347",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "20GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 401,
+            "confidence": 0.99,
+            "source": {
+              "quote": "401",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8220.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8,220.5 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "freeTimeDays": {
+        "value": 4,
+        "confidence": 0.99,
+        "source": {
+          "quote": "4 days",
+          "page": 1
+        }
+      },
+      "charges": [
+        {
+          "description": {
+            "value": "Terminal handling charges",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charges",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1124,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,124.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Delivery order fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Delivery order fee",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 566,
+            "confidence": 0.99,
+            "source": {
+              "quote": "566.00",
+              "page": 1
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AED",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"carrier\": {\n    \"value\": \"CMA CGM\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMA CGM\",\n      \"page\": 1\n    }\n  },\n  \"blNumber\": {\n    \"value\": \"CMDU3362450\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMDU3362450\",\n      \"page\": 1\n    }\n  },\n  \"vessel\": {\n    \"value\": \"CMA CGM TIGRIS\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CMA CGM TIGRIS\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"438W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"438W\",\n      \"page\": 1\n    }\n  },\n  \"eta\": {\n    \"value\": \"2026-11-28\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"28-NOV-2026\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Gulf Homeware Trading LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Homeware Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"CMAU1426952\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CMAU1426952\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"4452347\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4452347\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"20GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 401,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"401\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8220.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8,220.5 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"freeTimeDays\": {\n    \"value\": 4,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"4 days\",\n      \"page\": 1\n    }\n  },\n  \"charges\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charges\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charges\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1124.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,124.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Delivery order fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Delivery order fee\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 566.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"566.00\",\n          \"page\": 1\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AED\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1368,
+    "outputTokens": 1387,
+    "thinkingTokens": 729
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:41.101Z"
+}

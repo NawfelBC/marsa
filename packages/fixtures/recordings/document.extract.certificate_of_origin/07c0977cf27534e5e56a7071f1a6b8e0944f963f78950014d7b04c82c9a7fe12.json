@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "07c0977cf27534e5e56a7071f1a6b8e0944f963f78950014d7b04c82c9a7fe12",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/46051",
+        "confidence": 0.99,
+        "source": {
+          "quote": "COO/2026/46051",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "غرفة الرياض",
+        "confidence": 0.95,
+        "source": {
+          "quote": "غرفة الرياض",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "مصنع الوطنية للبلاستيك",
+          "confidence": 0.98,
+          "source": {
+            "quote": "مصنع الوطنية للبلاستيك",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "المدينة الصناعية الثانية، الرياض",
+          "confidence": 0.98,
+          "source": {
+            "quote": "المدينة الصناعية الثانية، الرياض",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "مؤسسة المجد التجارية",
+          "confidence": 0.98,
+          "source": {
+            "quote": "مؤسسة المجد التجارية",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "القوز الصناعية ٣، دبي",
+          "confidence": 0.98,
+          "source": {
+            "quote": "القوز الصناعية ٣، دبي",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "SA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "SA",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "بحراً من ميناء جدة إلى ميناء جبل علي",
+        "confidence": 0.95,
+        "source": {
+          "quote": "وسيلة النقل: بحراً من ميناء جدة إلى ميناء جبل علي",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "أنابيب بلاستيكية وملحقاتها",
+            "confidence": 0.98,
+            "source": {
+              "quote": "أنابيب بلاستيكية وملحقاتها",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "30 ربطة",
+            "confidence": 0.98,
+            "source": {
+              "quote": "30 ربطة",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 4200,
+            "confidence": 0.98,
+            "source": {
+              "quote": "٤,٢٠٠ كغ",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-6245",
+        "confidence": 0.98,
+        "source": {
+          "quote": "INV-2026-6245",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-09",
+        "confidence": 0.98,
+        "source": {
+          "quote": "٠٩/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/46051\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"COO/2026/46051\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"غرفة الرياض\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"غرفة الرياض\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"مصنع الوطنية للبلاستيك\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"مصنع الوطنية للبلاستيك\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"المدينة الصناعية الثانية، الرياض\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"المدينة الصناعية الثانية، الرياض\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"مؤسسة المجد التجارية\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"مؤسسة المجد التجارية\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"القوز الصناعية ٣، دبي\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"القوز الصناعية ٣، دبي\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"SA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"SA\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"بحراً من ميناء جدة إلى ميناء جبل علي\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"وسيلة النقل: بحراً من ميناء جدة إلى ميناء جبل علي\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"أنابيب بلاستيكية وملحقاتها\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"أنابيب بلاستيكية وملحقاتها\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"30 ربطة\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"30 ربطة\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 4200,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"٤,٢٠٠ كغ\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-6245\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"INV-2026-6245\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-09\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"٠٩/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1123,
+    "thinkingTokens": 701
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:00:13.274Z"
+}

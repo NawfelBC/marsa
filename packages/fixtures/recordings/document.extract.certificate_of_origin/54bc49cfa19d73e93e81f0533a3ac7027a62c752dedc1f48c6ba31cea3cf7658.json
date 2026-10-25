@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "54bc49cfa19d73e93e81f0533a3ac7027a62c752dedc1f48c6ba31cea3cf7658",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/81670",
+        "confidence": 0.98,
+        "source": {
+          "quote": "No. COO/2026/81670",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Indian Chamber of Commerce",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Indian Chamber of Commerce",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Cairo Cotton Company",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Cairo Cotton Company",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "12 El Nasr Road, Nasr City, Cairo",
+          "confidence": 0.95,
+          "source": {
+            "quote": "12 El Nasr Road, Nasr City, Cairo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "EG",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EG",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Majid Trading LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Al Majid Trading LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Warehouse 7, Al Quoz Industrial 3, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "EG",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: EG",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Jeddah, Saudi Arabia to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Jeddah, Saudi Arabia to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.98,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "536 cartons",
+            "confidence": 0.98,
+            "source": {
+              "quote": "536 cartons",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 17836,
+            "confidence": 0.98,
+            "source": {
+              "quote": "17,836 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-4253",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-4253",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-01",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 01-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": "CHAMBER STAMP",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/81670\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"No. COO/2026/81670\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Indian Chamber of Commerce\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Indian Chamber of Commerce\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Cairo Cotton Company\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Cairo Cotton Company\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"12 El Nasr Road, Nasr City, Cairo\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"12 El Nasr Road, Nasr City, Cairo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"EG\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EG\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Majid Trading LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Al Majid Trading LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Warehouse 7, Al Quoz Industrial 3, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"EG\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: EG\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Jeddah, Saudi Arabia to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Jeddah, Saudi Arabia to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Wooden dining tables\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Wooden dining tables\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"9403.60\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"9403.60\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"536 cartons\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"536 cartons\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 17836,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"17,836 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-4253\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-4253\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-01\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 01-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CHAMBER STAMP\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1126,
+    "thinkingTokens": 685
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:58:20.127Z"
+}

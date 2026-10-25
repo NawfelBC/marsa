@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "CMDU2218733", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["CMAU5525927"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 942, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 982791.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Hamburg, Germany", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.seal.value": { "value": ["8305778"], "scorer": "setMatch" },
+    "vessel.value": { "value": "CMA CGM AMBER", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "457W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["6907.21"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

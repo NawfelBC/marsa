@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "HLCU9632746", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["HLXU7415891"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 665, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 76908.4,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": {
+      "value": "Ningbo Hengda Export Co., Ltd.",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Qingdao, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.seal.value": { "value": ["4471410"], "scorer": "setMatch" },
+    "vessel.value": { "value": "BERLIN EXPRESS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "424W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["3917.23"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

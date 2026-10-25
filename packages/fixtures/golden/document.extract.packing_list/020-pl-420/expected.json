@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 469, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 293706.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 285152, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MRKU1499367"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

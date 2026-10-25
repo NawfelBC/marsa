@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "3b0e83d05980e57ce864ef5cc54dae22a59f9475b5880ca74e587fc94f51993f",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "CI-2026-2227",
+        "confidence": 0.98,
+        "source": {
+          "quote": "CI-2026-2227",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-05",
+        "confidence": 0.95,
+        "source": {
+          "quote": "٠٥/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "شركة الخليج للصلب ذ.م.م",
+          "confidence": 0.98,
+          "source": {
+            "quote": "شركة الخليج للصلب ذ.م.م",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "المنطقة الحرة بجبل علي، دبي",
+          "confidence": 0.98,
+          "source": {
+            "quote": "المنطقة الحرة بجبل علي، دبي",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "شركة النور للتجارة",
+          "confidence": 0.98,
+          "source": {
+            "quote": "شركة النور للتجارة",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "المنطقة الصناعية ٢، الشارقة",
+          "confidence": 0.98,
+          "source": {
+            "quote": "المنطقة الصناعية ٢، الشارقة",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "SAR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "SAR",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CFR",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CFR",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "أنابيب فولاذية ملحومة",
+            "confidence": 0.97,
+            "source": {
+              "quote": "أنابيب فولاذية ملحومة",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "7306.30",
+            "confidence": 0.99,
+            "source": {
+              "quote": "7306.30",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 27,
+            "confidence": 0.98,
+            "source": {
+              "quote": "٢٧",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "ربطة",
+            "confidence": 0.98,
+            "source": {
+              "quote": "ربطة",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 155.5,
+            "confidence": 0.98,
+            "source": {
+              "quote": "١٥٥.٥٠",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 4198.5,
+            "confidence": 0.98,
+            "source": {
+              "quote": "٤,١٩٨.٥٠",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 4198.5,
+        "confidence": 0.98,
+        "source": {
+          "quote": "٤,١٩٨.٥٠",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 1200,
+        "confidence": 0.98,
+        "source": {
+          "quote": "١,٢٠٠.٠٠",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 0,
+        "confidence": 0.98,
+        "source": {
+          "quote": "٠.٠٠",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 5398.5,
+        "confidence": 0.98,
+        "source": {
+          "quote": "٥,٣٩٨.٥٠",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 386,
+        "confidence": 0.98,
+        "source": {
+          "quote": "عدد الطرود: ٣٨٦",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 129263.7,
+        "confidence": 0.98,
+        "source": {
+          "quote": "الوزن القائم: ١٢٩,٢٦٣.٧ كغ",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 124292,
+        "confidence": 0.98,
+        "source": {
+          "quote": "الوزن الصافي: ١٢٤,٢٩٢.٠ كغ",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"CI-2026-2227\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"CI-2026-2227\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-05\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"٠٥/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"شركة الخليج للصلب ذ.م.م\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"شركة الخليج للصلب ذ.م.م\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"المنطقة الحرة بجبل علي، دبي\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"المنطقة الحرة بجبل علي، دبي\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"شركة النور للتجارة\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"شركة النور للتجارة\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"المنطقة الصناعية ٢، الشارقة\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"المنطقة الصناعية ٢، الشارقة\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"SAR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"SAR\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CFR\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CFR\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"أنابيب فولاذية ملحومة\",\n        \"confidence\": 0.97,\n        \"source\": {\n          \"quote\": \"أنابيب فولاذية ملحومة\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7306.30\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"7306.30\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 27,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"٢٧\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"ربطة\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"ربطة\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 155.5,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"١٥٥.٥٠\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 4198.5,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"٤,١٩٨.٥٠\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 4198.5,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"٤,١٩٨.٥٠\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 1200.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"١,٢٠٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 0.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 5398.5,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"٥,٣٩٨.٥٠\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 386,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"عدد الطرود: ٣٨٦\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 129263.7,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"الوزن القائم: ١٢٩,٢٦٣.٧ كغ\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 124292.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"الوزن الصافي: ١٢٤,٢٩٢.٠ كغ\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2020,
+    "thinkingTokens": 1579
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:17:33.532Z"
+}

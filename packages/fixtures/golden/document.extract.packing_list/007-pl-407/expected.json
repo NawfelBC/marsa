@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 140, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 6849.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 6650, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU4608545"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Sunrise Textiles Pvt Ltd", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" }
+  },
+  "tags": ["en", "degraded", "rotate90"]
+}

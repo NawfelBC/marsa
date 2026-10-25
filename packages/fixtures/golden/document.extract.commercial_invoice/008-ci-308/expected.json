@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "EXP-2026-4010", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 465768.74,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "EUR", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [9984.52, 29946.88, 160172.58, 160701.1, 101612.28],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Ningbo Hengda Export Co., Ltd.", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CIF", "scorer": "exact" },
+    "subtotal.value": { "value": 462417.36, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 584, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 140300.2, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 134904, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "MAERSK ESSEN V.822S", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

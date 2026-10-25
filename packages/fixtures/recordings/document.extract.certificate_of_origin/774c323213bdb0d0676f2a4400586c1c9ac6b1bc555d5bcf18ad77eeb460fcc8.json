@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "774c323213bdb0d0676f2a4400586c1c9ac6b1bc555d5bcf18ad77eeb460fcc8",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/49337",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/49337",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Dubai Chamber",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai Chamber",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Hamburg Maschinenbau GmbH",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Hamburg Maschinenbau GmbH",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Billstrasse 118, 20539 Hamburg",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Billstrasse 118, 20539 Hamburg",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "DE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "DE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "DE",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: DE",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Nhava Sheva, India to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Nhava Sheva, India to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Wooden dining tables",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Wooden dining tables",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "9403.60",
+            "confidence": 0.98,
+            "source": {
+              "quote": "9403.60",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "39 cartons",
+            "confidence": 0.98,
+            "source": {
+              "quote": "39 cartons",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 5352,
+            "confidence": 0.98,
+            "source": {
+              "quote": "5,352 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-9351",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-9351",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-15",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 15-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/49337\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/49337\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Dubai Chamber\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai Chamber\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Hamburg Maschinenbau GmbH\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Hamburg Maschinenbau GmbH\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Billstrasse 118, 20539 Hamburg\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Billstrasse 118, 20539 Hamburg\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"DE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"DE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"DE\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: DE\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Nhava Sheva, India to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Nhava Sheva, India to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Wooden dining tables\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Wooden dining tables\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"9403.60\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"9403.60\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"39 cartons\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"39 cartons\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 5352,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"5,352 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-9351\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-9351\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 15-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1131,
+    "thinkingTokens": 996
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:02.155Z"
+}

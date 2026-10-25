@@ -1,0 +1,163 @@
+{
+  "promptKey": "document.extract.certificate_of_origin",
+  "promptVersion": 1,
+  "key": "5232090ab19db967562c67ebc8fcafa09ca880a0703bddc721c0d856369e9c59",
+  "inputPreview": "{\"docType\":\"certificate_of_origin\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "certificateNumber": {
+        "value": "COO/2026/46477",
+        "confidence": 0.98,
+        "source": {
+          "quote": "COO/2026/46477",
+          "page": 1
+        }
+      },
+      "issuingBody": {
+        "value": "Indian Chamber of Commerce",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Indian Chamber of Commerce",
+          "page": 1
+        }
+      },
+      "exporter": {
+        "name": {
+          "value": "Istanbul Ceramic Tiles A.S.",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Istanbul Ceramic Tiles A.S.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Organize Sanayi Bolgesi, Gebze, Kocaeli",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "TR",
+          "confidence": 0.98,
+          "source": {
+            "quote": "TR",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.98,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "countryOfOrigin": {
+        "value": "TR",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Country of origin: TR",
+          "page": 1
+        }
+      },
+      "transportDetails": {
+        "value": "By sea from Qingdao, China to Mundra, India",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Transport: By sea from Qingdao, China to Mundra, India",
+          "page": 1
+        }
+      },
+      "goods": [
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.98,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": "71 crates",
+            "confidence": 0.98,
+            "source": {
+              "quote": "71 crates",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 8884,
+            "confidence": 0.98,
+            "source": {
+              "quote": "8,884 kg",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "invoiceReference": {
+        "value": "INV-2026-5105",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Invoice reference: INV-2026-5105",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-23",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Issued 23-OCT-2026",
+          "page": 1
+        }
+      },
+      "isLegalised": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": null,
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"certificateNumber\": {\n    \"value\": \"COO/2026/46477\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"COO/2026/46477\",\n      \"page\": 1\n    }\n  },\n  \"issuingBody\": {\n    \"value\": \"Indian Chamber of Commerce\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Indian Chamber of Commerce\",\n      \"page\": 1\n    }\n  },\n  \"exporter\": {\n    \"name\": {\n      \"value\": \"Istanbul Ceramic Tiles A.S.\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Istanbul Ceramic Tiles A.S.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Organize Sanayi Bolgesi, Gebze, Kocaeli\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"TR\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"TR\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"countryOfOrigin\": {\n    \"value\": \"TR\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Country of origin: TR\",\n      \"page\": 1\n    }\n  },\n  \"transportDetails\": {\n    \"value\": \"By sea from Qingdao, China to Mundra, India\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Transport: By sea from Qingdao, China to Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"goods\": [\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": \"71 crates\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"71 crates\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 8884,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"8,884 kg\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"invoiceReference\": {\n    \"value\": \"INV-2026-5105\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Invoice reference: INV-2026-5105\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-23\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Issued 23-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"isLegalised\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": null,\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1400,
+    "outputTokens": 1131,
+    "thinkingTokens": 997
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:22.395Z"
+}

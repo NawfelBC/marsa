@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY7395671", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU4810495", "TCNU6865497"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 635, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 29578.4,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Al Noor Trading Co.", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Shanghai, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.seal.value": { "value": ["6566387", "7867877"], "scorer": "setMatch" },
+    "vessel.value": { "value": "ONE OLYMPUS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "470S", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["0909.31"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

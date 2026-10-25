@@ -1,5 +1,19 @@
 import type { z } from 'zod';
 import {
+  AirWaybillExtraction,
+  ArrivalNoticeExtraction,
+  BillOfLadingExtraction,
+  CertificateOfOriginExtraction,
+  CommercialInvoiceExtraction,
+  CorrectionDraft,
+  CorrectionDraftInput,
+  DeliveryOrderExtraction,
+  DocumentExtractInput,
+  DocumentIdentification,
+  DocumentIdentifyInput,
+  PackingListExtraction,
+} from '../schemas/documents';
+import {
   MessageClassification,
   MessageClassifyInput,
   MessageLinkInput,
@@ -21,6 +35,60 @@ export const PROMPTS = {
     inputName: 'MessageLinkInput',
     output: ShipmentLink,
     outputName: 'ShipmentLink',
+  },
+  'document.identify_type': {
+    input: DocumentIdentifyInput,
+    inputName: 'DocumentIdentifyInput',
+    output: DocumentIdentification,
+    outputName: 'DocumentIdentification',
+  },
+  'document.extract.bill_of_lading': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: BillOfLadingExtraction,
+    outputName: 'BillOfLadingExtraction',
+  },
+  'document.extract.air_waybill': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: AirWaybillExtraction,
+    outputName: 'AirWaybillExtraction',
+  },
+  'document.extract.commercial_invoice': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: CommercialInvoiceExtraction,
+    outputName: 'CommercialInvoiceExtraction',
+  },
+  'document.extract.packing_list': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: PackingListExtraction,
+    outputName: 'PackingListExtraction',
+  },
+  'document.extract.certificate_of_origin': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: CertificateOfOriginExtraction,
+    outputName: 'CertificateOfOriginExtraction',
+  },
+  'document.extract.arrival_notice': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: ArrivalNoticeExtraction,
+    outputName: 'ArrivalNoticeExtraction',
+  },
+  'document.extract.delivery_order': {
+    input: DocumentExtractInput,
+    inputName: 'DocumentExtractInput',
+    output: DeliveryOrderExtraction,
+    outputName: 'DeliveryOrderExtraction',
+  },
+  'mismatch.draft_correction': {
+    input: CorrectionDraftInput,
+    inputName: 'CorrectionDraftInput',
+    output: CorrectionDraft,
+    outputName: 'CorrectionDraft',
   },
 } as const satisfies Record<
   string,

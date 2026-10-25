@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 556, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 33730.9,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 32748.4, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["MSKU3616628", "MSKU6567450"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Chennai Fresh Exports", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Bluewave Textiles FZE", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

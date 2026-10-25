@@ -1,0 +1,527 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "6da50917f9c324439f05c615c052a4374c1cbc3fbc8e1991edee6504d1bda7b4",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-7516",
+        "confidence": 1,
+        "source": {
+          "quote": "INV-2026-7516",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-14",
+        "confidence": 1,
+        "source": {
+          "quote": "2026-10-14",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Mundra Pipe Traders Pvt Ltd",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Mundra Pipe Traders Pvt Ltd",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.99,
+          "source": {
+            "quote": "IN",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 1,
+        "source": {
+          "quote": "EUR",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "EXW",
+        "confidence": 1,
+        "source": {
+          "quote": "EXW",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Industrial pumps",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Industrial pumps",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8413.70",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8413.70",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 177,
+            "confidence": 0.99,
+            "source": {
+              "quote": "177",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "crates",
+            "confidence": 0.99,
+            "source": {
+              "quote": "crates",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 501.83,
+            "confidence": 0.99,
+            "source": {
+              "quote": "501.83",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 88823.91,
+            "confidence": 0.99,
+            "source": {
+              "quote": "88,823.91",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Plastic pipes and fittings",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Plastic pipes and fittings",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "3917.23",
+            "confidence": 0.99,
+            "source": {
+              "quote": "3917.23",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 163,
+            "confidence": 0.99,
+            "source": {
+              "quote": "163",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bundles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bundles",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 352.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "352.30",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 57424.9,
+            "confidence": 0.99,
+            "source": {
+              "quote": "57,424.90",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "IN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "IN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 293,
+            "confidence": 0.99,
+            "source": {
+              "quote": "293",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "pallets",
+            "confidence": 0.99,
+            "source": {
+              "quote": "pallets",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 485.59,
+            "confidence": 0.99,
+            "source": {
+              "quote": "485.59",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 142277.87,
+            "confidence": 0.99,
+            "source": {
+              "quote": "142,277.87",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "TR",
+            "confidence": 0.99,
+            "source": {
+              "quote": "TR",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Ceramic floor tiles",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ceramic floor tiles",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "6907.21",
+            "confidence": 0.99,
+            "source": {
+              "quote": "6907.21",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 116,
+            "confidence": 0.99,
+            "source": {
+              "quote": "116",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "pallets",
+            "confidence": 0.99,
+            "source": {
+              "quote": "pallets",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 914.72,
+            "confidence": 0.99,
+            "source": {
+              "quote": "914.72",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 106107.52,
+            "confidence": 0.99,
+            "source": {
+              "quote": "106,107.52",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "CN",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CN",
+              "page": 1
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Mobile phone accessories",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Mobile phone accessories",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "8517.79",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8517.79",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 291,
+            "confidence": 0.99,
+            "source": {
+              "quote": "291",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "cartons",
+            "confidence": 0.99,
+            "source": {
+              "quote": "cartons",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 445.23,
+            "confidence": 0.99,
+            "source": {
+              "quote": "445.23",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 129561.93,
+            "confidence": 0.99,
+            "source": {
+              "quote": "129,561.93",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.99,
+            "source": {
+              "quote": "AE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 524196.13,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 524,196.13",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 524196.13,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL EUR 524,196.13",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 402,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Packages: 402",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 160124.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 160,124.6 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 153966,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 153,966.0 kg",
+          "page": 1
+        }
+      },
+      "notes": "Stated total packages (402) does not match the sum of individual line item quantities (1,040)."
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-7516\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"INV-2026-7516\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-14\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"2026-10-14\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Mundra Pipe Traders Pvt Ltd\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Mundra Pipe Traders Pvt Ltd\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"IN\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"EXW\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"EXW\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Industrial pumps\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Industrial pumps\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8413.70\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8413.70\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 177,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"177\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"crates\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"crates\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 501.83,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"501.83\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 88823.91,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"88,823.91\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Plastic pipes and fittings\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Plastic pipes and fittings\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"3917.23\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3917.23\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 163,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"163\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bundles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bundles\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 352.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"352.30\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 57424.9,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"57,424.90\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"IN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"IN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 293,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"293\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"pallets\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"pallets\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 485.59,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"485.59\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 142277.87,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"142,277.87\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"TR\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"TR\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Ceramic floor tiles\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ceramic floor tiles\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"6907.21\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6907.21\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 116,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"116\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"pallets\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"pallets\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 914.72,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"914.72\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 106107.52,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"106,107.52\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"CN\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CN\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Mobile phone accessories\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Mobile phone accessories\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"8517.79\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8517.79\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 291,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"291\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"cartons\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"cartons\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 445.23,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"445.23\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 129561.93,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"129,561.93\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 524196.13,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 524,196.13\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 524196.13,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL EUR 524,196.13\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 402,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Packages: 402\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 160124.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 160,124.6 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 153966.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 153,966.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Stated total packages (402) does not match the sum of individual line item quantities (1,040).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 3707,
+    "thinkingTokens": 1628
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:07:37.147Z"
+}

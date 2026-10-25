@@ -1,0 +1,32 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY3640979", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU5539412", "TCNU9207102"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 550, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 221397.2,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": {
+      "value": "Ningbo Hengda Export Co., Ltd.",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "consignee.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Shanghai, China", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["1603073", "5882443"], "scorer": "setMatch" },
+    "vessel.value": { "value": "ONE OLYMPUS", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "414W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "collect", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["7306.30"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

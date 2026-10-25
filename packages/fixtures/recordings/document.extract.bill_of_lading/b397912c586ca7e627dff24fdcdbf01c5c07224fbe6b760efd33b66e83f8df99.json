@@ -1,0 +1,362 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "b397912c586ca7e627dff24fdcdbf01c5c07224fbe6b760efd33b66e83f8df99",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "HLCU8295222",
+        "confidence": 0.98,
+        "source": {
+          "quote": "B/L NUMBER: HLCU8295222",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT\nHapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Hapag-Lloyd AG",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Hapag-Lloyd AG",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "CHENNAI FRESH EXPORTS",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SHIPPER: CHENNAI FRESH EXPORTS",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "45 Ennore High Road, Chennai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "45 Ennore High Road, Chennai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.9,
+          "source": {
+            "quote": "Chennai",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "GULF HOMEWARE TRADING LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONSIGNEE: GULF HOMEWARE TRADING LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot 598-102, Dubai Investment Park",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot 598-102, Dubai Investment Park",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.9,
+          "source": {
+            "quote": "Dubai Investment Park",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "SAME AS CONSIGNEE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "NOTIFY PARTY: SAME AS CONSIGNEE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "BERLIN EXPRESS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "VESSEL/VOYAGE: BERLIN EXPRESS / 459W",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "459W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "VESSEL/VOYAGE: BERLIN EXPRESS / 459W",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "SHANGHAI, CHINA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: SHANGHAI, CHINA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "MUNDRA, INDIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: MUNDRA, INDIA",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "HLXU7379080",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CONTAINER: HLXU7379080",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "7171532",
+            "confidence": 0.98,
+            "source": {
+              "quote": "SEAL 7171532",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.98,
+            "source": {
+              "quote": "(40HC)",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 454,
+            "confidence": 0.98,
+            "source": {
+              "quote": "454 CARTONS",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 6982.1,
+            "confidence": 0.98,
+            "source": {
+              "quote": "6,982.100 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "HLXU2429378",
+            "confidence": 0.98,
+            "source": {
+              "quote": "CONTAINER: HLXU2429378",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "5697758",
+            "confidence": 0.98,
+            "source": {
+              "quote": "SEAL 5697758",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.98,
+            "source": {
+              "quote": "(40HC)",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 455,
+            "confidence": 0.98,
+            "source": {
+              "quote": "455 CARTONS",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 6982.1,
+            "confidence": 0.98,
+            "source": {
+              "quote": "6,982.100 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 909,
+        "confidence": 0.98,
+        "source": {
+          "quote": "909 CARTONS",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "CARTONS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "CARTONS",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 13964.2,
+        "confidence": 0.98,
+        "source": {
+          "quote": "GROSS WEIGHT: 13,964.200 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 101.2,
+        "confidence": 0.98,
+        "source": {
+          "quote": "MEASUREMENT: 101.200 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "MOBILE PHONE ACCESSORIES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MOBILE PHONE ACCESSORIES",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "8517.79",
+          "confidence": 0.98,
+          "source": {
+            "quote": "HS 8517.79",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.98,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-12",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ISSUED 12-OCT-2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-14",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ON BOARD 14-OCT-2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.98,
+        "source": {
+          "quote": "ORIGINALS: 3",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU8295222\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"B/L NUMBER: HLCU8295222\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\\nHapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd AG\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd AG\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"CHENNAI FRESH EXPORTS\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SHIPPER: CHENNAI FRESH EXPORTS\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"45 Ennore High Road, Chennai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"45 Ennore High Road, Chennai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.9,\n      \"source\": {\n        \"quote\": \"Chennai\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"GULF HOMEWARE TRADING LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONSIGNEE: GULF HOMEWARE TRADING LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot 598-102, Dubai Investment Park\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot 598-102, Dubai Investment Park\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.9,\n      \"source\": {\n        \"quote\": \"Dubai Investment Park\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"SAME AS CONSIGNEE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"NOTIFY PARTY: SAME AS CONSIGNEE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"BERLIN EXPRESS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"VESSEL/VOYAGE: BERLIN EXPRESS / 459W\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"459W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"VESSEL/VOYAGE: BERLIN EXPRESS / 459W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"SHANGHAI, CHINA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: SHANGHAI, CHINA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"MUNDRA, INDIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: MUNDRA, INDIA\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"HLXU7379080\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CONTAINER: HLXU7379080\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"7171532\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"SEAL 7171532\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"(40HC)\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 454,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"454 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 6982.1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6,982.100 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"HLXU2429378\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"CONTAINER: HLXU2429378\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"5697758\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"SEAL 5697758\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"(40HC)\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 455,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"455 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 6982.1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6,982.100 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 909,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"909 CARTONS\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"CARTONS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"CARTONS\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 13964.2,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"GROSS WEIGHT: 13,964.200 KGS\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 101.2,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MEASUREMENT: 101.200 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"MOBILE PHONE ACCESSORIES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MOBILE PHONE ACCESSORIES\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"8517.79\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"HS 8517.79\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-12\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ISSUED 12-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-14\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ON BOARD 14-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ORIGINALS: 3\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2637,
+    "thinkingTokens": 1713,
+    "cachedTokens": 1224
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:55:01.176Z"
+}

@@ -41,6 +41,9 @@ function clean(node: unknown): unknown {
     }
     if (!KEEP.has(key)) continue;
     if (key === 'format' && (typeof value !== 'string' || !FORMATS.has(value))) continue;
+    // zod's .int() bounds (±2^53-1) say nothing to the model and only make the schema heavier.
+    if ((key === 'minimum' || key === 'maximum') && Math.abs(Number(value)) >= Number.MAX_SAFE_INTEGER)
+      continue;
     if (key === 'properties' || key === '$defs') {
       out[key] = Object.fromEntries(
         Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, clean(v)]),
@@ -54,6 +57,13 @@ function clean(node: unknown): unknown {
 
 /** The provider-compatible JSON schema of a zod response schema. */
 export function toProviderJsonSchema(schema: z.ZodType): Record<string, unknown> {
-  const json = z.toJSONSchema(schema, { target: 'draft-2020-12', io: 'output', unrepresentable: 'any' });
+  // Schemas used more than once (a field with its evidence, a party) become $defs, which keeps large
+  // extraction schemas within what Gemini accepts.
+  const json = z.toJSONSchema(schema, {
+    target: 'draft-2020-12',
+    io: 'output',
+    unrepresentable: 'any',
+    reused: 'ref',
+  });
   return clean(json) as Record<string, unknown>;
 }

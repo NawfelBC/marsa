@@ -1,0 +1,295 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "d8f611c79322d3e6660f9978b70bb27e9c9557e4a32fca52445dc5f55102bd15",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "INV-2026-5790",
+        "confidence": 0.99,
+        "source": {
+          "quote": "No. INV-2026-5790",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-13",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date: 13-OCT-2026",
+          "page": 1
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Chennai Fresh Exports",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Chennai Fresh Exports",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "45 Ennore High Road, Chennai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "45 Ennore High Road, Chennai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 0,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Zenith Spices Trading",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Zenith Spices Trading",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai\nAE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfLoading": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "portOfDischarge": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "USD",
+          "page": 1
+        }
+      },
+      "incoterm": {
+        "value": "CIF",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CIF",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Dried spices (cumin seeds)",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Dried spices (cumin seeds)",
+              "page": 1
+            }
+          },
+          "hsCode": {
+            "value": "0909.31",
+            "confidence": 0.99,
+            "source": {
+              "quote": "0909.31",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 119,
+            "confidence": 0.99,
+            "source": {
+              "quote": "119",
+              "page": 1
+            }
+          },
+          "unit": {
+            "value": "bags",
+            "confidence": 0.99,
+            "source": {
+              "quote": "bags",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 811.23,
+            "confidence": 0.99,
+            "source": {
+              "quote": "811.23",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 96536.37,
+            "confidence": 0.99,
+            "source": {
+              "quote": "96,536.37",
+              "page": 1
+            }
+          },
+          "countryOfOrigin": {
+            "value": "DE",
+            "confidence": 0.98,
+            "source": {
+              "quote": "DE",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 96536.37,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 96,536.37",
+          "page": 1
+        }
+      },
+      "freight": {
+        "value": 3208.59,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Freight 3,208.59",
+          "page": 1
+        }
+      },
+      "insurance": {
+        "value": 289.61,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Insurance 289.61",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 100034.57,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 100,034.57",
+          "page": 1
+        }
+      },
+      "packagesTotal": {
+        "value": 483,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Packages: 483",
+          "page": 1
+        }
+      },
+      "grossWeightKg": {
+        "value": 61785.4,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gross weight: 61,785.4 kg",
+          "page": 1
+        }
+      },
+      "netWeightKg": {
+        "value": 59409,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Net weight: 59,409.0 kg",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"INV-2026-5790\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"No. INV-2026-5790\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-13\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date: 13-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Chennai Fresh Exports\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Chennai Fresh Exports\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"45 Ennore High Road, Chennai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"45 Ennore High Road, Chennai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Zenith Spices Trading\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Zenith Spices Trading\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\\nAE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 1\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"CIF\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CIF\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Dried spices (cumin seeds)\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Dried spices (cumin seeds)\",\n          \"page\": 1\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"0909.31\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0909.31\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 119,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"119\",\n          \"page\": 1\n        }\n      },\n      \"unit\": {\n        \"value\": \"bags\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"bags\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 811.23,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"811.23\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 96536.37,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"96,536.37\",\n          \"page\": 1\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"DE\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"DE\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 96536.37,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 96,536.37\",\n      \"page\": 1\n    }\n  },\n  \"freight\": {\n    \"value\": 3208.59,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Freight 3,208.59\",\n      \"page\": 1\n    }\n  },\n  \"insurance\": {\n    \"value\": 289.61,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Insurance 289.61\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 100034.57,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 100,034.57\",\n      \"page\": 1\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 483,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Packages: 483\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 61785.4,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gross weight: 61,785.4 kg\",\n      \"page\": 1\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 59409,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Net weight: 59,409.0 kg\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1533,
+    "outputTokens": 2001,
+    "thinkingTokens": 576
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:11:58.448Z"
+}

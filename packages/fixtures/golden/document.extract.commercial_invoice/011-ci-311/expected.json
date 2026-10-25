@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "EXP-2026-5563", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 220948.11,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": { "value": [144045.3, 33064.32, 41795], "scorer": "setMatch", "critical": true },
+    "seller.name.value": { "value": "Istanbul Ceramic Tiles A.S.", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 218904.62, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 10, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 884, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 850, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "ONE OLYMPUS V.912S", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ambarli, Turkey", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

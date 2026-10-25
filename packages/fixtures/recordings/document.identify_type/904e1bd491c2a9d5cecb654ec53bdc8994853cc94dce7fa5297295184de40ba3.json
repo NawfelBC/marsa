@@ -1,0 +1,36 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "904e1bd491c2a9d5cecb654ec53bdc8994853cc94dce7fa5297295184de40ba3",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"multi-8.pdf\",\"pageCount\":2}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "certificate_of_origin",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "شهادة منشأ CERTIFICATE OF ORIGIN",
+          "confidence": 0.99
+        },
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "فاتورة تجارية COMMERCIAL INVOICE",
+          "confidence": 0.99
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"certificate_of_origin\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"شهادة منشأ CERTIFICATE OF ORIGIN\",\n      \"confidence\": 0.99\n    },\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"فاتورة تجارية COMMERCIAL INVOICE\",\n      \"confidence\": 0.99\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1808,
+    "outputTokens": 158
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:55:08.721Z"
+}

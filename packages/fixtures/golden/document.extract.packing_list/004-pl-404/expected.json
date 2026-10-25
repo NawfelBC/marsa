@@ -1,0 +1,18 @@
+{
+  "fields": {
+    "totals.packages.value": { "value": 497, "scorer": "numeric", "critical": true },
+    "totals.grossWeightKg.value": {
+      "value": 30151.5,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "totals.netWeightKg.value": { "value": 29273.3, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "containerNumbers.*.value": { "value": ["TCNU5766226"], "scorer": "setMatch" },
+    "shipper.name.value": { "value": "Hamburg Maschinenbau GmbH", "scorer": "fuzzyText" },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Ningbo, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Jebel Ali, United Arab Emirates", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

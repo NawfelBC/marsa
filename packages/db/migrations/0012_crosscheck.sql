@@ -1,0 +1,2 @@
+CREATE UNIQUE INDEX "checks_crosscheck_field_uq" ON "checks" USING btree ("tenant_id","subject_id","field") WHERE "checks"."kind" = 'doc_crosscheck' and "checks"."subject_type" = 'shipment';--> statement-breakpoint
+CREATE UNIQUE INDEX "shipment_events_document_uq" ON "shipment_events" USING btree ("tenant_id","document_id","shipment_id","kind") WHERE "shipment_events"."document_id" is not null;

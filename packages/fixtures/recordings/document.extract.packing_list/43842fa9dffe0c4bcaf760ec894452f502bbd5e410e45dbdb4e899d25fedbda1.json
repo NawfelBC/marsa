@@ -1,0 +1,227 @@
+{
+  "promptKey": "document.extract.packing_list",
+  "promptVersion": 1,
+  "key": "43842fa9dffe0c4bcaf760ec894452f502bbd5e410e45dbdb4e899d25fedbda1",
+  "inputPreview": "{\"docType\":\"packing_list\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "reference": {
+        "value": "PL-4275",
+        "confidence": 0.99,
+        "source": {
+          "quote": "REF: PL-4275",
+          "page": 1
+        }
+      },
+      "date": {
+        "value": "2026-10-22",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DATE: 22/10/2026",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "SUNRISE TEXTILES PVT LTD",
+          "confidence": 0.98,
+          "source": {
+            "quote": "EXPORTER: SUNRISE TEXTILES PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "BLUEWAVE TEXTILES FZE",
+          "confidence": 0.98,
+          "source": {
+            "quote": "BUYER: BLUEWAVE TEXTILES FZE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "packages": [
+        {
+          "marks": {
+            "value": "OF/01",
+            "confidence": 0.98,
+            "source": {
+              "quote": "OF/01",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "CARTONS",
+            "confidence": 0.98,
+            "source": {
+              "quote": "134 CARTONS",
+              "page": 1
+            }
+          },
+          "count": {
+            "value": 134,
+            "confidence": 0.99,
+            "source": {
+              "quote": "134 CARTONS",
+              "page": 1
+            }
+          },
+          "netWeightKg": {
+            "value": 1782,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,782",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 1836,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,836",
+              "page": 1
+            }
+          },
+          "dimensionsCm": {
+            "l": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "w": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            },
+            "h": {
+              "value": null,
+              "confidence": 1,
+              "source": {
+                "quote": null,
+                "page": null
+              }
+            }
+          }
+        }
+      ],
+      "totals": {
+        "packages": {
+          "value": 134,
+          "confidence": 0.99,
+          "source": {
+            "quote": "134 CARTONS",
+            "page": 1
+          }
+        },
+        "netWeightKg": {
+          "value": 1782,
+          "confidence": 0.99,
+          "source": {
+            "quote": "NET WEIGHT: 1,782 KGS",
+            "page": 1
+          }
+        },
+        "grossWeightKg": {
+          "value": 1836,
+          "confidence": 0.99,
+          "source": {
+            "quote": "GROSS WEIGHT: 1,836 KGS",
+            "page": 1
+          }
+        },
+        "volumeCbm": {
+          "value": 23.6,
+          "confidence": 0.99,
+          "source": {
+            "quote": "VOLUME: 23.60 CBM",
+            "page": 1
+          }
+        }
+      },
+      "containerNumbers": [
+        {
+          "value": "MSKU6488726",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CONTAINER: MSKU6488726",
+            "page": 1
+          }
+        }
+      ],
+      "sealNumbers": [
+        {
+          "value": "8681898",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SEAL: 8681898",
+            "page": 1
+          }
+        }
+      ],
+      "portOfLoading": {
+        "value": "NHAVA SHEVA, INDIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: NHAVA SHEVA, INDIA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"reference\": {\n    \"value\": \"PL-4275\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"REF: PL-4275\",\n      \"page\": 1\n    }\n  },\n  \"date\": {\n    \"value\": \"2026-10-22\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DATE: 22/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"SUNRISE TEXTILES PVT LTD\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"EXPORTER: SUNRISE TEXTILES PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"BLUEWAVE TEXTILES FZE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"BUYER: BLUEWAVE TEXTILES FZE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"packages\": [\n    {\n      \"marks\": {\n        \"value\": \"OF/01\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"OF/01\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"CARTONS\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"134 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"count\": {\n        \"value\": 134,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"134 CARTONS\",\n          \"page\": 1\n        }\n      },\n      \"netWeightKg\": {\n        \"value\": 1782.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,782\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 1836.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,836\",\n          \"page\": 1\n        }\n      },\n      \"dimensionsCm\": {\n        \"l\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"w\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        },\n        \"h\": {\n          \"value\": null,\n          \"confidence\": 1.0,\n          \"source\": {\n            \"quote\": null,\n            \"page\": null\n          }\n        }\n      }\n    }\n  ],\n  \"totals\": {\n    \"packages\": {\n      \"value\": 134,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"134 CARTONS\",\n        \"page\": 1\n      }\n    },\n    \"netWeightKg\": {\n      \"value\": 1782.0,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"NET WEIGHT: 1,782 KGS\",\n        \"page\": 1\n      }\n    },\n    \"grossWeightKg\": {\n      \"value\": 1836.0,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"GROSS WEIGHT: 1,836 KGS\",\n        \"page\": 1\n      }\n    },\n    \"volumeCbm\": {\n      \"value\": 23.6,\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"VOLUME: 23.60 CBM\",\n        \"page\": 1\n      }\n    }\n  },\n  \"containerNumbers\": [\n    {\n      \"value\": \"MSKU6488726\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CONTAINER: MSKU6488726\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"sealNumbers\": [\n    {\n      \"value\": \"8681898\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SEAL: 8681898\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"portOfLoading\": {\n    \"value\": \"NHAVA SHEVA, INDIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: NHAVA SHEVA, INDIA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1447,
+    "outputTokens": 1538,
+    "thinkingTokens": 1008
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:10:35.838Z"
+}

@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "blNumber.value": { "value": "ONEY7865929", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": {
+      "value": ["TCNU8647982", "TCNU4144974", "TCNU2598828"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "packagesTotal.value": { "value": 371, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 48793.4,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": { "value": "Gulf Homeware Trading LLC", "scorer": "fuzzyText", "critical": true },
+    "portOfLoading.value": { "value": "Dammam, Saudi Arabia", "scorer": "fuzzyText", "critical": true },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["7298434", "3333529", "6601322"], "scorer": "setMatch" },
+    "vessel.value": { "value": "ONE HARMONY", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "430W", "scorer": "normalizedId" },
+    "isDraft.value": { "value": false, "scorer": "exact" },
+    "freightTerms.value": { "value": "prepaid", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["3917.23"], "scorer": "setMatch" }
+  },
+  "tags": ["en"]
+}

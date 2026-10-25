@@ -1,0 +1,330 @@
+import { describe, expect, it } from 'vitest';
+import { crossCheck, invoiceArithmetic, similarity, type CrossSource, type SourceValue } from './crosscheck';
+import { DEFAULT_RULES } from './rules';
+
+const tolerances = DEFAULT_RULES.documents;
+const v = (value: unknown, confidence = 0.97): SourceValue => ({ value, confidence });
+const src = (documentId: string | null, docType: string, values: CrossSource['values']): CrossSource => ({
+  documentId,
+  docType,
+  label: docType,
+  values,
+});
+
+describe('crossCheck: the KCS-10342 set (09-demo §1.6)', () => {
+  const bl = src('bl', 'bill_of_lading', {
+    shipper: v('GULF STEEL WORKS LLC'),
+    consignee: v('MUNDRA PIPE TRADERS PVT LTD'),
+    notify_party: v('MUNDRA PIPE TRADERS PVT LTD'),
+    containers: v([{ number: 'MSKU4821930', seal: '0094412' }]),
+    packages: v(42),
+    gross_weight: v(18_400),
+    description: v('WELDED STEEL PIPES'),
+    hs_code: v(['7306.30']),
+    port_of_loading: v('JEBEL ALI, UNITED ARAB EMIRATES'),
+    port_of_discharge: v('MUNDRA, INDIA'),
+    vessel: v('MSC TESSA'),
+    bl_number: v('MEDU7724519'),
+  });
+  const pl = src('pl', 'packing_list', {
+    shipper: v('Gulf Steel Works LLC'),
+    consignee: v('Mundra Pipe Traders Pvt Ltd'),
+    containers: v(['MSKU4821930']),
+    packages: v(42),
+    gross_weight: v(18_040),
+    net_weight: v(17_860),
+  });
+  const ci = src('ci', 'commercial_invoice', {
+    shipper: v('Gulf Steel Works L.L.C.'),
+    consignee: v('Mundra Pipe Traders Private Limited'),
+    packages: v(42),
+    gross_weight: v(18_040),
+    description: v('Welded steel pipes, galvanised'),
+    hs_code: v(['730630']),
+    incoterm: v('CFR'),
+    currency: v('USD'),
+  });
+  const shipment = src(null, 'shipment', {
+    containers: v(['MSKU 4821930']),
+    port_of_loading: v('AEJEA'),
+    port_of_discharge: v('INMUN'),
+    incoterm: v('CFR'),
+    vessel: v('MSC Tessa'),
+    notify_party: v('Mundra Pipe Traders'),
+  });
+
+  const rows = crossCheck([bl, pl, ci, shipment], tolerances);
+
+  it('compares exactly the 12 fields shown on two or more sources', () => {
+    expect(rows.map((r) => r.field).sort()).toEqual(
+      [
+        'consignee',
+        'containers',
+        'description',
+        'gross_weight',
+        'hs_code',
+        'incoterm',
+        'notify_party',
+        'packages',
+        'port_of_discharge',
+        'port_of_loading',
+        'shipper',
+        'vessel',
+      ].sort(),
+    );
+  });
+
+  it('11 match and the gross weight fails with digits swapped on the B/L', () => {
+    expect(rows.filter((r) => r.result === 'pass')).toHaveLength(11);
+    const weight = rows.find((r) => r.field === 'gross_weight')!;
+    expect(weight).toMatchObject({
+      result: 'fail',
+      severity: 'crit',
+      message: 'Digits swapped on B/L',
+      suspect: 'bl',
+      majority: 18_040,
+      digitsSwapped: true,
+    });
+  });
+});
+
+describe('crossCheck: tolerances (03 §3.2, rules.documents)', () => {
+  const weights = (a: number, b: number) =>
+    crossCheck(
+      [src('a', 'bill_of_lading', { gross_weight: v(a) }), src('b', 'packing_list', { gross_weight: v(b) })],
+      tolerances,
+    )[0]!.result;
+
+  it.each([
+    [10_000, 10_049, 'pass'], // 0.49%
+    [10_000, 10_051, 'fail'], // 0.51%
+    [400, 405, 'pass'], // within the 5 kg floor
+    [400, 405.5, 'fail'],
+    [18_400, 18_040, 'fail'],
+  ])('%d kg vs %d kg → %s', (a, b, expected) => {
+    expect(weights(a, b)).toBe(expected);
+  });
+
+  it('volume within 1% or 0.05 cbm', () => {
+    const vol = (a: number, b: number) =>
+      crossCheck(
+        [src('a', 'bill_of_lading', { volume: v(a) }), src('b', 'packing_list', { volume: v(b) })],
+        tolerances,
+      )[0]!.result;
+    expect(vol(38.5, 38.88)).toBe('pass');
+    expect(vol(38.5, 38.9)).toBe('fail');
+    expect(vol(2, 2.05)).toBe('pass');
+  });
+
+  it('honours the tenant tolerance rules', () => {
+    const loose = { ...tolerances, weightTolerance: { percent: 3, absoluteKg: 5 } };
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { gross_weight: v(18_400) }),
+        src('b', 'packing_list', { gross_weight: v(18_040) }),
+      ],
+      loose,
+    );
+    expect(row!.result).toBe('pass');
+  });
+
+  it('package counts are exact', () => {
+    const [row] = crossCheck(
+      [src('a', 'bill_of_lading', { packages: v(42) }), src('b', 'packing_list', { packages: v(41) })],
+      tolerances,
+    );
+    expect(row).toMatchObject({ result: 'fail', message: 'Packages: 42 on the B/L; 41 on the packing list' });
+  });
+});
+
+describe('crossCheck: names', () => {
+  const names = (a: string, b: string) =>
+    crossCheck(
+      [src('a', 'bill_of_lading', { consignee: v(a) }), src('b', 'packing_list', { consignee: v(b) })],
+      tolerances,
+    )[0]!;
+
+  it.each([
+    ['Al Noor Trading LLC', 'AL NOOR TRADING L.L.C.', 'pass'],
+    ['Al Noor Trading LLC', 'Trading Al Noor', 'pass'],
+    ['Al Noor Trading LLC', 'Al Nour Trading Co', 'pass'],
+    ['Mundra Pipe Traders Pvt Ltd', 'Mundra Pipes Trading', 'warn'],
+    ['Al Noor Trading LLC', 'Al Noor General Trading', 'warn'],
+    ['Al Noor Trading LLC', 'Gulf Steel Works LLC', 'fail'],
+  ])('%s vs %s → %s', (a, b, expected) => {
+    expect(names(a, b).result).toBe(expected);
+  });
+
+  it('an Arabic name against a Latin one asks a person to verify', () => {
+    const row = names('شركة الخليج للصلب ذ.م.م', 'Gulf Steel Works LLC');
+    expect(row).toMatchObject({
+      result: 'warn',
+      message: 'Consignee is in Arabic on one document — please verify',
+    });
+    expect(names('شركة الخليج للصلب ذ.م.م', 'شركة الخليج للصلب').result).toBe('pass');
+  });
+
+  it('a different name says so in plain words', () => {
+    expect(names('Al Noor Trading LLC', 'Gulf Steel Works LLC').message).toBe('Different consignee name');
+  });
+});
+
+describe('crossCheck: identifiers and soft fields', () => {
+  it('containers compare as a set regardless of spacing and order', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', {
+          containers: v([{ number: 'MSKU 4821930' }, { number: 'MSCU6612083' }]),
+        }),
+        src('b', 'packing_list', { containers: v(['MSCU6612083', 'MSKU4821930']) }),
+      ],
+      tolerances,
+    );
+    expect(row!.result).toBe('pass');
+  });
+
+  it('a missing container fails', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { containers: v(['MSKU4821930', 'MSCU6612083']) }),
+        src('b', 'packing_list', { containers: v(['MSKU4821930']) }),
+      ],
+      tolerances,
+    );
+    expect(row!.result).toBe('fail');
+  });
+
+  it('HS codes compare on the first 6 digits', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { hs_code: v(['7306.30.10']) }),
+        src('b', 'commercial_invoice', { hs_code: v(['730630']) }),
+      ],
+      tolerances,
+    );
+    expect(row!.result).toBe('pass');
+  });
+
+  it('a vessel matches with or without its voyage', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { vessel: v('MSC TESSA') }),
+        src('b', 'commercial_invoice', { vessel: v('MSC Tessa 446E') }),
+      ],
+      tolerances,
+    );
+    expect(row!.result).toBe('pass');
+  });
+
+  it('ports compare by UN/LOCODE across spellings', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { port_of_loading: v('JABAL ALI') }),
+        src('b', 'shipment', { port_of_loading: v('Jebel Ali, UAE') }),
+      ],
+      tolerances,
+    );
+    expect(row!.result).toBe('pass');
+  });
+
+  it('a different description, vessel or currency only warns', () => {
+    const rows = crossCheck(
+      [
+        src('a', 'bill_of_lading', {
+          description: v('Welded steel pipes'),
+          vessel: v('MSC TESSA'),
+          currency: v('USD'),
+        }),
+        src('b', 'commercial_invoice', {
+          description: v('Ceramic floor tiles'),
+          vessel: v('MSC ANNA'),
+          currency: v('AED'),
+        }),
+      ],
+      tolerances,
+    );
+    expect(rows.map((r) => [r.field, r.result])).toEqual([
+      ['description', 'warn'],
+      ['vessel', 'warn'],
+      ['currency', 'warn'],
+    ]);
+  });
+});
+
+describe('crossCheck: what gives no row and low confidence (06 §8.3)', () => {
+  it('a field on only one source gives no row; empty values do not count', () => {
+    const rows = crossCheck(
+      [
+        src('a', 'bill_of_lading', { gross_weight: v(18_400), volume: v(38.5), hs_code: v([]) }),
+        src('b', 'packing_list', { gross_weight: v(null), hs_code: v(['7306.30']) }),
+      ],
+      tolerances,
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('a value below 0.60 is not used', () => {
+    const rows = crossCheck(
+      [
+        src('a', 'bill_of_lading', { gross_weight: v(18_400, 0.5) }),
+        src('b', 'packing_list', { gross_weight: v(18_040) }),
+      ],
+      tolerances,
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('a disagreement involving a value read below 0.85 is a warning to verify, never a hard fail', () => {
+    const [row] = crossCheck(
+      [
+        src('a', 'bill_of_lading', { gross_weight: v(18_400, 0.7) }),
+        src('b', 'packing_list', { gross_weight: v(18_040) }),
+      ],
+      tolerances,
+    );
+    expect(row).toMatchObject({ result: 'warn', lowConfidence: true });
+    expect(row!.message).toContain('please verify');
+  });
+
+  it('with two sources disagreeing there is no suspect; the shipment record is never the suspect', () => {
+    const two = crossCheck(
+      [src('a', 'bill_of_lading', { packages: v(42) }), src('b', 'packing_list', { packages: v(41) })],
+      tolerances,
+    )[0]!;
+    expect(two.suspect).toBeNull();
+    const record = crossCheck(
+      [
+        src('a', 'bill_of_lading', { packages: v(42) }),
+        src('b', 'packing_list', { packages: v(42) }),
+        src(null, 'shipment', { packages: v(40) }),
+      ],
+      tolerances,
+    )[0]!;
+    expect(record).toMatchObject({ result: 'fail', suspect: null, majority: 42 });
+  });
+});
+
+describe('similarity', () => {
+  it('ignores word order and repeats', () => {
+    expect(similarity('steel gulf works', 'gulf steel works')).toBe(1);
+    expect(similarity('', '')).toBe(1);
+    expect(similarity('abc', 'xyz')).toBeLessThan(0.5);
+  });
+});
+
+describe('invoiceArithmetic', () => {
+  it('lines plus freight and insurance equal the total', () => {
+    expect(invoiceArithmetic({ lines: [25_725], freight: 1_850, insurance: 0, total: 27_575 })).toEqual({
+      ok: true,
+      computed: 27_575,
+      difference: 0,
+    });
+    expect(
+      invoiceArithmetic({ lines: [100.1, 200.2], freight: null, insurance: null, total: 310 }),
+    ).toMatchObject({
+      ok: false,
+      difference: 9.7,
+    });
+    expect(invoiceArithmetic({ lines: [], freight: null, insurance: null, total: 1 })).toBeNull();
+  });
+});

@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "INV-2026-4040", "scorer": "normalizedId", "critical": true },
+    "total.value": {
+      "value": 386729.95,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "lines.*.amount.value": {
+      "value": [205301.55, 78094.64, 102199.24],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "seller.name.value": { "value": "Al Watania Plastics Factory", "scorer": "fuzzyText" },
+    "buyer.name.value": { "value": "Zenith Spices Trading", "scorer": "fuzzyText" },
+    "incoterm.value": { "value": "CFR", "scorer": "exact" },
+    "subtotal.value": { "value": 385595.43, "scorer": "numeric", "tolerance": { "absolute": 0.01 } },
+    "packagesTotal.value": { "value": 595, "scorer": "numeric" },
+    "grossWeightKg.value": { "value": 96532.8, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "netWeightKg.value": { "value": 92820, "scorer": "numeric", "tolerance": { "absolute": 0.5 } },
+    "notifyParty.name.value": { "value": "Mundra Pipe Traders Pvt Ltd", "scorer": "fuzzyText" },
+    "vessel.value": { "value": "CMA CGM AMBER V.730S", "scorer": "fuzzyText" },
+    "portOfLoading.value": { "value": "Qingdao, China", "scorer": "fuzzyText" },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText" }
+  },
+  "tags": ["en"]
+}

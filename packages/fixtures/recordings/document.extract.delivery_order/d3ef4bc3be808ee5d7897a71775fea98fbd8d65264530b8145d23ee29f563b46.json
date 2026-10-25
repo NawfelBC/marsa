@@ -1,0 +1,77 @@
+{
+  "promptKey": "document.extract.delivery_order",
+  "promptVersion": 1,
+  "key": "d3ef4bc3be808ee5d7897a71775fea98fbd8d65264530b8145d23ee29f563b46",
+  "inputPreview": "{\"docType\":\"delivery_order\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "doNumber": {
+        "value": "DO-526015",
+        "confidence": 0.99,
+        "source": {
+          "quote": "DO-526015",
+          "page": 1
+        }
+      },
+      "blNumber": {
+        "value": "HLCU7750906",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HLCU7750906",
+          "page": 1
+        }
+      },
+      "containers": [
+        {
+          "value": "HLXU9078320",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HLXU9078320",
+            "page": 1
+          }
+        },
+        {
+          "value": "HLXU6596326",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HLXU6596326",
+            "page": 1
+          }
+        }
+      ],
+      "validUntil": {
+        "value": "2026-11-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "15-NOV-2026",
+          "page": 1
+        }
+      },
+      "issuedTo": {
+        "value": "Bluewave Textiles FZE",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Bluewave Textiles FZE",
+          "page": 1
+        }
+      },
+      "releasingParty": {
+        "value": "Hapag-Lloyd AG, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Hapag-Lloyd AG, Jebel Ali",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\"doNumber\":{\"value\":\"DO-526015\",\"confidence\":0.99,\"source\":{\"quote\":\"DO-526015\",\"page\":1}},\"blNumber\":{\"value\":\"HLCU7750906\",\"confidence\":0.99,\"source\":{\"quote\":\"HLCU7750906\",\"page\":1}},\"containers\":[{\"value\":\"HLXU9078320\",\"confidence\":0.99,\"source\":{\"quote\":\"HLXU9078320\",\"page\":1}},{\"value\":\"HLXU6596326\",\"confidence\":0.99,\"source\":{\"quote\":\"HLXU6596326\",\"page\":1}}],\"validUntil\":{\"value\":\"2026-11-15\",\"confidence\":0.99,\"source\":{\"quote\":\"15-NOV-2026\",\"page\":1}},\"issuedTo\":{\"value\":\"Bluewave Textiles FZE\",\"confidence\":0.98,\"source\":{\"quote\":\"Bluewave Textiles FZE\",\"page\":1}},\"releasingParty\":{\"value\":\"Hapag-Lloyd AG, Jebel Ali\",\"confidence\":0.98,\"source\":{\"quote\":\"Hapag-Lloyd AG, Jebel Ali\",\"page\":1}},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1355,
+    "outputTokens": 288,
+    "thinkingTokens": 239
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:57:49.376Z"
+}

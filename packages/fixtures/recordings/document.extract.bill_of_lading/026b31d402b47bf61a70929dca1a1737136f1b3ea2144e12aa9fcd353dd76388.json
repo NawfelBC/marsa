@@ -1,0 +1,311 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "026b31d402b47bf61a70929dca1a1737136f1b3ea2144e12aa9fcd353dd76388",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "MEDU7004865",
+        "confidence": 0.99,
+        "source": {
+          "quote": "B/L NUMBER: MEDU7004865",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "house",
+        "confidence": 0.99,
+        "source": {
+          "quote": "House bill issued by Khaleej Cargo Services LLC as agent",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "NINGBO HENGDA EXPORT CO., LTD.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SHIPPER: NINGBO HENGDA EXPORT CO., LTD.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "No. 88 Jiangnan Road, Beilun, Ningbo",
+          "confidence": 0.98,
+          "source": {
+            "quote": "No. 88 Jiangnan Road, Beilun, Ningbo",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "CN",
+          "confidence": 0.85,
+          "source": {
+            "quote": "Ningbo",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "ZENITH SPICES TRADING",
+          "confidence": 0.99,
+          "source": {
+            "quote": "CONSIGNEE: ZENITH SPICES TRADING",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Ras Al Khor Industrial 2, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Ras Al Khor Industrial 2, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Dubai",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "SAME AS CONSIGNEE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "NOTIFY PARTY: SAME AS CONSIGNEE",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC ARINA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "VESSEL/VOYAGE: MSC ARINA / 485S",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "485S",
+        "confidence": 0.99,
+        "source": {
+          "quote": "VESSEL/VOYAGE: MSC ARINA / 485S",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "DAMMAM, SAUDI ARABIA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PORT OF LOADING: DAMMAM, SAUDI ARABIA",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.99,
+        "source": {
+          "quote": "PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU4414149",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CONTAINER: MSKU4414149",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "7584813",
+            "confidence": 0.99,
+            "source": {
+              "quote": "SEAL 7584813",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "20GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "(20GP)",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 995,
+            "confidence": 0.99,
+            "source": {
+              "quote": "995 CRATES",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 669498.9,
+            "confidence": 0.95,
+            "source": {
+              "quote": "669,498.900 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 995,
+        "confidence": 0.99,
+        "source": {
+          "quote": "995 CRATES",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "CRATES",
+        "confidence": 0.99,
+        "source": {
+          "quote": "995 CRATES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 669498.9,
+        "confidence": 0.98,
+        "source": {
+          "quote": "GROSS WEIGHT: 669,498.900 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 58.2,
+        "confidence": 0.98,
+        "source": {
+          "quote": "MEASUREMENT: 58.200 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "INDUSTRIAL PUMPS",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INDUSTRIAL PUMPS",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "8413.70",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS 8413.70",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-06",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ISSUED 06-OCT-2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-19",
+        "confidence": 0.99,
+        "source": {
+          "quote": "ON BOARD 19-OCT-2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ORIGINALS: 3",
+          "page": 1
+        }
+      },
+      "notes": "Gross weight of 669,498.900 KGS is exceptionally high for a single 20GP container and likely represents a clerical error on the document."
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"MEDU7004865\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"B/L NUMBER: MEDU7004865\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"house\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"House bill issued by Khaleej Cargo Services LLC as agent\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"NINGBO HENGDA EXPORT CO., LTD.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SHIPPER: NINGBO HENGDA EXPORT CO., LTD.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"No. 88 Jiangnan Road, Beilun, Ningbo\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"CN\",\n      \"confidence\": 0.85,\n      \"source\": {\n        \"quote\": \"Ningbo\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"ZENITH SPICES TRADING\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"CONSIGNEE: ZENITH SPICES TRADING\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Dubai\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"SAME AS CONSIGNEE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"NOTIFY PARTY: SAME AS CONSIGNEE\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC ARINA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VESSEL/VOYAGE: MSC ARINA / 485S\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"485S\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VESSEL/VOYAGE: MSC ARINA / 485S\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"DAMMAM, SAUDI ARABIA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: DAMMAM, SAUDI ARABIA\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU4414149\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CONTAINER: MSKU4414149\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"7584813\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"SEAL 7584813\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"20GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"(20GP)\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 995,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"995 CRATES\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 669498.9,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"669,498.900 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 995,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"995 CRATES\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"CRATES\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"995 CRATES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 669498.9,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"GROSS WEIGHT: 669,498.900 KGS\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 58.2,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MEASUREMENT: 58.200 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"INDUSTRIAL PUMPS\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INDUSTRIAL PUMPS\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"8413.70\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS 8413.70\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-06\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ISSUED 06-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-19\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ON BOARD 19-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ORIGINALS: 3\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Gross weight of 669,498.900 KGS is exceptionally high for a single 20GP container and likely represents a clerical error on the document.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1563,
+    "outputTokens": 2325,
+    "thinkingTokens": 846
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:58:17.002Z"
+}
