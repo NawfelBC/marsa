@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "classification": {
+      "value": "quote_request",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "ar",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    }
+  },
+  "tags": [
+    "ar"
+  ]
+}

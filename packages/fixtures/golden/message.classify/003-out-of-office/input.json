@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "sana@bluewave-logistics.in",
+    "name": "Sana Iyer"
+  },
+  "subject": "Automatic reply: KCS-10318 documents",
+  "bodyText": "I am out of the office until 2 November with limited access to email. For urgent matters please contact ops@bluewave-logistics.in.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS-10318"
+    }
+  ]
+}

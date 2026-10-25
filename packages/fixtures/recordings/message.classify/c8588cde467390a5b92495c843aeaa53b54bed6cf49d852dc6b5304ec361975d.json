@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 1,
+  "key": "c8588cde467390a5b92495c843aeaa53b54bed6cf49d852dc6b5304ec361975d",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"السلام عليكم، نرجو تزويدنا بعرض سعر لشحن حاويتين ٤٠ قدم من شنغهاي إلى جبل علي، البضاعة أدوات منزلية، جاهزة للشحن في الأسبوع الأول من نوفمبر، مع التخليص الجمركي والتوصيل إلى الرياض. وشكراً\",\"channel\":\"email\",\"from\":{\"address\":\"purchasing@alnoor-trading.sa\",\"name\":\"مؤسسة ",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 1,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests a freight quote for two 40ft containers from Shanghai to Jebel Ali including customs clearance and delivery to Riyadh.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a freight quote for two 40ft containers from Shanghai to Jebel Ali including customs clearance and delivery to Riyadh.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 877,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T11:41:06.472Z"
+}

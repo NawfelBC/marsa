@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "sales",
+  "from": {
+    "address": "procurement@gulfhomeware.ae",
+    "name": "Rashid Al Mansoori"
+  },
+  "subject": "RFQ - 2x40HC Shanghai to Jebel Ali",
+  "bodyText": "Dear team,\n\nPlease quote ocean freight for 2 x 40HC, FOB Shanghai to Jebel Ali, ready 5 Nov. Cargo is ceramic tableware, approx 18 tons per container. We also need customs clearance and delivery to our warehouse in Al Quoz.\n\nBest regards,\nRashid",
+  "attachments": [],
+  "regexReferences": []
+}

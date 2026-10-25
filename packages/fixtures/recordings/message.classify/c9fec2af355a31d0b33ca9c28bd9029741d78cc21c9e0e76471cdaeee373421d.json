@@ -1,0 +1,36 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 1,
+  "key": "c9fec2af355a31d0b33ca9c28bd9029741d78cc21c9e0e76471cdaeee373421d",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"DLT-2026-4471.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":80000}],\"bodyText\":\"Dear Sir, Please find attached our invoice DLT-2026-4471 for the trucking from Jebel Ali to Batha border on 22 Oct (job KCS-10291). Amount due AED 4,250 plus VAT, payable within 30 days. Rega",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "DLT-2026-4471",
+          "quote": "Invoice DLT-2026-4471 for KCS-10291"
+        },
+        {
+          "kind": "job_ref",
+          "value": "KCS-10291",
+          "quote": "Invoice DLT-2026-4471 for KCS-10291"
+        }
+      ],
+      "summary": "Desert Line Transport sent invoice DLT-2026-4471 for trucking services related to job KCS-10291.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"DLT-2026-4471\",\n      \"quote\": \"Invoice DLT-2026-4471 for KCS-10291\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"Invoice DLT-2026-4471 for KCS-10291\"\n    }\n  ],\n  \"summary\": \"Desert Line Transport sent invoice DLT-2026-4471 for trucking services related to job KCS-10291.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 978,
+    "outputTokens": 227
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T11:40:59.434Z"
+}

@@ -21,8 +21,14 @@ const log = createLogger({
   level: env.LOG_LEVEL,
   pretty: env.APP_ENV === 'development',
 });
-const arg = (name: string) =>
-  process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? undefined;
+/** `--name=value` or `--name value`. */
+const arg = (name: string): string | undefined => {
+  const argv = process.argv;
+  const inline = argv.find((a) => a.startsWith(`--${name}=`));
+  if (inline) return inline.slice(name.length + 3);
+  const at = argv.indexOf(`--${name}`);
+  return at >= 0 && argv[at + 1] && !argv[at + 1]!.startsWith('--') ? argv[at + 1] : undefined;
+};
 const record = process.argv.includes('--record');
 const providerArg = arg('provider');
 if (providerArg !== undefined && providerArg !== 'gemini' && providerArg !== 'fake') {

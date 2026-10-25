@@ -1,0 +1,73 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { z } from 'zod';
+import type { FieldExpectation } from './scorers';
+
+// Golden cases on disk (packages/fixtures/golden/<promptKey>/<caseId>/) and from the console (eval_cases).
+
+const Expectation = z.object({
+  value: z.unknown(),
+  scorer: z.enum(['exact', 'normalizedId', 'numeric', 'fuzzyText', 'setMatch']),
+  critical: z.boolean().optional(),
+  tolerance: z.object({ absolute: z.number().optional(), relative: z.number().optional() }).optional(),
+});
+
+export const Expected = z.object({
+  fields: z.record(z.string(), Expectation),
+  tags: z.array(z.string()).default([]),
+});
+
+export interface GoldenCase {
+  id: string;
+  input: unknown;
+  fields: Record<string, FieldExpectation>;
+  tags: string[];
+  source: 'repo' | 'console';
+}
+
+/** The golden-set root: packages/fixtures/golden in the workspace. */
+export function goldenRoot(recordingsDir: string): string {
+  return join(recordingsDir, '..', 'golden');
+}
+
+export function goldenSuites(root: string): string[] {
+  if (!existsSync(root)) return [];
+  return readdirSync(root)
+    .filter((name) => statSync(join(root, name)).isDirectory())
+    .sort();
+}
+
+export function loadGoldenSuite(root: string, promptKey: string): GoldenCase[] {
+  const dir = join(root, promptKey);
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((name) => statSync(join(dir, name)).isDirectory())
+    .sort()
+    .map((id) => {
+      const read = (file: string) => JSON.parse(readFileSync(join(dir, id, file), 'utf8')) as unknown;
+      const expected = Expected.parse(read('expected.json'));
+      return {
+        id,
+        input: read('input.json'),
+        fields: expected.fields,
+        tags: expected.tags,
+        source: 'repo' as const,
+      };
+    });
+}
+
+/**
+ * The model's value for an expected field: a dot path into the output. For a list of objects with a
+ * `value` (references), the list of values.
+ */
+export function actualValue(output: unknown, path: string): unknown {
+  let current: unknown = output;
+  for (const key of path.split('.')) {
+    if (current === null || typeof current !== 'object') return undefined;
+    current = (current as Record<string, unknown>)[key];
+  }
+  if (Array.isArray(current) && current.every((v) => v && typeof v === 'object' && 'value' in v)) {
+    return current.map((v) => (v as { value: unknown }).value);
+  }
+  return current;
+}

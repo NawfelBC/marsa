@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 1,
+  "key": "ef76151c218fb7bb09de83e558ea968df64d4474edc5a0ccbd9cc466ae36fa82",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, Please book 1 x 20GP from Jebel Ali to Mundra on the first available vessel after 3 Nov. Shipper: Horizon Foods LLC. Cargo: canned food, 14 tons. We accept your quote Q-1188. Thanks, Meera\",\"channel\":\"email\",\"from\":{\"address\":\"logistics@horizonfoods.ae\",\"name\":\"Meer",
+  "response": {
+    "data": {
+      "classification": "booking",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1188",
+          "quote": "We accept your quote Q-1188."
+        }
+      ],
+      "summary": "Meera Nair requests a booking for 1x20GP from Jebel Ali to Mundra accepting quote Q-1188.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"booking\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1188\",\n      \"quote\": \"We accept your quote Q-1188.\"\n    }\n  ],\n  \"summary\": \"Meera Nair requests a booking for 1x20GP from Jebel Ali to Mundra accepting quote Q-1188.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 905,
+    "outputTokens": 144
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T11:41:00.511Z"
+}

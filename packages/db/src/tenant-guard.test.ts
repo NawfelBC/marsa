@@ -12,6 +12,7 @@ const NOT_TENANT_SCOPED = new Set([
   'repos/ops.ts',
   'repos/ops-console.ts',
   'repos/ops-alerts.ts',
+  'repos/evals.ts',
   'heartbeats.ts',
   'observability.ts',
   'scope.ts',

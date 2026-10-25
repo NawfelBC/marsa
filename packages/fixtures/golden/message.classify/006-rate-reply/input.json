@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "procurement",
+  "from": {
+    "address": "pricing@oceanic-lines.com",
+    "name": "Oceanic Lines Pricing"
+  },
+  "subject": "RE: Rate request RR-0042 Jebel Ali to Hamburg",
+  "bodyText": "Dear Partner,\n\nFurther to your request RR-0042, our rate for 1 x 40HC Jebel Ali to Hamburg is USD 1,450 all-in, valid until 15 Nov 2026, transit 24 days, weekly service.\n\nBest regards,\nOceanic Lines",
+  "attachments": [],
+  "regexReferences": []
+}
