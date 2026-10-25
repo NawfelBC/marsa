@@ -1,0 +1,343 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "0f98ec25efeeae5f2e9640114133bf2ed2e4b0a6670c3c90ea1df0be67f16b19",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Jebel Ali Customs Brokers",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali Customs Brokers",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100112233400003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100112233400003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Office 12, Customs Building, Jebel Ali",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Office 12, Customs Building, Jebel Ali",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "SI-51756",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. SI-51756",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-26",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 26/10/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-26",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 26/11/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Local delivery Jebel Ali → Dubai",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Local delivery Jebel Ali → Dubai",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 600,
+            "confidence": 0.99,
+            "source": {
+              "quote": "600.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1200,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,200.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 60,
+            "confidence": 0.99,
+            "source": {
+              "quote": "60.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Customs clearance service",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Customs clearance service",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 350,
+            "confidence": 0.99,
+            "source": {
+              "quote": "350.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1050,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,050.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 52.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "52.50",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Customs declaration fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Customs declaration fee",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 6,
+            "confidence": 0.99,
+            "source": {
+              "quote": "6",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 120,
+            "confidence": 0.99,
+            "source": {
+              "quote": "120.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 720,
+            "confidence": 0.99,
+            "source": {
+              "quote": "720.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Customs declaration fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Customs declaration fee",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 6,
+            "confidence": 0.99,
+            "source": {
+              "quote": "6",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 120,
+            "confidence": 0.99,
+            "source": {
+              "quote": "120.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 720,
+            "confidence": 0.99,
+            "source": {
+              "quote": "720.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 3690,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 3,690.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 112.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 112.50",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 3802.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 3,802.50",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10295",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Your ref: KCS-10295",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Jebel Ali Customs Brokers",
+          "page": 1
+        }
+      },
+      "notes": "Line item 'Customs declaration fee' (Qty: 6, Unit Price: 120.00, Amount: 720.00) appears twice identically on the invoice."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Jebel Ali Customs Brokers\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali Customs Brokers\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100112233400003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100112233400003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Office 12, Customs Building, Jebel Ali\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Office 12, Customs Building, Jebel Ali\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"SI-51756\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. SI-51756\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 26/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-26\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 26/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Local delivery Jebel Ali → Dubai\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Local delivery Jebel Ali → Dubai\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 600,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"600.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1200,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,200.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 60,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"60.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Customs clearance service\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Customs clearance service\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 350,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"350.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1050,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,050.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 52.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"52.50\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Customs declaration fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Customs declaration fee\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 6,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 120,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"120.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 720,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"720.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Customs declaration fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Customs declaration fee\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 6,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 120,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"120.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 720,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"720.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 3690,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 3,690.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 112.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 112.50\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 3802.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 3,802.50\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10295\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10295\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Jebel Ali Customs Brokers\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Line item 'Customs declaration fee' (Qty: 6, Unit Price: 120.00, Amount: 720.00) appears twice identically on the invoice.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 2481,
+    "thinkingTokens": 645
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:04:24.969Z"
+}

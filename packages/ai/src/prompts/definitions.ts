@@ -14,6 +14,14 @@ import {
   PackingListExtraction,
 } from '../schemas/documents';
 import {
+  ChargeCodeInput,
+  ChargeCodeMapping,
+  InvoiceExtraction,
+  InvoiceExtractInput,
+  SupplierQueryDraft,
+  SupplierQueryInput,
+} from '../schemas/invoices';
+import {
   MessageClassification,
   MessageClassifyInput,
   MessageLinkInput,
@@ -89,6 +97,24 @@ export const PROMPTS = {
     inputName: 'CorrectionDraftInput',
     output: CorrectionDraft,
     outputName: 'CorrectionDraft',
+  },
+  'invoice.extract': {
+    input: InvoiceExtractInput,
+    inputName: 'InvoiceExtractInput',
+    output: InvoiceExtraction,
+    outputName: 'InvoiceExtraction',
+  },
+  'invoice.map_charge_codes': {
+    input: ChargeCodeInput,
+    inputName: 'ChargeCodeInput',
+    output: ChargeCodeMapping,
+    outputName: 'ChargeCodeMapping',
+  },
+  'invoice.draft_supplier_query': {
+    input: SupplierQueryInput,
+    inputName: 'SupplierQueryInput',
+    output: SupplierQueryDraft,
+    outputName: 'SupplierQueryDraft',
   },
 } as const satisfies Record<
   string,

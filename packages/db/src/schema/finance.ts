@@ -22,6 +22,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 import { createdAt, enumCheck, id, money, ts, updatedAt } from './columns';
+import { files } from './communication';
 import { documents } from './documents';
 import { organizations } from './parties';
 import { shipments } from './shipments';
@@ -46,6 +47,13 @@ export const supplierInvoices = pgTable(
       .notNull()
       .references(() => tenants.id),
     documentId: uuid().references(() => documents.id),
+    /** The file it was read from: one invoice per file, however often it is processed. */
+    fileId: uuid().references(() => files.id),
+    /** The extraction with its evidence (06 §10), for "Read from PDF" and re-checks. */
+    extracted: jsonb().$type<Record<string, unknown>>(),
+    documentKind: text().$type<'invoice' | 'credit_note' | 'proforma'>().notNull().default('invoice'),
+    rejectedReason: text(),
+    aiCallId: uuid(),
     supplierId: uuid().references(() => organizations.id),
     invoiceNumber: text(),
     invoiceNumberNormalized: text(),
@@ -73,6 +81,9 @@ export const supplierInvoices = pgTable(
     index('supplier_invoices_status_idx').on(t.tenantId, t.status, t.receivedAt),
     index('supplier_invoices_supplier_idx').on(t.tenantId, t.supplierId, t.invoiceNumberNormalized),
     index('supplier_invoices_number_trgm').using('gin', sql`${t.invoiceNumber} gin_trgm_ops`),
+    uniqueIndex('supplier_invoices_file_uq')
+      .on(t.tenantId, t.fileId)
+      .where(sql`${t.fileId} is not null`),
     enumCheck('supplier_invoices_status_check', t.status, SUPPLIER_INVOICE_STATUSES),
   ],
 );

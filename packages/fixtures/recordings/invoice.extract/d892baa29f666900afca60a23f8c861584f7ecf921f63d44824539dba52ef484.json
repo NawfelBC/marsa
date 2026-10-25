@@ -1,0 +1,178 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "d892baa29f666900afca60a23f8c861584f7ecf921f63d44824539dba52ef484",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Blue Wave Container Services",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Blue Wave Container Services",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100778899000003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "الرقم الضريبي: ١٠٠٧٧٨٨٩٩٠٠٠٠٠٣",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Plot 9, Mina Rashid, Dubai",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Plot 9, Mina Rashid, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "فاتورة ضريبية\nTAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "INV-70063",
+        "confidence": 0.99,
+        "source": {
+          "quote": "رقم الفاتورة: INV-70063",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-09-26",
+        "confidence": 0.99,
+        "source": {
+          "quote": "التاريخ: ٢٦/٠٩/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-10-26",
+        "confidence": 0.99,
+        "source": {
+          "quote": "تاريخ الاستحقاق: ٢٦/١٠/٢٠٢٦",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "العملة: AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Terminal handling charge 20ft",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charge 20ft",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "٢",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 650,
+            "confidence": 0.99,
+            "source": {
+              "quote": "٦٥٠.٠٠",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1300,
+            "confidence": 0.99,
+            "source": {
+              "quote": "١,٣٠٠.٠٠",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "٪٠",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "٠.٠٠",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 1300,
+        "confidence": 0.99,
+        "source": {
+          "quote": "المجموع الفرعي ١,٣٠٠.٠٠",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ضريبة القيمة المضافة ٠.٠٠",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 1300,
+        "confidence": 0.99,
+        "source": {
+          "quote": "AED ١,٣٠٠.٠٠ الإجمالي",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Blue Wave Container Services\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Blue Wave Container Services\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100778899000003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"الرقم الضريبي: ١٠٠٧٧٨٨٩٩٠٠٠٠٠٣\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Plot 9, Mina Rashid, Dubai\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Plot 9, Mina Rashid, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"فاتورة ضريبية\\nTAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"INV-70063\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"رقم الفاتورة: INV-70063\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-09-26\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"التاريخ: ٢٦/٠٩/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"تاريخ الاستحقاق: ٢٦/١٠/٢٠٢٦\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"العملة: AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charge 20ft\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charge 20ft\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"٢\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 650,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"٦٥٠.٠٠\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1300,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"١,٣٠٠.٠٠\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"٪٠\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"٠.٠٠\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 1300,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"المجموع الفرعي ١,٣٠٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ضريبة القيمة المضافة ٠.٠٠\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 1300,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AED ١,٣٠٠.٠٠ الإجمالي\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 1289,
+    "thinkingTokens": 1087
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:08:38.166Z"
+}

@@ -1,0 +1,30 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "TI-52059", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": "100112233400003", "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "AED", "scorer": "exact", "critical": true },
+    "total.value": {
+      "value": 305.2,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "vatTotal.value": {
+      "value": 0,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 305.2,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [305.2], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-09-09", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Jebel Ali Customs Brokers", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["ar", "invoice"]
+}

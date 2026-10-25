@@ -1,4 +1,10 @@
-import type { CountryPack, RequirementTemplate, TemplateDirection, TemplateMode } from './types';
+import type {
+  ChargeCodeDef,
+  CountryPack,
+  RequirementTemplate,
+  TemplateDirection,
+  TemplateMode,
+} from './types';
 
 // United Arab Emirates country pack: defaults only; every value is overridable per tenant.
 
@@ -328,6 +334,110 @@ export const AE_REQUIREMENT_TEMPLATES: RequirementTemplate[] = [
   ),
 ];
 
+// 03 §9 local charges plus the costs suppliers bill a forwarder. Categories are the defaults of 03 §10
+// [Default/Uncertain]: international transport and connected services zero-rated, local services
+// standard-rated, government fees paid on the customer's behalf out of scope.
+export const AE_CHARGE_CODES: ChargeCodeDef[] = [
+  {
+    code: 'FREIGHT',
+    name: 'Freight (sea, air, international road)',
+    vatCategory: 'zero',
+    aliases: ['ocean freight', 'air freight', 'freight charges'],
+    rebillable: true,
+  },
+  {
+    code: 'THC',
+    name: 'Terminal handling charge',
+    vatCategory: 'zero',
+    aliases: ['terminal handling', 'thc 20ft', 'thc 40ft'],
+    rebillable: true,
+  },
+  {
+    code: 'DO',
+    name: 'Delivery order fee',
+    vatCategory: 'zero',
+    aliases: ['delivery order', 'do fee', 'do extension'],
+    rebillable: true,
+  },
+  {
+    code: 'DOC',
+    name: 'Documentation fee',
+    vatCategory: 'zero',
+    aliases: ['documentation', 'doc fee', 'telex release', 'bl fee'],
+    rebillable: true,
+  },
+  {
+    code: 'ORIGIN_HANDLING',
+    name: 'Origin handling and export services (abroad)',
+    vatCategory: 'out_of_scope',
+    aliases: ['origin handling', 'export customs', 'pick-up from factory'],
+    rebillable: true,
+  },
+  {
+    code: 'AIR_HANDLING',
+    name: 'Airport handling',
+    vatCategory: 'zero',
+    aliases: ['airport handling', 'cargo handling'],
+    rebillable: true,
+  },
+  {
+    code: 'CUSTOMS_CLEARANCE',
+    name: 'Customs clearance service',
+    vatCategory: 'standard',
+    aliases: ['customs clearance', 'clearance service', 'brokerage'],
+    rebillable: true,
+  },
+  {
+    code: 'CUSTOMS_DECL_FEE',
+    name: 'Customs declaration fee (government)',
+    vatCategory: 'out_of_scope',
+    aliases: ['declaration fee', 'customs duty', 'government fee'],
+    rebillable: true,
+  },
+  {
+    code: 'INSPECTION',
+    name: 'Customs or port inspection handling',
+    vatCategory: 'standard',
+    aliases: ['inspection'],
+    rebillable: true,
+  },
+  {
+    code: 'TRANSPORT_LOCAL',
+    name: 'Local transport and haulage',
+    vatCategory: 'standard',
+    aliases: ['haulage', 'local delivery', 'trucking', 'transport'],
+    rebillable: true,
+  },
+  {
+    code: 'WAITING',
+    name: 'Waiting time and detention of trucks',
+    vatCategory: 'standard',
+    aliases: ['waiting time', 'truck detention'],
+    rebillable: true,
+  },
+  {
+    code: 'PORT_FEES',
+    name: 'Port gate and access fees',
+    vatCategory: 'standard',
+    aliases: ['gate pass', 'port pass', 'token fee'],
+    rebillable: true,
+  },
+  {
+    code: 'STORAGE',
+    name: 'Storage after free time',
+    vatCategory: 'standard',
+    aliases: ['storage', 'demurrage', 'detention'],
+    rebillable: true,
+  },
+  {
+    code: 'WAREHOUSE',
+    name: 'Warehousing and handling',
+    vatCategory: 'standard',
+    aliases: ['warehouse handling', 'forklift', 'labour', 'palletising'],
+    rebillable: true,
+  },
+];
+
 export const AE: CountryPack = {
   code: 'AE',
   currency: 'AED',
@@ -336,6 +446,7 @@ export const AE: CountryPack = {
   trn: { length: 15, commonPrefix: '100' },
   workingDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   requirementTemplates: AE_REQUIREMENT_TEMPLATES,
+  chargeCodes: AE_CHARGE_CODES,
   correctionHints: {
     draftBillOfLading:
       'Corrections are usually free while the B/L is still a draft, but carriers charge an amendment fee once it is final.',

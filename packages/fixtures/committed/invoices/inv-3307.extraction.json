@@ -1,0 +1,108 @@
+{
+  "supplierName": {
+    "value": "Emirates Port Services",
+    "confidence": 0.97,
+    "source": { "quote": "Emirates Port Services", "page": 1 }
+  },
+  "supplierTrn": {
+    "value": "100456789100003",
+    "confidence": 0.97,
+    "source": { "quote": "TRN 100456789100003", "page": 1 }
+  },
+  "supplierAddress": {
+    "value": "Gate 5, Jebel Ali Port, Dubai",
+    "confidence": 0.97,
+    "source": { "quote": "Gate 5, Jebel Ali Port, Dubai", "page": 1 }
+  },
+  "matchedSupplierId": null,
+  "isTaxInvoice": { "value": true, "confidence": 0.97, "source": { "quote": "TAX INVOICE", "page": 1 } },
+  "documentKind": {
+    "value": "invoice",
+    "confidence": 0.97,
+    "source": { "quote": "invoices@emiratesportservices.ae", "page": 1 }
+  },
+  "invoiceNumber": {
+    "value": "INV-3307",
+    "confidence": 0.97,
+    "source": { "quote": "Invoice no. INV-3307", "page": 1 }
+  },
+  "invoiceDate": { "value": "2026-10-26", "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "dueDate": { "value": "2026-11-25", "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "currency": { "value": "AED", "confidence": 0.97, "source": { "quote": "Currency AED", "page": 1 } },
+  "lines": [
+    {
+      "description": {
+        "value": "Delivery order fee",
+        "confidence": 0.97,
+        "source": { "quote": "Delivery order fee", "page": 1 }
+      },
+      "quantity": { "value": 1, "confidence": 0.97, "source": { "quote": "Date 26/10/2026", "page": 1 } },
+      "unitPrice": { "value": 450, "confidence": 0.97, "source": { "quote": "450.00", "page": 1 } },
+      "amount": { "value": 450, "confidence": 0.97, "source": { "quote": "450.00", "page": 1 } },
+      "vatRate": { "value": 0, "confidence": 0.97, "source": { "quote": "Invoice no. INV-3307", "page": 1 } },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. INV-3307", "page": 1 }
+      },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Delivery order extension",
+        "confidence": 0.97,
+        "source": { "quote": "Delivery order extension", "page": 1 }
+      },
+      "quantity": { "value": 1, "confidence": 0.97, "source": { "quote": "Date 26/10/2026", "page": 1 } },
+      "unitPrice": { "value": 970, "confidence": 0.97, "source": { "quote": "970.00", "page": 1 } },
+      "amount": { "value": 970, "confidence": 0.97, "source": { "quote": "970.00", "page": 1 } },
+      "vatRate": { "value": 0, "confidence": 0.97, "source": { "quote": "Invoice no. INV-3307", "page": 1 } },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. INV-3307", "page": 1 }
+      },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Delivery order extension",
+        "confidence": 0.97,
+        "source": { "quote": "Delivery order extension", "page": 1 }
+      },
+      "quantity": { "value": 1, "confidence": 0.97, "source": { "quote": "Date 26/10/2026", "page": 1 } },
+      "unitPrice": { "value": 970, "confidence": 0.97, "source": { "quote": "970.00", "page": 1 } },
+      "amount": { "value": 970, "confidence": 0.97, "source": { "quote": "970.00", "page": 1 } },
+      "vatRate": { "value": 0, "confidence": 0.97, "source": { "quote": "Invoice no. INV-3307", "page": 1 } },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. INV-3307", "page": 1 }
+      },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Documentation fee",
+        "confidence": 0.97,
+        "source": { "quote": "Documentation fee", "page": 1 }
+      },
+      "quantity": { "value": 1, "confidence": 0.97, "source": { "quote": "Date 26/10/2026", "page": 1 } },
+      "unitPrice": { "value": 200, "confidence": 0.97, "source": { "quote": "200.00", "page": 1 } },
+      "amount": { "value": 200, "confidence": 0.97, "source": { "quote": "200.00", "page": 1 } },
+      "vatRate": { "value": 0, "confidence": 0.97, "source": { "quote": "Invoice no. INV-3307", "page": 1 } },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. INV-3307", "page": 1 }
+      },
+      "shipmentRefs": []
+    }
+  ],
+  "subtotal": { "value": 2590, "confidence": 0.97, "source": { "quote": "2,590.00", "page": 1 } },
+  "vatTotal": { "value": 0, "confidence": 0.97, "source": { "quote": "Invoice no. INV-3307", "page": 1 } },
+  "total": { "value": 2590, "confidence": 0.97, "source": { "quote": "2,590.00", "page": 1 } },
+  "shipmentReferences": [],
+  "bankDetailsPresent": { "value": true, "confidence": 0.97, "source": { "quote": "IBAN", "page": 1 } },
+  "notes": null
+}

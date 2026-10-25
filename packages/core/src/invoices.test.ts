@@ -1,0 +1,485 @@
+import { describe, expect, it } from 'vitest';
+import {
+  checkArithmetic,
+  checkCurrency,
+  checkDuplicate,
+  checkExpectedCost,
+  checkInvoice,
+  checkTrn,
+  checkVat,
+  invoiceStatus,
+  moneyAtStake,
+  normalizeInvoiceNumber,
+  type InvoiceInput,
+  type InvoiceLineInput,
+} from './invoices';
+import { DEFAULT_RULES } from './rules';
+
+const t = DEFAULT_RULES.invoices;
+const line = (
+  description: string,
+  quantity: number,
+  unitPrice: number,
+  vatRate: number | null,
+  chargeCode: string | null = null,
+): InvoiceLineInput => {
+  const amountMinor = Math.round(quantity * unitPrice * 100);
+  return {
+    description,
+    quantity,
+    unitPriceMinor: Math.round(unitPrice * 100),
+    amountMinor,
+    vatRate,
+    vatMinor: vatRate === null ? null : Math.round((amountMinor * vatRate) / 100),
+    chargeCode,
+  };
+};
+const invoice = (over: Partial<InvoiceInput> = {}): InvoiceInput => {
+  const lines = over.lines ?? [line('Haulage', 1, 1000, 5, 'TRANSPORT_LOCAL')];
+  const subtotal = lines.reduce((s, l) => s + l.amountMinor, 0);
+  const vat = lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0);
+  return {
+    supplier: { id: 's1', country: 'AE', trn: '100234567800003', usualCurrency: null },
+    trn: '100234567800003',
+    invoiceNumber: 'INV-1',
+    invoiceDate: '2026-10-26',
+    currency: 'AED',
+    documentKind: 'invoice',
+    subtotalMinor: subtotal,
+    vatMinor: vat,
+    totalMinor: subtotal + vat,
+    fileSha256: null,
+    ...over,
+    lines,
+  };
+};
+
+// INV-20931 (09-demo §1.6): lines 3,170.00 + VAT 158.50 = 3,328.50; printed 5,478.50.
+const inv20931 = invoice({
+  invoiceNumber: 'INV-20931',
+  lines: [
+    line('Haulage Jebel Ali → Al Quoz', 2, 1200, 5, 'TRANSPORT_LOCAL'),
+    line('Waiting time at port', 4, 150, 5, 'WAITING'),
+    line('Port gate pass', 2, 85, 5, 'PORT_FEES'),
+  ],
+  totalMinor: 547_850,
+});
+
+describe('checkArithmetic', () => {
+  it('INV-20931: AED 2,150 too high, correct total AED 3,328.50', () => {
+    expect(checkArithmetic(inv20931, t)).toMatchObject({
+      result: 'fail',
+      message: 'Printed total AED 5,478.50; lines and VAT add up to AED 3,328.50',
+      details: { correctTotalMinor: 332_850, differenceMinor: 215_000, amountAtStakeMinor: 215_000 },
+    });
+  });
+
+  it('a few fils of VAT rounding pass (edge 35); a discount line is included (edge 36)', () => {
+    expect(checkArithmetic(invoice({ totalMinor: 105_001 }), t).result).toBe('pass');
+    const withDiscount = invoice({ lines: [line('Haulage', 1, 1000, 5), line('Discount', 1, -100, 5)] });
+    expect(checkArithmetic(withDiscount, t)).toMatchObject({
+      result: 'pass',
+      details: { linesMinor: 90_000 },
+    });
+  });
+
+  it('a line whose quantity × price is not its amount', () => {
+    const bad = invoice({ lines: [{ ...line('Gate pass', 2, 85, 5), amountMinor: 18_000, vatMinor: 900 }] });
+    expect(checkArithmetic({ ...bad, totalMinor: 18_900, subtotalMinor: 18_000 }, t)).toMatchObject({
+      result: 'fail',
+      message: 'Gate pass: 2 × AED 85.00 = AED 170.00, the invoice says AED 180.00',
+    });
+  });
+
+  it('lines against the subtotal; no total printed', () => {
+    expect(checkArithmetic(invoice({ subtotalMinor: 90_000, totalMinor: 105_000 }), t)).toMatchObject({
+      result: 'fail',
+    });
+    expect(checkArithmetic(invoice({ totalMinor: null }), t)).toMatchObject({ result: 'warn' });
+  });
+});
+
+describe('checkVat (UAE country pack)', () => {
+  it('standard 5% on local services is correct', () => {
+    expect(checkVat(inv20931, t)).toMatchObject({ result: 'pass', message: 'VAT 5% correct' });
+  });
+
+  it('VAT on a zero-rated line fails', () => {
+    const v = checkVat(invoice({ lines: [line('Ocean freight', 1, 7270, 5, 'FREIGHT')] }), t);
+    expect(v).toMatchObject({
+      result: 'fail',
+      message: 'VAT 5% charged on Ocean freight, which is zero-rated',
+    });
+    expect(v.details.vatAtRiskMinor).toBe(36_350);
+  });
+
+  it('no VAT on a standard-rated line fails; a wrong VAT amount fails', () => {
+    expect(checkVat(invoice({ lines: [line('Haulage', 1, 1000, 0, 'TRANSPORT_LOCAL')] }), t).message).toBe(
+      'No VAT on Haulage, which is standard-rated (5%)',
+    );
+    expect(
+      checkVat(invoice({ lines: [{ ...line('Haulage', 1, 1000, 5), vatMinor: 4_000 }] }), t).result,
+    ).toBe('fail');
+  });
+
+  it('VAT only in the total is checked against the standard-rated lines', () => {
+    const lines = [line('Haulage', 1, 1000, null, 'TRANSPORT_LOCAL'), line('THC', 1, 950, null, 'THC')];
+    expect(checkVat(invoice({ lines, vatMinor: 5_000 }), t).result).toBe('pass');
+    expect(checkVat(invoice({ lines, vatMinor: 9_750 }), t)).toMatchObject({
+      result: 'fail',
+      message: 'VAT should be AED 50.00, the invoice says AED 97.50',
+    });
+  });
+
+  it('a foreign supplier without VAT passes (edge 37); charging UAE VAT warns', () => {
+    const foreign = {
+      supplier: { id: 's2', country: 'DE', trn: null, usualCurrency: 'EUR' },
+      trn: null,
+      currency: 'EUR',
+    };
+    expect(
+      checkVat(invoice({ ...foreign, lines: [line('Origin handling', 1, 420, null)], vatMinor: null }), t)
+        .result,
+    ).toBe('pass');
+    expect(checkVat(invoice({ ...foreign, lines: [line('Origin handling', 1, 420, 5)] }), t).result).toBe(
+      'warn',
+    );
+  });
+});
+
+describe('checkTrn', () => {
+  it('INV-5521: a UAE tax invoice without TRN fails, VAT at risk', () => {
+    const v = checkTrn(
+      invoice({
+        trn: null,
+        supplier: { id: 'd', country: 'AE', trn: null, usualCurrency: null },
+        lines: [line('Warehouse handling', 1, 4600, 5)],
+      }),
+      t,
+    );
+    expect(v).toMatchObject({
+      result: 'fail',
+      message: 'Tax invoice without the supplier TRN',
+      details: { vatAtRiskMinor: 23_000 },
+    });
+  });
+
+  it('spaces and dashes are normalised (edge 38); wrong length fails; another prefix warns', () => {
+    expect(checkTrn(invoice({ trn: '100-2345-6780-0003' }), t)).toMatchObject({
+      result: 'pass',
+      message: 'Present, valid format',
+    });
+    expect(checkTrn(invoice({ trn: '1002345' }), t).result).toBe('fail');
+    expect(
+      checkTrn(
+        invoice({
+          trn: '300234567800003',
+          supplier: { id: 's', country: 'AE', trn: null, usualCurrency: null },
+        }),
+        t,
+      ).result,
+    ).toBe('warn');
+    expect(checkTrn(invoice({ trn: '100234567800099' }), t).message).toContain('differs');
+  });
+
+  it('a foreign supplier needs none; a UAE invoice without VAT needs none', () => {
+    expect(
+      checkTrn(
+        invoice({ trn: null, supplier: { id: 'x', country: 'CN', trn: null, usualCurrency: null } }),
+        t,
+      ).message,
+    ).toBe('Not needed (foreign supplier)');
+    expect(
+      checkTrn(
+        invoice({
+          trn: null,
+          supplier: { id: 'x', country: 'AE', trn: null, usualCurrency: null },
+          lines: [line('THC', 1, 950, 0)],
+        }),
+        t,
+      ).result,
+    ).toBe('pass');
+  });
+});
+
+describe('checkDuplicate', () => {
+  const sino = invoice({
+    invoiceNumber: 'INV-77318',
+    currency: 'USD',
+    invoiceDate: '2026-10-15',
+    lines: [line('Origin handling', 1, 860, null), line('Docs', 1, 380, null)],
+    vatMinor: 0,
+  });
+
+  it('INV-77318 vs INV-77310: same total, a day apart, one digit away; the whole invoice at stake', () => {
+    const v = checkDuplicate(
+      sino,
+      [
+        {
+          id: 'e',
+          invoiceNumber: 'INV-77310',
+          invoiceDate: '2026-10-14',
+          totalMinor: 124_000,
+          currency: 'USD',
+          fileSha256: null,
+        },
+      ],
+      t,
+    );
+    expect(v).toMatchObject({
+      result: 'fail',
+      message: 'Possible duplicate of INV-77310',
+      details: { amountAtStakeMinor: 455_390 },
+    });
+  });
+
+  it('the same number in another format (edge 40), or the same file', () => {
+    expect(
+      checkDuplicate(
+        sino,
+        [
+          {
+            id: 'e',
+            invoiceNumber: '77318',
+            invoiceDate: null,
+            totalMinor: 1,
+            currency: 'USD',
+            fileSha256: null,
+          },
+        ],
+        t,
+      ).result,
+    ).toBe('fail');
+    expect(
+      checkDuplicate(
+        { ...sino, fileSha256: 'abc' },
+        [
+          {
+            id: 'e',
+            invoiceNumber: 'X',
+            invoiceDate: null,
+            totalMinor: 1,
+            currency: 'USD',
+            fileSha256: 'abc',
+          },
+        ],
+        t,
+      ).result,
+    ).toBe('fail');
+  });
+
+  it('a different total or a date beyond 3 days is not a duplicate', () => {
+    const e = {
+      id: 'e',
+      invoiceNumber: 'INV-77310',
+      invoiceDate: '2026-10-14',
+      totalMinor: 124_000,
+      currency: 'USD',
+      fileSha256: null,
+    };
+    expect(checkDuplicate(sino, [{ ...e, totalMinor: 124_100 }], t)).toMatchObject({
+      result: 'pass',
+      message: 'None found',
+    });
+    expect(checkDuplicate(sino, [{ ...e, invoiceDate: '2026-10-01' }], t).result).toBe('pass');
+  });
+
+  it('normalizeInvoiceNumber', () => {
+    expect(normalizeInvoiceNumber('INV-077318')).toBe('77318');
+    expect(normalizeInvoiceNumber('inv 77318')).toBe('77318');
+    expect(normalizeInvoiceNumber('Tax Invoice No. 0042')).toBe('42');
+    expect(normalizeInvoiceNumber(null)).toBe('');
+  });
+});
+
+describe('checkExpectedCost', () => {
+  const quote = [
+    { chargeCode: 'TRANSPORT_LOCAL', description: 'Haulage', amountMinor: 240_000, currency: 'AED' },
+    { chargeCode: 'PORT_FEES', description: 'Gate pass', amountMinor: 17_000, currency: 'AED' },
+  ];
+
+  it('INV-20931 against Q-1101: as quoted, waiting time not in the quote (bill it to the customer?)', () => {
+    const v = checkExpectedCost(inv20931, quote, t)!;
+    expect(v).toMatchObject({
+      result: 'warn',
+      message: 'Waiting time at port is not in the quote: bill it to the customer?',
+    });
+    expect((v.details.lines as Array<{ verdict: string }>).map((l) => l.verdict)).toEqual([
+      'as_quoted',
+      'not_in_quote',
+      'as_quoted',
+    ]);
+    expect(v.details.unbilled).toEqual([{ index: 1, amountMinor: 60_000, chargeCode: 'WAITING' }]);
+  });
+
+  it('AEJEA-55120: AED 640 above the quoted cost', () => {
+    const msc = invoice({
+      lines: [line('Ocean freight', 1, 7270, 0, 'FREIGHT'), line('THC 40ft', 2, 950, 0, 'THC')],
+    });
+    const v = checkExpectedCost(
+      msc,
+      [
+        { chargeCode: 'FREIGHT', description: 'Freight', amountMinor: 663_000, currency: 'AED' },
+        { chargeCode: 'THC', description: 'THC', amountMinor: 190_000, currency: 'AED' },
+      ],
+      t,
+    )!;
+    expect(v).toMatchObject({
+      result: 'fail',
+      message: 'AED 640.00 above the quoted cost',
+      details: { amountAtStakeMinor: 64_000 },
+    });
+  });
+
+  it('INV-3307: a line charged twice, with or without a quote', () => {
+    const port = invoice({
+      lines: [
+        line('Delivery order fee', 1, 450, 0, 'DO'),
+        line('Delivery order extension', 1, 970, 0, 'DO'),
+        line('Delivery order extension', 1, 970, 0, 'DO'),
+      ],
+    });
+    expect(checkExpectedCost(port, null, t)).toMatchObject({
+      result: 'fail',
+      message: 'Delivery order extension charged twice (AED 970.00)',
+      details: { amountAtStakeMinor: 97_000 },
+    });
+  });
+
+  it('within the threshold is as quoted; no quote and nothing repeated gives no row', () => {
+    const near = invoice({ lines: [line('Haulage', 1, 2450, 5, 'TRANSPORT_LOCAL')] });
+    expect(checkExpectedCost(near, quote.slice(0, 1), t)).toMatchObject({
+      result: 'pass',
+      message: 'As quoted',
+    });
+    expect(checkExpectedCost(near, null, t)).toBeNull();
+  });
+});
+
+describe('checkInvoice, status and money at stake (D14)', () => {
+  it('INV-20931 is flagged with AED 2,150 at stake and no VAT at risk', () => {
+    const checks = checkInvoice({ invoice: inv20931, earlier: [], expected: null, rules: DEFAULT_RULES });
+    expect(checks.map((c) => [c.kind, c.result])).toEqual([
+      ['invoice_arithmetic', 'fail'],
+      ['invoice_vat', 'pass'],
+      ['invoice_trn', 'pass'],
+      ['invoice_duplicate', 'pass'],
+    ]);
+    expect(invoiceStatus(inv20931, checks)).toBe('flagged');
+    expect(moneyAtStake(checks)).toEqual({ flaggedMinor: 215_000, vatAtRiskMinor: 0 });
+  });
+
+  it('a clean invoice is ready to post; a proforma is never posted; a credit note is checked like a bill', () => {
+    const clean = invoice();
+    expect(
+      invoiceStatus(
+        clean,
+        checkInvoice({ invoice: clean, earlier: [], expected: null, rules: DEFAULT_RULES }),
+      ),
+    ).toBe('ready_to_post');
+    expect(invoiceStatus({ ...clean, documentKind: 'proforma' }, [])).toBe('rejected');
+    const credit = invoice({
+      documentKind: 'credit_note',
+      lines: [line('Haulage refund', 1, -1000, 5, 'TRANSPORT_LOCAL')],
+    });
+    expect(
+      checkInvoice({ invoice: credit, earlier: [], expected: null, rules: DEFAULT_RULES }).every(
+        (c) => c.result === 'pass',
+      ),
+    ).toBe(true);
+  });
+
+  it('currency warnings', () => {
+    expect(
+      checkCurrency(
+        invoice({ supplier: { id: 's', country: 'AE', trn: null, usualCurrency: 'AED' }, currency: 'USD' }),
+        null,
+      )?.result,
+    ).toBe('warn');
+    expect(checkCurrency(invoice(), 'USD')?.message).toBe('Billed in AED; the quoted cost is in USD');
+    expect(checkCurrency(invoice(), null)).toBeNull();
+  });
+});
+
+describe('invoice checks: more shapes', () => {
+  it('an unknown currency stays as is; lines without quantity are not multiplied', () => {
+    const v = checkArithmetic(
+      invoice({
+        currency: 'XYZ',
+        lines: [{ ...line('Lump sum', 1, 100, null), quantity: null }],
+        vatMinor: null,
+        totalMinor: 20_000,
+      }),
+      t,
+    );
+    expect(v).toMatchObject({ result: 'fail', details: { amountAtStakeMinor: 10_000 } });
+  });
+
+  it('VAT on a government fee is outside VAT', () => {
+    expect(
+      checkVat(invoice({ lines: [line('Customs declaration fee', 1, 120, 5, 'CUSTOMS_DECL_FEE')] }), t)
+        .message,
+    ).toBe('VAT 5% charged on Customs declaration fee, which is outside VAT');
+  });
+
+  it('a line below the quote, and a small line not in the quote without a billing hint', () => {
+    const quote = [
+      { chargeCode: 'TRANSPORT_LOCAL', description: 'Haulage', amountMinor: 300_000, currency: 'AED' },
+    ];
+    expect(
+      checkExpectedCost(invoice({ lines: [line('Haulage', 1, 1000, 5, 'TRANSPORT_LOCAL')] }), quote, t),
+    ).toMatchObject({ result: 'pass' });
+    const small = checkExpectedCost(
+      invoice({
+        lines: [line('Haulage', 1, 3000, 5, 'TRANSPORT_LOCAL'), line('Token fee', 1, 20, 5, 'PORT_FEES')],
+      }),
+      quote,
+      t,
+    )!;
+    expect(small.message).toBe('Token fee is not in the quote');
+    expect(small.details.unbilled).toEqual([]);
+  });
+
+  it('a duplicate without a number or total still names what it found', () => {
+    const v = checkDuplicate(
+      invoice({ invoiceNumber: null, totalMinor: null, fileSha256: 'h' }),
+      [
+        {
+          id: 'e',
+          invoiceNumber: null,
+          invoiceDate: null,
+          totalMinor: null,
+          currency: 'AED',
+          fileSha256: 'h',
+        },
+      ],
+      t,
+    );
+    expect(v).toMatchObject({
+      message: 'Possible duplicate of an earlier invoice',
+      details: { amountAtStakeMinor: 0 },
+    });
+  });
+
+  it('money at stake ignores passes and rows without amounts', () => {
+    expect(
+      moneyAtStake([
+        { result: 'pass', details: { amountAtStakeMinor: 5 } },
+        { result: 'fail', details: {} },
+      ]),
+    ).toEqual({ flaggedMinor: 0, vatAtRiskMinor: 0 });
+  });
+
+  it('the TRN check reads the line VAT when no VAT total is printed', () => {
+    expect(
+      checkTrn(
+        invoice({
+          trn: null,
+          vatMinor: null,
+          supplier: { id: 'd', country: 'AE', trn: null, usualCurrency: null },
+        }),
+        t,
+      ).result,
+    ).toBe('fail');
+  });
+});

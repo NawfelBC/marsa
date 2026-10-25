@@ -1,0 +1,30 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "MU/2026/5625", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": null, "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "total.value": {
+      "value": 2640,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "vatTotal.value": {
+      "value": null,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 2640,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [1260, 840, 540], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-10-03", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Mumbai Cargo Movers Pvt Ltd", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}

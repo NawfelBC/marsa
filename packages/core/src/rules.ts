@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AE } from './country/ae';
 import { REQUIREMENT_CONDITIONS } from './country/types';
-import { type APPROVAL_KINDS, DOC_TYPES, SHIPMENT_STAGES, WEEKDAYS } from './enums';
+import { type APPROVAL_KINDS, DOC_TYPES, SHIPMENT_STAGES, VAT_CATEGORIES, WEEKDAYS } from './enums';
 
 // Tenant rules (02-features §2.2): everything that differs between clients. Stored in tenants.settings,
 // validated on every save, read fresh at the start of every job. Defaults come from the AE country pack.
@@ -204,6 +204,19 @@ export const RulesSchema = z.strictObject({
       duplicateWindowDays: positiveInt.default(60),
       invoiceBatchTime: time.default('16:00'),
       unbilledMinimumMinor: minor.default(5000),
+      // The charge-code → VAT category table (02 §3.4): confirm with the client's accountant at onboarding.
+      chargeCodes: z
+        .array(
+          z.strictObject({
+            code: z.string().regex(/^[A-Z][A-Z0-9_]{1,31}$/),
+            name: z.string().min(1).max(120),
+            vatCategory: z.enum(VAT_CATEGORIES),
+            aliases: z.array(z.string().max(80)).max(30).default([]),
+            rebillable: z.boolean().default(true),
+          }),
+        )
+        .max(200)
+        .default(AE.chargeCodes),
       flagDifferencesAboveMinor: minor.default(5000),
       fx: z
         .strictObject({

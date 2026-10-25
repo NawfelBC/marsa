@@ -23,6 +23,14 @@ import {
 } from '../src/documents/data';
 import { expectedFields } from '../src/documents/expected';
 import { extractionOf } from '../src/documents/extraction';
+import {
+  DEMO_INVOICES,
+  expectedInvoiceFields,
+  invoiceExtractionOf,
+  invoiceGoldenSet,
+  renderInvoiceHtml,
+  type SupplierInvoiceDoc,
+} from '../src/documents/invoices';
 import { renderHtml } from '../src/documents/templates';
 
 // `pnpm fixtures:documents`: renders the synthetic shipping documents (09-demo §2) to PDF with Chromium,
@@ -114,10 +122,12 @@ async function main() {
   const browser = await chromium.launch();
   const page = await browser.newPage();
   const rendered = new Map<string, Uint8Array>();
-  const render = async (d: ShippingDocument): Promise<Uint8Array> => {
+  const render = async (d: ShippingDocument | SupplierInvoiceDoc): Promise<Uint8Array> => {
     const cached = rendered.get(d.id);
     if (cached) return cached;
-    await page.setContent(renderHtml(d), { waitUntil: 'load' });
+    await page.setContent(d.kind === 'supplier_invoice' ? renderInvoiceHtml(d) : renderHtml(d), {
+      waitUntil: 'load',
+    });
     let pdf: Uint8Array = await page.pdf({
       format: 'A4',
       printBackground: true,
@@ -224,6 +234,26 @@ async function main() {
       docType: docTypeOf(d),
       fields: expectedFields(d),
     });
+  }
+
+  // invoice.extract (10-testing §4.1: 30 cases) and the demo invoices with their extractions (M7).
+  for (const [i, d] of invoiceGoldenSet().entries()) {
+    const dir = join(GOLDEN, 'invoice.extract', `${String(i + 1).padStart(3, '0')}-${d.id}`);
+    await keep(dir, () => render(d));
+    await write(join(dir, 'input.json'), { emailContext: null, knownSuppliers: [] });
+    await write(join(dir, 'expected.json'), {
+      fields: expectedInvoiceFields(d),
+      tags: [d.language, d.documentKind, ...(d.degraded ? ['degraded', d.degraded] : [])],
+    });
+    written++;
+  }
+  const invoiceDir = join(COMMITTED, 'invoices');
+  mkdirSync(invoiceDir, { recursive: true });
+  for (const d of Object.values(DEMO_INVOICES)) {
+    const path = join(invoiceDir, `${d.id}.pdf`);
+    if (!existsSync(path) || force) writeFileSync(path, await render(d));
+    const text = execFileSync('pdftotext', ['-layout', path, '-'], { encoding: 'utf8' });
+    await write(join(invoiceDir, `${d.id}.extraction.json`), invoiceExtractionOf(d, text));
   }
 
   // The three as one file, as the shipper's email in demo scenario 3 sends them (09-demo §4).

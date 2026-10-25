@@ -716,6 +716,117 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.documentsRepo.approvalForKey(a.scope, `iso-${a.id}`)).toBe(aApprovalId);
     },
   },
+  supplierInvoicesRepo: {
+    byFile: async () => {
+      const { fileId } = await aInvoice();
+      expect(await repos.supplierInvoicesRepo.byFile(b.scope, fileId)).toBeNull();
+      expect(await repos.supplierInvoicesRepo.byFile(a.scope, fileId)).not.toBeNull();
+    },
+    getInvoice: async () => {
+      const { id } = await aInvoice();
+      expect(await repos.supplierInvoicesRepo.getInvoice(b.scope, id)).toBeNull();
+      expect((await repos.supplierInvoicesRepo.getInvoice(a.scope, id))?.id).toBe(id);
+    },
+    findSupplier: async () => {
+      const probe = { trn: null, nameNormalized: null, emailDomain: null, aiMatchedId: aOrgId };
+      expect(await repos.supplierInvoicesRepo.findSupplier(b.scope, probe)).toBeNull();
+      expect((await repos.supplierInvoicesRepo.findSupplier(a.scope, probe))?.id).toBe(aOrgId);
+    },
+    knownSuppliers: async () => {
+      expect(
+        (await repos.supplierInvoicesRepo.knownSuppliers(b.scope, 'almajid.example')).map((s) => s.id),
+      ).not.toContain(aOrgId);
+      expect(
+        (await repos.supplierInvoicesRepo.knownSuppliers(a.scope, 'almajid.example')).map((s) => s.id),
+      ).toContain(aOrgId);
+    },
+    earlierInvoices: async () => {
+      const { id } = await aInvoice();
+      const probe = { supplierId: aOrgId, excludeId: null, since: '2000-01-01', fileSha256: null };
+      expect(await repos.supplierInvoicesRepo.earlierInvoices(b.scope, probe)).toEqual([]);
+      expect((await repos.supplierInvoicesRepo.earlierInvoices(a.scope, probe)).map((i) => i.id)).toContain(
+        id,
+      );
+    },
+    expectedCost: async () => {
+      expect(await repos.supplierInvoicesRepo.expectedCost(b.scope, aShipmentId)).toBeNull();
+    },
+    cachedChargeCodes: async () => {
+      await repos.supplierInvoicesRepo.saveChargeCodes(a.scope, {
+        organizationId: aOrgId,
+        mappings: [
+          {
+            normalizedDescription: 'haulage a',
+            chargeCode: 'TRANSPORT_LOCAL',
+            vatCategory: 'standard',
+            confidence: 1,
+          },
+        ],
+      });
+      expect(await repos.supplierInvoicesRepo.cachedChargeCodes(b.scope, aOrgId)).toEqual([]);
+      expect((await repos.supplierInvoicesRepo.cachedChargeCodes(a.scope, aOrgId)).length).toBeGreaterThan(0);
+    },
+    saveChargeCodes: async () => {
+      // B cannot cache mappings for A's organization (composite foreign key).
+      await expect(
+        repos.supplierInvoicesRepo.saveChargeCodes(b.scope, {
+          organizationId: aOrgId,
+          mappings: [{ normalizedDescription: 'x', chargeCode: 'X', vatCategory: 'standard', confidence: 1 }],
+        }),
+      ).rejects.toThrow();
+    },
+    createFromFile: async () => {
+      await expect(
+        repos.supplierInvoicesRepo.createFromFile(b.scope, { ...invoiceRecord(), fileId: aFileId }),
+      ).rejects.toThrow();
+    },
+    saveChecks: async () => {
+      const { id } = await aInvoice();
+      await repos.supplierInvoicesRepo.saveChecks(b.scope, {
+        invoiceId: id,
+        checks: [],
+        status: 'posted',
+        now: new Date(),
+      });
+      expect((await repos.supplierInvoicesRepo.getInvoice(a.scope, id))?.status).not.toBe('posted');
+    },
+    checksOf: async () => {
+      const { id } = await aInvoice();
+      await repos.supplierInvoicesRepo.saveChecks(a.scope, {
+        invoiceId: id,
+        checks: [{ kind: 'invoice_trn', result: 'fail', severity: 'crit', message: 'x', details: {} }],
+        status: 'flagged',
+        now: new Date(),
+      });
+      expect(await repos.supplierInvoicesRepo.checksOf(b.scope, id)).toEqual([]);
+      expect((await repos.supplierInvoicesRepo.checksOf(a.scope, id)).length).toBe(1);
+    },
+    readyToPost: async () => {
+      const { id } = await aInvoice('ready_to_post');
+      expect((await repos.supplierInvoicesRepo.readyToPost(b.scope)).map((i) => i.id)).not.toContain(id);
+      expect((await repos.supplierInvoicesRepo.readyToPost(a.scope)).map((i) => i.id)).toContain(id);
+    },
+    setStatus: async () => {
+      const { id } = await aInvoice();
+      await repos.supplierInvoicesRepo.setStatus(b.scope, [id], 'posted', new Date());
+      expect((await repos.supplierInvoicesRepo.getInvoice(a.scope, id))?.status).not.toBe('posted');
+    },
+    markPosted: async () => {
+      const { id } = await aInvoice();
+      await repos.supplierInvoicesRepo.markPosted(b.scope, {
+        invoiceId: id,
+        postingRef: 'x',
+        now: new Date(),
+        summary: 'x',
+      });
+      expect((await repos.supplierInvoicesRepo.getInvoice(a.scope, id))?.postingRef).toBeNull();
+    },
+    sourceOf: async () => {
+      const { id } = await aInvoice();
+      expect(await repos.supplierInvoicesRepo.sourceOf(b.scope, id)).toBeNull();
+      expect(await repos.supplierInvoicesRepo.sourceOf(a.scope, id)).not.toBeNull();
+    },
+  },
   inboxRepo: {
     storeInbound: async () => {
       const { connectionId } = await aInbound();
@@ -1341,6 +1452,50 @@ async function aDocument(): Promise<string> {
   return row!.id;
 }
 
+const invoiceRecord = (): repos.supplierInvoicesRepo.InvoiceRecord => ({
+  fileId: null,
+  documentId: null,
+  supplierId: aOrgId,
+  shipmentId: null,
+  quoteId: null,
+  invoiceNumber: `A-${newTraceId().slice(-6)}`,
+  invoiceNumberNormalized: 'A',
+  invoiceDate: '2026-10-20',
+  dueDate: null,
+  currency: 'AED',
+  subtotalMinor: 100,
+  vatMinor: 5,
+  totalMinor: 105,
+  lines: [],
+  supplierTrn: null,
+  documentKind: 'invoice',
+  extracted: null,
+  aiCallId: null,
+  receivedAt: new Date(),
+});
+
+/** A supplier invoice of tenant A, on a file of its own. */
+async function aInvoice(status: 'checking' | 'ready_to_post' = 'checking') {
+  const [f] = await unwrap(db)
+    .insert(files)
+    .values({
+      tenantId: a.id,
+      storageKey: `test/${a.id}/${newTraceId()}.pdf`,
+      filename: 'inv.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 1,
+      sha256: newTraceId(),
+      source: 'upload',
+    })
+    .returning({ id: files.id });
+  const { id } = await repos.supplierInvoicesRepo.createFromFile(a.scope, {
+    ...invoiceRecord(),
+    fileId: f!.id,
+  });
+  if (status !== 'checking') await repos.supplierInvoicesRepo.setStatus(a.scope, [id], status, new Date());
+  return { id, fileId: f!.id };
+}
+
 async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
   const [conn] = await unwrap(db)
     .insert(connections)
@@ -1396,6 +1551,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'supplierInvoicesRepo',
   'documentsRepo',
   'approvalContextRepo',
   'inboxRepo',

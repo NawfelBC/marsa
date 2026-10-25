@@ -1,0 +1,136 @@
+{
+  "supplierName": { "value": "MSC Gulf", "confidence": 0.97, "source": { "quote": "MSC Gulf", "page": 1 } },
+  "supplierTrn": {
+    "value": "100567891200003",
+    "confidence": 0.97,
+    "source": { "quote": "TRN 100567891200003", "page": 1 }
+  },
+  "supplierAddress": {
+    "value": "Jebel Ali Free Zone, LOB 15, Dubai",
+    "confidence": 0.97,
+    "source": { "quote": "Jebel Ali Free Zone, LOB 15, Dubai", "page": 1 }
+  },
+  "matchedSupplierId": null,
+  "isTaxInvoice": { "value": true, "confidence": 0.97, "source": { "quote": "TAX INVOICE", "page": 1 } },
+  "documentKind": { "value": "invoice", "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "invoiceNumber": {
+    "value": "AEJEA-55120",
+    "confidence": 0.97,
+    "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+  },
+  "invoiceDate": { "value": "2026-10-22", "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "dueDate": { "value": "2026-11-21", "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "currency": { "value": "AED", "confidence": 0.97, "source": { "quote": "Currency AED", "page": 1 } },
+  "lines": [
+    {
+      "description": {
+        "value": "Ocean freight",
+        "confidence": 0.97,
+        "source": { "quote": "Ocean freight", "page": 1 }
+      },
+      "quantity": {
+        "value": 1,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "unitPrice": { "value": 7270, "confidence": 0.97, "source": { "quote": "7,270.00", "page": 1 } },
+      "amount": { "value": 7270, "confidence": 0.97, "source": { "quote": "7,270.00", "page": 1 } },
+      "vatRate": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Terminal handling charge 40ft",
+        "confidence": 0.97,
+        "source": { "quote": "Terminal handling charge 40ft", "page": 1 }
+      },
+      "quantity": {
+        "value": 2,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "unitPrice": { "value": 950, "confidence": 0.97, "source": { "quote": "950.00", "page": 1 } },
+      "amount": { "value": 1900, "confidence": 0.97, "source": { "quote": "1,900.00", "page": 1 } },
+      "vatRate": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Delivery order fee",
+        "confidence": 0.97,
+        "source": { "quote": "Delivery order fee", "page": 1 }
+      },
+      "quantity": {
+        "value": 1,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "unitPrice": { "value": 450, "confidence": 0.97, "source": { "quote": "450.00", "page": 1 } },
+      "amount": { "value": 450, "confidence": 0.97, "source": { "quote": "450.00", "page": 1 } },
+      "vatRate": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "shipmentRefs": []
+    },
+    {
+      "description": {
+        "value": "Documentation fee",
+        "confidence": 0.97,
+        "source": { "quote": "Documentation fee", "page": 1 }
+      },
+      "quantity": {
+        "value": 1,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "unitPrice": {
+        "value": 200,
+        "confidence": 0.97,
+        "source": { "quote": "TRN 100567891200003", "page": 1 }
+      },
+      "amount": { "value": 200, "confidence": 0.97, "source": { "quote": "TRN 100567891200003", "page": 1 } },
+      "vatRate": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "vatAmount": {
+        "value": 0,
+        "confidence": 0.97,
+        "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 }
+      },
+      "shipmentRefs": []
+    }
+  ],
+  "subtotal": { "value": 9820, "confidence": 0.97, "source": { "quote": "9,820.00", "page": 1 } },
+  "vatTotal": { "value": 0, "confidence": 0.97, "source": { "quote": "Invoice no. AEJEA-55120", "page": 1 } },
+  "total": { "value": 9820, "confidence": 0.97, "source": { "quote": "9,820.00", "page": 1 } },
+  "shipmentReferences": [],
+  "bankDetailsPresent": { "value": false, "confidence": 0.97, "source": { "quote": null, "page": 1 } },
+  "notes": null
+}

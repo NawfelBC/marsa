@@ -1,0 +1,241 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "ac42e8902cde277fc7afb1c15095c5b326e44b7b16ed7dec9d7ec778b5da8617",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Al Sahraa Transport LLC",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Al Sahraa Transport LLC",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100345678900003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100345678900003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Ras Al Khor Industrial 2, Dubai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ras Al Khor Industrial 2, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "TI-31621",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. TI-31621",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-09-05",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Date 05/09/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-10-05",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Due 05/10/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Local delivery Jebel Ali → Dubai",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Local delivery Jebel Ali → Dubai",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 600,
+            "confidence": 0.99,
+            "source": {
+              "quote": "600.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 600,
+            "confidence": 0.99,
+            "source": {
+              "quote": "600.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Container inspection handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Container inspection handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 300,
+            "confidence": 0.99,
+            "source": {
+              "quote": "300.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 900,
+            "confidence": 0.99,
+            "source": {
+              "quote": "900.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 1500,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 1,500.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 75,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 5% 75.00",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 1575,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 1,575.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10367",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Your ref: KCS-10367",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Al Sahraa Transport LLC",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Al Sahraa Transport LLC\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Al Sahraa Transport LLC\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100345678900003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100345678900003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"TI-31621\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. TI-31621\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-09-05\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Date 05/09/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-10-05\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Due 05/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Local delivery Jebel Ali → Dubai\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Local delivery Jebel Ali → Dubai\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 600,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"600.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 600,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"600.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Container inspection handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Container inspection handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 300,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"300.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 900,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"900.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 1500,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 1,500.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 75,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 5% 75.00\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 1575,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 1,575.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10367\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10367\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Al Sahraa Transport LLC\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 1682,
+    "thinkingTokens": 1660
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:04:49.419Z"
+}

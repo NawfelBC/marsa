@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "invoiceNumber.value": { "value": "NI/2026/1408", "scorer": "normalizedId", "critical": true },
+    "supplierTrn.value": { "value": null, "scorer": "normalizedId", "critical": true },
+    "currency.value": { "value": "USD", "scorer": "exact", "critical": true },
+    "total.value": { "value": 540, "scorer": "numeric", "critical": true, "tolerance": { "absolute": 0.01 } },
+    "vatTotal.value": {
+      "value": null,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "subtotal.value": {
+      "value": 540,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.01 }
+    },
+    "lines.*.amount.value": { "value": [540], "scorer": "setMatch", "critical": true },
+    "invoiceDate.value": { "value": "2026-09-14", "scorer": "exact", "critical": true },
+    "supplierName.value": { "value": "Ningbo Ocean Link Co., Ltd.", "scorer": "fuzzyText" },
+    "documentKind.value": { "value": "invoice", "scorer": "exact" }
+  },
+  "tags": ["en", "invoice"]
+}

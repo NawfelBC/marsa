@@ -1,0 +1,580 @@
+import type { CheckResult, Severity, SupplierInvoiceStatus, VatCategory } from './enums';
+import { formatMoney } from './format';
+import type { Rules } from './rules';
+
+// The Accounts Payable Officer's checks (02 §3.4 step 3): pure functions over an invoice in minor units.
+// Code decides every pass and fail; the AI only read what is printed. One result per check kind, so the
+// screen's tiles (total vs lines, VAT, tax number, duplicate) each read one row.
+
+export type InvoiceCheckKind =
+  | 'invoice_arithmetic'
+  | 'invoice_vat'
+  | 'invoice_trn'
+  | 'invoice_duplicate'
+  | 'invoice_currency'
+  | 'invoice_vs_expected_cost';
+
+export interface InvoiceLineInput {
+  description: string;
+  quantity: number | null;
+  unitPriceMinor: number | null;
+  amountMinor: number;
+  /** Percent as printed (5 = 5%); null when the invoice shows VAT only in the total. */
+  vatRate: number | null;
+  vatMinor: number | null;
+  chargeCode: string | null;
+}
+
+export interface InvoiceInput {
+  supplier: { id: string | null; country: string | null; trn: string | null; usualCurrency: string | null };
+  /** The TRN printed on the invoice. */
+  trn: string | null;
+  invoiceNumber: string | null;
+  invoiceDate: string | null;
+  currency: string;
+  documentKind: 'invoice' | 'credit_note' | 'proforma';
+  lines: InvoiceLineInput[];
+  subtotalMinor: number | null;
+  vatMinor: number | null;
+  totalMinor: number | null;
+  fileSha256: string | null;
+}
+
+export interface EarlierInvoice {
+  id: string;
+  invoiceNumber: string | null;
+  invoiceDate: string | null;
+  totalMinor: number | null;
+  currency: string;
+  fileSha256: string | null;
+}
+
+/** The cost the shipment expected (the quote's chosen option, 02 §3.4): one line per charge. */
+export interface ExpectedCostLine {
+  chargeCode: string | null;
+  description: string;
+  amountMinor: number;
+  currency: string;
+}
+
+export type LineVerdict = 'as_quoted' | 'above_quote' | 'not_in_quote' | 'charged_twice' | 'below_quote';
+
+export interface InvoiceCheck {
+  kind: InvoiceCheckKind;
+  result: CheckResult;
+  severity: Severity;
+  message: string;
+  details: Record<string, unknown>;
+}
+
+export type Tolerances = Rules['invoices'];
+
+// ---------- Helpers ----------
+
+/** "INV-077318", "inv 77318", "No. 77318" → "77318" (02 §3.4 duplicates; 10-testing edge 40). */
+export function normalizeInvoiceNumber(value: string | null): string {
+  return (value ?? '')
+    .toUpperCase()
+    .replace(/[\s\-./#:_]/g, '')
+    .replace(/^(INVOICE|INV|TAXINVOICE|TI|SI|BILL|NO|NUMBER)+/, '')
+    .replace(/^0+(?=\d)/, '');
+}
+
+export function normalizeTrn(value: string | null): string | null {
+  const digits = (value ?? '').replace(/[\s\-.]/g, '');
+  return digits ? digits : null;
+}
+
+function editDistance(a: string, b: string): number {
+  const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    let prev = dp[0]!;
+    dp[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const tmp = dp[j]!;
+      dp[j] = Math.min(dp[j]! + 1, dp[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = tmp;
+    }
+  }
+  return dp[b.length]!;
+}
+
+const days = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(b)) / 86_400_000;
+
+/** An amount in the tenant's base currency (USD peg 3.6725 by default), for money at stake (D14). */
+export function toBase(amountMinor: number, currency: string, fx: Tolerances['fx']): number {
+  if (currency === fx.base) return amountMinor;
+  const rate = fx.rates[currency];
+  return rate ? Math.round(amountMinor * rate) : amountMinor;
+}
+
+/** The VAT rate a charge code carries for UAE suppliers (country pack table, tenant-editable). */
+export function vatRateFor(category: VatCategory, standardPercent: number): number {
+  return category === 'standard' ? standardPercent : 0;
+}
+
+const money = (minor: number, currency: string) => formatMoney(minor, currency, { decimals: 'always' });
+const pass = (
+  kind: InvoiceCheckKind,
+  message: string,
+  details: Record<string, unknown> = {},
+): InvoiceCheck => ({
+  kind,
+  result: 'pass',
+  severity: 'info',
+  message,
+  details,
+});
+
+// ---------- Checks ----------
+
+/**
+ * Totals: each line's quantity × unit price, the lines against the subtotal, and subtotal + VAT against
+ * the printed total, within `arithmeticToleranceMinor` (a few fils of rounding pass, edge 35).
+ */
+export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
+  const c = inv.currency;
+  const lineSum = inv.lines.reduce((s, l) => s + l.amountMinor, 0);
+  const lineErrors = inv.lines
+    .map((l, index) => {
+      if (l.quantity === null || l.unitPriceMinor === null) return null;
+      const expected = Math.round(l.quantity * l.unitPriceMinor);
+      return Math.abs(expected - l.amountMinor) > 1 ? { index, expected, printed: l.amountMinor } : null;
+    })
+    .filter((e): e is { index: number; expected: number; printed: number } => e !== null);
+  const vat =
+    inv.lines.every((l) => l.vatMinor !== null) && inv.lines.length > 0
+      ? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0)
+      : (inv.vatMinor ?? 0);
+  const correctTotalMinor = lineSum + vat;
+  const details: Record<string, unknown> = {
+    linesMinor: lineSum,
+    vatMinor: vat,
+    correctTotalMinor,
+    lineErrors,
+  };
+  if (inv.totalMinor === null) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'warn',
+      severity: 'warn',
+      message: 'No total printed on the invoice',
+      details,
+    };
+  }
+  const differenceMinor = inv.totalMinor - correctTotalMinor;
+  if (Math.abs(differenceMinor) > t.arithmeticToleranceMinor) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'fail',
+      severity: 'crit',
+      message: `Printed total ${money(inv.totalMinor, c)}; lines and VAT add up to ${money(correctTotalMinor, c)}`,
+      details: {
+        ...details,
+        printedTotalMinor: inv.totalMinor,
+        differenceMinor,
+        // D14: the gap is money at stake, in the tenant's currency.
+        amountAtStakeMinor: toBase(Math.abs(differenceMinor), c, t.fx),
+      },
+    };
+  }
+  if (lineErrors.length > 0) {
+    const e = lineErrors[0]!;
+    const l = inv.lines[e.index]!;
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'fail',
+      severity: 'crit',
+      message: `${l.description}: ${l.quantity} × ${money(l.unitPriceMinor!, c)} = ${money(e.expected, c)}, the invoice says ${money(e.printed, c)}`,
+      details: {
+        ...details,
+        printedTotalMinor: inv.totalMinor,
+        amountAtStakeMinor: toBase(Math.abs(e.printed - e.expected), c, t.fx),
+      },
+    };
+  }
+  if (inv.subtotalMinor !== null && Math.abs(inv.subtotalMinor - lineSum) > t.arithmeticToleranceMinor) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'fail',
+      severity: 'crit',
+      message: `Lines add up to ${money(lineSum, c)}; the subtotal says ${money(inv.subtotalMinor, c)}`,
+      details: {
+        ...details,
+        printedTotalMinor: inv.totalMinor,
+        amountAtStakeMinor: toBase(Math.abs(inv.subtotalMinor - lineSum), c, t.fx),
+      },
+    };
+  }
+  return pass('invoice_arithmetic', 'Lines and VAT add up to the total', {
+    ...details,
+    printedTotalMinor: inv.totalMinor,
+  });
+}
+
+const isUae = (inv: InvoiceInput) =>
+  inv.supplier.country === 'AE' || Boolean(normalizeTrn(inv.trn ?? inv.supplier.trn));
+
+/**
+ * VAT per line category (02 §3.4): for UAE suppliers each line's rate must be its charge code's rate
+ * (standard 5%, zero-rated international transport, out of scope disbursements) and its amount the
+ * rate × the line. VAT stated only in the total is checked against the standard-rated lines. A foreign
+ * supplier charging UAE VAT is a warning.
+ */
+export function checkVat(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
+  const c = inv.currency;
+  const standard = t.vatRatePercent;
+  const categories = new Map(t.chargeCodes.map((cc) => [cc.code, cc.vatCategory]));
+  const charged = inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0);
+  if (!isUae(inv)) {
+    return charged > 0
+      ? {
+          kind: 'invoice_vat',
+          result: 'warn',
+          severity: 'warn',
+          message: `A foreign supplier charges ${money(charged, c)} VAT`,
+          details: { vatMinor: charged },
+        }
+      : pass('invoice_vat', 'No UAE VAT (foreign supplier)', { vatMinor: 0 });
+  }
+  const problems: Array<{
+    index: number;
+    expectedRate: number;
+    printedRate: number | null;
+    message: string;
+    vatAtRiskMinor: number;
+  }> = [];
+  inv.lines.forEach((l, index) => {
+    const category = l.chargeCode ? categories.get(l.chargeCode) : undefined;
+    const expectedRate = category ? vatRateFor(category, standard) : null;
+    if (l.vatRate !== null && expectedRate !== null && Math.abs(l.vatRate - expectedRate) > 0.001) {
+      problems.push({
+        index,
+        expectedRate,
+        printedRate: l.vatRate,
+        message:
+          expectedRate === 0
+            ? `VAT ${l.vatRate}% charged on ${l.description}, which is ${category === 'zero' ? 'zero-rated' : 'outside VAT'}`
+            : `No VAT on ${l.description}, which is standard-rated (${expectedRate}%)`,
+        vatAtRiskMinor: Math.abs((l.vatMinor ?? 0) - Math.round((l.amountMinor * expectedRate) / 100)),
+      });
+      return;
+    }
+    if (
+      l.vatRate !== null &&
+      l.vatMinor !== null &&
+      Math.abs(Math.round((l.amountMinor * l.vatRate) / 100) - l.vatMinor) > 1
+    ) {
+      problems.push({
+        index,
+        expectedRate: l.vatRate,
+        printedRate: l.vatRate,
+        message: `VAT on ${l.description} should be ${money(Math.round((l.amountMinor * l.vatRate) / 100), c)}, the invoice says ${money(l.vatMinor, c)}`,
+        vatAtRiskMinor: Math.abs(Math.round((l.amountMinor * l.vatRate) / 100) - l.vatMinor),
+      });
+    }
+  });
+  // VAT only in the total: compare with the standard-rated lines (edge case "VAT at the total level").
+  if (inv.lines.every((l) => l.vatRate === null) && inv.vatMinor !== null) {
+    const known = inv.lines.every((l) => l.chargeCode && categories.has(l.chargeCode));
+    const base = inv.lines
+      .filter((l) => !known || categories.get(l.chargeCode!) === 'standard')
+      .reduce((s, l) => s + l.amountMinor, 0);
+    const expected = Math.round((base * standard) / 100);
+    if (Math.abs(expected - inv.vatMinor) > t.arithmeticToleranceMinor) {
+      problems.push({
+        index: -1,
+        expectedRate: standard,
+        printedRate: null,
+        message: `VAT should be ${money(expected, c)}, the invoice says ${money(inv.vatMinor, c)}`,
+        vatAtRiskMinor: Math.abs(expected - inv.vatMinor),
+      });
+    }
+  }
+  if (problems.length > 0) {
+    return {
+      kind: 'invoice_vat',
+      result: 'fail',
+      severity: 'crit',
+      message: problems[0]!.message,
+      details: {
+        problems,
+        vatAtRiskMinor: toBase(
+          problems.reduce((s, p) => s + p.vatAtRiskMinor, 0),
+          c,
+          t.fx,
+        ),
+      },
+    };
+  }
+  const rates = [...new Set(inv.lines.map((l) => l.vatRate).filter((r): r is number => r !== null))];
+  return pass('invoice_vat', rates.length === 1 ? `VAT ${rates[0]}% correct` : 'VAT correct', {
+    vatMinor: charged,
+  });
+}
+
+/**
+ * The supplier's tax number (02 §3.4, 03 §10): a UAE supplier charging VAT must print a 15-digit TRN;
+ * one not starting with "100" is a warning only. We check the format, never the FTA register.
+ */
+export function checkTrn(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
+  const c = inv.currency;
+  const printed = normalizeTrn(inv.trn);
+  const charged = inv.vatMinor ?? inv.lines.reduce((s, l) => s + (l.vatMinor ?? 0), 0);
+  if (!isUae(inv)) return pass('invoice_trn', 'Not needed (foreign supplier)');
+  if (!printed) {
+    if (charged > 0 && t.requireSupplierTrnForUae) {
+      return {
+        kind: 'invoice_trn',
+        result: 'fail',
+        severity: 'crit',
+        message: 'Tax invoice without the supplier TRN',
+        details: { vatAtRiskMinor: toBase(charged, c, t.fx) },
+      };
+    }
+    return pass('invoice_trn', 'No VAT charged, no TRN needed');
+  }
+  if (!/^\d{15}$/.test(printed)) {
+    return {
+      kind: 'invoice_trn',
+      result: 'fail',
+      severity: 'crit',
+      message: `The supplier TRN ${inv.trn} is not 15 digits`,
+      details: { trn: printed, vatAtRiskMinor: toBase(charged, c, t.fx) },
+    };
+  }
+  const known = normalizeTrn(inv.supplier.trn);
+  if (known && known !== printed) {
+    return {
+      kind: 'invoice_trn',
+      result: 'warn',
+      severity: 'warn',
+      message: `TRN differs from the supplier's TRN on file (${known})`,
+      details: { trn: printed },
+    };
+  }
+  if (!printed.startsWith('100')) {
+    return {
+      kind: 'invoice_trn',
+      result: 'warn',
+      severity: 'warn',
+      message: 'TRN does not start with 100: check it',
+      details: { trn: printed },
+    };
+  }
+  return pass('invoice_trn', 'Present, valid format', { trn: printed });
+}
+
+/**
+ * Duplicates (02 §3.4): the same supplier and normalised number, the same file, or the same total within
+ * 3 days and an invoice number at most 2 characters away. D14: the whole invoice is at stake.
+ */
+export function checkDuplicate(inv: InvoiceInput, earlier: EarlierInvoice[], t: Tolerances): InvoiceCheck {
+  const number = normalizeInvoiceNumber(inv.invoiceNumber);
+  const hit = earlier.find((e) => {
+    if (inv.fileSha256 && e.fileSha256 === inv.fileSha256) return true;
+    const other = normalizeInvoiceNumber(e.invoiceNumber);
+    if (number && other && number === other) return true;
+    return (
+      inv.totalMinor !== null &&
+      e.totalMinor === inv.totalMinor &&
+      e.currency === inv.currency &&
+      inv.invoiceDate !== null &&
+      e.invoiceDate !== null &&
+      days(inv.invoiceDate, e.invoiceDate) <= 3 &&
+      number.length > 0 &&
+      other.length > 0 &&
+      editDistance(number, other) <= 2
+    );
+  });
+  if (!hit) return pass('invoice_duplicate', 'None found');
+  return {
+    kind: 'invoice_duplicate',
+    result: 'fail',
+    severity: 'warn',
+    message: `Possible duplicate of ${hit.invoiceNumber ?? 'an earlier invoice'}`,
+    details: {
+      duplicateOf: hit.invoiceNumber,
+      duplicateOfId: hit.id,
+      amountAtStakeMinor: inv.totalMinor === null ? 0 : toBase(Math.abs(inv.totalMinor), inv.currency, t.fx),
+    },
+  };
+}
+
+/** Currency (02 §3.4): a different currency than the supplier usually bills or the quoted cost is a warning. */
+export function checkCurrency(inv: InvoiceInput, expectedCurrency: string | null): InvoiceCheck | null {
+  const usual = inv.supplier.usualCurrency;
+  if (usual && usual !== inv.currency) {
+    return {
+      kind: 'invoice_currency',
+      result: 'warn',
+      severity: 'warn',
+      message: `Billed in ${inv.currency}; this supplier usually bills in ${usual}`,
+      details: { usual },
+    };
+  }
+  if (expectedCurrency && expectedCurrency !== inv.currency) {
+    return {
+      kind: 'invoice_currency',
+      result: 'warn',
+      severity: 'warn',
+      message: `Billed in ${inv.currency}; the quoted cost is in ${expectedCurrency}`,
+      details: { expectedCurrency },
+    };
+  }
+  return null;
+}
+
+const norm = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+
+/**
+ * Against the expected cost (02 §3.4): each line matched to the quote's cost lines by charge code (or the
+ * same description): as quoted, above the quote beyond `expectedCostThreshold` (fail), not in the quote
+ * (warn, with an unbilled-cost hint when rebillable), and a line charged twice on one invoice (fail).
+ * Without a quote only the repeated lines are checked.
+ */
+export function checkExpectedCost(
+  inv: InvoiceInput,
+  expected: ExpectedCostLine[] | null,
+  t: Tolerances,
+): InvoiceCheck | null {
+  const c = inv.currency;
+  const seen = new Map<string, number>();
+  const rebillable = new Set(t.chargeCodes.filter((cc) => cc.rebillable).map((cc) => cc.code));
+  const pool = (expected ?? []).map((e) => ({ ...e, used: false }));
+  const lines = inv.lines.map((l, index) => {
+    const key = `${norm(l.description)}|${l.amountMinor}`;
+    const repeat = seen.has(key);
+    seen.set(key, index);
+    if (repeat)
+      return {
+        index,
+        verdict: 'charged_twice' as LineVerdict,
+        expectedMinor: null,
+        differenceMinor: l.amountMinor,
+      };
+    if (!expected) return null;
+    const match =
+      pool.find((e) => !e.used && l.chargeCode !== null && e.chargeCode === l.chargeCode) ??
+      pool.find((e) => !e.used && norm(e.description) === norm(l.description));
+    if (!match)
+      return { index, verdict: 'not_in_quote' as LineVerdict, expectedMinor: null, differenceMinor: null };
+    match.used = true;
+    const expectedMinor = toBase(match.amountMinor, match.currency, t.fx);
+    const actual = toBase(l.amountMinor, c, t.fx);
+    const difference = actual - expectedMinor;
+    const allowed = Math.max(
+      t.expectedCostThreshold.amountMinor,
+      Math.round((expectedMinor * t.expectedCostThreshold.percent) / 100),
+    );
+    const verdict: LineVerdict =
+      difference > allowed ? 'above_quote' : difference < -allowed ? 'below_quote' : 'as_quoted';
+    return { index, verdict, expectedMinor, differenceMinor: difference };
+  });
+  const judged = lines.filter((l): l is NonNullable<typeof l> => l !== null);
+  if (judged.length === 0) return null;
+  const twice = judged.filter((l) => l.verdict === 'charged_twice');
+  const above = judged.filter((l) => l.verdict === 'above_quote');
+  const missing = judged.filter((l) => l.verdict === 'not_in_quote');
+  const unbilled = missing.filter((l) => {
+    const line = inv.lines[l.index]!;
+    return (
+      line.chargeCode !== null &&
+      rebillable.has(line.chargeCode) &&
+      toBase(line.amountMinor, c, t.fx) >= t.unbilledMinimumMinor
+    );
+  });
+  const atStake =
+    toBase(
+      twice.reduce((s, l) => s + l.differenceMinor!, 0),
+      c,
+      t.fx,
+    ) + above.reduce((s, l) => s + l.differenceMinor!, 0);
+  const details = {
+    lines: judged,
+    amountAtStakeMinor: atStake,
+    unbilled: unbilled.map((l) => ({
+      index: l.index,
+      amountMinor: inv.lines[l.index]!.amountMinor,
+      chargeCode: inv.lines[l.index]!.chargeCode,
+    })),
+  };
+  if (twice.length > 0) {
+    const l = inv.lines[twice[0]!.index]!;
+    return {
+      kind: 'invoice_vs_expected_cost',
+      result: 'fail',
+      severity: 'warn',
+      message: `${l.description} charged twice (${money(l.amountMinor, c)})`,
+      details,
+    };
+  }
+  if (above.length > 0) {
+    const total = above.reduce((s, l) => s + l.differenceMinor!, 0);
+    return {
+      kind: 'invoice_vs_expected_cost',
+      result: 'fail',
+      severity: 'warn',
+      message: `${money(total, t.fx.base)} above the quoted cost`,
+      details,
+    };
+  }
+  if (missing.length > 0) {
+    const l = inv.lines[missing[0]!.index]!;
+    return {
+      kind: 'invoice_vs_expected_cost',
+      result: 'warn',
+      severity: 'warn',
+      message: `${l.description} is not in the quote${unbilled.length ? ': bill it to the customer?' : ''}`,
+      details,
+    };
+  }
+  return expected ? pass('invoice_vs_expected_cost', 'As quoted', details) : null;
+}
+
+/** Every check for one invoice, in the screen's order. */
+export function checkInvoice(input: {
+  invoice: InvoiceInput;
+  earlier: EarlierInvoice[];
+  expected: ExpectedCostLine[] | null;
+  rules: Rules;
+}): InvoiceCheck[] {
+  const t = input.rules.invoices;
+  const { invoice } = input;
+  return [
+    checkArithmetic(invoice, t),
+    checkVat(invoice, t),
+    checkTrn(invoice, t),
+    checkDuplicate(invoice, input.earlier, t),
+    checkCurrency(invoice, input.expected?.[0]?.currency ?? null),
+    checkExpectedCost(invoice, input.expected, t),
+  ].filter((c): c is InvoiceCheck => c !== null);
+}
+
+/** Status after the checks (02 §3.4 step 4): any fail flags it; a proforma is never posted. */
+export function invoiceStatus(
+  invoice: InvoiceInput,
+  checks: InvoiceCheck[],
+): Extract<SupplierInvoiceStatus, 'flagged' | 'ready_to_post' | 'rejected'> {
+  if (invoice.documentKind === 'proforma') return 'rejected';
+  return checks.some((c) => c.result === 'fail') ? 'flagged' : 'ready_to_post';
+}
+
+/** D14: the money at stake on open failed checks, and the VAT at risk, counted apart. */
+export function moneyAtStake(checks: Array<Pick<InvoiceCheck, 'result' | 'details'>>): {
+  flaggedMinor: number;
+  vatAtRiskMinor: number;
+} {
+  let flaggedMinor = 0;
+  let vatAtRiskMinor = 0;
+  for (const c of checks) {
+    if (c.result !== 'fail') continue;
+    if (typeof c.details.amountAtStakeMinor === 'number') flaggedMinor += c.details.amountAtStakeMinor;
+    if (typeof c.details.vatAtRiskMinor === 'number') vatAtRiskMinor += c.details.vatAtRiskMinor;
+  }
+  return { flaggedMinor, vatAtRiskMinor };
+}

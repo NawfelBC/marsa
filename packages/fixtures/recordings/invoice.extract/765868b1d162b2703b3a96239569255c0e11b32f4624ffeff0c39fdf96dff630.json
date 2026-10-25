@@ -1,0 +1,178 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "765868b1d162b2703b3a96239569255c0e11b32f4624ffeff0c39fdf96dff630",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Blue Wave Container Services",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Blue Wave Container Services",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100778899000003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100778899000003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Plot 9, Mina Rashid, Dubai",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Plot 9, Mina Rashid, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "INV-32796",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. INV-32796",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 15/10/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 15/11/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Storage after free time",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Storage after free time",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2 day",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 85,
+            "confidence": 0.99,
+            "source": {
+              "quote": "85.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 170,
+            "confidence": 0.99,
+            "source": {
+              "quote": "170.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 8.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "8.50",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 170,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 170.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 8.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 8.50",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 178.5,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 178.50",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Blue Wave Container Services\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Blue Wave Container Services\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100778899000003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100778899000003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Plot 9, Mina Rashid, Dubai\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Plot 9, Mina Rashid, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"INV-32796\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. INV-32796\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 15/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 15/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Storage after free time\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Storage after free time\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2 day\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 85,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"85.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 170,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"170.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 8.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8.50\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 170,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 170.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 8.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 8.50\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 178.5,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 178.50\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1463,
+    "outputTokens": 1251,
+    "thinkingTokens": 1256
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:03:04.435Z"
+}
