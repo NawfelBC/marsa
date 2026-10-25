@@ -344,7 +344,7 @@ describe('checkExpectedCost', () => {
       kind: 'invoice_arithmetic',
       result: 'fail',
       message: 'Delivery order extension charged twice (AED 970.00)',
-      details: { amountAtStakeMinor: 97_000 },
+      details: { amountAtStakeMinor: 97_000, correctTotalMinor: 142_000 },
     });
   });
 

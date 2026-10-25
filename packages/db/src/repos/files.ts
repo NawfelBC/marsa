@@ -19,3 +19,20 @@ export async function getFile(scope: TenantDb, id: string) {
     .limit(1);
   return rows[0] ?? null;
 }
+
+/** A file a person uploaded (an invoice on /app/invoices): the bytes are already in storage. */
+export async function createUpload(
+  scope: TenantDb,
+  input: { storageKey: string; filename: string; mimeType: string; sizeBytes: number; sha256: string },
+): Promise<string> {
+  const [row] = await unwrap(scope)
+    .insert(files)
+    .values({
+      ...input,
+      tenantId: scope.tenantId,
+      source: 'upload',
+      uploadedBy: scope.ctx.actor.userId,
+    })
+    .returning({ id: files.id });
+  return row!.id;
+}

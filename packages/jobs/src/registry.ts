@@ -76,6 +76,14 @@ export const JOBS = {
     expireInSeconds: 900,
     crewRoleKey: 'accounts_payable_officer',
   },
+  // "Ask supplier to correct": drafts the supplier email for approval (the AI words it; code's own
+  // wording when the AI is down, so no long retries).
+  'invoice.ask_supplier': {
+    retryLimit: 2,
+    retryDelay: 15,
+    expireInSeconds: 300,
+    crewRoleKey: 'accounts_payable_officer',
+  },
   'invoices.batch_ready': {
     retryLimit: 1,
     expireInSeconds: 300,

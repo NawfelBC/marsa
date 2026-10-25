@@ -1,14 +1,8 @@
 import type { Metadata } from 'next';
-import { PlaceholderScreen } from '../_shell/placeholder';
+import { InvoicesPage, type InvoicesQuery } from './_components/page-body';
 
-export const metadata: Metadata = { title: 'Invoices' };
+export const metadata: Metadata = { title: 'Supplier invoices' };
 
-export default function Page() {
-  return (
-    <PlaceholderScreen
-      active="invoices"
-      title="Invoices"
-      text="Supplier invoices checked line by line, the ones that need your review and the ones ready to post."
-    />
-  );
+export default async function Page({ searchParams }: { searchParams: Promise<InvoicesQuery> }) {
+  return <InvoicesPage selectedId={null} query={await searchParams} />;
 }

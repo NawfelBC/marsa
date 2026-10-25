@@ -794,6 +794,10 @@ function fromFixture(
     })),
     supplierTrn: doc.supplier.trn,
     ...rest,
+    // The due date printed on the PDF (INV-20931: due 26 Nov).
+    ...(doc.dueDate
+      ? { dueDays: Math.round((Date.parse(doc.dueDate) - Date.parse(doc.invoiceDate)) / 86_400_000) }
+      : {}),
   };
 }
 

@@ -15,6 +15,7 @@
   "dependencies": {
     "@marsa/ai": "workspace:*",
     "@marsa/core": "workspace:*",
+    "@marsa/crew": "workspace:*",
     "@marsa/db": "workspace:*",
     "@marsa/integrations": "workspace:*",
     "@marsa/jobs": "workspace:*",
