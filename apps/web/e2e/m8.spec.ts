@@ -35,6 +35,8 @@ test.describe('Reports (demo)', () => {
     await expect(headline.getByRole('img', { name: /Tasks per day/ })).toHaveAccessibleName(
       'Tasks per day: Mon 612, Tue 571, Wed 598, Thu 640, Fri 452, Sat 389, Sun 150',
     );
+    await headline.getByRole('button', { name: 'How the hours are estimated' }).focus();
+    await expect(page.getByRole('tooltip').filter({ visible: true })).toContainText('Quote drafted: 12 min');
     const crew = m.getByRole('region', { name: 'By crew member' });
     await expect(crew).toContainText('Operations Coordinator1,840');
     await expect(crew).toContainText('Others (4)206');
