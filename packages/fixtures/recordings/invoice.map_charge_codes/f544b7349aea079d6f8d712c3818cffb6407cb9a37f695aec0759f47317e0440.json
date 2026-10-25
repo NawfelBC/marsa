@@ -1,0 +1,26 @@
+{
+  "promptKey": "invoice.map_charge_codes",
+  "promptVersion": 1,
+  "key": "f544b7349aea079d6f8d712c3818cffb6407cb9a37f695aec0759f47317e0440",
+  "inputPreview": "{\"cachedMappings\":[],\"chargeCodes\":[{\"aliases\":[\"ocean freight\",\"air freight\",\"freight charges\"],\"code\":\"FREIGHT\",\"name\":\"Freight (sea, air, international road)\",\"vatCategory\":\"zero\"},{\"aliases\":[\"terminal handling\",\"thc 20ft\",\"thc 40ft\"],\"code\":\"THC\",\"name\":\"Terminal handling charge\",\"vatCategory\":",
+  "response": {
+    "data": {
+      "lines": [
+        {
+          "index": 0,
+          "chargeCode": "WAREHOUSE",
+          "confidence": 1,
+          "reason": "warehouse handling matches WAREHOUSE aliases"
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\"lines\":[{\"index\":0,\"chargeCode\":\"WAREHOUSE\",\"confidence\":1.0,\"reason\":\"warehouse handling matches WAREHOUSE aliases\"}],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1399,
+    "outputTokens": 34
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:08:41.779Z"
+}

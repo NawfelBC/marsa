@@ -1,0 +1,20 @@
+{
+  "promptKey": "invoice.draft_supplier_query",
+  "promptVersion": 2,
+  "key": "ee30aa3d01c2d0f1ac12dc273749ae3b5768327962cfc6bb31c8b6837305099a",
+  "inputPreview": "{\"invoice\":{\"currency\":\"AED\",\"date\":\"2026-10-26\",\"number\":\"INV-20931\",\"total\":\"AED 5,478.50\"},\"issues\":[{\"actual\":\"AED 5,478.50\",\"expected\":\"AED 3,328.50\",\"kind\":\"invoice_arithmetic\",\"message\":\"Printed total AED 5,478.50; lines and VAT add up to AED 3,328.50\"}],\"signature\":\"Bahar Freight Services\",\"",
+  "response": {
+    "data": {
+      "subject": "INV-20931: total does not match the lines",
+      "body": "Dear Accounts,\n\nWe are reviewing invoice INV-20931 and found an issue: the lines and VAT add up to AED 3,328.50, but the invoice total is AED 5,478.50.\n\nCould you please provide a corrected invoice, a credit note, or an explanation for this discrepancy so we can proceed with payment?\n\nBest regards,\nBahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"INV-20931: total does not match the lines\",\n  \"body\": \"Dear Accounts,\\n\\nWe are reviewing invoice INV-20931 and found an issue: the lines and VAT add up to AED 3,328.50, but the invoice total is AED 5,478.50.\\n\\nCould you please provide a corrected invoice, a credit note, or an explanation for this discrepancy so we can proceed with payment?\\n\\nBest regards,\\nBahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 731,
+    "outputTokens": 132
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:08:45.175Z"
+}

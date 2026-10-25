@@ -851,6 +851,15 @@ const CASES: Record<string, Record<string, Case>> = {
         '5100',
       );
     },
+    replaceAccountMappings: async () => {
+      await repos.supplierInvoicesRepo.replaceAccountMappings(b.scope, [
+        { chargeCode: 'DOC', accountCode: '7777', taxCode: null },
+      ]);
+      expect((await repos.supplierInvoicesRepo.accountMappings(a.scope)).get('DOC')).toBeUndefined();
+      expect((await repos.supplierInvoicesRepo.accountMappings(b.scope)).get('DOC')?.accountCode).toBe(
+        '7777',
+      );
+    },
     pendingPostingApproval: async () => {
       const { id } = await aInvoice();
       expect(await repos.supplierInvoicesRepo.pendingPostingApproval(b.scope, id)).toBeNull();

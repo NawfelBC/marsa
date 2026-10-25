@@ -311,3 +311,19 @@ test.describe('Supplier invoice decisions', () => {
     expect(batch.status).not.toBe('pending');
   });
 });
+
+test('Settings › Invoices maps charge codes to accounts', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'desktop layout');
+  const c = await company();
+  await signedIn(page, c.email, '/app/settings/invoices', c.password);
+  const m = main(page);
+  await expect(m.getByRole('heading', { level: 1, name: 'Invoices' })).toBeVisible();
+  await m.getByRole('textbox', { name: 'Account for TRANSPORT_LOCAL' }).fill('5100');
+  await m.getByRole('textbox', { name: 'Tax code for TRANSPORT_LOCAL' }).fill('VAT5');
+  await m.getByRole('button', { name: 'Save' }).click();
+  await expect(m.getByRole('status')).toHaveText('Saved: 1 code mapped');
+  await page.reload();
+  await expect(m.getByRole('textbox', { name: 'Account for TRANSPORT_LOCAL' })).toHaveValue('5100');
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+});
