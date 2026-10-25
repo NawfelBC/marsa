@@ -70,7 +70,6 @@ describe('checkInvoiceExtraction', () => {
 describe('checkChargeCodes', () => {
   const input = {
     source: 'supplier_invoice' as const,
-    organizationId: null,
     lines: [
       { index: 0, description: 'Haulage' },
       { index: 1, description: 'Gate pass' },

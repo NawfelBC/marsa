@@ -107,7 +107,10 @@ export async function processInvoiceFile(
     crewRoleKey: 'accounts_payable_officer' as const,
     anchor: deps.anchor ?? null,
   };
-  const candidates = await supplierInvoicesRepo.knownSuppliers(scope, domain);
+  // The model sees short ids ("s1"), never database ids: the prompt input stays the same from one
+  // tenant to the next (recorded answers replay) and an invented id cannot match anything.
+  const known = await supplierInvoicesRepo.knownSuppliers(scope, domain);
+  const candidates = known.map((k, i) => ({ id: `s${i + 1}`, name: k.name, trn: k.trn }));
   const answer = await callAi(deps.ai, {
     ctx,
     promptKey: 'invoice.extract',
@@ -154,7 +157,10 @@ export async function processInvoiceFile(
     trn,
     nameNormalized: name ? normalizeOrganizationName(name) : null,
     emailDomain: domain,
-    aiMatchedId: typeof data.matchedSupplierId === 'string' ? data.matchedSupplierId : null,
+    aiMatchedId:
+      typeof data.matchedSupplierId === 'string'
+        ? (known[candidates.findIndex((c) => c.id === data.matchedSupplierId)]?.id ?? null)
+        : null,
   });
 
   // The shipment: the email's link first, else the references printed on the invoice (unique match).
@@ -384,7 +390,6 @@ async function chargeCodesFor(
     promptKey: 'invoice.map_charge_codes',
     input: {
       source: 'supplier_invoice',
-      organizationId,
       lines: missing.slice(0, 60),
       chargeCodes: table.map((c) => ({
         code: c.code,

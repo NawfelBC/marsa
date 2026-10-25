@@ -501,6 +501,40 @@ export async function saveAccountMapping(
     });
 }
 
+/**
+ * Settings › Invoices: every charge code's account and tax code in one save (a blank account removes the
+ * mapping), with one audit entry.
+ */
+export async function replaceAccountMappings(
+  scope: TenantDb,
+  rows: Array<{ chargeCode: string; accountCode: string | null; taxCode: string | null }>,
+): Promise<{ mapped: number }> {
+  return inTransaction(scope, async (tx) => {
+    const keep = rows.filter((r) => r.accountCode);
+    const drop = rows.filter((r) => !r.accountCode).map((r) => r.chargeCode);
+    if (drop.length) {
+      await unwrap(tx)
+        .delete(accountingMappings)
+        .where(tenantWhere(tx, accountingMappings.tenantId, inArray(accountingMappings.chargeCode, drop)));
+    }
+    for (const r of keep) {
+      await saveAccountMapping(tx, {
+        chargeCode: r.chargeCode,
+        accountCode: r.accountCode!,
+        taxCode: r.taxCode,
+      });
+    }
+    await writeAudit(tx, {
+      action: 'settings.updated',
+      summary: `Updated the account mapping of ${keep.length} charge code${keep.length === 1 ? '' : 's'}`,
+      subjectType: 'tenant',
+      subjectId: tx.tenantId,
+      details: { section: 'invoices', mapped: keep.map((r) => r.chargeCode), cleared: drop },
+    });
+    return { mapped: keep.length };
+  });
+}
+
 const holds = (invoiceId: string) =>
   sql`${approvals.payload}->'invoiceIds' @> ${JSON.stringify([invoiceId])}::jsonb`;
 

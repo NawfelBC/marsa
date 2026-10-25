@@ -73,7 +73,6 @@ export const INVOICE_CRITICAL_FIELDS = [
 
 export const ChargeCodeInput = z.object({
   source: z.enum(['supplier_invoice', 'customer_invoice']),
-  organizationId: z.string().nullable(),
   lines: z
     .array(z.object({ index: z.number().int(), description: z.string() }))
     .min(1)
