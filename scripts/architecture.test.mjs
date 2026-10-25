@@ -102,6 +102,7 @@ test('only the approval executor obtains outbound adapters', async () => {
   const allowed = new Set([
     'apps/worker/src/jobs/approval-execute.ts',
     'packages/integrations/src/outbound/factory.ts',
+    'packages/integrations/src/accounting/factory.ts',
     'packages/integrations/src/index.ts',
   ]);
   const offenders = [];
@@ -111,7 +112,10 @@ test('only the approval executor obtains outbound adapters', async () => {
       const path = join(dir, name);
       if (statSync(path).isDirectory()) walk(path);
       else if (/\.(ts|tsx|mjs)$/.test(name) && !/\.test\.(ts|tsx|mjs)$/.test(name) && !allowed.has(path)) {
-        if (readFileSync(path, 'utf8').includes('createOutboundAdapters')) offenders.push(path);
+        const text = readFileSync(path, 'utf8');
+        // Posting to accounting leaves the building too (D4): the same single path.
+        if (text.includes('createOutboundAdapters') || text.includes('createAccountingAdapter'))
+          offenders.push(path);
       }
     }
   };
@@ -136,6 +140,11 @@ test('no code outside integrations touches a concrete outbound adapter', async (
     'DemoEmailAdapter',
     'WhatsAppCloudAdapter',
     'WhatsAppSimulatorAdapter',
+    'ZohoBooksAdapter',
+    'ExportAccountingAdapter',
+    'DemoAccountingAdapter',
+    'ExportTmsAdapter',
+    'MockTmsAdapter',
   ];
   const offenders = [];
   const walk = (dir) => {

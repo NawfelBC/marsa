@@ -826,6 +826,28 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.supplierInvoicesRepo.sourceOf(b.scope, id)).toBeNull();
       expect(await repos.supplierInvoicesRepo.sourceOf(a.scope, id)).not.toBeNull();
     },
+    batchPreparedOn: async () => {
+      expect(await repos.supplierInvoicesRepo.batchPreparedOn(b.scope, '2026-10-27')).toBe(false);
+    },
+    accountMappings: async () => {
+      await repos.supplierInvoicesRepo.saveAccountMapping(a.scope, {
+        chargeCode: 'FREIGHT',
+        accountCode: '5100',
+        taxCode: null,
+      });
+      expect((await repos.supplierInvoicesRepo.accountMappings(b.scope)).size).toBe(0);
+      expect((await repos.supplierInvoicesRepo.accountMappings(a.scope)).get('FREIGHT')?.accountCode).toBe(
+        '5100',
+      );
+    },
+    saveAccountMapping: async () => {
+      await repos.supplierInvoicesRepo.saveAccountMapping(b.scope, {
+        chargeCode: 'THC',
+        accountCode: '9999',
+        taxCode: null,
+      });
+      expect((await repos.supplierInvoicesRepo.accountMappings(a.scope)).get('THC')).toBeUndefined();
+    },
   },
   inboxRepo: {
     storeInbound: async () => {
@@ -1521,6 +1543,7 @@ async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
 }
 
 const NOT_TENANT_SCOPED = [
+  'payablesSystemRepo',
   'approvalExpiryRepo',
   'asOperator',
   'asSystem',

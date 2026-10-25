@@ -17,6 +17,7 @@ import {
   type TenantDb,
 } from '@marsa/db';
 import {
+  createAccountingAdapter,
   createOutboundAdapters,
   type FileStorage,
   type Notifier,
@@ -27,6 +28,7 @@ import {
 import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
+import { postInvoices } from './post-invoices';
 import { z } from 'zod';
 
 // approval.execute (04 §5, 02 §2.5.3): the only code that sends or posts anything outside the tenant
@@ -155,6 +157,37 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         if (!linked) throw new PermanentFailure('The email or the shipment no longer exists');
         result = { linked: chosen };
         summary = `Linked the email as approved in “${approval.title}”`;
+      } else if (approval.kind === 'post_supplier_invoice') {
+        const parsed = parsePayload('post_supplier_invoice', approval.payload);
+        if (!parsed.ok) throw new PermanentFailure('The approved invoices are not valid any more');
+        const tenant = await tenantsRepo.getTenant(scope);
+        const accounting = await createAccountingAdapter({
+          scope,
+          isDemo: tenant.isDemo,
+          env: deps.env,
+          storage: deps.storage,
+          now: () => deps.clock.now(),
+        });
+        if (!accounting.adapter)
+          throw new PermanentFailure(accounting.missing ?? 'No accounting system is connected');
+        const done = await postInvoices({
+          scope,
+          storage: deps.storage,
+          adapter: accounting.adapter,
+          approvalId: approval.id,
+          payload: parsed.payload,
+          requireMappings: accounting.adapter.adapter === 'accounting/zoho',
+          now: businessNow,
+        });
+        result = { posted: done.posted, adapter: accounting.adapter.adapter };
+        summary = `Posted ${done.posted.length} invoice${done.posted.length === 1 ? '' : 's'} to ${accounting.adapter.label}`;
+      } else if (
+        approval.kind === 'resolve_mismatch' &&
+        outboundMessages(approval.kind, approval.payload).length === 0
+      ) {
+        // Accepted as correct (accept_as_is): nothing leaves; the effects mark the checks resolved.
+        result = { accepted: true };
+        summary = `Resolved “${approval.title}” without a message`;
       } else {
         const parsed = parsePayload(approval.kind, approval.payload);
         if (!parsed.ok) throw new PermanentFailure('The approved draft is not valid any more');

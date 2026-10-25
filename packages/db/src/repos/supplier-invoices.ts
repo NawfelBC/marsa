@@ -1,9 +1,11 @@
 import type { EarlierInvoice, ExpectedCostLine, InvoiceCheck } from '@marsa/core/invoices';
 import type { SupplierInvoiceStatus } from '@marsa/core/enums';
-import { and, arrayContains, asc, desc, eq, gte, inArray, ne, or, sql } from 'drizzle-orm';
+import { and, arrayContains, asc, desc, eq, gte, inArray, like, ne, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
+  accountingMappings,
+  approvals,
   chargeCodes,
   checks,
   files,
@@ -450,4 +452,49 @@ export async function sourceOf(scope: TenantDb, invoiceId: string) {
     .where(tenantWhere(scope, supplierInvoices.tenantId, eq(supplierInvoices.id, invoiceId)))
     .limit(1);
   return row ?? null;
+}
+
+/** Whether today's batch was already prepared (D8: one a day; "Prepare now" makes another on purpose). */
+export async function batchPreparedOn(scope: TenantDb, day: string): Promise<boolean> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'post_supplier_invoice'),
+        like(approvals.idempotencyKey, `post_supplier_invoice:batch:${day}:%`),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/** Charge code → account and tax code (Settings › Invoices), required before posting to Zoho. */
+export async function accountMappings(
+  scope: TenantDb,
+): Promise<Map<string, { accountCode: string; taxCode: string | null }>> {
+  const rows = await unwrap(scope)
+    .select({
+      chargeCode: accountingMappings.chargeCode,
+      accountCode: accountingMappings.accountCode,
+      taxCode: accountingMappings.taxCode,
+    })
+    .from(accountingMappings)
+    .where(tenantWhere(scope, accountingMappings.tenantId));
+  return new Map(rows.map((r) => [r.chargeCode, { accountCode: r.accountCode, taxCode: r.taxCode }]));
+}
+
+export async function saveAccountMapping(
+  scope: TenantDb,
+  input: { chargeCode: string; accountCode: string; taxCode: string | null },
+) {
+  await unwrap(scope)
+    .insert(accountingMappings)
+    .values({ tenantId: scope.tenantId, ...input })
+    .onConflictDoUpdate({
+      target: [accountingMappings.tenantId, accountingMappings.chargeCode],
+      set: { accountCode: input.accountCode, taxCode: input.taxCode },
+    });
 }

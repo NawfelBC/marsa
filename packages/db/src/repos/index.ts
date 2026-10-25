@@ -22,3 +22,4 @@ export * as tenantsRepo from './tenants';
 export * as usersRepo from './users';
 export * as documentsRepo from './documents';
 export * as supplierInvoicesRepo from './supplier-invoices';
+export * as payablesSystemRepo from './payables-system';

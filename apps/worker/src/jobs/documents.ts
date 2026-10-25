@@ -81,6 +81,13 @@ export function documentExtractJob(deps: DocumentJobDeps) {
       }
       throw error;
     }
+    if (outcome.kind === 'extracted' && outcome.supplierInvoice) {
+      await deps.send(
+        'invoice.process',
+        { fileId: data.fileId, tenantId: data.tenantId, traceId: data.traceId, parentJobId: job.id },
+        {},
+      );
+    }
     const shipmentIds = 'shipmentIds' in outcome ? outcome.shipmentIds : [];
     for (const shipmentId of shipmentIds) {
       // The queue keeps one waiting and one running check per shipment (stately): files of one email that

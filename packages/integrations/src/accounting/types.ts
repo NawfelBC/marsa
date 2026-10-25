@@ -1,0 +1,45 @@
+import type { Result } from '@marsa/core/result';
+import type { IntegrationError } from '../outbound/types';
+
+// Posting supplier bills (02 §3.4 step 5, 04 §8): what the approval executor hands an accounting
+// adapter. The reference is the approval's idempotency key for the invoice, so a retry after a lost
+// response finds the bill instead of creating a second one.
+
+export interface BillLine {
+  description: string;
+  /** The account in the accounting system (charge code → account mapping, Settings › Invoices). */
+  accountCode: string;
+  taxCode: string | null;
+  quantity: number;
+  rateMinor: number;
+  amountMinor: number;
+}
+
+export interface SupplierBill {
+  /** Unique per approval and invoice; stored by the accounting system as the bill's reference. */
+  reference: string;
+  vendor: { name: string; trn: string | null; email: string | null };
+  billNumber: string;
+  billDate: string;
+  dueDate: string | null;
+  currency: string;
+  lines: BillLine[];
+  totalMinor: number;
+  /** A credit note is posted as a vendor credit, never as a bill (10-testing edge 39). */
+  isCreditNote: boolean;
+  note: string | null;
+  attachment: { filename: string; contentType: string; bytes: () => Promise<Uint8Array> } | null;
+}
+
+export interface PostedBill {
+  postingRef: string;
+}
+
+export interface AccountingAdapter {
+  readonly adapter: string;
+  /** "Zoho Books", "Excel export": how the screens name it. */
+  readonly label: string;
+  /** The bill already posted under this reference, if any (a retry after a lost response). */
+  findBill(reference: string): Promise<Result<PostedBill | null, IntegrationError>>;
+  postSupplierBill(bill: SupplierBill): Promise<Result<PostedBill, IntegrationError>>;
+}
