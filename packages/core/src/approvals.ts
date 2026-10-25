@@ -1,4 +1,4 @@
-import type { ApprovalKind, ClientRole, Role } from './enums';
+import type { ApprovalKind, ClientRole, Department, Role } from './enums';
 import { hasAtLeast } from './roles';
 import type { Rules } from './rules';
 
@@ -94,4 +94,28 @@ export function canDecide(decider: Decider, input: LimitInput, rules: Rules): De
   }
   if (hasAtLeast(decider.role, required)) return { allowed: true };
   return { allowed: false, reason: `Needs ${ROLE_NAME[required]}.`, needs: required };
+}
+
+export interface TeamMemberForRouting extends Decider {
+  id: string;
+  department: Department | null;
+  isActive: boolean;
+}
+
+/**
+ * Who is notified of a new approval (02 §2.5, M4 "assigned to a user's role/department"): the active
+ * users of its department who may decide it; when nobody there can, the managers and owner who can.
+ */
+export function approvalRecipients(
+  team: TeamMemberForRouting[],
+  input: LimitInput & { department: Department | null },
+  rules: Rules,
+): string[] {
+  const deciders = team.filter(
+    (u) => u.isActive && u.role !== 'operator' && canDecide(u, input, rules).allowed,
+  );
+  const inDepartment = deciders.filter((u) => input.department !== null && u.department === input.department);
+  if (inDepartment.length > 0) return inDepartment.map((u) => u.id);
+  const senior = deciders.filter((u) => u.role === 'manager' || u.role === 'owner');
+  return (senior.length > 0 ? senior : deciders).map((u) => u.id);
 }
