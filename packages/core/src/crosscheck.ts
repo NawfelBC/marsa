@@ -146,6 +146,14 @@ const normText = (s: string) =>
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
+// Counts and package words say how goods are packed, not what they are ("42 BUNDLES WELDED STEEL PIPES").
+const PACKING_WORDS = new Set(
+  'bundle bundles bdl bdls pallet pallets plt carton cartons ctn ctns package packages pkg pkgs piece pieces pcs box boxes bag bags drum drums roll rolls crate crates case cases unit units of the and said to contain stc x'.split(
+    ' ',
+  ),
+);
+const goodsWords = (s: string) =>
+  [...new Set(normText(s).split(' '))].filter((w) => w && !/^\d+$/.test(w) && !PACKING_WORDS.has(w));
 const normId = (s: string) => s.toUpperCase().replace(/[\s\-./]/g, '');
 const digitsOf = (n: number) => String(Math.round(n)).split('').sort().join('');
 
@@ -184,9 +192,10 @@ function comparators(
     volume: (a, b) => (volume(a, b) ? 'match' : 'differ'),
     // Description: containment or similarity ≥ 0.8 is a match, otherwise warn, never fail (03 §3.2).
     description: (a, b) => {
-      const x = normText(String(a));
-      const y = normText(String(b));
-      return x.includes(y) || y.includes(x) || similarity(x, y) >= 0.8 ? 'match' : 'warn';
+      const x = goodsWords(String(a));
+      const y = goodsWords(String(b));
+      const within = (p: string[], q: string[]) => p.length > 0 && p.every((w) => q.includes(w));
+      return within(x, y) || within(y, x) || similarity(x.join(' '), y.join(' ')) >= 0.8 ? 'match' : 'warn';
     },
     hs_code: exact((v) => hsKey(v)),
     country_of_origin: exact((v) => normId(String(v))),

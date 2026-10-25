@@ -16,6 +16,7 @@ import {
   commercialInvoice,
   deliveryOrder,
   KCS_10342,
+  KCS_10342_CORRECTED_BL,
   packingList,
   rng,
   type ShippingDocument,
@@ -209,6 +210,7 @@ async function main() {
     ['draft-bill-of-lading.pdf', KCS_10342.bl],
     ['packing-list.pdf', KCS_10342.packingList],
     ['commercial-invoice.pdf', KCS_10342.invoice],
+    ['draft-bill-of-lading-corrected.pdf', KCS_10342_CORRECTED_BL],
   ] as const) {
     const path = join(kcsDir, name);
     if (!existsSync(path) || force) writeFileSync(path, await render(d));
@@ -216,6 +218,17 @@ async function main() {
       docType: docTypeOf(d),
       fields: expectedFields(d),
     });
+  }
+
+  // The three as one file, as the shipper's email in demo scenario 3 sends them (09-demo §4).
+  const merged = join(kcsDir, 'documents.pdf');
+  if (!existsSync(merged) || force) {
+    const out = await PDFDocument.create();
+    for (const name of ['draft-bill-of-lading.pdf', 'packing-list.pdf', 'commercial-invoice.pdf']) {
+      const src = await PDFDocument.load(readFileSync(join(kcsDir, name)));
+      for (const p of await out.copyPages(src, src.getPageIndices())) out.addPage(p);
+    }
+    writeFileSync(merged, await out.save({ useObjectStreams: false }));
   }
 
   await browser.close();

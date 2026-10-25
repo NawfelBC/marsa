@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "82b346d439b6f459cf56d6b30e79853d605d6660a70068ecebcc6e8e4c76eae6",
+  "inputPreview": "{\"emailSubject\":\"RE: Draft B/L MEDU8810342 corrected\",\"filename\":\"draft-bill-of-lading-corrected.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "bill_of_lading",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": true,
+          "title": "BILL OF LADING — DRAFT",
+          "confidence": 0.99
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"bill_of_lading\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": true,\n      \"title\": \"BILL OF LADING — DRAFT\",\n      \"confidence\": 0.99\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1299,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T16:49:26.529Z"
+}

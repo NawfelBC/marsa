@@ -1,0 +1,312 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "536d866e5e1b71d02318fdc128591a725d92004a49b0107f92ee6f77709eeb1e",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":{\"sender\":\"documentation.jea@msc.example\",\"subject\":\"Draft B/L MEDU8810342 for approval\"},\"expectedRefs\":[\"KCS-10001\",\"KCS10001\",\"MEDU8810342\",\"MSKU4821930\"],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "MEDU7724519",
+        "confidence": 0.98,
+        "source": {
+          "quote": "B/L NUMBER: MEDU7724519",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.95,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.98,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "GULF STEEL WORKS LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "SHIPPER: GULF STEEL WORKS LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.9,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "MUNDRA PIPE TRADERS PVT LTD",
+          "confidence": 0.98,
+          "source": {
+            "quote": "CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Survey 141, Mundra, Kutch, Gujarat",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "IN",
+          "confidence": 0.9,
+          "source": {
+            "quote": "Survey 141, Mundra, Kutch, Gujarat",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "MUNDRA PIPE TRADERS PVT LTD",
+          "confidence": 0.98,
+          "source": {
+            "quote": "NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC TESSA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "VESSEL/VOYAGE: MSC TESSA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "446E",
+        "confidence": 0.98,
+        "source": {
+          "quote": "446E",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "JEBEL ALI, UNITED ARAB EMIRATES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "MUNDRA, INDIA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "PORT OF DISCHARGE: MUNDRA, INDIA",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU4821930",
+            "confidence": 0.99,
+            "source": {
+              "quote": "CONTAINER: MSKU4821930",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "0094412",
+            "confidence": 0.98,
+            "source": {
+              "quote": "SEAL 0094412",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.98,
+            "source": {
+              "quote": "(40GP)",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 42,
+            "confidence": 0.98,
+            "source": {
+              "quote": "42 BUNDLES",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18400,
+            "confidence": 0.98,
+            "source": {
+              "quote": "18,400.000 KGS",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": null,
+            "confidence": 0.95,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 42,
+        "confidence": 0.98,
+        "source": {
+          "quote": "42 BUNDLES WELDED STEEL PIPES",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "BUNDLES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "42 BUNDLES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 18400,
+        "confidence": 0.98,
+        "source": {
+          "quote": "GROSS WEIGHT: 18,400.000 KGS",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 38.5,
+        "confidence": 0.98,
+        "source": {
+          "quote": "MEASUREMENT: 38.500 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "WELDED STEEL PIPES",
+        "confidence": 0.98,
+        "source": {
+          "quote": "42 BUNDLES WELDED STEEL PIPES",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "7306.30",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS 7306.30",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "prepaid",
+        "confidence": 0.98,
+        "source": {
+          "quote": "FREIGHT PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-26",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ISSUED 26-OCT-2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-30",
+        "confidence": 0.98,
+        "source": {
+          "quote": "ON BOARD 30-OCT-2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.98,
+        "source": {
+          "quote": "ORIGINALS: 3",
+          "page": 1
+        }
+      },
+      "notes": "B/L number printed on document is MEDU7724519, whereas email context subject specifies MEDU8810342."
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"MEDU7724519\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"B/L NUMBER: MEDU7724519\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"GULF STEEL WORKS LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"SHIPPER: GULF STEEL WORKS LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.9,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"MUNDRA PIPE TRADERS PVT LTD\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Survey 141, Mundra, Kutch, Gujarat\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"IN\",\n      \"confidence\": 0.9,\n      \"source\": {\n        \"quote\": \"Survey 141, Mundra, Kutch, Gujarat\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"MUNDRA PIPE TRADERS PVT LTD\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC TESSA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"VESSEL/VOYAGE: MSC TESSA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"446E\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"446E\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"JEBEL ALI, UNITED ARAB EMIRATES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"MUNDRA, INDIA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"PORT OF DISCHARGE: MUNDRA, INDIA\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU4821930\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"CONTAINER: MSKU4821930\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"0094412\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"SEAL 0094412\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"(40GP)\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 42,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"42 BUNDLES\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18400,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"18,400.000 KGS\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": null,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 42,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"42 BUNDLES WELDED STEEL PIPES\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"BUNDLES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"42 BUNDLES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 18400,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"GROSS WEIGHT: 18,400.000 KGS\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 38.5,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"MEASUREMENT: 38.500 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"WELDED STEEL PIPES\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"42 BUNDLES WELDED STEEL PIPES\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"7306.30\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS 7306.30\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ISSUED 26-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-30\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ON BOARD 30-OCT-2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ORIGINALS: 3\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"B/L number printed on document is MEDU7724519, whereas email context subject specifies MEDU8810342.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 2719,
+    "outputTokens": 2334,
+    "thinkingTokens": 1372,
+    "cachedTokens": 2127
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T16:48:32.156Z"
+}

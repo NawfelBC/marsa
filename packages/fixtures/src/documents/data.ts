@@ -690,6 +690,14 @@ export const KCS_10342 = {
   }),
 };
 
+/** The carrier's corrected draft (02 §3.2 edge case 4): the weight fixed to 18,040 kg. */
+export const KCS_10342_CORRECTED_BL = billOfLading(10342, {
+  ...KCS_10342.bl,
+  id: 'kcs-10342-draft-bl-v2',
+  containers: [{ ...KCS_CONTAINER, grossWeightKg: 18_040 }],
+  grossWeightKgTotal: 18_040,
+});
+
 // ---------- Arabic documents (02 §3.2 edge case 3, 10-testing §4.1: at least 3 per type that occurs in Arabic) ----------
 
 export const ARABIC_SELLERS: Party[] = [

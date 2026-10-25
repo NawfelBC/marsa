@@ -1,0 +1,32 @@
+{
+  "docType": "bill_of_lading",
+  "fields": {
+    "blNumber.value": { "value": "MEDU7724519", "scorer": "normalizedId", "critical": true },
+    "containers.*.number.value": { "value": ["MSKU4821930"], "scorer": "setMatch", "critical": true },
+    "packagesTotal.value": { "value": 42, "scorer": "numeric", "critical": true },
+    "grossWeightKgTotal.value": {
+      "value": 18040,
+      "scorer": "numeric",
+      "critical": true,
+      "tolerance": { "absolute": 0.5 }
+    },
+    "shipper.name.value": { "value": "Gulf Steel Works LLC", "scorer": "fuzzyText", "critical": true },
+    "consignee.name.value": {
+      "value": "Mundra Pipe Traders Pvt Ltd",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "portOfLoading.value": {
+      "value": "Jebel Ali, United Arab Emirates",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "portOfDischarge.value": { "value": "Mundra, India", "scorer": "fuzzyText", "critical": true },
+    "containers.*.seal.value": { "value": ["0094412"], "scorer": "setMatch" },
+    "vessel.value": { "value": "MSC TESSA", "scorer": "fuzzyText" },
+    "voyage.value": { "value": "446E", "scorer": "normalizedId" },
+    "isDraft.value": { "value": true, "scorer": "exact" },
+    "freightTerms.value": { "value": "prepaid", "scorer": "exact" },
+    "hsCodes.*.value": { "value": ["7306.30"], "scorer": "setMatch" }
+  }
+}

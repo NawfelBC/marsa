@@ -188,15 +188,15 @@ export function sourceFromExtraction(doc: {
 }
 
 /**
- * The shipment record as a source: only what people set at booking (containers, ports, incoterm and the
- * B/L number). Booked weights and volumes are estimates, so they never take part (DECISIONS B53).
+ * The shipment record as a source: only what people set at booking (containers, ports, incoterm). Booked
+ * weights and volumes are estimates, and the B/L number is often filled from the B/L itself, so they
+ * never take part (DECISIONS B53).
  */
 export function sourceFromShipment(s: {
   containers: Array<{ number: string }>;
   originCode: string | null;
   destinationCode: string | null;
   incoterm: string | null;
-  mblNo: string | null;
 }): CrossSource {
   const known = (value: unknown): SourceValue | undefined =>
     value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
@@ -211,7 +211,6 @@ export function sourceFromShipment(s: {
       port_of_loading: known(s.originCode),
       port_of_discharge: known(s.destinationCode),
       incoterm: known(s.incoterm),
-      bl_number: known(s.mblNo),
     }),
   };
 }

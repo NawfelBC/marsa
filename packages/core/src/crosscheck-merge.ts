@@ -61,11 +61,12 @@ export function mergeCheck(existing: StoredCheck | null, next: FieldResult): Che
     };
   }
   if (existing.status === 'open') {
+    // A correction already asked for stays asked for.
     return {
       action: 'update',
       result: next.result,
       status: 'open',
-      resolution: null,
+      resolution: existing.resolution,
       reopened: false,
       corrected: false,
     };

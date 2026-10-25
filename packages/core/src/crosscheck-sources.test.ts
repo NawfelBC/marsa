@@ -119,13 +119,12 @@ describe('sourceFromExtraction', () => {
 });
 
 describe('sourceFromShipment', () => {
-  it('uses containers, ports, incoterm and B/L number, never booked weights', () => {
+  it('uses containers, ports and incoterm, never booked weights or the B/L number', () => {
     const s = sourceFromShipment({
       containers: [{ number: 'MSKU4821930' }],
       originCode: 'AEJEA',
       destinationCode: 'INMUN',
       incoterm: 'CFR',
-      mblNo: null,
     });
     expect(Object.keys(s.values).sort()).toEqual([
       'containers',
@@ -149,7 +148,6 @@ describe('the KCS-10342 check end to end from extractions', () => {
           originCode: 'AEJEA',
           destinationCode: 'INMUN',
           incoterm: 'CFR',
-          mblNo: null,
         }),
       ],
       DEFAULT_RULES.documents,

@@ -703,6 +703,25 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
         ),
       );
   }
+  if (a.kind === 'resolve_mismatch' && Array.isArray(p.checkIds) && p.checkIds.length > 0) {
+    // Asked for a correction: the mismatch stays open until the corrected document arrives (B54).
+    const accepted = p.resolution === 'accept_as_is';
+    await unwrap(tx)
+      .update(checks)
+      .set(
+        accepted
+          ? { status: 'resolved', resolution: 'accepted_difference', resolvedAt: now }
+          : { resolution: 'requested_amendment' },
+      )
+      .where(
+        tenantWhere(
+          tx,
+          checks.tenantId,
+          inArray(checks.id, p.checkIds as string[]),
+          eq(checks.status, 'open'),
+        ),
+      );
+  }
   if (a.shipmentId && a.kind !== 'link_message') {
     await unwrap(tx)
       .insert(shipmentEvents)

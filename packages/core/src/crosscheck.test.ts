@@ -234,6 +234,21 @@ describe('crossCheck: identifiers and soft fields', () => {
     expect(row!.result).toBe('pass');
   });
 
+  it('a description matches whatever the package count and words around it', () => {
+    const desc = (a: string, b: string) =>
+      crossCheck(
+        [
+          src('a', 'bill_of_lading', { description: v(a) }),
+          src('b', 'commercial_invoice', { description: v(b) }),
+        ],
+        tolerances,
+      )[0]!.result;
+    expect(desc('42 BUNDLES WELDED STEEL PIPES', 'Welded steel pipes, galvanised')).toBe('pass');
+    expect(desc('Welded steel pipes', 'Welded steel pipes, galvanised')).toBe('pass');
+    expect(desc('STC 1200 CARTONS OF CERAMIC TILES', 'Ceramic floor tiles')).toBe('pass');
+    expect(desc('Welded steel pipes', 'Ceramic floor tiles')).toBe('warn');
+  });
+
   it('a different description, vessel or currency only warns', () => {
     const rows = crossCheck(
       [

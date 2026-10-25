@@ -33,6 +33,7 @@ import {
   subscriptionsRenewJob,
   SYNC_JOB,
 } from './jobs/mail-sync';
+import { CHECK_JOB, checkDocumentsJob, documentExtractJob, EXTRACT_JOB } from './jobs/documents';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 
 export interface WorkerOptions {
@@ -216,6 +217,28 @@ export function createWorker(options: WorkerOptions): Worker {
               );
             },
           }),
+        );
+        const documents = {
+          db,
+          ai: createAiRuntime({ env, db, clock, log }),
+          notifier,
+          storage: createStorage(env),
+          clock,
+          log,
+          appNow: env.APP_NOW,
+          send: mail.send,
+        };
+        handlers[EXTRACT_JOB] = wrapHandler(
+          EXTRACT_JOB,
+          { log, system },
+          { retryLimit: JOBS[EXTRACT_JOB].retryLimit },
+          documentExtractJob({ ...documents, retryLimit: JOBS[EXTRACT_JOB].retryLimit }),
+        );
+        handlers[CHECK_JOB] = wrapHandler(
+          CHECK_JOB,
+          { log, system },
+          { retryLimit: JOBS[CHECK_JOB].retryLimit },
+          checkDocumentsJob({ ...documents, retryLimit: JOBS[CHECK_JOB].retryLimit }),
         );
         handlers[EXECUTE_JOB] = wrapHandler(
           EXECUTE_JOB,
