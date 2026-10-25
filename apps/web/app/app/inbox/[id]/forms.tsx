@@ -17,10 +17,13 @@ export function LinkEmailForm({
   id,
   candidates,
   current,
+  refPrefix,
 }: {
   id: string;
   candidates: Array<{ id: string; ref: string; detail: string }>;
   current: string | null;
+  /** The tenant's shipment prefix, for the placeholder ("KCS-…"). */
+  refPrefix: string;
 }) {
   const [state, action, pending] = useActionState(linkEmailAction, initial);
   // Controlled: React resets a form after its action, and a refused link must keep the choice.
@@ -58,7 +61,7 @@ export function LinkEmailForm({
         <Input
           name="ref"
           value={ref}
-          placeholder="KCS-10318"
+          placeholder={`${refPrefix}-…`}
           autoComplete="off"
           onChange={(e) => {
             setRef(e.target.value);
