@@ -23,3 +23,5 @@ export * as usersRepo from './users';
 export * as documentsRepo from './documents';
 export * as supplierInvoicesRepo from './supplier-invoices';
 export * as payablesSystemRepo from './payables-system';
+export * as chasesRepo from './chases';
+export * as crewSystemRepo from './crew-system';

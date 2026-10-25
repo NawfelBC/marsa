@@ -341,6 +341,7 @@ export async function attachToShipment(
         .set({ status: 'received', documentId: doc.id, updatedAt: input.now })
         .where(tenantWhere(tx, documentRequirements.tenantId, eq(documentRequirements.id, requirement.id)));
     }
+    if (requirement && requirement.status !== 'waived') await withdrawChases(tx, requirement.id, input.now);
     await unwrap(tx)
       .insert(shipmentEvents)
       .values({
@@ -356,6 +357,57 @@ export async function attachToShipment(
       .onConflictDoNothing();
     return { attached: true, requirementId: requirement?.id ?? null, supersededId: previous[0]?.id ?? null };
   });
+}
+
+/**
+ * D10: a chase waiting for approval is withdrawn ("document received") once every document it asks for
+ * has arrived; a combined chase still asking for another document stays.
+ */
+async function withdrawChases(tx: TenantDb, requirementId: string, now: Date): Promise<void> {
+  const pending = await unwrap(tx)
+    .select({ id: approvals.id, title: approvals.title, payload: approvals.payload })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        tx,
+        approvals.tenantId,
+        eq(approvals.kind, 'send_chase'),
+        eq(approvals.status, 'pending'),
+        or(
+          sql`${approvals.payload}->>'requirementId' = ${requirementId}`,
+          sql`${approvals.payload}->'alsoRequirementIds' ? ${requirementId}`,
+        ),
+      ),
+    );
+  for (const a of pending) {
+    const covered = [
+      a.payload.requirementId,
+      ...(Array.isArray(a.payload.alsoRequirementIds) ? a.payload.alsoRequirementIds : []),
+    ].filter((r): r is string => typeof r === 'string');
+    const [stillMissing] = await unwrap(tx)
+      .select({ id: documentRequirements.id })
+      .from(documentRequirements)
+      .where(
+        tenantWhere(
+          tx,
+          documentRequirements.tenantId,
+          inArray(documentRequirements.id, covered),
+          eq(documentRequirements.status, 'missing'),
+        ),
+      )
+      .limit(1);
+    if (stillMissing) continue;
+    await unwrap(tx)
+      .update(approvals)
+      .set({ status: 'cancelled', decisionNote: 'document received', updatedAt: now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id), eq(approvals.status, 'pending')));
+    await writeAudit(tx, {
+      action: 'approval.cancelled',
+      summary: `“${a.title}” was withdrawn: document received`,
+      subjectType: 'approval',
+      subjectId: a.id,
+    });
+  }
 }
 
 /** The newest readable version of each compared document type on the shipment (02 §3.2 step 7). */

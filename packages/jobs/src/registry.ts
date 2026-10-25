@@ -100,6 +100,15 @@ export const JOBS = {
     expireInSeconds: 300,
     crewRoleKey: 'documentation_officer',
   },
+  // 02 §3.3: the hourly scan of missing documents (every tenant), or one shipment's when a payload names it.
+  'requirements.scan': {
+    retryLimit: 2,
+    retryDelay: 60,
+    expireInSeconds: 900,
+    cron: '20 * * * *',
+    quiet: true,
+    crewRoleKey: 'shipment_controller',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

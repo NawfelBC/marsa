@@ -27,3 +27,8 @@ export {
   supplierQueryIssues,
   type AskSupplierResult,
 } from './accounts-payable/ask-supplier';
+export {
+  scanRequirements,
+  type ControllerDeps,
+  type ScanOutcome,
+} from './shipment-controller/scan-requirements';

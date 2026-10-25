@@ -58,7 +58,12 @@ export const PAYLOAD_SCHEMAS = {
     belowMarginFloor: z.boolean().default(false),
     message: MessageDraft,
   }),
-  send_chase: z.strictObject({ requirementId: uuid, message: MessageDraft }),
+  send_chase: z.strictObject({
+    requirementId: uuid,
+    /** One chase asks a contact for several documents, across shipments (02 §3.3 step 2). */
+    alsoRequirementIds: z.array(uuid).max(20).default([]),
+    message: MessageDraft,
+  }),
   send_followup: z.strictObject({ quoteId: uuid, message: MessageDraft }),
   send_payment_reminder: z.strictObject({
     customerId: uuid,

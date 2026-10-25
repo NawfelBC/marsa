@@ -47,7 +47,7 @@ const requirement = (over: Partial<ChaseRequirement> = {}): ChaseRequirement => 
   chaseCount: 0,
   lastChasedAt: null,
   openChase: false,
-  repliedSince: false,
+  lastReplyAt: null,
   snoozedUntil: null,
   ...over,
 });
@@ -131,8 +131,14 @@ describe('when to chase', () => {
     ],
     ['too soon after the first', { chaseCount: 1, lastChasedAt: at('2026-10-26', '15:00') }, {}, 'too_soon'],
     [
-      'a reply resets the wait',
-      { chaseCount: 1, lastChasedAt: at('2026-10-27', '08:00'), repliedSince: true },
+      'a reply restarts the wait',
+      { chaseCount: 1, lastChasedAt: at('2026-10-22', '08:00'), lastReplyAt: at('2026-10-27', '08:00') },
+      {},
+      'too_soon',
+    ],
+    [
+      'an older reply does not',
+      { chaseCount: 1, lastChasedAt: at('2026-10-22', '08:00'), lastReplyAt: at('2026-10-21', '08:00') },
       {},
       'chase:2',
     ],

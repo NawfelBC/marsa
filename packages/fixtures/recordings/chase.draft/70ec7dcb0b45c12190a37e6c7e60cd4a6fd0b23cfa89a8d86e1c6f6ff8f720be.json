@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "70ec7dcb0b45c12190a37e6c7e60cd4a6fd0b23cfa89a8d86e1c6f6ff8f720be",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Ms. Chen\",\"language\":\"en\",\"name\":\"Ningbo Hengda Export Co.\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on Thursday 29 October\",\"keyRefs\":[\"container MSCU7781120\"],\"missingDocs\":[\"packing list\"],\"reason\":\"to clear cus",
+  "response": {
+    "data": {
+      "subject": "KCS-10330, KCS-10331: missing documents needed",
+      "body": "Dear Ms. Chen,\n\nFor shipment KCS-10330 (container MSCU7781120, which arrives in Jebel Ali on Thursday 29 October), we still need the packing list to clear customs.\n\nFor shipment KCS-10331 (container TGHU8812340, which arrives in Jebel Ali on Wednesday 28 October), we still need the commercial invoice to clear customs.\n\nPlease send these documents at your earliest convenience.\n\nBahar Freight Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10330, KCS-10331: missing documents needed\",\n  \"body\": \"Dear Ms. Chen,\\n\\nFor shipment KCS-10330 (container MSCU7781120, which arrives in Jebel Ali on Thursday 29 October), we still need the packing list to clear customs.\\n\\nFor shipment KCS-10331 (container TGHU8812340, which arrives in Jebel Ali on Wednesday 28 October), we still need the commercial invoice to clear customs.\\n\\nPlease send these documents at your earliest convenience.\\n\\nBahar Freight Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 173
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T20:12:25.524Z"
+}

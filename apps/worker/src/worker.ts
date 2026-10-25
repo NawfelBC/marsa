@@ -43,6 +43,7 @@ import {
   askSupplierJob,
 } from './jobs/invoices';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
+import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
 
 export interface WorkerOptions {
   databaseUrl: string;
@@ -260,6 +261,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[ASK_SUPPLIER_JOB].retryLimit },
           askSupplierJob(invoices),
+        );
+        handlers[REQUIREMENTS_JOB] = wrapHandler(
+          REQUIREMENTS_JOB,
+          { log, system },
+          { retryLimit: JOBS[REQUIREMENTS_JOB].retryLimit, recordSuccess: false },
+          requirementsScanJob(invoices),
         );
         handlers[INVOICE_BATCH_JOB] = wrapHandler(
           INVOICE_BATCH_JOB,
