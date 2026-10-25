@@ -1,0 +1,93 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "bd97f69a679fcef70b94cb30fcfb5ce6ffa3177602a9f4d834fe5979124c4509",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1047]\"},\"reply\":{\"bodyText\":\"Rate: USD 0.85 per kg, minimum USD 120. Valid 30 days. Transit 1 day.\",\"from\":\"aigerim@steppe.kz\",\"subject\":\"RE: [RR-1047] A",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Rate",
+            "confidence": 0.95,
+            "source": {
+              "quote": "Rate",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 0.85,
+            "confidence": 0.95,
+            "source": {
+              "quote": "0.85",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 0.95,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_kg",
+            "confidence": 0.95,
+            "source": {
+              "quote": "per kg",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 1,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Transit 1 day.",
+          "page": null
+        }
+      },
+      "conditions": ["minimum USD 120", "Valid 30 days"],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.9
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Rate\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Rate\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 0.85,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"0.85\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_kg\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"per kg\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 1,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Transit 1 day.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"minimum USD 120\",\n    \"Valid 30 days\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.9\n}"
+  },
+  "usage": {
+    "inputTokens": 833,
+    "outputTokens": 505,
+    "thinkingTokens": 2298
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T23:09:57.953Z"
+}

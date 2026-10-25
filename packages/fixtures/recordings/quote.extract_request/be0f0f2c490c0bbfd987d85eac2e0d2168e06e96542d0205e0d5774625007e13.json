@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "be0f0f2c490c0bbfd987d85eac2e0d2168e06e96542d0205e0d5774625007e13",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air DXB-London please, 1 piece 1.2 x 1.0 x 0.8 m, 250 kg, machine part.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@gulfsteel.ae\",\"name\":\"Faris Nasser\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"DXB-London air\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "Air DXB-London please",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "DXB",
+        "confidence": 1,
+        "source": {
+          "quote": "DXB",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "London",
+        "confidence": 1,
+        "source": {
+          "quote": "London",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 1,
+        "confidence": 1,
+        "source": {
+          "quote": "1 piece",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "piece",
+        "confidence": 1,
+        "source": {
+          "quote": "piece",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 1.2,
+            "confidence": 1,
+            "source": {
+              "quote": "1.2",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1.0",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 0.8,
+            "confidence": 1,
+            "source": {
+              "quote": "0.8",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "m",
+            "confidence": 1,
+            "source": {
+              "quote": "m",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 piece",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 250,
+        "confidence": 1,
+        "source": {
+          "quote": "250 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "machine part",
+        "confidence": 1,
+        "source": {
+          "quote": "machine part",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "machine part",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "machine part",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Air DXB-London please\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"London\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"London\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 1,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"1 piece\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"piece\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"piece\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 1.2,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"1.2\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 1.0,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"1.0\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 0.8,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"0.8\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"m\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"m\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 1,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"1 piece\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 250,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"250 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"machine part\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"machine part\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"machine part\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"machine part\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1186,
+    "outputTokens": 1090,
+    "cachedTokens": 756
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:36:11.538Z"
+}

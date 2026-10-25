@@ -42,7 +42,8 @@
     "./chases": "./src/chases.ts",
     "./brief": "./src/brief.ts",
     "./reports": "./src/reports.ts",
-    "./freight": "./src/freight/index.ts"
+    "./freight": "./src/freight/index.ts",
+    "./locations": "./src/locations.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

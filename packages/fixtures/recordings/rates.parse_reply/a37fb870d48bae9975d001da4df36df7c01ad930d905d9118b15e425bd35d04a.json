@@ -1,0 +1,93 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 1,
+  "key": "a37fb870d48bae9975d001da4df36df7c01ad930d905d9118b15e425bd35d04a",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1049]\"},\"reply\":{\"bodyText\":\"Correction to our earlier offer: the all-in rate is now USD 2,760 instead of USD 2,840. Validity unchanged (30 Nov 2026).\",\"",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "all-in rate",
+            "confidence": 0.95,
+            "source": {
+              "quote": "all-in rate",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2760,
+            "confidence": 0.98,
+            "source": {
+              "quote": "2,760",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0.7,
+            "source": {
+              "quote": "all-in rate is now USD 2,760",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2760,
+        "confidence": 0.98,
+        "source": {
+          "quote": "all-in rate is now USD 2,760",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.98,
+        "source": {
+          "quote": "USD",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 0.95,
+        "source": {
+          "quote": "30 Nov 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.96
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"all-in rate\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"all-in rate\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2760,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"2,760\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.7,\n        \"source\": {\n          \"quote\": \"all-in rate is now USD 2,760\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2760,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"all-in rate is now USD 2,760\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"30 Nov 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.96\n}"
+  },
+  "usage": {
+    "inputTokens": 833,
+    "outputTokens": 531,
+    "thinkingTokens": 1258
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:54:34.767Z"
+}

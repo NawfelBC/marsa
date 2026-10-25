@@ -40,3 +40,19 @@ export {
   type OwnerReplyOutcome,
 } from './chief-of-staff/owner-reply';
 export { composeReport, sendReportToOwner, type ReportDeps } from './chief-of-staff/report';
+export {
+  priceQuoteRequest,
+  chargeableFor,
+  dayText,
+  factsOf,
+  type PricingDeps,
+  type PricingOutcome,
+} from './pricing-officer/price-quote';
+export { priceFromPartnerRates } from './pricing-officer/partner-rates';
+export {
+  requestRates,
+  deadlineText,
+  type ProcurementDeps,
+  type RequestRatesOutcome,
+} from './procurement-officer/request-rates';
+export { parseRateReply, rateRequestRefOf, type ParseReplyOutcome } from './procurement-officer/parse-reply';

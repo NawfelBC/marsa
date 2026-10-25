@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "7b431a287948017c4d7f0d037b324b8d62d337dc510c0ad4f17a3a09dd8eb65d",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"السيد أحمد\",\"name\":\"شركة الخليج\"},\"language\":\"ar\",\"missingInfo\":[{\"field\":\"origin\",\"why\":\"where the cargo is collected\"}],\"originalMessageExcerpt\":\"نرجو تسعيرة شحن جوي إلى عمان، 30 كغ\",\"originalSubject\":\"طلب سعر\",\"requestSummary\":\"شحن جوي إلى عمّان، 30 ك",
+  "response": {
+    "data": {
+      "subject": "Re: طلب سعر",
+      "body": "السيد أحمد المحترم،\n\nشكراً لطلبكم. لقد فهمنا أنكم بحاجة إلى شحن جوي إلى عمّان، 30 كغ.\n\nنرجو تزويدنا بالمعلومات التالية:\n- مكان الاستلام\n\nسنقوم بإرسال السعر فور تلقي هذه التفاصيل.\n\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: طلب سعر\",\n  \"body\": \"السيد أحمد المحترم،\\n\\nشكراً لطلبكم. لقد فهمنا أنكم بحاجة إلى شحن جوي إلى عمّان، 30 كغ.\\n\\nنرجو تزويدنا بالمعلومات التالية:\\n- مكان الاستلام\\n\\nسنقوم بإرسال السعر فور تلقي هذه التفاصيل.\\n\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 660,
+    "outputTokens": 120
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:31.030Z"
+}

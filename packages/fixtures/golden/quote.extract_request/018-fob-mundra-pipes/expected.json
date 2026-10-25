@@ -1,0 +1,47 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "sea_fcl",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "Mundra",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "Jebel Ali",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 75000,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "containers.*.count.value": {
+      "value": [3],
+      "scorer": "exact",
+      "critical": true
+    },
+    "containers.*.type.value": {
+      "value": ["20GP"],
+      "scorer": "setMatch"
+    },
+    "incoterm.value": {
+      "value": "FOB",
+      "scorer": "normalizedId"
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "sea_fcl"]
+}

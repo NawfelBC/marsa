@@ -1,0 +1,57 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 2,
+  "key": "8723c9d439542d2a50e4b593943a84158ca3f2bf1b11886c2980b2425da3927a",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1046]\"},\"reply\":{\"bodyText\":\"Before we quote: is the cargo reefer or dry? And do you need the container returned to Mombasa?\",\"from\":\"otieno@savannafreig",
+  "response": {
+    "data": {
+      "quoted": false,
+      "declinedReason": null,
+      "questions": ["is the cargo reefer or dry?", "do you need the container returned to Mombasa?"],
+      "lines": [],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": false,\n  \"declinedReason\": null,\n  \"questions\": [\n    \"is the cargo reefer or dry?\",\n    \"do you need the container returned to Mombasa?\"\n  ],\n  \"lines\": [],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1.0\n}"
+  },
+  "usage": {
+    "inputTokens": 812,
+    "outputTokens": 274
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:59:10.941Z"
+}

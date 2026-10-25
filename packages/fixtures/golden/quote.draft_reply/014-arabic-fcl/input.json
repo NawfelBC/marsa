@@ -1,0 +1,27 @@
+{
+  "language": "ar",
+  "channel": "email",
+  "customer": {
+    "name": "Al Fajr Building Materials",
+    "contactName": "السيد يوسف"
+  },
+  "request": "حاوية 40 قدم جبل علي ← الدمام، مواد بناء",
+  "options": [
+    {
+      "label": "Option A · direct, 3 days",
+      "routing": "direct",
+      "transitDays": "3 days",
+      "sellTotal": "USD 1,240",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Mon 2 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "حاوية 40 قدم جبل علي ← الدمام، مواد بناء",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

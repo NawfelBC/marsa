@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "supply@horizonfoods.ae",
+    "name": "Daniel Costa"
+  },
+  "subject": "Air to Nairobi",
+  "bodyText": "Please quote air to Nairobi, 2 pallets 120x80x100, 300 kg.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

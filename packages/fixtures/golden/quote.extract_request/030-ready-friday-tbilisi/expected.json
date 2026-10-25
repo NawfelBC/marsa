@@ -1,0 +1,68 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "air",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "DXB",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "Tbilisi",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 4,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 60,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "dimensions.*.l.value": {
+      "value": [55],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.w.value": {
+      "value": [45],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.h.value": {
+      "value": [40],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.qty.value": {
+      "value": [4],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.unit.value": {
+      "value": [null],
+      "scorer": "exact"
+    },
+    "readyDate.value": {
+      "value": "2026-10-30",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "air"]
+}

@@ -1,0 +1,149 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "0ac0de8e087962bf62eb536eb83c103ce9b144c54f9ac73c9711d3d5374f8e14",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Air DXB to Kuwait, 3 cartons perfume (flammable liquid, UN1266), 45 kg.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"sales@desertrose.ae\",\"name\":\"Layla Mansour\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Perfume to Kuwait\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "Air",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "DXB",
+        "confidence": 1,
+        "source": {
+          "quote": "DXB",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Kuwait",
+        "confidence": 1,
+        "source": {
+          "quote": "Kuwait",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "3",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "cartons",
+        "confidence": 1,
+        "source": {
+          "quote": "cartons",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 45,
+        "confidence": 1,
+        "source": {
+          "quote": "45 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "perfume",
+        "confidence": 1,
+        "source": {
+          "quote": "perfume",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "yes",
+        "confidence": 1,
+        "source": {
+          "quote": "flammable liquid, UN1266",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": "UN1266",
+        "confidence": 1,
+        "source": {
+          "quote": "UN1266",
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What are the dimensions of each carton?",
+        "What is the service scope (e.g., door to airport, door to door)?",
+        "When is the cargo ready?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Kuwait\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Kuwait\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"3\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"cartons\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"cartons\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 45,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"45 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"perfume\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"perfume\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"yes\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"flammable liquid, UN1266\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": \"UN1266\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"UN1266\",\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions of each carton?\",\n    \"What is the service scope (e.g., door to airport, door to door)?\",\n    \"When is the cargo ready?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1176,
+    "outputTokens": 855,
+    "cachedTokens": 750
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:37:45.569Z"
+}

@@ -1,0 +1,93 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 2,
+  "key": "9d878d22912612da713f942afe6a746718bb4fdb24a2923e243b428622cd813e",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1054]\"},\"reply\":{\"bodyText\":\"Our price is SAR 2,600 per truck from Batha to Riyadh, excluding duties and taxes, subject to truck availability. Valid unti",
+  "response": {
+    "data": {
+      "quoted": false,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "truck from Batha to Riyadh",
+            "confidence": 0.9,
+            "source": {
+              "quote": "truck from Batha to Riyadh",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2600,
+            "confidence": 0.95,
+            "source": {
+              "quote": "2,600",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "SAR",
+            "confidence": 0.95,
+            "source": {
+              "quote": "SAR",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0.85,
+            "source": {
+              "quote": "per truck",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-15",
+        "confidence": 0.95,
+        "source": {
+          "quote": "15/11/2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": ["subject to truck availability"],
+      "exclusions": ["excluding duties and taxes"],
+      "isOutOfOffice": false,
+      "confidence": 0.9
+    },
+    "rawText": "{\n  \"quoted\": false,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"truck from Batha to Riyadh\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"truck from Batha to Riyadh\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2600,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"2,600\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"SAR\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"SAR\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.85,\n        \"source\": {\n          \"quote\": \"per truck\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-15\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"15/11/2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"subject to truck availability\"\n  ],\n  \"exclusions\": [\n    \"excluding duties and taxes\"\n  ],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.9\n}"
+  },
+  "usage": {
+    "inputTokens": 830,
+    "outputTokens": 522,
+    "thinkingTokens": 14894
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T23:08:04.240Z"
+}

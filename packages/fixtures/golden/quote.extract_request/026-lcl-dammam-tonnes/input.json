@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "ops@gulfsteel.ae",
+    "name": "Faris Nasser"
+  },
+  "subject": "LCL Dammam",
+  "bodyText": "LCL quote Jebel Ali to Dammam, 3 pallets 120x100x140 cm, 1.2 t.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

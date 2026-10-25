@@ -1,0 +1,192 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "92d8f9b7fb07d3d7a856380f0cdfe680fe37891fe51a2d3bc3381da70cf6a0a9",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"LCL quote Jebel Ali to Dammam, 3 pallets 120x100x140 cm, 1.2 t.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@gulfsteel.ae\",\"name\":\"Faris Nasser\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"LCL Dammam\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_lcl",
+        "confidence": 0.95,
+        "source": {
+          "quote": "LCL",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Dammam",
+        "confidence": 1,
+        "source": {
+          "quote": "Dammam",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "3",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 1,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 120,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x140 cm",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 100,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x140 cm",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 140,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x140 cm",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 1,
+            "source": {
+              "quote": "cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "quote": "3 pallets",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 1.2,
+        "confidence": 1,
+        "source": {
+          "quote": "1.2 t",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "t",
+        "confidence": 1,
+        "source": {
+          "quote": "1.2 t",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the commodity?",
+        "When is the cargo ready?",
+        "What is the service scope (e.g. port-to-port, door-to-door)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_lcl\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"LCL\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Dammam\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Dammam\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"3\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x100x140 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 100,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x100x140 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 140,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x100x140 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"3 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 1.2,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"1.2 t\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"t\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"1.2 t\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the commodity?\",\n    \"When is the cargo ready?\",\n    \"What is the service scope (e.g. port-to-port, door-to-door)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1183,
+    "outputTokens": 1172,
+    "cachedTokens": 754
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:37:55.036Z"
+}

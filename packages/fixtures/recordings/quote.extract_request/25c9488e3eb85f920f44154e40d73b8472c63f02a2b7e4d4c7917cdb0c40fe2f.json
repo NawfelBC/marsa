@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "25c9488e3eb85f920f44154e40d73b8472c63f02a2b7e4d4c7917cdb0c40fe2f",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Please quote air freight Shenzhen to Dubai, 8 pallets 120x100x120 cm, 1.2 t.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"supply@zenithelectronics.ae\",\"name\":\"Kevin Lau\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Import from Shenzhen\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Shenzhen",
+        "confidence": 1,
+        "source": {
+          "quote": "Shenzhen",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Dubai",
+        "confidence": 1,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 8,
+        "confidence": 1,
+        "source": {
+          "quote": "8",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 1,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 120,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x120 cm",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 100,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x120 cm",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 120,
+            "confidence": 1,
+            "source": {
+              "quote": "120x100x120 cm",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 1,
+            "source": {
+              "quote": "cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 8,
+            "confidence": 1,
+            "source": {
+              "quote": "8 pallets",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 1.2,
+        "confidence": 1,
+        "source": {
+          "quote": "1.2 t",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "t",
+        "confidence": 1,
+        "source": {
+          "quote": "t",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": ["What is the exact commodity?", "What is the ready date?"],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Shenzhen\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Shenzhen\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 8,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"8\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 8,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"8 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 1.2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1.2 t\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"t\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"t\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the exact commodity?\",\n    \"What is the ready date?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1180,
+    "outputTokens": 1097,
+    "cachedTokens": 753
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:01.194Z"
+}

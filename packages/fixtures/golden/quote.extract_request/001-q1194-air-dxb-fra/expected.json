@@ -1,0 +1,77 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "air",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "DXB",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "Frankfurt",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 3,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 420,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "grossWeightUnit.value": {
+      "value": "kg",
+      "scorer": "exact"
+    },
+    "dimensions.*.l.value": {
+      "value": [120],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.w.value": {
+      "value": [80],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.h.value": {
+      "value": [100],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.qty.value": {
+      "value": [3],
+      "scorer": "exact",
+      "critical": true
+    },
+    "dimensions.*.unit.value": {
+      "value": ["cm"],
+      "scorer": "exact"
+    },
+    "readyDate.value": {
+      "value": "2026-10-29",
+      "scorer": "exact",
+      "critical": true
+    },
+    "isHazardous.value": {
+      "value": "no",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "air"]
+}

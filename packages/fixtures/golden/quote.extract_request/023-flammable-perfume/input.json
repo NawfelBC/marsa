@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "sales@desertrose.ae",
+    "name": "Layla Mansour"
+  },
+  "subject": "Perfume to Kuwait",
+  "bodyText": "Air DXB to Kuwait, 3 cartons perfume (flammable liquid, UN1266), 45 kg.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

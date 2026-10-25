@@ -127,6 +127,37 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'chief_of_staff',
   },
+  // 02 §3.6: a quote request priced into a draft reply (an AI outage retries).
+  'quote.price': {
+    retryLimit: 4,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'pricing_officer',
+  },
+  // 02 §3.7: partner rate requests for a quote, a partner's reply, and the deadlines every 15 minutes.
+  'rates.request': {
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'procurement_officer',
+  },
+  'rates.parse_reply': {
+    retryLimit: 4,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'procurement_officer',
+  },
+  'rates.deadline_check': {
+    retryLimit: 2,
+    retryDelay: 60,
+    expireInSeconds: 600,
+    cron: '*/15 * * * *',
+    quiet: true,
+    crewRoleKey: 'procurement_officer',
+  },
   // 02 §3.3: the hourly scan of missing documents (every tenant), or one shipment's when a payload names it.
   'requirements.scan': {
     retryLimit: 2,

@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "نجد إكسبريس",
+    "contactName": null,
+    "language": "ar"
+  },
+  "lane": {
+    "origin": "البطحاء",
+    "destination": "الرياض",
+    "scope": "حدود إلى باب"
+  },
+  "cargo": "18 طبلية، 9,600 كغ",
+  "service": "تخليص سعودي وتوصيل",
+  "deadline": "16:00 بتوقيت دبي اليوم",
+  "requestRef": "[RR-1053]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

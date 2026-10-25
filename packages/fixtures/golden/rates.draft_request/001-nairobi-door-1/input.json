@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Savanna Freight Kenya",
+    "contactName": "Mr. Otieno",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Mombasa",
+    "destination": "Nairobi",
+    "scope": "port to door"
+  },
+  "cargo": "1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov",
+  "service": "customs clearance and door delivery",
+  "deadline": "14:00 Dubai time today",
+  "requestRef": "[RR-1042]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

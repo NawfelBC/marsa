@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "ops@bluewavetextiles.ae",
+    "name": "Anil Kumar"
+  },
+  "subject": "Truck to Riyadh",
+  "bodyText": "Hi, need a truck Jebel Ali to Riyadh, 18 pallets, 9,600 kg, ready tomorrow. Thanks",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

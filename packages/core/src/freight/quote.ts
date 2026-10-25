@@ -150,6 +150,18 @@ export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine
       vatCategory: 'zero',
     });
   }
+  lines.push(...localChargeLines(rate.mode, input));
+  return { lines, pivot: freight.pivot };
+}
+
+/** The local charges a quote carries (02 §3.6 step 8): our side, plus the far side when the terms include it. */
+export function localChargeLines(mode: Mode, input: PricingInput): CostLine[] {
+  const convert = (minor: number, currency: string) => {
+    const v = convertMinor(minor, currency, input.currency, input.fx);
+    if (v === null) throw new PricingError(`No exchange rate for ${currency}: add it in Settings › Invoices`);
+    return v;
+  };
+  const lines: CostLine[] = [];
   const sides = chargeSides(input.direction, input.incoterm);
   const qtyFor = (c: LocalCharge) =>
     c.basis === 'per_container'
@@ -166,7 +178,7 @@ export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine
         : c.locationCode === input.destinationCode && c.direction === 'import'
           ? sides.destination
           : false;
-    if (!c.active || c.mode !== rate.mode || !side) continue;
+    if (!c.active || c.mode !== mode || !side) continue;
     const qty = qtyFor(c);
     const sizes = c.basis === 'per_container' && c.amountByContainer ? (input.containerSizes ?? []) : [];
     const raw =
@@ -189,7 +201,7 @@ export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine
       vatCategory: c.vatCategory,
     });
   }
-  return { lines, pivot: freight.pivot };
+  return lines;
 }
 
 const SCOPE_RANK: Record<MarginScope, number> = { lane: 0, customer: 1, mode: 2, default: 3 };
@@ -294,7 +306,7 @@ export interface BuildOptionsInput extends PricingInput {
 }
 
 /**
- * One option per rate, distinct by carrier and routing (the cheapest of duplicates), ordered by the rule,
+ * One option per rate, distinct by carrier and routing (the newest of duplicates, then the cheapest), ordered by the rule,
  * capped at `maxOptions`, lettered A, B, C, with the customer's usual pick recommended (else the cheapest).
  */
 export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
@@ -311,7 +323,10 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
   for (const p of priced) {
     const key = `${p.rate.carrierName ?? ''}|${routingOf(p.rate)}`;
     const seen = distinct.get(key);
-    if (!seen || p.totalMinor < seen.totalMinor) distinct.set(key, p);
+    // Two overlapping rows for one carrier and routing: the newer one wins, then the cheaper (10-testing #29).
+    const newer = seen && p.rate.validFrom > seen.rate.validFrom;
+    const same = seen && p.rate.validFrom === seen.rate.validFrom;
+    if (!seen || newer || (same && p.totalMinor < seen.totalMinor)) distinct.set(key, p);
   }
   const byPrice = (a: (typeof priced)[number], b: (typeof priced)[number]) => a.totalMinor - b.totalMinor;
   const bySpeed = (a: (typeof priced)[number], b: (typeof priced)[number]) =>

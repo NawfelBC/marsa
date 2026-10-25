@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "imports@alnoortrading.ae",
+    "name": "Samir Haddad"
+  },
+  "subject": "LCL to Mombasa",
+  "bodyText": "Hello, we need an LCL rate from Jebel Ali to Mombasa: 6 cartons, 4.2 cbm, 1,850 kg, ready next Monday.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

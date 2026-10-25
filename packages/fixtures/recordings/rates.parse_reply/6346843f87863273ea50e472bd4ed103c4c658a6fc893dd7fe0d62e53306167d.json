@@ -1,0 +1,58 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 1,
+  "key": "6346843f87863273ea50e472bd4ed103c4c658a6fc893dd7fe0d62e53306167d",
+  "inputPreview": "{\"attachmentsText\":\"RIFT VALLEY LOGISTICS — QUOTATION Ref RR-1050 Mombasa to Nairobi door delivery 1x40HC TOTAL: USD 2,915.00 Valid until: 25/11/2026 Transit time: 4 days\",\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1050]",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [],
+      "total": {
+        "value": 2915,
+        "confidence": 0.98,
+        "source": {
+          "quote": "TOTAL: USD 2,915.00",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.98,
+        "source": {
+          "quote": "USD",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-25",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Valid until: 25/11/2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 4,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Transit time: 4 days",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.98
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [],\n  \"total\": {\n    \"value\": 2915,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"TOTAL: USD 2,915.00\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-25\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Valid until: 25/11/2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Transit time: 4 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.98\n}"
+  },
+  "usage": {
+    "inputTokens": 864,
+    "outputTokens": 309,
+    "thinkingTokens": 1639
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:54:50.165Z"
+}

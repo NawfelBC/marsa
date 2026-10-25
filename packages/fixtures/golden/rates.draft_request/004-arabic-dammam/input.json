@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "شركة الشرقية للنقل",
+    "contactName": "الأستاذ سعد",
+    "language": "ar"
+  },
+  "lane": {
+    "origin": "الدمام",
+    "destination": "الجبيل",
+    "scope": "ميناء إلى باب"
+  },
+  "cargo": "حاوية 40 قدم، مواد بناء",
+  "service": "تخليص وتوصيل",
+  "deadline": "15:00 بتوقيت دبي اليوم",
+  "requestRef": "[RR-1045]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

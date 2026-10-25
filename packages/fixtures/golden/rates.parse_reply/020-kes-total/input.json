@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1061]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "ops@nairobiexpress.ke",
+    "subject": "RE: [RR-1061]",
+    "bodyText": "Delivery within Nairobi KES 45,000 all inclusive, valid 14 days."
+  },
+  "attachmentsText": null
+}

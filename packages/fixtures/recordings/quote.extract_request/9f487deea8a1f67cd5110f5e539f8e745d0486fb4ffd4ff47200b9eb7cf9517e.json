@@ -1,0 +1,192 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "9f487deea8a1f67cd5110f5e539f8e745d0486fb4ffd4ff47200b9eb7cf9517e",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Could you quote air freight Dubai to New York for 2 crates, 48x40x45 in each, 600 lbs total?\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"purchasing@oasismedical.ae\",\"name\":\"Dr. Paul Martin\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Air freight to ",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.99,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "New York",
+        "confidence": 0.99,
+        "source": {
+          "quote": "New York",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 2,
+        "confidence": 0.99,
+        "source": {
+          "quote": "2 crates",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "crates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "crates",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 48,
+            "confidence": 0.99,
+            "source": {
+              "quote": "48x40x45 in",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 40,
+            "confidence": 0.99,
+            "source": {
+              "quote": "48x40x45 in",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 45,
+            "confidence": 0.99,
+            "source": {
+              "quote": "48x40x45 in",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "in",
+            "confidence": 0.99,
+            "source": {
+              "quote": "48x40x45 in",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 2,
+            "confidence": 0.95,
+            "source": {
+              "quote": "2 crates, 48x40x45 in each",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 600,
+        "confidence": 0.99,
+        "source": {
+          "quote": "600 lbs",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "lb",
+        "confidence": 0.99,
+        "source": {
+          "quote": "600 lbs",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the commodity?",
+        "When is the shipment ready?",
+        "What is the service scope (e.g., door-to-door, airport-to-airport)?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"New York\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"New York\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"2 crates\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"crates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"crates\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 48,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"48x40x45 in\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 40,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"48x40x45 in\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 45,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"48x40x45 in\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"in\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"48x40x45 in\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"2 crates, 48x40x45 in each\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 600,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"600 lbs\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"lb\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"600 lbs\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the commodity?\",\n    \"When is the shipment ready?\",\n    \"What is the service scope (e.g., door-to-door, airport-to-airport)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1188,
+    "outputTokens": 1168,
+    "cachedTokens": 757
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:36:08.644Z"
+}

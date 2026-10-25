@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "purchasing@oasismedical.ae",
+    "name": "Dr. Paul Martin"
+  },
+  "subject": "Cold chain Amman",
+  "bodyText": "Air Dubai to Amman, vaccines to be kept at 2-8°C, 2 boxes 60x40x40 cm, 30 kg.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "hassan@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "Air freight DXB to Frankfurt",
+  "bodyText": "Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

@@ -1,0 +1,193 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "f14366116f57964d67f56841ca53fcb6d2fa2106482ff47ba0431685911f46a4",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Can you do a part load truck Dubai to Salalah? 5 pallets 120x80x160, 2,400 kg.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"ops@pearlhome.ae\",\"name\":\"Rania Saeed\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Part load Salalah\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "road",
+        "confidence": 0.95,
+        "source": {
+          "quote": "truck",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Dubai",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Salalah",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Salalah",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 5,
+        "confidence": 0.95,
+        "source": {
+          "quote": "5",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 0.95,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 120,
+            "confidence": 0.95,
+            "source": {
+              "quote": "120x80x160",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 80,
+            "confidence": 0.95,
+            "source": {
+              "quote": "120x80x160",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 160,
+            "confidence": 0.95,
+            "source": {
+              "quote": "120x80x160",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 5,
+            "confidence": 0.95,
+            "source": {
+              "quote": "5 pallets",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 2400,
+        "confidence": 0.95,
+        "source": {
+          "quote": "2,400 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 0.95,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the unit of the dimensions?",
+        "What is the commodity?",
+        "When is the cargo ready?",
+        "What is the exact pickup and delivery location?"
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"road\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"truck\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Dubai\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Salalah\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Salalah\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 5,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"5\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"120x80x160\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 80,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"120x80x160\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 160,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"120x80x160\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 5,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"5 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 2400,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"2,400 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the unit of the dimensions?\",\n    \"What is the commodity?\",\n    \"When is the cargo ready?\",\n    \"What is the exact pickup and delivery location?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1184,
+    "outputTokens": 1145,
+    "cachedTokens": 755
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:37:58.185Z"
+}

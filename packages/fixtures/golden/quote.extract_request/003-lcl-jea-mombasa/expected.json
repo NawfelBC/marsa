@@ -1,0 +1,48 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "sea_lcl",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "Jebel Ali",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "Mombasa",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "pieces.value": {
+      "value": 6,
+      "scorer": "exact",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": 1850,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "volumeCbm.value": {
+      "value": 4.2,
+      "scorer": "numeric"
+    },
+    "readyDate.value": {
+      "value": "2026-11-02",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "sea_lcl"]
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "ops@gulfsteel.ae",
+    "name": "Faris Nasser"
+  },
+  "subject": "Machinery to Frankfurt",
+  "bodyText": "Air freight for 2.5 tons of machinery from Dubai to Frankfurt, 2 crates 200x120x150 cm.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

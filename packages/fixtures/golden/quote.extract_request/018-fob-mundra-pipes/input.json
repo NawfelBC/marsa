@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "trade@mundrapipe.in",
+    "name": "Rakesh Patel"
+  },
+  "subject": "FOB Mundra",
+  "bodyText": "FOB Mundra to Jebel Ali, 3 x 20GP steel pipes, 75,000 kg total. Please advise rate and transit.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

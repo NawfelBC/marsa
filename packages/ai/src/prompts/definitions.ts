@@ -32,6 +32,18 @@ import {
   SupplierQueryInput,
 } from '../schemas/invoices';
 import {
+  QuestionDraft,
+  QuestionInput,
+  QuoteExtractInput,
+  QuoteReplyDraft,
+  QuoteReplyInput,
+  QuoteRequestExtraction,
+  RateReplyInput,
+  RateReplyParse,
+  RateRequestDraft,
+  RateRequestInput,
+} from '../schemas/quotes';
+import {
   MessageClassification,
   MessageClassifyInput,
   MessageLinkInput,
@@ -149,6 +161,36 @@ export const PROMPTS = {
     inputName: 'ReportNarrativeInput',
     output: ReportNarrative,
     outputName: 'ReportNarrative',
+  },
+  'quote.extract_request': {
+    input: QuoteExtractInput,
+    inputName: 'QuoteExtractInput',
+    output: QuoteRequestExtraction,
+    outputName: 'QuoteRequestExtraction',
+  },
+  'quote.draft_question': {
+    input: QuestionInput,
+    inputName: 'QuestionInput',
+    output: QuestionDraft,
+    outputName: 'QuestionDraft',
+  },
+  'quote.draft_reply': {
+    input: QuoteReplyInput,
+    inputName: 'QuoteReplyInput',
+    output: QuoteReplyDraft,
+    outputName: 'QuoteReplyDraft',
+  },
+  'rates.draft_request': {
+    input: RateRequestInput,
+    inputName: 'RateRequestInput',
+    output: RateRequestDraft,
+    outputName: 'RateRequestDraft',
+  },
+  'rates.parse_reply': {
+    input: RateReplyInput,
+    inputName: 'RateReplyInput',
+    output: RateReplyParse,
+    outputName: 'RateReplyParse',
   },
 } as const satisfies Record<
   string,

@@ -24,6 +24,7 @@
     "@marsa/config": "workspace:*",
     "drizzle-orm": "0.45.4",
     "pdf-lib": "1.17.1",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "@marsa/fixtures": "workspace:*"
   }
 }

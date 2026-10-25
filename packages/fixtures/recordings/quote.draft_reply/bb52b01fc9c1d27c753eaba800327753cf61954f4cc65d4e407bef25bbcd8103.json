@@ -1,0 +1,26 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "bb52b01fc9c1d27c753eaba800327753cf61954f4cc65d4e407bef25bbcd8103",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Delivery by Nairobi Freight Partners\"],\"label\":\"Option",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight Jebel Ali to Nairobi, door delivery",
+      "body": "Dear Mr. Costa,\n\nThank you for your inquiry. Please find below our quotation for your shipment: Jebel Ali → Nairobi, ready Mon 2 Nov.\n\nOption A · Nairobi Freight Partners, 3 days\nRouting: Nairobi Freight Partners\nTransit time: 3 days\nPrice: AED 11,890\nIncludes: Delivery by Nairobi Freight Partners\nExcludes: Duties and taxes\n\nOption B · Rift Valley Forwarders, 5 days\nRouting: Rift Valley Forwarders\nTransit time: 5 days\nPrice: AED 12,769\nIncludes: Delivery by Rift Valley Forwarders\nExcludes: Duties and taxes\n\nValidity: These rates are valid until Tue 3 Nov.\nAssumptions: Rates subject to space and final dimensions\n\nPlease confirm the option you prefer so we may proceed with your booking.\n\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Nairobi Freight Partners, 3 days",
+        "Option B · Rift Valley Forwarders, 5 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Sea freight Jebel Ali to Nairobi, door delivery\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for your inquiry. Please find below our quotation for your shipment: Jebel Ali → Nairobi, ready Mon 2 Nov.\\n\\nOption A · Nairobi Freight Partners, 3 days\\nRouting: Nairobi Freight Partners\\nTransit time: 3 days\\nPrice: AED 11,890\\nIncludes: Delivery by Nairobi Freight Partners\\nExcludes: Duties and taxes\\n\\nOption B · Rift Valley Forwarders, 5 days\\nRouting: Rift Valley Forwarders\\nTransit time: 5 days\\nPrice: AED 12,769\\nIncludes: Delivery by Rift Valley Forwarders\\nExcludes: Duties and taxes\\n\\nValidity: These rates are valid until Tue 3 Nov.\\nAssumptions: Rates subject to space and final dimensions\\n\\nPlease confirm the option you prefer so we may proceed with your booking.\\n\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Nairobi Freight Partners, 3 days\",\n    \"Option B · Rift Valley Forwarders, 5 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1030,
+    "outputTokens": 287,
+    "thinkingTokens": 926
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T23:11:23.392Z"
+}

@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1044]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "ops@lakevictoria.ug",
+    "subject": "RE: [RR-1044] Rate request",
+    "bodyText": "Sorry, we have no trucks available to Nairobi this month and cannot quote."
+  },
+  "attachmentsText": null
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "supply@horizonfoods.ae",
+    "name": "Daniel Costa"
+  },
+  "subject": "Reefer quote",
+  "bodyText": "Hi, please quote reefer 1x40RF Santos to Jebel Ali, frozen chicken at -18C, ready 15 November.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

@@ -12,6 +12,7 @@ import {
   approvals,
   localCharges,
   marginRules,
+  rateRequests,
   rateSheets,
   rates,
   auditLog,
@@ -503,6 +504,127 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    quoteForMessage: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A q' })
+        .returning({ id: connections.id });
+      const [m] = await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `qm-${crypto.randomUUID()}`,
+        })
+        .returning({ id: messages.id });
+      await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `Q-M-${crypto.randomUUID().slice(0, 6)}`,
+          requestMessageId: m!.id,
+        });
+      expect(await repos.quotesRepo.quoteForMessage(b.scope, m!.id)).toBeNull();
+      expect(await repos.quotesRepo.quoteForMessage(a.scope, m!.id)).not.toBeNull();
+    },
+    createQuote: async () => {
+      const q = await repos.quotesRepo.createQuote(b.scope, {
+        customerId: null,
+        contactId: null,
+        requestMessageId: null,
+        requestReceivedAt: null,
+        shipmentId: null,
+        sourceChannel: 'manual',
+        currency: 'AED',
+        now: new Date(),
+      });
+      expect(await repos.quotesRepo.getQuoteDetail(a.scope, q.id)).toBeNull();
+      // B cannot make a quote for A's customer (composite foreign key).
+      await expect(
+        repos.quotesRepo.createQuote(b.scope, {
+          customerId: aOrgId,
+          contactId: null,
+          requestMessageId: null,
+          requestReceivedAt: null,
+          shipmentId: null,
+          sourceChannel: 'manual',
+          currency: 'AED',
+          now: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
+    saveQuoteRequest: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-R-${crypto.randomUUID().slice(0, 6)}` })
+        .returning({ id: quotes.id });
+      await repos.quotesRepo.saveQuoteRequest(b.scope, q!.id, {
+        mode: 'air',
+        direction: 'export',
+        originCode: 'XXXXX',
+        originName: null,
+        destinationCode: null,
+        destinationName: null,
+        cargo: {},
+        extractedEvidence: {},
+        status: 'pricing',
+        now: new Date(),
+      });
+      expect((await repos.quotesRepo.getQuoteDetail(a.scope, q!.id))?.originCode).toBeNull();
+    },
+    saveQuotePricing: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-P-${crypto.randomUUID().slice(0, 6)}` })
+        .returning({ id: quotes.id });
+      await repos.quotesRepo.saveQuotePricing(b.scope, q!.id, {
+        options: [{ x: 1 }],
+        chargeableWeightKg: 1,
+        validUntil: null,
+        status: 'draft',
+        now: new Date(),
+      });
+      expect((await repos.quotesRepo.getQuoteDetail(a.scope, q!.id))?.options).toEqual([]);
+    },
+    setQuoteStatus: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-S-${crypto.randomUUID().slice(0, 6)}` })
+        .returning({ id: quotes.id });
+      await repos.quotesRepo.setQuoteStatus(b.scope, q!.id, { status: 'cancelled', now: new Date() });
+      expect((await repos.quotesRepo.getQuoteDetail(a.scope, q!.id))?.status).toBe('extracting');
+    },
+    replaceQuoteChecks: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-C-${crypto.randomUUID().slice(0, 6)}` })
+        .returning({ id: quotes.id });
+      await repos.quotesRepo.replaceQuoteChecks(a.scope, q!.id, [
+        { kind: 'quote_rules', field: 'validity', result: 'pass', message: 'A check' },
+      ]);
+      await repos.quotesRepo.replaceQuoteChecks(b.scope, q!.id, []);
+      expect(await repos.quotesRepo.checksFor(a.scope, 'quote', q!.id)).toHaveLength(1);
+      expect(await repos.quotesRepo.checksFor(b.scope, 'quote', q!.id)).toEqual([]);
+    },
+    recordQuoteDrafted: async () => {
+      // B cannot add an event to A's shipment (composite foreign key).
+      const [s] = await unwrap(db)
+        .select({ id: shipments.id })
+        .from(shipments)
+        .where(eq(shipments.tenantId, a.id))
+        .limit(1);
+      if (!s) return;
+      await expect(
+        repos.quotesRepo.recordQuoteDrafted(b.scope, {
+          shipmentId: s.id,
+          approvalId: crypto.randomUUID(),
+          title: 'x',
+          now: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
     getQuoteDetail: async () => {
       const [q] = await unwrap(db)
         .insert(quotes)
@@ -1507,6 +1629,172 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(row!.summary).toBeNull();
     },
   },
+  rateRequestsRepo: {
+    createRateRequest: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(b.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [],
+        now: new Date(),
+      });
+      expect((await repos.rateRequestsRepo.requestByRef(a.scope, r.ref))?.id).not.toBe(r.id);
+      // B cannot ask A's partner (composite foreign key).
+      await expect(
+        repos.rateRequestsRepo.createRateRequest(b.scope, {
+          quoteId: null,
+          lane: {},
+          cargo: {},
+          deadlineAt: new Date(),
+          partnerIds: [aOrgId],
+          now: new Date(),
+        }),
+      ).rejects.toThrow();
+    },
+    requestForQuote: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `Q-RR-${crypto.randomUUID().slice(0, 6)}` })
+        .returning({ id: quotes.id });
+      await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: q!.id,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [],
+        now: new Date(),
+      });
+      expect(await repos.rateRequestsRepo.requestForQuote(b.scope, q!.id)).toBeNull();
+      expect(await repos.rateRequestsRepo.requestForQuote(a.scope, q!.id)).not.toBeNull();
+    },
+    requestByRef: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [],
+        now: new Date(),
+      });
+      // References are per company: B may have its own RR with the same number, never A's.
+      expect((await repos.rateRequestsRepo.requestByRef(b.scope, r.ref))?.id).not.toBe(r.id);
+      expect((await repos.rateRequestsRepo.requestByRef(a.scope, r.ref))?.id).toBe(r.id);
+    },
+    recordResponse: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [aOrgId],
+        now: new Date(),
+      });
+      await expect(
+        repos.rateRequestsRepo.recordResponse(b.scope, {
+          rateRequestId: r.id,
+          partnerId: aOrgId,
+          messageId: null,
+          declined: false,
+          priceLines: [],
+          totalMinor: 1,
+          currency: 'USD',
+          validUntil: null,
+          transitDays: null,
+          conditions: null,
+          confidence: null,
+          now: new Date(),
+        }),
+      ).rejects.toThrow();
+      expect(await repos.rateRequestsRepo.responsesOf(a.scope, r.id)).toEqual([]);
+    },
+    responsesOf: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [aOrgId],
+        now: new Date(),
+      });
+      await repos.rateRequestsRepo.recordResponse(a.scope, {
+        rateRequestId: r.id,
+        partnerId: aOrgId,
+        messageId: null,
+        declined: false,
+        priceLines: [],
+        totalMinor: 100,
+        currency: 'USD',
+        validUntil: null,
+        transitDays: null,
+        conditions: null,
+        confidence: null,
+        now: new Date(),
+      });
+      expect(await repos.rateRequestsRepo.responsesOf(b.scope, r.id)).toEqual([]);
+      expect(await repos.rateRequestsRepo.responsesOf(a.scope, r.id)).toHaveLength(1);
+    },
+    markBest: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [aOrgId],
+        now: new Date(),
+      });
+      const rec = await repos.rateRequestsRepo.recordResponse(a.scope, {
+        rateRequestId: r.id,
+        partnerId: aOrgId,
+        messageId: null,
+        declined: false,
+        priceLines: [],
+        totalMinor: 100,
+        currency: 'USD',
+        validUntil: null,
+        transitDays: null,
+        conditions: null,
+        confidence: null,
+        now: new Date(),
+      });
+      await repos.rateRequestsRepo.markBest(b.scope, r.id, rec.responseId);
+      expect((await repos.rateRequestsRepo.responsesOf(a.scope, r.id))[0]!.isBest).toBe(false);
+    },
+    partnerCandidates: async () => {
+      expect((await repos.rateRequestsRepo.partnerCandidates(b.scope)).map((p) => p.id)).not.toContain(
+        aOrgId,
+      );
+    },
+    pastDeadline: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(Date.now() - 60_000),
+        partnerIds: [],
+        now: new Date(),
+      });
+      await unwrap(db).update(rateRequests).set({ status: 'sent' }).where(eq(rateRequests.id, r.id));
+      expect((await repos.rateRequestsRepo.pastDeadline(b.scope, new Date())).map((x) => x.id)).not.toContain(
+        r.id,
+      );
+      expect((await repos.rateRequestsRepo.pastDeadline(a.scope, new Date())).map((x) => x.id)).toContain(
+        r.id,
+      );
+    },
+    updateRequest: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [],
+        now: new Date(),
+      });
+      await repos.rateRequestsRepo.updateRequest(b.scope, r.id, { status: 'closed', now: new Date() });
+      expect((await repos.rateRequestsRepo.requestByRef(a.scope, r.ref))?.status).toBe('drafted');
+    },
+  },
   pricingRepo: {
     ratesForLane: async () => {
       const [sheet] = await unwrap(db)
@@ -2013,6 +2301,7 @@ const TENANT_SCOPED = [
   'briefsRepo',
   'chasesRepo',
   'pricingRepo',
+  'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
   'approvalContextRepo',

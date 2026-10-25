@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Sino Bridge Logistics",
+    "contactName": "Mr. Wang",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Dongguan factory",
+    "destination": "Shenzhen airport",
+    "scope": "door to airport"
+  },
+  "cargo": "8 pallets, 1,200 kg",
+  "service": "pickup and export customs",
+  "deadline": "10:00 Dubai time tomorrow",
+  "requestRef": "[RR-1049]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

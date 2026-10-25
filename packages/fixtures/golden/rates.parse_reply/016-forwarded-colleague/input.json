@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1057]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "mary@riftvalley.ke",
+    "subject": "FW: [RR-1057] Rate request",
+    "bodyText": "My colleague asked me to answer: all-in USD 2,990 per 40HC, transit 4 days, valid 30 Nov 2026."
+  },
+  "attachmentsText": null
+}

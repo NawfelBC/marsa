@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "3a30e25195e4674ce19a6d6d1d91c45446f88347a99d342d38b4b14e93fbeae4",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"مطلوب سعر شحن جوي من دبي إلى جدة، 3 كراتين 50x40x40 سم، 35 كغ، جاهزة 4 نوفمبر\",\"channel\":\"whatsapp\",\"customer\":null,\"from\":{\"address\":\"+966551234567\",\"name\":\"نورة\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":null}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "شحن جوي",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "دبي",
+        "confidence": 1,
+        "source": {
+          "quote": "دبي",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "جدة",
+        "confidence": 1,
+        "source": {
+          "quote": "جدة",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "3 كراتين",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "كراتين",
+        "confidence": 1,
+        "source": {
+          "quote": "كراتين",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 50,
+            "confidence": 1,
+            "source": {
+              "quote": "50x40x40 سم",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 40,
+            "confidence": 1,
+            "source": {
+              "quote": "50x40x40 سم",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 40,
+            "confidence": 1,
+            "source": {
+              "quote": "50x40x40 سم",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 1,
+            "source": {
+              "quote": "سم",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 3,
+            "confidence": 1,
+            "source": {
+              "quote": "3 كراتين",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 35,
+        "confidence": 1,
+        "source": {
+          "quote": "35 كغ",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "كغ",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-11-04",
+        "confidence": 1,
+        "source": {
+          "quote": "4 نوفمبر",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "ar",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"شحن جوي\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"دبي\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"دبي\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"جدة\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"جدة\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"3 كراتين\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"كراتين\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"كراتين\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 50,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"50x40x40 سم\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 40,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"50x40x40 سم\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 40,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"50x40x40 سم\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"سم\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"3 كراتين\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 35,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"35 كغ\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"كغ\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-04\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"4 نوفمبر\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1193,
+    "outputTokens": 1087,
+    "cachedTokens": 759
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:36.501Z"
+}

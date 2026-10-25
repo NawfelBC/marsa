@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["email", "not_a_request"]
+}

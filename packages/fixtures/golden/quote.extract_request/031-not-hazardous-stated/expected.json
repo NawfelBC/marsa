@@ -1,0 +1,43 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "sea_fcl",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "Jebel Ali",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "Nhava Sheva",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "containers.*.count.value": {
+      "value": [1],
+      "scorer": "exact",
+      "critical": true
+    },
+    "containers.*.type.value": {
+      "value": ["40HC"],
+      "scorer": "setMatch"
+    },
+    "isHazardous.value": {
+      "value": "no",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["email", "sea_fcl"]
+}

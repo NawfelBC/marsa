@@ -1,0 +1,27 @@
+{
+  "language": "en",
+  "channel": "email",
+  "customer": {
+    "name": "Al Majid Trading",
+    "contactName": "Mr. Hassan"
+  },
+  "request": "Air DXB → Frankfurt, 2 pallets, 310 kg",
+  "options": [
+    {
+      "label": "Option A · direct, 1 day",
+      "routing": "direct",
+      "transitDays": "1 day",
+      "sellTotal": "AED 4,402",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Sat 31 Oct",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "Air DXB → Frankfurt, 2 pallets, 310 kg",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

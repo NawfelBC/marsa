@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "trade@kartli.ge",
+    "name": "Nino Beridze"
+  },
+  "subject": "Air Tbilisi",
+  "bodyText": "Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

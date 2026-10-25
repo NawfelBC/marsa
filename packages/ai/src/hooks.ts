@@ -3,6 +3,13 @@ import { checkCorrectionDraft, checkExtraction, checkIdentification } from './do
 import { quoteFound, valueInQuote } from './evidence';
 import { checkChargeCodes, checkInvoiceExtraction, checkSupplierQuery } from './invoice-checks';
 import type { PromptInput, PromptKey, PromptOutput } from './prompts/definitions';
+import {
+  checkQuestionDraft,
+  checkQuoteExtraction,
+  checkQuoteReply,
+  checkRateReply,
+  checkRateRequest,
+} from './quote-checks';
 
 // Prompt-specific post-validation (06-ai-layer §6 step 10). A hook may clean the output (drop what is
 // not grounded), compute the combined confidence, or reject the answer (which triggers one repair).
@@ -87,6 +94,24 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
     const guard = checkReportNarrative(data, input);
     return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
+  'quote.extract_request': (data, input, now) => ({ ok: true, ...checkQuoteExtraction(data, input, now) }),
+  'quote.draft_question': (data, input) => {
+    const guard = checkQuestionDraft(data, input);
+    return guard.ok
+      ? { ok: true, data: input.channel === 'whatsapp' ? { ...data, subject: null } : data, confidence: 1 }
+      : guard;
+  },
+  'quote.draft_reply': (data, input) => {
+    const guard = checkQuoteReply(data, input);
+    return guard.ok
+      ? { ok: true, data: input.channel === 'whatsapp' ? { ...data, subject: null } : data, confidence: 1 }
+      : guard;
+  },
+  'rates.draft_request': (data, input) => {
+    const guard = checkRateRequest(data, input);
+    return guard.ok ? { ok: true, data, confidence: 1 } : guard;
+  },
+  'rates.parse_reply': (data, input, now) => ({ ok: true, ...checkRateReply(data, input, now) }),
 };
 
 export function postValidate<K extends PromptKey>(

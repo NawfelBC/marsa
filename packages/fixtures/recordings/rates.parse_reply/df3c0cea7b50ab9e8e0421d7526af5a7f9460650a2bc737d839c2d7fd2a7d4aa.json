@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "df3c0cea7b50ab9e8e0421d7526af5a7f9460650a2bc737d839c2d7fd2a7d4aa",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"{\\\"pieces\\\":null,\\\"incoterm\\\":null,\\\"unNumber\\\":null,\\\"commodity\\\":\\\"foodstuff\\\",\\\"readyDate\\\":\\\"2026-11-02\\\",\\\"volumeCbm\\\":null,\\\"containers\\\":[{\\\"type\\\":\\\"40HC\\\",\\\"unit\\\":\\\"per_40hc\\\",\\\"count\\\":1}],\\\"dimensions\\\":[],\\\"assumptions\\\":[],\\\"isHazardo",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "clearance and delivery to Nairobi",
+            "confidence": 1,
+            "source": {
+              "quote": "clearance and delivery to Nairobi",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2840,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 2,840.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 2,840.00",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per 40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2840,
+        "confidence": 1,
+        "source": {
+          "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 2,840.00",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 1,
+        "source": {
+          "quote": "valid until 30 November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 3 days from discharge.",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"clearance and delivery to Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"clearance and delivery to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2840.0,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 2,840.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 2,840.00\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2840.0,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 2,840.00\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 3 days from discharge.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 945,
+    "outputTokens": 557
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:55.979Z"
+}

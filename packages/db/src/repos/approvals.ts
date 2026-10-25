@@ -699,7 +699,13 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
   if (a.kind === 'send_quote' && id(p.quoteId)) {
     await unwrap(tx)
       .update(quotes)
-      .set({ status: 'sent', sentAt: now, updatedAt: now })
+      .set({
+        status: 'sent',
+        sentAt: now,
+        updatedAt: now,
+        // Request received → sent (02 §3.6 step 14), the figure behind "median first reply".
+        firstReplySeconds: sql`greatest(0, extract(epoch from (${now}::timestamptz - coalesce(${quotes.requestReceivedAt}, ${quotes.createdAt}))))::int`,
+      })
       .where(
         tenantWhere(
           tx,

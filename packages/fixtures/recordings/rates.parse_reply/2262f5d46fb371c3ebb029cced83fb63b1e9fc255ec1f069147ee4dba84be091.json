@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "2262f5d46fb371c3ebb029cced83fb63b1e9fc255ec1f069147ee4dba84be091",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1048]\"},\"reply\":{\"bodyText\":\"Total EUR 1,350 all in, pickup and export customs. Offer valid until 20.11.2026.\",\"from\":\"rates@balticline.eu\",\"subject\":\"RE",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Total EUR 1,350 all in, pickup and export customs.",
+            "confidence": 0.9,
+            "source": {
+              "quote": "Total EUR 1,350 all in, pickup and export customs.",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1350,
+            "confidence": 1,
+            "source": {
+              "quote": "EUR 1,350",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "EUR",
+            "confidence": 1,
+            "source": {
+              "quote": "EUR",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 0.7,
+            "source": {
+              "quote": "Total",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 1350,
+        "confidence": 1,
+        "source": {
+          "quote": "Total EUR 1,350",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "EUR",
+        "confidence": 1,
+        "source": {
+          "quote": "EUR",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-20",
+        "confidence": 1,
+        "source": {
+          "quote": "20.11.2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.95
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Total EUR 1,350 all in, pickup and export customs.\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"Total EUR 1,350 all in, pickup and export customs.\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1350.0,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"EUR 1,350\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"EUR\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"EUR\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 0.7,\n        \"source\": {\n          \"quote\": \"Total\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 1350.0,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Total EUR 1,350\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"EUR\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"EUR\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-20\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"20.11.2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
+  },
+  "usage": {
+    "inputTokens": 834,
+    "outputTokens": 541
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:00.110Z"
+}

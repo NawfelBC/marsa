@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "bookings@msc.example",
+    "name": "MSC Bookings"
+  },
+  "subject": "Booking confirmation MEDU7724519",
+  "bodyText": "Your booking MEDU7724519 is confirmed for vessel MSC AURORA, ETD 30 Oct.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

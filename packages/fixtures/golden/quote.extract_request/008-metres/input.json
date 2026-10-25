@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "ops@gulfsteel.ae",
+    "name": "Faris Nasser"
+  },
+  "subject": "DXB-London air",
+  "bodyText": "Air DXB-London please, 1 piece 1.2 x 1.0 x 0.8 m, 250 kg, machine part.",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

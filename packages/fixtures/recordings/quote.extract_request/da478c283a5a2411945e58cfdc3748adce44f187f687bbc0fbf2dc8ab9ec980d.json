@@ -1,0 +1,188 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "da478c283a5a2411945e58cfdc3748adce44f187f687bbc0fbf2dc8ab9ec980d",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"price air dxb to cairo 20kg 1 box 40x30x30\",\"channel\":\"whatsapp\",\"customer\":null,\"from\":{\"address\":\"+201001234567\",\"name\":\"Mona\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":null}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 1,
+        "source": {
+          "quote": "air",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "dxb",
+        "confidence": 1,
+        "source": {
+          "quote": "dxb",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "cairo",
+        "confidence": 1,
+        "source": {
+          "quote": "cairo",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 1,
+        "confidence": 1,
+        "source": {
+          "quote": "1 box",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "box",
+        "confidence": 1,
+        "source": {
+          "quote": "box",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 40,
+            "confidence": 1,
+            "source": {
+              "quote": "40x30x30",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 30,
+            "confidence": 1,
+            "source": {
+              "quote": "40x30x30",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 30,
+            "confidence": 1,
+            "source": {
+              "quote": "40x30x30",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 1,
+            "confidence": 1,
+            "source": {
+              "quote": "1 box",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 20,
+        "confidence": 1,
+        "source": {
+          "quote": "20kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": ["What is the unit of the dimensions?", "What is the commodity?"],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"dxb\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"dxb\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"cairo\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"cairo\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 1,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"1 box\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"box\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"box\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 40,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40x30x30\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 30,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40x30x30\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 30,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"40x30x30\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 1,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1 box\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 20,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"20kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the unit of the dimensions?\",\n    \"What is the commodity?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1174,
+    "outputTokens": 1079,
+    "cachedTokens": 749
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:25.103Z"
+}

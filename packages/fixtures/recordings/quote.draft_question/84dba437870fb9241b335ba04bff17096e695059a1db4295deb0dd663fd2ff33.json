@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "84dba437870fb9241b335ba04bff17096e695059a1db4295deb0dd663fd2ff33",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"origin\",\"why\":\"where the cargo is collected\"}],\"originalMessageExcerpt\":\"Please quote air to Nairobi, 2 pallets 120x80x100, 300 kg.\",\"originalSubject\":\"Air to Nairobi\",\"requestSu",
+  "response": {
+    "data": {
+      "subject": "Re: Air to Nairobi",
+      "body": "Dear Mr. Costa,\n\nThank you for your request. We understand you need air freight to Nairobi for 2 pallets, 300 kg.\n\nPlease provide the origin where the cargo is collected.\n\nWe will send the price as soon as we receive these details.\n\nFaisal Rahman\nOperations Manager, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air to Nairobi\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for your request. We understand you need air freight to Nairobi for 2 pallets, 300 kg.\\n\\nPlease provide the origin where the cargo is collected.\\n\\nWe will send the price as soon as we receive these details.\\n\\nFaisal Rahman\\nOperations Manager, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 667,
+    "outputTokens": 106
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:17.125Z"
+}

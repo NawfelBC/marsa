@@ -1,0 +1,27 @@
+{
+  "language": "ar",
+  "channel": "email",
+  "customer": {
+    "name": "Desert Rose Cosmetics",
+    "contactName": "السيدة ليلى"
+  },
+  "request": "شحن جوي دبي ← القاهرة، 5 كراتين، 110 كغ، جاهزة الأحد 1 نوفمبر",
+  "options": [
+    {
+      "label": "Option A · direct, 1 day",
+      "routing": "direct",
+      "transitDays": "1 day",
+      "sellTotal": "AED 1,480",
+      "keyInclusions": [],
+      "keyExclusions": []
+    }
+  ],
+  "validUntil": "Tue 3 Nov",
+  "assumptions": ["Rates subject to space and final dimensions"],
+  "missingInfo": [],
+  "styleRules": [],
+  "tone": "formal",
+  "originalSubject": "Rate request",
+  "originalMessageExcerpt": "شحن جوي دبي ← القاهرة، 5 كراتين، 110 كغ، جاهزة الأحد 1 نوفمبر",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services"
+}

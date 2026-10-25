@@ -1,0 +1,169 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "4000f966c4f3e7dbb75489064d64fb7532d448173cf19eb990a1aa33c04431ec",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"نحتاج عرض سعر لحاوية 40 قدم من جبل علي إلى الدمام، مواد بناء، جاهزة الأسبوع القادم.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"export@alfajrbm.ae\",\"name\":\"يوسف كريم\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"عرض سعر حاوية\"}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.85,
+        "source": {
+          "quote": "حاوية 40 قدم",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "جبل علي",
+        "confidence": 0.95,
+        "source": {
+          "quote": "جبل علي",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "الدمام",
+        "confidence": 0.95,
+        "source": {
+          "quote": "الدمام",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "type": {
+            "value": "40ft",
+            "confidence": 0.95,
+            "source": {
+              "quote": "حاوية 40 قدم",
+              "page": null
+            }
+          },
+          "count": {
+            "value": 1,
+            "confidence": 0.9,
+            "source": {
+              "quote": "لحاوية 40 قدم",
+              "page": null
+            }
+          }
+        }
+      ],
+      "commodity": {
+        "value": "مواد بناء",
+        "confidence": 0.95,
+        "source": {
+          "quote": "مواد بناء",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.85,
+        "source": {
+          "quote": "مواد بناء",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-11-02",
+        "confidence": 0.85,
+        "source": {
+          "quote": "الأسبوع القادم",
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What is the total gross weight of the cargo?",
+        "Is the container standard (40GP) or high cube (40HC)?",
+        "Is the shipment port-to-port or door-to-door?"
+      ],
+      "language": "ar",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"حاوية 40 قدم\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"جبل علي\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"جبل علي\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"الدمام\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"الدمام\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40ft\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"حاوية 40 قدم\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"لحاوية 40 قدم\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"مواد بناء\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"مواد بناء\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"مواد بناء\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-02\",\n    \"confidence\": 0.85,\n    \"source\": {\n      \"quote\": \"الأسبوع القادم\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the total gross weight of the cargo?\",\n    \"Is the container standard (40GP) or high cube (40HC)?\",\n    \"Is the shipment port-to-port or door-to-door?\"\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1181,
+    "outputTokens": 1022,
+    "thinkingTokens": 860,
+    "cachedTokens": 802
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:37:37.464Z"
+}

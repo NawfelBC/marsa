@@ -1,0 +1,161 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 1,
+  "key": "c51623c4542e85fb55960baf4e260a647d4449b7a6da2e471895c27aef7a2899",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1043]\"},\"reply\":{\"bodyText\":\"Hello, Clearance USD 450 Trucking Mombasa-Nairobi USD 2,100 Port charges USD 380 Validity: 15 Nov 2026. Transit 4 days.\",\"fr",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Clearance",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Clearance USD 450",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 450,
+            "confidence": 0.98,
+            "source": {
+              "quote": "Clearance USD 450",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD 450",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0.8,
+            "source": {
+              "quote": "Clearance USD 450",
+              "page": null
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Trucking Mombasa-Nairobi",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Trucking Mombasa-Nairobi USD 2,100",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2100,
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD 2,100",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD 2,100",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0.8,
+            "source": {
+              "quote": "Trucking Mombasa-Nairobi USD 2,100",
+              "page": null
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Port charges",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Port charges USD 380",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 380,
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD 380",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 0.98,
+            "source": {
+              "quote": "USD 380",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "unknown",
+            "confidence": 0.8,
+            "source": {
+              "quote": "Port charges USD 380",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-15",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Validity: 15 Nov 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 4,
+        "confidence": 0.95,
+        "source": {
+          "quote": "Transit 4 days.",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 0.96
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Clearance\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 450,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 450\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Trucking Mombasa-Nairobi\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa-Nairobi USD 2,100\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2100,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 2,100\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 2,100\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa-Nairobi USD 2,100\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Port charges\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Port charges USD 380\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 380,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 380\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 380\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Port charges USD 380\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-15\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Validity: 15 Nov 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Transit 4 days.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.96\n}"
+  },
+  "usage": {
+    "inputTokens": 840,
+    "outputTokens": 1002,
+    "thinkingTokens": 877
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:41:51.621Z"
+}

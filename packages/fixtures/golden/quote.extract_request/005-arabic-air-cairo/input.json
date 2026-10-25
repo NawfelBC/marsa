@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "from": {
+    "address": "sales@desertrose.ae",
+    "name": "ليلى منصور"
+  },
+  "subject": "طلب تسعيرة شحن جوي",
+  "bodyText": "السلام عليكم،\nنرجو تزويدنا بتسعيرة شحن جوي من دبي إلى القاهرة، 5 كراتين مقاس 60x40x50 سم، الوزن الإجمالي 110 كغ، جاهزة يوم الأحد.\nشكراً",
+  "attachmentsText": null,
+  "messageDate": "2026-10-27 (Tuesday)",
+  "customer": null
+}

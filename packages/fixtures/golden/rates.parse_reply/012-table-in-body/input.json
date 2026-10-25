@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1053]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "quotes@savannafreight.ke",
+    "subject": "RE: [RR-1053]",
+    "bodyText": "Charge | Amount\nCustoms clearance | USD 400\nDelivery Nairobi | USD 1,950\nTotal | USD 2,350\nTransit: 3 days"
+  },
+  "attachmentsText": null
+}

@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "af88037c54678aa388637ab05fd2a65e15af0816f3fa7dee16b60a62ac77b42b",
+  "inputPreview": "{\"attachmentsText\":\"RIFT VALLEY LOGISTICS — QUOTATION Ref RR-1050 Mombasa to Nairobi door delivery 1x40HC TOTAL: USD 2,915.00 Valid until: 25/11/2026 Transit time: 4 days\",\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1050]",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Mombasa to Nairobi door delivery 1x40HC",
+            "confidence": 1,
+            "source": {
+              "quote": "Mombasa to Nairobi door delivery 1x40HC",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2915,
+            "confidence": 1,
+            "source": {
+              "quote": "TOTAL: USD 2,915.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "TOTAL: USD 2,915.00",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.9,
+            "source": {
+              "quote": "Mombasa to Nairobi door delivery 1x40HC",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2915,
+        "confidence": 1,
+        "source": {
+          "quote": "TOTAL: USD 2,915.00",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "TOTAL: USD 2,915.00",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-25",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until: 25/11/2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 4,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit time: 4 days",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Mombasa to Nairobi door delivery 1x40HC\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Mombasa to Nairobi door delivery 1x40HC\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2915.0,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"TOTAL: USD 2,915.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"TOTAL: USD 2,915.00\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"Mombasa to Nairobi door delivery 1x40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2915.0,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"TOTAL: USD 2,915.00\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"TOTAL: USD 2,915.00\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-25\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until: 25/11/2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit time: 4 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 878,
+    "outputTokens": 572
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:04.511Z"
+}

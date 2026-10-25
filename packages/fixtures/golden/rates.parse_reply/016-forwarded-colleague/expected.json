@@ -1,0 +1,28 @@
+{
+  "fields": {
+    "quoted": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "total.value": {
+      "value": 2990,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "currency.value": {
+      "value": "USD",
+      "scorer": "normalizedId",
+      "critical": true
+    },
+    "transitDays.value": {
+      "value": 4,
+      "scorer": "exact"
+    },
+    "validUntil.value": {
+      "value": "2026-11-30",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["quoted"]
+}

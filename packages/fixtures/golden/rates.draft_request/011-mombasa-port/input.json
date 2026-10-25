@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Mombasa Link Cargo",
+    "contactName": "Ms. Wanjiru",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Mombasa port",
+    "destination": "Mombasa warehouse",
+    "scope": "port to door"
+  },
+  "cargo": "1 × 20GP, spare parts, 9,000 kg",
+  "service": "clearance and local delivery",
+  "deadline": "11:00 Dubai time tomorrow",
+  "requestRef": "[RR-1052]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

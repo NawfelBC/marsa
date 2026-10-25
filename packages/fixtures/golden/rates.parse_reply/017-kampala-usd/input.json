@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1058]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "ops@lakevictoria.ug",
+    "subject": "RE: [RR-1058] Kampala",
+    "bodyText": "Mombasa to Kampala transit trucking 1x20GP: USD 3,400 all-in. Transit 7 days. Validity 10 Dec 2026."
+  },
+  "attachmentsText": null
+}

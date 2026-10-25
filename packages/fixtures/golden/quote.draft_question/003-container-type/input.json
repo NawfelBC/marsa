@@ -1,0 +1,18 @@
+{
+  "language": "en",
+  "customer": {
+    "name": "Imtiaz",
+    "contactName": null
+  },
+  "missingInfo": [
+    {
+      "field": "container type",
+      "why": "20GP or 20 reefer changes the price"
+    }
+  ],
+  "requestSummary": "Sea FCL Jebel Ali → Karachi, used tyres",
+  "originalSubject": null,
+  "originalMessageExcerpt": "hi need price 20ft jebel ali to karachi used tyres",
+  "signature": "Faisal Rahman\nOperations Manager, Khaleej Cargo Services",
+  "channel": "whatsapp"
+}

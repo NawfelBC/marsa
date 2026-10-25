@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Silk Route Cargo Link",
+    "contactName": "Mr. Rustam",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Tashkent airport",
+    "destination": "Tashkent city",
+    "scope": "airport to door"
+  },
+  "cargo": "4 cartons, 60 kg",
+  "service": "customs clearance and delivery",
+  "deadline": "13:00 Dubai time today",
+  "requestRef": "[RR-1054]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

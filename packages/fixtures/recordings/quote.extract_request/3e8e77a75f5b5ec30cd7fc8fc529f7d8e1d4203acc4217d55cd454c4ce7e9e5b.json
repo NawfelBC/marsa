@@ -1,0 +1,145 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "3e8e77a75f5b5ec30cd7fc8fc529f7d8e1d4203acc4217d55cd454c4ce7e9e5b",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hello, we need an LCL rate from Jebel Ali to Mombasa: 6 cartons, 4.2 cbm, 1,850 kg, ready next Monday.\",\"channel\":\"email\",\"customer\":null,\"from\":{\"address\":\"imports@alnoortrading.ae\",\"name\":\"Samir Haddad\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"LCL to Mom",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_lcl",
+        "confidence": 1,
+        "source": {
+          "quote": "LCL",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "Jebel Ali",
+        "confidence": 1,
+        "source": {
+          "quote": "Jebel Ali",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Mombasa",
+        "confidence": 1,
+        "source": {
+          "quote": "Mombasa",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 6,
+        "confidence": 1,
+        "source": {
+          "quote": "6",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "cartons",
+        "confidence": 1,
+        "source": {
+          "quote": "cartons",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 1850,
+        "confidence": 1,
+        "source": {
+          "quote": "1,850 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "1,850 kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": 4.2,
+        "confidence": 1,
+        "source": {
+          "quote": "4.2 cbm",
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-11-02",
+        "confidence": 0.9,
+        "source": {
+          "quote": "next Monday",
+          "page": null
+        }
+      },
+      "missingInfo": ["What is the commodity description?", "What are the dimensions of each piece?"],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_lcl\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"LCL\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"Jebel Ali\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Jebel Ali\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Mombasa\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Mombasa\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 6,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"6\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"cartons\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"cartons\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 1850,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"1,850 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"1,850 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": 4.2,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"4.2 cbm\",\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-02\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"next Monday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the commodity description?\",\n    \"What are the dimensions of each piece?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1191,
+    "outputTokens": 862,
+    "cachedTokens": 758
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:35:55.453Z"
+}

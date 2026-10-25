@@ -1,0 +1,266 @@
+import { DirectoryFixtureStore, ProviderSet, promptRegistry, SpendCache, type AiRuntime } from '@marsa/ai';
+import { DEFAULT_RULES } from '@marsa/core/rules';
+import { newTraceId } from '@marsa/core/trace';
+import {
+  approvalsRepo,
+  forTenant,
+  inboxRepo,
+  organizationsRepo,
+  quotesRepo,
+  systemContext,
+  type TenantDb,
+} from '@marsa/db';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, testDb, type TestTenant } from '@marsa/db/testing';
+import { DEMO_LOCAL_CHARGES, Q1194_RATES } from '@marsa/fixtures';
+import type { Notifier } from '@marsa/integrations';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { priceQuoteRequest, type PricingDeps } from './price-quote';
+
+// The Pricing Officer end to end (02 §3.6, 09 §1.5, 10-testing #24–26): Hassan Al Majid's request becomes
+// Q-1194's draft with the mockup's numbers (AED 6,692 / 5,816 from the seeded rates, D1–D3) and a
+// `send_quote` approval; a request without sizes asks the customer; hazardous cargo goes to a person; a
+// lane without rates needs rates; an invoice email is not a request. Recorded Gemini answers; set
+// MARSA_RECORD=1 (with GEMINI_API_KEY) to record new ones.
+
+const RECORD = process.env.MARSA_RECORD === '1';
+if (RECORD) vi.setConfig({ testTimeout: 300_000 });
+const FIXTURES = new URL('../../../fixtures/', import.meta.url).pathname;
+const db = testDb();
+afterAll(() => db.close());
+const now = new Date('2026-10-27T05:42:01Z'); // 09:42:01 Dubai, Tuesday
+const notified: string[] = [];
+const notifier: Notifier = {
+  notify: async (m) => {
+    notified.push(m.title);
+    return { emailed: [], notified: [] };
+  },
+};
+const runtime: AiRuntime = {
+  db,
+  providers: new ProviderSet(
+    {
+      AI_PROVIDER: RECORD ? 'fake' : 'gemini',
+      GEMINI_API_KEY: RECORD ? process.env.GEMINI_API_KEY : 'unused-offline',
+      AI_MODEL_FAST: process.env.AI_MODEL_FAST,
+      AI_MODEL_SMART: process.env.AI_MODEL_SMART,
+      AI_OFFLINE_MODE: !RECORD,
+      AI_FAKE_MODE: RECORD ? 'record' : 'replay',
+      GEMINI_INLINE_MAX_BYTES: 20_000_000,
+    },
+    { fixtureStore: new DirectoryFixtureStore(`${FIXTURES}recordings`) },
+  ),
+  registry: promptRegistry(),
+  pricing: {},
+  now: () => now,
+  sleep: async () => {},
+  spendCache: new SpendCache(0),
+};
+
+let t: TestTenant;
+let scope: TenantDb;
+let connectionId: string;
+let mailboxId: string;
+let almajid: string;
+const deps = (): PricingDeps => ({
+  scope,
+  ai: runtime,
+  notifier,
+  rules: DEFAULT_RULES,
+  now,
+  timeZone: 'Asia/Dubai',
+});
+
+/** A request as the Operations Coordinator leaves it: stored, classified, from the customer. */
+async function request(subject: string, body: string, organizationId: string | null = almajid) {
+  const stored = await inboxRepo.storeInbound(scope, {
+    connectionId,
+    mailboxId,
+    channel: 'email',
+    externalId: newTraceId(),
+    internetMessageId: null,
+    threadExternalId: null,
+    fromAddress: 'hassan@almajidtrading.ae',
+    fromName: 'Hassan Al Majid',
+    to: ['quotes@bahar.example'],
+    cc: [],
+    subject,
+    bodyText: body,
+    bodyHtmlSanitized: null,
+    receivedAt: new Date('2026-10-27T05:41:20Z'),
+    headers: {},
+    rawStorageKey: null,
+  });
+  await rawDb(db)
+    .update(schema.messages)
+    .set({ status: 'processed', classification: 'quote_request', organizationId })
+    .where(eq(schema.messages.id, stored.id));
+  return stored.id;
+}
+
+beforeAll(async () => {
+  t = await createTestTenant(db, { name: 'Bahar Freight Services' });
+  scope = forTenant(db, systemContext(t.id, newTraceId(), 'pricing_officer'));
+  const [conn] = await rawDb(db)
+    .insert(schema.connections)
+    .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+    .returning({ id: schema.connections.id });
+  connectionId = conn!.id;
+  const [box] = await rawDb(db)
+    .insert(schema.mailboxes)
+    .values({ tenantId: t.id, connectionId, address: 'quotes@bahar.example', purpose: 'quotes' })
+    .returning({ id: schema.mailboxes.id });
+  mailboxId = box!.id;
+  almajid = (
+    await organizationsRepo.createOrganization(scope, { name: 'Al Majid Trading', kind: 'customer' })
+  ).id;
+  // "Air rates, October v3": the two Q-1194 rows exactly (D3), the AEDXB local charge, 14% with a 10% floor.
+  const [sheet] = await rawDb(db)
+    .insert(schema.rateSheets)
+    .values({ tenantId: t.id, name: 'Air rates, October v3', mode: 'air', currency: 'AED', status: 'active' })
+    .returning({ id: schema.rateSheets.id });
+  const carriers = [
+    {
+      name: 'Lufthansa Cargo',
+      id: (await organizationsRepo.createOrganization(scope, { name: 'Lufthansa Cargo', kind: 'carrier' }))
+        .id,
+    },
+    {
+      name: 'Qatar Airways Cargo',
+      id: (
+        await organizationsRepo.createOrganization(scope, { name: 'Qatar Airways Cargo', kind: 'carrier' })
+      ).id,
+    },
+  ];
+  await rawDb(db)
+    .insert(schema.rates)
+    .values(
+      Q1194_RATES.map((r) => ({
+        tenantId: t.id,
+        rateSheetId: sheet!.id,
+        mode: 'air' as const,
+        originCode: r.originCode,
+        destinationCode: r.destinationCode,
+        viaCode: r.viaCode,
+        carrierId: carriers.find(
+          (c) => c.name === (r.carrier === 'lufthansa' ? 'Lufthansa Cargo' : 'Qatar Airways Cargo'),
+        )!.id,
+        service: r.service,
+        routing: r.routing,
+        transitDays: r.transitDays,
+        unit: r.unit,
+        breaks: r.breaks,
+        minChargeMinor: r.minChargeMinor,
+        currency: r.currency,
+        surcharges: r.surcharges,
+        validFrom: '2026-10-01',
+        validTo: '2026-10-31',
+      })),
+    );
+  await rawDb(db)
+    .insert(schema.localCharges)
+    .values(
+      DEMO_LOCAL_CHARGES.filter((c) => c.locationCode === 'AEDXB').map((c) => ({ ...c, tenantId: t.id })),
+    );
+  await rawDb(db)
+    .insert(schema.marginRules)
+    .values([
+      { tenantId: t.id, scope: 'default' as const, markupValue: 14, floorPercent: 10 },
+      { tenantId: t.id, scope: 'customer' as const, customerId: almajid, markupValue: 14, floorPercent: 10 },
+    ]);
+});
+
+describe('the Pricing Officer (02 §3.6)', () => {
+  it('Q-1194: the mockup numbers from the seeded rates, four checks passed, a send_quote approval', async () => {
+    const id = await request(
+      'Air freight DXB to Frankfurt',
+      'Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks',
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    expect(outcome.kind).toBe('drafted');
+    if (outcome.kind !== 'drafted') return;
+    const quote = await quotesRepo.getQuoteDetail(scope, outcome.quoteId);
+    expect(quote).toMatchObject({
+      status: 'pending_approval',
+      originCode: 'AEDXB',
+      destinationCode: 'DEFRA',
+      direction: 'export',
+      validUntil: '2026-10-31',
+    });
+    expect(Number(quote!.chargeableWeightKg)).toBe(480);
+    expect(
+      quote!.options.map((o) => [o.label, o.costMinor, o.totalMinor, o.marginMinor, o.recommended]),
+    ).toEqual([
+      ['Option A · direct, 1 day', 587_000, 669_200, 82_200, false],
+      ['Option B · via Doha, 2 days', 510_200, 581_600, 71_400, true],
+    ]);
+    const checks = await quotesRepo.checksFor(scope, 'quote', outcome.quoteId);
+    expect(checks.filter((c) => c.result === 'pass').map((c) => c.message)).toEqual([
+      'Rates still valid on the ready date',
+      'Not hazardous; no special handling',
+      '3 × 120×80×100 cm ÷ 6,000 = 480 kg chargeable',
+      'Margin above this customer’s 10% floor',
+    ]);
+    const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
+    expect(approval).toMatchObject({
+      kind: 'send_quote',
+      amountMinor: 581_600,
+      currency: 'AED',
+      status: 'pending',
+    });
+    const message = approval!.payload.message as {
+      body: string;
+      to: Array<{ email: string }>;
+      fromMailboxId: string;
+    };
+    expect(message.body).toContain('5,816');
+    expect(message.body).toContain('6,692');
+    expect(message.to[0]!.email).toBe('hassan@almajidtrading.ae');
+    expect(message.fromMailboxId).toBe(mailboxId);
+    // A retried job does not draft it twice.
+    expect((await priceQuoteRequest(deps(), { messageId: id })).kind).toBe('exists');
+  });
+
+  it('missing sizes: the customer is asked, no price is invented', async () => {
+    const id = await request(
+      'Garments to Mumbai',
+      'Can you quote air freight Dubai to Mumbai for 350 kg of garments?',
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    expect(outcome.kind).toBe('asked_customer');
+    if (outcome.kind !== 'asked_customer') return;
+    const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
+    expect(approval?.kind).toBe('send_email');
+    expect((await quotesRepo.getQuoteDetail(scope, outcome.quoteId))?.options).toEqual([]);
+  });
+
+  it('hazardous cargo goes to a person', async () => {
+    const id = await request(
+      'Air quote Nairobi',
+      'Please quote air DXB to Nairobi: lithium ion batteries UN3480, 2 pallets 100x100x120 cm, 380 kg.',
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    expect(outcome).toMatchObject({ kind: 'handed_to_person', reason: 'Hazardous cargo' });
+    expect(notified.some((n) => n.includes('needs a person: Hazardous cargo'))).toBe(true);
+  });
+
+  it('no rate for the lane: needs rates', async () => {
+    const id = await request(
+      'Air Tbilisi',
+      'Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.',
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    expect(outcome.kind).toBe('needs_rates');
+    expect((await quotesRepo.getQuoteDetail(scope, outcome.quoteId!))?.status).toBe('needs_rates');
+  });
+
+  it('an invoice is not a quote request', async () => {
+    const id = await request(
+      'Invoice October',
+      'Please find attached our invoice for October. Kindly arrange payment within 30 days.',
+      null,
+    );
+    expect((await priceQuoteRequest(deps(), { messageId: id })).kind).toBe('not_a_request');
+  });
+});

@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 2,
+  "key": "e3f4f730fad950316bd8a73385e72dc1a18d71cd5528842ac342ac081c675d60",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1055]\"},\"reply\":{\"bodyText\":\"Total AED 1,180 for pickup and delivery, valid till end of November 2026.\",\"from\":\"rates@emirateslink.ae\",\"subject\":\"RE: [RR",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "pickup and delivery",
+            "confidence": 1,
+            "source": {
+              "quote": "pickup and delivery",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1180,
+            "confidence": 1,
+            "source": {
+              "quote": "AED 1,180",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "AED",
+            "confidence": 1,
+            "source": {
+              "quote": "AED 1,180",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_shipment",
+            "confidence": 0.8,
+            "source": {
+              "quote": "Total AED 1,180 for pickup and delivery",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 1180,
+        "confidence": 1,
+        "source": {
+          "quote": "Total AED 1,180",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 1,
+        "source": {
+          "quote": "AED 1,180",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-30",
+        "confidence": 0.9,
+        "source": {
+          "quote": "valid till end of November 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"pickup and delivery\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"pickup and delivery\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1180,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED 1,180\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"AED\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"AED 1,180\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_shipment\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Total AED 1,180 for pickup and delivery\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 1180,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Total AED 1,180\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"AED 1,180\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"valid till end of November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 810,
+    "outputTokens": 523
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:08:06.244Z"
+}

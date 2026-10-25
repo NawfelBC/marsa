@@ -1,0 +1,39 @@
+{
+  "fields": {
+    "isQuoteRequest": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "mode.value": {
+      "value": "sea_fcl",
+      "scorer": "exact",
+      "critical": true
+    },
+    "origin.value": {
+      "value": "jebel ali",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "destination.value": {
+      "value": "karachi",
+      "scorer": "fuzzyText",
+      "critical": true
+    },
+    "grossWeight.value": {
+      "value": null,
+      "scorer": "numeric",
+      "critical": true
+    },
+    "containers.*.count.value": {
+      "value": [1],
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["whatsapp", "sea_fcl"]
+}

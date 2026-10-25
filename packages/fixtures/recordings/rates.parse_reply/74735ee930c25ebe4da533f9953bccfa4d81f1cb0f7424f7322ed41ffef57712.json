@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "74735ee930c25ebe4da533f9953bccfa4d81f1cb0f7424f7322ed41ffef57712",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1054]\"},\"reply\":{\"bodyText\":\"Our price is SAR 2,600 per truck from Batha to Riyadh, excluding duties and taxes, subject to truck availability. Valid unti",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "SAR 2,600 per truck from Batha to Riyadh",
+            "confidence": 1,
+            "source": {
+              "quote": "Our price is SAR 2,600 per truck from Batha to Riyadh",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 2600,
+            "confidence": 1,
+            "source": {
+              "quote": "SAR 2,600",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "SAR",
+            "confidence": 1,
+            "source": {
+              "quote": "SAR 2,600",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.9,
+            "source": {
+              "quote": "per truck",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2600,
+        "confidence": 1,
+        "source": {
+          "quote": "Our price is SAR 2,600 per truck from Batha to Riyadh",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "SAR",
+        "confidence": 1,
+        "source": {
+          "quote": "SAR 2,600",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-11-15",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 15/11/2026.",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": ["subject to truck availability"],
+      "exclusions": ["excluding duties and taxes"],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"SAR 2,600 per truck from Batha to Riyadh\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"Our price is SAR 2,600 per truck from Batha to Riyadh\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2600.0,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"SAR 2,600\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"SAR\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"SAR 2,600\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"per truck\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2600.0,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Our price is SAR 2,600 per truck from Batha to Riyadh\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"SAR\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"SAR 2,600\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-15\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Valid until 15/11/2026.\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"subject to truck availability\"\n  ],\n  \"exclusions\": [\n    \"excluding duties and taxes\"\n  ],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1.0\n}"
+  },
+  "usage": {
+    "inputTokens": 844,
+    "outputTokens": 589
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:10:13.710Z"
+}

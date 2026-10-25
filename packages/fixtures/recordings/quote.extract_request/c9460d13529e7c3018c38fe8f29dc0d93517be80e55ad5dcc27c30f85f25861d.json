@@ -1,0 +1,149 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "c9460d13529e7c3018c38fe8f29dc0d93517be80e55ad5dcc27c30f85f25861d",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"مطلوب سعر شاحنة من جبل علي إلى الرياض، 12 طبلية، 7,200 كغ\",\"channel\":\"whatsapp\",\"customer\":null,\"from\":{\"address\":\"+966501234567\",\"name\":\"خالد\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":null}",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "road",
+        "confidence": 0.9,
+        "source": {
+          "quote": "شاحنة",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "جبل علي",
+        "confidence": 1,
+        "source": {
+          "quote": "جبل علي",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "الرياض",
+        "confidence": 1,
+        "source": {
+          "quote": "الرياض",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 12,
+        "confidence": 1,
+        "source": {
+          "quote": "12 طبلية",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "طبلية",
+        "confidence": 1,
+        "source": {
+          "quote": "طبلية",
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": 7200,
+        "confidence": 1,
+        "source": {
+          "quote": "7,200 كغ",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "كغ",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": [
+        "What are the dimensions of each pallet?",
+        "What is the commodity?",
+        "When is the cargo ready?"
+      ],
+      "language": "ar",
+      "notes": null
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"road\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"شاحنة\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"جبل علي\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"جبل علي\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"الرياض\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"الرياض\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 12,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"12 طبلية\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"طبلية\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"طبلية\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 7200,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"7,200 كغ\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"كغ\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What are the dimensions of each pallet?\",\n    \"What is the commodity?\",\n    \"When is the cargo ready?\"\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1180,
+    "outputTokens": 837,
+    "cachedTokens": 753
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T22:38:12.727Z"
+}

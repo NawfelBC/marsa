@@ -1,0 +1,13 @@
+{
+  "originalRequest": {
+    "ref": "[RR-1059]",
+    "lane": "Mombasa → Nairobi door, 1 × 40HC foodstuff",
+    "cargo": "1 × 40HC, foodstuff, 18,000 kg"
+  },
+  "reply": {
+    "from": "rates@gujaratfw.in",
+    "subject": "RE: [RR-1059]",
+    "bodyText": "Pickup and export clearance USD 260 per container, 3 containers. Valid until 30 Nov 2026."
+  },
+  "attachmentsText": null
+}

@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "Gujarat Forwarders",
+    "contactName": "Mr. Shah",
+    "language": "en"
+  },
+  "lane": {
+    "origin": "Ahmedabad",
+    "destination": "Mundra port",
+    "scope": "door to port"
+  },
+  "cargo": "3 × 20GP steel pipes, 75,000 kg",
+  "service": "pickup and export clearance",
+  "deadline": "16:00 Dubai time today",
+  "requestRef": "[RR-1047]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

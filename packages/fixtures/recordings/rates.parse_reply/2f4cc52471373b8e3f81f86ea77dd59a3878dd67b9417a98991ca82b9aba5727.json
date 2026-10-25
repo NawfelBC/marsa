@@ -1,0 +1,92 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 2,
+  "key": "2f4cc52471373b8e3f81f86ea77dd59a3878dd67b9417a98991ca82b9aba5727",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg\",\"lane\":\"Mombasa → Nairobi door, 1 × 40HC foodstuff\",\"ref\":\"[RR-1058]\"},\"reply\":{\"bodyText\":\"Mombasa to Kampala transit trucking 1x20GP: USD 3,400 all-in. Transit 7 days. Validity 10 Dec 2026.\",\"from\":\"ops@lakevictori",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Mombasa to Kampala transit trucking 1x20GP",
+            "confidence": 1,
+            "source": {
+              "quote": "Mombasa to Kampala transit trucking 1x20GP",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 3400,
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,400 all-in",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD 3,400 all-in",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 0.8,
+            "source": {
+              "quote": "1x20GP",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 3400,
+        "confidence": 1,
+        "source": {
+          "quote": "USD 3,400 all-in",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 3,400 all-in",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2026-12-10",
+        "confidence": 1,
+        "source": {
+          "quote": "Validity 10 Dec 2026",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 7,
+        "confidence": 1,
+        "source": {
+          "quote": "Transit 7 days",
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Mombasa to Kampala transit trucking 1x20GP\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Mombasa to Kampala transit trucking 1x20GP\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3400,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,400 all-in\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,400 all-in\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"1x20GP\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3400,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 3,400 all-in\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 3,400 all-in\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-12-10\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Validity 10 Dec 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 7,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 7 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 827,
+    "outputTokens": 547
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:08:12.090Z"
+}

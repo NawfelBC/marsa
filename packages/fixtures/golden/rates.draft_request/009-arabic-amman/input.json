@@ -1,0 +1,17 @@
+{
+  "partner": {
+    "name": "الأردنية للشحن",
+    "contactName": null,
+    "language": "ar"
+  },
+  "lane": {
+    "origin": "مطار عمان",
+    "destination": "عمان",
+    "scope": "مطار إلى باب"
+  },
+  "cargo": "صندوقان، 30 كغ، لقاحات مبردة",
+  "service": "تخليص وتوصيل مبرد",
+  "deadline": "13:00 بتوقيت دبي غداً",
+  "requestRef": "[RR-1050]",
+  "signature": "Reema Haddad\nProcurement, Khaleej Cargo Services"
+}

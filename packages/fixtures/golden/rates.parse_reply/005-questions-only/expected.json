@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "quoted": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["not_quoted"]
+}
