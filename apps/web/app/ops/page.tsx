@@ -1,4 +1,4 @@
-import { opsConsoleRepo } from '@marsa/db';
+import { opsAlertsRepo, opsConsoleRepo } from '@marsa/db';
 import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { opsContext } from './_lib/context';
@@ -119,10 +119,11 @@ function TenantHealthCard({ card, now }: { card: TenantCard; now: Date }) {
 export default async function OpsOverview() {
   const { op, tenantId, now } = await opsContext();
   const t = thresholds();
-  const [rows, problems, beats] = await Promise.all([
+  const [rows, problems, beats, alerts] = await Promise.all([
     opsConsoleRepo.overview(op, now),
     opsConsoleRepo.recentProblems(op, { tenantId, limit: 50 }),
     opsConsoleRepo.listHeartbeats(op),
+    opsAlertsRepo.listAlerts(op, { tenantId, limit: 20 }),
   ]);
   const cards = tenantCards(tenantId ? rows.filter((r) => r.id === tenantId) : rows, now, t);
   const latestBeat = beats[0]?.lastBeatAt ?? null;
@@ -153,6 +154,45 @@ export default async function OpsOverview() {
           ))}
         </Grid>
       )}
+      <Card as="section" aria-label="Alerts" style={{ marginTop: 16 }}>
+        <CardHeader
+          title="Alerts"
+          subtitle="Checked every 5 minutes; emailed to the operator alert address"
+        />
+        <DataTable
+          caption="Alerts"
+          rows={alerts}
+          rowKey={(a) => a.alert.key}
+          empty="No alerts."
+          columns={[
+            {
+              key: 'state',
+              header: 'State',
+              render: (a) =>
+                a.alert.active ? (
+                  <Chip tone={a.alert.severity === 'critical' ? 'crit' : 'warn'}>
+                    {a.alert.severity === 'critical' ? 'Alert' : 'Warning'}
+                  </Chip>
+                ) : (
+                  <Chip tone="muted">Resolved</Chip>
+                ),
+            },
+            {
+              key: 'message',
+              header: 'Alert',
+              render: (a) => (a.alert.link ? <a href={a.alert.link}>{a.alert.message}</a> : a.alert.message),
+            },
+            { key: 'value', header: 'Value', render: (a) => a.alert.value ?? '—' },
+            { key: 'threshold', header: 'Threshold', render: (a) => a.alert.threshold ?? '—' },
+            { key: 'since', header: 'Since', mono: true, render: (a) => opsTime(a.alert.firstFiredAt) },
+            {
+              key: 'notified',
+              header: 'Last sent',
+              render: (a) => (a.alert.lastNotifiedAt ? opsAgo(a.alert.lastNotifiedAt, now) : 'Not sent'),
+            },
+          ]}
+        />
+      </Card>
       <Card as="section" aria-label="Recent problems" style={{ marginTop: 16 }}>
         <CardHeader
           title="Recent problems"

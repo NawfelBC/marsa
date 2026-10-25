@@ -108,6 +108,18 @@ test.beforeAll(async () => {
         stack: 'TypeError: e2e ops failure\n    at handler (/srv/marsa/apps/worker/src/jobs/x.ts:1:1)',
         context: { job: 'message.received' },
       });
+    await rawDb(db)
+      .insert(schema.opsAlerts)
+      .values({
+        key: `ai.budget:${tenant.id}`,
+        alertKey: 'ai.budget',
+        tenantId: tenant.id,
+        severity: 'critical',
+        message: `E2E alert ${fingerprint}`,
+        value: '$105.00 of $100.00',
+        threshold: '100%',
+        link: `/ops/ai-calls?tenant=${tenant.id}`,
+      });
     const name = (await rawDb(db).select({ name: schema.tenants.name }).from(schema.tenants)).find((t) =>
       t.name.startsWith('Ops E2E'),
     );
@@ -140,6 +152,8 @@ test.describe('Operator console', () => {
     await expect(problems).toContainText('e2e ops failure');
     await expect(problems).toContainText('rate_limited');
     await expect(page.getByRole('region', { name: 'Workers' })).toBeVisible();
+    const alerts = page.getByRole('region', { name: 'Alerts' });
+    await expect(alerts.getByRole('link', { name: `E2E alert ${seeded.fingerprint}` })).toBeVisible();
     await noHorizontalScroll(page);
   });
 

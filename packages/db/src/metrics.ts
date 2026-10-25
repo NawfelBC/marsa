@@ -3,7 +3,16 @@ import { median, type Period } from '@marsa/core/metrics';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from './scope';
-import { approvals, auditLog, checks, documents, quotes, supplierInvoices, tenantCrew } from './schema';
+import {
+  approvals,
+  auditLog,
+  checks,
+  documents,
+  jobEvents,
+  quotes,
+  supplierInvoices,
+  tenantCrew,
+} from './schema';
 
 // Metric queries (02 §2.4): one definition each, used by Mission Control, the brief, reports and
 // `seed:verify`. Periods are half-open [start, end) instants computed by @marsa/core/metrics.
@@ -68,6 +77,39 @@ export async function crewWorking(
     continuousWorking: hired.filter((h) => !SCHEDULED_ROLES.includes(h.role) && (recent.get(h.role) ?? 0) > 0)
       .length,
   };
+}
+
+/**
+ * Hired crew members with a failed job in the last 30 minutes (02 §2.4 "{k} crew members need
+ * attention"). Which crew member runs a job comes from the job registry, passed in by the caller.
+ */
+export async function crewNeedingAttention(
+  scope: TenantDb,
+  now: Date,
+  crewOfJob: (jobName: string) => CrewRoleKey | null,
+): Promise<CrewRoleKey[]> {
+  const since = new Date(now.getTime() - 30 * 60_000);
+  const [hired, failed] = await Promise.all([
+    unwrap(scope)
+      .select({ role: tenantCrew.roleKey })
+      .from(tenantCrew)
+      .where(
+        tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')),
+      ),
+    unwrap(scope)
+      .selectDistinct({ jobName: jobEvents.jobName })
+      .from(jobEvents)
+      .where(
+        tenantWhere(
+          scope,
+          jobEvents.tenantId,
+          eq(jobEvents.status, 'failed'),
+          gte(jobEvents.createdAt, since),
+        ),
+      ),
+  ]);
+  const roles = new Set(failed.map((f) => crewOfJob(f.jobName)).filter((r): r is CrewRoleKey => r !== null));
+  return hired.map((h) => h.role).filter((r) => roles.has(r));
 }
 
 /** Statuses of an approval that a person approved (in any later state) or rejected (D15). */

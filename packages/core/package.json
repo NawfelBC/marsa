@@ -26,7 +26,8 @@
     "./requirements": "./src/requirements.ts",
     "./refs": "./src/refs.ts",
     "./ops/alerts": "./src/ops/alerts.ts",
-    "./ops/health": "./src/ops/health.ts"
+    "./ops/health": "./src/ops/health.ts",
+    "./ops/evaluate": "./src/ops/evaluate.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

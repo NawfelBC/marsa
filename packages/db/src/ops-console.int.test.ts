@@ -261,9 +261,9 @@ describe('errors, audit and requests', () => {
       status: 'ignored',
       note: null,
     });
-    expect(
-      (await ops.listErrorGroups(op, { now, status: 'open' })).some((g) => g.fingerprint === FP),
-    ).toBe(false);
+    expect((await ops.listErrorGroups(op, { now, status: 'open' })).some((g) => g.fingerprint === FP)).toBe(
+      false,
+    );
     expect(await ops.errorEventsOf(op, FP)).toHaveLength(3);
   });
 

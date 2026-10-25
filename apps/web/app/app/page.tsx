@@ -13,6 +13,7 @@ import {
 } from '@marsa/core/metrics';
 import { CREW } from '@marsa/core/crew';
 import { modeLabel, routeLabel } from '@marsa/core/shipments';
+import { crewOfJob } from '@marsa/jobs';
 import { metrics, shipmentViewsRepo } from '@marsa/db';
 import {
   Button,
@@ -75,7 +76,7 @@ export default async function MissionControlPage({
   const outputPeriod = periodSoFar(period, now, tz, workdayStart);
   const todayFromWorkday = periodSoFar('today', now, tz, workdayStart);
   const day = localDay(now, tz);
-  const [tasks, tasksBefore, tasksToday, crew, edits, quotes, checked, activity, attention] =
+  const [tasks, tasksBefore, tasksToday, crew, edits, quotes, checked, activity, attention, troubled] =
     await Promise.all([
       metrics.tasksHandled(scope, outputPeriod),
       metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
@@ -86,6 +87,7 @@ export default async function MissionControlPage({
       metrics.checkedStats(scope, day),
       metrics.latestCrewActivity(scope, 6, now),
       shipmentViewsRepo.needingAttention(scope, { now, timeZone: tz }),
+      metrics.crewNeedingAttention(scope, now, crewOfJob),
     ]);
 
   const firstName = user.name.split(' ')[0];
@@ -106,6 +108,17 @@ export default async function MissionControlPage({
       : allWorking
         ? `All ${crew.working} crew members working`
         : `${crew.working} crew members working`;
+  // A hired crew member with a failed job in the last 30 minutes (02 §2.4).
+  const attentionChip =
+    troubled.length > 0 ? (
+      <a href="/app/crew" style={{ textDecoration: 'none' }}>
+        <Chip tone="warn" dot style={{ padding: '8px 14px' }}>
+          {troubled.length === 1
+            ? '1 crew member needs attention'
+            : `${troubled.length} crew members need attention`}
+        </Chip>
+      </a>
+    ) : null;
   const checkedTotal = checked.documents + checked.invoices;
   const editsPercent = edits.percent;
   const quoteBar = quotes.requests > 0 ? Math.round((quotes.answeredWithin30 / quotes.requests) * 100) : 0;
@@ -147,6 +160,7 @@ export default async function MissionControlPage({
                 {crewChip}
               </Chip>
             ) : null}
+            {attentionChip}
             {reviewButton}
           </>
         }
@@ -361,6 +375,13 @@ export default async function MissionControlPage({
             <Chip tone={crew.working > 0 ? 'ok' : 'muted'} dot>
               {crew.working} working
             </Chip>
+          ) : null}
+          {troubled.length > 0 ? (
+            <a href="/app/crew" style={{ textDecoration: 'none' }}>
+              <Chip tone="warn" dot>
+                {troubled.length} need attention
+              </Chip>
+            </a>
           ) : null}
         </div>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, flexWrap: 'wrap' }}>

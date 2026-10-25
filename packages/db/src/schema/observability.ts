@@ -170,6 +170,36 @@ export const errorEvents = pgTable(
   ],
 );
 
+/**
+ * Operator alerts (07 §5): one row per alert key and tenant ("ai.error_rate" for one tenant), active
+ * while its condition holds. Re-notified at most every 30 minutes, with a "resolved" message when it
+ * clears.
+ */
+export const opsAlerts = pgTable(
+  'ops_alerts',
+  {
+    id: id(),
+    /** alertKey + subject, e.g. "ai.budget:<tenant id>" or "queue.backlog:system". */
+    key: text().notNull().unique(),
+    alertKey: text().notNull(),
+    tenantId: uuid().references(() => tenants.id),
+    severity: text().$type<'warning' | 'critical'>().notNull(),
+    active: boolean().notNull().default(true),
+    message: text().notNull(),
+    value: text(),
+    threshold: text(),
+    link: text(),
+    firstFiredAt: ts().notNull().defaultNow(),
+    lastNotifiedAt: ts(),
+    resolvedAt: ts(),
+    updatedAt: ts().notNull().defaultNow(),
+  },
+  (t) => [
+    index('ops_alerts_active_idx').on(t.active, t.updatedAt),
+    enumCheck('ops_alerts_severity_check', t.severity, ['warning', 'critical'] as const),
+  ],
+);
+
 /** Operator triage state for an error fingerprint (07 §4.5). */
 export const errorGroups = pgTable(
   'error_groups',

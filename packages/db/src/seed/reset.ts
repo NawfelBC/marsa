@@ -54,6 +54,7 @@ const ORDER: TenantTable[] = [
   s.jobEvents,
   s.requestLog,
   s.errorEvents,
+  s.opsAlerts,
 ] as unknown as TenantTable[];
 
 /**
