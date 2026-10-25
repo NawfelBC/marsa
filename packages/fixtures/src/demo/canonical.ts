@@ -313,21 +313,27 @@ export function canonicalShipments(): SeedShipment[] {
       },
     ],
     messages: [
-      email(
-        'Draft B/L MEDU8810342 for approval',
-        MSC,
-        when(0, '09:24'),
-        'document_submission',
-        'kcs10342_draft_bl',
-      ),
+      {
+        ...email(
+          'Draft B/L MEDU8810342 for approval',
+          MSC,
+          when(0, '09:24'),
+          'document_submission',
+          'kcs10342_draft_bl',
+        ),
+        organization: 'msc',
+      },
       email('Booking confirmation MEDU8810342', MSC, when(-10, '11:30'), 'booking'),
-      email(
-        'Commercial invoice and packing list',
-        { name: 'Gulf Steel Works LLC', address: 'logistics@gulfsteelworks.ae' },
-        when(-3, '10:15'),
-        'document_submission',
-        'kcs10342_ci_pl',
-      ),
+      {
+        ...email(
+          'Commercial invoice and packing list',
+          { name: 'Gulf Steel Works LLC', address: 'logistics@gulfsteelworks.ae' },
+          when(-3, '10:15'),
+          'document_submission',
+          'kcs10342_ci_pl',
+        ),
+        organization: 'gulf_steel',
+      },
     ],
     financials: { billedMinor: 980_000, costMinor: 812_000 },
   };

@@ -53,6 +53,8 @@ export const FIELD_LABELS: Record<CrossField, string> = {
 
 export interface SourceValue {
   value: unknown;
+  /** How the value is counted ("bundles" for packages), for display only. */
+  unit?: string;
   /** Combined confidence (06 §8.2); a manual value or the shipment record is 1. */
   confidence: number;
   /** For evidence: where on the document it was read. */
@@ -80,6 +82,7 @@ export interface FieldResult {
     docType: string;
     label: string;
     value: unknown;
+    unit?: string;
     source?: SourceValue['source'];
   }>;
   /** The document that disagrees with the others (2+ agree, one differs). */
@@ -285,6 +288,7 @@ export function crossCheck(
       docType: p.s.docType,
       label: p.s.label,
       value: p.v.value,
+      ...(p.v.unit ? { unit: p.v.unit } : {}),
       ...(p.v.source ? { source: p.v.source } : {}),
     }));
 

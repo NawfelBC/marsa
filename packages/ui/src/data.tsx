@@ -129,6 +129,8 @@ export interface DataTableProps<Row> {
   /** Accessible table caption (visually hidden). */
   caption: string;
   selectedKey?: Key;
+  /** Extra class per row (e.g. `is-mismatch`). */
+  rowClassName?: (row: Row) => string | undefined;
   empty?: ReactNode;
   className?: string;
 }
@@ -140,6 +142,7 @@ export function DataTable<Row>({
   rowKey,
   caption,
   selectedKey,
+  rowClassName,
   empty,
   className,
 }: DataTableProps<Row>) {
@@ -171,7 +174,10 @@ export function DataTable<Row>({
             rows.map((row) => {
               const key = rowKey(row);
               return (
-                <tr key={key} className={selectedKey === key ? 'is-on' : undefined}>
+                <tr
+                  key={key}
+                  className={cx(selectedKey === key && 'is-on', rowClassName?.(row)) || undefined}
+                >
                   {columns.map((col) => (
                     <td
                       key={col.key}

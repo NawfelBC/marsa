@@ -1,5 +1,6 @@
 import { test } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { and, eq } from 'drizzle-orm';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
@@ -119,4 +120,25 @@ test('record the M5 screens', async ({ page }, info) => {
   } finally {
     await db.close();
   }
+});
+
+test('record the M6 screens', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  const db = testDb();
+  let approvalId: string;
+  try {
+    const [row] = await rawDb(db)
+      .select({ id: schema.approvals.id })
+      .from(schema.approvals)
+      .innerJoin(schema.tenants, eq(schema.tenants.id, schema.approvals.tenantId))
+      .where(and(eq(schema.tenants.slug, 'khaleej-cargo'), eq(schema.approvals.kind, 'resolve_mismatch')))
+      .limit(1);
+    approvalId = row!.id;
+  } finally {
+    await db.close();
+  }
+  await signedIn(page, DEMO.faisal, `/app/checks/${approvalId}`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m6-document-check-${width}.png`, fullPage: true });
 });

@@ -362,9 +362,12 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
               { key: 'value', header: 'Value', align: 'right', render: (v) => v.value },
             ]}
           />
-          {detail.shipment ? (
-            <a href={`/app/shipments/${detail.shipment.ref}`}>Open shipment {detail.shipment.ref}</a>
-          ) : null}
+          <div className="m-cluster" style={{ gap: 12 }}>
+            <a href={`/app/checks/${approval.id}`}>Compare all fields</a>
+            {detail.shipment ? (
+              <a href={`/app/shipments/${detail.shipment.ref}`}>Open shipment {detail.shipment.ref}</a>
+            ) : null}
+          </div>
         </Stack>
       </Card>
     );

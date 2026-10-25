@@ -1,0 +1,20 @@
+{
+  "promptKey": "mismatch.draft_correction",
+  "promptVersion": 1,
+  "key": "28cb3073b04f61993443b912b27f7bce7564d6037323b8d1276b894d829e181c",
+  "inputPreview": "{\"document\":{\"docType\":\"bill_of_lading\",\"isDraft\":true},\"mismatches\":[{\"agreeingDocuments\":[\"Packing list\",\"Commercial invoice\"],\"field\":\"Gross weight\",\"message\":\"Digits swapped on B/L\",\"suggestedValue\":\"18,040 kg\",\"values\":[{\"docType\":\"Draft Bill of Lading\",\"value\":\"18,400 kg\"},{\"docType\":\"Packing ",
+  "response": {
+    "data": {
+      "subject": "KCS-10001: draft B/L correction",
+      "body": "Dear MSC Documentation,\n\nPlease check the draft bill of lading for container MSKU4821930. We noticed a mismatch regarding the Gross weight: the draft B/L shows \"18,400 kg\", whereas the Packing list and Commercial invoice show \"18,040 kg\".\n\nCould you please correct the draft B/L to \"18,040 kg\" as per the Packing list and Commercial invoice (attached)?\n\nKind regards,\nBahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10001: draft B/L correction\",\n  \"body\": \"Dear MSC Documentation,\\n\\nPlease check the draft bill of lading for container MSKU4821930. We noticed a mismatch regarding the Gross weight: the draft B/L shows \\\"18,400 kg\\\", whereas the Packing list and Commercial invoice show \\\"18,040 kg\\\".\\n\\nCould you please correct the draft B/L to \\\"18,040 kg\\\" as per the Packing list and Commercial invoice (attached)?\\n\\nKind regards,\\nBahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 883,
+    "outputTokens": 149
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T17:24:43.388Z"
+}

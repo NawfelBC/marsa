@@ -22,7 +22,9 @@ export interface DecisionState {
 
 const nextPath = z
   .string()
-  .regex(/^\/app(\/approvals(\/[0-9a-f-]{36})?(\?dept=[a-z]+)?|\/shipments\/[A-Za-z0-9-]{1,40})?$/)
+  .regex(
+    /^\/app(\/approvals(\/[0-9a-f-]{36})?(\?dept=[a-z]+)?|\/shipments\/[A-Za-z0-9-]{1,40}|\/checks\/[0-9a-f-]{36}(\?sent=1)?)?$/,
+  )
   .catch('/app/approvals');
 
 async function decider() {

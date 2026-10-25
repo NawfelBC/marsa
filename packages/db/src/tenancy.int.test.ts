@@ -705,6 +705,11 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).rejects.toThrow();
     },
+    shipmentOfCheck: async () => {
+      const [row] = await repos.documentsRepo.crossCheckRows(a.scope, aShipmentId);
+      expect(await repos.documentsRepo.shipmentOfCheck(b.scope, row!.id)).toBeNull();
+      expect(await repos.documentsRepo.shipmentOfCheck(a.scope, row!.id)).toBe(aShipmentId);
+    },
   },
   inboxRepo: {
     storeInbound: async () => {

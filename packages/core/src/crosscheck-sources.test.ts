@@ -68,7 +68,8 @@ describe('sourceFromExtraction', () => {
       confidence: 0.96,
       source: { page: 1, quote: 'GROSS WEIGHT: 18,400.000 KGS' },
     });
-    expect(s.values.containers?.value).toEqual(['MSKU4821930']);
+    expect(s.values.containers?.value).toEqual([{ number: 'MSKU4821930', seal: '0094412' }]);
+    expect(s.values.packages?.unit).toBeUndefined();
     expect(s.values.hs_code?.value).toEqual(['7306.30']);
   });
 
@@ -76,6 +77,7 @@ describe('sourceFromExtraction', () => {
     const s = sourceFromExtraction({ id: 'pl', docType: 'packing_list', isDraft: false, extracted: pl });
     expect(s.values.volume).toBeUndefined();
     expect(s.values.net_weight?.value).toBe(17_860);
+    expect(s.values.containers?.value).toEqual([{ number: 'MSKU4821930', seal: '0094412' }]);
   });
 
   it('falls back to the buyer when the invoice names no consignee', () => {
@@ -88,6 +90,14 @@ describe('sourceFromExtraction', () => {
     expect(s.values.consignee?.value).toBe('Mundra Pipe Traders Pvt Ltd');
     expect(s.values.country_of_origin?.value).toBe('AE');
     expect(s.values.description?.value).toBe('Welded steel pipes, galvanised');
+    expect(
+      sourceFromExtraction({
+        id: 'ci',
+        docType: 'commercial_invoice',
+        isDraft: false,
+        extracted: { packagesTotal: f(42), lines: [{ unit: f('BUNDLES') }] },
+      }).values.packages,
+    ).toMatchObject({ value: 42, unit: 'bundles' });
   });
 
   it('a list of fields takes the lowest confidence; mixed origins give no single country', () => {
@@ -220,7 +230,7 @@ describe('sourceFromExtraction: other document types and odd evidence', () => {
     });
     expect(s.packages).toEqual({ value: 42, confidence: 0.9 });
     expect(s.gross_weight).toEqual({ value: 1, confidence: 0, source: { page: null, quote: null } });
-    expect(s.containers).toEqual({ value: ['MSKU4821930'], confidence: 0.9 });
+    expect(s.containers).toEqual({ value: [{ number: 'MSKU4821930', seal: null }], confidence: 0.9 });
   });
 
   it('a value that is not a list passes through the line helpers', () => {

@@ -336,4 +336,9 @@ export const AE: CountryPack = {
   trn: { length: 15, commonPrefix: '100' },
   workingDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
   requirementTemplates: AE_REQUIREMENT_TEMPLATES,
+  correctionHints: {
+    draftBillOfLading:
+      'Corrections are usually free while the B/L is still a draft, but carriers charge an amendment fee once it is final.',
+    default: 'Ask for the correction before the document is used for customs or release.',
+  },
 };

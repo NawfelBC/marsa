@@ -50,7 +50,9 @@ const LINK_LABEL: Partial<Record<ApprovalKind, string>> = {
   bill_unbilled_cost: 'Open invoice',
 };
 
-export const approvalHref = (a: Pick<Pending, 'id'>) => `/app/approvals/${a.id}`;
+/** A mismatch opens its Document cross-check (02 §2.7); everything else its approval. */
+export const approvalHref = (a: Pick<Pending, 'id' | 'kind'>) =>
+  a.kind === 'resolve_mismatch' ? `/app/checks/${a.id}` : `/app/approvals/${a.id}`;
 
 /** Desktop row: crew tile, "Role · 4 min ago", title, summary and the actions for its kind. */
 export function ApprovalRow({
