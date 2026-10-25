@@ -101,6 +101,9 @@ jobs:
       - name: Seed verify (09 §1.5 canonical values, seeded by the E2E setup)
         run: pnpm seed:verify
 
+      - name: AI evals with recorded answers (wiring and scorers, 06 §14)
+        run: pnpm eval --provider fake --report-dir "$RUNNER_TEMP/evals"
+
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

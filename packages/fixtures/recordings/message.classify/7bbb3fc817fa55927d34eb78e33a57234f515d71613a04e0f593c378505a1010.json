@@ -17,15 +17,15 @@
           "quote": "Automatic reply: KCS-10318 documents"
         }
       ],
-      "summary": "Automatic out-of-office reply stating limited email access until November 2.",
+      "summary": "Out of office automatic reply stating limited access to email until 2 November with an alternate contact for urgent matters.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"Automatic reply: KCS-10318 documents\"\n    }\n  ],\n  \"summary\": \"Automatic out-of-office reply stating limited email access until November 2.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10318\",\n      \"quote\": \"Automatic reply: KCS-10318 documents\"\n    }\n  ],\n  \"summary\": \"Out of office automatic reply stating limited access to email until 2 November with an alternate contact for urgent matters.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 876,
-    "outputTokens": 135
+    "outputTokens": 141
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T10:41:25.314Z"
+  "recordedAt": "2026-10-25T11:40:58.262Z"
 }

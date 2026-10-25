@@ -11,15 +11,15 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests a quote for ocean freight, customs clearance, and delivery for 2x40HC containers from Shanghai to Jebel Ali.",
+      "summary": "Customer requests ocean freight quote for 2x40HC from Shanghai to Jebel Ali, ready November 5, plus customs clearance and delivery.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a quote for ocean freight, customs clearance, and delivery for 2x40HC containers from Shanghai to Jebel Ali.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests ocean freight quote for 2x40HC from Shanghai to Jebel Ali, ready November 5, plus customs clearance and delivery.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 878,
-    "outputTokens": 95
+    "outputTokens": 97
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T10:41:22.879Z"
+  "recordedAt": "2026-10-25T11:40:55.968Z"
 }

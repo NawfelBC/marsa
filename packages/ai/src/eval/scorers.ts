@@ -1,0 +1,136 @@
+// Eval scorers (06 §14): each compares an expected value with the model's, field by field. Pure.
+
+export type ScorerName = 'exact' | 'normalizedId' | 'numeric' | 'fuzzyText' | 'setMatch';
+
+export interface FieldExpectation {
+  value: unknown;
+  scorer: ScorerName;
+  /** Critical fields (numbers, references, parties) have the stricter threshold (10-testing §4.3). */
+  critical?: boolean;
+  /** numeric: absolute tolerance, or relative (0.005 = 0.5 %); the larger wins. */
+  tolerance?: { absolute?: number; relative?: number };
+}
+
+export interface FieldScore {
+  field: string;
+  passed: boolean;
+  /** 0–1 (setMatch: F1). */
+  score: number;
+  expected: unknown;
+  actual: unknown;
+  critical: boolean;
+}
+
+/** Uppercase, without spaces, dashes, dots or slashes (container, B/L, AWB, invoice numbers). */
+export function normalizeId(value: unknown): string {
+  return String(value ?? '')
+    .toUpperCase()
+    .replace(/[\s\-./]/g, '');
+}
+
+const LEGAL_SUFFIXES =
+  /\b(l\.?l\.?c|fze|fzco|fzc|ltd|limited|co|company|est|establishment|trading|inc|plc|gmbh|llp|pvt|private)\b\.?/g;
+
+function tokens(value: unknown): Set<string> {
+  return new Set(
+    String(value ?? '')
+      .toLowerCase()
+      .replace(LEGAL_SUFFIXES, ' ')
+      .replace(/[^\p{L}\p{N}]+/gu, ' ')
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean),
+  );
+}
+
+/** Token-set ratio: shared tokens over the smaller set (1 when one name contains the other). */
+export function tokenSetRatio(a: unknown, b: unknown): number {
+  const x = tokens(a);
+  const y = tokens(b);
+  if (x.size === 0 && y.size === 0) return 1;
+  if (x.size === 0 || y.size === 0) return 0;
+  let shared = 0;
+  for (const t of x) if (y.has(t)) shared++;
+  return shared / Math.min(x.size, y.size);
+}
+
+/** Precision, recall and F1 of two lists compared after id normalisation. */
+export function setMatch(
+  expected: unknown[],
+  actual: unknown[],
+): { precision: number; recall: number; f1: number } {
+  const e = new Set(expected.map(normalizeId));
+  const a = new Set(actual.map(normalizeId));
+  if (e.size === 0 && a.size === 0) return { precision: 1, recall: 1, f1: 1 };
+  let hit = 0;
+  for (const v of a) if (e.has(v)) hit++;
+  const precision = a.size === 0 ? 0 : hit / a.size;
+  const recall = e.size === 0 ? 0 : hit / e.size;
+  const f1 = precision + recall === 0 ? 0 : (2 * precision * recall) / (precision + recall);
+  return { precision, recall, f1 };
+}
+
+export function scoreField(field: string, expectation: FieldExpectation, actual: unknown): FieldScore {
+  const critical = expectation.critical ?? false;
+  const result = (passed: boolean, score = passed ? 1 : 0): FieldScore => ({
+    field,
+    passed,
+    score,
+    expected: expectation.value,
+    actual,
+    critical,
+  });
+  switch (expectation.scorer) {
+    case 'exact':
+      return result(JSON.stringify(expectation.value) === JSON.stringify(actual ?? null));
+    case 'normalizedId':
+      return result(
+        expectation.value === null ? actual == null : normalizeId(expectation.value) === normalizeId(actual),
+      );
+    case 'numeric': {
+      if (expectation.value === null || actual === null || actual === undefined) {
+        return result(expectation.value === null && (actual === null || actual === undefined));
+      }
+      const e = Number(expectation.value);
+      const a = Number(actual);
+      if (!Number.isFinite(a)) return result(false);
+      const tol = Math.max(
+        expectation.tolerance?.absolute ?? 0.01,
+        Math.abs(e) * (expectation.tolerance?.relative ?? 0.005),
+      );
+      return result(Math.abs(a - e) <= tol);
+    }
+    case 'fuzzyText': {
+      const ratio = tokenSetRatio(expectation.value, actual);
+      return result(ratio >= 0.9, ratio);
+    }
+    case 'setMatch': {
+      const m = setMatch(
+        Array.isArray(expectation.value) ? expectation.value : [],
+        Array.isArray(actual) ? actual : [],
+      );
+      return result(m.f1 === 1, m.f1);
+    }
+  }
+}
+
+/** Accuracy per expected class and the confusion counts (expected → actual). */
+export function confusion(pairs: Array<{ expected: string; actual: string | null }>) {
+  const matrix = new Map<string, Map<string, number>>();
+  for (const p of pairs) {
+    const row = matrix.get(p.expected) ?? new Map<string, number>();
+    const actual = p.actual ?? '(none)';
+    row.set(actual, (row.get(actual) ?? 0) + 1);
+    matrix.set(p.expected, row);
+  }
+  const perClass = [...matrix.entries()].map(([label, row]) => {
+    const total = [...row.values()].reduce((s, n) => s + n, 0);
+    return { label, total, correct: row.get(label) ?? 0, accuracy: (row.get(label) ?? 0) / total };
+  });
+  const correct = pairs.filter((p) => p.expected === p.actual).length;
+  return {
+    accuracy: pairs.length ? correct / pairs.length : 1,
+    perClass: perClass.sort((a, b) => a.label.localeCompare(b.label)),
+    matrix: Object.fromEntries([...matrix.entries()].map(([k, v]) => [k, Object.fromEntries(v)])),
+  };
+}

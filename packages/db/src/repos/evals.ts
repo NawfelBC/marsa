@@ -1,0 +1,87 @@
+import { asc, desc, eq, inArray } from 'drizzle-orm';
+import { unwrap, type OperatorDb, type SystemDb } from '../scope';
+import { aiCalls, evalCases, evalResults, evalRuns } from '../schema';
+
+// Evaluation runs (06 §14): `pnpm eval` and the console's eval.run job record a run and one result per
+// case. Golden-set runs carry no tenant; a tenant's golden test (crew mode gate, D9) sets tenant_id.
+
+export async function createEvalRun(
+  system: SystemDb,
+  input: {
+    tenantId: string | null;
+    suite: string;
+    provider: string;
+    modelMap: Record<string, string>;
+    promptVersions: Record<string, number>;
+  },
+): Promise<string> {
+  // cross-tenant: system writer; the run carries its own tenant (or none).
+  const [row] = await unwrap(system).insert(evalRuns).values(input).returning({ id: evalRuns.id });
+  return row!.id;
+}
+
+export async function recordEvalResult(
+  system: SystemDb,
+  input: {
+    runId: string;
+    caseId: string;
+    passed: boolean;
+    score: number;
+    fieldResults: Record<string, unknown>;
+    aiCallId: string | null;
+  },
+): Promise<void> {
+  // cross-tenant: results belong to their run.
+  await unwrap(system).insert(evalResults).values(input);
+}
+
+export async function finishEvalRun(
+  system: SystemDb,
+  runId: string,
+  summary: Record<string, unknown>,
+  finishedAt: Date,
+): Promise<void> {
+  // cross-tenant: the run row is addressed by id.
+  await unwrap(system).update(evalRuns).set({ summary, finishedAt }).where(eq(evalRuns.id, runId));
+}
+
+/** Cases added from the operator console ("Add to golden set"), for one prompt key. */
+export async function consoleCases(system: SystemDb, promptKey: string) {
+  // cross-tenant: golden cases are shared across tenants by design (inputs are anonymised on save).
+  return unwrap(system)
+    .select()
+    .from(evalCases)
+    .where(eq(evalCases.promptKey, promptKey))
+    .orderBy(asc(evalCases.createdAt));
+}
+
+export async function listEvalRuns(
+  op: OperatorDb | SystemDb,
+  options: { suite?: string; limit?: number } = {},
+) {
+  return unwrap(op)
+    .select()
+    .from(evalRuns)
+    .where(options.suite ? eq(evalRuns.suite, options.suite) : undefined)
+    .orderBy(desc(evalRuns.startedAt))
+    .limit(Math.min(options.limit ?? 50, 200));
+}
+
+export async function evalRunResults(op: OperatorDb | SystemDb, runId: string) {
+  return unwrap(op)
+    .select()
+    .from(evalResults)
+    .where(eq(evalResults.runId, runId))
+    .orderBy(asc(evalResults.caseId));
+}
+
+/** Cost per AI call, for a run's report (eval calls carry no tenant). */
+export async function aiCallCosts(system: SystemDb, ids: string[]): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
+  // cross-tenant: eval calls are system calls, looked up by id.
+  const rows = await unwrap(system)
+    .select({ id: aiCalls.id, cost: aiCalls.costUsd })
+    .from(aiCalls)
+    .where(inArray(aiCalls.id, ids));
+  return new Map(rows.map((r) => [r.id, r.cost ?? 0]));
+}

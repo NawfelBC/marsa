@@ -2,6 +2,7 @@ export * as aiCallsRepo from './ai-calls';
 export * as approvalsRepo from './approvals';
 export * as authRepo from './auth';
 export * as auditRepo from './audit-log';
+export * as evalsRepo from './evals';
 export * as filesRepo from './files';
 export * as memoryRepo from './memory';
 export * as notificationsRepo from './notifications';

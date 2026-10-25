@@ -1,0 +1,28 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "export@sunrise-textiles.in",
+    "name": "Sunrise Textiles"
+  },
+  "subject": "Docs for PO 7781 / المستندات",
+  "bodyText": "Dear team, please find attached the commercial invoice and packing list for PO 7781, shipment KCS-10342. يرجى التأكد من المستندات قبل وصول الشحنة.",
+  "attachments": [
+    {
+      "filename": "commercial-invoice.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 80000
+    },
+    {
+      "filename": "packing-list.pdf",
+      "mimeType": "application/pdf",
+      "sizeBytes": 61000
+    }
+  ],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS-10342"
+    }
+  ]
+}

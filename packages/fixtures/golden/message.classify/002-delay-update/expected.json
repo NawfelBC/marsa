@@ -1,0 +1,29 @@
+{
+  "fields": {
+    "classification": {
+      "value": "shipment_update",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    },
+    "references": {
+      "value": [
+        "MSKU4821930",
+        "MAEU245678901"
+      ],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": [
+    "en",
+    "refs"
+  ]
+}

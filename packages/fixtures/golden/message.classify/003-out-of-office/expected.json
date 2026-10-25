@@ -1,0 +1,21 @@
+{
+  "fields": {
+    "classification": {
+      "value": "other",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": true,
+      "scorer": "exact"
+    }
+  },
+  "tags": [
+    "en",
+    "auto-reply"
+  ]
+}

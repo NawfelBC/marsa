@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "general",
+  "from": {
+    "address": "events@logistics-summit.com",
+    "name": "Logistics Summit"
+  },
+  "subject": "Webinar: The future of Gulf logistics",
+  "bodyText": "Join 2,000 logistics leaders on 12 November for our free webinar on digital freight, featuring speakers from DP World and Aramex. Register today and get 20% off the summit pass.",
+  "attachments": [],
+  "regexReferences": []
+}

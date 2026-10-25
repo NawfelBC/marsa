@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "ops@almajidtrading.ae",
+    "name": "Hassan Al Majid"
+  },
+  "subject": "When will our cargo be delivered?",
+  "bodyText": "Hello, can you tell me when our shipment KCS-10318 will reach our warehouse? Our team needs to plan the unloading.",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "job_ref",
+      "value": "KCS-10318"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "classification": {
+      "value": "payment",
+      "scorer": "exact",
+      "critical": true
+    },
+    "language": {
+      "value": "en",
+      "scorer": "exact"
+    },
+    "isAutoReply": {
+      "value": false,
+      "scorer": "exact"
+    }
+  },
+  "tags": [
+    "en"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "operations",
+  "from": {
+    "address": "manager@citymart.ae",
+    "name": "Omar Saeed"
+  },
+  "subject": "Missed delivery AGAIN",
+  "bodyText": "This is the third time this month your driver missed our delivery window. Our store staff waited until 9 pm yesterday. This is unacceptable and we expect an explanation and compensation.",
+  "attachments": [],
+  "regexReferences": []
+}

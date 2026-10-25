@@ -1,0 +1,17 @@
+{
+  "channel": "email",
+  "mailboxPurpose": "sales",
+  "from": {
+    "address": "logistics@horizonfoods.ae",
+    "name": "Meera Nair"
+  },
+  "subject": "Booking request 1x20GP Jebel Ali - Mundra",
+  "bodyText": "Hi,\n\nPlease book 1 x 20GP from Jebel Ali to Mundra on the first available vessel after 3 Nov. Shipper: Horizon Foods LLC. Cargo: canned food, 14 tons. We accept your quote Q-1188.\n\nThanks,\nMeera",
+  "attachments": [],
+  "regexReferences": [
+    {
+      "kind": "quote_number",
+      "value": "Q-1188"
+    }
+  ]
+}
