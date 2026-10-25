@@ -1,14 +1,19 @@
 import type { Metadata } from 'next';
-import { PlaceholderScreen } from '../_shell/placeholder';
+import { ReportPage } from './_components/report-page';
 
 export const metadata: Metadata = { title: 'Reports' };
 
-export default function Page() {
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string; lang?: string }>;
+}) {
+  const q = await searchParams;
   return (
-    <PlaceholderScreen
-      active="reports"
-      title="Reports"
-      text="Weekly results and the time your crew saved, compared with before Marsa."
+    <ReportPage
+      period={null}
+      kind={q.kind === 'month' ? 'month' : 'week'}
+      lang={q.lang === 'ar' ? 'ar' : 'en'}
     />
   );
 }

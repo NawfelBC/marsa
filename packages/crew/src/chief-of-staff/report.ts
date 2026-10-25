@@ -1,9 +1,9 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
 import { CREW } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { beforeAfter, durationText, type BaselineValue } from '@marsa/core/reports';
+import { durationText, reportMetrics, reportPeriods } from '@marsa/core/reports';
 import type { Rules } from '@marsa/core/rules';
-import { addDays, isoWeek, zonedTime } from '@marsa/core/time';
+import { addDays } from '@marsa/core/time';
 import { metrics, reportsRepo, writeAudit, type TenantDb } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 
@@ -21,66 +21,21 @@ export interface ReportDeps {
   log?: Logger;
 }
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-/** "Week 43 · 19 to 25 October" (ISO weeks, 09 §1.4); "October 2026". */
-export function periodLabel(kind: 'week' | 'month', start: string): string {
-  if (kind === 'month') return `${MONTHS[Number(start.slice(5, 7)) - 1]} ${start.slice(0, 4)}`;
-  const end = addDays(start, 6);
-  const day = (d: string) => Number(d.slice(8, 10));
-  const month = (d: string) => MONTHS[Number(d.slice(5, 7)) - 1]!;
-  const span =
-    month(start) === month(end)
-      ? `${day(start)} to ${day(end)} ${month(end)}`
-      : `${day(start)} ${month(start)} to ${day(end)} ${month(end)}`;
-  return `Week ${isoWeek(start).week} · ${span}`;
-}
-
-/** The period after `start`: the next Monday, or the 1st of the next month. */
-export function periodEnd(kind: 'week' | 'month', start: string): string {
-  if (kind === 'week') return addDays(start, 7);
-  const y = Number(start.slice(0, 4));
-  const m = Number(start.slice(5, 7));
-  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
-}
-
 export async function composeReport(
   deps: ReportDeps,
   input: { kind: 'week' | 'month'; start: string; timeZone: string },
 ): Promise<{ reportId: string; narrative: boolean }> {
   const { scope, rules } = deps;
   const tz = input.timeZone;
-  const end = periodEnd(input.kind, input.start);
-  const period = { start: zonedTime(input.start, '00:00', tz), end: zonedTime(end, '00:00', tz) };
-  const previousStart =
-    input.kind === 'week'
-      ? addDays(input.start, -7)
-      : new Date(Date.UTC(Number(input.start.slice(0, 4)), Number(input.start.slice(5, 7)) - 2, 1))
-          .toISOString()
-          .slice(0, 10);
-  const previous = { start: zonedTime(previousStart, '00:00', tz), end: period.start };
+  const { period, previous, end } = reportPeriods(input.kind, input.start, tz);
   const minutesPerTask = rules.timeSaved.minutesPerTask;
   const [figures, before] = await Promise.all([
     metrics.reportFigures(scope, period, { timeZone: tz, minutesPerTask }),
     metrics.reportFigures(scope, previous, { timeZone: tz, minutesPerTask }),
   ]);
   const base = rules.invoices.fx.base;
-  const baseline = rules.baseline.metrics as Record<string, BaselineValue>;
-  const table = beforeAfter(figures.measures, baseline);
-  const label = periodLabel(input.kind, input.start);
+  const record = reportMetrics(figures, rules.baseline, input.kind, input.start);
+  const { table, label } = record;
   const formatted = {
     'tasks handled': formatNumber(figures.tasks),
     'staff time freed (estimated)': `~${formatNumber(figures.hoursFreed)} h`,
@@ -124,13 +79,7 @@ export async function composeReport(
     periodKind: input.kind,
     periodStart: input.start,
     periodEnd: addDays(end, -1),
-    metrics: {
-      ...figures,
-      label,
-      table,
-      baselineFrom: rules.baseline.measuredFrom ?? null,
-      baselineTo: rules.baseline.measuredTo ?? null,
-    },
+    metrics: { ...record },
     narrative,
     aiCallId,
   });

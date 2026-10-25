@@ -12,7 +12,16 @@ import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
 import * as metrics from '../metrics';
-import { approvalsRepo, messagesRepo, quotesRepo, shipmentViewsRepo, tenantsRepo } from '../repos';
+import {
+  approvalsRepo,
+  briefsRepo,
+  messagesRepo,
+  quotesRepo,
+  reportsRepo,
+  shipmentViewsRepo,
+  tenantsRepo,
+  usersRepo,
+} from '../repos';
 import { fromHandle, forTenant, systemContext } from '../scope';
 import * as s from '../schema';
 import { newTraceId } from '@marsa/core/trace';
@@ -231,6 +240,66 @@ export async function verifyDemoSeed(
       ),
     );
   }
+  // Reports (09 §1.5 Reports): the last full week's results.
+  const report = await reportsRepo.latestReport(scope, 'week');
+  const rm = (report?.metrics ?? {}) as {
+    tasks?: number;
+    hoursFreed?: number;
+    errorsCaughtMinor?: number;
+    table?: Array<{ key: string; before: string; now: string; change: string | null }>;
+  };
+  check(
+    'weekly report: tasks / hours freed / errors caught',
+    [3412, 186, 691_000],
+    [rm.tasks, rm.hoursFreed, rm.errorsCaughtMinor],
+  );
+  check(
+    'weekly report: before and after',
+    [
+      ['3 h 20 min', '14 min', '14× faster'],
+      ['61%', '97%', '+36 points'],
+      ['12%', '100%', 'every quote'],
+      ['not measured', '19', 'new'],
+      ['spot checks', '100%', 'all of them'],
+    ],
+    (rm.table ?? []).map((r) => [r.before, r.now, r.change]),
+  );
+  check(
+    'weekly report has its narrative',
+    true,
+    report?.narrative !== null && report?.narrative !== undefined,
+  );
+
+  // The owner brief (09 §1.5): the seeded 07:30 brief's decisions, and today's figures so far (what
+  // "Send brief now" shows at the demo moment).
+  const owner = (await usersRepo.listUsers(scope)).find((u) => u.role === 'owner');
+  const brief = owner ? await briefsRepo.latestBrief(scope, owner.id) : null;
+  check(
+    "today's 07:30 brief decisions",
+    ['KCS-10318 invoice still missing, ship arrives Thursday', 'Desert Logistics invoice has no tax number'],
+    ((brief?.content.decisions ?? []) as Array<{ title: string }>).map((d) => d.title),
+  );
+  const soFar = await metrics.briefFigures(
+    scope,
+    { start: localDay(now, tz).start, end: now },
+    rules.invoices.fx,
+  );
+  check(
+    'brief figures today: moved / delivered / requests / median / won / value / checked / flagged',
+    [41, 3, 23, 720, 6, 1_840_000, 227, 312_000, 2],
+    [
+      soFar.shipmentsMoved,
+      soFar.delivered,
+      soFar.quoteRequests,
+      soFar.medianFirstReplySeconds,
+      soFar.quotesWon,
+      soFar.wonValueMinor,
+      soFar.checked,
+      soFar.flaggedMinor,
+      soFar.flaggedInvoices,
+    ],
+  );
+
   check(
     'every pending approval has a valid payload for its kind',
     [],

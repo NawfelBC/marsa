@@ -933,6 +933,71 @@ a.m-row {
   color: var(--info);
 }
 
+/* ---------- reports (Reports mockup) ---------- */
+/* Tasks per day: one bar per day, the busiest in the full accent. */
+.rp-bars {
+  display: grid;
+  grid-template-columns: repeat(var(--rp-days, 7), minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  height: 150px;
+}
+.rp-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+  min-width: 0;
+}
+.rp-bar span {
+  font-size: 12px;
+  color: var(--text-2);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.rp-bar i {
+  display: block;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--accent) 85%, transparent),
+    color-mix(in srgb, var(--accent) 35%, transparent)
+  );
+}
+.rp-bar.is-top span {
+  color: var(--text);
+  font-weight: 800;
+}
+.rp-bar.is-top i {
+  background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.rp-days {
+  display: grid;
+  grid-template-columns: repeat(var(--rp-days, 7), minmax(0, 1fr));
+  gap: 10px;
+  font-size: 12px;
+  color: var(--faint);
+  text-align: center;
+}
+/* A month has up to 31 bars: thinner, numbers only on hover. */
+.rp-bars.is-month {
+  gap: 3px;
+}
+.rp-bars.is-month .rp-bar span {
+  font-size: 0;
+}
+.rp-days.is-month {
+  gap: 3px;
+  font-size: 10px;
+}
+.rp-narrative p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
 /* ---------- layout helpers (layout only; never colour) ---------- */
 .m-stack {
   display: flex;

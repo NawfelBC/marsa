@@ -246,6 +246,7 @@ export async function insertDataset(
       title: e.title,
       actorType: e.actor === 'system' ? ('system' as const) : ('crew' as const),
       actorRoleKey: e.actor === 'system' ? null : e.actor,
+      toStage: e.toStage ?? null,
       occurredAt: t(e.at),
     })),
   );
@@ -294,6 +295,10 @@ export async function insertDataset(
           extractedEvidence: q.extractedEvidence ?? {},
           validUntil: q.validUntil ? localDateString(t(q.validUntil), 'Asia/Dubai') : null,
           outcomeAt: opt(q.outcomeAt),
+          outcomeReason: q.outcomeReason ?? null,
+          handedToPersonReason: q.handedToPerson ?? null,
+          followupCount: q.followupCount ?? 0,
+          lastFollowupAt: opt(q.lastFollowupAt),
           status: q.status,
           currency: 'AED',
           sentAt: opt(q.sent),
@@ -446,6 +451,10 @@ export async function insertDataset(
           c.result !== 'pass' && (inv.status === 'flagged' || inv.status === 'ready_to_post')
             ? ('open' as const)
             : ('resolved' as const),
+        // Settled flags record how and when (the report's "errors caught before payment").
+        ...(c.result === 'fail' && inv.resolved
+          ? { resolution: 'requested_amendment' as const, resolvedAt: t(inv.resolved) }
+          : {}),
         message: c.message,
         details: c.details,
         createdAt: t(inv.checked),
@@ -464,7 +473,7 @@ export async function insertDataset(
       severity: c.severity,
       status: c.status,
       resolution: c.status === 'resolved' ? 'corrected_document' : null,
-      resolvedAt: c.status === 'resolved' ? t({ minutes: -20 }) : null,
+      resolvedAt: c.status === 'resolved' ? t(c.resolved ?? { minutes: -20 }) : null,
       message: c.message,
       details: c.details,
       approvalId: c.shipment === 'KCS-10342' ? (approvalIds.get('mismatch10342') ?? null) : null,

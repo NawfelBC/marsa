@@ -328,6 +328,19 @@ export function invoiceHistory(rng: Rng, fixed: SeedInvoice[], shipmentRefs: str
     );
   }
 
+  // The resolved flags were settled in week 43 (the report's AED 6,910 caught before payment), except the
+  // AED 3,416.10 duplicate, closed the week before.
+  const settledDays = workdays(-8, -4);
+  out
+    .filter((i) => i.status === 'rejected')
+    .forEach((inv, n) => {
+      const early = inv.totalMinor === 341_610;
+      const day = early
+        ? Math.max(wallClock(inv.checked).day + 1, -13)
+        : settledDays[n % settledDays.length]!;
+      inv.resolved = when(Math.max(day, wallClock(inv.checked).day), '15:00');
+    });
+
   // ---- October: clean invoices checked 1–23 October, posted by the 26th ----
   const octoberChecked = (list: SeedInvoice[]) =>
     list.filter((i) => {

@@ -1,4 +1,6 @@
-import type { TaskAction } from './rules';
+import type { ReportPeriodKind } from './enums';
+import type { Rules, TaskAction } from './rules';
+import { addDays, isoWeek, zonedTime } from './time';
 
 // The results report's derived numbers (02 §2.12): the hours of staff time freed (an estimate from the
 // tenant's minutes-per-task table) and the "before and after" table against the diagnostic baseline,
@@ -121,4 +123,69 @@ export function beforeAfter(
     'all of them',
   );
   return rows;
+}
+
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** "Week 43 · 19 to 25 October" (ISO weeks, 09 §1.4); "October 2026". */
+export function periodLabel(kind: ReportPeriodKind, start: string): string {
+  if (kind === 'month') return `${MONTHS[Number(start.slice(5, 7)) - 1]} ${start.slice(0, 4)}`;
+  const end = addDays(start, 6);
+  const day = (d: string) => Number(d.slice(8, 10));
+  const month = (d: string) => MONTHS[Number(d.slice(5, 7)) - 1]!;
+  const span =
+    month(start) === month(end)
+      ? `${day(start)} to ${day(end)} ${month(end)}`
+      : `${day(start)} ${month(start)} to ${day(end)} ${month(end)}`;
+  return `Week ${isoWeek(start).week} · ${span}`;
+}
+
+/** The period after `start`: the next Monday, or the 1st of the next month. */
+export function periodEnd(kind: ReportPeriodKind, start: string): string {
+  if (kind === 'week') return addDays(start, 7);
+  const y = Number(start.slice(0, 4));
+  const m = Number(start.slice(5, 7));
+  return m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+}
+
+/** The period's instants in the tenant's time zone, and the one before it (for "previous" comparisons). */
+export function reportPeriods(kind: ReportPeriodKind, start: string, timeZone: string) {
+  const end = periodEnd(kind, start);
+  const period = { start: zonedTime(start, '00:00', timeZone), end: zonedTime(end, '00:00', timeZone) };
+  const previousStart =
+    kind === 'week'
+      ? addDays(start, -7)
+      : new Date(Date.UTC(Number(start.slice(0, 4)), Number(start.slice(5, 7)) - 2, 1))
+          .toISOString()
+          .slice(0, 10);
+  return { end, period, previous: { start: zonedTime(previousStart, '00:00', timeZone), end: period.start } };
+}
+
+/** What a report stores as its figures: the period's numbers, its label and the before-and-after table. */
+export function reportMetrics<F extends { measures: PeriodMeasures }>(
+  figures: F,
+  baseline: Rules['baseline'],
+  kind: ReportPeriodKind,
+  start: string,
+) {
+  return {
+    ...figures,
+    label: periodLabel(kind, start),
+    table: beforeAfter(figures.measures, baseline.metrics as Record<string, BaselineValue>),
+    baselineFrom: baseline.measuredFrom ?? null,
+    baselineTo: baseline.measuredTo ?? null,
+  };
 }

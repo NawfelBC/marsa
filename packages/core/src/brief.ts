@@ -1,5 +1,5 @@
 import type { Weekday } from './enums';
-import { formatMoney } from './format';
+import { currencyExponent, formatMoney } from './format';
 import { addDays, localDateString, weekdayOf, zonedTime } from './time';
 
 // The owner's morning brief (02 §3.5, D16, D25): the period it covers, and the fixed WhatsApp template
@@ -107,9 +107,13 @@ export interface BriefDecision {
 }
 
 export interface BriefTemplate {
-  /** `marsa_morning_brief` (with decisions) or `marsa_morning_brief_quiet` (nothing pending). */
-  template: 'marsa_morning_brief' | 'marsa_morning_brief_quiet';
-  /** {{1}}…{{14}} (or {{1}}…{{11}} for the quiet variant), in order. */
+  /**
+   * `marsa_morning_brief` (three decisions), `marsa_morning_brief_2` and `_1` (fewer: an approved template
+   * has a fixed number of lines, D25), or `marsa_morning_brief_quiet` (nothing pending).
+   */
+  template:
+    'marsa_morning_brief' | 'marsa_morning_brief_2' | 'marsa_morning_brief_1' | 'marsa_morning_brief_quiet';
+  /** {{1}}…{{11}} then one per decision, in order. */
   params: string[];
 }
 
@@ -123,6 +127,9 @@ export function briefTemplate(input: {
 }): BriefTemplate {
   const f = input.figures;
   const n = (v: number) => v.toLocaleString('en-US');
+  // Whole currency units: a brief reads "AED 18,400", not "AED 18,399.60".
+  const unit = 10 ** currencyExponent(input.currency);
+  const money = (minor: number) => formatMoney(Math.round(minor / unit) * unit, input.currency);
   const params = [
     input.salutation,
     input.period.label,
@@ -131,9 +138,9 @@ export function briefTemplate(input: {
     n(f.quoteRequests),
     replyTime(f.medianFirstReplySeconds),
     n(f.quotesWon),
-    formatMoney(f.wonValueMinor, input.currency),
+    money(f.wonValueMinor),
     n(f.checked),
-    formatMoney(f.flaggedMinor, input.currency),
+    money(f.flaggedMinor),
     n(f.flaggedInvoices),
   ].map((p) => templateVariable(p));
   if (input.decisions.length === 0) return { template: 'marsa_morning_brief_quiet', params };
@@ -141,8 +148,13 @@ export function briefTemplate(input: {
     const title = d.title && titleIsGrounded(d.title, d.facts) ? d.title : d.facts;
     return templateVariable(title);
   });
-  while (titles.length < 3) titles.push('—');
-  return { template: 'marsa_morning_brief', params: [...params, ...titles] };
+  const template =
+    titles.length === 3
+      ? 'marsa_morning_brief'
+      : titles.length === 2
+        ? 'marsa_morning_brief_2'
+        : 'marsa_morning_brief_1';
+  return { template, params: [...params, ...titles] };
 }
 
 /** The text the template renders (the in-app preview, the simulator, the email fallback). */
@@ -157,8 +169,8 @@ export function renderBrief(t: BriefTemplate): string {
     `· ${p(9)} documents and invoices checked`,
     `· ${p(10)} flagged on ${p(11)} supplier invoices`,
   ];
-  if (t.template === 'marsa_morning_brief') {
-    lines.push('Needs a decision today', `1. ${p(12)}`, `2. ${p(13)}`, `3. ${p(14)}`);
+  if (t.template !== 'marsa_morning_brief_quiet') {
+    lines.push('Needs a decision today', ...t.params.slice(11).map((title, i) => `${i + 1}. ${title}`));
   } else {
     lines.push('Nothing needs your decision today.');
   }

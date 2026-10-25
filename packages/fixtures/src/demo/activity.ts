@@ -994,7 +994,39 @@ export function crossChecks(backgroundRefs: string[]): SeedCheck[] {
       details: { docType: 'packing_list' },
       created: when(0, '08:20'),
     },
+    ...documentErrorsWeek43(backgroundRefs),
   ];
+}
+
+/**
+ * Week 43's 19 document errors caught before filing (09 §1.5 Reports, "not measured → 19"): mismatches on
+ * background shipments, each corrected by the sender the next day.
+ */
+function documentErrorsWeek43(backgroundRefs: string[]): SeedCheck[] {
+  const kinds: Array<[string, string, string]> = [
+    ['gross_weight', 'Gross weight differs between the B/L and the packing list', 'bill_of_lading'],
+    ['packages', 'Package count differs between the packing list and the invoice', 'commercial_invoice'],
+    ['consignee', 'Consignee name differs between the B/L and the invoice', 'bill_of_lading'],
+    ['containers', 'Container number differs on the B/L', 'bill_of_lading'],
+    ['hs_code', 'HS code differs between the invoice and the certificate of origin', 'certificate_of_origin'],
+  ];
+  const days = [-8, -7, -6, -5, -4, -1];
+  return Array.from({ length: 19 }, (_, i) => {
+    const [field, message, docType] = kinds[i % kinds.length]!;
+    const day = days[i % 5]!;
+    return {
+      kind: 'doc_crosscheck' as const,
+      shipment: backgroundRefs[30 + i]!,
+      field,
+      result: 'fail' as const,
+      severity: 'crit' as const,
+      status: 'resolved' as const,
+      message,
+      details: { docType },
+      created: when(day, `${String(9 + (i % 7)).padStart(2, '0')}:20`),
+      resolved: when(day + 1, '11:00'),
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------
