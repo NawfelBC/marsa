@@ -1,0 +1,108 @@
+import { CANONICAL_ANCHOR } from '@marsa/core/anchor';
+import { DEMO_TENANT } from '@marsa/fixtures';
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, describe, expect, it } from 'vitest';
+import { TEST_DATABASE_URL } from '../test/db';
+import { createDb } from './client';
+import { verifyPassword } from './passwords';
+import { tenantsRepo } from './repos';
+import { forTenant } from './scope';
+import { fromHandle } from './scope';
+import * as s from './schema';
+import { seedDemo } from './seed';
+import { newTraceId } from '@marsa/core/trace';
+
+const handle = createDb(TEST_DATABASE_URL, { max: 2 });
+afterAll(() => handle.close());
+
+async function counts(tenantId: string) {
+  const tables = {
+    users: s.users,
+    crew: s.tenantCrew,
+    orgs: s.organizations,
+    contacts: s.contacts,
+    shipments: s.shipments,
+    connections: s.connections,
+    mailboxes: s.mailboxes,
+  };
+  const out: Record<string, number> = {};
+  for (const [name, table] of Object.entries(tables)) {
+    const rows = await handle.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(table)
+      .where(eq(table.tenantId, tenantId));
+    out[name] = rows[0]!.n;
+  }
+  return out;
+}
+
+describe('demo seed v1', () => {
+  it('creates the demo tenant, users, crew, organizations and shipments; re-running gives the same result', async () => {
+    const first = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const firstCounts = await counts(first.tenantId);
+    const second = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    expect(second.tenantId).toBe(first.tenantId);
+    expect(second.operatorId).toBe(first.operatorId);
+    expect(await counts(second.tenantId)).toEqual(firstCounts);
+    expect(firstCounts).toMatchObject({ users: 6, crew: 13, shipments: 4, mailboxes: 3, connections: 4 });
+  });
+
+  it('hires nine crew members in normal mode and leaves the four Full roles off', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const crew = await handle.db
+      .select()
+      .from(s.tenantCrew)
+      .where(eq(s.tenantCrew.tenantId, result.tenantId));
+    expect(crew.filter((c) => c.enabled && c.mode === 'normal')).toHaveLength(9);
+    expect(
+      crew
+        .filter((c) => !c.enabled)
+        .map((c) => c.roleKey)
+        .sort(),
+    ).toEqual(['cost_controller', 'credit_controller', 'knowledge_officer', 'tender_analyst']);
+  });
+
+  it('stores valid settings and anchors dates to the demo day (KCS-10318 arrives Thu 29 Oct)', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const [tenant] = await handle.db.select().from(s.tenants).where(eq(s.tenants.id, result.tenantId));
+    expect(tenant).toMatchObject({
+      slug: DEMO_TENANT.slug,
+      package: 'growth',
+      isDemo: true,
+      refPrefix: 'KCS',
+    });
+    const scope = forTenant(fromHandle(handle), {
+      tenantId: result.tenantId,
+      traceId: newTraceId(),
+      actor: { type: 'system', userId: null, role: null },
+    });
+    const rules = await tenantsRepo.getRules(scope);
+    expect(rules.operator.qualityReviewDay).toBe('thu');
+    expect(rules.brief.recipients).toEqual([result.users.khalid]);
+    const [kcs] = await handle.db.select().from(s.shipments).where(eq(s.shipments.ref, 'KCS-10318'));
+    expect(kcs!.eta!.toISOString()).toBe('2026-10-29T02:00:00.000Z');
+    expect(kcs!.containers[0]!.number).toBe('MSCU6612083');
+  });
+
+  it('gives every demo user (and the operator) the demo password', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const [faisal] = await handle.db.select().from(s.users).where(eq(s.users.id, result.users.faisal!));
+    const [operator] = await handle.db.select().from(s.users).where(eq(s.users.id, result.operatorId));
+    expect(await verifyPassword(faisal!.passwordHash, 'demo-password-123')).toBe(true);
+    expect(await verifyPassword(operator!.passwordHash, 'demo-password-123')).toBe(true);
+    expect(operator!.role).toBe('operator');
+  });
+
+  it('the tenant reset covers every tenant-owned table', async () => {
+    const withTenant = await handle.db.execute<{ table_name: string }>(
+      sql`select table_name from information_schema.columns where table_schema = 'public' and column_name = 'tenant_id' order by table_name`,
+    );
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync(new URL('./seed/reset.ts', import.meta.url), 'utf8');
+    const covered = new Set(
+      [...source.matchAll(/s\.(\w+)/g)].map((m) => m[1]!.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)),
+    );
+    const missing = withTenant.rows.map((r) => r.table_name).filter((t) => !covered.has(t));
+    expect(missing).toEqual([]);
+  });
+});

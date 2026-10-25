@@ -22,7 +22,7 @@ const ALL_INTERNAL = [
 const ALLOWED_INTERNAL = {
   core: [],
   observability: ['core'],
-  db: ['core', 'observability'],
+  db: ['core', 'observability', 'fixtures'],
   ai: ['core', 'observability', 'db'],
   integrations: ['core', 'observability', 'db', 'ai'],
   crew: ['core', 'observability', 'db', 'ai', 'integrations'],
@@ -189,7 +189,7 @@ export default tseslint.config(
   },
   {
     // Tests may use raw database access to arrange and inspect state.
-    files: ['**/*.test.{ts,tsx}', '**/*.int.test.ts', '**/test/**'],
+    files: ['**/*.test.{ts,tsx}', '**/*.int.test.ts', '**/test/**', '**/e2e/**'],
     rules: { 'no-restricted-imports': 'off' },
   },
   {

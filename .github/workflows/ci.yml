@@ -41,6 +41,14 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
+      mailpit:
+        # Catches invite and password-reset emails for the E2E suite.
+        image: axllent/mailpit:v1.32.0
+        env:
+          MP_SMTP_DISABLE_RDNS: 'true'
+        ports:
+          - 1025:1025
+          - 8025:8025
     steps:
       - uses: actions/checkout@v7
 

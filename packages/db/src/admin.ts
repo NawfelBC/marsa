@@ -3,3 +3,4 @@ export { createDb, type Database, type DbHandle } from './client';
 export { MIGRATIONS_FOLDER, runMigrations } from './migrate';
 export { handleOf, unwrap as rawDb } from './scope';
 export * as schema from './schema';
+export { deleteTenantData, seedDemo, type SeedOptions, type SeedResult } from './seed';

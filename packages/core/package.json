@@ -18,7 +18,9 @@
     "./roles": "./src/roles.ts",
     "./approvals": "./src/approvals.ts",
     "./country": "./src/country/ae.ts",
-    "./names": "./src/names.ts"
+    "./names": "./src/names.ts",
+    "./time": "./src/time.ts",
+    "./anchor": "./src/anchor.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

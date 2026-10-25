@@ -1,3 +1,4 @@
+export * from './anchor';
 export * from './approvals';
 export * from './clock';
 export * from './copy';
@@ -11,4 +12,5 @@ export * from './names';
 export * from './result';
 export * from './roles';
 export * from './rules';
+export * from './time';
 export * from './trace';

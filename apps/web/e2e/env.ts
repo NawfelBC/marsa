@@ -1,0 +1,5 @@
+// Shared constants for the E2E suite and its web server.
+export const TEST_DATABASE_URL =
+  process.env.TEST_DATABASE_URL ?? 'postgres://marsa:marsa@localhost:5433/marsa_test';
+export const E2E_PASSWORD = 'e2e-demo-password-2026';
+export const MAILPIT_URL = process.env.MAILPIT_URL ?? 'http://localhost:8025';

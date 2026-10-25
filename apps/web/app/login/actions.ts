@@ -1,0 +1,98 @@
+'use server';
+
+import { asSystem, forTenant, writeAudit, writeSystemAudit } from '@marsa/db';
+import { currentTraceId } from '@marsa/observability';
+import { AuthError, CredentialsSignin } from 'next-auth';
+import { z } from 'zod';
+import { signIn, signOut } from '@/auth';
+import { safeNextPath } from '@/lib/auth-policy';
+import { stopImpersonation } from '@/lib/impersonation';
+import { db, env } from '@/lib/server';
+import { getSignedInUser } from '@/lib/session';
+
+export interface LoginState {
+  error: string | null;
+  email: string;
+}
+
+const LoginInput = z.object({
+  email: z.string().trim().email('Enter a valid email address.'),
+  password: z.string().min(1, 'Enter your password.'),
+  next: z.string().optional(),
+});
+
+const MESSAGES: Record<string, string> = {
+  invalid: "That email and password don't match. Check them and try again.",
+  locked: 'Too many attempts with this email. Wait 15 minutes, then try again.',
+};
+
+export async function loginAction(_previous: LoginState, formData: FormData): Promise<LoginState> {
+  const parsed = LoginInput.safeParse({
+    email: formData.get('email'),
+    password: formData.get('password'),
+    next: formData.get('next') ?? undefined,
+  });
+  const email = String(formData.get('email') ?? '');
+  if (!parsed.success)
+    return { error: parsed.error.issues[0]?.message ?? 'Enter your email and password.', email };
+  try {
+    await signIn('credentials', {
+      email: parsed.data.email,
+      password: parsed.data.password,
+      redirectTo: safeNextPath(parsed.data.next),
+    });
+  } catch (err) {
+    if (err instanceof CredentialsSignin) return { error: MESSAGES[err.code] ?? MESSAGES.invalid!, email };
+    if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
+    throw err; // the redirect after a successful sign-in
+  }
+  return { error: null, email };
+}
+
+export async function microsoftLoginAction(formData: FormData) {
+  await signIn('microsoft-entra-id', { redirectTo: safeNextPath(String(formData.get('next') ?? '')) });
+}
+
+/** Demo environments only: one click signs in as Faisal (09-demo §1.2). The password comes from env. */
+export async function demoLoginAction() {
+  const e = env();
+  if (e.APP_ENV !== 'demo' || !e.DEMO_PASSWORD)
+    throw new Error('Demo sign-in is only available in the demo environment');
+  await signIn('credentials', {
+    email: 'faisal@khaleejcargo.ae',
+    password: e.DEMO_PASSWORD,
+    redirectTo: '/app',
+  });
+}
+
+export async function signOutAction() {
+  const user = await getSignedInUser();
+  if (user) {
+    const traceId = currentTraceId();
+    if (user.tenantId) {
+      await writeAudit(
+        forTenant(db(), {
+          tenantId: user.tenantId,
+          traceId,
+          actor: { type: 'user', userId: user.id, role: user.role },
+        }),
+        {
+          action: 'auth.logout',
+          summary: `${user.name} signed out`,
+          subjectType: 'user',
+          subjectId: user.id,
+        },
+      );
+    } else {
+      await writeSystemAudit(asSystem(db(), traceId), {
+        tenantId: null,
+        actorType: 'operator',
+        actorUserId: user.id,
+        action: 'auth.logout',
+        summary: `${user.name} signed out`,
+      });
+    }
+  }
+  await stopImpersonation();
+  await signOut({ redirectTo: '/login' });
+}

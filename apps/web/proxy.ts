@@ -1,17 +1,36 @@
 import { acceptTraceId } from '@marsa/core/trace';
-import { NextResponse, type NextRequest } from 'next/server';
+import NextAuth from 'next-auth';
+import { NextResponse } from 'next/server';
+import { authConfig } from './auth.config';
 
 export const TRACE_COOKIE = 'mr_trace';
 
-// Every request gets a traceId (07-observability §1.2): our own client code may pass a valid one in
-// `x-trace-id`; otherwise a new ULID is created. It is forwarded to the app and returned to the browser.
-// The same id goes into a short-lived, non-sensitive cookie so the client error boundary can show the
-// `MR-XXXX-XXXX` reference of the request that failed (07-observability §1.3).
-export function proxy(request: NextRequest) {
+const { auth } = NextAuth(authConfig);
+
+// Runs before every page and API request:
+// - assigns the traceId (07 §1.2) and the mr_trace cookie for the client error reference (B10);
+// - refreshes the sliding session (Auth.js re-issues the cookie when the JWT callback touches it);
+// - sends signed-out visitors of /app and /ops to the sign-in page. The full per-request user check
+//   (active, role, tenant, session version) happens on the server in lib/session.ts.
+export const proxy = auth((request) => {
   const traceId = acceptTraceId(request.headers.get('x-trace-id'));
-  const headers = new Headers(request.headers);
-  headers.set('x-trace-id', traceId);
-  const response = NextResponse.next({ request: { headers } });
+  const { pathname, search } = request.nextUrl;
+  const protectedPath =
+    pathname === '/app' ||
+    pathname.startsWith('/app/') ||
+    pathname === '/ops' ||
+    pathname.startsWith('/ops/');
+
+  let response: NextResponse;
+  if (protectedPath && !request.auth) {
+    const login = new URL('/login', request.nextUrl);
+    login.searchParams.set('next', `${pathname}${search}`);
+    response = NextResponse.redirect(login);
+  } else {
+    const headers = new Headers(request.headers);
+    headers.set('x-trace-id', traceId);
+    response = NextResponse.next({ request: { headers } });
+  }
   response.headers.set('x-trace-id', traceId);
   response.cookies.set(TRACE_COOKIE, traceId, {
     path: '/',
@@ -21,7 +40,7 @@ export function proxy(request: NextRequest) {
     maxAge: 60 * 60,
   });
   return response;
-}
+});
 
 export const config = {
   matcher: ['/((?!_next/static|_next/image|favicon.ico|fonts/).*)'],

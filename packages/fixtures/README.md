@@ -1,5 +1,8 @@
 # @marsa/fixtures
 
-Synthetic documents (PDF, XLSX, emails, WhatsApp payloads) generated from structured data with known expected values, the golden evaluation sets, the demo identity and scenarios, and recorded AI responses for offline mode (`recordings/`) (09-demo §2).
+Synthetic data for the demo, tests and evaluations (09-demo §2):
 
-Built from milestone M3 (recordings) and M5 (generators) onward.
+- `src/demo/identity.ts`: the fictional demo company, its users, organizations and the fixed-point shipments. The one file to edit if a demo name collides with a real company.
+- From M3/M5: recorded AI responses for offline mode (`recordings/`), document and email generators with known expected values, and golden evaluation sets.
+
+Data only: depends on `@marsa/core` for enum types.
