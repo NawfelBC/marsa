@@ -22,7 +22,8 @@ export interface OutboundEmail {
 }
 
 export interface IntegrationError {
-  kind: 'not_configured' | 'rejected' | 'unavailable' | 'refused_demo';
+  /** `cursor_expired`: a mail delta cursor the provider no longer knows; the sync starts over. */
+  kind: 'not_configured' | 'rejected' | 'unavailable' | 'refused_demo' | 'cursor_expired';
   message: string;
   retryable: boolean;
 }

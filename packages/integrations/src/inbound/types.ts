@@ -1,0 +1,74 @@
+import type { Result } from '@marsa/core/result';
+import type { IntegrationError } from '../outbound/types';
+
+// Inbound mail (04 §8 EmailAdapter, read side): what a mailbox reader returns, the same for Microsoft
+// Graph, Gmail and the demo inbox, so ingestion and the Operations Coordinator never know the provider.
+
+export interface InboundAttachment {
+  /** The provider's attachment id, to fetch the bytes when they are not inline in the listing. */
+  id: string | null;
+  filename: string;
+  contentType: string;
+  sizeBytes: number;
+  isInline: boolean;
+  contentId: string | null;
+  bytes: Uint8Array | null;
+}
+
+export interface InboundEmail {
+  externalId: string;
+  internetMessageId: string | null;
+  /** Graph conversationId / Gmail threadId. */
+  threadExternalId: string | null;
+  from: { address: string | null; name: string | null };
+  to: string[];
+  cc: string[];
+  subject: string | null;
+  bodyText: string | null;
+  bodyHtml: string | null;
+  receivedAt: Date;
+  headers: Record<string, string>;
+  attachments: InboundAttachment[];
+  /** The provider's raw message (MIME or JSON), kept in storage for audits and re-processing. */
+  raw: { contentType: string; extension: 'eml' | 'json'; bytes: Uint8Array } | null;
+}
+
+export interface MailboxPage {
+  messages: InboundEmail[];
+  /** Stored only after the page is committed (02 §3.1 step 1). */
+  nextCursor: string;
+  /** More pages are waiting: the job runs again at once. */
+  more: boolean;
+}
+
+export interface MailboxReader {
+  readonly adapter: string;
+  listNewMessages(cursor: string | null): Promise<Result<MailboxPage, IntegrationError>>;
+  getAttachment(
+    messageExternalId: string,
+    attachmentId: string,
+  ): Promise<Result<Uint8Array, IntegrationError>>;
+}
+
+/** The headers the rules read (02 §3.1 steps 2 and 4); everything else stays in the raw message. */
+export const KEPT_HEADERS = [
+  'message-id',
+  'in-reply-to',
+  'references',
+  'auto-submitted',
+  'x-autoreply',
+  'x-autorespond',
+  'precedence',
+  'list-unsubscribe',
+] as const;
+
+export function keptHeaders(all: Array<{ name: string; value: string }>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const h of all) {
+    const name = h.name.toLowerCase();
+    if ((KEPT_HEADERS as readonly string[]).includes(name) && out[name] === undefined) {
+      out[name] = h.value.slice(0, 2000);
+    }
+  }
+  return out;
+}

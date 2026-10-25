@@ -26,33 +26,62 @@ export interface InboundMessageInput {
   rawStorageKey: string | null;
 }
 
+/** An attachment already put in storage, under a key derived from the message and the file, so a retried sync puts the same key. */
+export interface StoredAttachment {
+  storageKey: string;
+  filename: string;
+  mimeType: string;
+  sizeBytes: number;
+  sha256: string;
+}
+
 /**
- * Stores an inbound message once (unique on tenant, connection, external id: webhook and polling may
- * both deliver it, 02 §3.1 edge case 1). `created` is false for a repeat.
+ * Stores an inbound message once, with its attachments in the same transaction (unique on tenant,
+ * connection, external id: webhook and polling may both deliver it, 02 §3.1 edge case 1). `created` is
+ * false for a repeat, whose attachments are not written again.
  */
 export async function storeInbound(
   scope: TenantDb,
   input: InboundMessageInput,
+  attachments: StoredAttachment[] = [],
 ): Promise<{ id: string; created: boolean }> {
-  const [row] = await unwrap(scope)
-    .insert(messages)
-    .values({ ...input, tenantId: scope.tenantId, direction: 'inbound', status: 'new' })
-    .onConflictDoNothing({ target: [messages.tenantId, messages.connectionId, messages.externalId] })
-    .returning({ id: messages.id });
-  if (row) return { id: row.id, created: true };
-  const [existing] = await unwrap(scope)
-    .select({ id: messages.id })
-    .from(messages)
-    .where(
-      tenantWhere(
-        scope,
-        messages.tenantId,
-        eq(messages.connectionId, input.connectionId),
-        eq(messages.externalId, input.externalId),
-      ),
-    )
-    .limit(1);
-  return { id: existing!.id, created: false };
+  return inTransaction(scope, async (tx) => {
+    const [row] = await unwrap(tx)
+      .insert(messages)
+      .values({ ...input, tenantId: tx.tenantId, direction: 'inbound', status: 'new' })
+      .onConflictDoNothing({ target: [messages.tenantId, messages.connectionId, messages.externalId] })
+      .returning({ id: messages.id });
+    if (row) {
+      if (attachments.length > 0) {
+        await unwrap(tx)
+          .insert(files)
+          .values(
+            attachments.map((a) => ({
+              ...a,
+              tenantId: tx.tenantId,
+              messageId: row.id,
+              source: input.channel === 'whatsapp' ? ('whatsapp' as const) : ('email_attachment' as const),
+            })),
+          )
+          // A key already written belongs to this message from an earlier, interrupted attempt.
+          .onConflictDoNothing({ target: files.storageKey });
+      }
+      return { id: row.id, created: true };
+    }
+    const [existing] = await unwrap(tx)
+      .select({ id: messages.id })
+      .from(messages)
+      .where(
+        tenantWhere(
+          tx,
+          messages.tenantId,
+          eq(messages.connectionId, input.connectionId),
+          eq(messages.externalId, input.externalId),
+        ),
+      )
+      .limit(1);
+    return { id: existing!.id, created: false };
+  });
 }
 
 export async function attachFile(
@@ -382,4 +411,19 @@ export async function linkManually(
     });
     return true;
   });
+}
+
+/** How a sync batch turned out: emails linked and distinct shipments touched (the feed entry). */
+export async function batchOutcome(
+  scope: TenantDb,
+  messageIds: string[],
+): Promise<{ linked: number; shipments: number }> {
+  if (messageIds.length === 0) return { linked: 0, shipments: 0 };
+  const rows = await unwrap(scope)
+    .select({ shipmentId: messages.shipmentId })
+    .from(messages)
+    .where(
+      tenantWhere(scope, messages.tenantId, inArray(messages.id, messageIds), isNotNull(messages.shipmentId)),
+    );
+  return { linked: rows.length, shipments: new Set(rows.map((r) => r.shipmentId)).size };
 }

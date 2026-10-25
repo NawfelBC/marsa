@@ -14,15 +14,20 @@
     "test:integration": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
-    "@marsa/core": "workspace:*",
-    "@marsa/observability": "workspace:*",
-    "@marsa/db": "workspace:*",
     "@marsa/ai": "workspace:*",
-    "nodemailer": "8.0.11"
+    "@marsa/core": "workspace:*",
+    "@marsa/db": "workspace:*",
+    "@marsa/observability": "workspace:*",
+    "mailparser": "3.9.38",
+    "nodemailer": "8.0.11",
+    "sanitize-html": "2.18.0"
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
+    "@types/mailparser": "3.9.0",
     "@types/nodemailer": "8.0.2",
+    "@types/sanitize-html": "2.16.2",
+    "drizzle-orm": "0.45.4",
     "msw": "3.0.2",
     "vitest": "5.0.5"
   }

@@ -625,6 +625,11 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.inboxRepo.needsReview(b.scope)).map((m) => m.id)).not.toContain(messageId);
       expect((await repos.inboxRepo.needsReview(a.scope)).map((m) => m.id)).toContain(messageId);
     },
+    batchOutcome: async () => {
+      const { messageId } = await aInbound();
+      expect(await repos.inboxRepo.batchOutcome(b.scope, [messageId])).toEqual({ linked: 0, shipments: 0 });
+      expect(await repos.inboxRepo.batchOutcome(a.scope, [messageId])).toEqual({ linked: 1, shipments: 1 });
+    },
     linkManually: async () => {
       const { messageId } = await aInbound('needs_review');
       expect(
@@ -640,6 +645,90 @@ const CASES: Record<string, Record<string, Case>> = {
         .from(shipmentEvents)
         .where(eq(shipmentEvents.messageId, messageId));
       expect(events).toEqual([]);
+    },
+  },
+  mailSyncRepo: {
+    activeMailboxes: async () => {
+      const { mailboxId } = await aMailbox();
+      // cross-tenant by design (the cron): every row carries its own tenant.
+      const rows = await repos.mailSyncRepo.activeMailboxes(asSystem(db));
+      expect(rows.find((r) => r.mailboxId === mailboxId)?.tenantId).toBe(a.id);
+    },
+    mailboxBySubscription: async () => {
+      const { mailboxId, subscriptionId } = await aMailbox();
+      expect(await repos.mailSyncRepo.mailboxBySubscription(asSystem(db), subscriptionId)).toMatchObject({
+        mailboxId,
+        tenantId: a.id,
+      });
+    },
+    mailboxesToRenew: async () => {
+      const { mailboxId } = await aMailbox();
+      const rows = await repos.mailSyncRepo.mailboxesToRenew(asSystem(db), new Date(Date.now() + 86_400_000));
+      expect(rows.find((r) => r.mailboxId === mailboxId)?.tenantId).toBe(a.id);
+    },
+    mailboxForSync: async () => {
+      const { mailboxId } = await aMailbox();
+      expect(await repos.mailSyncRepo.mailboxForSync(b.scope, mailboxId)).toBeNull();
+      expect((await repos.mailSyncRepo.mailboxForSync(a.scope, mailboxId))?.mailbox.id).toBe(mailboxId);
+    },
+    saveSyncResult: async () => {
+      const { mailboxId } = await aMailbox();
+      await repos.mailSyncRepo.saveSyncResult(b.scope, mailboxId, { cursor: 'b', at: new Date() });
+      expect((await repos.mailSyncRepo.mailboxForSync(a.scope, mailboxId))?.mailbox.syncCursor).toBeNull();
+    },
+    markSyncError: async () => {
+      const { mailboxId, connectionId } = await aMailbox();
+      expect(
+        await repos.mailSyncRepo.markSyncError(b.scope, mailboxId, {
+          message: 'x',
+          connectionBroken: true,
+          at: new Date(),
+        }),
+      ).toEqual({ newlyBroken: false, connectionName: null });
+      const [conn] = await unwrap(db).select().from(connections).where(eq(connections.id, connectionId));
+      expect(conn!.status).toBe('connected');
+    },
+    resetCursor: async () => {
+      const { mailboxId } = await aMailbox();
+      await repos.mailSyncRepo.saveSyncResult(a.scope, mailboxId, { cursor: 'a', at: new Date() });
+      await repos.mailSyncRepo.resetCursor(b.scope, mailboxId);
+      expect((await repos.mailSyncRepo.mailboxForSync(a.scope, mailboxId))?.mailbox.syncCursor).toBe('a');
+    },
+    saveSubscription: async () => {
+      const { mailboxId, subscriptionId } = await aMailbox();
+      await repos.mailSyncRepo.saveSubscription(b.scope, mailboxId, {
+        subscriptionId: null,
+        expiresAt: null,
+      });
+      expect((await repos.mailSyncRepo.mailboxForSync(a.scope, mailboxId))?.mailbox.subscriptionId).toBe(
+        subscriptionId,
+      );
+    },
+    listMailConnections: async () => {
+      const { connectionId } = await aMailbox();
+      expect((await repos.mailSyncRepo.listMailConnections(b.scope)).map((c) => c.id)).not.toContain(
+        connectionId,
+      );
+    },
+    connectMicrosoft: async () => {
+      await repos.mailSyncRepo.connectMicrosoft(b.scope, {
+        directoryId: 'dir-b',
+        displayName: 'B 365',
+        at: new Date(),
+      });
+      const ofA = await repos.mailSyncRepo.listMailConnections(a.scope);
+      expect(ofA.every((c) => c.displayName !== 'B 365')).toBe(true);
+    },
+    addMailbox: async () => {
+      const address = `shared-${newTraceId()}@x.test`;
+      await repos.mailSyncRepo.addMailbox(b.scope, { kind: 'outlook', address, purpose: 'quotes' });
+      const ofA = await repos.mailSyncRepo.listMailConnections(a.scope);
+      expect(ofA.flatMap((c) => c.mailboxes).some((m) => m.address === address)).toBe(false);
+    },
+    setMailboxActive: async () => {
+      const { mailboxId } = await aMailbox();
+      expect(await repos.mailSyncRepo.setMailboxActive(b.scope, mailboxId, false)).toBe(false);
+      expect((await repos.mailSyncRepo.mailboxForSync(a.scope, mailboxId))?.mailbox.isActive).toBe(true);
     },
   },
   messagesRepo: {
@@ -972,6 +1061,30 @@ const TOP_LEVEL: Record<string, Case> = {
 
 /** Root exports that take no tenant scope (handles, auth, passwords, system jobs). */
 
+/** An Outlook connection of tenant A with one subscribed mailbox. */
+async function aMailbox() {
+  const [conn] = await unwrap(db)
+    .insert(connections)
+    .values({
+      tenantId: a.id,
+      kind: 'outlook',
+      status: 'connected',
+      displayName: 'A Outlook',
+      config: { directoryId: 'dir-a' },
+    })
+    .returning({ id: connections.id });
+  const [box] = await unwrap(db)
+    .insert(mailboxes)
+    .values({
+      tenantId: a.id,
+      connectionId: conn!.id,
+      address: `ops-${newTraceId()}@a.test`,
+      subscriptionId: `sub-${newTraceId()}`,
+    })
+    .returning({ id: mailboxes.id, subscriptionId: mailboxes.subscriptionId });
+  return { connectionId: conn!.id, mailboxId: box!.id, subscriptionId: box!.subscriptionId! };
+}
+
 /** An inbound message of tenant A, linked to A's shipment, in thread `conv-a`. */
 async function aInbound(status: 'needs_review' | 'processed' = 'processed') {
   const [conn] = await unwrap(db)
@@ -1030,6 +1143,7 @@ const NOT_TENANT_SCOPED = [
 const TENANT_SCOPED = [
   'approvalContextRepo',
   'inboxRepo',
+  'mailSyncRepo',
   'aiCallsRepo',
   'memoryRepo',
   'messagesRepo',

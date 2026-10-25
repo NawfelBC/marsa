@@ -10,7 +10,7 @@ import { isHealthy, startHealthServer, type HealthState } from './health';
 import type { Env } from '@marsa/core/env';
 import { opsThresholds, type DeepPartial, type OpsThresholds } from '@marsa/core/ops/alerts';
 import { createAiRuntime } from '@marsa/ai';
-import { createNotifier, createStorage } from '@marsa/integrations';
+import { createNotifier, createStorage, graphTokenProvider } from '@marsa/integrations';
 import { JOBS, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload } from './job-runner';
@@ -23,6 +23,14 @@ import {
   RECOVER_JOB,
 } from './jobs/approvals-housekeeping';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
+import {
+  BATCH_JOB,
+  batchSummaryJob,
+  mailSyncJob,
+  RENEW_JOB,
+  subscriptionsRenewJob,
+  SYNC_JOB,
+} from './jobs/mail-sync';
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 
 export interface WorkerOptions {
@@ -139,6 +147,46 @@ export function createWorker(options: WorkerOptions): Worker {
               );
             },
           }),
+        );
+        const mail = {
+          db,
+          system,
+          storage: createStorage(env),
+          notifier,
+          clock,
+          log,
+          env,
+          graphTokens: graphTokenProvider(env, () => clock.now()),
+          send: async (
+            name: JobName,
+            payload: Record<string, unknown>,
+            options: { singletonKey?: string; singletonSeconds?: number; startAfterSeconds?: number } = {},
+          ) => {
+            await boss.send(name, payload, {
+              ...queuePolicy(name),
+              singletonKey: options.singletonKey,
+              singletonSeconds: options.singletonSeconds,
+              startAfter: options.startAfterSeconds,
+            });
+          },
+        };
+        handlers[SYNC_JOB] = wrapHandler(
+          SYNC_JOB,
+          { log, system },
+          { retryLimit: JOBS[SYNC_JOB].retryLimit },
+          mailSyncJob(mail),
+        );
+        handlers[RENEW_JOB] = wrapHandler(
+          RENEW_JOB,
+          { log, system },
+          { retryLimit: JOBS[RENEW_JOB].retryLimit },
+          subscriptionsRenewJob(mail),
+        );
+        handlers[BATCH_JOB] = wrapHandler(
+          BATCH_JOB,
+          { log, system },
+          { retryLimit: JOBS[BATCH_JOB].retryLimit, recordSuccess: false },
+          batchSummaryJob(mail),
         );
         handlers[MESSAGE_JOB] = wrapHandler(
           MESSAGE_JOB,
