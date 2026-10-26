@@ -535,3 +535,6 @@ Format: date · decision · reason · how to reverse.
   - **Service worker:** `public/sw.js` caches nothing, because screens show live data and decisions. When a page request fails offline it serves `offline.html`. It registers in production builds only.
   - **Installability check:** Lighthouse no longer has a PWA category, so the gate's "installable" is checked with Chrome's own `Page.getInstallabilityErrors`, which must be empty (`e2e/m12.spec.ts`).
   - **Phone polish:** `e2e/m12-phone.spec.ts` opens every client screen at 360 px and fails on anything outside the screen (screen-reader-only text excepted). All screens passed on the first run, so no layout changes were needed.
+- **B84 (2026-10-26, M12 leftovers).**
+  - **Customers left out of automatic reminders:** customers flagged "no automatic reminders" are listed in the weekly and monthly report, with what they owe overdue today, so a person follows them up (02 §3.11 edge case). The list uses `excludedFromReminders` in core and shows whenever the Credit Controller is in the package. The demo flags Golden Sands Textiles as a key account.
+  - **`pnpm demo:screenshots`:** builds the app, records the milestone screenshots (`RECORD_SCREENSHOTS`), and saves every designed screen of `design/README.md` next to its mockup, at 1440 and 390, in `docs/screenshots/compare/` (mockup left, Marsa right).

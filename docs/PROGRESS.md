@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M12** (task 8 next). M0–M11 complete.
+- **Current milestone:** **M12** (task 9: gate and review ritual). M0–M11 complete.
 - **Last verified state:** M11 complete (see the M11 log, B70–B76): every check green, 176 e2e tests at both widths, `seed:verify` passes with the knowledge sources.
-- **Next concrete step:** M12 task 8: customers excluded from automatic reminders in the weekly report, and `pnpm demo:screenshots` storing the comparison screenshots; then task 9 (gate and review ritual).
+- **Next concrete step:** M12 task 9: run every check, re-read the M12 spec sections, run the independent reviewer on the M12 diff, compare `docs/screenshots/compare/`, write the M12 log.
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
 
@@ -21,7 +21,7 @@ Gate (11-milestones.md): every screen in `design/README.md` implemented and matc
 | 5 | Outlook add-in: manifest, `/addin/outlook` task pane per the mockup (Office.js reads the open email; classification, linked shipment, draft; approve / insert into the reply), sign-in in the pane, `docs/OUTLOOK_ADDIN.md` | `apps/web`, docs | e2e of the pane with a fake Office host | done (B81): manifest route, `/addin/outlook` pane, sign-in dialog page and token (D24, `lib/addin-token-core.ts` tests, `lib/addin-auth.ts`), `/api/addin/{message,approve,insert,escalate,process}`, `addinRepo` + `approvalsRepo.escalateApproval`/`asCopy` (tenancy cases), frame headers for `/addin/*`, icons script, seeded Internet message ids, `docs/OUTLOOK_ADDIN.md`; e2e with a stand-in Office.js (Q-1194, insert, escalate, unknown email, token refused). Live sideload in Outlook on the web: Needs Nawfel |
 | 6 | Landing page `/` per both mockups, the data-location copy (D29), contact links configurable | `apps/web` | e2e 1440/390 | done (B82): `/` from the mockup markup with responsive `l-*` CSS, 02's copy corrections, `SITE_*` contacts, OG image; e2e at 1440/390/360 (anchors, CTAs, menu, overflow, axe); screenshots compared with both mockups |
 | 7 | PWA manifest and icons; a mobile polish pass on every screen at 390 and 360 | `apps/web`, `packages/ui` | e2e at 360, Lighthouse | done (B83): manifest, service worker with an offline page, icons; Chrome installability errors empty (e2e); every client screen at 360 px without overflow (`e2e/m12-phone.spec.ts`) |
-| 8 | Leftovers from M11: customers excluded from automatic reminders listed in the weekly report; `pnpm demo:screenshots` storing the comparison screenshots | `packages/crew`, scripts | integration | todo |
+| 8 | Leftovers from M11: customers excluded from automatic reminders listed in the weekly report; `pnpm demo:screenshots` storing the comparison screenshots | `packages/crew`, scripts | integration | done (B84): `excludedFromReminders` (core test) and the report card (e2e 1440/390); `pnpm demo:screenshots` with side-by-side images in `docs/screenshots/compare/` (25 images) |
 | 9 | Gate verification and review ritual | | | todo |
 
 ## M11 plan — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer

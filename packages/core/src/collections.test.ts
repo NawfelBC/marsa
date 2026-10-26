@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  excludedFromReminders,
   overdueInvoices,
   reminderPlan,
   statementTotals,
@@ -182,5 +183,59 @@ describe('statement totals', () => {
         last: { step: 'final', at: new Date('2026-10-26T06:00:00Z') },
       }),
     ).toEqual({ action: 'none', reason: 'too_soon' });
+  });
+});
+
+describe('customers kept out of automatic reminders (listed in the report)', () => {
+  const inv = (
+    id: string,
+    dueDate: string,
+    balanceMinor: number,
+    currency = 'AED',
+    status: 'open' | 'disputed' = 'open',
+  ) => ({
+    id,
+    number: id,
+    dueDate,
+    currency,
+    totalMinor: balanceMinor,
+    balanceMinor,
+    status,
+  });
+  it('lists only flagged customers with something overdue, per currency, largest first', () => {
+    const today = '2026-10-27';
+    expect(
+      excludedFromReminders(
+        [
+          {
+            name: 'Golden Sands',
+            noAutoReminders: true,
+            invoices: [
+              inv('a', '2026-10-01', 300_000),
+              inv('b', '2026-10-10', 200_000),
+              inv('c', '2026-10-05', 50_000, 'USD'),
+            ],
+          },
+          {
+            name: 'Key but paid up',
+            noAutoReminders: true,
+            invoices: [inv('d', '2026-11-30', 100_000), inv('e', '2026-10-01', 90_000, 'AED', 'disputed')],
+          },
+          { name: 'Reminded', noAutoReminders: false, invoices: [inv('f', '2026-10-01', 999_000)] },
+          { name: 'Small', noAutoReminders: true, invoices: [inv('g', '2026-10-20', 10_000)] },
+        ],
+        today,
+      ),
+    ).toEqual([
+      {
+        name: 'Golden Sands',
+        invoices: 3,
+        overdue: [
+          { currency: 'AED', minor: 500_000 },
+          { currency: 'USD', minor: 50_000 },
+        ],
+      },
+      { name: 'Small', invoices: 1, overdue: [{ currency: 'AED', minor: 10_000 }] },
+    ]);
   });
 });

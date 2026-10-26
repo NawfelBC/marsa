@@ -99,7 +99,11 @@ export interface DemoOrganization {
   trn?: string;
   paymentTermsDays?: number;
   preferredLanguage?: 'en' | 'ar';
-  flags?: { requiresCertificateOfOrigin?: boolean; requiresLegalisedDocs?: boolean };
+  flags?: {
+    requiresCertificateOfOrigin?: boolean;
+    requiresLegalisedDocs?: boolean;
+    noAutoReminders?: boolean;
+  };
   tags?: string[];
   contacts?: Array<{
     name: string;

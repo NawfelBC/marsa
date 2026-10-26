@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { expect, test, type Page } from '@playwright/test';
-import { eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M12: the Crew page and crew member pages on the demo company (09 §1.5 Crew), at 1440 and 390.
@@ -595,5 +595,67 @@ test.describe('Installable app (M12)', () => {
     };
     expect(installabilityErrors.map((e) => e.errorId)).toEqual([]);
     expect((await page.request.get('/offline.html')).status()).toBe(200);
+  });
+});
+
+test.describe('Reports: customers left out of automatic reminders (M12)', () => {
+  test('a key customer with overdue invoices is listed for a person to follow up', async ({ page }) => {
+    const db = testDb();
+    let owner = '';
+    try {
+      const raw = rawDb(db);
+      const t = await createTestTenant(db, { name: 'Falaj Freight', package: 'full' });
+      owner = (await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password }))
+        .email;
+      const [org] = await raw
+        .insert(schema.organizations)
+        .values({
+          tenantId: t.id,
+          name: 'Golden Sands Textiles',
+          nameNormalized: 'golden sands textiles',
+          kind: 'customer',
+          roles: ['customer'],
+          flags: { noAutoReminders: true },
+        })
+        .returning({ id: schema.organizations.id });
+      await raw.insert(schema.customerInvoices).values({
+        tenantId: t.id,
+        customerId: org!.id,
+        number: 'INV-77001',
+        issueDate: '2026-09-01',
+        dueDate: '2026-10-01',
+        currency: 'AED',
+        totalMinor: 1_250_000,
+        balanceMinor: 1_250_000,
+      });
+      // The week's figures, as the demo's latest weekly report has them.
+      const [demoReport] = await raw
+        .select({
+          metrics: schema.reports.metrics,
+          start: schema.reports.periodStart,
+          end: schema.reports.periodEnd,
+        })
+        .from(schema.reports)
+        .innerJoin(schema.tenants, eq(schema.tenants.id, schema.reports.tenantId))
+        .where(and(eq(schema.tenants.isDemo, true), eq(schema.reports.periodKind, 'week')))
+        .orderBy(desc(schema.reports.periodStart))
+        .limit(1);
+      await raw.insert(schema.reports).values({
+        tenantId: t.id,
+        periodKind: 'week',
+        periodStart: demoReport!.start,
+        periodEnd: demoReport!.end,
+        metrics: demoReport!.metrics,
+      });
+    } finally {
+      await db.close();
+    }
+    await signedIn(page, owner, '/app/reports', password);
+    const m = main(page);
+    await expect(m.getByRole('heading', { name: 'Not reminded automatically' })).toBeVisible();
+    await expect(m).toContainText('Golden Sands Textiles');
+    await expect(m).toContainText('AED 12,500 overdue on 1 invoice');
+    await noSideScroll(page);
+    await axe(page);
   });
 });
