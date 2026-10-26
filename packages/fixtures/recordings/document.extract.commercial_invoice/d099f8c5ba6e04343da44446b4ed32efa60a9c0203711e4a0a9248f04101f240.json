@@ -1,0 +1,306 @@
+{
+  "promptKey": "document.extract.commercial_invoice",
+  "promptVersion": 1,
+  "key": "d099f8c5ba6e04343da44446b4ed32efa60a9c0203711e4a0a9248f04101f240",
+  "inputPreview": "{\"docType\":\"commercial_invoice\",\"emailContext\":{\"sender\":\"logistics@gulfsteelworks.ae\",\"subject\":\"KCS-10336 documents: draft B/L, packing list, invoice\"},\"expectedRefs\":[\"KCS-10336\",\"KCS10336\",\"HLCU7736100\"],\"pageRange\":[3,3]}",
+  "response": {
+    "data": {
+      "invoiceNumber": {
+        "value": "GSW-INV-2234",
+        "confidence": 0.98,
+        "source": {
+          "quote": "GSW-INV-2234",
+          "page": 3
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-26",
+        "confidence": 0.98,
+        "source": {
+          "quote": "26-OCT-2026",
+          "page": 3
+        }
+      },
+      "seller": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 3
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 3
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "buyer": {
+        "name": {
+          "value": "Dammam Steel Fabricators",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Dammam Steel Fabricators",
+            "page": 3
+          }
+        },
+        "address": {
+          "value": "2nd Industrial City, Dammam",
+          "confidence": 0.95,
+          "source": {
+            "quote": "2nd Industrial City, Dammam",
+            "page": 3
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.95,
+          "source": {
+            "quote": "SA",
+            "page": 3
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Dammam Steel Fabricators",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Dammam Steel Fabricators",
+            "page": 3
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "AL RIFFA 044W",
+        "confidence": 0.95,
+        "source": {
+          "quote": "AL RIFFA 044W",
+          "page": 3
+        }
+      },
+      "portOfLoading": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 3
+        }
+      },
+      "portOfDischarge": {
+        "value": "Dammam, Saudi Arabia",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dammam, Saudi Arabia",
+          "page": 3
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.98,
+        "source": {
+          "quote": "USD",
+          "page": 3
+        }
+      },
+      "incoterm": {
+        "value": "FOB",
+        "confidence": 0.98,
+        "source": {
+          "quote": "FOB",
+          "page": 3
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Steel beams HEA 300, 12 m",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Steel beams HEA 300, 12 m",
+              "page": 3
+            }
+          },
+          "hsCode": {
+            "value": "7216.33",
+            "confidence": 0.98,
+            "source": {
+              "quote": "7216.33",
+              "page": 3
+            }
+          },
+          "quantity": {
+            "value": 12,
+            "confidence": 0.98,
+            "source": {
+              "quote": "12",
+              "page": 3
+            }
+          },
+          "unit": {
+            "value": "pieces",
+            "confidence": 0.98,
+            "source": {
+              "quote": "pieces",
+              "page": 3
+            }
+          },
+          "unitPrice": {
+            "value": 3150,
+            "confidence": 0.98,
+            "source": {
+              "quote": "3,150.00",
+              "page": 3
+            }
+          },
+          "amount": {
+            "value": 37800,
+            "confidence": 0.98,
+            "source": {
+              "quote": "37,800.00",
+              "page": 3
+            }
+          },
+          "countryOfOrigin": {
+            "value": "AE",
+            "confidence": 0.98,
+            "source": {
+              "quote": "AE",
+              "page": 3
+            }
+          }
+        }
+      ],
+      "subtotal": {
+        "value": 37800,
+        "confidence": 0.98,
+        "source": {
+          "quote": "37,800.00",
+          "page": 3
+        }
+      },
+      "freight": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "insurance": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 37800,
+        "confidence": 0.98,
+        "source": {
+          "quote": "37,800.00",
+          "page": 3
+        }
+      },
+      "packagesTotal": {
+        "value": 12,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Packages: 12",
+          "page": 3
+        }
+      },
+      "grossWeightKg": {
+        "value": 45600,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Gross weight: 45,600.0 kg",
+          "page": 3
+        }
+      },
+      "netWeightKg": {
+        "value": 45380,
+        "confidence": 0.98,
+        "source": {
+          "quote": "Net weight: 45,380.0 kg",
+          "page": 3
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"invoiceNumber\": {\n    \"value\": \"GSW-INV-2234\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"GSW-INV-2234\",\n      \"page\": 3\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-26\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"26-OCT-2026\",\n      \"page\": 3\n    }\n  },\n  \"seller\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 3\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 3\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"buyer\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 3\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\",\n        \"page\": 3\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 3\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 3\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"AL RIFFA 044W\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"AL RIFFA 044W\",\n      \"page\": 3\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 3\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Dammam, Saudi Arabia\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dammam, Saudi Arabia\",\n      \"page\": 3\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": 3\n    }\n  },\n  \"incoterm\": {\n    \"value\": \"FOB\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"FOB\",\n      \"page\": 3\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Steel beams HEA 300, 12 m\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Steel beams HEA 300, 12 m\",\n          \"page\": 3\n        }\n      },\n      \"hsCode\": {\n        \"value\": \"7216.33\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"7216.33\",\n          \"page\": 3\n        }\n      },\n      \"quantity\": {\n        \"value\": 12,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"12\",\n          \"page\": 3\n        }\n      },\n      \"unit\": {\n        \"value\": \"pieces\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"pieces\",\n          \"page\": 3\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 3150.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"3,150.00\",\n          \"page\": 3\n        }\n      },\n      \"amount\": {\n        \"value\": 37800.0,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"37,800.00\",\n          \"page\": 3\n        }\n      },\n      \"countryOfOrigin\": {\n        \"value\": \"AE\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"AE\",\n          \"page\": 3\n        }\n      }\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 37800.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"37,800.00\",\n      \"page\": 3\n    }\n  },\n  \"freight\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"insurance\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 37800.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"37,800.00\",\n      \"page\": 3\n    }\n  },\n  \"packagesTotal\": {\n    \"value\": 12,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Packages: 12\",\n      \"page\": 3\n    }\n  },\n  \"grossWeightKg\": {\n    \"value\": 45600.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Gross weight: 45,600.0 kg\",\n      \"page\": 3\n    }\n  },\n  \"netWeightKg\": {\n    \"value\": 45380.0,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Net weight: 45,380.0 kg\",\n      \"page\": 3\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2681,
+    "outputTokens": 2032,
+    "thinkingTokens": 1895
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T16:03:28.579Z",
+  "latencyMs": 34140,
+  "input": {
+    "docType": "commercial_invoice",
+    "emailContext": {
+      "sender": "logistics@gulfsteelworks.ae",
+      "subject": "KCS-10336 documents: draft B/L, packing list, invoice"
+    },
+    "expectedRefs": ["KCS-10336", "KCS10336", "HLCU7736100"],
+    "pageRange": [3, 3]
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

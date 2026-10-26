@@ -1,0 +1,69 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "93393041f17fa9fd8233647989794802f683487bb38e8d9719b292690aa4347d",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"KCS-10336 documents.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":135201}],\"bodyText\":\"Dear team, Please find the draft B/L, packing list and commercial invoice for KCS-10336 (booking HLCU7736100), steel beams to Dammam. Best regards, Rajesh Menon Gulf Steel Works LLC\",\"",
+  "response": {
+    "data": {
+      "classification": "document_submission",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "job_ref",
+          "value": "KCS-10336",
+          "quote": "KCS-10336"
+        },
+        {
+          "kind": "booking",
+          "value": "HLCU7736100",
+          "quote": "HLCU7736100"
+        }
+      ],
+      "summary": "Rajesh Menon submitted draft B/L, packing list, and commercial invoice for job KCS-10336.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10336\",\n      \"quote\": \"KCS-10336\"\n    },\n    {\n      \"kind\": \"booking\",\n      \"value\": \"HLCU7736100\",\n      \"quote\": \"HLCU7736100\"\n    }\n  ],\n  \"summary\": \"Rajesh Menon submitted draft B/L, packing list, and commercial invoice for job KCS-10336.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1211,
+    "outputTokens": 191
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:02:02.587Z",
+  "latencyMs": 2406,
+  "input": {
+    "attachments": [
+      {
+        "filename": "KCS-10336 documents.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 135201
+      }
+    ],
+    "bodyText": "Dear team, Please find the draft B/L, packing list and commercial invoice for KCS-10336 (booking HLCU7736100), steel beams to Dammam. Best regards, Rajesh Menon Gulf Steel Works LLC",
+    "channel": "email",
+    "from": {
+      "address": "logistics@gulfsteelworks.ae",
+      "name": "Rajesh Menon"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "job_ref",
+        "value": "KCS10336"
+      },
+      {
+        "kind": "container",
+        "value": "HLCU7736100"
+      },
+      {
+        "kind": "booking",
+        "value": "HLCU7736100"
+      }
+    ],
+    "subject": "KCS-10336 documents: draft B/L, packing list, invoice"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,61 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "461e57a3686acc027fc28965d009d2e2fb24b692a03eba665f45d596db1f1c26",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"INV-20977.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":40679}],\"bodyText\":\"Dear Sir, Please find attached our invoice INV-20977 for job KCS-10291. Regards, Accounts Gulf Line Haulage\",\"channel\":\"email\",\"from\":{\"address\":\"billing@gulflinehaulage.ae\",\"name\":\"Gulf Line Hau",
+  "response": {
+    "data": {
+      "classification": "supplier_invoice",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "INV-20977",
+          "quote": "Invoice INV-20977 - KCS-10291"
+        },
+        {
+          "kind": "job_ref",
+          "value": "KCS-10291",
+          "quote": "Invoice INV-20977 - KCS-10291"
+        }
+      ],
+      "summary": "Gulf Line Haulage sent invoice INV-20977 for job KCS-10291.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"supplier_invoice\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"INV-20977\",\n      \"quote\": \"Invoice INV-20977 - KCS-10291\"\n    },\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10291\",\n      \"quote\": \"Invoice INV-20977 - KCS-10291\"\n    }\n  ],\n  \"summary\": \"Gulf Line Haulage sent invoice INV-20977 for job KCS-10291.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1126,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:01:21.762Z",
+  "latencyMs": 1735,
+  "input": {
+    "attachments": [
+      {
+        "filename": "INV-20977.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 40679
+      }
+    ],
+    "bodyText": "Dear Sir, Please find attached our invoice INV-20977 for job KCS-10291. Regards, Accounts Gulf Line Haulage",
+    "channel": "email",
+    "from": {
+      "address": "billing@gulflinehaulage.ae",
+      "name": "Gulf Line Haulage"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [
+      {
+        "kind": "job_ref",
+        "value": "KCS10291"
+      }
+    ],
+    "subject": "Invoice INV-20977 - KCS-10291"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "036593234cb6c845869ab95971c483b8c07fd23b15d683f063daad6a7566e91c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,280\",\"number\":\"Q-1177\",\"route\":\"Air freight Frankfurt → Dubai\",\"sent\":\"on {{weekday}}\",\"validUntil\":nu",
+  "response": {
+    "data": {
+      "subject": "Follow-up: Quote Q-1177 Air freight Frankfurt → Dubai",
+      "body": "Dear Mr. Daniel Costa,\n\nI am following up on quote Q-1177 for Air freight Frankfurt → Dubai sent on Tuesday. Please let us know whether you would like to book Option A: AED 11,280.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date was not provided in the input, so it was omitted."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1177 Air freight Frankfurt → Dubai\",\n  \"body\": \"Dear Mr. Daniel Costa,\\n\\nI am following up on quote Q-1177 for Air freight Frankfurt → Dubai sent on Tuesday. Please let us know whether you would like to book Option A: AED 11,280.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date was not provided in the input, so it was omitted.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 936,
+    "outputTokens": 123
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:34.388Z",
+  "latencyMs": 1186,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Daniel Costa",
+      "language": "en",
+      "name": "Horizon Foods"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 11,280",
+      "number": "Q-1177",
+      "route": "Air freight Frankfurt → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

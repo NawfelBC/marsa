@@ -1,0 +1,81 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "d853b30a8c69f95ef1b2f7af0559bc0e5a697350b9e452405d9ab76d659f5dd7",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"arrived {{day-3}}\",\"lastEvent\":\"Update from the customer linked ({{day-2}})\",\"missingFromCustomer\":[],\"ref\":\"KCS-10298\",\"route\":\"Jebel Ali → Dammam\",\"stage\":\"arrived\"},{\"eta",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.99,
+      "reply": "Good morning Daniel, your shipment KCS-10301 (Santos → Jebel Ali) is in transit, with an ETA of Monday 2 November.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": ["KCS-10301"],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"Good morning Daniel, your shipment KCS-10301 (Santos → Jebel Ali) is in transit, with an ETA of Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1583,
+    "outputTokens": 121
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:04:02.367Z",
+  "latencyMs": 1719,
+  "input": {
+    "customer": {
+      "contactName": "Daniel Costa",
+      "language": "en",
+      "name": "Horizon Foods",
+      "verified": true
+    },
+    "customerShipments": [
+      {
+        "eta": "arrived {{day-3}}",
+        "lastEvent": "Update from the customer linked ({{day-2}})",
+        "missingFromCustomer": [],
+        "ref": "KCS-10298",
+        "route": "Jebel Ali → Dammam",
+        "stage": "arrived"
+      },
+      {
+        "eta": "ETA {{day+0}}",
+        "lastEvent": "Update from the customer linked ({{day-3}})",
+        "missingFromCustomer": [],
+        "ref": "KCS-10360",
+        "route": "Busan → Jebel Ali",
+        "stage": "in transit"
+      },
+      {
+        "eta": "ETA {{day+6}}",
+        "lastEvent": "Arrival notice from Maersk linked ({{day+0}})",
+        "missingFromCustomer": [],
+        "ref": "KCS-10301",
+        "route": "Santos → Jebel Ali",
+        "stage": "in transit"
+      }
+    ],
+    "faq": [
+      "Office hours: {{weekday}} to {{weekday}}, 08:00 to 18:00 Dubai time; closed on UAE public holidays",
+      "Address: Office 1204, JAFZA One, Jebel Ali Free Zone, Dubai",
+      "Documents for an import: commercial invoice, packing list, bill of lading or air waybill, and a certificate of origin when the goods need one",
+      "Quotes are sent the same working day; send origin, destination, weight, dimensions and the cargo ready date"
+    ],
+    "handoverContact": null,
+    "instantPriceLanes": [],
+    "message": "Hi, where is my reefer container from Santos?",
+    "outsideOfficeHours": false,
+    "recentConversation": [
+      {
+        "from": "customer",
+        "text": "The truck was late again yesterday. I need to speak to someone today."
+      },
+      {
+        "from": "us",
+        "text": "Thank you for your message. A colleague will get back to you shortly."
+      }
+    ]
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

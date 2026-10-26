@@ -1,0 +1,271 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "c8ccc38940caf5616a8dc2b2a26fcdf9eba77d3476dc8f9807cd15347f7f0571",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":{\"sender\":\"logistics@gulfsteelworks.ae\",\"subject\":\"KCS-10336 documents: draft B/L, packing list, invoice\"},\"expectedRefs\":[\"KCS-10336\",\"KCS10336\",\"HLCU7736100\"],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "HLCU7736100",
+        "confidence": 0.99,
+        "source": {
+          "quote": "HLCU7736100",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "master",
+        "confidence": 0.98,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT\nHapag-Lloyd",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "Hapag-Lloyd",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hapag-Lloyd",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai",
+          "confidence": 0.98,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Dammam Steel Fabricators",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Dammam Steel Fabricators",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "2nd Industrial City, Dammam",
+          "confidence": 0.98,
+          "source": {
+            "quote": "2nd Industrial City, Dammam",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Dammam Steel Fabricators",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Dammam Steel Fabricators",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "2nd Industrial City, Dammam",
+          "confidence": 0.98,
+          "source": {
+            "quote": "2nd Industrial City, Dammam",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "SA",
+          "confidence": 0.99,
+          "source": {
+            "quote": "SA",
+            "page": 1
+          }
+        }
+      },
+      "vessel": {
+        "value": "AL RIFFA",
+        "confidence": 0.98,
+        "source": {
+          "quote": "AL RIFFA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "044W",
+        "confidence": 0.98,
+        "source": {
+          "quote": "044W",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Jebel Ali, United Arab Emirates",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Jebel Ali, United Arab Emirates",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Dammam, Saudi Arabia",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Dammam, Saudi Arabia",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "packagesTotal": {
+        "value": 12,
+        "confidence": 0.99,
+        "source": {
+          "quote": "12",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "PIECES",
+        "confidence": 0.95,
+        "source": {
+          "quote": "PIECES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 46500,
+        "confidence": 0.98,
+        "source": {
+          "quote": "46.500,000 kg",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 61.2,
+        "confidence": 0.98,
+        "source": {
+          "quote": "61.200 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "12 PIECES STEEL BEAMS (BREAKBULK)\nHS CODE: 7216.33",
+        "confidence": 0.98,
+        "source": {
+          "quote": "12 PIECES STEEL BEAMS (BREAKBULK)\nHS CODE: 7216.33",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "7216.33",
+          "confidence": 0.99,
+          "source": {
+            "quote": "7216.33",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "prepaid",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT PREPAID",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-27",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai, 27/10/2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-11-03",
+        "confidence": 0.98,
+        "source": {
+          "quote": "03/11/2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 3,
+        "confidence": 0.99,
+        "source": {
+          "quote": "THREE (3)",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU7736100\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU7736100\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\\nHapag-Lloyd\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"AL RIFFA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"AL RIFFA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"044W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"044W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Dammam, Saudi Arabia\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dammam, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"packagesTotal\": {\n    \"value\": 12,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"12\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"PIECES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"PIECES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 46500,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"46.500,000 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 61.2,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"61.200 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"12 PIECES STEEL BEAMS (BREAKBULK)\\nHS CODE: 7216.33\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"12 PIECES STEEL BEAMS (BREAKBULK)\\nHS CODE: 7216.33\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"7216.33\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"7216.33\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai, 27/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-11-03\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"03/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2711,
+    "outputTokens": 1859,
+    "thinkingTokens": 1958
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T16:02:34.100Z",
+  "latencyMs": 27934,
+  "input": {
+    "docType": "bill_of_lading",
+    "emailContext": {
+      "sender": "logistics@gulfsteelworks.ae",
+      "subject": "KCS-10336 documents: draft B/L, packing list, invoice"
+    },
+    "expectedRefs": ["KCS-10336", "KCS10336", "HLCU7736100"],
+    "pageRange": [1, 1]
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

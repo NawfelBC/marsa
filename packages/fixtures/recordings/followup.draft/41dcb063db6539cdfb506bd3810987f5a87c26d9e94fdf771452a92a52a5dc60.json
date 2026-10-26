@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "41dcb063db6539cdfb506bd3810987f5a87c26d9e94fdf771452a92a52a5dc60",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Fatima Noor\",\"language\":\"en\",\"name\":\"Golden Sands Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 7,152\",\"number\":\"Q-1186\",\"route\":\"Air freight Frankfurt → Dubai\",\"sent\":\"on {{weekday}}\",\"validUnt",
+  "response": {
+    "data": {
+      "subject": "Follow-up: Quote Q-1186 Air freight Frankfurt → Dubai",
+      "body": "Dear Fatima Noor,\n\nI am following up on quote Q-1186 for Air freight Frankfurt → Dubai sent on Tuesday, featuring Option A: AED 7,152. Please let us know whether you would like to book this option.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown and not mentioned in the input, so it was omitted from the message."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1186 Air freight Frankfurt → Dubai\",\n  \"body\": \"Dear Fatima Noor,\\n\\nI am following up on quote Q-1186 for Air freight Frankfurt → Dubai sent on Tuesday, featuring Option A: AED 7,152. Please let us know whether you would like to book this option.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown and not mentioned in the input, so it was omitted from the message.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 916,
+    "outputTokens": 129
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:49.174Z",
+  "latencyMs": 1971,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Fatima Noor",
+      "language": "en",
+      "name": "Golden Sands Textiles"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 7,152",
+      "number": "Q-1186",
+      "route": "Air freight Frankfurt → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

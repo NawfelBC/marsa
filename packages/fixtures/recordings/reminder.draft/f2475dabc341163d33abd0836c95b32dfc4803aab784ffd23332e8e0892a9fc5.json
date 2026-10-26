@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "f2475dabc341163d33abd0836c95b32dfc4803aab784ffd23332e8e0892a9fc5",
+  "inputPreview": "{\"contact\":{\"name\":\"Dr. Huda Khalil\"},\"customer\":{\"name\":\"Emirates Medical Devices\"},\"invoices\":[{\"balance\":\"AED 14,180.00\",\"currency\":\"AED\",\"daysOverdue\":36,\"dueDate\":\"{{day-34}}\",\"issueDate\":\"{{day-79}}\",\"number\":\"KCS-INV-26166\"},{\"balance\":\"AED 4,270.00\",\"currency\":\"AED\",\"daysOverdue\":9,\"dueDate\"",
+  "response": {
+    "data": {
+      "subject": "Emirates Medical Devices - overdue invoices",
+      "body": "Dear Dr. Huda Khalil,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices.\n\nHere are the details:\n- Invoice KCS-INV-26166, due date 23 September 2026, days overdue 36, balance AED 14,180.00\n- Invoice KCS-INV-26266, due date 20 October 2026, days overdue 9, balance AED 4,270.00\nTotal overdue: AED 18,450.00.\n\nThe statement of account is attached.\n\nKindly arrange payment or a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Emirates Medical Devices - overdue invoices\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices.\\n\\nHere are the details:\\n- Invoice KCS-INV-26166, due date 23 September 2026, days overdue 36, balance AED 14,180.00\\n- Invoice KCS-INV-26266, due date 20 October 2026, days overdue 9, balance AED 4,270.00\\nTotal overdue: AED 18,450.00.\\n\\nThe statement of account is attached.\\n\\nKindly arrange payment or a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 891,
+    "outputTokens": 206
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:46.536Z",
+  "latencyMs": 1505,
+  "input": {
+    "contact": {
+      "name": "Dr. Huda Khalil"
+    },
+    "customer": {
+      "name": "Emirates Medical Devices"
+    },
+    "invoices": [
+      {
+        "balance": "AED 14,180.00",
+        "currency": "AED",
+        "daysOverdue": 36,
+        "dueDate": "{{day-34}}",
+        "issueDate": "{{day-79}}",
+        "number": "KCS-INV-26166"
+      },
+      {
+        "balance": "AED 4,270.00",
+        "currency": "AED",
+        "daysOverdue": 9,
+        "dueDate": "{{day-7}}",
+        "issueDate": "{{day-52}}",
+        "number": "KCS-INV-26266"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 18,450.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -56,7 +56,7 @@
           "header": "Est. annual volume (containers)",
           "field": "volume",
           "band": null,
-          "confidence": 0.98
+          "confidence": 0.95
         },
         {
           "index": 7,
@@ -77,7 +77,7 @@
           "header": "Free days at destination",
           "field": "ignore",
           "band": null,
-          "confidence": 0.9
+          "confidence": 0.85
         },
         {
           "index": 10,
@@ -98,15 +98,299 @@
         "price": 7,
         "transit": 8
       },
-      "notes": "Rows 0 and 1 contain merged title and tender instruction banners; column 4 is a blank spacer column; column 9 requests destination free days."
+      "notes": "Column index 4 is an empty column separating Destination and Equipment. Header rows 0 and 1 contain title and quotation instruction banners."
     },
-    "rawText": "{\n  \"sheet\": \"Sea Freight 2027\",\n  \"headerRow\": 2,\n  \"dataStartRow\": 3,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Lane ID\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Origin City\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Origin Country\",\n      \"field\": \"origin_country\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Destination\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 4,\n      \"header\": \"\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Equipment\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Est. annual volume (containers)\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Your rate USD\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Transit days\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 9,\n      \"header\": \"Free days at destination\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.9\n    },\n    {\n      \"index\": 10,\n      \"header\": \"Comments\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 11,\n      \"header\": \"Annual value USD\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 7,\n    \"transit\": 8\n  },\n  \"notes\": \"Rows 0 and 1 contain merged title and tender instruction banners; column 4 is a blank spacer column; column 9 requests destination free days.\"\n}"
+    "rawText": "{\n  \"sheet\": \"Sea Freight 2027\",\n  \"headerRow\": 2,\n  \"dataStartRow\": 3,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Lane ID\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Origin City\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Origin Country\",\n      \"field\": \"origin_country\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Destination\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 4,\n      \"header\": \"\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Equipment\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Est. annual volume (containers)\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Your rate USD\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Transit days\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 9,\n      \"header\": \"Free days at destination\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.85\n    },\n    {\n      \"index\": 10,\n      \"header\": \"Comments\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 11,\n      \"header\": \"Annual value USD\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 7,\n    \"transit\": 8\n  },\n  \"notes\": \"Column index 4 is an empty column separating Destination and Equipment. Header rows 0 and 1 contain title and quotation instruction banners.\"\n}"
   },
   "usage": {
     "inputTokens": 2881,
-    "outputTokens": 696,
-    "thinkingTokens": 1414
+    "outputTokens": 693,
+    "thinkingTokens": 1138
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T05:06:34.274Z"
+  "recordedAt": "2026-10-26T16:05:58.144Z",
+  "latencyMs": 15998,
+  "input": {
+    "customerName": "Al Fajr Building Materials",
+    "sheets": [
+      {
+        "name": "Sea Freight 2027",
+        "rows": [
+          [
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027",
+            "Al Fajr Building Materials - Annual Sea Freight Tender 2027"
+          ],
+          [
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti",
+            "Please quote all-in ocean freight per container to the desti"
+          ],
+          [
+            "Lane ID",
+            "Origin City",
+            "Origin Country",
+            "Destination",
+            "",
+            "Equipment",
+            "Est. annual volume (containers)",
+            "Your rate USD",
+            "Transit days",
+            "Free days at destination",
+            "Comments",
+            "Annual value USD"
+          ],
+          [
+            "L001",
+            "Shanghai",
+            "China",
+            "Jebel Ali",
+            "",
+            "20'GP",
+            "4",
+            "",
+            "",
+            "",
+            "Tiles",
+            "[object Object]"
+          ],
+          [
+            "L002",
+            "Shanghai",
+            "China",
+            "JEA",
+            "",
+            "40 DV",
+            "11",
+            "",
+            "",
+            "",
+            "Sanitary ware",
+            "[object Object]"
+          ],
+          [
+            "L003",
+            "Shanghai",
+            "China",
+            "Jabal Ali",
+            "",
+            "40' HC",
+            "18",
+            "",
+            "",
+            "",
+            "Steel rebar",
+            "[object Object]"
+          ],
+          [
+            "L004",
+            "Ningbo",
+            "China",
+            "Jebel Ali, Dubai",
+            "",
+            "20'GP",
+            "25",
+            "",
+            "",
+            "",
+            "Marble slabs",
+            "[object Object]"
+          ],
+          ["L005", "Ningbo", "China", "Jebel Ali", "", "40 DV", "32", "", "", "", "Glass", "[object Object]"],
+          [
+            "L006",
+            "Ningbo",
+            "China",
+            "JEA",
+            "",
+            "40' HC",
+            "39",
+            "",
+            "",
+            "",
+            "Cement additives",
+            "[object Object]"
+          ],
+          ["L007", "Shekou", "China", "Jabal Ali", "", "20'GP", "46", "", "", "", "", "[object Object]"],
+          [
+            "L008",
+            "Shekou",
+            "China",
+            "Jebel Ali, Dubai",
+            "",
+            "40 DV",
+            "7",
+            "",
+            "",
+            "",
+            "Tiles",
+            "[object Object]"
+          ],
+          [
+            "L009",
+            "Shekou",
+            "China",
+            "Jebel Ali",
+            "",
+            "40' HC",
+            "14",
+            "",
+            "",
+            "",
+            "Sanitary ware",
+            "[object Object]"
+          ],
+          [
+            "L010",
+            "Qingdao",
+            "China",
+            "JEA",
+            "",
+            "20'GP",
+            "21",
+            "",
+            "",
+            "",
+            "Steel rebar",
+            "[object Object]"
+          ],
+          [
+            "L011",
+            "Qingdao",
+            "China",
+            "Jabal Ali",
+            "",
+            "40 DV",
+            "28",
+            "",
+            "",
+            "",
+            "Marble slabs",
+            "[object Object]"
+          ],
+          [
+            "L012",
+            "Qingdao",
+            "China",
+            "Jebel Ali, Dubai",
+            "",
+            "40' HC",
+            "35",
+            "",
+            "",
+            "",
+            "Glass",
+            "[object Object]"
+          ],
+          [
+            "L013",
+            "Tianjin Xingang",
+            "China",
+            "Jebel Ali",
+            "",
+            "20'GP",
+            "42",
+            "",
+            "",
+            "",
+            "Cement additives",
+            "[object Object]"
+          ],
+          ["L014", "Tianjin Xingang", "China", "JEA", "", "40 DV", "49", "", "", "", "", "[object Object]"],
+          [
+            "L015",
+            "Tianjin Xingang",
+            "China",
+            "Jabal Ali",
+            "",
+            "40' HC",
+            "10",
+            "",
+            "",
+            "",
+            "Tiles",
+            "[object Object]"
+          ],
+          [
+            "L016",
+            "Xiamen",
+            "China",
+            "Jebel Ali, Dubai",
+            "",
+            "20'GP",
+            "17",
+            "",
+            "",
+            "",
+            "Sanitary ware",
+            "[object Object]"
+          ],
+          [
+            "L017",
+            "Xiamen",
+            "China",
+            "Jebel Ali",
+            "",
+            "40 DV",
+            "24",
+            "",
+            "",
+            "",
+            "Steel rebar",
+            "[object Object]"
+          ],
+          [
+            "L018",
+            "Xiamen",
+            "China",
+            "JEA",
+            "",
+            "40' HC",
+            "31",
+            "",
+            "",
+            "",
+            "Marble slabs",
+            "[object Object]"
+          ],
+          ["L019", "Busan", "Korea", "Jabal Ali", "", "20'GP", "38", "", "", "", "Glass", "[object Object]"],
+          [
+            "L020",
+            "Busan",
+            "Korea",
+            "Jebel Ali, Dubai",
+            "",
+            "40 DV",
+            "45",
+            "",
+            "",
+            "",
+            "Cement additives",
+            "[object Object]"
+          ],
+          ["L021", "Busan", "Korea", "Jebel Ali", "", "40' HC", "6", "", "", "", "", "[object Object]"],
+          ["L022", "Singapore", "Singapore", "JEA", "", "20'GP", "13", "", "", "", "Tiles", "[object Object]"]
+        ]
+      }
+    ]
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
 }

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "50bc6eb105abde9724d6a2d365956d7c26630f6612dc8a3435fdd2f23dd5f04e",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Tariq Hussain\",\"language\":\"en\",\"name\":\"Arabian Building Supplies\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 8,191\",\"number\":\"Q-1192\",\"route\":\"Air freight Dubai → Almaty\",\"sent\":\"on {{weekday}}\",\"valid",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1192",
+      "body": "Dear Mr. Tariq Hussain,\n\nI am following up on our quote Q-1192 for Air freight Dubai → Almaty sent on Tuesday. Would you like to book Option A: AED 8,191?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1192\",\n  \"body\": \"Dear Mr. Tariq Hussain,\\n\\nI am following up on our quote Q-1192 for Air freight Dubai → Almaty sent on Tuesday. Would you like to book Option A: AED 8,191?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 940,
+    "outputTokens": 100
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:07:02.070Z",
+  "latencyMs": 1117,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Tariq Hussain",
+      "language": "en",
+      "name": "Arabian Building Supplies"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 8,191",
+      "number": "Q-1192",
+      "route": "Air freight Dubai → Almaty",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

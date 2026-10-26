@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "73c00683d004422f6c58413f86975086ccd93ff017c8b023eaddf74b2c04f851",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Elena Petrova\",\"language\":\"en\",\"name\":\"Delta Home Appliances\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,970\",\"number\":\"Q-1187\",\"route\":\"Road freight Jebel Ali → Muscat\",\"sent\":\"on {{weekday}}\",\"vali",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1187",
+      "body": "Dear Elena Petrova,\n\nI am following up on quote Q-1187 for Road freight Jebel Ali → Muscat sent on Tuesday. Please let us know whether you would like to book option Option A: AED 2,970.\n\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date is unknown from the input."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1187\",\n  \"body\": \"Dear Elena Petrova,\\n\\nI am following up on quote Q-1187 for Road freight Jebel Ali → Muscat sent on Tuesday. Please let us know whether you would like to book option Option A: AED 2,970.\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is unknown from the input.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 918,
+    "outputTokens": 108
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:50.625Z",
+  "latencyMs": 1106,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Elena Petrova",
+      "language": "en",
+      "name": "Delta Home Appliances"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 2,970",
+      "number": "Q-1187",
+      "route": "Road freight Jebel Ali → Muscat",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

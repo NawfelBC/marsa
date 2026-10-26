@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "b1732064d8d840b9ee2d5cdcb615ec8ee8b6b6b1214429e743744f94c686f5ac",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Sami Nasser\",\"language\":\"en\",\"name\":\"Jumeirah Interiors\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 10,810\",\"number\":\"Q-1193\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva\",\"sent\":\"on {{weekday}}\",\"vali",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1193",
+      "body": "Dear Sami Nasser,\n\nJust following up on our quote Q-1193 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday.\n\nPlease let us know whether you would like to book Option A: AED 10,810.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date is missing from the input, so it could not be included."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1193\",\n  \"body\": \"Dear Sami Nasser,\\n\\nJust following up on our quote Q-1193 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday.\\n\\nPlease let us know whether you would like to book Option A: AED 10,810.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is missing from the input, so it could not be included.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 923,
+    "outputTokens": 123
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:07:03.557Z",
+  "latencyMs": 1153,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Sami Nasser",
+      "language": "en",
+      "name": "Jumeirah Interiors"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 10,810",
+      "number": "Q-1193",
+      "route": "Sea freight Jebel Ali → Nhava Sheva",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

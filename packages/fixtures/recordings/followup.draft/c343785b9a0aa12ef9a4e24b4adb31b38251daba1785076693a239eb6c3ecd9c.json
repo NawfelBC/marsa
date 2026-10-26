@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "c343785b9a0aa12ef9a4e24b4adb31b38251daba1785076693a239eb6c3ecd9c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Zainab Qureshi\",\"language\":\"en\",\"name\":\"Al Barsha Spices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 1,481\",\"number\":\"Q-1099\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"validUntil\"",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai",
+      "body": "Dear Zainab Qureshi,\n\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481, valid until Monday 2 November. Would you like to book this option?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481, valid until Monday 2 November. Would you like to book this option?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 113
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:19.670Z",
+  "latencyMs": 1660,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Zainab Qureshi",
+      "language": "en",
+      "name": "Al Barsha Spices"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 1,481",
+      "number": "Q-1099",
+      "route": "Air freight Shenzhen → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": "{{day+6}}"
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

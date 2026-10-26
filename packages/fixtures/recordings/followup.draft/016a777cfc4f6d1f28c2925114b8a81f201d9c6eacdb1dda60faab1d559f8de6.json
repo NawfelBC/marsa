@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "016a777cfc4f6d1f28c2925114b8a81f201d9c6eacdb1dda60faab1d559f8de6",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Salma Rashid\",\"language\":\"en\",\"name\":\"Pearl Gulf Perfumes\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 7,756\",\"number\":\"Q-1176\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva\",\"sent\":\"on {{weekday}}\",\"val",
+  "response": {
+    "data": {
+      "subject": "Following up on quote Q-1176",
+      "body": "Dear Salma Rashid,\n\nJust checking whether you had a chance to look at our quote Q-1176 for the Sea freight Jebel Ali → Nhava Sheva route sent on Tuesday. Option A is AED 7,756. Would you like to book this option?\n\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown, so it was omitted."
+    },
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1176\",\n  \"body\": \"Dear Salma Rashid,\\n\\nJust checking whether you had a chance to look at our quote Q-1176 for the Sea freight Jebel Ali → Nhava Sheva route sent on Tuesday. Option A is AED 7,756. Would you like to book this option?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown, so it was omitted.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 118
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:30.704Z",
+  "latencyMs": 1158,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Salma Rashid",
+      "language": "en",
+      "name": "Pearl Gulf Perfumes"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 7,756",
+      "number": "Q-1176",
+      "route": "Sea freight Jebel Ali → Nhava Sheva",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

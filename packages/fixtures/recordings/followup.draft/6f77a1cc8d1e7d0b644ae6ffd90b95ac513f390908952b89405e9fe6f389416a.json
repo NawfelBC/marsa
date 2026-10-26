@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "6f77a1cc8d1e7d0b644ae6ffd90b95ac513f390908952b89405e9fe6f389416a",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Noura Al Ali\",\"language\":\"en\",\"name\":\"Oryx Industrial Equipment\"},\"followupNumber\":2,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 893\",\"number\":\"Q-1091\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUntil\"",
+  "response": {
+    "data": {
+      "subject": "Following up on quote Q-1091",
+      "body": "Dear Noura Al Ali,\n\nI am following up on quote Q-1091 for LCL Jebel Ali → Mombasa. If the shipment moved to a later date, let us know and we will keep the rate for you, or we can look at another option if needed. Is there anything holding you back?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1091\",\n  \"body\": \"Dear Noura Al Ali,\\n\\nI am following up on quote Q-1091 for LCL Jebel Ali → Mombasa. If the shipment moved to a later date, let us know and we will keep the rate for you, or we can look at another option if needed. Is there anything holding you back?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 117
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:14.685Z",
+  "latencyMs": 1392,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Noura Al Ali",
+      "language": "en",
+      "name": "Oryx Industrial Equipment"
+    },
+    "followupNumber": 2,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 893",
+      "number": "Q-1091",
+      "route": "LCL Jebel Ali → Mombasa",
+      "sent": "on {{weekday}}",
+      "validUntil": "{{day+3}}"
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

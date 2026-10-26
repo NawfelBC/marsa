@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "50b78b62cde04fb046a23de7e5a0ed6e33ddbc87820f462041870e035b3ed806",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Nadia Karimi\",\"language\":\"en\",\"name\":\"Desert Rose Cosmetics\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 3,140\",\"number\":\"Q-1100\",\"route\":\"Air freight Dubai → Almaty\",\"sent\":\"on {{weekday}}\",\"validUntil",
+  "response": {
+    "data": {
+      "subject": "Follow-up: Quote Q-1100",
+      "body": "Dear Nadia Karimi,\n\nI am following up on quote Q-1100 for Air freight Dubai → Almaty sent on Monday.\n\nThe option is valid until Monday 2 November. Would you like to book this shipment?\n\nSara Thomas\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1100\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nI am following up on quote Q-1100 for Air freight Dubai \\u2192 Almaty sent on Monday.\\n\\nThe option is valid until Monday 2 November. Would you like to book this shipment?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 102
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:17.676Z",
+  "latencyMs": 988,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Nadia Karimi",
+      "language": "en",
+      "name": "Desert Rose Cosmetics"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 3,140",
+      "number": "Q-1100",
+      "route": "Air freight Dubai → Almaty",
+      "sent": "on {{weekday}}",
+      "validUntil": "{{day+6}}"
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

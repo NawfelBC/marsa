@@ -33,5 +33,69 @@
     "outputTokens": 137
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T05:07:21.936Z"
+  "recordedAt": "2026-10-26T16:05:59.878Z",
+  "latencyMs": 1385,
+  "input": {
+    "items": [
+      {
+        "candidates": [
+          {
+            "code": "VNHPH",
+            "country": "VN",
+            "name": "Haiphong"
+          },
+          {
+            "code": "HKHKG",
+            "country": "HK",
+            "name": "Hong Kong"
+          }
+        ],
+        "countryHint": "VN",
+        "text": "Hai Phong"
+      },
+      {
+        "candidates": [
+          {
+            "code": "CNDLC",
+            "country": "CN",
+            "name": "Dalian"
+          },
+          {
+            "code": "CNSZX",
+            "country": "CN",
+            "name": "Shenzhen"
+          },
+          {
+            "code": "CNYTN",
+            "country": "CN",
+            "name": "Yantian"
+          },
+          {
+            "code": "TZDAR",
+            "country": "TZ",
+            "name": "Dar es Salaam"
+          }
+        ],
+        "countryHint": "CN",
+        "text": "Dalian"
+      },
+      {
+        "candidates": [
+          {
+            "code": "INMAA",
+            "country": "IN",
+            "name": "Chennai"
+          },
+          {
+            "code": "CNCTU",
+            "country": "CN",
+            "name": "Chengdu"
+          }
+        ],
+        "countryHint": "IN",
+        "text": "Chennai"
+      }
+    ]
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
 }
