@@ -6,7 +6,26 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** **M13** (plan next). M0–M12 complete.
 - **Last verified state:** M12 complete (see the M12 log, B77–B85). Every check is green: 200 e2e tests at 1440, 390 and 360, Lighthouse on the landing page at 96/100/100/100, and Chrome reporting no installability errors.
-- **Next concrete step:** M13: read its section in docs/11-milestones.md, write the M13 plan at the top of this file, and start with its first task.
+- **Next concrete step:** M13 task 1: demo reset and date shift on `/ops/demo` (09 §3.1–3.2).
+
+## M13 plan — Demo hardening, security, deployment, final QA
+
+Gate (11-milestones.md, final): everything below passes; this file ends with a final verification report; known limitations are listed honestly; the demo can be given without touching a terminal.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Demo reset and date shift (09 §3.1–3.2): "Reset to canonical state" with the anchor choice, seed:verify after, `pnpm demo:reset`, a `demo.reset` job; "Make it today" shifts every timestamp of the demo tenant without re-seeding | `packages/db`, `apps/web` ops, `apps/worker` | integration + e2e | todo |
+| 2 | Scenario framework (09 §3.3): definitions in `packages/fixtures/src/demo/scenarios/`, injection through the demo email inbox and the WhatsApp simulator webhook, status / elapsed / trace on `/ops/demo`, unique external ids per run | `packages/fixtures`, `packages/crew`, `apps/web`, `apps/worker` | integration | todo |
+| 3 | Scenarios 1–9 working live and recorded for offline mode (`pnpm fixtures:record`), with the ±30-day shifted replay test (D21) | `packages/fixtures`, recordings | integration (replay) | todo |
+| 4 | Live vs offline toggle (`tenants.ai_config.offline`, AI_OFFLINE_MODE), the operator's badge, offline latency | `packages/ai`, `apps/web` | integration + e2e | todo |
+| 5 | Other controls (09 §3.4, §3.8): advance time, clear outbox, pause / resume crew, the WhatsApp kiosk link | `apps/web`, `apps/worker`, `packages/db` | e2e | todo |
+| 6 | `pnpm demo:check` (09 §5 automated checks), `pnpm demo:local` (docker compose stack) | scripts | run | todo |
+| 7 | Performance pass (10 §6.1 budgets), N+1 check, indexes | `apps/web`, `packages/db` | perf script + e2e | todo |
+| 8 | Security pass (10 §6.4): authz matrix test for every action and route × role, file routes, webhook signatures, CSP + HSTS, rate limits, client-bundle secret scan, `pnpm audit --prod` | `apps/web`, CI | e2e + unit | todo |
+| 9 | Terraform for Azure UAE North, GitHub Actions deploy, migrations job, `docs/DEPLOY.md` (no real deploy: Needs Nawfel) | `infra/`, `.github/workflows` | `terraform validate` | todo |
+| 10 | Full eval run with live Gemini (report committed); final independent review of the whole product against 02 | evals, docs | `pnpm eval` | todo |
+| 11 | The 20-minute demo script end to end (Playwright walk) offline and live, desktop and phone; glitches fixed | `apps/web/e2e` | e2e | todo |
+| 12 | Final verification report, known limitations, `docs/DONE.md` | docs | | todo |
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
 
