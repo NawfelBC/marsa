@@ -7,6 +7,7 @@ import {
   Building2,
   ChartColumn,
   CircleHelp,
+  FileSpreadsheet,
   LogOut,
   MessageCircle,
   SlidersHorizontal,
@@ -59,6 +60,14 @@ export default async function MorePage() {
         <GroupedList>
           {isRoleInPackage('pricing_officer', tenant.package) ? (
             <Cell href="/app/quotes" icon={icon(Tag)} title="Quotes" desc="Drafts, sent and won" />
+          ) : null}
+          {isRoleInPackage('tender_analyst', tenant.package) ? (
+            <Cell
+              href="/app/tenders"
+              icon={icon(FileSpreadsheet)}
+              title="Tenders"
+              desc="Customer tenders, priced"
+            />
           ) : null}
           <Cell
             href="/app/customers"

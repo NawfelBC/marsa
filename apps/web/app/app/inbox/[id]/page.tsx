@@ -1,4 +1,6 @@
+import { isRoleInPackage } from '@marsa/core/crew';
 import { clockTime, shortDate } from '@marsa/core/metrics';
+import { canWorkTenders } from '@marsa/core/roles';
 import { inboxRepo, tenantsRepo } from '@marsa/db';
 import { sanitizeEmailHtml } from '@marsa/integrations';
 import { Card, CardHeader, Chip, PageHead, Stack } from '@marsa/ui';
@@ -8,6 +10,7 @@ import { z } from 'zod';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
+import { StartTenderButton } from '../../tenders/forms';
 import { DismissEmailButton, LinkEmailForm, RetryEmailButton } from './forms';
 
 export const metadata: Metadata = { title: 'Email' };
@@ -62,6 +65,7 @@ export default async function EmailPage({
   ]);
   if (!m) notFound();
   const timeZone = tenant.timezone;
+  const tenders = isRoleInPackage('tender_analyst', tenant.package) && canWorkTenders(user);
   const candidates = await inboxRepo.linkCandidates(scope, {
     organizationId: m.organizationId,
     since: new Date(now.getTime() - 90 * 86_400_000),
@@ -174,15 +178,28 @@ export default async function EmailPage({
                       titleAs="h3"
                     />
                     {m.attachments.map((a) => (
-                      <a
+                      <div
                         key={a.id}
-                        href={`/api/files/${a.id}`}
                         className="m-cluster"
-                        style={{ gap: 8, color: 'inherit' }}
+                        style={{ gap: 10, justifyContent: 'space-between' }}
                       >
-                        <span>{a.filename}</span>
-                        <span className="m-meta">{Math.max(1, Math.round(a.sizeBytes / 1024))} KB</span>
-                      </a>
+                        <a
+                          href={`/api/files/${a.id}`}
+                          className="m-cluster"
+                          style={{ gap: 8, color: 'inherit' }}
+                        >
+                          <span>{a.filename}</span>
+                          <span className="m-meta">{Math.max(1, Math.round(a.sizeBytes / 1024))} KB</span>
+                        </a>
+                        {/* A spreadsheet may be a customer's tender (02 §3.12): one click prices it. */}
+                        {tenders && /\.xlsx$/i.test(a.filename) ? (
+                          <StartTenderButton
+                            messageId={m.id}
+                            fileId={a.id}
+                            actingAs={user.operator ? user.name : null}
+                          />
+                        ) : null}
+                      </div>
                     ))}
                   </Stack>
                 </Card>

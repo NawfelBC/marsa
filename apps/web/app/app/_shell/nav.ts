@@ -1,7 +1,8 @@
 import type { Package } from '@marsa/core/crew';
 import { isRoleInPackage } from '@marsa/core/crew';
 
-export type NavKey = 'home' | 'approvals' | 'shipments' | 'quotes' | 'invoices' | 'crew' | 'reports' | 'more';
+export type NavKey =
+  'home' | 'approvals' | 'shipments' | 'quotes' | 'tenders' | 'invoices' | 'crew' | 'reports' | 'more';
 
 interface NavEntry {
   key: Exclude<NavKey, 'more'>;
@@ -16,6 +17,8 @@ const ENTRIES: NavEntry[] = [
   { key: 'approvals', label: 'Approvals', href: '/app/approvals' },
   { key: 'shipments', label: 'Shipments', href: '/app/shipments' },
   { key: 'quotes', label: 'Quotes', href: '/app/quotes', needs: 'pricing_officer' },
+  // The Full package's Tender Analyst (02 §3.12): absent from the Growth mockups' bar.
+  { key: 'tenders', label: 'Tenders', href: '/app/tenders', needs: 'tender_analyst' },
   { key: 'invoices', label: 'Invoices', href: '/app/invoices' },
   { key: 'crew', label: 'Crew', href: '/app/crew' },
   { key: 'reports', label: 'Reports', href: '/app/reports' },

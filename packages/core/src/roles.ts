@@ -36,6 +36,17 @@ export function canRecordQuoteOutcome(actor: Actor): boolean {
   return actor.role === 'owner' || actor.department === 'sales' || actor.department === 'management';
 }
 
+/** Work a tender (02 §3.12): upload, confirm the mapping, edit prices, send gaps, prepare the submission. */
+export function canWorkTenders(actor: Actor): boolean {
+  if (!isClientRole(actor.role)) return false;
+  return (
+    actor.role === 'owner' ||
+    actor.role === 'manager' ||
+    actor.department === 'sales' ||
+    actor.department === 'management'
+  );
+}
+
 /** The operator console (/ops) exists only for operators; everyone else gets a 404. */
 export function canUseOperatorConsole(role: Role): boolean {
   return role === 'operator';
