@@ -59,10 +59,16 @@ export default function HomePage() {
             </a>
           ))}
         </nav>
-        <a className="m-btn m-btn--primary l-header-cta" href="#visit">
-          <span className="l-d">Book a 20-minute visit</span>
-          <span className="l-m">Book a visit</span>
-        </a>
+        {/* Not in the mockup: the way in for client teams and operators (on the phone it sits in the menu). */}
+        <div className="l-header-actions">
+          <a className="m-btn m-btn--ghost l-d" href="/login">
+            Sign in
+          </a>
+          <a className="m-btn m-btn--primary l-header-cta" href="#visit">
+            <span className="l-d">Book a 20-minute visit</span>
+            <span className="l-m">Book a visit</span>
+          </a>
+        </div>
         {/* The phone's menu (landing-mobile mockup), without JavaScript. */}
         <details className="l-menu">
           <summary className="mm-ib" aria-label="Menu">
@@ -74,6 +80,9 @@ export default function HomePage() {
                 {label}
               </a>
             ))}
+            <a className="l-navlink" href="/login">
+              Sign in
+            </a>
           </nav>
         </details>
       </header>

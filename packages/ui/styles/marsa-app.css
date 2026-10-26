@@ -1788,6 +1788,11 @@ a.qp-card:hover {
   gap: 28px;
   flex-wrap: wrap;
 }
+.l-header-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .l-menu,
 .l-m {
   display: none;
