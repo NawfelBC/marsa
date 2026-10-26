@@ -11,9 +11,7 @@
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10288"
-      ],
+      "referencedShipmentRefs": ["KCS-10288"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.95,\n  \"reply\": \"Your Nairobi shipment (KCS-10288) is currently in customs clearance (arrived Mombasa on Friday 23 October, last event: Customs entry lodged on Monday 26 October). Please note that we are still missing the import permit from you.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10288\"\n  ],\n  \"notes\": null\n}"

@@ -11,10 +11,7 @@
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10301",
-        "KCS-10288"
-      ],
+      "referencedShipmentRefs": ["KCS-10301", "KCS-10288"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"You have two active shipments. KCS-10301 is in transit (ETA Monday 2 November), and KCS-10288 is in customs clearance (arrived Mombasa on Friday 23 October). Please note we are still missing the import permit for KCS-10288.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\",\n    \"KCS-10288\"\n  ],\n  \"notes\": null\n}"

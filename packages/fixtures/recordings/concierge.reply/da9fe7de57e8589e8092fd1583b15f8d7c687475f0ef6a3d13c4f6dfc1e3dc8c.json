@@ -11,9 +11,7 @@
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10301"
-      ],
+      "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"document_copy\",\n  \"confidence\": 0.95,\n  \"reply\": \"Hello Daniel, a colleague will send the copy shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
