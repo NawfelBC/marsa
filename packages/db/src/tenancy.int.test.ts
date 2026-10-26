@@ -4148,6 +4148,8 @@ const NOT_TENANT_SCOPED = [
   'retentionRepo',
   // The WhatsApp webhook finds the tenant from the business number.
   'whatsappSystemRepo',
+  // The operator console sets tenants up.
+  'tenantAdminRepo',
   'systemContext',
   'verifyPassword',
   'writeSystemAudit',

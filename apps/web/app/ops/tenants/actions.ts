@@ -1,0 +1,302 @@
+'use server';
+
+import { PACKAGES, CREW_ROLE_KEYS } from '@marsa/core/crew';
+import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
+import {
+  asOperator,
+  forTenant,
+  opsRepo,
+  systemContext,
+  tenantAdminRepo,
+  tenantsRepo,
+  usersRepo,
+} from '@marsa/db';
+import { encryptCredentials } from '@marsa/integrations';
+import { currentTraceId } from '@marsa/observability';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { sendInviteEmail } from '@/lib/invite-email';
+import { tracedAction } from '@/lib/request-context';
+import { clock, db, env } from '@/lib/server';
+import { requireOperator } from '@/lib/session';
+
+// Setting a client up and running it from the operator console (02 §2.17, 01 §6.6). Operators only; every
+// change is audited (tenantAdminRepo, updateSettings, setCrewMode); credentials are encrypted here and
+// never shown again.
+
+export interface OpsFormState {
+  error: string | null;
+  done?: string;
+}
+
+async function operatorFor(tenantId: unknown) {
+  const operator = await requireOperator();
+  const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+  const id = z.uuid().safeParse(tenantId);
+  const tenant = id.success ? await opsRepo.getTenantForOps(op, id.data) : null;
+  if (!tenant) return null;
+  // Acting as the operator: settings only operators may change are accepted, and audits name them.
+  const scope = forTenant(db(), {
+    tenantId: tenant.id,
+    traceId: currentTraceId(),
+    actor: { type: 'operator', userId: operator.id, role: 'operator' },
+  });
+  return { operator, op, tenant, scope };
+}
+
+const NewTenant = z.object({
+  name: z.string().trim().min(2, 'Give the company name.').max(160),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-]{1,40}$/, 'Lowercase letters, digits and hyphens.'),
+  refPrefix: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{2,5}$/, 'Two to five letters, like KCS.'),
+  package: z.enum(PACKAGES),
+  timezone: z.string().trim().min(3).max(60),
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, 'A currency code like AED.'),
+  ownerName: z.string().trim().min(2, 'Give the owner’s name.').max(120),
+  ownerEmail: z.string().trim().email('Give the owner’s email.'),
+});
+
+/** "New tenant": the company, its package crew in draft-only, and an invite to its owner. */
+export const createTenantAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const parsed = NewTenant.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+    if (!Intl.supportedValuesOf('timeZone').includes(parsed.data.timezone))
+      return { error: 'Pick a real time zone.' };
+    const created = await tenantAdminRepo.createTenant(op, parsed.data);
+    if (!created.ok) return { error: 'That short name is taken.' };
+    const scope = forTenant(db(), systemContext(created.tenantId, currentTraceId()));
+    const invited = await usersRepo.inviteUser(
+      scope,
+      { name: parsed.data.ownerName, email: parsed.data.ownerEmail, role: 'owner', department: null },
+      clock.now(),
+    );
+    if (!invited.ok)
+      return { error: 'The tenant exists, but the owner could not be invited: that email is taken.' };
+    await sendInviteEmail({
+      userId: invited.userId,
+      tenantId: created.tenantId,
+      name: parsed.data.ownerName,
+      inviterName: operator.name,
+      tenantName: parsed.data.name,
+      rawToken: invited.rawToken,
+    });
+    redirect(`/ops/tenants/${created.tenantId}`);
+  },
+);
+
+export const setPackageAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    const pkg = z.enum(PACKAGES).safeParse(formData.get('package'));
+    if (!ctx || !pkg.success) return { error: 'Pick a package.' };
+    await tenantAdminRepo.setPackage(ctx.op, ctx.tenant.id, pkg.data);
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: `Package: ${pkg.data}.` };
+  },
+);
+
+export const setCrewModeOpsAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    const role = z.enum(CREW_ROLE_KEYS).safeParse(formData.get('roleKey'));
+    const mode = z.enum(CREW_MODES).safeParse(formData.get('mode'));
+    if (!ctx || !role.success || !mode.success) return { error: 'Pick a mode.' };
+    const before = await tenantsRepo.setCrewMode(ctx.scope, {
+      roleKey: role.data,
+      mode: mode.data,
+      summary: `${ctx.operator.name} (operator) set ${role.data} to ${mode.data}`,
+      now: clock.now(),
+    });
+    if (before === null) return { error: 'This crew member is not hired: change the package first.' };
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: 'Mode saved.' };
+  },
+);
+
+const optionalNumber = (v: FormDataEntryValue | null) => (v === null || v === '' ? undefined : Number(v));
+const baselineValue = (v: FormDataEntryValue | null): number | 'not_measured' | 'spot_checks' | undefined => {
+  if (v === null || v === '') return undefined;
+  if (v === 'not_measured' || v === 'spot_checks') return v;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? n : undefined;
+};
+
+/** The operator-only settings (02 §2.2, §2.11): kill switch, policies, support number, retention, baseline. */
+export const saveOperatorSettingsAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const minutes = baselineValue(formData.get('medianFirstReplyMinutes'));
+    const metrics = Object.fromEntries(
+      Object.entries({
+        medianFirstReplySeconds: typeof minutes === 'number' ? Math.round(minutes * 60) : minutes,
+        answeredSameDayPercent: baselineValue(formData.get('answeredSameDayPercent')),
+        followedUpPercent: baselineValue(formData.get('followedUpPercent')),
+        documentErrorsCaught: baselineValue(formData.get('documentErrorsCaught')),
+        invoicesCheckedPercent: baselineValue(formData.get('invoicesCheckedPercent')),
+      }).filter(([, v]) => v !== undefined),
+    );
+    const support = String(formData.get('whatsappSupportNumber') ?? '').trim();
+    const patch = {
+      operator: {
+        outboundKillSwitch: formData.get('outboundKillSwitch') === 'on',
+        qualityReviewDay: String(formData.get('qualityReviewDay') ?? 'mon'),
+        ...(support ? { whatsappSupportNumber: support } : {}),
+      },
+      approvals: { policies: { allowPolicyApprovals: formData.get('allowPolicyApprovals') === 'on' } },
+      dataRetention: {
+        ...(optionalNumber(formData.get('aiCallInputsDays'))
+          ? { aiCallInputsDays: optionalNumber(formData.get('aiCallInputsDays')) }
+          : {}),
+        ...(optionalNumber(formData.get('rawEmailDays'))
+          ? { rawEmailDays: optionalNumber(formData.get('rawEmailDays')) }
+          : {}),
+      },
+      baseline: {
+        ...(formData.get('measuredFrom') ? { measuredFrom: String(formData.get('measuredFrom')) } : {}),
+        ...(formData.get('measuredTo') ? { measuredTo: String(formData.get('measuredTo')) } : {}),
+        metrics,
+      },
+    };
+    const saved = await tenantsRepo.updateSettings(ctx.scope, patch, ['baseline.metrics']);
+    if (!saved.ok) return { error: saved.errors.map((e) => `${e.path}: ${e.message}`).join('; ') };
+    await opsRepo.writeOperatorAudit(ctx.op, {
+      tenantId: ctx.tenant.id,
+      action: 'operator.settings_saved',
+      summary: `${ctx.operator.name} saved the operator settings${patch.operator.outboundKillSwitch ? ' (outbound kill switch ON)' : ''}`,
+      details: patch,
+    });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: 'Saved.' };
+  },
+);
+
+/** The AI budget (06 §12) and "Lift the hold for 24 hours" when a tenant's AI stopped at 150 %. */
+export const setAiBudgetAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    if (formData.get('liftHold') === 'true') {
+      const until = new Date(clock.now().getTime() + 24 * 3_600_000).toISOString();
+      await tenantAdminRepo.setAiBudget(ctx.op, ctx.tenant.id, { holdLiftedUntil: until });
+      revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+      return { error: null, done: 'Hold lifted for 24 hours.' };
+    }
+    const raw = String(formData.get('monthlyBudgetUsd') ?? '').trim();
+    const budget = raw === '' ? null : Number(raw);
+    if (budget !== null && (!Number.isFinite(budget) || budget <= 0 || budget > 100_000))
+      return { error: 'A monthly budget in USD, or empty for the default.' };
+    await tenantAdminRepo.setAiBudget(ctx.op, ctx.tenant.id, { monthlyBudgetUsd: budget });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: 'Budget saved.' };
+  },
+);
+
+const Zoho = z.object({
+  clientId: z.string().trim().min(5),
+  clientSecret: z.string().trim().min(5),
+  refreshToken: z.string().trim().min(5),
+  organizationId: z.string().trim().regex(/^\d+$/, 'The organisation id is a number.'),
+  apiDomain: z.enum(['com', 'eu', 'in', 'com.au', 'sa']),
+});
+const WhatsApp = z.object({
+  phoneNumberId: z
+    .string()
+    .trim()
+    .regex(/^\d{6,30}$/, 'The phone number id is a number from Meta.'),
+  phoneNumber: z
+    .string()
+    .trim()
+    .regex(/^\+\d{8,15}$/, 'The business number like +97140000000.'),
+  accessToken: z.string().trim().min(20, 'Paste the permanent access token.'),
+});
+
+/** Credentials a client cannot enter alone (Zoho Books, WhatsApp Cloud), stored encrypted. */
+export const saveConnectionAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const kind = formData.get('kind');
+    const values = Object.fromEntries(formData);
+    if (kind === 'zoho_books') {
+      const z1 = Zoho.safeParse(values);
+      if (!z1.success) return { error: z1.error.issues[0]?.message ?? 'Fill every Zoho field.' };
+      const { clientSecret, refreshToken, ...config } = z1.data;
+      await tenantAdminRepo.saveConnection(ctx.op, ctx.tenant.id, {
+        kind: 'zoho_books',
+        displayName: 'Zoho Books',
+        config: { organizationId: config.organizationId, apiDomain: config.apiDomain },
+        credentialsEncrypted: encryptCredentials(env().ENCRYPTION_KEY, {
+          clientId: config.clientId,
+          clientSecret,
+          refreshToken,
+        }),
+      });
+    } else if (kind === 'whatsapp') {
+      const w = WhatsApp.safeParse(values);
+      if (!w.success) return { error: w.error.issues[0]?.message ?? 'Fill every WhatsApp field.' };
+      await tenantAdminRepo.saveConnection(ctx.op, ctx.tenant.id, {
+        kind: 'whatsapp',
+        displayName: 'WhatsApp Business',
+        config: { adapter: 'cloud', phoneNumberId: w.data.phoneNumberId, phoneNumber: w.data.phoneNumber },
+        credentialsEncrypted: encryptCredentials(env().ENCRYPTION_KEY, { accessToken: w.data.accessToken }),
+      });
+    } else return { error: 'Pick a connection.' };
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: 'Connected. The credentials are stored encrypted.' };
+  },
+);
+
+export const disconnectAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    const id = z.uuid().safeParse(formData.get('connectionId'));
+    if (!ctx || !id.success || !(await tenantAdminRepo.disconnect(ctx.op, ctx.tenant.id, id.data)))
+      return { error: 'This connection no longer exists.' };
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: 'Disconnected.' };
+  },
+);
+
+const Invite = z.object({
+  name: z.string().trim().min(2, 'Give their name.').max(120),
+  email: z.string().trim().email('Give a valid email.'),
+  role: z.enum(CLIENT_ROLES),
+});
+
+/** Invites a user to the tenant (the first owner, or anyone the client asks for). */
+export const inviteTenantUserAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    const parsed = Invite.safeParse(Object.fromEntries(formData));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+    const invited = await usersRepo.inviteUser(ctx.scope, { ...parsed.data, department: null }, clock.now());
+    if (!invited.ok) return { error: 'That email is already a user.' };
+    await sendInviteEmail({
+      userId: invited.userId,
+      tenantId: ctx.tenant.id,
+      name: parsed.data.name,
+      inviterName: ctx.operator.name,
+      tenantName: ctx.tenant.name,
+      rawToken: invited.rawToken,
+    });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: `Invited ${parsed.data.name}.` };
+  },
+);

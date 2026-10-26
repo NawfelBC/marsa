@@ -16,6 +16,7 @@ const NOT_TENANT_SCOPED = new Set([
   'repos/approval-expiry.ts',
   'repos/retention.ts',
   'repos/whatsapp-system.ts',
+  'repos/tenant-admin.ts',
   'heartbeats.ts',
   'readiness.ts',
   'observability.ts',

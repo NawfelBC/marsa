@@ -4,11 +4,10 @@ import { CLIENT_ROLES, DEPARTMENTS } from '@marsa/core/enums';
 import { parseMoneyToMinor } from '@marsa/core/format';
 import { canManageTeam } from '@marsa/core/roles';
 import { usersRepo } from '@marsa/db';
-import { currentTraceId } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { appUrl, notify } from '@/lib/notify';
+import { sendInviteEmail } from '@/lib/invite-email';
 import { tracedAction } from '@/lib/request-context';
 import { clock, logger } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
@@ -43,33 +42,6 @@ function fieldErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) out[String(issue.path[0])] ??= issue.message;
   return out;
-}
-
-async function sendInviteEmail(input: {
-  userId: string;
-  tenantId: string;
-  name: string;
-  inviterName: string;
-  tenantName: string;
-  rawToken: string;
-}) {
-  await notify({
-    tenantId: input.tenantId,
-    recipients: [{ userId: input.userId }],
-    channels: ['email'],
-    kind: 'system',
-    title: `Join ${input.tenantName} on Marsa`,
-    traceId: currentTraceId(),
-    email: {
-      subject: `${input.inviterName} invited you to Marsa`,
-      heading: `Join ${input.tenantName} on Marsa`,
-      paragraphs: [
-        `Hi ${input.name.split(' ')[0]}, ${input.inviterName} invited you to Marsa, where your AI crew prepares drafts and your team approves them.`,
-        'Choose a password to get started. The link expires in 7 days.',
-      ],
-      action: { label: 'Choose your password', url: appUrl(`/invite/${input.rawToken}`) },
-    },
-  });
 }
 
 export const inviteUserAction = tracedAction(
