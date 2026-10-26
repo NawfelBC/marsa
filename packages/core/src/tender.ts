@@ -1,4 +1,6 @@
 import type { Mode } from './enums';
+import { convertMinor, marginRuleFor, type FxTable, type MarginRule } from './freight/quote';
+import { laneRates, type LocationGroups, type RateRow, type RateUnit } from './freight/rates';
 import { resolveLocation } from './locations';
 
 // The Tender Analyst's rules (02 §3.12), all code: lanes read from the customer's sheet through the
@@ -8,6 +10,8 @@ import { resolveLocation } from './locations';
 export const TENDER_FIELDS = [
   'origin',
   'destination',
+  'originCountry',
+  'destinationCountry',
   'mode',
   'equipment',
   'volume',
@@ -51,6 +55,9 @@ export interface TenderLaneDraft {
   row: number;
   originText: string;
   destinationText: string;
+  /** The country columns some tenders have (a hint for the location, never a location itself). */
+  originCountry?: string | null;
+  destinationCountry?: string | null;
   mode: Mode | null;
   equipment: string | null;
   volume: number | null;
@@ -109,6 +116,8 @@ export function lanesFromRows(
       row: rowNumbers[i] ?? i + 1,
       originText: origin,
       destinationText: destination,
+      originCountry: cell(row, mapping.columns.originCountry) || null,
+      destinationCountry: cell(row, mapping.columns.destinationCountry) || null,
       mode: modeFrom(cell(row, mapping.columns.mode), mapping.defaultMode),
       equipment: cell(row, mapping.columns.equipment) || null,
       volume,
@@ -198,4 +207,285 @@ export function tenderSummary(lanes: PricedLane[]) {
         .reduce((n, l) => n + l.sellMinor! * l.volume!, 0),
     })),
   };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Mapping from the AI's suggestion (02 §3.12 step 2): a person confirms it before anything is priced.
+
+/** The AI's mapping as `tender.map_columns` returns it (fields in snake case, one entry per column). */
+export interface SuggestedMapping {
+  sheet: string;
+  headerRow: number;
+  columns: Array<{ index: number; field: string; band: string | null; confidence: number }>;
+}
+
+const FIELD_OF: Record<string, TenderField> = {
+  origin: 'origin',
+  destination: 'destination',
+  origin_country: 'originCountry',
+  destination_country: 'destinationCountry',
+  mode: 'mode',
+  equipment: 'equipment',
+  volume: 'volume',
+  volume_unit: 'volumeUnit',
+  currency: 'currency',
+  transit_to_fill: 'transitTime',
+  remarks: 'remarks',
+};
+
+/** The suggestion as a mapping a person can edit; `defaultMode` guessed from the headers when no mode column. */
+export function mappingFromSuggestion(s: SuggestedMapping, headers: string[]): TenderMapping {
+  const columns: Partial<Record<TenderField, number>> = {};
+  for (const c of [...s.columns].sort((a, b) => b.confidence - a.confidence)) {
+    const field = FIELD_OF[c.field];
+    if (field && columns[field] === undefined) columns[field] = c.index;
+  }
+  const prices = s.columns
+    .filter((c) => c.field === 'price_to_fill')
+    .sort((a, b) => a.index - b.index)
+    .map((c) => ({ column: c.index, band: c.band }));
+  return {
+    sheet: s.sheet,
+    headerRow: s.headerRow,
+    columns,
+    prices,
+    defaultMode: columns.mode === undefined ? modeFromHeaders(headers, prices) : null,
+  };
+}
+
+/** A sheet without a mode column: weight bands mean air, containers sea, trucks road (02 §3.12 step 2). */
+export function modeFromHeaders(headers: string[], prices: PriceColumn[]): Mode | null {
+  const text = headers.join(' ').toLowerCase();
+  if (prices.some((p) => p.band !== null && /kg|\+\s*\d/.test(p.band.toLowerCase()))) return 'air';
+  if (/\b(airport|awb|chargeable|kg)\b/.test(text)) return 'air';
+  if (/\b(w\/m|cbm|lcl)\b/.test(text)) return 'sea_lcl';
+  if (/\b(truck|trip|trailer|flatbed)\b/.test(text)) return 'road';
+  if (/\b(container|teu|20'|40'|40hc|pol|pod|port|fcl|sea)\b/.test(text)) return 'sea_fcl';
+  return modeFrom(text, null);
+}
+
+/** What a confirmed mapping must have before pricing (the review step's checks). */
+export function mappingProblems(m: TenderMapping): string[] {
+  const out: string[] = [];
+  if (m.columns.origin === undefined) out.push('Choose the origin column');
+  if (m.columns.destination === undefined) out.push('Choose the destination column');
+  if (m.prices.length === 0) out.push('Choose at least one column to write prices into');
+  if (m.columns.mode === undefined && m.defaultMode === null) out.push('Choose the mode of this sheet');
+  const used = [...Object.values(m.columns), ...m.prices.map((p) => p.column)];
+  if (new Set(used).size !== used.length) out.push('A column is used for two fields');
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Pricing a lane (02 §3.12 step 4): the rates and currency rules of quotes, one unit at a time (a
+// container, a kg at a weight band, a W/M, a truck), freight and its surcharges, no local charges.
+
+export interface LaneBandPrice {
+  column: number;
+  band: string | null;
+  costMinor: number;
+  sellMinor: number;
+}
+
+export type LanePrice =
+  | {
+      kind: 'priced';
+      rateId: string;
+      carrier: string | null;
+      transitDays: number | null;
+      validTo: string;
+      markupPercent: number;
+      prices: LaneBandPrice[];
+      /** What the per-shipment surcharges were left out of a per-unit price ("+ AED 350 per shipment"). */
+      excluded: string[];
+    }
+  | { kind: 'gap'; reason: GapReason; note: string | null };
+
+export interface LanePriceInput {
+  mode: Mode | null;
+  originCode: string | null;
+  destinationCode: string | null;
+  equipment: string | null;
+  bands: PriceColumn[];
+  rates: RateRow[];
+  groups?: LocationGroups;
+  /** YYYY-MM-DD: rates valid on this day. */
+  today: string;
+  currency: string;
+  fx: FxTable;
+  markupPercent: number;
+  /** Major units a container or truck price is rounded to (D1); per-kg and per-W/M prices keep cents. */
+  roundSellTo: number;
+}
+
+const CONTAINER_UNIT: Record<string, RateUnit> = { '20': 'per_20', '40': 'per_40', '40hc': 'per_40hc' };
+const CONTAINER_UNITS = new Set<RateUnit>(['per_20', 'per_40', 'per_40hc']);
+
+/** "+45 kg" → 45, "-45" → 0 (the normal rate), "100-300 kg" → 100, "Min" → null. */
+export function bandQty(band: string | null): number | null {
+  if (!band) return 0;
+  const t = band.toLowerCase().replace(/\s/g, '');
+  if (/^min/.test(t)) return null;
+  if (/^[-<]/.test(t)) return 0;
+  const n = t.match(/(\d+(?:\.\d+)?)/);
+  return n ? Number(n[1]) : 0;
+}
+
+/** The unit a band of this lane is priced in, or null when we do not price it. */
+function unitFor(
+  mode: Mode,
+  equipment: string | null,
+  band: string | null,
+): RateUnit | 'per_wm_or_cbm' | null {
+  if (mode === 'sea_fcl') {
+    const key = equipmentKey(band) ?? equipmentKey(equipment);
+    return key ? (CONTAINER_UNIT[key] ?? null) : null;
+  }
+  if (mode === 'air') return 'per_kg';
+  if (mode === 'sea_lcl') return 'per_wm_or_cbm';
+  return 'per_shipment';
+}
+
+/** The truck a road rate prices ("40ft flatbed") matches the tender's words ("Flatbed 40ft"). */
+function truckMatches(service: string, equipment: string | null): boolean {
+  if (!equipment) return true;
+  const words = (s: string) => new Set(s.toLowerCase().match(/[a-z]+|\d+/g) ?? []);
+  const want = words(equipment);
+  const have = words(service);
+  const key = ['flatbed', 'curtain', 'pickup', 'reefer', 'lowbed', 'tipper'].find((k) =>
+    [...want].some((w) => w.startsWith(k)),
+  );
+  return key ? [...have].some((w) => w.startsWith(key)) : true;
+}
+
+/** One unit's cost at a band, in the rate's currency; null when the rate has no price for it. */
+function unitCost(rate: RateRow, qty: number | null): { costMinor: number; excluded: string[] } | null {
+  const bands = [...rate.breaks].sort((a, b) => a.minQty - b.minQty);
+  if (bands.length === 0) return null;
+  const excluded: string[] = [];
+  if (qty === null) {
+    // "Min": the minimum charge, as it is.
+    return rate.minChargeMinor === null ? null : { costMinor: rate.minChargeMinor, excluded };
+  }
+  const price = ([...bands].reverse().find((b) => b.minQty <= qty) ?? bands[0]!).priceMinor;
+  let cost = price;
+  for (const s of rate.surcharges) {
+    if (s.basis === 'percent_of_freight') {
+      cost += (price * (s.percent ?? 0)) / 100;
+      continue;
+    }
+    // A unit price is one price: a surcharge in another currency, or charged per shipment on a per-unit
+    // rate, is left out and named in the notes.
+    const applies =
+      s.currency === rate.currency &&
+      (s.basis === 'per_container'
+        ? CONTAINER_UNITS.has(rate.unit)
+        : s.basis === 'per_shipment'
+          ? rate.unit === 'per_shipment'
+          : s.basis === 'per_kg'
+            ? rate.unit === 'per_kg'
+            : rate.unit === 'per_wm' || rate.unit === 'per_cbm');
+    if (applies) cost += s.amountMinor;
+    else excluded.push(s.name);
+  }
+  return { costMinor: cost, excluded };
+}
+
+/**
+ * The price of one lane in every price column, from the cheapest valid rate, or the gap and its reason
+ * (02 §3.12 steps 4–5). Re-pricing the same lane against the same rates gives the same result.
+ */
+export function priceTenderLane(input: LanePriceInput): LanePrice {
+  const { mode } = input;
+  if (!mode) return { kind: 'gap', reason: 'mode_unknown', note: null };
+  if (!input.originCode || !input.destinationCode)
+    return { kind: 'gap', reason: 'location_unclear', note: null };
+  const bands = input.bands.length ? input.bands : [{ column: -1, band: null }];
+  const units = bands.map((b) => unitFor(mode, input.equipment, b.band));
+  if (units.some((u) => u === null))
+    return { kind: 'gap', reason: 'unsupported_equipment', note: input.equipment };
+  const lane = (unit: RateUnit | 'per_wm_or_cbm') => {
+    const all = laneRates(
+      input.rates,
+      {
+        mode,
+        originCode: input.originCode!,
+        destinationCode: input.destinationCode!,
+        readyDate: input.today,
+      },
+      input.groups ?? {},
+    );
+    const fits = (r: RateRow) =>
+      unit === 'per_wm_or_cbm'
+        ? r.unit === 'per_wm' || r.unit === 'per_cbm'
+        : r.unit === unit && (mode !== 'road' || truckMatches(r.service, input.equipment));
+    return { valid: all.valid.filter(fits), expired: all.expired.filter(fits) };
+  };
+  const round = (exact: number, unit: RateUnit | 'per_wm_or_cbm' | null) => {
+    if (unit === 'per_kg' || unit === 'per_wm_or_cbm') return Math.floor(exact + 0.5 + 1e-9);
+    const step = input.roundSellTo * 100;
+    return Math.floor(exact / step + 0.5 + 1e-9) * step;
+  };
+  // The rates that price every band of the lane, each priced; the cheapest wins.
+  const first = lane(units[0]!);
+  if (first.valid.length === 0)
+    return first.expired.length
+      ? {
+          kind: 'gap',
+          reason: 'expired_rate',
+          note: `Rate expired ${[...first.expired].sort((a, b) => b.validTo.localeCompare(a.validTo))[0]!.validTo}`,
+        }
+      : { kind: 'gap', reason: 'no_rate', note: null };
+  const candidates = first.valid.flatMap((rate) => {
+    const prices: LaneBandPrice[] = [];
+    const excluded = new Set<string>();
+    for (const [i, b] of bands.entries()) {
+      const unit = units[i]!;
+      // Another band of a container lane may need another unit (a 20′ and a 40′ column): its own rate.
+      const bandRate =
+        unit === units[0]
+          ? rate
+          : (lane(unit).valid.find((r) => r.carrierName === rate.carrierName) ?? lane(unit).valid[0]);
+      if (!bandRate) return [];
+      const cost = unitCost(bandRate, mode === 'air' ? bandQty(b.band) : 0);
+      if (!cost) return [];
+      const converted = convertMinor(Math.round(cost.costMinor), bandRate.currency, input.currency, input.fx);
+      if (converted === null) return [];
+      cost.excluded.forEach((e) => excluded.add(e));
+      const exactSell = (cost.costMinor * (100 + input.markupPercent)) / 100;
+      const sellConverted = convertMinor(Math.round(exactSell), bandRate.currency, input.currency, input.fx)!;
+      prices.push({
+        column: b.column,
+        band: b.band,
+        costMinor: converted,
+        sellMinor: round(sellConverted, unit),
+      });
+    }
+    return [{ rate, prices, excluded: [...excluded] }];
+  });
+  if (candidates.length === 0)
+    return { kind: 'gap', reason: 'no_rate', note: 'No exchange rate or price for this unit' };
+  const best = candidates.sort(
+    (a, b) => a.prices[0]!.sellMinor - b.prices[0]!.sellMinor || a.rate.id.localeCompare(b.rate.id),
+  )[0]!;
+  return {
+    kind: 'priced',
+    rateId: best.rate.id,
+    carrier: best.rate.carrierName,
+    transitDays: best.rate.transitDays,
+    validTo: best.rate.validTo,
+    markupPercent: input.markupPercent,
+    prices: best.prices,
+    excluded: best.excluded,
+  };
+}
+
+/** The markup the margin rules give a tender lane before the tender's own strategy (D2: markup basis). */
+export function ruleMarkupFor(
+  rules: MarginRule[],
+  q: { mode: Mode; customerId: string | null; originCode: string; destinationCode: string },
+  defaultMarkupPercent: number,
+): number {
+  const rule = marginRuleFor(rules, q);
+  return rule && rule.markupType === 'percent' ? rule.markupValue : defaultMarkupPercent;
 }
