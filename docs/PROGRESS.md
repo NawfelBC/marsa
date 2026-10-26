@@ -8,6 +8,20 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Last verified state:** M9 complete (see the M9 log, B63–B65): the live Q-1194 scenario drafts in 9–10 s, the extraction eval is 40/40, procurement completes the Horizon quote from parsed replies and redoes it on the 4th.
 - **Next concrete step:** write the M10 plan (02 §3.8 Sales Coordinator, §3.9 Customer Service Officer, `/app/customers`, the full demo seed per 09) at the top of this file, then start with the follow-up scan and `followup.draft`.
 
+## M10 plan — Sales Coordinator, Customer Service Officer, full demo seed
+
+Gate (11-milestones.md): all mockup screens show data consistent with `09-demo.md` after a fresh seed; the Customer Service Officer refuses out-of-scope questions and hands over; follow-up timing respects working days and the tenant time zone.
+
+| # | Task | Where | Tests | Status |
+|---|---|---|---|---|
+| 1 | Core: follow-up candidates (sent, no inbound in the thread since sending, business days since sent / last follow-up, max follow-ups, still valid, latest revision only, snoozes), expiry at `valid_until`, outcome application (threshold 0.85, else a suggestion), dormant customers (6-month average, median interval, gap rule, lost volume bands, one check-in per 30 days, seasonal snooze); concierge authorisation (own shipments only, allowed document types), handover rules, debounce, the 24-hour window, opt-out | `packages/core` | table tests | todo |
+| 2 | Prompts: `followup.draft` (quote follow-up, dormant check-in), `quote.classify_outcome`, `concierge.reply` (intents, post-checks); golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | todo |
+| 3 | Sales Coordinator: `quotes.followup_scan` (daily 09:00 local) → `send_followup` approvals, executor effect (count, last follow-up), expiry; `quotes.reply_received` from the coordinator (a reply in a quote thread) → won / lost / revision / question, applied or suggested; `customers.dormant_scan` (weekly) → check-in suggestions (D8: an approval only when a salesperson asks for it) | `packages/crew`, `apps/worker` | integration (recorded AI) | todo |
+| 4 | Customer Service Officer: inbound WhatsApp from a non-user → sender identification → `concierge.reply` → `send_whatsapp` approval (D7, locked policies), handover with `conversation_state`, debounce, opt-out, images to the Documentation Officer, executor window check with template fallback | `packages/crew`, `apps/worker`, `packages/integrations` | integration + authorisation tests | todo |
+| 5 | Screens: `/app/customers`, `/app/customers/[id]` (contacts, shipments, quotes and win rate, AR balance, margin rules, conversation); Quotes "Customers gone quiet" and "Review check-ins"; suggested outcome on the quote page; Approvals "WhatsApp replies" filter; simulator replies | `apps/web` | e2e 1440 + 390, axe | todo |
+| 6 | Full demo seed per 09 §1.6: contacts (with WhatsApp numbers), customer invoices (~450, ~40 overdue), messages (~2,500 over 30 days), decided approvals (~3,000 in October), memory items (~25 incl. the 4 Pricing Officer rules), knowledge sources (8 SOPs + 12 customer rules), metric snapshots (120 days), shipment history behind the three quiet customers, today's Sales Coordinator and Customer Service figures (5 follow-ups, 38 chats, 4 handed over); `seed:verify` additions | `packages/fixtures`, `packages/db/src/seed` | seed tests, `seed:verify` | todo |
+| 7 | Gate verification and review ritual | | | todo |
+
 ## M9 plan — Pricing Officer and Procurement Officer
 
 Gate (11-milestones.md): the live scenario "new Al Majid request" produces the Q-1194 draft (AED 6,692 / 5,816 with the seeded rates) in under 60 seconds with Gemini; quote extraction eval ≥ 95% overall, ≥ 98% on weights and dimensions; a request on an unrated lane triggers procurement and later completes the quote from parsed replies.
