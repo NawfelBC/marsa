@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "692e77f32c5ebe943daf9d3ffecb7c5f5d983aa54c97239d2b5a0824638a63a9",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "paid",
+      "invoiceNumbers": [],
+      "promisedDate": null,
+      "quote": "تم الدفع الأسبوع الماضي، يرجى التحقق من حسابكم.",
+      "confidence": 0.95,
+      "notes": "Customer states payment was made last week and asks to check the account."
+    },
+    "rawText": "{\n  \"intent\": \"paid\",\n  \"invoiceNumbers\": [],\n  \"promisedDate\": null,\n  \"quote\": \"تم الدفع الأسبوع الماضي، يرجى التحقق من حسابكم.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer states payment was made last week and asks to check the account.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1083,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:20.832Z"
+}

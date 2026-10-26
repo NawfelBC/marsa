@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "265c4190e900173e211a37636b9a1f8743c482fcaee78914abca914fb54481f6",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "promise",
+      "invoiceNumbers": ["KCS-INV-26101"],
+      "promisedDate": "2026-11-15",
+      "quote": "PDC dated 15/11/2026 for KCS-INV-26101 is ready for collection at our office.",
+      "confidence": 1,
+      "notes": "PDC is ready for collection at the customer's office dated 15/11/2026."
+    },
+    "rawText": "{\n  \"intent\": \"promise\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26101\"\n  ],\n  \"promisedDate\": \"2026-11-15\",\n  \"quote\": \"PDC dated 15/11/2026 for KCS-INV-26101 is ready for collection at our office.\",\n  \"confidence\": 1.0,\n  \"notes\": \"PDC is ready for collection at the customer's office dated 15/11/2026.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 133
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:14.137Z"
+}

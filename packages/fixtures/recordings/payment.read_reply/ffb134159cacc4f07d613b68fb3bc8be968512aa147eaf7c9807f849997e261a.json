@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "ffb134159cacc4f07d613b68fb3bc8be968512aa147eaf7c9807f849997e261a",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "dispute",
+      "invoiceNumbers": [],
+      "promisedDate": null,
+      "quote": "The amount on your invoice is wrong, the rate we agreed was lower. We will not pay until it is corrected.",
+      "confidence": 0.95,
+      "notes": "The customer disputes the invoice amount due to an allegedly incorrect rate and refuses to pay until it is corrected."
+    },
+    "rawText": "{\n  \"intent\": \"dispute\",\n  \"invoiceNumbers\": [],\n  \"promisedDate\": null,\n  \"quote\": \"The amount on your invoice is wrong, the rate we agreed was lower. We will not pay until it is corrected.\",\n  \"confidence\": 0.95,\n  \"notes\": \"The customer disputes the invoice amount due to an allegedly incorrect rate and refuses to pay until it is corrected.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1091,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:07.578Z"
+}

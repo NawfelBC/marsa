@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "other",
+      "scorer": "exact",
+      "critical": true
+    },
+    "invoiceNumbers": {
+      "value": [],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "promisedDate": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["other", "en"]
+}

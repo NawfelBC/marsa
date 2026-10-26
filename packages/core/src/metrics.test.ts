@@ -9,6 +9,7 @@ import {
   formatDuration,
   greeting,
   localDay,
+  fullDate,
   longDate,
   median,
   percentOf,
@@ -122,6 +123,8 @@ describe('wording', () => {
   it('formats dates in the tenant time zone', () => {
     expect(shortDate(zonedTime('2026-10-29', '06:00', TZ), TZ)).toBe('29 Oct');
     expect(longDate(anchor, TZ)).toBe('Tuesday, 27 October');
+    expect(fullDate('2026-07-28')).toBe('28 July 2026');
+    expect(fullDate('2027-01-05')).toBe('5 January 2027');
     expect(clockTime(anchor, TZ)).toBe('09:46');
     expect(weekdayName(anchor, TZ)).toBe('Tuesday');
     expect(sameLocalDay(anchor, zonedTime('2026-10-27', '23:59', TZ), TZ)).toBe(true);

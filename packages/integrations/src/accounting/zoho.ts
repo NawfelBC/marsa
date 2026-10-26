@@ -1,7 +1,7 @@
 import { currencyExponent } from '@marsa/core/format';
 import { err, ok, type Result } from '@marsa/core/result';
 import type { IntegrationError } from '../outbound/types';
-import type { AccountingAdapter, PostedBill, SupplierBill } from './types';
+import type { AccountingAdapter, PostedBill, ReceivableBalance, SupplierBill } from './types';
 
 // Zoho Books (02 §3.4 step 5): bills (and vendor credits for credit notes) created through the v3 API
 // with the PDF attached. The bill's reference_number is the approval's key for the invoice: before
@@ -209,5 +209,53 @@ export class ZohoBooksAdapter implements AccountingAdapter {
       await this.call('POST', `/bills/${id}/attachment`, { form });
     }
     return ok({ postingRef: id, postedTotalMinor });
+  }
+
+  /**
+   * Balances of these invoices (02 §3.11 step 1 and the executor's re-check, D10): one lookup per number
+   * for a few, else every unpaid invoice page by page. An invoice Zoho does not know is left out.
+   */
+  async invoiceBalances(numbers: string[]): Promise<Result<ReceivableBalance[] | null, IntegrationError>> {
+    type ZohoInvoice = { invoice_number?: string; balance?: number; status?: string; currency_code?: string };
+    const wanted = new Set(numbers);
+    const found: ZohoInvoice[] = [];
+    if (numbers.length <= 10) {
+      for (const number of numbers) {
+        const res = await this.call<{ invoices?: ZohoInvoice[] }>('GET', '/invoices', {
+          query: { invoice_number: number },
+        });
+        if (!res.ok) return res;
+        found.push(...(res.value.invoices ?? []).filter((i) => i.invoice_number === number));
+      }
+    } else {
+      for (let page = 1; page <= 50; page++) {
+        const res = await this.call<{ invoices?: ZohoInvoice[]; page_context?: { has_more_page?: boolean } }>(
+          'GET',
+          '/invoices',
+          { query: { filter_by: 'Status.All', page: String(page), per_page: '200' } },
+        );
+        if (!res.ok) return res;
+        found.push(...(res.value.invoices ?? []).filter((i) => wanted.has(i.invoice_number ?? '')));
+        if (!res.value.page_context?.has_more_page) break;
+      }
+    }
+    return ok(
+      found.flatMap((i) => {
+        if (!i.invoice_number || typeof i.balance !== 'number') return [];
+        const unit = 10 ** currencyExponent(i.currency_code ?? 'AED');
+        const balanceMinor = Math.round(i.balance * unit);
+        const status: ReceivableBalance['status'] =
+          i.status === 'void'
+            ? 'written_off'
+            : balanceMinor <= 0
+              ? 'paid'
+              : i.status === 'overdue'
+                ? 'overdue'
+                : i.status === 'partially_paid'
+                  ? 'partially_paid'
+                  : 'open';
+        return [{ number: i.invoice_number, balanceMinor: Math.max(0, balanceMinor), status }];
+      }),
+    );
   }
 }

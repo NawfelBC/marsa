@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "30fb22bf12d387030872bd1a8e4b240b8b461d90c604902f06a60cefe499118b",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "dispute",
+      "invoiceNumbers": ["KCS-INV-26140", "KCS-INV-26118"],
+      "promisedDate": null,
+      "quote": "You have billed us twice for the same shipment: KCS-INV-26140 is a duplicate of KCS-INV-26118. We will not pay it.",
+      "confidence": 1,
+      "notes": "The customer states that KCS-INV-26140 is a duplicate of KCS-INV-26118 and refuses to pay it."
+    },
+    "rawText": "{\n  \"intent\": \"dispute\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26140\",\n    \"KCS-INV-26118\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"You have billed us twice for the same shipment: KCS-INV-26140 is a duplicate of KCS-INV-26118. We will not pay it.\",\n  \"confidence\": 1.0,\n  \"notes\": \"The customer states that KCS-INV-26140 is a duplicate of KCS-INV-26118 and refuses to pay it.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1108,
+    "outputTokens": 155
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:06.374Z"
+}

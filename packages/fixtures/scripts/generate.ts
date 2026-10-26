@@ -32,6 +32,10 @@ import {
   FINANCE_SIGNATURE,
   KNOWN_CUSTOMERS,
   REMINDER_CASES,
+  PAYMENT_CUSTOMER,
+  PAYMENT_OPEN_INVOICES,
+  PAYMENT_REPLY_CASES,
+  PAYMENT_TODAY,
   REWRITE_CASES,
   RULE_CASES,
 } from '../src/golden/back-office';
@@ -548,6 +552,24 @@ function backOffice() {
       tags: [`level-${c.level}`, c.language],
     })),
   );
+  const payments = suite(
+    'payment.read_reply',
+    PAYMENT_REPLY_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        customer: { name: PAYMENT_CUSTOMER },
+        today: PAYMENT_TODAY,
+        openInvoices: PAYMENT_OPEN_INVOICES,
+        reply: { subject: c.subject, bodyText: c.body },
+      },
+      fields: {
+        intent: { value: c.intent, scorer: 'exact', critical: true },
+        invoiceNumbers: { value: c.invoiceNumbers, scorer: 'setMatch', critical: true },
+        promisedDate: { value: c.promisedDate, scorer: 'exact', critical: true },
+      },
+      tags: [c.intent, /[\u0600-\u06ff]/.test(c.body) ? 'ar' : 'en'],
+    })),
+  );
   const covers = suite(
     'tender.draft_cover',
     COVER_CASES.map((c) => ({
@@ -614,7 +636,7 @@ function backOffice() {
       tags: [c.propose ? 'propose' : 'no_rule'],
     })),
   );
-  return { reminders, covers, rewrites, answers, rules };
+  return { reminders, payments, covers, rewrites, answers, rules };
 }
 
 // The Tender Analyst (10-testing §4.3): mapping exact on every scored column, locations at 95% per batch.
@@ -670,6 +692,6 @@ process.stdout.write(
     `chase.draft ${m.chases}, brief.write ${m.briefs}, brief.parse_owner_reply ${m.replies}, report.write_narrative ${m.narratives} cases\n` +
     `quote.extract_request ${q.requests}, quote.draft_reply ${q.replies}, quote.draft_question ${q.questions}, rates.draft_request ${q.rateRequests}, rates.parse_reply ${q.rateReplies} cases\n` +
     `followup.draft ${sl.followups}, quote.classify_outcome ${sl.outcomes}, concierge.reply ${sl.concierge} cases\n` +
-    `reminder.draft ${bo.reminders}, tender.draft_cover ${bo.covers}, knowledge.rewrite_query ${bo.rewrites}, knowledge.answer ${bo.answers}, memory.propose_rule ${bo.rules} cases\n` +
+    `reminder.draft ${bo.reminders}, payment.read_reply ${bo.payments}, tender.draft_cover ${bo.covers}, knowledge.rewrite_query ${bo.rewrites}, knowledge.answer ${bo.answers}, memory.propose_rule ${bo.rules} cases\n` +
     `tender.map_columns ${td.mappings} files, tender.normalize_locations ${td.locations} locations\n`,
 );

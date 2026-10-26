@@ -212,6 +212,123 @@ export const REMINDER_CASES: ReminderCase[] = [
 ];
 
 // ---------------------------------------------------------------------------------------------------
+// payment.read_reply
+
+export const PAYMENT_TODAY = '2026-10-27';
+export const PAYMENT_CUSTOMER = 'Al Noor Trading';
+export const PAYMENT_OPEN_INVOICES = [
+  { number: 'KCS-INV-26101', dueDate: '30 September 2026', balance: 'AED 12,400.00' },
+  { number: 'KCS-INV-26118', dueDate: '10 October 2026', balance: 'AED 3,150.00' },
+  { number: 'KCS-INV-26140', dueDate: '20 October 2026', balance: 'AED 8,800.00' },
+];
+
+export interface PaymentReplyCase {
+  slug: string;
+  subject: string | null;
+  body: string;
+  intent: 'dispute' | 'promise' | 'paid' | 'question' | 'other';
+  invoiceNumbers: string[];
+  promisedDate: string | null;
+}
+
+const reply = (
+  slug: string,
+  body: string,
+  intent: PaymentReplyCase['intent'],
+  invoiceNumbers: string[] = [],
+  promisedDate: string | null = null,
+  subject: string | null = 'RE: Al Noor Trading - overdue invoices',
+): PaymentReplyCase => ({ slug, subject, body, intent, invoiceNumbers, promisedDate });
+
+/** Today is Tuesday 27 October 2026. */
+export const PAYMENT_REPLY_CASES: PaymentReplyCase[] = [
+  reply(
+    'dispute-storage',
+    'Regarding KCS-INV-26118, we never agreed to the storage charges on this invoice. Please issue a credit note.',
+    'dispute',
+    ['KCS-INV-26118'],
+  ),
+  reply(
+    'dispute-billed-twice',
+    'You have billed us twice for the same shipment: KCS-INV-26140 is a duplicate of KCS-INV-26118. We will not pay it.',
+    'dispute',
+    ['KCS-INV-26140', 'KCS-INV-26118'],
+  ),
+  reply(
+    'dispute-rate-no-number',
+    'The amount on your invoice is wrong, the rate we agreed was lower. We will not pay until it is corrected.',
+    'dispute',
+  ),
+  reply(
+    'dispute-arabic',
+    'الفاتورة KCS-INV-26101 غير صحيحة، لم نطلب خدمة التخليص الجمركي. يرجى إرسال فاتورة معدلة.',
+    'dispute',
+    ['KCS-INV-26101'],
+  ),
+  reply(
+    'dispute-and-promise',
+    'We will pay KCS-INV-26101 on Sunday, but KCS-INV-26140 is not correct: the delivery was cancelled.',
+    'dispute',
+    ['KCS-INV-26140'],
+  ),
+  reply(
+    'promise-date',
+    'Payment for all three invoices will be made on 5 November.',
+    'promise',
+    [],
+    '2026-11-05',
+  ),
+  reply('promise-weekday', 'We will transfer the full amount on Thursday.', 'promise', [], '2026-10-29'),
+  reply(
+    'promise-pdc',
+    'PDC dated 15/11/2026 for KCS-INV-26101 is ready for collection at our office.',
+    'promise',
+    ['KCS-INV-26101'],
+    '2026-11-15',
+  ),
+  reply(
+    'promise-month-end',
+    'Our finance team will release the payment at the end of the month.',
+    'promise',
+    [],
+    '2026-10-31',
+  ),
+  reply('promise-arabic', 'سيتم تحويل المبلغ يوم 3 نوفمبر إن شاء الله.', 'promise', [], '2026-11-03'),
+  reply('paid-yesterday', 'We paid KCS-INV-26118 yesterday, please find the remittance attached.', 'paid', [
+    'KCS-INV-26118',
+  ]),
+  reply('paid-transfer', 'The transfer for the full balance was done this morning.', 'paid'),
+  reply('paid-arabic', 'تم الدفع الأسبوع الماضي، يرجى التحقق من حسابكم.', 'paid'),
+  reply(
+    'question-copy',
+    'Can you send us a copy of invoice KCS-INV-26140 and the POD? We cannot find it in our system.',
+    'question',
+    ['KCS-INV-26140'],
+  ),
+  reply(
+    'question-bank',
+    'Please confirm your bank details, we received a notice that they changed.',
+    'question',
+  ),
+  reply(
+    'other-out-of-office',
+    'I am out of the office until 2 November with limited access to email. For urgent matters call our office.',
+    'other',
+    [],
+    null,
+    'Automatic reply: Al Noor Trading - overdue invoices',
+  ),
+  reply(
+    'other-new-request',
+    'Can you quote a 40ft container from Ningbo to Jebel Ali for next month?',
+    'other',
+    [],
+    null,
+    'Rate request Ningbo',
+  ),
+];
+
+// ---------------------------------------------------------------------------------------------------
 // tender.draft_cover
 
 export interface CoverCase {

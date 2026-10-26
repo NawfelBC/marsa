@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "f44bb77491f009ca972ed0ef669fa2ba5a434979b873634f14c126c2c54d0509",
+  "inputPreview": "{\"customer\":{\"name\":\"Oasis Medical Supplies\"},\"openInvoices\":[{\"balance\":\"AED 6,400.00\",\"dueDate\":\"19 October 2026\",\"number\":\"KCS-INV-27501\"}],\"reply\":{\"bodyText\":\"Payment will be made on 5 November.\",\"subject\":\"RE: overdue invoice\"},\"today\":\"2026-10-27\"}",
+  "response": {
+    "data": {
+      "intent": "promise",
+      "invoiceNumbers": ["KCS-INV-27501"],
+      "promisedDate": "2026-11-05",
+      "quote": "Payment will be made on 5 November.",
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"promise\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-27501\"\n  ],\n  \"promisedDate\": \"2026-11-05\",\n  \"quote\": \"Payment will be made on 5 November.\",\n  \"confidence\": 1.0,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 962,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:32:36.409Z"
+}

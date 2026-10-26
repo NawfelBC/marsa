@@ -51,3 +51,15 @@ export async function createUpload(
     .returning({ id: files.id });
   return row!.id;
 }
+
+/** A file Marsa made (a statement of account): the bytes are already in storage. */
+export async function createGenerated(
+  scope: TenantDb,
+  input: { storageKey: string; filename: string; mimeType: string; sizeBytes: number; sha256: string },
+): Promise<string> {
+  const [row] = await unwrap(scope)
+    .insert(files)
+    .values({ ...input, tenantId: scope.tenantId, source: 'generated' })
+    .returning({ id: files.id });
+  return row!.id;
+}

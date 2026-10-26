@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "3d3b97b4c4da53b0e1c9d6031204027bc20cd9d8754887ebbf06d6a5649f359a",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "question",
+      "invoiceNumbers": [],
+      "promisedDate": null,
+      "quote": "Please confirm your bank details, we received a notice that they changed.",
+      "confidence": 0.95,
+      "notes": "Customer is asking for bank details confirmation as they received a notice of change."
+    },
+    "rawText": "{\n  \"intent\": \"question\",\n  \"invoiceNumbers\": [],\n  \"promisedDate\": null,\n  \"quote\": \"Please confirm your bank details, we received a notice that they changed.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer is asking for bank details confirmation as they received a notice of change.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1081,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:23.583Z"
+}

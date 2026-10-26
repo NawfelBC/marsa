@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "812c265df42e6daa0cfa6f73d5e5bc9bf4a3e7d98bf6286d91301f3edc95468e",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "dispute",
+      "invoiceNumbers": ["KCS-INV-26101"],
+      "promisedDate": null,
+      "quote": "الفاتورة KCS-INV-26101 غير صحيحة، لم نطلب خدمة التخليص الجمركي. يرجى إرسال فاتورة معدلة.",
+      "confidence": 1,
+      "notes": "العميل يذكر أن الفاتورة غير صحيحة لأنه لم يطلب خدمة التخليص الجمركي ويطلب إرسال فاتورة معدلة."
+    },
+    "rawText": "{\n  \"intent\": \"dispute\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26101\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"الفاتورة KCS-INV-26101 غير صحيحة، لم نطلب خدمة التخليص الجمركي. يرجى إرسال فاتورة معدلة.\",\n  \"confidence\": 1.0,\n  \"notes\": \"العميل يذكر أن الفاتورة غير صحيحة لأنه لم يطلب خدمة التخليص الجمركي ويطلب إرسال فاتورة معدلة.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1107,
+    "outputTokens": 140
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:08.932Z"
+}

@@ -112,7 +112,57 @@ async function moneyCompany() {
         traceId: crypto.randomUUID(),
       })
       .returning({ id: schema.approvals.id });
-    return { owner: owner.email, ref, approval: approval!.id };
+    const reminderPayload = {
+      customerId: org!.id,
+      invoiceIds: [crypto.randomUUID()],
+      cadenceStep: 2,
+      message: {
+        channel: 'email',
+        to: [{ email: 'accounts@alnoor.example', name: 'Accounts', contactId: null }],
+        cc: [],
+        subject: 'Al Noor Trading: overdue invoices',
+        body: 'Dear Accounts,\n\nKCS-INV-27101 (AED 12,400.00) is now 14 days overdue.\n\nReema Haddad',
+        language: 'en',
+        attachments: [],
+        fromMailboxId: null,
+        inReplyToMessageId: null,
+      },
+    };
+    const [reminder] = await raw
+      .insert(schema.approvals)
+      .values({
+        tenantId: t.id,
+        crewRoleKey: 'credit_controller',
+        kind: 'send_payment_reminder',
+        title: 'Firm payment reminder to Al Noor Trading: AED 12,400.00 overdue',
+        summary: '1 invoice overdue, the oldest by 14 days',
+        priority: 'normal',
+        status: 'pending',
+        payload: reminderPayload,
+        originalPayload: reminderPayload,
+        evidence: {
+          step: 'firm',
+          invoices: [
+            {
+              number: 'KCS-INV-27101',
+              dueDate: '2026-10-13',
+              daysOverdue: 14,
+              balanceMinor: 1_240_000,
+              currency: 'AED',
+            },
+          ],
+          overCreditLimit: true,
+        },
+        organizationId: org!.id,
+        amountMinor: 1_240_000,
+        currency: 'AED',
+        requiredRole: 'staff',
+        assignedDepartment: 'finance',
+        idempotencyKey: `send_payment_reminder:${org!.id}:2:e2e`,
+        traceId: crypto.randomUUID(),
+      })
+      .returning({ id: schema.approvals.id });
+    return { owner: owner.email, ref, approval: approval!.id, reminder: reminder!.id };
   } finally {
     await db.close();
   }
@@ -136,6 +186,19 @@ test.describe('Cost Controller (M11)', () => {
     const check = main(page).getByRole('button', { name: 'Check money now' });
     await check.click();
     await expect(main(page).getByRole('status')).toContainText('The Cost Controller is looking');
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('a payment reminder shows the invoices it covers', async ({ page }) => {
+    const c = await moneyCompany();
+    await signedIn(page, c.owner, `/app/approvals/${c.reminder}`, password);
+    const m = main(page);
+    await expect(m).toContainText('Firm payment reminder to Al Noor Trading: AED 12,400.00 overdue');
+    const table = m.getByRole('table', { name: 'Overdue invoices in this reminder' });
+    await expect(table.getByRole('row').nth(1)).toContainText('KCS-INV-27101');
+    await expect(table.getByRole('row').nth(1)).toContainText('AED 12,400.00');
+    await expect(m).toContainText('The account is over its credit limit.');
     await noSideScroll(page);
     await axe(page);
   });

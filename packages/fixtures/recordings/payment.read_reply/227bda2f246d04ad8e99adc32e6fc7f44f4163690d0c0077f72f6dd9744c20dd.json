@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "227bda2f246d04ad8e99adc32e6fc7f44f4163690d0c0077f72f6dd9744c20dd",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "paid",
+      "invoiceNumbers": ["KCS-INV-26101", "KCS-INV-26118", "KCS-INV-26140"],
+      "promisedDate": null,
+      "quote": "The transfer for the full balance was done this morning.",
+      "confidence": 0.95,
+      "notes": "Customer states that the transfer for the full balance was executed this morning."
+    },
+    "rawText": "{\n  \"intent\": \"paid\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26101\",\n    \"KCS-INV-26118\",\n    \"KCS-INV-26140\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"The transfer for the full balance was done this morning.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer states that the transfer for the full balance was executed this morning.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1078,
+    "outputTokens": 119
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:19.621Z"
+}

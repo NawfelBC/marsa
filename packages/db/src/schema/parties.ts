@@ -10,6 +10,10 @@ export interface OrganizationFlags {
   alwaysManualQuotes?: boolean;
   noAutoReminders?: boolean;
   optedOutWhatsApp?: boolean;
+  /** The Credit Controller (02 §3.11): a promised payment day (YYYY-MM-DD), reminders wait until then. */
+  paymentPromisedUntil?: string;
+  /** The Credit Controller handed the overdue account to a person after the final reminder (ISO time). */
+  collectionsEscalatedAt?: string;
 }
 
 /** Customers and counterparties; `kind` is the primary role, `roles` lists all roles it plays. */

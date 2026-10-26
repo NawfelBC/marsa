@@ -68,3 +68,13 @@ export { handleQuoteReply, quoteNumbersIn, type QuoteReplyOutcome } from './sale
 export { reviewCheckin, scanQuietCustomers, type ReviewCheckinResult } from './sales-coordinator/dormant';
 export { answerWhatsApp, type ConciergeDeps, type ConciergeOutcome } from './customer-service-officer/answer';
 export { reviewShipment, scanClosing, type CostDeps } from './cost-controller/review';
+export {
+  remindCustomer,
+  scanOverdue,
+  syncBalances,
+  type CreditDeps,
+  type CustomerOutcome,
+  type ScanResult,
+} from './credit-controller/reminders';
+export { readPaymentReply, type ReplyOutcome } from './credit-controller/replies';
+export { statementPdf } from './credit-controller/statement';

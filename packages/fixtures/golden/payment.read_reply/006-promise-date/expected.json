@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "promise",
+      "scorer": "exact",
+      "critical": true
+    },
+    "invoiceNumbers": {
+      "value": [],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "promisedDate": {
+      "value": "2026-11-05",
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["promise", "en"]
+}

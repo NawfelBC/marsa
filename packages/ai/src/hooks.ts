@@ -3,6 +3,7 @@ import {
   checkKnowledgeQuery,
   checkLocations,
   checkOcr,
+  checkPaymentReply,
   checkReminderDraft,
   checkRuleProposal,
   checkTenderCover,
@@ -136,6 +137,7 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
     const checked = checkReminderDraft(data, input);
     return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;
   },
+  'payment.read_reply': (data, input) => ({ ok: true, ...checkPaymentReply(data, input) }),
   'tender.map_columns': (data, input) => checkTenderMapping(data, input),
   'tender.normalize_locations': (data, input) => ({ ok: true, ...checkLocations(data, input) }),
   'tender.draft_cover': (data, input) => {

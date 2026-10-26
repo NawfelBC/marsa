@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "3fbe58eede33b7d244088bb243a0c2830f810cee95271b4d2e688b6eba67409e",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"19 October 2026\",\"number\":\"KCS-INV-27101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"22 October 2026\",\"number\":\"KCS-INV-27118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"31 October 2026\",\"number\":\"KCS-INV-27140\"}],\"re",
+  "response": {
+    "data": {
+      "intent": "dispute",
+      "invoiceNumbers": ["KCS-INV-27118"],
+      "promisedDate": null,
+      "quote": "Regarding KCS-INV-27118, we never agreed to the storage charges on this invoice. Please issue a credit note.",
+      "confidence": 0.95,
+      "notes": "The customer disputes the storage charges on invoice KCS-INV-27118 and requests a credit note. They also mentioned KCS-INV-27101 will be paid this week, but since it includes a dispute, the primary intent is set to dispute."
+    },
+    "rawText": "{\n  \"intent\": \"dispute\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-27118\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"Regarding KCS-INV-27118, we never agreed to the storage charges on this invoice. Please issue a credit note.\",\n  \"confidence\": 0.95,\n  \"notes\": \"The customer disputes the storage charges on invoice KCS-INV-27118 and requests a credit note. They also mentioned KCS-INV-27101 will be paid this week, but since it includes a dispute, the primary intent is set to dispute.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1112,
+    "outputTokens": 154
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:32:35.530Z"
+}

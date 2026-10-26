@@ -68,3 +68,22 @@ export async function accountingLabel(scope: TenantDb, isDemo: boolean): Promise
   const [zoho] = await messagesRepo.connectionsOf(scope, ['zoho_books']);
   return zoho && zoho.status !== 'disconnected' ? 'Zoho Books' : 'your accounting export';
 }
+
+/** The read side of the accounting system: balances only, nothing that posts (D4 keeps posting in the executor). */
+export interface ReceivablesReader {
+  readonly label: string;
+  invoiceBalances: AccountingAdapter['invoiceBalances'];
+}
+
+/**
+ * The Credit Controller's view of receivables (02 §3.11 step 1): reads balances, cannot post. Null when
+ * the accounting system cannot be reached with its stored sign-in.
+ */
+export async function createReceivablesReader(
+  deps: Parameters<typeof createAccountingAdapter>[0],
+): Promise<ReceivablesReader | null> {
+  const { adapter } = await createAccountingAdapter(deps);
+  return adapter
+    ? { label: adapter.label, invoiceBalances: (numbers) => adapter.invoiceBalances(numbers) }
+    : null;
+}

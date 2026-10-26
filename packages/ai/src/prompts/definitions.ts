@@ -10,6 +10,8 @@ import {
   OcrText,
   ReminderDraft,
   ReminderDraftInput,
+  PaymentReply,
+  PaymentReplyInput,
   RuleProposal,
   RuleProposalInput,
   TenderCoverDraft,
@@ -241,6 +243,12 @@ export const PROMPTS = {
     inputName: 'ReminderDraftInput',
     output: ReminderDraft,
     outputName: 'ReminderDraft',
+  },
+  'payment.read_reply': {
+    input: PaymentReplyInput,
+    inputName: 'PaymentReplyInput',
+    output: PaymentReply,
+    outputName: 'PaymentReply',
   },
   'tender.map_columns': {
     input: TenderMapInput,

@@ -188,6 +188,12 @@ export function longDate(instant: Date, timeZone: string): string {
   return `${DAY_NAMES[weekdayOf(date)]}, ${p.day} ${MONTHS_LONG[p.month - 1]}`;
 }
 
+/** "28 July 2026" from a calendar date (YYYY-MM-DD): due dates on statements and reminders. */
+export function fullDate(date: string): string {
+  const [y, m, d] = date.split('-').map(Number);
+  return `${d} ${MONTHS_LONG[(m ?? 1) - 1]} ${y}`;
+}
+
 /** Local "HH:mm". */
 /** "October": the month's name in the tenant's time zone (the Invoices screen's period control). */
 export function monthName(instant: Date, timeZone: string): string {
