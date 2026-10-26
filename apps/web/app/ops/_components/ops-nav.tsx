@@ -11,6 +11,7 @@ const SECTIONS = [
   { href: '/ops/audit', label: 'Audit' },
   { href: '/ops/requests', label: 'Requests' },
   { href: '/ops/quality', label: 'Quality' },
+  { href: '/ops/evals', label: 'Evals' },
   { href: '/ops/tenants', label: 'Tenants' },
   { href: '/ops/demo', label: 'Demo', exact: true },
   { href: '/ops/demo/outbox', label: 'Demo outbox' },

@@ -27,6 +27,7 @@ import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload, type RunnerDeps } from './job-runner';
 import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
 import { approvalExecuteJob, EXECUTE_JOB } from './jobs/approval-execute';
+import { EVAL_JOB, evalRunJob } from './jobs/eval-run';
 import { crewAttention } from './jobs/crew-attention';
 import {
   approvalsExpireJob,
@@ -226,6 +227,12 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[EXPIRE_JOB].retryLimit },
           approvalsExpireJob({ ...housekeeping, notifier }),
+        );
+        handlers[EVAL_JOB] = wrapHandler(
+          EVAL_JOB,
+          runner,
+          { retryLimit: JOBS[EVAL_JOB].retryLimit },
+          evalRunJob({ db, env, clock, log }),
         );
         handlers[REPRIORITISE_JOB] = wrapHandler(
           REPRIORITISE_JOB,

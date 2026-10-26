@@ -23,6 +23,8 @@ const app = (check?: string): Guard => (check ? { guard: 'app', check } : { guar
 const operator: Guard = { guard: 'operator' };
 
 export const ACTIONS: Record<string, Guard> = {
+  // Queues an eval run (the same as pnpm eval); a live run is the operator's to pay for.
+  'app/ops/evals/actions.ts#runEvalAction': operator,
   'app/app/_shell/actions.ts#markNotificationsReadAction': app(),
   // Who decides what: the approvals engine (`canDecide` inside `approveApproval`, D5).
   'app/app/approvals/actions.ts#approveAction': app('decider'),
