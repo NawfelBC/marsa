@@ -104,7 +104,7 @@ export default async function MorePage() {
             desc={`Week ${week} · ${lastWeekTasks.toLocaleString('en-US')} tasks`}
           />
           <Cell
-            href="/app/settings/pricing"
+            href="/app/settings"
             icon={icon(SlidersHorizontal)}
             title="Rules and settings"
             desc="Margins, approvals, connections"

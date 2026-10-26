@@ -228,6 +228,23 @@ const CASES: Record<string, Record<string, Case>> = {
         now: new Date(),
       });
     },
+    setCrewSettings: async () => {
+      await repos.tenantsRepo.setCrewSettings(b.scope, {
+        roleKey: 'operations_coordinator',
+        settings: { ignoreSenders: ['b-only@x.test'] },
+        summary: 'B ignores a sender',
+        now: new Date(),
+      });
+      expect(await repos.tenantsRepo.crewSettings(a.scope, 'operations_coordinator')).not.toEqual({
+        ignoreSenders: ['b-only@x.test'],
+      });
+      await repos.tenantsRepo.setCrewSettings(b.scope, {
+        roleKey: 'operations_coordinator',
+        settings: {},
+        summary: 'B back to no settings',
+        now: new Date(),
+      });
+    },
     goldenTestPassed: async () => {
       await unwrap(db)
         .insert(evalRuns)
@@ -2215,6 +2232,16 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  exportsRepo: {
+    tenantExport: async () => {
+      const ofB = await repos.exportsRepo.tenantExport(b.scope);
+      for (const rows of Object.values(ofB)) expect(rows.every((r) => r.tenantId === b.id)).toBe(true);
+      expect(ofB.approvals!.some((r) => r.id === aApprovalId)).toBe(false);
+      // No secrets in an export.
+      expect(ofB.users!.some((u) => 'passwordHash' in u)).toBe(false);
+      expect(ofB.connections!.every((c) => !('credentialsEncrypted' in c))).toBe(true);
+    },
+  },
   crewStatsRepo: {
     pricingMonth: async () => {
       await unwrap(db)
@@ -4049,6 +4076,7 @@ const TENANT_SCOPED = [
   'tendersRepo',
   'knowledgeRepo',
   'crewStatsRepo',
+  'exportsRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
