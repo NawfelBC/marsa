@@ -148,6 +148,9 @@ export default async function TenderPage({
   );
   const customer = found.customerName ? displayOrganizationName(found.customerName) : 'No customer';
   const canWork = canWorkTenders(user);
+  // Costs and margins follow the money setting, as on the shipment page (02 §2.6).
+  const seesMoney =
+    rules.display.showFinancialsToOperations || !(user.role === 'staff' && user.department === 'operations');
   const actingAs = user.operator ? user.name : null;
   const status = STATUS[tender.status];
   const working = isWorking(tender.status);
@@ -254,10 +257,12 @@ export default async function TenderPage({
             <GapCount gaps={summary.gaps} />
           </div>
           <FieldGrid>
-            <Field
-              label="Average markup"
-              value={summary.averageMarkupPercent === null ? '—' : `${summary.averageMarkupPercent}%`}
-            />
+            {seesMoney ? (
+              <Field
+                label="Average markup"
+                value={summary.averageMarkupPercent === null ? '—' : `${summary.averageMarkupPercent}%`}
+              />
+            ) : null}
             {summary.annualValue.map((v) => (
               <Field
                 key={v.currency}
@@ -353,18 +358,22 @@ export default async function TenderPage({
                   );
                 },
               },
-              {
-                key: 'markup',
-                header: 'Markup',
-                align: 'right',
-                render: (l) => {
-                  const m = markupOf(
-                    l.sellPriceMinor === null ? null : Number(l.sellPriceMinor),
-                    l.costPriceMinor === null ? null : Number(l.costPriceMinor),
-                  );
-                  return m === null ? '—' : m < lowMarkup ? <Chip tone="warn">{m}%</Chip> : `${m}%`;
-                },
-              },
+              ...(seesMoney
+                ? [
+                    {
+                      key: 'markup',
+                      header: 'Markup',
+                      align: 'right' as const,
+                      render: (l: (typeof grid.rows)[number]) => {
+                        const m = markupOf(
+                          l.sellPriceMinor === null ? null : Number(l.sellPriceMinor),
+                          l.costPriceMinor === null ? null : Number(l.costPriceMinor),
+                        );
+                        return m === null ? '—' : m < lowMarkup ? <Chip tone="warn">{m}%</Chip> : `${m}%`;
+                      },
+                    },
+                  ]
+                : []),
               {
                 key: 'status',
                 header: 'Notes',
@@ -492,10 +501,12 @@ export default async function TenderPage({
                       <span>
                         <GapCount gaps={summary.gaps} />
                       </span>
-                      <span className="m-desc">
-                        Average markup{' '}
-                        {summary.averageMarkupPercent === null ? '—' : `${summary.averageMarkupPercent}%`}
-                      </span>
+                      {seesMoney ? (
+                        <span className="m-desc">
+                          Average markup{' '}
+                          {summary.averageMarkupPercent === null ? '—' : `${summary.averageMarkupPercent}%`}
+                        </span>
+                      ) : null}
                       {tender.outputFileId ? (
                         <Button href={`/app/tenders/${id}/output`} variant="secondary" size="lg" block>
                           Download the filled file

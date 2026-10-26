@@ -224,6 +224,15 @@ describe('the Full package switch (09 §3.6)', () => {
     ).toEqual([]);
   });
 
+  it('Full again after Growth shows the AED 600 again (the withdrawal was the demo, not a decision)', async () => {
+    const again = await showFullPackage(deps(), { tenderFile: null });
+    expect(again).toMatchObject({ kind: 'switched', unbilled: 1 });
+    expect(
+      (await approvalsRepo.pendingQueue(scope)).filter((a) => a.kind === 'bill_unbilled_cost'),
+    ).toHaveLength(1);
+    await backToGrowth({ scope, now });
+  });
+
   it('a client tenant cannot be switched by the demo control', async () => {
     const client = await createTestTenant(db, { name: 'Real Forwarder' });
     const clientScope = forTenant(db, systemContext(client.id, newTraceId()));

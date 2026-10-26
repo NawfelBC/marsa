@@ -2,7 +2,7 @@ import type { TenderLaneSource, TenderStatus } from '@marsa/core/enums';
 import type { TenderMapping } from '@marsa/core/tender';
 import { and, asc, desc, eq, inArray, notInArray, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
-import { files, organizations, tenderLanes, tenders } from '../schema';
+import { approvals, files, organizations, tenderLanes, tenders } from '../schema';
 
 // The Tender Analyst's data (02 §3.12): the tender and its file, the mapping the AI suggested and the
 // one a person confirmed, the lanes with their prices or gaps, the counts the screens show, and the
@@ -231,7 +231,8 @@ export async function saveLanes(scope: TenantDb, tenderId: string, lanes: LaneRo
 }
 
 /** The counts the list and the progress show, recomputed from the lanes. */
-export async function refreshCounts(scope: TenantDb, tenderId: string, now: Date) {
+/** The counts are derived from the lanes: recounting is not a change of the tender itself. */
+export async function refreshCounts(scope: TenantDb, tenderId: string, _now?: Date) {
   const [counts] = await unwrap(scope)
     .select({
       lanes: sql<number>`count(*)::int`,
@@ -243,7 +244,7 @@ export async function refreshCounts(scope: TenantDb, tenderId: string, now: Date
   const gaps = counts?.gaps ?? 0;
   await unwrap(scope)
     .update(tenders)
-    .set({ laneCount: lanes, pricedCount: lanes - gaps, gapCount: gaps, updatedAt: now })
+    .set({ laneCount: lanes, pricedCount: lanes - gaps, gapCount: gaps })
     .where(tenantWhere(scope, tenders.tenantId, eq(tenders.id, tenderId)));
   return { lanes, priced: lanes - gaps, gaps };
 }
@@ -307,33 +308,72 @@ export async function allLanes(scope: TenantDb, tenderId: string): Promise<Tende
  */
 export async function editLanePrice(
   scope: TenantDb,
-  input: { laneId: string; band: number; sellMinor: number; userName: string; now: Date },
+  input: {
+    tenderId: string;
+    laneId: string;
+    band: number;
+    sellMinor: number;
+    /** The tender's currency: a gap lane has none of its own until it is priced. */
+    currency: string;
+    userName: string;
+    now: Date;
+  },
 ): Promise<TenderLane | null> {
   return inTransaction(scope, async (tx) => {
     const [lane] = await unwrap(tx)
       .select()
       .from(tenderLanes)
-      .where(tenantWhere(tx, tenderLanes.tenantId, eq(tenderLanes.id, input.laneId)))
+      .where(
+        tenantWhere(
+          tx,
+          tenderLanes.tenantId,
+          eq(tenderLanes.id, input.laneId),
+          eq(tenderLanes.tenderId, input.tenderId),
+        ),
+      )
       .for('update')
       .limit(1);
-    if (!lane) return null;
     const prices = (
-      lane.prices as Array<{ column: number; band: string | null; sellMinor: number; costMinor: number }>
+      (lane?.prices ?? []) as Array<{
+        column: number;
+        band: string | null;
+        sellMinor: number;
+        costMinor: number;
+      }>
     ).slice();
-    if (prices[input.band]) prices[input.band] = { ...prices[input.band]!, sellMinor: input.sellMinor };
-    else prices[input.band] = { column: -1, band: null, sellMinor: input.sellMinor, costMinor: 0 };
+    // Only an existing price column, or the first one of a lane that has none yet (a gap).
+    if (!lane || input.band >= Math.max(prices.length, 1)) return null;
+    // Column -1: the mapping's price column for this position, resolved when the file is written.
+    prices[input.band] = prices[input.band]
+      ? { ...prices[input.band]!, sellMinor: input.sellMinor }
+      : { column: -1, band: null, sellMinor: input.sellMinor, costMinor: 0 };
+    const set = {
+      prices,
+      sellPriceMinor: prices[0]!.sellMinor,
+      currency: lane.currency ?? input.currency,
+      source: 'manual' as const,
+      gapReason: null,
+      edited: true,
+      notes: `Price set by ${input.userName}`,
+    };
     const [row] = await unwrap(tx)
       .update(tenderLanes)
-      .set({
-        prices,
-        sellPriceMinor: prices[0]?.sellMinor ?? input.sellMinor,
-        source: 'manual',
-        gapReason: null,
-        edited: true,
-        notes: `Price set by ${input.userName}`,
-      })
+      .set(set)
       .where(tenantWhere(tx, tenderLanes.tenantId, eq(tenderLanes.id, input.laneId)))
       .returning();
+    // A lane asked twice is priced once: the rows that repeat it take the same price.
+    await unwrap(tx)
+      .update(tenderLanes)
+      .set({ ...set, notes: `Price set by ${input.userName} · same lane as row ${lane.rowIndex}` })
+      .where(
+        tenantWhere(
+          tx,
+          tenderLanes.tenantId,
+          eq(tenderLanes.tenderId, lane.tenderId),
+          eq(tenderLanes.sheet, lane.sheet),
+          eq(tenderLanes.duplicateOfRow, lane.rowIndex),
+        ),
+      );
     await refreshCounts(tx, lane.tenderId, input.now);
     return row ?? null;
   });
@@ -382,6 +422,28 @@ export async function fillFromPartner(
   return rows.length;
 }
 
+/**
+ * Gap lanes about to be asked of partners, claimed in one statement: of the lanes given, those not asked
+ * yet (two clicks at once ask once).
+ */
+export async function claimForAsking(scope: TenantDb, laneIds: string[]): Promise<string[]> {
+  if (laneIds.length === 0) return [];
+  const rows = await unwrap(scope)
+    .update(tenderLanes)
+    .set({ notes: 'Asked partners' })
+    .where(
+      tenantWhere(
+        scope,
+        tenderLanes.tenantId,
+        inArray(tenderLanes.id, laneIds),
+        eq(tenderLanes.source, 'gap'),
+        sql`(${tenderLanes.notes} is null or ${tenderLanes.notes} not like 'Asked partners%')`,
+      ),
+    )
+    .returning({ id: tenderLanes.id });
+  return rows.map((r) => r.id);
+}
+
 /** Gap lanes asked of partners: the note on each says so (and the button does not ask twice). */
 export async function markAsked(scope: TenantDb, laneIds: string[], note: string) {
   if (laneIds.length === 0) return;
@@ -391,9 +453,40 @@ export async function markAsked(scope: TenantDb, laneIds: string[], note: string
     .where(tenantWhere(scope, tenderLanes.tenantId, inArray(tenderLanes.id, laneIds)));
 }
 
+/**
+ * The filled file. The tender counts as changed (a waiting submission is then stale) only when the
+ * file is a different one: building the same file again, or downloading it, changes nothing.
+ */
 export async function setOutput(scope: TenantDb, id: string, input: { fileId: string; now: Date }) {
   await unwrap(scope)
     .update(tenders)
     .set({ outputFileId: input.fileId, updatedAt: input.now })
-    .where(tenantWhere(scope, tenders.tenantId, eq(tenders.id, id)));
+    .where(
+      tenantWhere(
+        scope,
+        tenders.tenantId,
+        eq(tenders.id, id),
+        sql`${tenders.outputFileId} is distinct from ${input.fileId}::uuid`,
+      ),
+    );
+}
+
+/** The submission waiting for approval, with the file it attaches (02 §3.12 step 7). */
+export async function pendingSubmission(scope: TenantDb, tenderId: string) {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id, payload: approvals.payload })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'submit_tender'),
+        inArray(approvals.status, ['pending', 'approved', 'executing']),
+        sql`${approvals.payload} ->> 'tenderId' = ${tenderId}`,
+      ),
+    )
+    .limit(1);
+  return row
+    ? { id: row.id, fileId: typeof row.payload.fileId === 'string' ? row.payload.fileId : null }
+    : null;
 }

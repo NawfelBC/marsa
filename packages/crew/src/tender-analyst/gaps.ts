@@ -67,7 +67,7 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
   const customer = found.customerName ? displayOrganizationName(found.customerName) : 'a customer';
   const out: Array<{ ref: string; approvalId: string; lanes: number }> = [];
   const noPartners: string[] = [];
-  for (const [country, group] of groups) {
+  for (const [country, all] of groups) {
     const picked = selectPartners(
       candidates.map((c) => ({
         id: c.id,
@@ -86,6 +86,15 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
       noPartners.push(country);
       continue;
     }
+    // The lanes are claimed before anything is drafted: a second click finds them taken.
+    const claimed = new Set(
+      await tendersRepo.claimForAsking(
+        scope,
+        all.map((l) => l.id),
+      ),
+    );
+    const group = all.filter((l) => claimed.has(l.id));
+    if (group.length === 0) continue;
     const lines = group.map(
       (l) =>
         `${l.originText} to ${l.destinationText}: ${l.equipment ?? l.mode}${l.volume !== null ? `, about ${l.volume} a year` : ''}`,
@@ -186,7 +195,8 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
     );
     out.push({ ref: request.ref, approvalId: approval.id, lanes: group.length });
   }
-  if (out.length === 0) return { kind: 'drafted', requests: [], noPartners };
+  if (out.length === 0)
+    return noPartners.length ? { kind: 'drafted', requests: [], noPartners } : { kind: 'nothing_to_ask' };
   await writeAudit(scope, {
     action: 'rate_request.drafted',
     summary: `Tender Analyst sent ${lanes.length} gap ${lanes.length === 1 ? 'lane' : 'lanes'} to partners in ${out.length} ${out.length === 1 ? 'request' : 'requests'}`,
@@ -230,8 +240,17 @@ export async function fillGapFromReply(
     deps.rules.pricing.minimumMarginPercent,
     lane?.volume ?? null,
   );
+  // One price only: a lane priced per weight band or per size waits for a person.
+  const state = found.tender.sheetMapping as unknown as tendersRepo.TenderMappingState | null;
+  const mapping = state?.mappings.find((m) => m.sheet === lane?.sheet);
+  if (!lane || (mapping && mapping.prices.length > 1)) return 0;
+  // Rounded as the engine rounds: whole units for a container or a truck, cents per kg or W/M (B72).
+  const exact = (cost * (100 + markup)) / 100;
   const step = deps.rules.pricing.roundSellTo * 100;
-  const sell = Math.floor((cost * (100 + markup)) / 100 / step + 0.5 + 1e-9) * step;
+  const sell =
+    lane.mode === 'air' || lane.mode === 'sea_lcl'
+      ? Math.floor(exact + 0.5 + 1e-9)
+      : Math.floor(exact / step + 0.5 + 1e-9) * step;
   return tendersRepo.fillFromPartner(scope, {
     laneIds,
     costMinor: cost,

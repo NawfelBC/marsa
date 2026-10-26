@@ -120,6 +120,11 @@ describe('when the money is judged', () => {
     ['closed', { stage: 'closed', customerInvoiced: false, deliveredAt: null, now }, true],
     ['invoiced', { stage: 'delivered', customerInvoiced: true, deliveredAt: now, now }, true],
     [
+      'invoiced while in transit',
+      { stage: 'in_transit', customerInvoiced: true, deliveredAt: null, now },
+      false,
+    ],
+    [
       'delivered 7 days ago',
       { stage: 'delivered', customerInvoiced: false, deliveredAt: new Date(now.getTime() - 7 * day), now },
       true,

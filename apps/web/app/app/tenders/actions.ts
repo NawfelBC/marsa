@@ -2,6 +2,7 @@
 
 import { createHash, randomUUID } from 'node:crypto';
 import { MODES } from '@marsa/core/enums';
+import { isRoleInPackage } from '@marsa/core/crew';
 import { canWorkTenders } from '@marsa/core/roles';
 import { mappingProblems } from '@marsa/core/tender';
 import { zonedTime } from '@marsa/core/time';
@@ -34,6 +35,13 @@ async function worker(next: string, formData: FormData) {
     return { denied: 'Only the owner, managers and sales can work on tenders.' } as const;
   if (user.operator && formData.get('operatorConfirmed') !== 'true')
     return { denied: `Confirm that you are acting as ${user.name}.` } as const;
+  const [tenant, mode] = await Promise.all([
+    tenantsRepo.getTenant(scope),
+    tenantsRepo.crewMode(scope, 'tender_analyst'),
+  ]);
+  // A tender started without a working Tender Analyst would wait for ever.
+  if (!isRoleInPackage('tender_analyst', tenant.package) || mode === null || mode === 'off')
+    return { denied: 'The Tender Analyst is not working for your company.' } as const;
   return { user, scope, now: await businessNow(scope) } as const;
 }
 
@@ -200,13 +208,15 @@ export const editPriceAction = tracedAction(
     const [whole, cents = ''] = parsed.data.price.split('.');
     const sellMinor = Number(whole) * 100 + Number(cents.padEnd(2, '0'));
     const lane = await tendersRepo.editLanePrice(w.scope, {
+      tenderId: found.tender.id,
+      currency: found.tender.currency ?? (await tenantsRepo.getTenant(w.scope)).currency,
       laneId: parsed.data.laneId,
       band: parsed.data.band,
       sellMinor,
       userName: w.user.name,
       now: w.now,
     });
-    if (!lane || lane.tenderId !== found.tender.id) return { error: 'This lane no longer exists.' };
+    if (!lane) return { error: 'This lane no longer exists.' };
     await buildOutput(await crewDeps(w.scope, w.now), found.tender.id);
     revalidatePath(`/app/tenders/${found.tender.id}`);
     return { error: null, done: 'Saved' };

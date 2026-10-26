@@ -11,7 +11,7 @@ import { formatMoney } from '@marsa/core/format';
 import { floorFor } from '@marsa/core/freight';
 import { displayOrganizationName } from '@marsa/core/names';
 import type { Rules } from '@marsa/core/rules';
-import { costControlRepo, pricingRepo, supplierInvoicesRepo, writeAudit, type TenantDb } from '@marsa/db';
+import { costControlRepo, pricingRepo, writeAudit, type TenantDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { AiUnavailable } from '../operations-coordinator/process-message';
@@ -103,6 +103,17 @@ export async function reviewShipment(deps: CostDeps, shipmentId: string): Promis
     );
   }
 
+  // A billing proposal executed is billed (the instruction is in the export, the invoice may follow).
+  const decisions = await costControlRepo.billingDecisions(scope, shipmentId);
+  for (const [code, d] of decisions)
+    if (d.status === 'executed')
+      billed.push({
+        chargeCode: code,
+        description: 'Billing instruction',
+        amountMinor: d.amountMinor,
+        currency: d.currency ?? review0Currency(inputs),
+      });
+
   // What the accepted quote priced in: its cost lines (by charge code) and every code it covered.
   const codes = rules.invoices.chargeCodes.map((c) => c.code);
   const option = (inputs.quote?.option ?? null) as Record<string, unknown> | null;
@@ -139,7 +150,7 @@ export async function reviewShipment(deps: CostDeps, shipmentId: string): Promis
         rules.pricing.minimumMarginPercent,
       )
     : rules.pricing.minimumMarginPercent;
-  const review = reviewShipmentMoney({
+  const computed = reviewShipmentMoney({
     costs,
     billed,
     quoted: quoted.length ? quoted : null,
@@ -149,15 +160,20 @@ export async function reviewShipment(deps: CostDeps, shipmentId: string): Promis
     unbilledMinimumMinor: rules.invoices.unbilledMinimumMinor,
     expectedCostThreshold: rules.invoices.expectedCostThreshold,
   });
+  // A cost a person chose not to bill is not a finding any more (it stays a cost in the margin).
+  const review = {
+    ...computed,
+    unbilled: computed.unbilled.filter((u) => decisions.get(u.chargeCode)?.status !== 'rejected'),
+  };
   await costControlRepo.saveMoneyReview(scope, { shipmentId, review, floorPercent: floor, now });
 
-  // Each unbilled item once: a rejected or withdrawn one is not proposed again (02 §3.10 step 4).
+  // Each unbilled item once: one proposed before (waiting, rejected, expired) is not proposed again.
   const customer = shipment.customerName ? displayOrganizationName(shipment.customerName) : 'the customer';
   const openInvoice = inputs.billed.find((b) => b.status === 'open' || b.status === 'partially_paid') ?? null;
   const proposed: string[] = [];
   for (const u of review.unbilled) {
     const key = `bill_unbilled_cost:${shipmentId}:${u.chargeCode}`;
-    if (await supplierInvoicesRepo.approvalEverProposed(scope, key)) continue;
+    if (decisions.has(u.chargeCode)) continue;
     const amount = formatMoney(u.amountMinor, review.currency);
     const result = await proposeApproval(
       { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
@@ -224,4 +240,12 @@ export async function scanClosing(deps: CostDeps): Promise<{ reviewed: number; u
     }
   }
   return { reviewed, unbilled };
+}
+
+/** The currency billing is counted in when an approval carries none: the shipment's invoices'. */
+function review0Currency(inputs: {
+  billed: Array<{ currency: string }>;
+  costs: Array<{ currency: string }>;
+}): string {
+  return inputs.billed[0]?.currency ?? inputs.costs[0]?.currency ?? 'AED';
 }

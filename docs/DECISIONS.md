@@ -430,3 +430,19 @@ Format: date · decision · reason · how to reverse.
   - **Not done on the switch:** payment reminders are not drafted (the Credit Controller's scan runs at 10:00 on working days, or from the demo console in M12), so the queue is not flooded mid-demo.
   - **The top bar:** with more than the mockups' seven pills (Full adds Tenders and Ask), the bar uses a dense variant (tighter pills, a narrower search) and stays on one row at 1440. The Growth bar is unchanged.
   - **Labels:** in Mission Control's waiting list, a billing proposal says "Review billing", a submission "Review submission", a reminder "Review reminder". Ask's suggestions are two procedures and two customer rules, with the possessive written correctly ("Al Fajr Building Materials' rules").
+- **B76 (2026-10-26) · M11 review resolutions** (an independent review of the M11 diff, plus my own re-read of 02 §3.10–3.13 and §4.1).
+  - **Fixed:**
+    - **Submissions:** a `submit_tender` approval could not be approved after a download (the tender's `updatedAt` moved on every output build and recount). The tender now changes only when its file is a different one; recounts are derived and change nothing. "Prepare the submission" withdraws a waiting submission that attaches an older file and drafts a new one.
+    - **Prices into the file:** prices typed on gap lanes, or filled from a partner, now reach the file: a price without a column takes the mapping's column for its position. `editLanePrice` takes only a lane of that tender and an existing price position (or the first, for a gap), gives a gap lane the tender's currency, and copies the price to the rows that repeat the lane. Partner prices are rounded by unit (cents per kg and per W/M), and a lane with several price columns waits for a person.
+    - **Disputes:** a balance from accounting no longer clears a dispute recorded in Marsa; only a full payment ends it.
+    - **Billing decisions:** the Cost Controller counts an executed billing proposal as billed, so the finding does not come back and the margin includes it. A rejected one is no longer a finding. Proposals withdrawn by "Back to Growth" count as never made, so Full again shows the AED 600 again. These replace the "ever proposed" test.
+    - **Gaps to partners:** the lanes are claimed in one statement before drafting, so a double click asks once. A request rejected or withdrawn frees its lanes to be asked again.
+    - **Crew checks:** Ask and every tender action check that the crew member is in the package and working (no AI spent, and no tender stuck in "uploaded", on Growth).
+    - **Smaller fixes:** reminder spacing runs from when a reminder went out, not when it was drafted. A shipment invoiced while still moving is not due for review until delivered. Tender markups and average markup follow the operations money setting. "Above quote" findings are stored and shown. The monthly report shows "unbilled costs recovered" on Full. A lane's own currency column is priced in that currency. The column review lets a person choose the header row.
+  - **Deferred to M12:** rules applied by code (option order and quote currency per customer, 02 §4.1). They belong with the crew page's "Make it a rule" and the demo's re-draft that puts Option B first, which are M12. Confirmed rules are free text in prompts until then.
+  - **Kept as they are:**
+    - DEMURRAGE and DETENTION are aliases of STORAGE in the AE taxonomy, which is watched.
+    - The download route rebuilds the file on GET; it is idempotent now and writes only when the lanes changed.
+    - Two concurrent "Show Full package" clicks could make two demo tenders: it is an operator-only demo control.
+    - Editing a billing proposal's cost list does not recompute its amount: the amount is what the person edits.
+    - A payment reply's retry may notify finance twice, and invoice numbers beyond a customer's first 30 open invoices are not matched.

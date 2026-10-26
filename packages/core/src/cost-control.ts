@@ -173,6 +173,11 @@ export function moneyReviewDue(s: {
   now: Date;
 }): boolean {
   if (s.stage === 'closed') return true;
+  // Invoiced while still moving (a split or advance invoice) is not yet the whole picture.
+  if (s.stage !== 'delivered') return false;
   if (s.customerInvoiced) return true;
   return s.deliveredAt !== null && s.now.getTime() - s.deliveredAt.getTime() >= 7 * 86_400_000;
 }
+
+/** The note the demo's "Back to Growth" leaves on what it withdraws: those never count as decided. */
+export const DEMO_WITHDRAWN_NOTE = 'Back to the Growth package';
