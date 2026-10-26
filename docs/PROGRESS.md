@@ -259,6 +259,10 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Azure deployment (M13, B88):** nothing is deployed. Follow `docs/DEPLOY.md` › "First time": a subscription in UAE North, the Terraform state storage, `backend.<env>.hcl` and `<env>.tfvars`, the first apply, the hand-set Key Vault secrets (`GEMINI-API-KEY`, `SMTP-PASSWORD`, `DEMO-PASSWORD`), the custom domain, then the GitHub environment secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `TF_BACKEND_HCL`, `TF_VARS`) for the Deploy workflow. Azure Communication Services Email for SMTP in production.
 - **Nightly live checks (M13):** add the repository secret `GEMINI_API_KEY` so the Nightly workflow also runs the live evals and one live pass of the demo scenarios (without it those steps are skipped).
 - **Docker memory for `pnpm demo:local`:** Docker Desktop on this Mac has 2 GB; the image build is bounded to fit, but 4 GB makes it faster and safer (Docker Desktop › Settings › Resources).
+- **Document viewer in a real browser (B90):** open a shipment's document in desktop Chrome and Safari and check that the PDF shows beside the values read. It uses the browser's own PDF viewer in a same-origin frame, and headless Chromium in the tests cannot render PDFs. On a phone the page offers "Open the file".
+- **Product decisions for later (B90):**
+  - Bilingual drafts (Arabic and English in one message) and instant WhatsApp prices on regular routes are refused by the settings until they are built. They need bilingual prompts, and an owner-approved list of lanes with prices.
+  - Several routes in one email: the first is priced, the others wait for a person. A v2 extraction prompt could price them all.
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
