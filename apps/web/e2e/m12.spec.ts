@@ -585,7 +585,10 @@ test.describe('Landing page (M12)', () => {
       await expect(page).toHaveURL(/#packages$/);
       await page.setViewportSize({ width: 360, height: 780 });
     } else {
-      await expect(page.locator('header').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+      await expect(page.locator('header').getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+        'href',
+        '/login',
+      );
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Security' }).click();
       await expect(page).toHaveURL(/#trust$/);
     }
