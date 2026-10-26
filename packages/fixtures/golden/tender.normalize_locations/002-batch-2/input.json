@@ -48,12 +48,12 @@
     },
     {
       "id": "loc-51",
-      "text": "Port of Tianjin",
+      "text": "Port of Tianjin Xingang",
       "countryHint": null,
       "candidates": [
         {
-          "code": "CNTSN",
-          "name": "Tianjin",
+          "code": "CNTXG",
+          "name": "Tianjin Xingang",
           "country": "CN"
         }
       ]
@@ -69,8 +69,8 @@
           "country": "CN"
         },
         {
-          "code": "CNTSN",
-          "name": "Tianjin",
+          "code": "CNTXG",
+          "name": "Tianjin Xingang",
           "country": "CN"
         }
       ]
@@ -154,8 +154,8 @@
           "country": "CN"
         },
         {
-          "code": "CNTSN",
-          "name": "Tianjin",
+          "code": "CNTXG",
+          "name": "Tianjin Xingang",
           "country": "CN"
         }
       ]
@@ -556,7 +556,24 @@
     },
     {
       "id": "loc-85",
-      "text": "Fos-sur-Mer, France",
+      "text": "Marseille, France",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "FRMRS",
+          "name": "Marseille",
+          "country": "FR"
+        },
+        {
+          "code": "FRFOS",
+          "name": "Fos-sur-Mer",
+          "country": "FR"
+        }
+      ]
+    },
+    {
+      "id": "loc-86",
+      "text": "Fos-sur-Mer",
       "countryHint": null,
       "candidates": [
         {
@@ -567,8 +584,8 @@
       ]
     },
     {
-      "id": "loc-86",
-      "text": "Paris Charles de Gaulle",
+      "id": "loc-87",
+      "text": "paris",
       "countryHint": null,
       "candidates": [
         {
@@ -579,8 +596,8 @@
       ]
     },
     {
-      "id": "loc-87",
-      "text": "FELIXSTOWE",
+      "id": "loc-88",
+      "text": "Felisxtowe",
       "countryHint": null,
       "candidates": [
         {
@@ -591,8 +608,8 @@
       ]
     },
     {
-      "id": "loc-88",
-      "text": "Soutahmpton",
+      "id": "loc-89",
+      "text": "Port of Southampton",
       "countryHint": null,
       "candidates": [
         {
@@ -603,42 +620,42 @@
       ]
     },
     {
-      "id": "loc-89",
-      "text": "Port of London Gateway",
-      "countryHint": null,
-      "candidates": [
-        {
-          "code": "GBLGP",
-          "name": "London Gateway",
-          "country": "GB"
-        },
-        {
-          "code": "GBLHR",
-          "name": "London Heathrow",
-          "country": "GB"
-        }
-      ]
-    },
-    {
       "id": "loc-90",
-      "text": "London Heathrow, UK",
+      "text": "London Gateway, UK",
       "countryHint": null,
       "candidates": [
         {
-          "code": "GBLHR",
-          "name": "London Heathrow",
+          "code": "GBLGP",
+          "name": "London Gateway",
           "country": "GB"
         },
         {
-          "code": "GBLGP",
-          "name": "London Gateway",
+          "code": "GBLHR",
+          "name": "London Heathrow",
           "country": "GB"
         }
       ]
     },
     {
       "id": "loc-91",
-      "text": "Genoa",
+      "text": "London Heathrow",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "GBLHR",
+          "name": "London Heathrow",
+          "country": "GB"
+        },
+        {
+          "code": "GBLGP",
+          "name": "London Gateway",
+          "country": "GB"
+        }
+      ]
+    },
+    {
+      "id": "loc-92",
+      "text": "genova",
       "countryHint": null,
       "candidates": [
         {
@@ -649,8 +666,8 @@
       ]
     },
     {
-      "id": "loc-92",
-      "text": "LA SPEZIA",
+      "id": "loc-93",
+      "text": "La pSezia",
       "countryHint": null,
       "candidates": [
         {
@@ -666,26 +683,14 @@
       ]
     },
     {
-      "id": "loc-93",
-      "text": "Milan aMlpensa",
+      "id": "loc-94",
+      "text": "Milan Malpensa Airport",
       "countryHint": null,
       "candidates": [
         {
           "code": "ITMXP",
           "name": "Milan Malpensa",
           "country": "IT"
-        }
-      ]
-    },
-    {
-      "id": "loc-94",
-      "text": "Port of Valencia",
-      "countryHint": null,
-      "candidates": [
-        {
-          "code": "ESVLC",
-          "name": "Valencia",
-          "country": "ES"
         }
       ]
     },

@@ -456,6 +456,28 @@ describe('the mapping a person confirms', () => {
     expect(modeFromHeaders([...headers], [...prices])).toBe(mode);
   });
 
+  it('container sizes in the equipment column mean sea FCL, whatever the headers say', () => {
+    const m = mappingFromSuggestion(
+      {
+        sheet: 'S',
+        headerRow: 0,
+        columns: [
+          { index: 0, field: 'origin', band: null, confidence: 1 },
+          { index: 1, field: 'destination', band: null, confidence: 1 },
+          { index: 2, field: 'equipment', band: null, confidence: 1 },
+          { index: 3, field: 'price_to_fill', band: null, confidence: 1 },
+        ],
+      },
+      ['From', 'To', 'Unit', 'Your rate'],
+      [
+        ['From', 'To', 'Unit', 'Your rate'],
+        ['Shanghai', 'JEA', "40'HC", ''],
+      ],
+    );
+    expect(m.defaultMode).toBe('sea_fcl');
+    expect(modeFromHeaders(['Origin City', 'Est. annual volume (containers)'], [])).toBe('sea_fcl');
+  });
+
   it('a mode column means no default mode; no origin or destination is a problem', () => {
     const m = mappingFromSuggestion(
       { sheet: 'S', headerRow: 2, columns: [{ index: 3, field: 'mode', band: null, confidence: 1 }] },

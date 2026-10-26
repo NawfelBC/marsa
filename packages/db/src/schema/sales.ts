@@ -353,7 +353,14 @@ export const tenders = pgTable(
       .references(() => files.id),
     outputFileId: uuid().references(() => files.id),
     status: text().$type<TenderStatus>().notNull().default('uploaded'),
+    /** `{ sheets, suggestions, confirmed }`: what the AI suggested per sheet and what a person confirmed. */
     sheetMapping: jsonb().$type<Record<string, unknown>>(),
+    /** The tender's margin strategy (02 §3.12 step 4): its own markup and a volume discount, or the rules. */
+    strategy: jsonb().$type<Record<string, unknown>>().notNull().default({}),
+    /** The currency prices are written in (the price column's, else the tenant's). */
+    currency: text(),
+    /** Why parsing or pricing stopped, in words a person can act on. */
+    error: text(),
     laneCount: integer().notNull().default(0),
     pricedCount: integer().notNull().default(0),
     gapCount: integer().notNull().default(0),
@@ -377,6 +384,8 @@ export const tenderLanes = pgTable(
     tenderId: uuid()
       .notNull()
       .references(() => tenders.id),
+    /** The sheet the lane is on: a tender may have one sheet per mode. */
+    sheet: text().notNull().default(''),
     rowIndex: integer().notNull(),
     originText: text().notNull(),
     destinationText: text().notNull(),
@@ -394,9 +403,16 @@ export const tenderLanes = pgTable(
     gapReason: text(),
     edited: boolean().notNull().default(false),
     notes: text(),
+    /** One price per price column (weight bands, sizes): `[{ column, band, sellMinor, costMinor }]`. */
+    prices: jsonb().$type<Array<Record<string, unknown>>>().notNull().default([]),
+    carrier: text(),
+    transitDays: integer(),
+    rateValidTo: date({ mode: 'string' }),
+    /** A lane asked again: the row it repeats, priced once and filled in both (02 §3.12 edge case). */
+    duplicateOfRow: integer(),
   },
   (t) => [
-    uniqueIndex('tender_lanes_row_uq').on(t.tenantId, t.tenderId, t.rowIndex),
+    uniqueIndex('tender_lanes_row_uq').on(t.tenantId, t.tenderId, t.sheet, t.rowIndex),
     enumCheck('tender_lanes_mode_check', t.mode, MODES),
     enumCheck('tender_lanes_source_check', t.source, TENDER_LANE_SOURCES),
   ],

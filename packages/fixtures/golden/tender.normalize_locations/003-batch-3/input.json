@@ -2,7 +2,19 @@
   "items": [
     {
       "id": "loc-95",
-      "text": "Algeciras, Spain",
+      "text": "Valencia, Spain",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "ESVLC",
+          "name": "Valencia",
+          "country": "ES"
+        }
+      ]
+    },
+    {
+      "id": "loc-96",
+      "text": "Algeciras",
       "countryHint": null,
       "candidates": [
         {
@@ -13,8 +25,8 @@
       ]
     },
     {
-      "id": "loc-96",
-      "text": "Barcelona",
+      "id": "loc-97",
+      "text": "BARCELONA",
       "countryHint": null,
       "candidates": [
         {
@@ -25,8 +37,8 @@
       ]
     },
     {
-      "id": "loc-97",
-      "text": "MADRID",
+      "id": "loc-98",
+      "text": "Mardid",
       "countryHint": null,
       "candidates": [
         {
@@ -38,12 +50,34 @@
           "code": "INMAA",
           "name": "Chennai",
           "country": "IN"
+        },
+        {
+          "code": "FRMRS",
+          "name": "Marseille",
+          "country": "FR"
         }
       ]
     },
     {
-      "id": "loc-98",
-      "text": "Port of Lisbon",
+      "id": "loc-99",
+      "text": "Port of Sines",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "PTSIN",
+          "name": "Sines",
+          "country": "PT"
+        },
+        {
+          "code": "SGSIN",
+          "name": "Singapore",
+          "country": "SG"
+        }
+      ]
+    },
+    {
+      "id": "loc-100",
+      "text": "Lisbon, PT",
       "countryHint": null,
       "candidates": [
         {
@@ -54,8 +88,8 @@
       ]
     },
     {
-      "id": "loc-99",
-      "text": "Piraeus, GR",
+      "id": "loc-101",
+      "text": "Piraeus",
       "countryHint": null,
       "candidates": [
         {
@@ -66,8 +100,8 @@
       ]
     },
     {
-      "id": "loc-100",
-      "text": "Mersin",
+      "id": "loc-102",
+      "text": "MERSIN",
       "countryHint": null,
       "candidates": [
         {
@@ -88,47 +122,37 @@
       ]
     },
     {
-      "id": "loc-101",
-      "text": "istanbul port",
-      "countryHint": null,
-      "candidates": [
-        {
-          "code": "TRAMR",
-          "name": "Ambarli",
-          "country": "TR"
-        },
-        {
-          "code": "TRIST",
-          "name": "Istanbul",
-          "country": "TR"
-        }
-      ]
-    },
-    {
-      "id": "loc-102",
-      "text": "Istnabul",
-      "countryHint": null,
-      "candidates": [
-        {
-          "code": "TRAMR",
-          "name": "Ambarli",
-          "country": "TR"
-        },
-        {
-          "code": "TRIST",
-          "name": "Istanbul",
-          "country": "TR"
-        },
-        {
-          "code": "AFKBL",
-          "name": "Kabul",
-          "country": "AF"
-        }
-      ]
-    },
-    {
       "id": "loc-103",
-      "text": "Port of Gdansk",
+      "text": "Amabrli",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "TRAMR",
+          "name": "Ambarli",
+          "country": "TR"
+        }
+      ]
+    },
+    {
+      "id": "loc-104",
+      "text": "Istanbul Airport",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "TRAMR",
+          "name": "Ambarli",
+          "country": "TR"
+        },
+        {
+          "code": "TRIST",
+          "name": "Istanbul",
+          "country": "TR"
+        }
+      ]
+    },
+    {
+      "id": "loc-105",
+      "text": "Gdansk, PL",
       "countryHint": null,
       "candidates": [
         {
@@ -139,8 +163,8 @@
       ]
     },
     {
-      "id": "loc-104",
-      "text": "Zurich, CH",
+      "id": "loc-106",
+      "text": "Zurich",
       "countryHint": null,
       "candidates": [
         {
@@ -151,8 +175,8 @@
       ]
     },
     {
-      "id": "loc-105",
-      "text": "Vienna",
+      "id": "loc-107",
+      "text": "wien",
       "countryHint": null,
       "candidates": [
         {
@@ -163,8 +187,8 @@
       ]
     },
     {
-      "id": "loc-106",
-      "text": "east port said",
+      "id": "loc-108",
+      "text": "Por tSaid",
       "countryHint": null,
       "candidates": [
         {
@@ -175,8 +199,8 @@
       ]
     },
     {
-      "id": "loc-107",
-      "text": "Alexnadria",
+      "id": "loc-109",
+      "text": "Port of Alexandria",
       "countryHint": null,
       "candidates": [
         {
@@ -187,8 +211,8 @@
       ]
     },
     {
-      "id": "loc-108",
-      "text": "Port of Sokhna",
+      "id": "loc-110",
+      "text": "Sokhna, Egypt",
       "countryHint": null,
       "candidates": [
         {
@@ -199,8 +223,8 @@
       ]
     },
     {
-      "id": "loc-109",
-      "text": "Cairo, Egypt",
+      "id": "loc-111",
+      "text": "Cairo",
       "countryHint": null,
       "candidates": [
         {
@@ -216,8 +240,8 @@
       ]
     },
     {
-      "id": "loc-110",
-      "text": "Aqaba",
+      "id": "loc-112",
+      "text": "AQABA",
       "countryHint": null,
       "candidates": [
         {
@@ -228,8 +252,8 @@
       ]
     },
     {
-      "id": "loc-111",
-      "text": "AMMAN",
+      "id": "loc-113",
+      "text": "Amman",
       "countryHint": null,
       "candidates": [
         {
@@ -255,8 +279,8 @@
       ]
     },
     {
-      "id": "loc-112",
-      "text": "Beriut",
+      "id": "loc-114",
+      "text": "Port of Beirut",
       "countryHint": null,
       "candidates": [
         {
@@ -265,15 +289,15 @@
           "country": "LB"
         },
         {
-          "code": "SOBBO",
-          "name": "Berbera",
-          "country": "SO"
+          "code": "CNPEK",
+          "name": "Beijing",
+          "country": "CN"
         }
       ]
     },
     {
-      "id": "loc-113",
-      "text": "Port of Mombasa",
+      "id": "loc-115",
+      "text": "Mombasa, Kenya",
       "countryHint": null,
       "candidates": [
         {
@@ -284,8 +308,8 @@
       ]
     },
     {
-      "id": "loc-114",
-      "text": "Nairobi, Kenya",
+      "id": "loc-116",
+      "text": "Nairobi",
       "countryHint": null,
       "candidates": [
         {
@@ -296,8 +320,8 @@
       ]
     },
     {
-      "id": "loc-115",
-      "text": "Dar es Salaam",
+      "id": "loc-117",
+      "text": "DAR ES SALAAM",
       "countryHint": null,
       "candidates": [
         {
@@ -308,8 +332,8 @@
       ]
     },
     {
-      "id": "loc-116",
-      "text": "DJIBOUTI",
+      "id": "loc-118",
+      "text": "Djiobuti",
       "countryHint": null,
       "candidates": [
         {
@@ -320,8 +344,8 @@
       ]
     },
     {
-      "id": "loc-117",
-      "text": "Addi sAbaba",
+      "id": "loc-119",
+      "text": "Addis Ababa Airport",
       "countryHint": null,
       "candidates": [
         {
@@ -332,8 +356,8 @@
       ]
     },
     {
-      "id": "loc-118",
-      "text": "Port of Mogadishu",
+      "id": "loc-120",
+      "text": "Mogadishu, SO",
       "countryHint": null,
       "candidates": [
         {
@@ -344,8 +368,8 @@
       ]
     },
     {
-      "id": "loc-119",
-      "text": "Berbera, SO",
+      "id": "loc-121",
+      "text": "Berbera",
       "countryHint": null,
       "candidates": [
         {
@@ -356,8 +380,8 @@
       ]
     },
     {
-      "id": "loc-120",
-      "text": "Port Sudan",
+      "id": "loc-122",
+      "text": "PORT SUDAN",
       "countryHint": null,
       "candidates": [
         {
@@ -368,8 +392,8 @@
       ]
     },
     {
-      "id": "loc-121",
-      "text": "lagos port",
+      "id": "loc-123",
+      "text": "Lagos Airport",
       "countryHint": null,
       "candidates": [
         {
@@ -390,20 +414,8 @@
       ]
     },
     {
-      "id": "loc-122",
-      "text": "Lgaos",
-      "countryHint": null,
-      "candidates": [
-        {
-          "code": "NGLOS",
-          "name": "Lagos",
-          "country": "NG"
-        }
-      ]
-    },
-    {
-      "id": "loc-123",
-      "text": "Port of Tema",
+      "id": "loc-124",
+      "text": "Tema, GH",
       "countryHint": null,
       "candidates": [
         {
@@ -414,8 +426,8 @@
       ]
     },
     {
-      "id": "loc-124",
-      "text": "Durban, ZA",
+      "id": "loc-125",
+      "text": "Durban",
       "countryHint": null,
       "candidates": [
         {
@@ -426,8 +438,8 @@
       ]
     },
     {
-      "id": "loc-125",
-      "text": "Johannesburg",
+      "id": "loc-126",
+      "text": "JOHANNESBURG",
       "countryHint": null,
       "candidates": [
         {
@@ -438,8 +450,8 @@
       ]
     },
     {
-      "id": "loc-126",
-      "text": "tangier",
+      "id": "loc-127",
+      "text": "Tangre Med",
       "countryHint": null,
       "candidates": [
         {
@@ -450,20 +462,25 @@
       ]
     },
     {
-      "id": "loc-127",
-      "text": "NewY ork",
+      "id": "loc-128",
+      "text": "Port of New York",
       "countryHint": null,
       "candidates": [
         {
           "code": "USNYC",
           "name": "New York",
           "country": "US"
+        },
+        {
+          "code": "INDEL",
+          "name": "Delhi",
+          "country": "IN"
         }
       ]
     },
     {
-      "id": "loc-128",
-      "text": "Port of Los Angeles",
+      "id": "loc-129",
+      "text": "Los Angeles, USA",
       "countryHint": null,
       "candidates": [
         {
@@ -479,8 +496,8 @@
       ]
     },
     {
-      "id": "loc-129",
-      "text": "Long Beach, USA",
+      "id": "loc-130",
+      "text": "Long Beach",
       "countryHint": null,
       "candidates": [
         {
@@ -491,8 +508,8 @@
       ]
     },
     {
-      "id": "loc-130",
-      "text": "Savannah",
+      "id": "loc-131",
+      "text": "SAVANNAH",
       "countryHint": null,
       "candidates": [
         {
@@ -508,8 +525,8 @@
       ]
     },
     {
-      "id": "loc-131",
-      "text": "HOUSTON",
+      "id": "loc-132",
+      "text": "Hosuton",
       "countryHint": null,
       "candidates": [
         {
@@ -520,20 +537,25 @@
       ]
     },
     {
-      "id": "loc-132",
-      "text": "Chciago",
+      "id": "loc-133",
+      "text": "Chicago Airport",
       "countryHint": null,
       "candidates": [
         {
           "code": "USCHI",
           "name": "Chicago",
           "country": "US"
+        },
+        {
+          "code": "BDCGP",
+          "name": "Chittagong",
+          "country": "BD"
         }
       ]
     },
     {
-      "id": "loc-133",
-      "text": "Port of Vancouver",
+      "id": "loc-134",
+      "text": "Vancouver, CA",
       "countryHint": null,
       "candidates": [
         {
@@ -544,8 +566,8 @@
       ]
     },
     {
-      "id": "loc-134",
-      "text": "Toronto, CA",
+      "id": "loc-135",
+      "text": "Toronto",
       "countryHint": null,
       "candidates": [
         {
@@ -556,8 +578,8 @@
       ]
     },
     {
-      "id": "loc-135",
-      "text": "Santos",
+      "id": "loc-136",
+      "text": "SANTOS",
       "countryHint": null,
       "candidates": [
         {
@@ -568,8 +590,8 @@
       ]
     },
     {
-      "id": "loc-136",
-      "text": "são paulo",
+      "id": "loc-137",
+      "text": "SaoP aulo",
       "countryHint": null,
       "candidates": [
         {
@@ -580,8 +602,8 @@
       ]
     },
     {
-      "id": "loc-137",
-      "text": "Bueno sAires",
+      "id": "loc-138",
+      "text": "Port of Buenos Aires",
       "countryHint": null,
       "candidates": [
         {
@@ -592,8 +614,8 @@
       ]
     },
     {
-      "id": "loc-138",
-      "text": "Port of Manzanillo",
+      "id": "loc-139",
+      "text": "Manzanillo, MX",
       "countryHint": null,
       "candidates": [
         {
@@ -609,25 +631,13 @@
       ]
     },
     {
-      "id": "loc-139",
-      "text": "Sydney, AU",
+      "id": "loc-140",
+      "text": "Sydney",
       "countryHint": null,
       "candidates": [
         {
           "code": "AUSYD",
           "name": "Sydney",
-          "country": "AU"
-        }
-      ]
-    },
-    {
-      "id": "loc-140",
-      "text": "Melbourne",
-      "countryHint": null,
-      "candidates": [
-        {
-          "code": "AUMEL",
-          "name": "Melbourne",
           "country": "AU"
         }
       ]

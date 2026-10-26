@@ -134,6 +134,13 @@
       "when": 1792978256584,
       "tag": "0018_sales_coordinator",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1792990459604,
+      "tag": "0019_tender_analyst",
+      "breakpoints": true
     }
   ]
 }

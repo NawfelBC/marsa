@@ -246,7 +246,7 @@ const serviceText = (cargo: Record<string, unknown>) =>
     ? 'customs clearance and door delivery'
     : 'freight and destination handling';
 
-async function procurementSignature(scope: TenantDb, rules: Rules, company: string): Promise<string> {
+export async function procurementSignature(scope: TenantDb, rules: Rules, company: string): Promise<string> {
   const id = rules.escalation.salesUserId ?? rules.escalation.operationsUserId;
   const user = id ? (await usersRepo.listUsers(scope)).find((u) => u.id === id) : null;
   return user ? `${user.name}\n${company}` : company;

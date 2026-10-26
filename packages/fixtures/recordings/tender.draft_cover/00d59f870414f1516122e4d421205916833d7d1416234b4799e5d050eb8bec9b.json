@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "00d59f870414f1516122e4d421205916833d7d1416234b4799e5d050eb8bec9b",
+  "inputPreview": "{\"assumptions\":[\"Prices are per unit as shown in the file, ocean or air freight to the named port or airport\",\"Subject to equipment and space availability at booking\"],\"customer\":{\"contactName\":\"Omar Siddiqui\",\"language\":\"en\",\"name\":\"Al Fajr Building Materials\"},\"exclusions\":[\"Duties, taxes and cust",
+  "response": {
+    "data": {
+      "subject": "Annual sea freight tender 2027 - our offer",
+      "body": "Dear Omar Siddiqui,\n\nThank you for the invitation to participate in the Annual sea freight tender 2027.\n\nWe have priced 139 out of 150 lanes. The remaining 11 lanes are being checked with partners and will follow.\n\nOur offer is valid until 2 November 2026.\n\nAssumptions:\n- Prices are per unit as shown in the file, ocean or air freight to the named port or airport\n- Subject to equipment and space availability at booking\n\nExclusions:\n- Duties, taxes and customs inspections\n- Destination charges unless stated in the notes\n\nThe completed file is attached. We would be pleased to schedule a call to go through it.\n\nFaisal Rahman\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Annual sea freight tender 2027 - our offer\",\"body\":\"Dear Omar Siddiqui,\\n\\nThank you for the invitation to participate in the Annual sea freight tender 2027.\\n\\nWe have priced 139 out of 150 lanes. The remaining 11 lanes are being checked with partners and will follow.\\n\\nOur offer is valid until 2 November 2026.\\n\\nAssumptions:\\n- Prices are per unit as shown in the file, ocean or air freight to the named port or airport\\n- Subject to equipment and space availability at booking\\n\\nExclusions:\\n- Duties, taxes and customs inspections\\n- Destination charges unless stated in the notes\\n\\nThe completed file is attached. We would be pleased to schedule a call to go through it.\\n\\nFaisal Rahman\\nKhaleej Cargo Services\",\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 685,
+    "outputTokens": 199,
+    "thinkingTokens": 1853
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:07:01.759Z"
+}

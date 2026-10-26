@@ -1,0 +1,91 @@
+{
+  "promptKey": "tender.map_columns",
+  "promptVersion": 1,
+  "key": "bbd98c08ea84a41db0b514b8a6deecb796dcd35072c440137d6be7bbe9dd0674",
+  "inputPreview": "{\"customerName\":\"Al Fajr Building Materials\",\"sheets\":[{\"name\":\"Air\",\"rows\":[[\"Origin Airport\",\"Destination Airport\",\"Country\",\"Min\",\"-45 kg\",\"+45 kg\",\"+100 kg\",\"+300 kg\",\"Currency\"],[\"DXB\",\"London Heathrow\",\"UK\",\"\",\"\",\"\",\"\",\"\",\"AED\"],[\"Dubai\",\"CDG\",\"France\",\"\",\"\",\"\",\"\",\"\",\"AED\"],[\"Dubai\",\"Amsterdam",
+  "response": {
+    "data": {
+      "sheet": "Air",
+      "headerRow": 0,
+      "dataStartRow": 1,
+      "columns": [
+        {
+          "index": 0,
+          "header": "Origin Airport",
+          "field": "origin",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 1,
+          "header": "Destination Airport",
+          "field": "destination",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 2,
+          "header": "Country",
+          "field": "destination_country",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 3,
+          "header": "Min",
+          "field": "price_to_fill",
+          "band": "Min",
+          "confidence": 0.95
+        },
+        {
+          "index": 4,
+          "header": "-45 kg",
+          "field": "price_to_fill",
+          "band": "-45 kg",
+          "confidence": 0.95
+        },
+        {
+          "index": 5,
+          "header": "+45 kg",
+          "field": "price_to_fill",
+          "band": "+45 kg",
+          "confidence": 0.95
+        },
+        {
+          "index": 6,
+          "header": "+100 kg",
+          "field": "price_to_fill",
+          "band": "+100 kg",
+          "confidence": 0.95
+        },
+        {
+          "index": 7,
+          "header": "+300 kg",
+          "field": "price_to_fill",
+          "band": "+300 kg",
+          "confidence": 0.95
+        },
+        {
+          "index": 8,
+          "header": "Currency",
+          "field": "currency",
+          "band": null,
+          "confidence": 0.98
+        }
+      ],
+      "outputColumns": {
+        "price": 3,
+        "transit": null
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"sheet\": \"Air\",\n  \"headerRow\": 0,\n  \"dataStartRow\": 1,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Origin Airport\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Destination Airport\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Country\",\n      \"field\": \"destination_country\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Min\",\n      \"field\": \"price_to_fill\",\n      \"band\": \"Min\",\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 4,\n      \"header\": \"-45 kg\",\n      \"field\": \"price_to_fill\",\n      \"band\": \"-45 kg\",\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 5,\n      \"header\": \"+45 kg\",\n      \"field\": \"price_to_fill\",\n      \"band\": \"+45 kg\",\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 6,\n      \"header\": \"+100 kg\",\n      \"field\": \"price_to_fill\",\n      \"band\": \"+100 kg\",\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 7,\n      \"header\": \"+300 kg\",\n      \"field\": \"price_to_fill\",\n      \"band\": \"+300 kg\",\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Currency\",\n      \"field\": \"currency\",\n      \"band\": null,\n      \"confidence\": 0.98\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 3,\n    \"transit\": null\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1934,
+    "outputTokens": 541,
+    "thinkingTokens": 735
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:07:20.660Z"
+}

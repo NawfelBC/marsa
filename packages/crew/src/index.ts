@@ -78,3 +78,13 @@ export {
 } from './credit-controller/reminders';
 export { readPaymentReply, type ReplyOutcome } from './credit-controller/replies';
 export { statementPdf } from './credit-controller/statement';
+export {
+  buildOutput,
+  parseTender,
+  priceTender,
+  type ParseOutcome,
+  type PriceOutcome,
+  type TenderDeps,
+} from './tender-analyst/pipeline';
+export { fillGapFromReply, sendGapsToPartners, type GapsOutcome } from './tender-analyst/gaps';
+export { prepareSubmission, type SubmitOutcome } from './tender-analyst/submit';

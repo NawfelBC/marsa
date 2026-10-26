@@ -6,6 +6,7 @@ import { approvalsRepo, inboxRepo, quotesRepo, rateRequestsRepo, writeAudit } fr
 import { priceFromPartnerRates } from '../pricing-officer/partner-rates';
 import { attachmentText } from '../shared/attachments';
 import { tellSales } from '../shared/tell-sales';
+import { fillGapFromReply } from '../tender-analyst/gaps';
 import type { PricingOutcome } from '../pricing-officer/price-quote';
 import type { ProcurementDeps } from './request-rates';
 
@@ -134,6 +135,18 @@ export async function parseRateReply(
     details: { partnerId: partner.partnerId, declined, messageId: message.id },
     feed: true,
   });
+  // A tender's gap lane asked of partners (02 §3.12 step 5): a price fills it.
+  if (!declined && request.lane.tenderId)
+    await fillGapFromReply(deps, {
+      lane: request.lane,
+      partnerName: partner.name,
+      ref: request.ref,
+      totalMinor: p.total.confidence < DEFAULT_AI_THRESHOLDS.review ? null : minor(p.total.value, currency),
+      currency,
+      validUntil:
+        p.validUntil.value && /^\d{4}-\d{2}-\d{2}$/.test(p.validUntil.value) ? p.validUntil.value : null,
+      transitDays: p.transitDays.value,
+    });
   let priced: PricingOutcome | null = null;
   const state = procurementState({
     replied: recorded.replied,

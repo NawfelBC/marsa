@@ -22,9 +22,10 @@
   },
   "devDependencies": {
     "@marsa/config": "workspace:*",
+    "@marsa/fixtures": "workspace:*",
     "drizzle-orm": "0.45.4",
+    "exceljs": "4.4.0",
     "pdf-lib": "1.17.1",
-    "vitest": "5.0.5",
-    "@marsa/fixtures": "workspace:*"
+    "vitest": "5.0.5"
   }
 }
