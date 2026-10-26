@@ -1494,6 +1494,16 @@ a.m-row {
   .st-nav {
     display: none;
   }
+  /* The section's Save sticks to the bottom of the screen while editing (Settings mobile mockup). */
+  .st-save {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    margin: 0 -16px -16px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
   /* The top bar names the section; the heading stays for screen readers. */
   .st-head .m-eyebrow {
     display: none;
