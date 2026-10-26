@@ -663,3 +663,58 @@ Format: date · decision · reason · how to reverse.
     - There is no runtime matrix for server actions (B88).
     - The readiness report is Playwright's list output; `pnpm demo:check` exits non-zero on any failed check.
     - The time-of-day rule assumes resets in the Gulf's daytime: a reset between 00:00 and 04:00 Dubai time falls on another UTC day and can miss recordings.
+- **B90 (2026-10-26, final whole-product review).** An independent review of the whole product against 02 found 23 gaps. All were dealt with before closing M13:
+  - **Built as the spec says:**
+    - Scan-drafted chases stayed approvable: a shipment is no longer a frozen subject.
+    - Outbound kill switch in the executor and the operator page.
+    - WhatsApp Cloud inbound webhook.
+    - Operator tenant page (create, package and crew, settings, connections, AI budget, users).
+    - Settings › Owner's brief and Your profile.
+    - "Ask customer" on quotes.
+    - A rejected or expired quote releases its quote, and an expired batch releases its invoices.
+    - `ai_calls` input retention and raw email retention.
+    - Outbound limits: 60 emails an hour per tenant; proactive WhatsApp only 08:00–20:00 local. Held sends are queued again, not failed.
+    - A bounced email fails its approval and tells the person who approved it.
+    - The brief's fallback to email alerts the operator.
+    - Priority ages every 15 minutes (`approvals.reprioritise`): a quote request older than two business hours, or a chase now needed within 48 hours, becomes urgent. It never goes down.
+    - Shipment notes with @mentions. A full name wins; a first name two people share notifies nobody.
+    - Crew members needing attention notify managers and owners, once in six hours per crew member.
+    - Activity at 100 to a page.
+    - "History" on shipment, quote, invoice and approval pages.
+    - The document viewer: file beside the values read, with confidence and source words, and "Mark verified". "Not needed" with a reason withdraws a chase waiting only for that document.
+    - Invoices can be taken out of a batch before approving.
+    - "Approve several chases at once" (`bulkApproveKinds`): each chase is still its own decision.
+    - `pricing.manualDestinations`.
+    - TIFF scans: one page goes to the model as a PNG, a multi-page fax as a PDF of its pages.
+    - The evals console and the `eval.run` handler (shared with `pnpm eval`), and every signal on the quality page.
+    - Re-price for a quote that expired before it was sent: the sales team is told, and the quote page prices it again from its request.
+    - Repeat requests within 7 days name the earlier quote, in code's words.
+  - **Policies (02 §2.5.3):** off and locked by default, and they work once the operator allows them.
+    - An approval a policy covers is created `approved` with `decision_note 'policy:<name>'` and no person. The audit actor is `system`, and the executor is queued at once. The "Done by policy" tab lists 30 days.
+    - `autoSendRoutineChases`: a first chase to a contact on file at their own address.
+    - `autoPostCleanInvoices`: the clean batch, within the staff limit.
+    - `concierge.autoReplyStatus`: a status question from a verified contact about exactly one of their shipments, answered from a code template (no model words).
+    - A crew member in draft-only mode never sends by policy.
+    - A failed policy send notifies the people who could have decided it.
+    - `concierge.instantPrices` stays locked, even for the operator: v1 has no owner-approved lane list, so there is nothing safe to price from. The settings schema refuses it.
+  - **Settings that had no effect now act:**
+    - `general.languages`: reply in the customer's language when known, else the tenant's default. A customer's unknown language now falls back to the default instead of English.
+    - `display.digits`: Arabic messages get Arabic-Indic digits in prose. References, codes, links, emails and phone numbers stay as written.
+    - `general.signatureByUser`: the approver's name replaces the colleague's above the company name when they approve. It is not counted as their edit, and the draft says so. When off, drafts are signed by the company alone.
+    - `concierge.officeHoursOnlyHandover` off: the holding reply says "shortly" at night too.
+    - `operator.debugLogging`: the operator switches it on for 24 hours on the tenant page. That tenant's requests and jobs then write debug lines, through a debug-level logger chosen per context.
+  - **Refused by the settings schema rather than stored without effect:**
+    - `display.bilingualDrafts`: needs bilingual prompts and recordings for every draft prompt.
+    - `concierge.regularRoutesInstantPrice`: tied to the locked instant-price policy.
+    - Reverse: build them, then drop the refinement in `rules.ts`.
+  - **Several routes in one email (02 §3.6 edge case 7):**
+    - The extraction prompt reads one route. A v2 prompt reading all routes would mean re-recording every pricing test and eval.
+    - Instead, code finds the routes the request names: known places joined by "to", an arrow or a dash, with "and" for further destinations. The first is priced. Each other route becomes its own quote for the same email, handed to a person ("Another route in the same request: DXB → RUH"), and the approver is told.
+    - Reverse: a v2 `quote.extract_request` with `routes[]`, pricing each.
+  - **Partner selection (02 §3.7 step 1):**
+    - A partner covers a destination by its own country, a tag with the country code, or one of the country's regions. GCC and Middle East regions were added.
+    - Service tags (`customs`, `door_delivery`, `trucking`) must cover what the request needs. A partner with no service tags is a general agent, as the seeded ones are.
+  - **Document viewer:** the browser's own PDF viewer in a same-origin frame, not react-pdf. No new library.
+    - `/api/files` is outside the page CSP (the proxy skips it). It is framed only by Marsa's pages (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`). PDFs are not sandboxed, because browsers refuse to show a sandboxed PDF.
+    - Pages may frame only their own origin.
+    - On a phone the viewer offers "Open the file".

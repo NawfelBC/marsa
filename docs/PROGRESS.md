@@ -4,9 +4,13 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M13** (tasks 1, 2, 4, 5, 6, 8, 9 done; 3, 7, 11 in progress; 10, 12 left). M0–M12 complete.
-- **Last verified state:** M12 complete (see the M12 log, B77–B85). Every check is green: 200 e2e tests at 1440, 390 and 360, Lighthouse on the landing page at 96/100/100/100, and Chrome reporting no installability errors.
-- **Next concrete step:** finish recording the nine scenarios live (`source <record-env> && SCENARIO_RECORD=1 pnpm demo:check`), commit the recordings, then prove the offline replay (`pnpm demo:check`) and D21's shifted replay (`SCENARIO_SHIFT_DAYS=30` and `-30`), and add `demo:check` to CI.
+- **Current milestone:** **M13** (tasks 1, 2, 4–9 and 13 done; 3 and 11 wait for the final recording cycle; 10 and 12 left). M0–M12 complete.
+- **Last verified state:** every final-review finding fixed (B90), with unit, integration and e2e tests green for each piece. The full e2e suite and the scenario recordings have not run since then.
+- **Next concrete step:**
+  1. Rebuild, then run the recording cycle: `zsh <scratchpad>/cycle.sh` (record live, then offline, ±30 days and 15:30).
+  2. Format and commit the recordings, then push and watch CI.
+  3. Run the full checks: `pnpm lint typecheck test test:integration build e2e`.
+  4. Run the live eval (task 10), the review ritual screenshots, and the final report (task 12).
 
 ## M13 plan — Demo hardening, security, deployment, final QA
 
@@ -26,7 +30,7 @@ Gate (11-milestones.md, final): everything below passes; this file ends with a f
 | 10 | Full eval run with live Gemini (report committed); final independent review of the whole product against 02 | evals, docs | `pnpm eval` | todo |
 | 11 | The 20-minute demo script end to end (Playwright walk) offline and live, desktop and phone; glitches fixed | `apps/web/e2e` | e2e | in progress: `e2e/demo-walk.check.ts` (reset, Mission Control, scenario 1 approved, correction sent, INV-20931, brief + owner YES, crew rule, reports; the phone checks) recording now |
 | 12 | Final verification report, known limitations, `docs/DONE.md` | docs | | todo |
-| 13 | Final whole-product review findings (against 02): (a) scan-drafted chases blocked by the subject-version check; (b) outbound kill switch enforced in the executor + operator control; (c) WhatsApp Cloud inbound webhook (signature, verify token); (d) operator tenant page: create tenant, package and crew modes, settings, connections credentials (Zoho, WhatsApp, Outlook), baseline, AI budget and hold lift, operator-only rules; (e) Settings › Owner's brief and Your profile; (f) "Ask customer" on quote approvals; (g) rejected/expired quote approvals release the quote, re-price suggestion; (h) expired invoice batch releases its invoices; (i) `ai_calls` retention purge and data retention job; then medium items (evals console, outbound limits, bounces, shipment document drawer/waive/history, unused settings, notifications, brief fallback alert, batch editing, priority aging, partner service filter, manual destinations, policy approvals, multi-lane requests, TIFF) | all | integration + e2e | todo |
+| 13 | Final whole-product review findings (against 02): all 23 dealt with | all | integration + e2e | done (B90): (a)–(i) and every medium/low item; new e2e specs `shipment-documents`, `approvals-batch`, `quote-reprice`, `ops-evals` at 1440/390; integration for priority aging, policies (engine, chases, invoice batch, WhatsApp status), crew attention, expiry notice, document page, signing and digits, repeat lane and several routes (recorded), quality signals; tenancy cases for every new repo function |
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
 
