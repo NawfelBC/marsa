@@ -11,9 +11,7 @@
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10301"
-      ],
+      "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"Hi Daniel, KCS-10301 is currently in transit. Last event: Departed Santos on Saturday 17 October. ETA Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"

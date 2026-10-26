@@ -11,9 +11,7 @@
       "language": "ar",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10301"
-      ],
+      "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 1,\n  \"reply\": \"مرحباً Daniel Costa، الشحنة KCS-10301 في طريقها (in transit) ومن المتوقع وصولها (ETA) Monday 2 November. آخر حدث: Departed Santos on Saturday 17 October.\",\n  \"language\": \"ar\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"

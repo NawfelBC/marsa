@@ -11,9 +11,7 @@
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10301"
-      ],
+      "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.95,\n  \"reply\": \"Hello Daniel! Regarding your reefer container from Santos (ref: KCS-10301), its stage is in transit, the last event is Departed Santos on Saturday 17 October, and the ETA is Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"

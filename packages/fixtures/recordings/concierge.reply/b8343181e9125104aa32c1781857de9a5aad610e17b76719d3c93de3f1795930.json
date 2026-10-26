@@ -11,10 +11,7 @@
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
-      "referencedShipmentRefs": [
-        "KCS-10301",
-        "KCS-10288"
-      ],
+      "referencedShipmentRefs": ["KCS-10301", "KCS-10288"],
       "notes": null
     },
     "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"You have two active shipments: KCS-10301 (stage: in transit, ETA: ETA Monday 2 November, last event: Departed Santos on Saturday 17 October) and KCS-10288 (stage: customs clearance, ETA: arrived Mombasa on Friday 23 October, last event: Customs entry lodged on Monday 26 October). For KCS-10288, we still need the import permit from you. Which container are you asking about?\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\",\n    \"KCS-10288\"\n  ],\n  \"notes\": null\n}"
