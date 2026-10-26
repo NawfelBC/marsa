@@ -1024,6 +1024,65 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   documentsRepo: {
+    documentPage: async () => {
+      const [req] = await unwrap(db)
+        .select({ id: documentRequirements.id })
+        .from(documentRequirements)
+        .where(eq(documentRequirements.shipmentId, aShipmentId))
+        .limit(1);
+      expect(await repos.documentsRepo.documentPage(b.scope, aShipmentId, req!.id)).toBeNull();
+      expect((await repos.documentsRepo.documentPage(a.scope, aShipmentId, req!.id))?.requirement?.id).toBe(
+        req!.id,
+      );
+    },
+    verifyDocument: async () => {
+      const id = await aDocument();
+      await unwrap(db)
+        .update(documents)
+        .set({ shipmentId: aShipmentId, status: 'extracted' })
+        .where(eq(documents.id, id));
+      const input = {
+        shipmentId: aShipmentId,
+        documentId: id,
+        userId: b.owner.id,
+        userName: 'B',
+        now: new Date(),
+      };
+      expect(await repos.documentsRepo.verifyDocument(b.scope, input)).toBe(false);
+      const [row] = await unwrap(db)
+        .select({ status: documents.status })
+        .from(documents)
+        .where(eq(documents.id, id));
+      expect(row!.status).toBe('extracted');
+    },
+    waiveRequirement: async () => {
+      const [req] = await unwrap(db)
+        .insert(documentRequirements)
+        .values({
+          tenantId: a.id,
+          shipmentId: aShipmentId,
+          docType: 'packing_list',
+          label: 'Packing list',
+          requiredForStage: 'customs',
+          status: 'missing',
+        })
+        .returning({ id: documentRequirements.id });
+      expect(
+        await repos.documentsRepo.waiveRequirement(b.scope, {
+          shipmentId: aShipmentId,
+          requirementId: req!.id,
+          reason: 'x',
+          userId: b.owner.id,
+          userName: 'B',
+          now: new Date(),
+        }),
+      ).toBe(false);
+      const [row] = await unwrap(db)
+        .select({ status: documentRequirements.status })
+        .from(documentRequirements)
+        .where(eq(documentRequirements.id, req!.id));
+      expect(row!.status).toBe('missing');
+    },
     fileForExtraction: async () => {
       expect(await repos.documentsRepo.fileForExtraction(b.scope, aFileId)).toBeNull();
       expect((await repos.documentsRepo.fileForExtraction(a.scope, aFileId))?.file.id).toBe(aFileId);

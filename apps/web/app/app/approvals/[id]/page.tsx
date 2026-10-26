@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
+import { HistorySection } from '../../_components/history';
 import { AppScreen } from '../../_shell/screen';
 import { ApprovalDetail } from '../_components/detail';
 import { DepartmentFilter, QueueList } from '../_components/queue';
@@ -44,6 +45,13 @@ export default async function ApprovalPage({
             <QueueList queue={queue} selectedId={approval.id} />
             <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
           </div>
+          <HistorySection
+            scope={queue.scope}
+            subjectType="approval"
+            subjectIds={[approval.id]}
+            timeZone={queue.tenant.timezone}
+            variant="desktop"
+          />
           <ApprovalKeys
             prevHref={prev ? queueHref(queue.dept, prev.id) : null}
             nextHref={next ? queueHref(queue.dept, next.id) : null}
@@ -74,6 +82,13 @@ export default async function ApprovalPage({
             <h1 className="m-sr">{headline(queue.decidableCount)}</h1>
             <DepartmentFilter queue={queue} variant="mobile" />
             <ApprovalDetail detail={detail} queue={queue} variant="mobile" />
+            <HistorySection
+              scope={queue.scope}
+              subjectType="approval"
+              subjectIds={[approval.id]}
+              timeZone={queue.tenant.timezone}
+              variant="mobile"
+            />
           </>
         ),
       }}

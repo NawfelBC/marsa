@@ -59,6 +59,8 @@ export const proxy = auth((request) => {
   return response;
 });
 
+// Files (/api/files) set their own headers: a document is shown framed by Marsa's own pages (the
+// document viewer, 02 §2.6) under a policy for documents, not for pages.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|fonts/).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|fonts/|api/files/).*)'],
 };

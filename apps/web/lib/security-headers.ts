@@ -48,7 +48,8 @@ export function contentSecurityPolicy(options: CspOptions): string {
     ['img-src', ["'self'", 'data:', 'blob:', ...(options.imageOrigin ? [options.imageOrigin] : [])]],
     ['font-src', ["'self'", 'data:']],
     ['connect-src', ["'self'", ...(options.addin ? [OFFICE_JS] : [])]],
-    ['frame-src', options.addin ? ["'self'", OFFICE_JS] : ["'none'"]],
+    // Pages frame only Marsa's own files (the document viewer); the add-in also Office.js.
+    ['frame-src', options.addin ? ["'self'", OFFICE_JS] : ["'self'"]],
     ['frame-ancestors', options.addin ? ["'self'", ...OFFICE_FRAME_ANCESTORS] : ["'none'"]],
     ['form-action', ["'self'", MICROSOFT_LOGIN]],
     ['base-uri', ["'self'"]],
@@ -67,14 +68,16 @@ export interface Header {
 /**
  * The fixed headers of a page. Next.js fixes them at build time, so they cannot depend on the URL an
  * image is later served from: HSTS is always sent (browsers ignore it over plain http, as on the local
- * demo). Only the add-in's pages may be framed.
+ * demo). Only the add-in's pages may be framed (by Office), and stored files by Marsa's own pages.
  */
-export function securityHeaders(options: { addin: boolean }): Header[] {
+export function securityHeaders(options: { addin: boolean; sameOriginFrames?: boolean }): Header[] {
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-    ...(options.addin ? [] : [{ key: 'X-Frame-Options', value: 'DENY' }]),
+    ...(options.addin
+      ? []
+      : [{ key: 'X-Frame-Options', value: options.sameOriginFrames ? 'SAMEORIGIN' : 'DENY' }]),
     { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   ];
 }
