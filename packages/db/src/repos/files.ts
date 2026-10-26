@@ -1,4 +1,4 @@
-import { and, eq } from 'drizzle-orm';
+import { and, asc, eq } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { documents, files } from '../schema';
 
@@ -18,6 +18,21 @@ export async function getFile(scope: TenantDb, id: string) {
     .where(tenantWhere(scope, files.tenantId, eq(files.id, id)))
     .limit(1);
   return rows[0] ?? null;
+}
+
+/** The files that came with a message, in the order they were stored. */
+export async function filesOfMessage(scope: TenantDb, messageId: string) {
+  return unwrap(scope)
+    .select({
+      id: files.id,
+      storageKey: files.storageKey,
+      filename: files.filename,
+      mimeType: files.mimeType,
+      sizeBytes: files.sizeBytes,
+    })
+    .from(files)
+    .where(tenantWhere(scope, files.tenantId, eq(files.messageId, messageId)))
+    .orderBy(asc(files.createdAt));
 }
 
 /** A file a person uploaded (an invoice on /app/invoices): the bytes are already in storage. */

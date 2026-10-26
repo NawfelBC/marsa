@@ -28,9 +28,15 @@ export interface RequestFacts {
   containers: Array<{ type: string | null; count: number | null }>;
   isHazardous: 'yes' | 'no' | 'unknown' | null;
   temperatureControlled: 'yes' | 'no' | 'unknown' | null;
+  /** A UN number the customer wrote ("UN3480"): dangerous goods whatever the model concluded. */
+  unNumber?: string | null;
   /** YYYY-MM-DD, "asap" or null. */
   readyDate: string | null;
 }
+
+/** Words that mean dangerous goods in a request, checked by code as well as by the model (02 §3.6 step 2). */
+const HAZARD_WORDS =
+  /\bUN ?\d{4}\b|\blithium\b|\bdangerous goods\b|\bDGR?\b|\bhazardous\b|\bflammable\b|\bIMO class\b|\bclass [1-9](\.\d)?\b|\bMSDS\b|\bSDS\b/i;
 
 export interface PricingRequest {
   mode: Mode;
@@ -97,12 +103,15 @@ export function prepareRequest(
     manualDestinations?: string[];
     /** The customer is flagged "always manual". */
     alwaysManual?: boolean;
+    /** The request's own words, scanned for dangerous-goods terms. */
+    requestText?: string;
     formatDate: (date: string) => string;
   },
 ): PreparedRequest {
   const missing: MissingItem[] = [];
   const assumptions: string[] = [];
   let hand: string | null = null;
+  let standIn = false;
 
   const mode = facts.mode && facts.mode !== 'unknown' ? facts.mode : null;
   if (!mode) missing.push({ field: 'transport mode', why: 'air, sea or road changes the price' });
@@ -114,17 +123,20 @@ export function prepareRequest(
   if (mode && facts.destination && !destinationCode) hand ??= `Location not recognised: ${facts.destination}`;
 
   // Pieces, sizes and weight.
-  const sized = facts.dimensions.filter((d) => d.l !== null && d.w !== null && d.h !== null);
+  // A size of zero or less is no size: the customer is asked again.
+  const sized = facts.dimensions.filter(
+    (d) => d.l !== null && d.w !== null && d.h !== null && d.l > 0 && d.w > 0 && d.h > 0,
+  );
   const pieces: Piece[] = sized.map((d) => ({
     l: d.l!,
     w: d.w!,
     h: d.h!,
     unit: d.unit ?? 'cm',
-    qty: d.qty ?? (sized.length === 1 ? (facts.pieces ?? 1) : 1),
+    qty: d.qty !== null && d.qty > 0 ? d.qty : sized.length === 1 ? (facts.pieces ?? 1) : 1,
   }));
   const pieceCount = facts.pieces ?? (pieces.length ? pieces.reduce((s, p) => s + p.qty, 0) : null);
   let grossKg: number | null = null;
-  if (facts.grossWeight !== null) {
+  if (facts.grossWeight !== null && facts.grossWeight > 0) {
     const kg = KG[facts.grossWeightUnit ?? 'kg'](facts.grossWeight);
     if (facts.grossWeightIsPerPiece) {
       if (pieceCount === null)
@@ -146,9 +158,11 @@ export function prepareRequest(
   } else if (mode) {
     if (grossKg === null && !facts.grossWeightIsPerPiece)
       missing.push({ field: 'total weight', why: 'needed for the chargeable weight' });
-    // Sizes give the volume; a stated volume stands in for them, except a truck priced per truck.
-    if (pieces.length === 0 && facts.volumeCbm !== null && mode === 'air') {
+    // Sizes give the volume; a stated volume stands in for them, except a truck priced per truck. The
+    // stand-in piece is only arithmetic, so it is never "oversize".
+    if (pieces.length === 0 && facts.volumeCbm !== null && facts.volumeCbm > 0 && mode === 'air') {
       pieces.push({ l: 100, w: 100, h: round2(facts.volumeCbm * 100), qty: 1, unit: 'cm' });
+      standIn = true;
     }
     if (pieces.length === 0 && facts.volumeCbm === null && mode !== 'road') {
       missing.push({ field: 'dimensions of each piece', why: 'the price depends on the volume' });
@@ -157,9 +171,13 @@ export function prepareRequest(
 
   // People price these (02 §3.6 step 4).
   if (facts.isHazardous === 'yes') hand = 'Hazardous cargo';
+  else if (facts.unNumber) hand = `Hazardous cargo (${facts.unNumber.toUpperCase()})`;
+  else if (ctx.requestText && HAZARD_WORDS.test(ctx.requestText)) {
+    hand = `Possibly hazardous: “${HAZARD_WORDS.exec(ctx.requestText)![0]}” in the request`;
+  }
   if (facts.temperatureControlled === 'yes') hand ??= 'Temperature-controlled cargo';
   const limits = [ctx.maxPieceCm.l, ctx.maxPieceCm.w, ctx.maxPieceCm.h].sort((a, b) => b - a);
-  for (const p of pieces) {
+  for (const p of standIn ? [] : pieces) {
     const cm = pieceCm(p);
     const sides = [cm.l, cm.w, cm.h].sort((a, b) => b - a);
     if (sides.some((s, i) => s > limits[i]!)) {

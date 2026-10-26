@@ -70,40 +70,34 @@ export const markWonAction = tracedAction(
     if (parsed.data.optionIndex !== null && parsed.data.optionIndex >= quote.options.length)
       return { error: 'Choose the option the customer took.' };
 
-    // The shipment: the quote's own job, else the one typed in, else a new booking from the quote.
+    // The shipment: the quote's own job, else the one typed in, else a new booking from the quote (made
+    // by the repository only if the outcome is recorded).
     let shipmentId = quote.shipmentId;
-    let created: string | null = null;
     if (!shipmentId && parsed.data.shipmentRef) {
       const found = await shipmentsRepo.getShipmentByRef(scope, parsed.data.shipmentRef);
       if (!found)
         return { error: `No shipment ${parsed.data.shipmentRef}. Leave it empty to open a new one.` };
       shipmentId = found.id;
     }
-    if (!shipmentId && quote.mode) {
-      const shipment = await shipmentsRepo.createShipment(
-        scope,
-        {
-          mode: quote.mode,
-          direction: quote.direction ?? 'export',
-          stage: 'booked',
-          customerId: quote.customerId,
-          originCode: quote.originCode,
-          originName: quote.originName,
-          destinationCode: quote.destinationCode,
-          destinationName: quote.destinationName,
-          quoteId: quote.id,
-          bookedAt: now,
-        },
-        { generateRequirements: true },
-      );
-      shipmentId = shipment.id;
-      created = shipment.ref;
-    }
     const result = await quotesRepo.recordOutcome(scope, quote.id, {
       outcome: 'won',
       reason: null,
       selectedOptionIndex: parsed.data.optionIndex,
       shipmentId,
+      newShipment:
+        !shipmentId && quote.mode
+          ? {
+              mode: quote.mode,
+              direction: quote.direction ?? 'export',
+              stage: 'booked',
+              customerId: quote.customerId,
+              originCode: quote.originCode,
+              originName: quote.originName,
+              destinationCode: quote.destinationCode,
+              destinationName: quote.destinationName,
+              bookedAt: now,
+            }
+          : null,
       now,
     });
     revalidatePath('/app/quotes');
@@ -112,7 +106,8 @@ export const markWonAction = tracedAction(
       return { error: FAILED[result.reason] };
     }
     // The outcome card goes once the quote is decided: the page says what happened instead.
-    redirect(`/app/quotes/${quote.id}?marked=won${created ? `&opened=${encodeURIComponent(created)}` : ''}`);
+    const opened = result.openedRef;
+    redirect(`/app/quotes/${quote.id}?marked=won${opened ? `&opened=${encodeURIComponent(opened)}` : ''}`);
   },
 );
 
@@ -219,20 +214,27 @@ export const newQuoteAction = tracedAction(
     });
     if (!request)
       return { error: 'Connect a mailbox first (Settings › Connections): the quote goes out from it.' };
-    const existing = await quotesRepo.quoteForMessage(scope, request.messageId);
-    const quote =
-      existing ??
-      (await quotesRepo.createQuote(scope, {
-        customerId: customer.id,
-        contactId: contact?.id ?? null,
-        requestMessageId: request.messageId,
-        requestReceivedAt: now,
-        shipmentId: null,
-        sourceChannel: 'manual',
-        currency: tenant.currency,
-        now,
-      }));
-    if (request.created) await queue().send('quote.price', { messageId: request.messageId });
+    // Only the submit that stored the request makes the quote; a second click finds it (it may need a
+    // moment while the first one is still writing).
+    if (!request.created) {
+      for (let i = 0; i < 20; i++) {
+        const first = await quotesRepo.quoteForMessage(scope, request.messageId);
+        if (first) redirect(`/app/quotes/${first.id}`);
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      redirect('/app/quotes');
+    }
+    const quote = await quotesRepo.createQuote(scope, {
+      customerId: customer.id,
+      contactId: contact?.id ?? null,
+      requestMessageId: request.messageId,
+      requestReceivedAt: now,
+      shipmentId: null,
+      sourceChannel: 'manual',
+      currency: tenant.currency,
+      now,
+    });
+    await queue().send('quote.price', { messageId: request.messageId });
     revalidatePath('/app/quotes');
     redirect(`/app/quotes/${quote.id}`);
   },

@@ -10,7 +10,7 @@
         "value": "air",
         "confidence": 1,
         "source": {
-          "quote": "Air",
+          "quote": "Air quote",
           "page": null
         }
       },
@@ -50,7 +50,7 @@
         "value": 2,
         "confidence": 1,
         "source": {
-          "quote": "2",
+          "quote": "2 pallets",
           "page": null
         }
       },
@@ -92,7 +92,7 @@
             "value": "cm",
             "confidence": 1,
             "source": {
-              "quote": "cm",
+              "quote": "100x100x120 cm",
               "page": null
             }
           },
@@ -118,7 +118,7 @@
         "value": "kg",
         "confidence": 1,
         "source": {
-          "quote": "kg",
+          "quote": "380 kg",
           "page": null
         }
       },
@@ -174,18 +174,18 @@
       },
       "missingInfo": [
         "What is the ready date?",
-        "What is the service scope (e.g., door-to-airport, door-to-door)?"
+        "What is the service scope (e.g. airport-to-airport or door delivery)?"
       ],
       "language": "en",
       "notes": null
     },
-    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Nairobi\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Nairobi\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 380,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"380 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"lithium ion batteries\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"lithium ion batteries\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"yes\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"lithium ion batteries UN3480\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": \"UN3480\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"UN3480\",\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the ready date?\",\n    \"What is the service scope (e.g., door-to-airport, door-to-door)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Air quote\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Nairobi\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Nairobi\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 2,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"2 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"100x100x120 cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 2,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 380,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"380 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"380 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"lithium ion batteries\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"lithium ion batteries\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"yes\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"lithium ion batteries UN3480\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": \"UN3480\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"UN3480\",\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"What is the ready date?\",\n    \"What is the service scope (e.g. airport-to-airport or door delivery)?\"\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1213,
-    "outputTokens": 1142,
+    "outputTokens": 1155,
     "cachedTokens": 770
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T22:57:10.898Z"
+  "recordedAt": "2026-10-26T01:06:46.439Z"
 }

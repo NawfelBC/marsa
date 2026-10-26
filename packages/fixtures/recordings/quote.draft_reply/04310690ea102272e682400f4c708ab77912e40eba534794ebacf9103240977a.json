@@ -1,0 +1,26 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "04310690ea102272e682400f4c708ab77912e40eba534794ebacf9103240977a",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Delivery by Nairobi Freight Partners\"],\"label\":\"Option",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight Jebel Ali to Nairobi, door delivery",
+      "body": "Dear Mr. Costa,\n\nThank you for your inquiry for the shipment from Jebel Ali → Nairobi, ready Mon 2 Nov.\n\nOption A · Nairobi Freight Partners, 3 days\nRouting: Nairobi Freight Partners (3 days)\nPrice: AED 11,890 all-in\nKey Inclusions: Delivery by Nairobi Freight Partners\nKey Exclusions: Duties and taxes\n\nOption B · Rift Valley Forwarders, 5 days\nRouting: Rift Valley Forwarders (5 days)\nPrice: AED 12,769 all-in\nKey Inclusions: Delivery by Rift Valley Forwarders\nKey Exclusions: Duties and taxes\n\nRates are valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease confirm which option you would prefer to proceed with.\n\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Nairobi Freight Partners, 3 days",
+        "Option B · Rift Valley Forwarders, 5 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Re: Sea freight Jebel Ali to Nairobi, door delivery\",\"body\":\"Dear Mr. Costa,\\n\\nThank you for your inquiry for the shipment from Jebel Ali → Nairobi, ready Mon 2 Nov.\\n\\nOption A · Nairobi Freight Partners, 3 days\\nRouting: Nairobi Freight Partners (3 days)\\nPrice: AED 11,890 all-in\\nKey Inclusions: Delivery by Nairobi Freight Partners\\nKey Exclusions: Duties and taxes\\n\\nOption B · Rift Valley Forwarders, 5 days\\nRouting: Rift Valley Forwarders (5 days)\\nPrice: AED 12,769 all-in\\nKey Inclusions: Delivery by Rift Valley Forwarders\\nKey Exclusions: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease confirm which option you would prefer to proceed with.\\n\\nBahar Freight Services\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A · Nairobi Freight Partners, 3 days\",\"Option B · Rift Valley Forwarders, 5 days\"],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 1047,
+    "outputTokens": 245,
+    "thinkingTokens": 4178
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T01:07:58.142Z"
+}

@@ -2,9 +2,11 @@ import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@ma
 import {
   airChargeable,
   buildOptions,
+  containerSizeKey,
   lclChargeable,
   laneRates,
-  marginFloor,
+  floorFor,
+  payloadWarning,
   prepareRequest,
   PricingError,
   quoteChecks,
@@ -19,6 +21,7 @@ import {
 import { formatMoney, formatNumber } from '@marsa/core/format';
 import { LOCATION_GROUPS } from '@marsa/core/locations';
 import type { Rules } from '@marsa/core/rules';
+import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
 import { localDateString, weekdayOf } from '@marsa/core/time';
 import {
   inboxRepo,
@@ -30,8 +33,9 @@ import {
   writeAudit,
   type TenantDb,
 } from '@marsa/db';
-import type { Notifier } from '@marsa/integrations';
+import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
+import { attachmentText } from '../shared/attachments';
 import { proposeApproval } from '../shared/propose';
 
 // The Pricing Officer (02 §3.6): a quote request becomes a priced draft reply waiting for a person. The AI
@@ -51,6 +55,8 @@ export interface PricingDeps {
   log?: Logger;
   /** Queues follow-up work (the Procurement Officer's rate requests). */
   send?: (job: 'rates.request', payload: Record<string, unknown>) => Promise<void>;
+  /** Attachments of the request (a packing list) are read from here for the extraction. */
+  storage?: FileStorage;
 }
 
 export type PricingOutcome =
@@ -87,6 +93,7 @@ export function factsOf(e: Extraction): RequestFacts {
     containers: e.containers.map((c) => ({ type: v(c.type), count: v(c.count) })),
     isHazardous: v(e.isHazardous),
     temperatureControlled: v(e.temperatureControlled),
+    unNumber: e.unNumber.value,
     readyDate: v(e.readyDate),
   };
 }
@@ -100,6 +107,21 @@ const DAY = new Intl.DateTimeFormat('en-GB', {
 /** "Thu 29 Oct" for a YYYY-MM-DD date. */
 export const dayText = (date: string) => DAY.format(new Date(`${date}T00:00:00Z`)).replace(',', '');
 
+/** The questions of the code's own Arabic draft (when the AI's draft is not usable). */
+const MISSING_AR: Record<string, string> = {
+  'transport mode': 'طريقة الشحن (جوي أو بحري أو بري)',
+  origin: 'مكان الاستلام',
+  destination: 'مكان التسليم',
+  'number of pieces': 'عدد القطع',
+  'container type and number': 'نوع الحاويات وعددها',
+  'container type': 'نوع الحاوية',
+  'total weight': 'الوزن الإجمالي',
+  'dimensions of each piece': 'أبعاد كل قطعة',
+};
+
+/** The payload table's container types by rate unit. */
+const PAYLOAD_TYPE: Partial<Record<string, string>> = { per_20: '20GP', per_40: '40GP', per_40hc: '40HC' };
+
 const MODE_TEXT = {
   air: 'Air freight',
   sea_fcl: 'Sea freight (FCL)',
@@ -107,15 +129,51 @@ const MODE_TEXT = {
   road: 'Road freight',
 } as const;
 
+/**
+ * Weights, sizes and counts the message does not support (below the "review" confidence, 06 §8.3: an
+ * invented "500 kg" scores ~0.35) are treated as not given, so the customer is asked instead of the
+ * number being priced (02 §3.6 edge case 1; rule 2).
+ */
+export function withoutUngrounded(e: Extraction): Extraction {
+  const floor = DEFAULT_AI_THRESHOLDS.review;
+  const clear = <T extends { value: unknown; confidence: number }>(f: T): T =>
+    f.value !== null && f.confidence < floor ? { ...f, value: null } : f;
+  return {
+    ...e,
+    pieces: clear(e.pieces),
+    grossWeight: clear(e.grossWeight),
+    volumeCbm: clear(e.volumeCbm),
+    dimensions: e.dimensions.map((d) => ({
+      ...d,
+      l: clear(d.l),
+      w: clear(d.w),
+      h: clear(d.h),
+      qty: clear(d.qty),
+    })),
+    containers: e.containers.map((c) => ({ ...c, count: clear(c.count) })),
+  };
+}
+
 /** The chargeable quantity for the mode, with the check line (02 §3.6 step 5). */
 export function chargeableFor(
   req: PricingRequest,
   rules: Rules,
-): { qty: number; containers: number; volumeCbm: number; formula: string; chargeableKg: number | null } {
+): {
+  qty: number;
+  containers: number;
+  containerSizes: Array<{ size: string; count: number }>;
+  volumeCbm: number;
+  formula: string;
+  chargeableKg: number | null;
+} {
   if (req.mode === 'sea_fcl') {
     const count = req.containers.reduce((s, c) => s + c.count, 0);
     const what = req.containers.map((c) => `${c.count} × ${c.type}`).join(' + ');
-    return { qty: count, containers: count, volumeCbm: 0, formula: what, chargeableKg: null };
+    const containerSizes = req.containers.flatMap((c) => {
+      const size = containerSizeKey(c.unit);
+      return size ? [{ size, count: c.count }] : [];
+    });
+    return { qty: count, containers: count, containerSizes, volumeCbm: 0, formula: what, chargeableKg: null };
   }
   if (req.mode === 'sea_lcl') {
     const lcl = lclChargeable({
@@ -126,6 +184,7 @@ export function chargeableFor(
     return {
       qty: lcl.revenueTons,
       containers: 0,
+      containerSizes: [],
       volumeCbm: lcl.volumeCbm,
       formula: lcl.formula,
       chargeableKg: null,
@@ -135,9 +194,11 @@ export function chargeableFor(
   const divisor =
     req.mode === 'air' ? rules.pricing.airVolumetricDivisor : rules.pricing.roadVolumetricDivisor;
   const c = calc({ grossKg: req.grossKg ?? 0, pieces: req.pieces, divisor });
+  // Road: kilograms here; a rate priced per truck charges one truck (core `costLines`).
   return {
-    qty: req.mode === 'road' ? 1 : c.chargeableKg,
+    qty: c.chargeableKg,
     containers: 0,
+    containerSizes: [],
     volumeCbm: c.volumeCbm,
     formula: c.formula,
     chargeableKg: c.chargeableKg,
@@ -168,8 +229,10 @@ export async function priceQuoteRequest(
   const message = await inboxRepo.getForProcessing(scope, input.messageId);
   if (!message) return { kind: 'not_found', quoteId: null };
   const existing = await quotesRepo.quoteForMessage(scope, message.id);
-  // A retried job continues a quote still being read; one further along is not redone.
-  if (existing && existing.status !== 'extracting') return { kind: 'exists', quoteId: existing.id };
+  // A retried job continues a quote still being read or priced (a failure in between leaves it there);
+  // one further along is not redone.
+  if (existing && existing.status !== 'extracting' && existing.status !== 'pricing')
+    return { kind: 'exists', quoteId: existing.id };
   const tenant = await tenantsRepo.getTenant(scope);
   const customer = message.organizationId
     ? await organizationsRepo.getOrganization(scope, message.organizationId)
@@ -201,7 +264,7 @@ export async function priceQuoteRequest(
       from: { address: message.fromAddress, name: message.fromName },
       subject: message.subject,
       bodyText: (message.bodyText ?? '').slice(0, 12_000),
-      attachmentsText: null,
+      attachmentsText: deps.storage ? await attachmentText(scope, deps.storage, message.id) : null,
       messageDate: `${today} (${dayName(today)})`,
       customer: customer
         ? {
@@ -220,7 +283,7 @@ export async function priceQuoteRequest(
     if (extracted.error.retryable) throw new Error(`quote.extract_request: ${extracted.error.message}`);
     return handToPerson(deps, quote, message, 'The request could not be read automatically');
   }
-  const e = extracted.data;
+  const e = withoutUngrounded(extracted.data);
   if (!e.isQuoteRequest) {
     await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'cancelled', now });
     return { kind: 'not_a_request', quoteId: quote.id };
@@ -230,6 +293,7 @@ export async function priceQuoteRequest(
     workingDays: rules.general.workingDays,
     maxPieceCm: rules.pricing.oversize.maxPieceCm,
     alwaysManual: customer?.flags?.alwaysManualQuotes === true,
+    requestText: `${message.subject ?? ''}\n${message.bodyText ?? ''}`,
     formatDate: dayText,
   });
   await saveRequest(deps, quote.id, e, prepared);
@@ -272,14 +336,17 @@ export async function priceQuoteRequest(
       .sort()
       .at(-1);
     const note = ends ? `Rates for this lane expire ${dayText(ends)}` : null;
+    // Without a working Procurement Officer nobody asks partners: a person prices it (02 §3.6 step 7).
+    const procurement = await tenantsRepo.crewMode(scope, 'procurement_officer');
+    if (procurement !== 'normal' || !deps.send) {
+      return handToPerson(deps, quote, message, note ?? 'No rate for this lane');
+    }
     await quotesRepo.setQuoteStatus(scope, quote.id, {
       status: 'needs_rates',
       handedToPersonReason: note ?? 'No rate for this lane',
       now,
     });
-    if (deps.send && (await tenantsRepo.crewMode(scope, 'procurement_officer')) === 'normal') {
-      await deps.send('rates.request', { quoteId: quote.id });
-    }
+    await deps.send('rates.request', { quoteId: quote.id });
     await writeAudit(scope, {
       action: 'quote.needs_rates',
       summary: `Pricing Officer found no rate for ${quote.number}${note ? ` (${note})` : ''}`,
@@ -306,7 +373,9 @@ export async function priceQuoteRequest(
       incoterm: req.incoterm,
       customerId: customer?.id ?? null,
       chargeableQty: chargeable.qty,
+      chargeableKg: chargeable.chargeableKg,
       containers: chargeable.containers,
+      containerSizes: chargeable.containerSizes,
       volumeCbm: chargeable.volumeCbm,
       currency: tenant.currency,
       fx: rules.invoices.fx,
@@ -324,7 +393,16 @@ export async function priceQuoteRequest(
     throw error;
   }
   const validUntil = quoteValidUntil(today, rules.pricing.quoteValidityDays, options);
-  const floor = marginFloor(marginRules, customer?.id ?? null, rules.pricing.minimumMarginPercent);
+  const floor = floorFor(
+    marginRules,
+    {
+      mode: req.mode,
+      customerId: customer?.id ?? null,
+      originCode: req.originCode,
+      destinationCode: req.destinationCode,
+    },
+    rules.pricing.minimumMarginPercent,
+  );
   const checks = quoteChecks({
     readyDate: req.readyDate,
     validUntil,
@@ -334,6 +412,14 @@ export async function priceQuoteRequest(
     chargeableFormula: chargeable.formula,
     floorPercent: floor,
     customerName: customer?.name ?? null,
+    // FCL: a weight over the containers' payload is flagged (edge case 13).
+    payloadWarning:
+      req.mode === 'sea_fcl' && req.grossKg !== null
+        ? payloadWarning(
+            req.grossKg,
+            req.containers.map((c) => ({ type: PAYLOAD_TYPE[c.unit] ?? c.type, count: c.count })),
+          )
+        : null,
   });
   return proposeQuote(deps, {
     quote,
@@ -421,7 +507,8 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
     validUntil: dayText(validUntil),
     assumptions: ['Rates subject to space and final dimensions', ...p.assumptions],
     missingInfo: [],
-    styleRules: [],
+    // Settings › Pricing "All-in next to every price".
+    styleRules: rules.pricing.allInWording ? ['Write "all-in" next to every price'] : [],
     tone: 'formal',
     originalSubject: message.subject,
     originalMessageExcerpt: (message.bodyText ?? '').slice(0, 1_500),
@@ -527,6 +614,9 @@ type Message = NonNullable<Awaited<ReturnType<typeof inboxRepo.getForProcessing>
 
 async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, prepared: PreparedRequest) {
   const req = prepared.request;
+  // The chargeable quantities go with the request, so a quote priced later from partner replies uses
+  // them (per-kg prices on chargeable kg, per-cbm on the volume from the pieces, 02 §3.7 step 6).
+  const chargeable = req ? chargeableFor(req, deps.rules) : null;
   await quotesRepo.saveQuoteRequest(deps.scope, quoteId, {
     mode: req?.mode ?? (e.mode.value && e.mode.value !== 'unknown' ? e.mode.value : null),
     direction: req?.direction ?? null,
@@ -539,7 +629,7 @@ async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, pr
       packageType: e.packageType.value,
       dimensions: req?.pieces ?? [],
       grossWeightKg: req?.grossKg ?? null,
-      volumeCbm: e.volumeCbm.value,
+      volumeCbm: chargeable && chargeable.volumeCbm > 0 ? chargeable.volumeCbm : e.volumeCbm.value,
       containers: req?.containers ?? [],
       commodity: e.commodity.value,
       isHazardous: e.isHazardous.value === 'yes',
@@ -556,6 +646,7 @@ async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, pr
         .filter((k) => e[k].value !== null)
         .map((k) => [k, { value: e[k].value, quote: e[k].source.quote, confidence: e[k].confidence }]),
     ),
+    chargeableWeightKg: chargeable?.chargeableKg ?? null,
     status: 'pricing',
     now: deps.now,
   });
@@ -650,16 +741,27 @@ async function askCustomer(
   });
   const body = drafted.ok
     ? drafted.data.body
-    : [
-        `Dear ${message.fromName ?? input.customerName},`,
-        '',
-        'Thank you for your request. To price it, could you tell us:',
-        ...missing.map((m) => `- the ${m.field}`),
-        '',
-        'We will send the price as soon as we receive these details.',
-        '',
-        signature,
-      ].join('\n');
+    : language === 'ar'
+      ? [
+          `السادة ${message.fromName ?? input.customerName}،`,
+          '',
+          'شكراً لطلبكم. لتسعير الشحنة، نرجو تزويدنا بما يلي:',
+          ...missing.map((m) => `- ${MISSING_AR[m.field] ?? m.field}`),
+          '',
+          'سنرسل لكم السعر فور استلام هذه التفاصيل.',
+          '',
+          signature,
+        ].join('\n')
+      : [
+          `Dear ${message.fromName ?? input.customerName},`,
+          '',
+          'Thank you for your request. To price it, could you tell us:',
+          ...missing.map((m) => `- the ${m.field}`),
+          '',
+          'We will send the price as soon as we receive these details.',
+          '',
+          signature,
+        ].join('\n');
   await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'draft', now });
   const result = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
@@ -707,21 +809,41 @@ async function askCustomer(
 
 /** The code's own reply when the AI's draft is not usable (02 §3.6 edge case 15): the same facts, plainly. */
 function plainReply(input: {
+  language: 'en' | 'ar';
   customer: { name: string; contactName: string | null };
   request: string;
   options: Array<{ label: string; sellTotal: string }>;
   validUntil: string;
   assumptions: string[];
+  styleRules: string[];
   signature: string;
 }): string {
+  const allIn = input.styleRules.some((r) => r.includes('all-in'));
+  const notes = input.assumptions.length ? ` ${input.assumptions.join('. ')}.` : '';
+  const prices = input.options.map((o) => `${o.label}: ${o.sellTotal}${allIn ? ' all-in' : ''}`);
+  if (input.language === 'ar') {
+    return [
+      `السادة ${input.customer.contactName ?? input.customer.name}،`,
+      '',
+      `شكراً لطلبكم: ${input.request}.`,
+      '',
+      ...prices,
+      '',
+      `الأسعار صالحة حتى ${input.validUntil}.${notes}`,
+      '',
+      'يرجى تأكيد الخيار الذي تفضلونه.',
+      '',
+      input.signature,
+    ].join('\n');
+  }
   return [
     `Dear ${input.customer.contactName ?? input.customer.name},`,
     '',
     `Thank you for your request: ${input.request}.`,
     '',
-    ...input.options.map((o) => `${o.label}: ${o.sellTotal}`),
+    ...prices,
     '',
-    `Valid until ${input.validUntil}. ${input.assumptions.join('. ')}.`,
+    `Valid until ${input.validUntil}.${notes}`,
     '',
     'Please confirm the option you prefer.',
     '',

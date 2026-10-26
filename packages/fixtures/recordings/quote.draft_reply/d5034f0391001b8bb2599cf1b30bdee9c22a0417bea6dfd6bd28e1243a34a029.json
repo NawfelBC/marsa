@@ -1,0 +1,26 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "d5034f0391001b8bb2599cf1b30bdee9c22a0417bea6dfd6bd28e1243a34a029",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Delivery by Mombasa Link Cargo\"],\"label\":\"Option A · M",
+  "response": {
+    "data": {
+      "subject": "Re: Sea freight Jebel Ali to Nairobi, door delivery",
+      "body": "Dear Mr. Costa,\n\nThank you for reaching out to us. Please find below our quotation for your shipment from Jebel Ali to Nairobi, ready Mon 2 Nov:\n\nOption A · Mombasa Link Cargo, 4 days\n- Routing: Mombasa Link Cargo\n- Transit Time: 4 days\n- Price: AED 11,304 all-in\n- Inclusions: Delivery by Mombasa Link Cargo\n- Exclusions: Duties and taxes\n\nOption B · Nairobi Freight Partners, 3 days\n- Routing: Nairobi Freight Partners\n- Transit Time: 3 days\n- Price: AED 11,890 all-in\n- Inclusions: Delivery by Nairobi Freight Partners\n- Exclusions: Duties and taxes\n\nRates are valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease let us know which option you would prefer to proceed with.\n\nBest regards,\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Mombasa Link Cargo, 4 days",
+        "Option B · Nairobi Freight Partners, 3 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Sea freight Jebel Ali to Nairobi, door delivery\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for reaching out to us. Please find below our quotation for your shipment from Jebel Ali to Nairobi, ready Mon 2 Nov:\\n\\nOption A · Mombasa Link Cargo, 4 days\\n- Routing: Mombasa Link Cargo\\n- Transit Time: 4 days\\n- Price: AED 11,304 all-in\\n- Inclusions: Delivery by Mombasa Link Cargo\\n- Exclusions: Duties and taxes\\n\\nOption B · Nairobi Freight Partners, 3 days\\n- Routing: Nairobi Freight Partners\\n- Transit Time: 3 days\\n- Price: AED 11,890 all-in\\n- Inclusions: Delivery by Nairobi Freight Partners\\n- Exclusions: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease let us know which option you would prefer to proceed with.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Mombasa Link Cargo, 4 days\",\n    \"Option B · Nairobi Freight Partners, 3 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1044,
+    "outputTokens": 300,
+    "thinkingTokens": 646
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T01:08:08.495Z"
+}

@@ -31,7 +31,13 @@ const FIXTURES = new URL('../../../fixtures/', import.meta.url).pathname;
 const db = testDb();
 afterAll(() => db.close());
 let now = new Date('2026-10-27T04:55:00Z'); // 08:55 Dubai, Tuesday
-const notifier: Notifier = { notify: async () => ({ emailed: [], notified: [] }) };
+const notified: string[] = [];
+const notifier: Notifier = {
+  notify: async (m) => {
+    notified.push(m.title);
+    return { emailed: [], notified: [] };
+  },
+};
 const runtime: AiRuntime = {
   db,
   providers: new ProviderSet(
@@ -134,6 +140,10 @@ beforeAll(async () => {
   await rawDb(db)
     .insert(schema.marginRules)
     .values({ tenantId: t.id, scope: 'default', markupValue: 14, floorPercent: 10 });
+  await rawDb(db)
+    .insert(schema.tenantCrew)
+    .values({ tenantId: t.id, roleKey: 'procurement_officer', enabled: true, mode: 'normal' })
+    .onConflictDoNothing();
 });
 
 describe('the Procurement Officer (02 §3.7)', () => {
@@ -146,11 +156,17 @@ describe('the Procurement Officer (02 §3.7)', () => {
       organizationId: horizon,
       classification: 'quote_request',
     });
+    const queued: string[] = [];
     const priced = await priceQuoteRequest(
-      { ...deps(), scope: forTenant(db, systemContext(t.id, newTraceId(), 'pricing_officer')) },
+      {
+        ...deps(),
+        scope: forTenant(db, systemContext(t.id, newTraceId(), 'pricing_officer')),
+        send: async (job) => void queued.push(job),
+      },
       { messageId: requestId },
     );
     expect(priced.kind).toBe('needs_rates');
+    expect(queued).toEqual(['rates.request']);
     const quoteId = priced.quoteId!;
 
     const asked = await requestRates(deps(), { quoteId });
@@ -217,6 +233,56 @@ describe('the Procurement Officer (02 §3.7)', () => {
       ratesRequested: 4,
       bestPartnerRate: { amountMinor: 284_000, currency: 'USD' },
     });
+
+    // The fourth partner answers while the draft waits ("Wait"): the draft is made again with all four
+    // replies and the cheaper rate (09 scenario 6).
+    now = new Date(now.getTime() + 40 * 60_000);
+    const fourth = await inbound({
+      from: partners[3]!.email,
+      name: partners[3]!.name,
+      subject: `RE: [${asked.ref}] Rate request: Jebel Ali to Nairobi`,
+      body: 'Dear Reema,\nAll-in USD 2,700 per 40HC delivered to Nairobi, transit 4 days, valid until 30 November 2026.\nBest regards',
+      organizationId: partners[3]!.id,
+      classification: 'rate_reply',
+    });
+    const redone = await parseRateReply(deps(), { messageId: fourth });
+    expect(redone).toMatchObject({ kind: 'recorded', replied: 4, priced: { kind: 'drafted' } });
+    if (redone.kind !== 'recorded' || redone.priced?.kind !== 'drafted') return;
+    expect((await approvalsRepo.getApproval(scope, quoteApproval!.id))?.status).toBe('cancelled');
+    expect((await approvalsRepo.getApproval(scope, redone.priced.approvalId))?.evidence).toMatchObject({
+      ratesIn: 4,
+      ratesRequested: 4,
+      bestPartnerRate: { amountMinor: 270_000, currency: 'USD' },
+    });
+    expect((await quotesRepo.getQuoteDetail(scope, quoteId))?.options[0]?.carrier).toBe('Mombasa Link Cargo');
+  });
+
+  it('a partner who only asks a question stays asked, and the team hears the question', async () => {
+    const request = await rateRequestsRepo.createRateRequest(scope, {
+      quoteId: null,
+      lane: { origin: 'Mombasa', destination: 'Kampala' },
+      cargo: {},
+      deadlineAt: new Date(now.getTime() + 3_600_000),
+      partnerIds: [partners[1]!.id],
+      now,
+    });
+    await rawDb(db)
+      .update(schema.rateRequests)
+      .set({ status: 'sent' })
+      .where(eq(schema.rateRequests.id, request.id));
+    const id = await inbound({
+      from: partners[1]!.email,
+      name: partners[1]!.name,
+      subject: `RE: [${request.ref}] Rate request: Mombasa to Kampala`,
+      body: 'Hello, before we can quote: what is the commodity, and is the cargo stackable? Thanks, Grace',
+      organizationId: partners[1]!.id,
+      classification: 'rate_reply',
+    });
+    const outcome = await parseRateReply(deps(), { messageId: id });
+    expect(outcome.kind).toBe('question');
+    const after = await rateRequestsRepo.requestByRef(scope, request.ref);
+    expect(after?.recipients.map((r) => r.status)).toEqual(['pending']);
+    expect(notified).toContain(`Kilima Logistics has a question about ${request.ref}`);
   });
 
   it('an out-of-office reply is ignored and the deadline stands', async () => {
@@ -228,6 +294,10 @@ describe('the Procurement Officer (02 §3.7)', () => {
       partnerIds: [partners[3]!.id],
       now,
     });
+    await rawDb(db)
+      .update(schema.rateRequests)
+      .set({ status: 'sent' })
+      .where(eq(schema.rateRequests.id, request.id));
     const id = await inbound({
       from: partners[3]!.email,
       name: partners[3]!.name,

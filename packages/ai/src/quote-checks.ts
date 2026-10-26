@@ -134,6 +134,38 @@ export function checkQuestionDraft(
  * The quote reply: every number from the input (prices, dates, transit, weights), the options it names
  * among those given, and nothing about cost or margin (02 §3.6 step 12, 06 §10).
  */
+/**
+ * Each price stays with its option: a line that names one option ("Option B") must not carry another
+ * option's total (the number guard alone only checks that the number exists somewhere).
+ */
+export function mismatchedTotal(
+  body: string,
+  options: Array<{ label: string; sellTotal: string }>,
+): string | null {
+  const byLetter = new Map(
+    options.flatMap((o) => {
+      const letter = /^Option ([A-Z])\b/.exec(o.label)?.[1];
+      const amount = /[\d][\d,.]*/.exec(o.sellTotal)?.[0];
+      return letter && amount ? [[letter, amount] as const] : [];
+    }),
+  );
+  for (const line of body.split('\n')) {
+    // "Option A or B", "Options A and B": the line is about several options.
+    if (/\bOptions?\s+[A-Z]\s*(?:or|and|,|\/|&)\s*[A-Z]\b/.test(line)) continue;
+    const named = [...new Set([...line.matchAll(/\bOption ([A-Z])\b/g)].map((m) => m[1]!))];
+    if (named.length !== 1 || !byLetter.has(named[0]!)) continue;
+    for (const [letter, amount] of byLetter) {
+      if (
+        letter !== named[0] &&
+        amount !== byLetter.get(named[0]!) &&
+        new RegExp(`(^|[^\\d,.])${amount.replace(/[.,]/g, '\\$&')}($|[^\\d])`).test(line)
+      )
+        return `Option ${letter}'s price is written next to option ${named[0]}`;
+    }
+  }
+  return null;
+}
+
 export function checkQuoteReply(
   data: z.infer<typeof QuoteReplyDraft>,
   input: z.input<typeof QuoteReplyInput>,
@@ -163,6 +195,8 @@ export function checkQuoteReply(
   const labels = new Set(input.options.map((o) => o.label));
   const unknown = data.usedOptionLabels.filter((l) => !labels.has(l));
   if (unknown.length) return { ok: false, reason: `Options not in the input: ${unknown.join(', ')}` };
+  const swapped = mismatchedTotal(data.body, input.options);
+  if (swapped) return { ok: false, reason: swapped };
   if (/\b(cost|margin|markup|buy rate)\b/i.test(data.body)) {
     return { ok: false, reason: 'The reply mentions cost or margin' };
   }

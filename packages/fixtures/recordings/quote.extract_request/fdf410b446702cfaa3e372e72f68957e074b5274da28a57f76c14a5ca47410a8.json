@@ -92,7 +92,7 @@
             "value": "cm",
             "confidence": 1,
             "source": {
-              "quote": "cm",
+              "quote": "120x80x100 cm",
               "page": null
             }
           },
@@ -110,7 +110,7 @@
         "value": 420,
         "confidence": 1,
         "source": {
-          "quote": "total 420 kg",
+          "quote": "420 kg",
           "page": null
         }
       },
@@ -142,7 +142,7 @@
       },
       "isHazardous": {
         "value": "no",
-        "confidence": 1,
+        "confidence": 0.8,
         "source": {
           "quote": "spare parts",
           "page": null
@@ -158,15 +158,15 @@
       },
       "temperatureControlled": {
         "value": "no",
-        "confidence": 0.8,
+        "confidence": 0.7,
         "source": {
-          "quote": null,
+          "quote": "spare parts",
           "page": null
         }
       },
       "readyDate": {
         "value": "2026-10-29",
-        "confidence": 0.9,
+        "confidence": 1,
         "source": {
           "quote": "Thursday",
           "page": null
@@ -176,13 +176,12 @@
       "language": "en",
       "notes": null
     },
-    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Frankfurt\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Frankfurt\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"3 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 80,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 100,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"3 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 420,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"total 420 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"spare parts\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-29\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"Thursday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Frankfurt\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Frankfurt\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"3 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 80,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 100,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"3 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 420,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"420 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"spare parts\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.7,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-29\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"Thursday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1218,
-    "outputTokens": 1098,
-    "cachedTokens": 772
+    "outputTokens": 1137
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T00:23:53.850Z"
+  "recordedAt": "2026-10-26T01:06:34.445Z"
 }

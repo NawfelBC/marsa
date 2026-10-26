@@ -3,7 +3,7 @@ import { addBusinessHours, selectPartners } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { quotesRepo, rateRequestsRepo, tenantsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
-import type { Notifier } from '@marsa/integrations';
+import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { proposeApproval } from '../shared/propose';
 
@@ -22,6 +22,8 @@ export interface ProcurementDeps {
   anchor?: Date | null;
   jobId?: string;
   log?: Logger;
+  /** Where attachments are kept: a partner's reply in an attached sheet or PDF is read from here. */
+  storage?: FileStorage;
 }
 
 export type RequestRatesOutcome =
@@ -57,9 +59,17 @@ export async function requestRates(
   const quote = await quotesRepo.getQuoteDetail(scope, input.quoteId);
   if (!quote || !quote.destinationCode || !quote.mode) return { kind: 'not_found', rateRequestId: null };
   const open = await rateRequestsRepo.requestForQuote(scope, quote.id);
-  if (open && open.status !== 'closed') return { kind: 'already_requested', rateRequestId: open.id };
+  if (open && open.status !== 'closed') {
+    // A draft whose approval never came to be (a failed run) is drafted again; one in play is not.
+    const stale = open.status === 'drafted' && !(await rateRequestsRepo.hasLiveApproval(scope, open.id));
+    if (!stale) return { kind: 'already_requested', rateRequestId: open.id };
+    await rateRequestsRepo.updateRequest(scope, open.id, { status: 'closed', now });
+  }
 
-  const country = quote.destinationCode.slice(0, 2);
+  // The partners are where the work is: at the destination for an export, at the origin for an import.
+  const country = (
+    quote.direction === 'import' && quote.originCode ? quote.originCode : quote.destinationCode
+  ).slice(0, 2);
   const candidates = await rateRequestsRepo.partnerCandidates(scope);
   const picked = selectPartners(
     candidates

@@ -5,6 +5,7 @@ import {
   checkQuoteReply,
   checkRateReply,
   checkRateRequest,
+  mismatchedTotal,
 } from './quote-checks';
 import type { QuoteRequestExtraction, RateReplyParse } from './schemas/quotes';
 
@@ -281,5 +282,25 @@ describe('rate reply post-check', () => {
     };
     const r = checkRateReply(parse({ lines: [], total: f(2840, 'USD 2,840') }), withTotal, now);
     expect(r.confidence).toBe(0.9);
+  });
+});
+
+describe('each price stays with its option', () => {
+  const options = [
+    { label: 'Option A · direct, 1 day', sellTotal: 'AED 6,692' },
+    { label: 'Option B · via Doha, 2 days', sellTotal: 'AED 5,816' },
+  ];
+  it('accepts the totals next to their own options, and lines that name none or both', () => {
+    expect(
+      mismatchedTotal(
+        'Option A, direct, 1 day transit: AED 6,692 all-in\nOption B, via Doha: AED 5,816 all-in\nOption A or B from AED 5,816.',
+        options,
+      ),
+    ).toBeNull();
+  });
+  it('refuses option A’s price next to option B', () => {
+    expect(mismatchedTotal('Option B, via Doha, 2 days: AED 6,692 all-in', options)).toBe(
+      "Option A's price is written next to option B",
+    );
   });
 });

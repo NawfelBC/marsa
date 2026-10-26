@@ -249,10 +249,13 @@ export async function activateRateSheet(
         mappingTemplateId: input.mappingTemplateId,
       })
       .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, sheetId)));
-    if (!sheet.carrierId) return { expired: 0 };
+    if (!sheet.carrierId || !sheet.validFrom) return { expired: 0 };
+    // Older sheets of the carrier and mode (started before this one) end the day before it starts: they
+    // stay active until then, so a sheet starting next week leaves no gap today (02 §2.11.2 step 6). A
+    // sheet that starts on or after this one is never touched (a backdated import cannot shorten it).
     const older = await unwrap(tx)
-      .update(rateSheets)
-      .set({ status: 'expired' })
+      .select({ id: rateSheets.id, validFrom: rateSheets.validFrom })
+      .from(rateSheets)
       .where(
         tenantWhere(
           tx,
@@ -261,27 +264,32 @@ export async function activateRateSheet(
           eq(rateSheets.mode, sheet.mode),
           eq(rateSheets.status, 'active'),
           ne(rateSheets.id, sheetId),
+          sql`coalesce(${rateSheets.validFrom}, '0001-01-01'::date) < ${sheet.validFrom}::date`,
         ),
-      )
-      .returning({ id: rateSheets.id });
-    if (older.length && sheet.validFrom) {
-      // Their rates stop the day before the new sheet starts.
-      await unwrap(tx)
-        .update(rates)
-        .set({ validTo: sql`least(${rates.validTo}, (${sheet.validFrom}::date - 1))` })
-        .where(
-          tenantWhere(
-            tx,
-            rates.tenantId,
-            inArray(
-              rates.rateSheetId,
-              older.map((o) => o.id),
-            ),
-          ),
-        );
-    }
+      );
+    if (older.length === 0) return { expired: 0 };
+    const ids = older.map((o) => o.id);
+    const dayBefore = sql`(${sheet.validFrom}::date - 1)`;
+    await unwrap(tx)
+      .update(rateSheets)
+      .set({ validTo: sql`least(coalesce(${rateSheets.validTo}, ${dayBefore}), ${dayBefore})` })
+      .where(tenantWhere(tx, rateSheets.tenantId, inArray(rateSheets.id, ids)));
+    await unwrap(tx)
+      .update(rates)
+      .set({ validTo: sql`least(${rates.validTo}, ${dayBefore})` })
+      .where(tenantWhere(tx, rates.tenantId, inArray(rates.rateSheetId, ids)));
     return { expired: older.length };
   });
+}
+
+/** An import that could not be saved: the sheet is shown as failed, never left "importing". */
+export async function markRateSheetFailed(scope: TenantDb, sheetId: string): Promise<void> {
+  await unwrap(scope)
+    .update(rateSheets)
+    .set({ status: 'failed' })
+    .where(
+      tenantWhere(scope, rateSheets.tenantId, eq(rateSheets.id, sheetId), eq(rateSheets.status, 'importing')),
+    );
 }
 
 /** A saved column mapping for a carrier's format, by its header signature (02 §2.11.2 step 2). */
@@ -381,6 +389,8 @@ export interface LocalChargeInput {
   basis: 'per_shipment' | 'per_container' | 'per_kg' | 'per_cbm' | 'per_document';
   amountMinor: number;
   minChargeMinor: number | null;
+  /** Per container, by size ("20", "40", "40hc"), when the sizes cost differently. */
+  amountByContainer?: Record<string, number> | null;
   currency: string;
   vatCategory: 'standard' | 'zero' | 'exempt' | 'out_of_scope';
   active: boolean;

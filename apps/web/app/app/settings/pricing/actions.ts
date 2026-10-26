@@ -2,7 +2,7 @@
 
 import { MODES } from '@marsa/core/enums';
 import { canEditSettings } from '@marsa/core/roles';
-import { pricingRepo, tenantsRepo } from '@marsa/db';
+import { organizationsRepo, pricingRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { tracedAction } from '@/lib/request-context';
@@ -136,10 +136,17 @@ export const saveMarginRuleAction = tracedAction(
       };
     }
     const r = parsed.data;
-    await pricingRepo.saveMarginRule(e.scope, r.id ?? null, {
+    const customerId = r.scope === 'customer' || r.scope === 'lane' ? r.customerId : null;
+    // The customer is one of this company's (ids come from the browser).
+    if (customerId && (await organizationsRepo.getOrganization(e.scope, customerId)) === null)
+      return {
+        error: 'Some values need a look.',
+        fieldErrors: { customerId: 'Pick the customer from the list' },
+      };
+    const ruleId = await pricingRepo.saveMarginRule(e.scope, r.id ?? null, {
       scope: r.scope,
       mode: r.scope === 'mode' || r.scope === 'lane' ? r.mode : null,
-      customerId: r.scope === 'customer' || r.scope === 'lane' ? r.customerId : null,
+      customerId,
       originCode: r.scope === 'lane' ? r.originCode : null,
       destinationCode: r.scope === 'lane' ? r.destinationCode : null,
       markupType: 'percent',
@@ -148,6 +155,13 @@ export const saveMarginRuleAction = tracedAction(
       minMarginMinor: null,
       priority: r.priority,
     });
+    await writeAudit(e.scope, {
+      action: r.id ? 'margin_rule.updated' : 'margin_rule.created',
+      summary: `${r.id ? 'Changed' : 'Added'} a ${r.scope} margin rule: ${r.markupValue}%${r.floorPercent !== null ? `, floor ${r.floorPercent}%` : ''}`,
+      subjectType: 'margin_rule',
+      subjectId: ruleId,
+      details: { ...r, customerId },
+    });
     revalidatePath('/app/settings/pricing');
     return { error: null, done: 'Rule saved.' };
   },
@@ -155,9 +169,16 @@ export const saveMarginRuleAction = tracedAction(
 
 export const deleteMarginRuleAction = tracedAction(async (formData: FormData): Promise<void> => {
   const e = await editor();
-  if (e.denied !== null) return;
+  if (e.denied !== null || confirmed(e.user, formData)) return;
   const id = z.uuid().safeParse(formData.get('id'));
   if (!id.success) return;
-  await pricingRepo.deleteMarginRule(e.scope, id.data);
+  if (await pricingRepo.deleteMarginRule(e.scope, id.data)) {
+    await writeAudit(e.scope, {
+      action: 'margin_rule.deleted',
+      summary: 'Removed a margin rule',
+      subjectType: 'margin_rule',
+      subjectId: id.data,
+    });
+  }
   revalidatePath('/app/settings/pricing');
 });

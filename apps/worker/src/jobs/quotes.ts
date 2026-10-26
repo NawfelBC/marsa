@@ -2,7 +2,7 @@ import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { priceQuoteRequest } from '@marsa/crew';
 import { forTenant, systemContext, tenantsRepo, type Db } from '@marsa/db';
-import type { Notifier } from '@marsa/integrations';
+import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
@@ -23,6 +23,19 @@ export interface QuoteJobDeps {
   log: Logger;
   appNow?: string | undefined;
   send?: (name: JobName, payload: Record<string, unknown>) => Promise<unknown>;
+  storage?: FileStorage;
+}
+
+/**
+ * A follow-up job queued from a job carries that job's tenant and trace, so the next handler can scope
+ * itself (its payload schema requires them).
+ */
+export function sendInContext(
+  send: (name: JobName, payload: Record<string, unknown>) => Promise<unknown>,
+  data: { tenantId: string; traceId: string },
+) {
+  return async (name: JobName, payload: Record<string, unknown>) =>
+    void (await send(name, { ...payload, tenantId: data.tenantId, traceId: data.traceId }));
 }
 
 export function priceQuoteJob(deps: QuoteJobDeps) {
@@ -49,12 +62,8 @@ export function priceQuoteJob(deps: QuoteJobDeps) {
         timeZone: tenant.timezone,
         jobId: job.id,
         log: deps.log,
-        ...(deps.send
-          ? {
-              send: async (name: 'rates.request', payload: Record<string, unknown>) =>
-                void (await deps.send!(name, payload)),
-            }
-          : {}),
+        ...(deps.send ? { send: sendInContext(deps.send, data) } : {}),
+        ...(deps.storage ? { storage: deps.storage } : {}),
       },
       { messageId: data.messageId },
     );

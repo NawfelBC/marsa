@@ -1,8 +1,11 @@
 import { callAi } from '@marsa/ai';
 import { procurementState } from '@marsa/core/freight';
 import { currencyExponent } from '@marsa/core/format';
-import { inboxRepo, rateRequestsRepo, writeAudit } from '@marsa/db';
+import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
+import { approvalsRepo, inboxRepo, quotesRepo, rateRequestsRepo, writeAudit } from '@marsa/db';
 import { priceFromPartnerRates } from '../pricing-officer/partner-rates';
+import { attachmentText } from '../shared/attachments';
+import { tellSales } from '../shared/tell-sales';
 import type { PricingOutcome } from '../pricing-officer/price-quote';
 import type { ProcurementDeps } from './request-rates';
 
@@ -12,7 +15,8 @@ import type { ProcurementDeps } from './request-rates';
 // replies are ignored and the deadline stands.
 
 export type ParseReplyOutcome =
-  | { kind: 'not_found' | 'unknown_partner' | 'out_of_office' | 'unreadable' }
+  | { kind: 'not_found' | 'unknown_partner' | 'out_of_office' | 'unreadable' | 'closed' }
+  | { kind: 'question'; questions: string[] }
   | {
       kind: 'recorded';
       declined: boolean;
@@ -48,6 +52,9 @@ export async function parseRateReply(
       (r) => r.emails.some((e) => e.toLowerCase() === sender) || r.emailDomains.includes(domain),
     );
   if (!partner) return { kind: 'unknown_partner' };
+  // A reply to a request never sent, or already closed, changes nothing.
+  if (request.status === 'drafted' || request.status === 'closed') return { kind: 'closed' };
+  const attachmentsText = deps.storage ? await attachmentText(scope, deps.storage, message.id) : null;
 
   const parsed = await callAi(deps.ai, {
     ctx: {
@@ -68,7 +75,7 @@ export async function parseRateReply(
         subject: message.subject,
         bodyText: (message.bodyText ?? '').slice(0, 12_000),
       },
-      attachmentsText: null,
+      attachmentsText,
     },
     subject: request.quoteId ? { type: 'quote', id: request.quoteId } : undefined,
     memoryScope: { organizationId: partner.partnerId },
@@ -82,6 +89,18 @@ export async function parseRateReply(
   if (p.isOutOfOffice) return { kind: 'out_of_office' };
   const minor = (amount: number | null, currency: string | null) =>
     amount === null ? null : Math.round(amount * 10 ** currencyExponent(currency ?? 'AED'));
+  // Only a real "no" is a decline. Questions go to the team and the partner stays asked; a reply with no
+  // price, no "no" and no question (an unreadable attachment) goes to a person as well.
+  if (!p.quoted && p.declinedReason === null) {
+    await tellSales(deps, request.quoteId, {
+      title:
+        p.questions.length > 0
+          ? `${partner.name} has a question about ${request.ref}`
+          : `${partner.name}'s reply to ${request.ref} needs a person`,
+      body: p.questions.length > 0 ? p.questions.join(' · ') : (message.subject ?? null),
+    });
+    return p.questions.length > 0 ? { kind: 'question', questions: p.questions } : { kind: 'unreadable' };
+  }
   const declined = !p.quoted;
   const currency = p.currency.value?.toUpperCase() ?? null;
   const recorded = await rateRequestsRepo.recordResponse(scope, {
@@ -97,7 +116,8 @@ export async function parseRateReply(
         currency: (l.currency.value ?? currency ?? '').toUpperCase(),
         basis: l.basis.value ?? 'unknown',
       })),
-    totalMinor: minor(p.total.value, currency),
+    // A total the reply does not support is not a price: the lines (grounded on their own) stand instead.
+    totalMinor: p.total.confidence < DEFAULT_AI_THRESHOLDS.review ? null : minor(p.total.value, currency),
     currency,
     validUntil:
       p.validUntil.value && /^\d{4}-\d{2}-\d{2}$/.test(p.validUntil.value) ? p.validUntil.value : null,
@@ -122,7 +142,29 @@ export async function parseRateReply(
     extended: false,
   });
   if (state === 'proceed' && request.quoteId) {
+    // A rate that comes after the draft was made (the "Wait" on the approval): the waiting draft is
+    // withdrawn and the quote priced again with every reply (09 scenario 6, 4 of 4 in).
+    if (!declined) await redoWaitingDraft(deps, request.quoteId);
     priced = await priceFromPartnerRates({ ...deps }, { quoteId: request.quoteId });
   }
   return { kind: 'recorded', declined, replied: recorded.replied, recipients: recorded.recipients, priced };
+}
+
+/** Withdraws a quote's pending draft so the next pricing replaces it; a draft already decided stays. */
+async function redoWaitingDraft(deps: ProcurementDeps, quoteId: string): Promise<void> {
+  const quote = await quotesRepo.getQuoteDetail(deps.scope, quoteId);
+  if (quote?.status !== 'pending_approval') return;
+  const { decisions } = await quotesRepo.quoteActivity(deps.scope, quoteId, null);
+  const waiting = decisions.find((d) => d.kind === 'send_quote' && d.status === 'pending');
+  if (!waiting) return;
+  if (
+    !(await approvalsRepo.cancelApproval(
+      deps.scope,
+      waiting.id,
+      'A new partner rate arrived: drafted again',
+      deps.now,
+    ))
+  )
+    return;
+  await quotesRepo.setQuoteStatus(deps.scope, quoteId, { status: 'needs_rates', now: deps.now });
 }

@@ -1,0 +1,33 @@
+import { filesRepo, type TenantDb } from '@marsa/db';
+import { preprocessFile, type FileStorage } from '@marsa/integrations';
+
+// The readable text of a message's attachments, for prompts that read replies (a partner's rate sheet in
+// Excel, a PDF quotation): spreadsheets and Word files as their text, PDFs by their text layer. Images and
+// scans are named only (the prompt is told a file it cannot read is there).
+
+const MAX_CHARS = 12_000;
+
+export async function attachmentText(
+  scope: TenantDb,
+  storage: FileStorage,
+  messageId: string,
+): Promise<string | null> {
+  const parts: string[] = [];
+  for (const f of await filesRepo.filesOfMessage(scope, messageId)) {
+    const stored = await storage.get(f.storageKey);
+    const prepared = stored ? await preprocessFile(stored.bytes) : null;
+    if (!prepared?.ok) {
+      parts.push(`[${f.filename}: could not be read]`);
+      continue;
+    }
+    const file = prepared.value;
+    const text =
+      file.kind === 'spreadsheet' || file.kind === 'word'
+        ? new TextDecoder().decode(file.ai.bytes)
+        : file.pageTexts
+          ? file.pageTexts.join('\n')
+          : null;
+    parts.push(text ? `--- ${f.filename} ---\n${text}` : `[${f.filename}: an image or scan, not read here]`);
+  }
+  return parts.length ? parts.join('\n\n').slice(0, MAX_CHARS) : null;
+}

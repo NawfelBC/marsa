@@ -1,0 +1,57 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "aba8b511c33d46d58074a1e145b9a2dcc8786198e59e93c7d37dc3b9c7e5487e",
+  "inputPreview": "{\"attachmentsText\":null,\"originalRequest\":{\"cargo\":\"{}\",\"lane\":\"Mombasa → Kampala\",\"ref\":\"[RR-1002]\"},\"reply\":{\"bodyText\":\"Hello, before we can quote: what is the commodity, and is the cargo stackable? Thanks, Grace\",\"from\":\"rates@kilima.example\",\"subject\":\"RE: [RR-1002] Rate request: Mombasa to Kam",
+  "response": {
+    "data": {
+      "quoted": false,
+      "declinedReason": null,
+      "questions": ["what is the commodity, and is the cargo stackable?"],
+      "lines": [],
+      "total": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "currency": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "conditions": [],
+      "exclusions": [],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": false,\n  \"declinedReason\": null,\n  \"questions\": [\n    \"what is the commodity, and is the cargo stackable?\"\n  ],\n  \"lines\": [],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 800,
+    "outputTokens": 263
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:08:09.830Z"
+}

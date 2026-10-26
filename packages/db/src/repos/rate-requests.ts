@@ -1,7 +1,7 @@
-import { and, asc, desc, eq, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { nextSequenceValue } from '../sequences';
-import { organizations, rateRequestRecipients, rateRequests, rateResponses } from '../schema';
+import { approvals, organizations, rateRequestRecipients, rateRequests, rateResponses } from '../schema';
 
 // The Procurement Officer's requests to partners (02 §3.7): one request per lane with its recipients, the
 // parsed replies, and the partners' history that ranks them next time. The reference `RR-<n>` travels in
@@ -115,7 +115,16 @@ export async function recordResponse(
   },
 ): Promise<{ responseId: string | null; replied: number; recipients: number }> {
   let responseId: string | null = null;
-  if (!input.declined) {
+  // The same message read twice (a retried job) is stored once.
+  const [already] = input.messageId
+    ? await unwrap(scope)
+        .select({ id: rateResponses.id })
+        .from(rateResponses)
+        .where(tenantWhere(scope, rateResponses.tenantId, eq(rateResponses.messageId, input.messageId)))
+        .limit(1)
+    : [];
+  if (already) responseId = already.id;
+  else if (!input.declined) {
     const [row] = await unwrap(scope)
       .insert(rateResponses)
       .values({
@@ -287,4 +296,83 @@ export async function updateRequest(
       updatedAt: input.now,
     })
     .where(tenantWhere(scope, rateRequests.tenantId, eq(rateRequests.id, id)));
+}
+
+/**
+ * Whether a drafted request still has its approval in play (pending, approved or sent). A request whose
+ * approval was never made (a run that failed half-way) or was turned down can be drafted again.
+ */
+export async function hasLiveApproval(scope: TenantDb, rateRequestId: string): Promise<boolean> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.subjectType, 'rate_request'),
+        eq(approvals.subjectId, rateRequestId),
+        inArray(approvals.status, ['pending', 'approved', 'executing', 'executed', 'copied']),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
+
+/** Requests still waiting for replies before their deadline, with the partners not yet answered or chased. */
+export async function awaitingReplies(scope: TenantDb, now: Date) {
+  const rows = await unwrap(scope)
+    .select({
+      id: rateRequests.id,
+      ref: rateRequests.ref,
+      quoteId: rateRequests.quoteId,
+      lane: rateRequests.lane,
+      deadlineAt: rateRequests.deadlineAt,
+      partnerId: rateRequestRecipients.partnerId,
+      partnerName: organizations.name,
+      emails: organizations.emails,
+      preferredLanguage: organizations.preferredLanguage,
+    })
+    .from(rateRequests)
+    .innerJoin(
+      rateRequestRecipients,
+      and(
+        eq(rateRequestRecipients.rateRequestId, rateRequests.id),
+        eq(rateRequestRecipients.tenantId, rateRequests.tenantId),
+      ),
+    )
+    .innerJoin(
+      organizations,
+      and(
+        eq(organizations.id, rateRequestRecipients.partnerId),
+        eq(organizations.tenantId, rateRequests.tenantId),
+      ),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        rateRequests.tenantId,
+        inArray(rateRequests.status, ['sent', 'partially_answered']),
+        sql`${rateRequests.deadlineAt} > ${now}`,
+        eq(rateRequestRecipients.status, 'pending'),
+        isNull(rateRequestRecipients.chasedAt),
+      ),
+    );
+  return rows;
+}
+
+/** Partners chased once (02 §3.7 step 4): never chased again for this request. */
+export async function markChased(scope: TenantDb, rateRequestId: string, partnerIds: string[], now: Date) {
+  if (partnerIds.length === 0) return;
+  await unwrap(scope)
+    .update(rateRequestRecipients)
+    .set({ chasedAt: now })
+    .where(
+      tenantWhere(
+        scope,
+        rateRequestRecipients.tenantId,
+        eq(rateRequestRecipients.rateRequestId, rateRequestId),
+        inArray(rateRequestRecipients.partnerId, partnerIds),
+      ),
+    );
 }

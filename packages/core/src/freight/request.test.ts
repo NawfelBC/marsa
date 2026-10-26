@@ -182,3 +182,34 @@ describe('prepareRequest (02 §3.6 steps 3–5)', () => {
     expect(containerUnit(type)).toBe(unit);
   });
 });
+
+describe('M9 review fixes (request)', () => {
+  it('a volume given for air is arithmetic, never an oversize piece', () => {
+    const r = prepareRequest({ ...q1194, dimensions: [], volumeCbm: 3.5, grossWeight: 600 }, ctx);
+    expect(r.handToPerson).toBeNull();
+    expect(r.request?.pieces).toHaveLength(1);
+  });
+
+  it('a UN number or dangerous-goods words go to a person whatever the model said', () => {
+    expect(prepareRequest({ ...q1194, isHazardous: 'unknown', unNumber: 'un3480' }, ctx).handToPerson).toBe(
+      'Hazardous cargo (UN3480)',
+    );
+    expect(
+      prepareRequest(q1194, { ...ctx, requestText: '3 pallets of lithium batteries, 420 kg' }).handToPerson,
+    ).toBe('Possibly hazardous: “lithium” in the request');
+    expect(
+      prepareRequest(q1194, { ...ctx, requestText: 'spare parts, ready Thursday' }).handToPerson,
+    ).toBeNull();
+  });
+
+  it('sizes and weights of zero or less are asked for again', () => {
+    const r = prepareRequest(
+      { ...q1194, dimensions: [{ l: 0, w: 80, h: 100, unit: 'cm', qty: 3 }], grossWeight: -5 },
+      ctx,
+    );
+    expect(r.request).toBeNull();
+    expect(r.missing.map((m) => m.field)).toEqual(
+      expect.arrayContaining(['total weight', 'dimensions of each piece']),
+    );
+  });
+});

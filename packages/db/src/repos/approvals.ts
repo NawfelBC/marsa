@@ -15,12 +15,14 @@ import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from '@marsa/core/enums';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
+import { addBusinessHours } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
-import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, notInArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
 import { clearMismatchFlag } from './check-details';
+import { getRules, getTenant } from './tenants';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -31,6 +33,7 @@ import {
   memoryItems,
   outboundMessages,
   quotes,
+  rateRequestRecipients,
   rateRequests,
   shipmentEvents,
   shipments,
@@ -632,6 +635,7 @@ export async function rejectApproval(
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
     await releaseInvoices(tx, a.kind, invoiceIdsOf(a.payload), input.now);
+    if (a.kind === 'send_rate_requests') await rateRequestsTurnedDown(tx, a.payload, input.now);
     if (REJECT_REASONS.find((r) => r.key === input.reason)?.wrong) {
       await recordMemoryCandidate(tx, a, {
         title: `Rejected “${a.title}”: ${label}`,
@@ -649,6 +653,36 @@ export async function rejectApproval(
     });
     return { ok: true, status: 'rejected', repeat: false, diff: [] };
   });
+}
+
+/**
+ * Rate requests a person turned down: the request is closed and the quote goes to a person, so it does
+ * not wait for partner rates that were never asked for.
+ */
+async function rateRequestsTurnedDown(tx: TenantDb, payload: Record<string, unknown>, now: Date) {
+  const requestId = typeof payload.rateRequestId === 'string' ? payload.rateRequestId : null;
+  if (!requestId) return;
+  const [request] = await unwrap(tx)
+    .update(rateRequests)
+    .set({ status: 'closed', updatedAt: now })
+    .where(tenantWhere(tx, rateRequests.tenantId, eq(rateRequests.id, requestId)))
+    .returning({ quoteId: rateRequests.quoteId });
+  if (!request?.quoteId) return;
+  await unwrap(tx)
+    .update(quotes)
+    .set({
+      status: 'draft',
+      handedToPersonReason: 'Partner rate requests were not sent: price it by hand',
+      updatedAt: now,
+    })
+    .where(
+      tenantWhere(
+        tx,
+        quotes.tenantId,
+        eq(quotes.id, request.quoteId),
+        inArray(quotes.status, ['needs_rates', 'pricing']),
+      ),
+    );
 }
 
 /** The crew withdraws a pending approval whose reason disappeared (D10): the document arrived, the invoice was paid. */
@@ -764,9 +798,26 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
       );
   }
   if (a.kind === 'send_rate_requests' && id(p.rateRequestId)) {
-    await unwrap(tx)
+    // The deadline runs from when the requests go out (02 §3.7 step 3), not from when they were drafted:
+    // an approval that waited overnight still gives partners the time the email promises.
+    const rules = await getRules(tx);
+    const g = rules.general;
+    const deadline = addBusinessHours(now, rules.procurement.responseDeadlineBusinessHours, {
+      timeZone: (await getTenant(tx)).timezone,
+      workingDays: g.workingDays,
+      publicHolidays: g.publicHolidays,
+      workdayStart: g.workdayStart,
+      workdayEnd: g.workdayEnd,
+    });
+    const sent = await unwrap(tx)
       .update(rateRequests)
-      .set({ status: 'sent' })
+      .set({
+        status: 'sent',
+        deadlineAt: deadline,
+        // When they went out: the chase comes at a share of the time from here to the deadline.
+        lane: sql`${rateRequests.lane} || ${JSON.stringify({ sentAt: now.toISOString() })}::jsonb`,
+        updatedAt: now,
+      })
       .where(
         tenantWhere(
           tx,
@@ -774,7 +825,24 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
           eq(rateRequests.id, id(p.rateRequestId)!),
           eq(rateRequests.status, 'drafted'),
         ),
-      );
+      )
+      .returning({ id: rateRequests.id });
+    // Partners the approver unticked were never asked: they are no longer recipients.
+    const asked = (Array.isArray(p.requests) ? p.requests : [])
+      .map((r) => (r as { partnerOrganizationId?: unknown }).partnerOrganizationId)
+      .filter((v): v is string => typeof v === 'string');
+    if (sent.length && asked.length) {
+      await unwrap(tx)
+        .delete(rateRequestRecipients)
+        .where(
+          tenantWhere(
+            tx,
+            rateRequestRecipients.tenantId,
+            eq(rateRequestRecipients.rateRequestId, id(p.rateRequestId)!),
+            notInArray(rateRequestRecipients.partnerId, asked),
+          ),
+        );
+    }
   }
   if (a.kind === 'resolve_mismatch' && Array.isArray(p.checkIds) && p.checkIds.length > 0) {
     // Asked for a correction: the mismatch stays open until the corrected document arrives (B54).

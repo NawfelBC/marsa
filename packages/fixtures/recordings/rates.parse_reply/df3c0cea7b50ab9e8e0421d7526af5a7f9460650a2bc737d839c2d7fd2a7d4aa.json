@@ -14,7 +14,7 @@
             "value": "clearance and delivery to Nairobi",
             "confidence": 1,
             "source": {
-              "quote": "clearance and delivery to Nairobi",
+              "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
               "page": null
             }
           },
@@ -22,7 +22,7 @@
             "value": 2840,
             "confidence": 1,
             "source": {
-              "quote": "USD 2,840.00",
+              "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
               "page": null
             }
           },
@@ -30,7 +30,7 @@
             "value": "USD",
             "confidence": 1,
             "source": {
-              "quote": "USD 2,840.00",
+              "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
               "page": null
             }
           },
@@ -38,7 +38,7 @@
             "value": "per_container",
             "confidence": 1,
             "source": {
-              "quote": "per 40HC",
+              "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
               "page": null
             }
           }
@@ -56,7 +56,7 @@
         "value": "USD",
         "confidence": 1,
         "source": {
-          "quote": "USD 2,840.00",
+          "quote": "Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC",
           "page": null
         }
       },
@@ -81,12 +81,12 @@
       "isOutOfOffice": false,
       "confidence": 1
     },
-    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"clearance and delivery to Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"clearance and delivery to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2840.0,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 2,840.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 2,840.00\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2840.0,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 2,840.00\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 3 days from discharge.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"clearance and delivery to Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2840.00,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2840.00,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Our all-in rate for clearance and delivery to Nairobi is USD 2,840.00 per 40HC\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 3,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Transit 3 days from discharge.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
   },
   "usage": {
     "inputTokens": 945,
-    "outputTokens": 557
+    "outputTokens": 653
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T23:10:55.979Z"
+  "recordedAt": "2026-10-26T01:07:07.239Z"
 }

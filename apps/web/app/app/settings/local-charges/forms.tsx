@@ -14,6 +14,9 @@ export interface ChargeValues {
   basis: string;
   amount: string;
   minCharge: string;
+  /** Per container: the 40′ and 40′ HC prices when they differ from the amount (the 20′ price). */
+  amount40: string;
+  amount40hc: string;
   currency: string;
   vatCategory: string;
   active: boolean;
@@ -94,6 +97,12 @@ export function ChargeForm({
         </Label>
         <Label label="Amount" error={err('amount')}>
           <Input name="amount" defaultValue={charge.amount} inputMode="decimal" required />
+        </Label>
+        <Label label="40′ amount" error={err('amount40')} help="Per container, if not the same">
+          <Input name="amount40" defaultValue={charge.amount40} inputMode="decimal" />
+        </Label>
+        <Label label="40′ HC amount" error={err('amount40hc')} help="Per container, if not the same">
+          <Input name="amount40hc" defaultValue={charge.amount40hc} inputMode="decimal" />
         </Label>
         <Label label="Minimum" error={err('minCharge')} help="Optional">
           <Input name="minCharge" defaultValue={charge.minCharge} inputMode="decimal" />

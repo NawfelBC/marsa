@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M9 — Pricing Officer and Procurement Officer** (tasks 1–7 done: engine, seeded prices, prompts, both pipelines, Settings › Pricing, Quotes screens). M0–M8 complete.
-- **Last verified state:** M8 complete (see the M8 log, B61–B62). The pricing engine `packages/core/src/freight` reproduces Q-1194 exactly.
-- **Next concrete step:** M9 task 8: gate verification (live Q-1194 scenario timing with Gemini, extraction eval thresholds, unrated lane → procurement → completed quote) and the review ritual (independent reviewer on the M9 diff).
+- **Current milestone:** **M10 — Sales Coordinator, Customer Service Officer, full demo seed** (planning). M0–M9 complete.
+- **Last verified state:** M9 complete (see the M9 log, B63–B65): the live Q-1194 scenario drafts in 9–10 s, the extraction eval is 40/40, procurement completes the Horizon quote from parsed replies and redoes it on the 4th.
+- **Next concrete step:** write the M10 plan (02 §3.8 Sales Coordinator, §3.9 Customer Service Officer, `/app/customers`, the full demo seed per 09) at the top of this file, then start with the follow-up scan and `followup.draft`.
 
 ## M9 plan — Pricing Officer and Procurement Officer
 
@@ -18,10 +18,10 @@ Gate (11-milestones.md): the live scenario "new Al Majid request" produces the Q
 | 2 | Seed: "Air rates, October v3" (D3 rows), local charges, margin rules (Al Majid floor 10%), other lanes' sheets; Q-1194 options from the engine; `seed:verify` | `packages/fixtures`, `packages/db/src/seed` | seed tests | done: `demo/pricing.ts` (214 / 88 / 36 routes, 39 local charges, 8 margin rules), `pricingRepo`, the engine over the seeded rates gives Q-1194 (`pricing.test.ts`, `seed:verify`) |
 | 3 | Prompts: `quote.extract_request` (evidence per field), `quote.draft_question`, `quote.draft_reply` (placeholders, language, number guard, one regeneration then code template), `rates.draft_request`, `rates.parse_reply`; golden sets and live evals | `packages/ai`, `packages/fixtures/golden` | `pnpm eval` | done: five prompts; live evals 100% (extract 40, reply 15, question 13 v2, rate request 13, parse reply 20 v3) |
 | 4 | Pricing Officer pipeline `quote.price`: quote row, extraction, completeness → ask customer, hand-to-person rules, pricing, needs rates → procurement, draft, `send_quote` approval; executor sends in thread, `first_reply_seconds`; repeat-request and "can you do better" | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `priceQuoteRequest`, `quote.price`, Q-1194 from the rates, ask customer, hand to person, needs rates (`price-quote.int.test.ts`) |
-| 5 | Procurement Officer: partner selection, `send_rate_requests` approval (untick partners), `[RR-id]` tags, deadline in business hours, chase at the threshold, `rates.parse_reply`, compare in AED, feed the best into the quote; Horizon Foods 3 of 4 | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `requestRates`, `parseRateReply`, `priceFromPartnerRates`, jobs `rates.request`, `rates.parse_reply`, `rates.deadline_check` (`procurement.int.test.ts`) |
+| 5 | Procurement Officer: partner selection, `send_rate_requests` approval (untick partners), `[RR-id]` tags, deadline in business hours, chase at the threshold, `rates.parse_reply`, compare in AED, feed the best into the quote; Horizon Foods 3 of 4 | `packages/crew`, `apps/worker` | integration (recorded AI) | done: `requestRates`, `parseRateReply`, `priceFromPartnerRates`, jobs `rates.request`, `rates.parse_reply`, `rates.deadline_check` (`procurement.int.test.ts`); the partner reminders were only added in the review (B65) |
 | 6 | Rate sheet import (Excel upload, column mapping with saved templates, validation report), local charges and margin rules screens in Settings › Pricing | `apps/web` | e2e 1440 + 390 | done: `/app/settings/{pricing,rate-sheets,local-charges}`, `readTables`, `proposeMapping`/`parseRateRows` (heuristic mapping, saved templates by header signature), row report; phone rows (`st-rows`); `e2e/m9.spec.ts`, screenshots `m9-settings-*` |
 | 7 | Quotes pipeline `/app/quotes` (stats, win rate by speed, kanban, lost reasons, customers gone quiet), quote detail `/app/quotes/[id]` (timeline, options, conversation, Mark won / lost), New quote; Approvals quote detail exactly as the mockup | `apps/web` | e2e 1440 + 390, axe | done: `/app/quotes` (`@marsa/core/pipeline`, `pipelineRepo`), `/app/quotes/all`, `/app/quotes/[id]` (timeline, options, partner rates, conversation, Mark won/lost), `/app/quotes/new`; Approvals compared with the mockup (`m9-approval-q1194-*`); B64 |
-| 8 | Gate verification and review ritual | | | todo |
+| 8 | Gate verification and review ritual | | | done (see the M9 log) |
 
 ## M8 plan — Shipment Controller, Chief of Staff, Reports
 
@@ -186,6 +186,18 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M9 — Pricing Officer and Procurement Officer · completed 2026-10-26
+
+- **Gate:** the live "new Al Majid request" drafts Q-1194 (AED 6,692 / 5,816 from the seeded rates, four checks passed) in 9.1–10.2 s with Gemini (`price-quote.int.test.ts` asserts under 60 s when run live). The quote extraction eval is 40/40, with every weight and dimension field at 100% against 98% (docs/evals/2026-10-26-quote.extract_request.md). The unrated Nairobi lane runs: partners asked, three replies read, the quote completed from the best (USD 2,840), and drafted again when the fourth answers (`procurement.int.test.ts`, recorded).
+- **Built:**
+  - Core: the freight engine (chargeable quantities, rate lookup with groups, breaks and pivot, minimums, surcharge bases, local charges by incoterm and container size, margin rules and floors, D1/D2), request preparation, procurement (partner selection, business-hour deadlines, reply comparison), rate import (mapping, signature, row parsing), the Quotes pipeline (`@marsa/core/pipeline`).
+  - AI: `quote.extract_request`, `quote.draft_question`, `quote.draft_reply`, `rates.draft_request`, `rates.parse_reply` with golden sets and live evals; the option/price pairing guard.
+  - Data and jobs: `pricingRepo`, `quotesRepo` (activity, outcome, manual requests, pricing claim), `pipelineRepo`, `rateRequestsRepo`; jobs `quote.price`, `rates.request`, `rates.parse_reply`, `rates.deadline_check` (reminders, extension, close).
+  - Screens: Settings › Pricing and margins, Rate sheets (import wizard, saved mappings, error report), Local charges (per-size amounts); `/app/quotes`, `/app/quotes/all`, `/app/quotes/[id]`, `/app/quotes/new` at both widths.
+  - Seed: rate sheets (214 / 88 / 36 routes), 39 local charges, 8 margin rules, the Horizon request RR-1001 with three replies, the Quotes story cards; `seed:verify` checks the pipeline figures and cards.
+- **Verified:** format, lint, typecheck, unit (core coverage ≥ 95% branches), integration (db 379 incl. 256 tenancy cases, crew 81, worker 58), build, e2e (154 incl. `e2e/m9.spec.ts`, axe at both widths), `seed:verify` at the canonical anchor, offline replay of the recorded crew tests. Screenshots `docs/screenshots/m9-*` match the Quotes, Settings and Approvals mockups. The differences are deliberate (B64): computed column counts, five cards per column, and "Customers gone quiet" waiting for M10.
+- **Review:** the independent reviewer found 6 high, 15 medium and 10 low issues. Fixed with tests (B65), except the items B65 lists as deferred with reasons.
 
 ### M8 — Shipment Controller, Chief of Staff, Reports · completed 2026-10-26
 

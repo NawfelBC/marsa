@@ -11,8 +11,10 @@ import {
   applyMargin,
   buildOptions,
   chargeSides,
+  containerSizeKey,
   convertMinor,
   costLines,
+  localChargeLines,
   marginFloor,
   marginRuleFor,
   markupPercent,
@@ -726,5 +728,169 @@ describe('overlapping rates (10-testing #29)', () => {
       usualPick: 'cheapest',
     });
     expect(options.map((o) => o.rateRefs)).toEqual([['r-new']]);
+  });
+});
+
+describe('M9 review fixes (pricing engine)', () => {
+  const road: RateRow = {
+    ...lufthansa,
+    id: 'r-road',
+    mode: 'road',
+    originCode: 'AEJEA',
+    destinationCode: 'SARUH',
+    carrierName: 'Al Sahra Transport',
+    breaks: [
+      { minQty: 0, priceMinor: 90 },
+      { minQty: 1000, priceMinor: 80 },
+    ],
+    minChargeMinor: 50_000,
+    surcharges: [],
+  };
+  const roadInput: PricingInput = {
+    ...q1194,
+    mode: 'road',
+    originCode: 'AEJEA',
+    destinationCode: 'SARUH',
+    chargeableQty: 2000,
+    chargeableKg: 2000,
+    localCharges: [],
+  };
+
+  it('a road rate per kg is charged on the chargeable kg; a truck rate once', () => {
+    expect(costLines(road, roadInput).lines[0]!.costMinor).toBe(160_000);
+    const truck: RateRow = {
+      ...road,
+      unit: 'per_shipment',
+      breaks: [{ minQty: 0, priceMinor: 420_000 }],
+      minChargeMinor: null,
+    };
+    expect(costLines(truck, roadInput).lines[0]!.costMinor).toBe(420_000);
+    // A fuel surcharge per kg on a truck rate still uses the kilograms.
+    const fuel: RateRow = {
+      ...truck,
+      surcharges: [{ code: 'FSC', name: 'Fuel', basis: 'per_kg', amountMinor: 5, currency: 'AED' }],
+    };
+    expect(costLines(fuel, roadInput).lines[1]!.costMinor).toBe(10_000);
+  });
+
+  it('per-size container charges: 40′ and 40′ HC take their own amount', () => {
+    const thc: LocalCharge = {
+      ...originHandling,
+      locationCode: 'AEJEA',
+      mode: 'sea_fcl',
+      direction: 'import',
+      code: 'THC',
+      name: 'Terminal handling',
+      basis: 'per_container',
+      amountMinor: 65_000,
+      amountByContainer: { '20': 65_000, '40': 95_000 },
+    };
+    const fcl: PricingInput = {
+      ...q1194,
+      mode: 'sea_fcl',
+      direction: 'import',
+      originCode: 'CNSHA',
+      destinationCode: 'AEJEA',
+      chargeableQty: 2,
+      containers: 2,
+      localCharges: [thc],
+    };
+    expect(
+      localChargeLines('sea_fcl', { ...fcl, containerSizes: [{ size: '40hc', count: 2 }] })[0],
+    ).toMatchObject({
+      costMinor: 190_000,
+      basis: '2 × 40hc′',
+    });
+    expect(
+      localChargeLines('sea_fcl', { ...fcl, containerSizes: [{ size: '20', count: 2 }] })[0]!.costMinor,
+    ).toBe(130_000);
+    expect([
+      containerSizeKey('per_20'),
+      containerSizeKey('per_40'),
+      containerSizeKey('per_40hc'),
+      containerSizeKey('per_kg'),
+    ]).toEqual(['20', '40', '40hc', null]);
+  });
+
+  it('currencies with 3 decimals or none convert through major units', () => {
+    const gulf = { base: 'AED', rates: { KWD: 11.95, JPY: 0.025, USD: 3.6725 } };
+    expect(convertMinor(1_000_000, 'KWD', 'AED', gulf)).toBe(1_195_000); // KWD 1,000 → AED 11,950
+    expect(convertMinor(100_000, 'JPY', 'AED', gulf)).toBe(250_000); // JPY 100,000 → AED 2,500
+    expect(convertMinor(1_195_000, 'AED', 'KWD', gulf)).toBe(1_000_000);
+  });
+
+  it('a rate in a currency without an exchange rate is left out, not the whole lane', () => {
+    const inYen: RateRow = { ...qatar, id: 'r-jpy', currency: 'CHF' };
+    const options = buildOptions({
+      ...q1194,
+      rates: [lufthansa, inYen],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'fastest_first',
+      usualPick: 'cheapest',
+    });
+    expect(options.map((o) => o.carrier)).toEqual(['Lufthansa Cargo']);
+    expect(() =>
+      buildOptions({
+        ...q1194,
+        rates: [inYen],
+        marginRules,
+        defaultMarkupPercent: 14,
+        roundSellTo: 1,
+        maxOptions: 3,
+        order: 'fastest_first',
+        usualPick: 'cheapest',
+      }),
+    ).toThrow(/No exchange rate for CHF/);
+  });
+
+  it('rates without a known carrier stay separate options', () => {
+    const a: RateRow = { ...lufthansa, id: 'x1', carrierName: null };
+    const b: RateRow = {
+      ...lufthansa,
+      id: 'x2',
+      carrierName: null,
+      breaks: [{ minQty: 0, priceMinor: 1500 }],
+    };
+    const options = buildOptions({
+      ...q1194,
+      rates: [a, b],
+      marginRules,
+      defaultMarkupPercent: 14,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'cheapest_first',
+      usualPick: 'cheapest',
+    });
+    expect(options).toHaveLength(2);
+  });
+
+  it('the floor check uses the exact margin: 9.96% is below 10%', () => {
+    const option = {
+      ...buildOptions({
+        ...q1194,
+        rates: [lufthansa],
+        marginRules,
+        defaultMarkupPercent: 14,
+        roundSellTo: 1,
+        maxOptions: 1,
+        order: 'cheapest_first',
+        usualPick: 'cheapest',
+      })[0]!,
+    };
+    const thin = { ...option, costMinor: 100_000, marginMinor: 9_960, markupPercent: 10 };
+    const checks = quoteChecks({
+      readyDate: '2026-10-29',
+      validUntil: '2026-10-31',
+      options: [thin],
+      isHazardous: false,
+      specialHandling: false,
+      chargeableFormula: 'x',
+      floorPercent: 10,
+      customerName: null,
+    });
+    expect(checks.find((c) => c.field === 'margin')!.result).toBe('warn');
   });
 });
