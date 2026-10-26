@@ -1,0 +1,23 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "5835101fa94cfb9b6c9a4db7e2c266e487ee261de0cd77d37c15e70dd995e07a",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816\"}],\"language\":\"en\",\"message\":\"wait, not yet\",\"pendingConfirmation\":{\"question\":\"Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading.\"}}",
+  "response": {
+    "data": {
+      "intent": "confirm_no",
+      "decisionIndex": null,
+      "question": null,
+      "confidence": 0.95,
+      "notes": "The owner replied with 'wait, not yet' in response to a pending confirmation."
+    },
+    "rawText": "{\n  \"intent\": \"confirm_no\",\n  \"decisionIndex\": null,\n  \"question\": null,\n  \"confidence\": 0.95,\n  \"notes\": \"The owner replied with 'wait, not yet' in response to a pending confirmation.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 738,
+    "outputTokens": 62
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T10:31:42.730Z",
+  "latencyMs": 878
+}

@@ -1,10 +1,11 @@
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
 import { addDays, localDateString, localParts } from '@marsa/core/time';
 import { DEMO_TENANT } from '@marsa/fixtures';
-import { and, desc, eq, inArray, ne } from 'drizzle-orm';
+import { and, desc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import type pg from 'pg';
 import type { DbHandle } from '../client';
 import { unwrap, type OperatorDb } from '../scope';
+import { writeOperatorAudit } from './ops';
 import { auditLog, jobEvents, messages, tenants } from '../schema';
 import { seedDemo, shiftDemoTenant } from '../seed';
 import { verifyDemoSeed } from '../seed/verify';
@@ -130,7 +131,10 @@ export async function scenarioRuns(op: OperatorDb, tenantId: string, limit = 60)
   });
 }
 
-/** What the crew did on the given traces: audit actions, jobs that failed for good, the messages' states. */
+/**
+ * What the crew did on the given traces: audit actions, jobs that failed for good (or hit a missing
+ * offline recording), the messages' states.
+ */
 export async function scenarioProgress(
   op: OperatorDb,
   tenantId: string,
@@ -163,7 +167,11 @@ export async function scenarioProgress(
         and(
           eq(jobEvents.tenantId, tenantId),
           inArray(jobEvents.traceId, input.traceIds),
-          eq(jobEvents.status, 'failed'),
+          // A missing offline recording fails loudly at its first attempt (09 §3.5), not after the retries.
+          or(
+            eq(jobEvents.status, 'failed'),
+            and(eq(jobEvents.status, 'retrying'), ilike(jobEvents.error, 'No recording for%')),
+          ),
         ),
       ),
     input.messageIds.length
@@ -175,4 +183,126 @@ export async function scenarioProgress(
       : Promise.resolve([]),
   ]);
   return { actions, failures, messages: stored };
+}
+
+/**
+ * Live or offline AI for a demo tenant (09 §3.5): `tenants.ai_config.offline`, audited. Demo tenants
+ * only; returns false for any other tenant.
+ */
+export async function setAiOffline(op: OperatorDb, tenantId: string, offline: boolean): Promise<boolean> {
+  // cross-tenant: the operator switches one demo tenant's AI mode.
+  const rows = await unwrap(op)
+    .update(tenants)
+    .set({
+      aiConfig: sql`coalesce(${tenants.aiConfig}, '{}'::jsonb) || ${JSON.stringify({ offline })}::jsonb`,
+    })
+    .where(and(eq(tenants.id, tenantId), eq(tenants.isDemo, true)))
+    .returning({ id: tenants.id });
+  if (!rows[0]) return false;
+  await writeOperatorAudit(op, {
+    tenantId,
+    action: 'demo.ai_mode',
+    summary: offline ? 'Demo AI switched to offline (recorded answers)' : 'Demo AI switched to live',
+    details: { offline },
+  });
+  return true;
+}
+
+/** The demo tenants whose AI is offline, for the operator's "Offline demo mode" badge. */
+export async function offlineDemoTenants(op: OperatorDb): Promise<string[]> {
+  // cross-tenant: the operator's header badge looks at every demo tenant.
+  const rows = await unwrap(op)
+    .select({ id: tenants.id })
+    .from(tenants)
+    .where(and(eq(tenants.isDemo, true), sql`(${tenants.aiConfig} ->> 'offline') = 'true'`));
+  return rows.map((r) => r.id);
+}
+
+/** The state of the demo controls that live in the audit trail: crew paused, outbox cleared since. */
+export async function demoControlState(op: OperatorDb, tenantId: string) {
+  // cross-tenant: one demo tenant's control rows, for the operator.
+  const rows = await unwrap(op)
+    .select({ action: auditLog.action, at: auditLog.createdAt })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.tenantId, tenantId),
+        inArray(auditLog.action, ['demo.crew_paused', 'demo.crew_resumed', 'demo.outbox_cleared']),
+      ),
+    )
+    .orderBy(desc(auditLog.createdAt))
+    .limit(20);
+  const pause = rows.find((r) => r.action !== 'demo.outbox_cleared');
+  return {
+    paused: pause?.action === 'demo.crew_paused',
+    pausedSince: pause?.action === 'demo.crew_paused' ? pause.at : null,
+    outboxClearedAt: rows.find((r) => r.action === 'demo.outbox_cleared')?.at ?? null,
+  };
+}
+
+/** Pause or resume all the crew's work for a demo tenant (09 §3.4); false for other tenants. */
+export async function setCrewPaused(op: OperatorDb, tenantId: string, paused: boolean): Promise<boolean> {
+  if (!(await isDemoTenant(op, tenantId))) return false;
+  await writeOperatorAudit(op, {
+    tenantId,
+    action: paused ? 'demo.crew_paused' : 'demo.crew_resumed',
+    summary: paused ? 'Demo crew paused: jobs wait until resumed' : 'Demo crew resumed',
+  });
+  return true;
+}
+
+/** "Clear demo outbox" (09 §3.4): the outbox shows what is sent after this moment; nothing is deleted. */
+export async function clearOutbox(op: OperatorDb, tenantId: string): Promise<boolean> {
+  if (!(await isDemoTenant(op, tenantId))) return false;
+  await writeOperatorAudit(op, { tenantId, action: 'demo.outbox_cleared', summary: 'Demo outbox cleared' });
+  return true;
+}
+
+/**
+ * "Advance time" (09 §3.4): the demo clock jumps forward by whole hours, so the scheduled scans that run
+ * next see that later "now". The data and the anchor recordings are keyed on do not move.
+ */
+export async function advanceDemoClock(
+  op: OperatorDb,
+  input: { tenantId: string; hours: number; businessNow: Date; realNow: Date },
+) {
+  // cross-tenant: the operator advances one demo tenant's clock.
+  const [tenant] = await unwrap(op)
+    .select({ isDemo: tenants.isDemo, timezone: tenants.timezone })
+    .from(tenants)
+    .where(eq(tenants.id, input.tenantId))
+    .limit(1);
+  if (!tenant?.isDemo || !Number.isInteger(input.hours) || input.hours < 1 || input.hours > 24 * 14)
+    return null;
+  const target = new Date(input.businessNow.getTime() + input.hours * 3_600_000);
+  const p = localParts(target, tenant.timezone);
+  const anchor: Anchor = {
+    date: localDateString(target, tenant.timezone),
+    time: `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`,
+    timeZone: tenant.timezone,
+  };
+  // cross-tenant: the demo tenant's clock row, stamped with real time like the seed's.
+  await unwrap(op)
+    .insert(auditLog)
+    .values({
+      tenantId: input.tenantId,
+      actorType: 'operator',
+      actorUserId: op.operatorId,
+      action: 'demo.advanced',
+      summary: `Demo time advanced ${input.hours} h (${anchor.date} ${anchor.time})`,
+      details: { anchor, hours: input.hours },
+      traceId: op.traceId,
+      createdAt: input.realNow,
+    });
+  return { anchor };
+}
+
+async function isDemoTenant(op: OperatorDb, tenantId: string): Promise<boolean> {
+  // cross-tenant: is this one tenant a demo company.
+  const [row] = await unwrap(op)
+    .select({ isDemo: tenants.isDemo })
+    .from(tenants)
+    .where(eq(tenants.id, tenantId))
+    .limit(1);
+  return row?.isDemo === true;
 }

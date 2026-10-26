@@ -1,7 +1,7 @@
 import type { CrewRoleKey } from '@marsa/core/crew';
-import { and, eq, ne } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne } from 'drizzle-orm';
 import { unwrap, type SystemDb } from '../scope';
-import { tenantCrew, tenants } from '../schema';
+import { auditLog, tenantCrew, tenants } from '../schema';
 
 // Scheduled crew work across tenants (the hourly requirements scan, the morning brief): the tenants
 // where a crew member is hired and not switched off.
@@ -28,4 +28,26 @@ export async function activeTenants(
     .from(tenants)
     .innerJoin(tenantCrew, eq(tenantCrew.tenantId, tenants.id))
     .where(and(eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')));
+}
+
+/**
+ * "Pause crew" on a demo tenant (09 §3.4): the latest pause or resume row decides. The worker holds that
+ * tenant's jobs while paused; other tenants are never paused this way.
+ */
+export async function demoCrewPaused(system: SystemDb, tenantId: string): Promise<boolean> {
+  // cross-tenant: the worker asks for the tenant of the job it is about to run.
+  const [row] = await unwrap(system)
+    .select({ action: auditLog.action })
+    .from(auditLog)
+    .innerJoin(tenants, eq(tenants.id, auditLog.tenantId))
+    .where(
+      and(
+        eq(auditLog.tenantId, tenantId),
+        eq(tenants.isDemo, true),
+        inArray(auditLog.action, ['demo.crew_paused', 'demo.crew_resumed']),
+      ),
+    )
+    .orderBy(desc(auditLog.createdAt))
+    .limit(1);
+  return row?.action === 'demo.crew_paused';
 }

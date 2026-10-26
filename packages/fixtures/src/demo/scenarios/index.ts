@@ -73,8 +73,9 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
       fromAddress: 'hassan@almajidtrading.ae',
       fromName: 'Hassan Al Majid',
       subject: 'Air freight DXB to Frankfurt',
-      // The fresh variant (Q-1194 exists from the seed): a new quote number.
-      bodyText: 'Hi, pls quote air DXB to Frankfurt, 2 pallets 100x120x110, 310 kg, auto parts, ready Sunday',
+      // The fresh variant (Q-1194 exists from the seed): a new quote number. "Ready tomorrow" rather
+      // than 09's "ready Sunday", which falls after the air sheet's 31 Oct validity (B87).
+      bodyText: 'Hi, pls quote air DXB to Frankfurt, 2 pallets 100x120x110, 310 kg, auto parts, ready tomorrow',
       attachments: [],
     },
     sees: 'The email linked, "Pricing Officer drafted Q-1195", one more approval and quote request today.',

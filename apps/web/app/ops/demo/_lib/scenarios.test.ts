@@ -49,6 +49,26 @@ describe('demo scenario status', () => {
     ).toBe('failed');
   });
 
+  it('shows a missing offline recording as "not recorded" at once', () => {
+    const v = scenarioView(
+      quote,
+      [step()],
+      {
+        ...none,
+        failures: [
+          {
+            traceId: 'tr-1',
+            jobName: 'quote.price',
+            error: 'No recording for quote.extract_request (2aff22647). Input: {…}',
+            at: at(3),
+          },
+        ],
+      },
+      at(5),
+    );
+    expect(v).toMatchObject({ status: 'not_recorded', detail: 'Not recorded: quote.extract_request' });
+  });
+
   it('says when a run has been silent for 10 minutes', () => {
     expect(scenarioView(quote, [step()], none, at(11 * 60)).detail).toMatch(/No progress/);
   });

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { FakeStorage } from './fake';
-import { createStorage } from './factory';
+import { createStorage, localStorageRoot } from './factory';
 import { LocalStorage } from './local';
 
 const dirs: string[] = [];
@@ -45,5 +45,15 @@ describe('createStorage', () => {
     expect(() => createStorage({ STORAGE_DRIVER: 'azure', STORAGE_LOCAL_PATH: './storage' })).toThrow(
       /not available/,
     );
+  });
+});
+
+describe('localStorageRoot', () => {
+  it('puts a relative path at the repository root, whichever app runs, and keeps absolute paths', () => {
+    const root = new URL('../../../../', import.meta.url).pathname.replace(/\/$/, '');
+    expect(localStorageRoot('./storage', join(root, 'apps', 'web'))).toBe(join(root, 'storage'));
+    expect(localStorageRoot('./storage', join(root, 'apps', 'worker'))).toBe(join(root, 'storage'));
+    expect(localStorageRoot('/var/marsa/files', join(root, 'apps', 'web'))).toBe('/var/marsa/files');
+    expect(localStorageRoot('files', '/')).toBe('/files');
   });
 });

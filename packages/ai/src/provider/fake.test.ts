@@ -9,6 +9,7 @@ import {
   FakeLlmProvider,
   FixtureMissingError,
   MemoryFixtureStore,
+  pacedLatency,
   stubFromSchema,
 } from './fake';
 import type { LlmProvider, StructuredRequest } from './types';
@@ -115,5 +116,27 @@ describe('FakeLlmProvider (06 §4)', () => {
     expect(a.vectors[0]).toEqual(a.vectors[1]);
     expect(a.vectors[0]).not.toEqual(a.vectors[2]);
     expect(Math.hypot(...a.vectors[0]!)).toBeCloseTo(1, 6);
+  });
+});
+
+describe('offline demo pacing (09 §3.5)', () => {
+  it('waits 60% of the recorded latency, at least the minimum', () => {
+    const pacing = { factor: 0.6, minMs: 1500 };
+    expect(pacedLatency(5000, pacing)).toBe(3000);
+    expect(pacedLatency(800, pacing)).toBe(1500);
+    expect(pacedLatency(undefined, pacing)).toBe(1500);
+  });
+
+  it('records the real latency, and a paced replay answers no sooner than it says', async () => {
+    const store = new MemoryFixtureStore();
+    await new FakeLlmProvider({ mode: 'record', store, delegate: real }).generateStructured(req({ q: 1 }));
+    const recorded = [...store.recordings.values()][0]!;
+    expect(typeof recorded.latencyMs).toBe('number');
+    const paced = new FakeLlmProvider({ mode: 'replay', store, replayPacing: { factor: 0, minMs: 40 } });
+    const started = Date.now();
+    expect((await paced.generateStructured(req({ q: 1 }))).data).toEqual(realAnswer);
+    expect(Date.now() - started).toBeGreaterThanOrEqual(35);
+    // A missing recording fails at once: no pacing before the loud failure.
+    await expect(paced.generateStructured(req({ q: 2 }))).rejects.toBeInstanceOf(FixtureMissingError);
   });
 });

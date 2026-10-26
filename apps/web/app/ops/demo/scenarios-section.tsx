@@ -15,6 +15,7 @@ const STATUS: Record<ScenarioStatus, { label: string; tone: Tone }> = {
   waiting: { label: 'Your turn', tone: 'accent' },
   done: { label: 'Done', tone: 'ok' },
   failed: { label: 'Failed', tone: 'crit' },
+  not_recorded: { label: 'Not recorded', tone: 'crit' },
 };
 
 export async function ScenariosSection({
@@ -81,7 +82,10 @@ export async function ScenariosSection({
                   <span className="m-title">{def.title}</span>
                   <span className="m-desc">{locked ? 'Needs the Full package.' : def.sees}</span>
                   {view.detail && view.status !== 'done' ? (
-                    <span className="m-desc" role={view.status === 'failed' ? 'alert' : undefined}>
+                    <span
+                      className="m-desc"
+                      role={view.status === 'failed' || view.status === 'not_recorded' ? 'alert' : undefined}
+                    >
                       {view.detail}
                     </span>
                   ) : null}

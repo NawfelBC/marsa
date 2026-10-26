@@ -71,12 +71,15 @@ export function AvatarMenu({
   title,
   tenantName,
   canManageTeam,
+  offlineDemo = false,
 }: {
   initials: string;
   name: string;
   title: string | null;
   tenantName: string | null;
   canManageTeam: boolean;
+  /** The operator demoing in offline mode (09 §3.5): a 4 px dot only they know to look for. */
+  offlineDemo?: boolean;
 }) {
   return (
     <Menu
@@ -84,11 +87,15 @@ export function AvatarMenu({
       trigger={(props) => (
         <button type="button" className="m-avatar" {...props}>
           {initials}
+          {offlineDemo ? <span className="m-avatar-dot" aria-hidden="true" /> : null}
           <span className="m-sr">Account menu, {name}</span>
         </button>
       )}
     >
-      <MenuHeader title={name} sub={[title, tenantName].filter(Boolean).join(' · ')} />
+      <MenuHeader
+        title={name}
+        sub={[title, tenantName, offlineDemo ? 'Offline demo mode' : null].filter(Boolean).join(' · ')}
+      />
       <MenuLink href="/app/settings/profile">Your profile</MenuLink>
       {canManageTeam ? <MenuLink href="/app/settings/team">Team and access</MenuLink> : null}
       <form action={signOutAction}>

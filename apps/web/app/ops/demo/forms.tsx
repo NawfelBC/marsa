@@ -1,10 +1,14 @@
 'use client';
 
-import { Button, Chip, Input, Label } from '@marsa/ui';
+import { Button, Chip, Input, Label, Select } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import {
   backToGrowthAction,
+  advanceTimeAction,
+  clearOutboxAction,
   resetDemoAction,
+  setAiModeAction,
+  setCrewPausedAction,
   shiftDemoAction,
   showFullPackageAction,
   type DemoState,
@@ -137,6 +141,101 @@ export function MakeItToday({ tenantId }: { tenantId: string }) {
           {state.done}
         </span>
       ) : null}
+    </form>
+  );
+}
+
+/** Live or offline AI (09 §3.5): one button to switch to the other mode. */
+export function AiModeSwitch({ tenantId, offline }: { tenantId: string; offline: boolean }) {
+  const [state, action, pending] = useActionState(setAiModeAction, initial);
+  return (
+    <form action={action} className="m-cluster" style={{ gap: 10 }}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      <input type="hidden" name="mode" value={offline ? 'live' : 'offline'} />
+      <Button type="submit" variant="secondary" loading={pending}>
+        {offline ? 'Switch to live AI' : 'Switch to offline'}
+      </Button>
+      {state.error ? (
+        <span className="m-field-error" role="alert">
+          {state.error}
+        </span>
+      ) : state.done ? (
+        <span className="m-meta" role="status">
+          {state.done}
+        </span>
+      ) : null}
+    </form>
+  );
+}
+
+function Outcome({ state, pending, busy }: { state: DemoState; pending: boolean; busy?: string }) {
+  return state.error ? (
+    <span className="m-field-error" role="alert">
+      {state.error}
+    </span>
+  ) : state.done ? (
+    <span className="m-meta" role="status">
+      {state.done}
+    </span>
+  ) : pending && busy ? (
+    <span className="m-meta" role="status">
+      {busy}
+    </span>
+  ) : null;
+}
+
+/** "Pause crew" / "Resume crew" (09 §3.4). */
+export function PauseCrew({ tenantId, paused }: { tenantId: string; paused: boolean }) {
+  const [state, action, pending] = useActionState(setCrewPausedAction, initial);
+  return (
+    <form action={action} className="m-cluster" style={{ gap: 10 }}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      <input type="hidden" name="paused" value={paused ? 'false' : 'true'} />
+      <Button type="submit" variant={paused ? 'primary' : 'secondary'} loading={pending}>
+        {paused ? 'Resume crew' : 'Pause crew'}
+      </Button>
+      <Outcome state={state} pending={pending} />
+    </form>
+  );
+}
+
+/** "Advance time" (09 §3.4): the clock jumps and the scheduled scans run on it. */
+export function AdvanceTime({ tenantId }: { tenantId: string }) {
+  const [state, action, pending] = useActionState(advanceTimeAction, initial);
+  return (
+    <form action={action} className="m-cluster" style={{ gap: 10 }}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      <Label label="Advance by">
+        <Select
+          name="hours"
+          defaultValue="48"
+          options={[
+            { value: '6', label: '6 hours' },
+            { value: '24', label: '1 day' },
+            { value: '48', label: '2 days' },
+            { value: '72', label: '3 days' },
+            { value: '168', label: '1 week' },
+          ]}
+        />
+      </Label>
+      <Button type="submit" variant="secondary" loading={pending}>
+        Advance time
+      </Button>
+      <Outcome state={state} pending={pending} />
+    </form>
+  );
+}
+
+/** "Clear demo outbox" (09 §3.4). */
+export function ClearOutbox({ tenantId }: { tenantId: string }) {
+  const [state, action, pending] = useActionState(clearOutboxAction, initial);
+  return (
+    <form action={action} className="m-cluster" style={{ gap: 10 }}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      <Button type="submit" variant="secondary" loading={pending}>
+        Clear demo outbox
+      </Button>
+      <Outcome state={state} pending={pending} />
     </form>
   );
 }

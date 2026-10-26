@@ -3,7 +3,14 @@ import { hostname } from 'node:os';
 import type { Server } from 'node:http';
 import { systemClock, type Clock } from '@marsa/core/clock';
 import { newTraceId } from '@marsa/core/trace';
-import { asSystem, connect, heartbeatsTableExists, recordHeartbeat, type Db } from '@marsa/db';
+import {
+  asSystem,
+  connect,
+  crewSystemRepo,
+  heartbeatsTableExists,
+  recordHeartbeat,
+  type Db,
+} from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 import { PgBoss } from 'pg-boss';
 import { isHealthy, startHealthServer, type HealthState } from './health';
@@ -13,7 +20,7 @@ import { createAiRuntime } from '@marsa/ai';
 import { createNotifier, createStorage, graphTokenProvider } from '@marsa/integrations';
 import { JOBS, queueCreatePolicy, queuePolicy, type JobDefinition, type JobName } from '@marsa/jobs';
 import type { Job } from 'pg-boss';
-import { wrapHandler, type JobPayload } from './job-runner';
+import { wrapHandler, type JobPayload, type RunnerDeps } from './job-runner';
 import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
 import { approvalExecuteJob, EXECUTE_JOB } from './jobs/approval-execute';
 import {
@@ -133,10 +140,28 @@ export function createWorker(options: WorkerOptions): Worker {
         throw new Error('The database schema is missing: run `pnpm db:migrate` before starting the worker.');
       }
       await boss.start();
+      // Paused demo crews (09 §3.4), looked up at most every 3 s per tenant.
+      const pausedCache = new Map<string, { paused: boolean; at: number }>();
+      const runner: RunnerDeps = {
+        log,
+        system,
+        hold: {
+          paused: async (tenantId) => {
+            const hit = pausedCache.get(tenantId);
+            if (hit && Date.now() - hit.at < 3_000) return hit.paused;
+            const paused = await crewSystemRepo.demoCrewPaused(system(), tenantId).catch(() => false);
+            pausedCache.set(tenantId, { paused, at: Date.now() });
+            return paused;
+          },
+          defer: async (name, data) => {
+            await boss.send(name, data as object, { startAfter: 10 });
+          },
+        },
+      };
       const handlers: Partial<Record<JobName, (jobs: Job<JobPayload>[]) => Promise<void>>> = {
         [HEARTBEAT_JOB]: wrapHandler(
           HEARTBEAT_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[HEARTBEAT_JOB].retryLimit, recordSuccess: false },
           heartbeatJob({ system, clock, instanceId, startedAt, version: options.version }),
         ),
@@ -146,7 +171,7 @@ export function createWorker(options: WorkerOptions): Worker {
         const notifier = createNotifier({ db, env, log });
         handlers[ALERTS_JOB] = wrapHandler(
           ALERTS_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[ALERTS_JOB].retryLimit },
           alertsCheckJob({
             system,
@@ -160,13 +185,13 @@ export function createWorker(options: WorkerOptions): Worker {
         const housekeeping = { db, system, clock, log, appNow: env.APP_NOW };
         handlers[EXPIRE_JOB] = wrapHandler(
           EXPIRE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[EXPIRE_JOB].retryLimit },
           approvalsExpireJob(housekeeping),
         );
         handlers[RECOVER_JOB] = wrapHandler(
           RECOVER_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[RECOVER_JOB].retryLimit, recordSuccess: false },
           approvalsRecoverJob({
             ...housekeeping,
@@ -209,31 +234,31 @@ export function createWorker(options: WorkerOptions): Worker {
         };
         handlers[SYNC_JOB] = wrapHandler(
           SYNC_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[SYNC_JOB].retryLimit },
           mailSyncJob(mail),
         );
         handlers[RENEW_JOB] = wrapHandler(
           RENEW_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[RENEW_JOB].retryLimit },
           subscriptionsRenewJob(mail),
         );
         handlers[RECOVER_MESSAGES_JOB] = wrapHandler(
           RECOVER_MESSAGES_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[RECOVER_MESSAGES_JOB].retryLimit, recordSuccess: false },
           messagesRecoverJob(mail),
         );
         handlers[BATCH_JOB] = wrapHandler(
           BATCH_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[BATCH_JOB].retryLimit, recordSuccess: false },
           batchSummaryJob(mail),
         );
         handlers[MESSAGE_JOB] = wrapHandler(
           MESSAGE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[MESSAGE_JOB].retryLimit },
           messageReceivedJob({
             db,
@@ -264,159 +289,159 @@ export function createWorker(options: WorkerOptions): Worker {
         };
         handlers[EXTRACT_JOB] = wrapHandler(
           EXTRACT_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[EXTRACT_JOB].retryLimit },
           documentExtractJob({ ...documents, retryLimit: JOBS[EXTRACT_JOB].retryLimit }),
         );
         handlers[CHECK_JOB] = wrapHandler(
           CHECK_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[CHECK_JOB].retryLimit },
           checkDocumentsJob({ ...documents, retryLimit: JOBS[CHECK_JOB].retryLimit }),
         );
         const invoices = { ...documents, system };
         handlers[INVOICE_JOB] = wrapHandler(
           INVOICE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[INVOICE_JOB].retryLimit },
           invoiceProcessJob(invoices),
         );
         handlers[ASK_SUPPLIER_JOB] = wrapHandler(
           ASK_SUPPLIER_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[ASK_SUPPLIER_JOB].retryLimit },
           askSupplierJob(invoices),
         );
         handlers[BRIEF_JOB] = wrapHandler(
           BRIEF_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[BRIEF_JOB].retryLimit, recordSuccess: false },
           briefJob(invoices),
         );
         handlers[OWNER_REPLY_JOB] = wrapHandler(
           OWNER_REPLY_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[OWNER_REPLY_JOB].retryLimit },
           ownerReplyJob(invoices),
         );
         handlers[PRICE_JOB] = wrapHandler(
           PRICE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[PRICE_JOB].retryLimit },
           priceQuoteJob(invoices),
         );
         handlers[REDRAFT_JOB] = wrapHandler(
           REDRAFT_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[REDRAFT_JOB].retryLimit },
           redraftForRuleJob(invoices),
         );
         handlers[RATES_REQUEST_JOB] = wrapHandler(
           RATES_REQUEST_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[RATES_REQUEST_JOB].retryLimit },
           ratesRequestJob(invoices),
         );
         handlers[RATES_REPLY_JOB] = wrapHandler(
           RATES_REPLY_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[RATES_REPLY_JOB].retryLimit },
           ratesReplyJob(invoices),
         );
         handlers[RATES_DEADLINE_JOB] = wrapHandler(
           RATES_DEADLINE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[RATES_DEADLINE_JOB].retryLimit, recordSuccess: false },
           ratesDeadlineJob(invoices),
         );
         handlers[CONCIERGE_JOB] = wrapHandler(
           CONCIERGE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[CONCIERGE_JOB].retryLimit },
           conciergeReplyJob(invoices),
         );
         handlers[MARGIN_SCAN_JOB] = wrapHandler(
           MARGIN_SCAN_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[MARGIN_SCAN_JOB].retryLimit, recordSuccess: false },
           marginScanJob(invoices),
         );
         handlers[MEMORY_PATTERNS_JOB] = wrapHandler(
           MEMORY_PATTERNS_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[MEMORY_PATTERNS_JOB].retryLimit, recordSuccess: false },
           memoryPatternsJob({ ...documents, system }),
         );
         handlers[KNOWLEDGE_INGEST_JOB] = wrapHandler(
           KNOWLEDGE_INGEST_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[KNOWLEDGE_INGEST_JOB].retryLimit },
           knowledgeIngestJob({ ...documents, retryLimit: JOBS[KNOWLEDGE_INGEST_JOB].retryLimit }),
         );
         handlers[TENDER_PARSE_JOB] = wrapHandler(
           TENDER_PARSE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[TENDER_PARSE_JOB].retryLimit },
           tenderParseJob({ ...documents, retryLimit: JOBS[TENDER_PARSE_JOB].retryLimit }),
         );
         handlers[TENDER_PRICE_JOB] = wrapHandler(
           TENDER_PRICE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[TENDER_PRICE_JOB].retryLimit },
           tenderPriceJob({ ...documents, retryLimit: JOBS[TENDER_PRICE_JOB].retryLimit }),
         );
         const credit = { ...invoices, env };
         handlers[AR_SCAN_JOB] = wrapHandler(
           AR_SCAN_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[AR_SCAN_JOB].retryLimit, recordSuccess: false },
           arScanJob(credit),
         );
         handlers[AR_REPLY_JOB] = wrapHandler(
           AR_REPLY_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[AR_REPLY_JOB].retryLimit },
           arReplyJob(credit),
         );
         handlers[FOLLOWUP_SCAN_JOB] = wrapHandler(
           FOLLOWUP_SCAN_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[FOLLOWUP_SCAN_JOB].retryLimit, recordSuccess: false },
           followupScanJob(invoices),
         );
         handlers[QUOTE_REPLY_JOB] = wrapHandler(
           QUOTE_REPLY_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[QUOTE_REPLY_JOB].retryLimit },
           quoteReplyJob(invoices),
         );
         handlers[DORMANT_SCAN_JOB] = wrapHandler(
           DORMANT_SCAN_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[DORMANT_SCAN_JOB].retryLimit, recordSuccess: false },
           dormantScanJob(invoices),
         );
         handlers[REPORTS_JOB] = wrapHandler(
           REPORTS_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[REPORTS_JOB].retryLimit, recordSuccess: false },
           reportsJob({ ...invoices, appUrl: env.APP_URL }),
         );
         handlers[REQUIREMENTS_JOB] = wrapHandler(
           REQUIREMENTS_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[REQUIREMENTS_JOB].retryLimit, recordSuccess: false },
           requirementsScanJob(invoices),
         );
         handlers[INVOICE_BATCH_JOB] = wrapHandler(
           INVOICE_BATCH_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[INVOICE_BATCH_JOB].retryLimit, recordSuccess: false },
           batchReadyJob(invoices),
         );
         handlers[EXECUTE_JOB] = wrapHandler(
           EXECUTE_JOB,
-          { log, system },
+          runner,
           { retryLimit: JOBS[EXECUTE_JOB].retryLimit },
           approvalExecuteJob({
             db,

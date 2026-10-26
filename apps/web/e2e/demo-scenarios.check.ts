@@ -1,7 +1,9 @@
-import { DEMO_SCENARIOS } from '@marsa/fixtures';
+import { createDb, schema, verifyDemoSeed } from '@marsa/db/admin';
+import { DEMO_SCENARIOS, DEMO_TENANT } from '@marsa/fixtures';
+import { and, eq, gt, inArray } from 'drizzle-orm';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DEMO, signedIn } from './helpers';
-import { RECORD } from './scenarios-env';
+import { RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
 
 // Every demo scenario (09 §3.3) run from /ops/demo as the presenter would: the input enters through the
 // demo mailbox or the WhatsApp simulator, the worker runs the crew, and the row turns Done. Offline this
@@ -24,6 +26,30 @@ async function run(page: Page, key: string) {
 }
 
 test.describe.configure({ mode: 'serial' });
+
+// 09 §5 checks 1, 5 and 11: the fresh demo matches the canonical values and can only "send" through
+// the demo adapters.
+test('readiness: canonical values and demo-only adapters', async () => {
+  const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
+  try {
+    expect((await verifyDemoSeed(handle)).differences).toEqual([]);
+    const d = handle.db;
+    const [tenant] = await d
+      .select({ id: schema.tenants.id, isDemo: schema.tenants.isDemo })
+      .from(schema.tenants)
+      .where(eq(schema.tenants.slug, DEMO_TENANT.slug));
+    expect(tenant?.isDemo).toBe(true);
+    const kinds = (
+      await d
+        .select({ kind: schema.connections.kind })
+        .from(schema.connections)
+        .where(eq(schema.connections.tenantId, tenant!.id))
+    ).map((c) => c.kind);
+    expect(kinds.filter((k) => !['demo_email', 'whatsapp_simulator', 'tms_mock'].includes(k))).toEqual([]);
+  } finally {
+    await handle.close();
+  }
+});
 
 test('every scenario runs to Done from the demo controls', async ({ page }) => {
   await signedIn(page, DEMO.operator, '/ops/demo');
@@ -58,4 +84,40 @@ test('what the audience sees after the scenarios', async ({ page }) => {
   const answer = main.getByRole('article').first();
   await expect(answer).toBeVisible({ timeout: WAIT });
   await expect(answer.getByRole('button', { name: /^Source 1/ })).toBeVisible();
+});
+
+// 09 §3.4: "Advance time" jumps the demo clock and runs the scans that would have run meanwhile.
+test('Advance time runs the follow-up, chase and reminder scans on the later clock', async ({ page }) => {
+  const since = new Date();
+  await signedIn(page, DEMO.operator, '/ops/demo');
+  const controls = page.getByRole('region', { name: 'Crew and time' });
+  await controls.getByLabel('Advance by').selectOption('48');
+  await controls.getByRole('button', { name: 'Advance time' }).click();
+  await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
+  const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
+  try {
+    const names = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'];
+    await expect
+      .poll(
+        async () =>
+          (
+            await handle.db
+              .select({ name: schema.jobEvents.jobName, status: schema.jobEvents.status })
+              .from(schema.jobEvents)
+              .where(
+                and(
+                  inArray(schema.jobEvents.jobName, names),
+                  inArray(schema.jobEvents.status, ['succeeded', 'failed', 'retrying']),
+                  gt(schema.jobEvents.createdAt, since),
+                ),
+              )
+          )
+            .map((e) => `${e.name}:${e.status}`)
+            .sort(),
+        { timeout: WAIT },
+      )
+      .toEqual(names.map((n) => `${n}:succeeded`).sort());
+  } finally {
+    await handle.close();
+  }
 });

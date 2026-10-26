@@ -4,7 +4,7 @@ import type { DemoScenario } from '@marsa/fixtures';
 // done / failed, its elapsed time and the trace to show. Derived only from what the crew wrote on the
 // run's traces, so a scenario run twice shows its latest run.
 
-export type ScenarioStatus = 'idle' | 'running' | 'waiting' | 'done' | 'failed';
+export type ScenarioStatus = 'idle' | 'running' | 'waiting' | 'done' | 'failed' | 'not_recorded';
 
 export interface RunStep {
   runId: string;
@@ -78,6 +78,15 @@ export function scenarioView(
     .sort((a, b) => a.at.getTime() - b.at.getTime())[0];
   if (done) return { ...base, status: 'done', elapsedMs: done.at.getTime() - started, detail: done.action };
   const failure = progress.failures.find((f) => traces.has(f.traceId));
+  const missing = failure?.error ? /^No recording for (\S+)/.exec(failure.error) : null;
+  if (failure && missing)
+    // Offline mode met an AI call never recorded (09 §3.5): record the scenario again in live mode.
+    return {
+      ...base,
+      status: 'not_recorded',
+      elapsedMs: failure.at.getTime() - started,
+      detail: `Not recorded: ${missing[1]}`,
+    };
   if (failure)
     return {
       ...base,

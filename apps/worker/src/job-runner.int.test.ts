@@ -105,3 +105,34 @@ describe('job runner records', () => {
     await unreachable.close();
   });
 });
+
+describe('a paused demo crew (09 §3.4)', () => {
+  it('holds the paused tenant’s job for later and runs everyone else’s', async () => {
+    const deferred: Array<{ name: string; data: JobPayload }> = [];
+    const ran: string[] = [];
+    const paused = crypto.randomUUID();
+    const other = crypto.randomUUID();
+    const run = wrapHandler(
+      'test.job',
+      {
+        ...deps,
+        hold: {
+          paused: async (tenantId) => tenantId === paused,
+          defer: async (name, data) => {
+            deferred.push({ name, data });
+          },
+        },
+      },
+      { retryLimit: 2 },
+      async (j) => {
+        ran.push(String(j.data.tenantId ?? 'none'));
+      },
+    );
+    const traceId = newTraceId();
+    await run([job({ traceId, tenantId: paused }), job({ tenantId: other }), job({})]);
+    expect(ran).toEqual([other, 'none']);
+    expect(deferred).toEqual([{ name: 'test.job', data: { traceId, tenantId: paused } }]);
+    // A held job is not a run: nothing recorded for it.
+    expect(await eventsOf(traceId)).toEqual([]);
+  });
+});

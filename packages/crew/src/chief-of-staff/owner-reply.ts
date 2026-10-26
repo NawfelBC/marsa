@@ -49,6 +49,8 @@ export const WHATSAPP_APPROVABLE: ApprovalKind[] = [
   'post_supplier_invoice',
 ];
 const CONFIRM_MINUTES = 10;
+/** The decisions the owner can refer to by number or name: the brief's, then what came in since. */
+const MAX_LISTED = 8;
 const UNCLEAR = "Sorry, I didn't catch that. Reply 1, 2 or 3, or open Marsa.";
 
 export async function handleOwnerReply(
@@ -64,9 +66,24 @@ export async function handleOwnerReply(
   const today = localDateString(now, deps.timeZone);
   const todays = await briefsRepo.briefOn(scope, { userId: owner.id, forDate: today });
   const decidable = await approvalsRepo.pendingForUser(scope, owner, rules);
-  const listed = Array.isArray(todays?.content.decisions)
+  const fromBrief = Array.isArray(todays?.content.decisions)
     ? (todays!.content.decisions as Array<{ index: number; approvalId: string; title: string | null }>)
-    : decidable.slice(0, 3).map((a, i) => ({ index: i + 1, approvalId: a.id, title: a.title }));
+    : [];
+  // What came in after the brief can be named too ("approve the Al Majid quote" for a quote drafted at
+  // 09:41, 09 §3.3 scenario 5): numbered after the brief's own decisions, a few at most.
+  const later = decidable
+    .filter((a) => !fromBrief.some((d) => d.approvalId === a.id))
+    .slice(0, Math.max(0, MAX_LISTED - fromBrief.length));
+  const listed = [
+    ...fromBrief,
+    // With the summary, which names the customer ("Al Majid Trading · best AED 5,816"): titles alone
+    // ("Quote ready: Air DXB → FRA") cannot tell two quotes apart.
+    ...later.map((a, i) => ({
+      index: fromBrief.length + i + 1,
+      approvalId: a.id,
+      title: [a.title, a.summary].filter(Boolean).join(' · '),
+    })),
+  ];
   const pending = await briefsRepo.pendingConfirmation(scope, owner.id, now);
   // Approving on WhatsApp is the brief recipients' channel (02 §2.16): others can ask, not decide.
   const recipients = rules.brief.recipients.length

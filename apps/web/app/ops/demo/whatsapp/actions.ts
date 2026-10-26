@@ -1,16 +1,16 @@
 'use server';
 
-import { createHash } from 'node:crypto';
-import { newTraceId } from '@marsa/core/trace';
-import { asOperator, forTenant, messagesRepo, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
+import { asOperator, forTenant, opsRepo, systemContext } from '@marsa/db';
 import { currentTraceId, runWithContext } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { clock, db, env, storage } from '@/lib/server';
+import { kioskSecret } from '@/lib/kiosk';
+import { signKioskToken } from '@/lib/kiosk-token-core';
+import { clock, db, env } from '@/lib/server';
+import { simulateInbound } from '@/lib/simulator-inbound';
 import { requireOperator } from '@/lib/session';
-import { receiveWhatsApp } from '@/lib/whatsapp-inbound';
 
 // The simulator's controls (09 §3.4, §3.8): type as a contact (through the same inbound path real
 // WhatsApp uses) and "Send brief now". Demo tenants only, operators only, every use audited.
@@ -30,58 +30,48 @@ async function demoTenant(tenantId: unknown) {
   return tenant ? { operator, op, tenant } : null;
 }
 
-const Inbound = z.object({
-  number: z.string().regex(/^\+?[\d ]{6,20}$/),
-  text: z.string().trim().max(1000, 'Keep it under 1,000 characters.'),
-  media: z.enum(['voice']).optional(),
-});
-
-/** A few bytes standing in for a voice note: only its type matters to the crew. */
-const VOICE_NOTE = new TextEncoder().encode('OggS marsa simulated voice note');
-
 export const simulateInboundAction = tracedAction(
   async (_prev: SimState, formData: FormData): Promise<SimState> => {
     const ctx = await demoTenant(formData.get('tenantId'));
     if (!ctx) return { error: 'The simulator works for demo tenants only.' };
-    const parsed = Inbound.safeParse(Object.fromEntries(formData));
-    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Type a message.' };
-    if (!parsed.data.media && !parsed.data.text) return { error: 'Type a message.' };
     const scope = forTenant(db(), systemContext(ctx.tenant.id, currentTraceId()));
-    const [sim] = (await messagesRepo.connectionsOf(scope, ['whatsapp_simulator'])).filter(
-      (c) => c.status === 'connected',
-    );
-    if (!sim) return { error: 'The WhatsApp simulator is not connected for this tenant.' };
-    const now = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
-    const media = [];
-    if (parsed.data.media === 'voice') {
-      const storageKey = `${ctx.tenant.id}/whatsapp/${newTraceId()}.ogg`;
-      await storage().put(storageKey, VOICE_NOTE, 'audio/ogg');
-      media.push({
-        storageKey,
-        filename: 'voice-note.ogg',
-        mimeType: 'audio/ogg',
-        sizeBytes: VOICE_NOTE.byteLength,
-        sha256: createHash('sha256').update(storageKey).digest('hex'),
-      });
-    }
-    const route = await receiveWhatsApp(scope, {
-      connectionId: sim.id,
-      externalId: `sim-in:${newTraceId()}`,
-      from: parsed.data.number,
-      fromName: null,
-      to: typeof sim.config.phoneNumber === 'string' ? sim.config.phoneNumber : '',
-      text: parsed.data.media === 'voice' ? '' : parsed.data.text,
-      receivedAt: now,
-      media,
-    });
+    const sent = await simulateInbound(scope, formData);
+    if (sent.error !== null) return { error: sent.error };
     await opsRepo.writeOperatorAudit(ctx.op, {
       tenantId: ctx.tenant.id,
       action: 'demo.whatsapp_inbound',
-      summary: `${ctx.operator.name} sent a simulated WhatsApp message from ${parsed.data.number}`,
-      details: { route },
+      summary: `${ctx.operator.name} sent a simulated WhatsApp message from ${sent.number}`,
+      details: { route: sent.route },
     });
     revalidatePath('/ops/demo/whatsapp');
-    return { error: null, done: route === 'owner_reply' ? 'The Chief of Staff is reading it.' : 'Received.' };
+    return {
+      error: null,
+      done: sent.route === 'owner_reply' ? 'The Chief of Staff is reading it.' : 'Received.',
+    };
+  },
+);
+
+export interface KioskState {
+  error: string | null;
+  link?: string;
+}
+
+/** A kiosk link for the phone handed to the owner (09 §3.8): one demo tenant, valid for 12 hours, audited. */
+export const createKioskLinkAction = tracedAction(
+  async (_prev: KioskState, formData: FormData): Promise<KioskState> => {
+    const ctx = await demoTenant(formData.get('tenantId'));
+    if (!ctx) return { error: 'Kiosk links are for demo tenants only.' };
+    const token = signKioskToken(
+      { tenantId: ctx.tenant.id, operatorId: ctx.operator.id },
+      kioskSecret(),
+      clock.now().getTime(),
+    );
+    await opsRepo.writeOperatorAudit(ctx.op, {
+      tenantId: ctx.tenant.id,
+      action: 'demo.kiosk_link',
+      summary: `${ctx.operator.name} made a 12-hour WhatsApp kiosk link`,
+    });
+    return { error: null, link: `${env().APP_URL}/demo/whatsapp?k=${encodeURIComponent(token)}` };
   },
 );
 

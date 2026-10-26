@@ -1,4 +1,4 @@
-import { forTenant, messagesRepo, opsRepo, systemContext } from '@marsa/db';
+import { demoAdminRepo, forTenant, messagesRepo, opsRepo, systemContext } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import { Card, CardHeader, Chip, DataTable, EmptyState, PageHead } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -29,7 +29,9 @@ export default async function DemoOutboxPage({ searchParams }: { searchParams: S
     );
   }
   const scope = forTenant(db(), systemContext(tenant.id, currentTraceId()));
-  const messages = await messagesRepo.outbox(scope, 100);
+  // "Clear demo outbox" (09 §3.4) hides what was sent before it; nothing is deleted.
+  const { outboxClearedAt } = await demoAdminRepo.demoControlState(op, tenant.id);
+  const messages = await messagesRepo.outbox(scope, 100, outboxClearedAt);
   const selectedId = param(sp, 'm');
   const selected =
     (selectedId && z.uuid().safeParse(selectedId).success

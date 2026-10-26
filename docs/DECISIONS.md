@@ -577,3 +577,30 @@ Format: date · decision · reason · how to reverse.
     - The audit trail moves too, through migration 0020's narrow exception: demo companies only, `created_at` only, behind a session flag. Real companies stay append-only, which is tested.
     - A `demo.shifted` row records the new anchor, which puts the demo clock back on real time.
     - Other dates kept inside JSON (an approval's evidence) do not move.
+- **B87 (2026-10-26, M13 demo scenarios).**
+  - **Where scenarios live and how they enter:**
+    - The nine scenarios of 09 §3.3 are data in `packages/fixtures/src/demo/scenarios/`. Their attachments are committed under `packages/fixtures/committed/scenarios/` (made by `pnpm --filter @marsa/fixtures scenarios`, kept once made because recordings are keyed by file hashes).
+    - The attachments are: INV-20977 (AED 450 above its lines and VAT), the KCS-10336 documents (B/L 46,500 kg against 45,600 kg on the packing list and invoice), and Rift Valley's rate for RR-1001 (USD 2,760, 23 days, the best of four).
+    - `/ops/demo` › Scenarios injects each one through the demo mailbox (`deliverDemoEmail`, then `message.received` as the mailbox sync queues it) or the WhatsApp simulator's inbound path. Each run has its own external ids, so a scenario can run again. Each click is audited as `demo.scenario` with a run id.
+  - **Status:**
+    - It follows what the crew wrote on the run's trace: a "done" audit action per scenario, a job that failed, or a message that failed.
+    - A missing offline recording shows "Not recorded" at the first attempt, not after the retries.
+    - Elapsed time uses real time.
+  - **Follow-up steps:** two scenarios need a second step, which unlocks once the first has landed. Scenario 5 gets "Reply YES" once Marsa has asked for it (D6). Scenario 8 gets "Start tender", which confirms the suggested columns as a person would (`priceTenderFile`, shared with the Full switch).
+  - **Scenario 1's variant says "ready tomorrow", not 09's "ready Sunday":**
+    - Sunday falls after the air sheet's 31 Oct validity (anchor + 4 days), so the Pricing Officer rightly asks partners instead of drafting Q-1195.
+    - "Tomorrow" stays inside the validity whatever day the demo runs.
+  - **The owner can name what came in after the brief:**
+    - "Approve the Al Majid quote" must work with the seeded 07:30 brief (09 §3.3 scenario 5), but Q-1194 arrived at 09:41.
+    - The decisions the owner can refer to are now the brief's, then up to eight in all of what is pending for them (with the approval summary, which names the customer), numbered after the brief's.
+  - **`pnpm demo:check`:**
+    - Runs every scenario from `/ops/demo` through the built web app and worker, on its own database (`marsa_scenarios`, prepared before the servers start) and ports, so the main E2E suite keeps the canonical state.
+    - Offline, it proves the recordings cover the demo. With `SCENARIO_RECORD=1` (and the Gemini key), it records them. With `SCENARIO_SHIFT_DAYS=±30`, it is D21's shifted replay.
+  - **Local storage:** a relative `STORAGE_LOCAL_PATH` now resolves from the repository root. The web app (run from `apps/web`) and the worker (run from `apps/worker`) used to write to different folders, so a file stored by one was "missing" for the other.
+  - **Offline pacing (09 §3.5):**
+    - Recordings keep the real latency.
+    - Offline mode answers after `AI_OFFLINE_LATENCY_FACTOR` (0.6) × that latency, never sooner than `AI_OFFLINE_MIN_LATENCY_MS` (1,500 ms). Recordings older than M13 have no latency and get the minimum.
+    - A missing recording fails at once.
+  - **Live vs offline switch:**
+    - `/ops/demo` › AI mode sets `tenants.ai_config.offline` on demo tenants only, audited as `demo.ai_mode`. Live needs `GEMINI_API_KEY`. `AI_OFFLINE_MODE=true` forces offline and hides the switch.
+    - The operator sees "Offline demo mode" in the `/ops` header, and a 4 px dot on the app avatar while viewing a demo tenant as one of its users.

@@ -213,19 +213,25 @@ export async function listConnections(scope: TenantDb) {
  * tenants then run that far behind real time so "today" is the seeded day. Null outside demo tenants.
  */
 export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null> {
-  const last = await demoAnchorRow(scope);
+  // "Advance time" (09 §3.4) moves the clock forward too, though not the anchor recordings are keyed on.
+  const last = await demoAnchorRow(scope, [...DATA_ANCHORS, 'demo.advanced']);
   return last ? anchorNow(last.anchor).getTime() - last.at.getTime() : null;
 }
 
-/** The demo tenant's last anchor (seed or "Make it today") and when it was set; null outside demo tenants. */
-async function demoAnchorRow(scope: TenantDb): Promise<{ anchor: Anchor; at: Date } | null> {
+/** The rows that say where the demo data's "now" is: the seed and "Make it today" (09 §3.2). */
+const DATA_ANCHORS = ['demo.seeded', 'demo.shifted'];
+
+/** The demo tenant's last anchor of these kinds and when it was set; null outside demo tenants. */
+async function demoAnchorRow(
+  scope: TenantDb,
+  actions: string[] = DATA_ANCHORS,
+): Promise<{ anchor: Anchor; at: Date } | null> {
   const tenant = await getTenant(scope);
   if (!tenant.isDemo) return null;
   const [row] = await unwrap(scope)
     .select({ details: auditLog.details, at: auditLog.createdAt })
     .from(auditLog)
-    // The last seed or "Make it today" (09 §3.2) sets the demo clock.
-    .where(tenantWhere(scope, auditLog.tenantId, inArray(auditLog.action, ['demo.seeded', 'demo.shifted'])))
+    .where(tenantWhere(scope, auditLog.tenantId, inArray(auditLog.action, actions)))
     .orderBy(desc(auditLog.createdAt))
     .limit(1);
   const anchor = row?.details.anchor as Anchor | undefined;
