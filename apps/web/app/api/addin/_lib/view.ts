@@ -49,6 +49,17 @@ export async function loadPanel(
         .map((d) => documentTitle(d.docType as DocType, d.isDraft, String(d.docType).replace(/_/g, ' '))),
     })),
   );
+  // Not a quote: the shipment's checks that still need someone (02 §2.15 compact view).
+  const shipmentChecks =
+    !quote && m.shipmentId
+      ? (await quotesRepo.checksFor(scope, 'shipment', m.shipmentId))
+          .filter((c) => c.result !== 'pass')
+          .slice(0, 5)
+          .map((c) => ({
+            result: c.result === 'fail' ? ('fail' as const) : ('warn' as const),
+            message: c.message,
+          }))
+      : [];
   return {
     state: 'known',
     message: messageHeader(m),
@@ -68,6 +79,7 @@ export async function loadPanel(
       : null,
     quote,
     documents,
+    checks: shipmentChecks,
     // "Escalate" goes to a manager or the owner other than the person asking.
     managers: team
       .filter((u) => u.isActive && u.id !== user.id && (u.role === 'manager' || u.role === 'owner'))

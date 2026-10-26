@@ -24,6 +24,8 @@ export interface AddinPanel {
   shipment: { ref: string; title: string; stage: string } | null;
   quote: PanelQuote | null;
   documents: Array<{ filename: string; types: string[] }>;
+  /** The shipment's open checks (emails that are not quotes: 02 §2.15 compact view). */
+  checks: Array<{ result: 'pass' | 'warn' | 'fail'; message: string }>;
   managers: Array<{ id: string; name: string }>;
 }
 

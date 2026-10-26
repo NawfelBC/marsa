@@ -99,7 +99,8 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
       setActive((a) => (a + step + reachable.length) % reachable.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      const chosen = reachable[active];
+      // Enter opens the chosen result, else the first one (02 §2.3), else the results page.
+      const chosen = reachable[active] ?? (q.trim().length >= 2 ? reachable[0] : undefined);
       if (chosen?.href) go(chosen.href);
       else if (q.trim()) go(`/app/search?q=${encodeURIComponent(q.trim())}`);
     }
@@ -170,7 +171,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
               ? 'Searching…'
               : shown.length === 0
                 ? `Nothing found for “${q.trim()}”.`
-                : `${shown.length} results. Press Enter to see them all.`}
+                : `${shown.length} results. Enter opens the first; the full list is on the results page.`}
         </div>
       </div>
     </Dialog>
