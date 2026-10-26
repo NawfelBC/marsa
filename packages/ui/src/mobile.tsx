@@ -235,6 +235,8 @@ export interface MobileListItemProps {
   selected?: boolean;
   /** Inline actions (Review / Approve). An item with actions is not a link. */
   actions?: ReactNode;
+  /** A link's chevron (default shown); lists where every row is a link may keep it for the highlighted one. */
+  chevron?: boolean;
 }
 
 /** Tappable card row; the whole item is a link unless it carries inline actions. */
@@ -249,6 +251,7 @@ export function MobileListItem({
   href,
   selected,
   actions,
+  chevron = true,
 }: MobileListItemProps) {
   const main = (
     <div className="mm-item-main">
@@ -282,7 +285,9 @@ export function MobileListItem({
       <a className={cx('mm-item', selected && 'is-on')} href={href}>
         {tile}
         {main}
-        <ChevronRight className="mm-chevron" size={16} strokeWidth={2} aria-hidden="true" />
+        {chevron ? (
+          <ChevronRight className="mm-chevron" size={16} strokeWidth={2} aria-hidden="true" />
+        ) : null}
       </a>
     );
   }
@@ -298,9 +303,23 @@ export function MobileItemActions({ children }: { children: ReactNode }) {
   return <div className="mm-actions">{children}</div>;
 }
 
-export function GroupedList({ children, label }: { children: ReactNode; label?: string }) {
+export function GroupedList({
+  children,
+  label,
+  dashed,
+}: {
+  children: ReactNode;
+  label?: string;
+  /** Things not taken yet (crew not hired): a dashed outline with no fill. */
+  dashed?: boolean;
+}) {
   return (
-    <div className="mm-group" aria-label={label} role={label ? 'group' : undefined}>
+    <div
+      className="mm-group"
+      aria-label={label}
+      role={label ? 'group' : undefined}
+      style={dashed ? { background: 'transparent', borderStyle: 'dashed' } : undefined}
+    >
       {children}
     </div>
   );

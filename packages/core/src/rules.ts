@@ -338,6 +338,8 @@ export const RulesSchema = z.strictObject({
         .regex(/^\+\d{8,15}$/, 'must be an international number like +971501234567')
         .optional(),
       qualityReviewDay: weekday.default('mon'),
+      /** The tenant's Marsa operator as clients see them ("Nawfel · your Marsa operator"). */
+      name: z.string().trim().min(1).max(80).optional(),
     })
     .prefault({}),
   timeSaved: z

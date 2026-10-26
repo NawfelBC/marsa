@@ -129,7 +129,11 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
           brief: { recipients: [users.khalid] },
           escalation: { operationsUserId: users.faisal, financeUserId: users.reema, salesUserId: users.sara },
           concierge: { handoverUserIds: [users.faisal], faq: DEMO_FAQ },
-          operator: { qualityReviewDay: 'thu', whatsappSupportNumber: '+971500000000' },
+          operator: {
+            qualityReviewDay: 'thu',
+            whatsappSupportNumber: '+971500000000',
+            name: DEMO_OPERATOR.name,
+          },
           timeSaved: { minutesPerTask: DEMO_TIME_SAVED },
           baseline: DEMO_BASELINE,
         },

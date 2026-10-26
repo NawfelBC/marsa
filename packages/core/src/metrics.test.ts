@@ -21,6 +21,8 @@ import {
   shortDate,
   weekStartDate,
   weekdayName,
+  weekdaysLabel,
+  shortMonthName,
   workdaySoFar,
 } from './metrics';
 import { zonedTime } from './time';
@@ -127,6 +129,8 @@ describe('wording', () => {
     expect(fullDate('2027-01-05')).toBe('5 January 2027');
     expect(clockTime(anchor, TZ)).toBe('09:46');
     expect(weekdayName(anchor, TZ)).toBe('Tuesday');
+    expect(weekdaysLabel('thu')).toBe('Thursdays');
+    expect(shortMonthName(anchor, TZ)).toBe('Oct');
     expect(sameLocalDay(anchor, zonedTime('2026-10-27', '23:59', TZ), TZ)).toBe(true);
     expect(sameLocalDay(anchor, zonedTime('2026-10-28', '00:00', TZ), TZ)).toBe(false);
   });
