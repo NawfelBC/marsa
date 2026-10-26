@@ -3,12 +3,11 @@ import { join } from 'node:path';
 import { systemClock } from '@marsa/core/clock';
 import { loadEnv } from '@marsa/core/env';
 import { localDateString } from '@marsa/core/time';
-import { asSystem, connect, evalsRepo } from '@marsa/db';
+import { asSystem, connect } from '@marsa/db';
 import { createLogger } from '@marsa/observability';
-import { goldenRoot, goldenSuites, loadGoldenSuite, type GoldenCase } from '../eval/golden';
+import { goldenRoot, goldenSuites } from '../eval/golden';
 import { renderReport } from '../eval/report';
-import { runEvalCases, summarize } from '../eval/runner';
-import { isPromptKey } from '../prompts/definitions';
+import { runSuite } from '../eval/suite';
 import { findRecordingsDir } from '../provider/recordings-dir';
 import { createAiRuntime } from '../runtime';
 import type { Tier } from '../provider/types';
@@ -80,49 +79,18 @@ try {
   const wanted = arg('suite') ?? 'all';
   const suites = wanted === 'all' ? goldenSuites(root) : [wanted];
   for (const suite of suites) {
-    if (!isPromptKey(suite)) throw new Error(`Unknown prompt key ${suite}`);
-    const system = asSystem(db);
-    const fromConsole: GoldenCase[] = (await evalsRepo.consoleCases(system, suite)).map((c) => ({
-      id: `console-${c.id}`,
-      input: c.inputRef,
-      fields: c.expected as GoldenCase['fields'],
-      tags: c.tags,
-      source: 'console',
-    }));
-    const cases = [...loadGoldenSuite(root, suite), ...fromConsole].slice(0, limit);
-    const version = runtime.registry.get(suite, promptVersion).version;
-    const runId = await evalsRepo.createEvalRun(system, {
-      tenantId,
+    const { runId, version, summary, results } = await runSuite({
+      runtime,
+      system: asSystem(db),
+      log,
+      root,
       suite,
-      provider: providerLabel,
-      modelMap: Object.fromEntries(
-        Object.entries(models).filter((e): e is [string, string] => typeof e[1] === 'string'),
-      ),
-      promptVersions: { [suite]: version },
-    });
-    const results = await runEvalCases(runtime, {
-      suite,
-      cases,
-      promptVersion,
+      providerLabel,
       models,
-      onCase: async (r) => {
-        await evalsRepo.recordEvalResult(system, {
-          runId,
-          caseId: r.id,
-          passed: r.passed,
-          score: r.fields.length ? r.fields.reduce((s, f) => s + f.score, 0) / r.fields.length : 0,
-          fieldResults: Object.fromEntries(r.fields.map((f) => [f.field, f])),
-          aiCallId: r.aiCallId,
-        });
-        log.info({ event: 'eval.case', suite, case: r.id, passed: r.passed, error: r.error });
-      },
+      ...(promptVersion !== undefined ? { promptVersion } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+      tenantId,
     });
-    const costs = await evalsRepo.traceCosts(
-      system,
-      results.map((r) => r.traceId),
-    );
-    const summary = summarize(suite, results, costs);
-    await evalsRepo.finishEvalRun(system, runId, { ...summary }, new Date());
     const date = localDateString(new Date(), 'Asia/Dubai');
     mkdirSync(reportDir, { recursive: true });
     const file = join(reportDir, `${date}-${suite}.md`);

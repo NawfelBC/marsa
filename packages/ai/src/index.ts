@@ -32,7 +32,9 @@ export {
 export { createAiRuntime } from './runtime';
 export { SMOKE_CASES, type SmokeCase } from './smoke';
 export { replayAiCall, type ReplayOptions, type ReplayResult, type ReplaySource } from './replay';
-export { draftExpectation, Expected } from './eval/golden';
+export { draftExpectation, Expected, goldenRoot, goldenSuites } from './eval/golden';
+export { runSuite, type SuiteRun } from './eval/suite';
+export { findRecordingsDir } from './provider/recordings-dir';
 export { documentConfidence, verifyEvidence, type EvidenceFlag } from './document-checks';
 export { CRITICAL_FIELDS, DOC_TYPES, type DocType } from './schemas/documents';
 export { checkInvoiceExtraction, invoiceConfidence } from './invoice-checks';

@@ -1,4 +1,4 @@
-import { asc, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { aiCalls, evalCases, evalResults, evalRuns } from '../schema';
 
@@ -105,4 +105,26 @@ export async function addEvalCase(
     .values({ ...input, tenantId: null })
     .returning({ id: evalCases.id });
   return row!.id;
+}
+
+export async function getEvalRun(op: OperatorDb | SystemDb, id: string) {
+  const [row] = await unwrap(op).select().from(evalRuns).where(eq(evalRuns.id, id)).limit(1);
+  return row ?? null;
+}
+
+/** The run of the same suite just before this one, for the "diff vs previous run" (07 §4.10). */
+export async function previousEvalRun(op: OperatorDb | SystemDb, run: { suite: string; startedAt: Date }) {
+  const [row] = await unwrap(op)
+    .select()
+    .from(evalRuns)
+    .where(
+      and(
+        eq(evalRuns.suite, run.suite),
+        lt(evalRuns.startedAt, run.startedAt),
+        sql`${evalRuns.finishedAt} is not null`,
+      ),
+    )
+    .orderBy(desc(evalRuns.startedAt))
+    .limit(1);
+  return row ?? null;
 }
