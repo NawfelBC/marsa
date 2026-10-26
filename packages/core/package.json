@@ -44,7 +44,9 @@
     "./reports": "./src/reports.ts",
     "./freight": "./src/freight/index.ts",
     "./locations": "./src/locations.ts",
-    "./pipeline": "./src/pipeline.ts"
+    "./pipeline": "./src/pipeline.ts",
+    "./sales": "./src/sales.ts",
+    "./concierge": "./src/concierge.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
