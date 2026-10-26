@@ -718,3 +718,19 @@ Format: date · decision · reason · how to reverse.
     - `/api/files` is outside the page CSP (the proxy skips it). It is framed only by Marsa's pages (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`). PDFs are not sandboxed, because browsers refuse to show a sandboxed PDF.
     - Pages may frame only their own origin.
     - On a phone the viewer offers "Open the file".
+  - **Independent review of these changes (13 findings, all fixed):**
+    - Bulk chase approval uses the one-click path: a draft-only chase is refused, never counted as sent, and the panel is hidden then.
+    - The executor cancels a chase whose documents are no longer missing (one held for 08:00, or approved by a policy).
+    - "Not needed" withdraws a combined chase too; the next scan drafts it again for the documents still missing.
+    - Bounces are matched most-specific id first (the quoted Message-ID, In-Reply-To, then the rest), only within the window, with addresses compared exactly.
+    - Other routes of an email get their quotes even when the first route goes to a person or back to the customer.
+    - The settings this version cannot honour are read as off (a company that stored them stays readable), and a change switching one on is refused.
+    - A WhatsApp number is refused when a colleague or a contact has it.
+    - One WhatsApp business number belongs to one company. A number on two companies (set up before the check) routes to neither.
+    - Recovery leaves sends held by the outbound limits alone for 13 hours (they have their delayed job).
+    - The re-price notice is sent only when the quote really expired and its lane has rates valid today.
+    - Crew-attention notices give a trace code, not the error text.
+    - "Mark verified" and "Not needed" need the operator's confirmation when an operator acts as a user.
+    - A policy send is signed by the company alone.
+    - Partner reminders may go under the routine-chase policy (02 §3.7 step 4).
+    - A batch with an invoice in a currency without a rate is never posted by policy.
