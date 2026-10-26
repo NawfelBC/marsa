@@ -46,6 +46,11 @@ describe('signAs (general.signatureByUser)', () => {
       }),
     ).toBe('Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nSara Ahmed\nKhaleej Cargo Services');
   });
+  it('sent by a policy, signed by the company alone', () => {
+    expect(
+      signAs(body, { signers: ['Reema Nasser'], approver: null, company: 'Khaleej Cargo Services' }),
+    ).toBe('Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nKhaleej Cargo Services');
+  });
   it('a body signed otherwise (edited, or by the company) is left alone', () => {
     const edited = body.replace('Reema Nasser\n', 'Reema N.\n');
     expect(

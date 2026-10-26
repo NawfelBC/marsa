@@ -1,7 +1,7 @@
 import { newTraceId } from '@marsa/core/trace';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
-import { createTestUser, testDb } from '../test/factories';
+import { createTestTenant, createTestUser, testDb } from '../test/factories';
 import { tenantAdminRepo } from './repos';
 import { asOperator, unwrap } from './scope';
 import { auditLog, connections, tenantCrew, tenants } from './schema';
@@ -106,5 +106,22 @@ describe('tenant administration', () => {
       ]),
     );
     expect(JSON.stringify(audits)).not.toContain('sealed');
+  });
+
+  it('one WhatsApp business number belongs to one company (final review #8)', async () => {
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    const first = await createTestTenant(db);
+    const second = await createTestTenant(db);
+    const wa = (tenantId: string) =>
+      tenantAdminRepo.saveConnection(op, tenantId, {
+        kind: 'whatsapp',
+        displayName: 'WhatsApp Business',
+        config: { adapter: 'cloud', phoneNumberId: `pn-${first.id}` },
+        credentialsEncrypted: Buffer.from('sealed'),
+      });
+    expect(await wa(first.id)).toEqual({ ok: true });
+    expect(await wa(first.id)).toEqual({ ok: true });
+    expect(await wa(second.id)).toEqual({ ok: false, reason: 'number_in_use' });
   });
 });

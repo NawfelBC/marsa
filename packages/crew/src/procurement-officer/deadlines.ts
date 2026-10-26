@@ -1,3 +1,4 @@
+import { policyOn } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { quotesRepo, rateRequestsRepo, writeAudit } from '@marsa/db';
 import { proposeApproval } from '../shared/propose';
@@ -34,10 +35,19 @@ export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> 
       const email = p.emails[0];
       if (!email) continue;
       await proposeApproval(
-        { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+        {
+          scope,
+          notifier: deps.notifier,
+          rules,
+          now,
+          ...(deps.log ? { log: deps.log } : {}),
+          ...(deps.execute ? { execute: deps.execute } : {}),
+        },
         {
           crewRoleKey: 'procurement_officer',
           kind: 'send_email',
+          // A routine chase (02 §3.7 step 4): once, in fixed words, to the address the request went to.
+          policy: policyOn(rules, 'autoSendRoutineChases') ? 'autoSendRoutineChases' : null,
           title: `Remind ${p.partnerName} about ${request.ref}`,
           summary: `No reply yet · deadline ${by}`,
           payload: {

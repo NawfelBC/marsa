@@ -142,7 +142,10 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
 
   // 17:00 The crew page's pending rule, then the reports.
   await laptop.goto('/app/crew/pricing_officer');
-  await main.getByRole('tab', { name: 'What it learned' }).click();
+  await main
+    .getByRole('navigation', { name: 'Pricing Officer sections' })
+    .getByRole('link', { name: 'What it learned' })
+    .click();
   await expect(main).toContainText('Put the cheapest option first for Al Majid Trading');
   await laptop.goto('/app/reports');
   await expect(main).toContainText(/hours freed/i);

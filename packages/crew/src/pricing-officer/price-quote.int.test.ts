@@ -486,4 +486,17 @@ describe('the Pricing Officer (02 §3.6)', () => {
     await priceQuoteRequest(deps(), { messageId: id });
     expect(await quotesRepo.quotesForMessage(scope, id)).toHaveLength(2);
   });
+
+  it('the other route still gets its quote when the first one goes to a person (review #5)', async () => {
+    const id = await request(
+      'Air freight DXB to Frankfurt and DXB to Riyadh',
+      'Hi, pls quote air freight DXB to Frankfurt and DXB to Riyadh, 3 pallets 120x80x100 cm, total 420 kg each, spare parts, ready Thursday. Thanks',
+    );
+    const rules = { ...DEFAULT_RULES, pricing: { ...DEFAULT_RULES.pricing, manualDestinations: ['DEFRA'] } };
+    const outcome = await priceQuoteRequest({ ...deps(), rules }, { messageId: id });
+    expect(outcome).toMatchObject({ kind: 'handed_to_person', reason: 'Destination priced by a person' });
+    const quotes = await quotesRepo.quotesForMessage(scope, id);
+    expect(quotes).toHaveLength(2);
+    expect(await quotesRepo.getQuoteDetail(scope, quotes[1]!.id)).toMatchObject({ destinationCode: 'SARUH' });
+  });
 });

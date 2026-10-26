@@ -150,3 +150,15 @@ describe('bounceDetails (02 §3.3 edge case: a chase bounced)', () => {
     expect(bounceDetails(null)).toEqual({ messageIds: [], recipients: [], reason: null });
   });
 });
+
+describe('bounceDetails: the returned email first (final review)', () => {
+  it('puts the quoted Message-ID before In-Reply-To and the thread’s older ids', () => {
+    const text =
+      'Delivery has failed.\n\n--- Original message ---\nMessage-ID: <chase-2@marsa.example>\nSubject: KCS-10318\n';
+    const d = bounceDetails(text, {
+      'in-reply-to': '<chase-2@marsa.example>',
+      references: '<quote-1@marsa.example> <chase-2@marsa.example>',
+    });
+    expect(d.messageIds).toEqual(['<chase-2@marsa.example>', '<quote-1@marsa.example>']);
+  });
+});

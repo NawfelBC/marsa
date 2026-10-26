@@ -8,6 +8,7 @@ import {
   debugLoggingActive,
   parseRules,
   policyOn,
+  unavailableSettingsIn,
   TASK_ACTIONS,
 } from './rules';
 
@@ -112,13 +113,6 @@ describe('RulesSchema defaults (02 §2.2)', () => {
     expect(policyOn(result.rules, 'autoSendRoutineChases')).toBe(false);
     expect(policyOn(DEFAULT_RULES, 'autoPostCleanInvoices')).toBe(false);
   });
-
-  it('instant prices stay locked in this version (B90: no owner-approved lanes yet)', () => {
-    const result = parseRules({
-      approvals: { policies: { allowPolicyApprovals: true, 'concierge.instantPrices': true } },
-    });
-    expect(result.ok).toBe(false);
-  });
 });
 
 describe('requirement templates (03 §8, D26)', () => {
@@ -208,11 +202,24 @@ describe('diffSettings', () => {
   });
 });
 
-describe('settings that cannot take effect in this version are refused (B90)', () => {
-  it.each([[{ display: { bilingualDrafts: true } }], [{ concierge: { regularRoutesInstantPrice: true } }]])(
-    '%j',
-    (settings) => expect(parseRules(settings).ok).toBe(false),
-  );
+describe('settings that cannot take effect in this version (B90)', () => {
+  it.each([
+    [{ display: { bilingualDrafts: true } }, 'display.bilingualDrafts'],
+    [{ concierge: { regularRoutesInstantPrice: true } }, 'concierge.regularRoutesInstantPrice'],
+    [
+      { approvals: { policies: { allowPolicyApprovals: true, 'concierge.instantPrices': true } } },
+      'approvals.policies.concierge.instantPrices',
+    ],
+  ])('%j: read as off, refused when switched on', (settings, path) => {
+    const parsed = parseRules(settings);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.rules.display.bilingualDrafts).toBe(false);
+      expect(parsed.rules.concierge.regularRoutesInstantPrice).toBe(false);
+      expect(parsed.rules.approvals.policies['concierge.instantPrices']).toBe(false);
+    }
+    expect(unavailableSettingsIn(settings).map((e) => e.path)).toEqual([path]);
+  });
 });
 
 describe('debugLoggingActive (07 §2.2)', () => {

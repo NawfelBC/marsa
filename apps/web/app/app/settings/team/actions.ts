@@ -140,6 +140,20 @@ export const updateUserAction = tracedAction(
         };
       }
     }
+    const taken = parsed.data.whatsappPhone
+      ? await usersRepo.whatsappInUse(scope, parsed.data.whatsappPhone, parsed.data.userId)
+      : null;
+    if (taken)
+      return {
+        ok: false,
+        message: null,
+        fieldErrors: {
+          whatsappPhone:
+            taken === 'colleague'
+              ? 'This WhatsApp number belongs to a colleague.'
+              : 'This WhatsApp number belongs to a customer or partner contact.',
+        },
+      };
     const result = await usersRepo.updateUser(scope, parsed.data.userId, {
       role: parsed.data.role,
       department: parsed.data.department,

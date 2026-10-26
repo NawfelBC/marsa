@@ -172,8 +172,11 @@ export function bounceDetails(
   headers: Record<string, string> = {},
 ): { messageIds: string[]; recipients: string[]; reason: string | null } {
   const text = (bodyText ?? '').slice(0, 50_000);
+  // Most telling first: the returned email's own Message-ID quoted in the report, then what the bounce
+  // answers, then any other id in the text, and last the thread's older ids (References).
   const ids = new Set<string>();
-  for (const source of [headers['in-reply-to'] ?? '', headers.references ?? '', text])
+  const quoted = text.match(/^\s*Message-ID:\s*<[^<>\s]+>/gim) ?? [];
+  for (const source of [quoted.join(' '), headers['in-reply-to'] ?? '', text, headers.references ?? ''])
     for (const m of source.matchAll(/<([^<>\s@]{1,200}@[^<>\s]{1,200})>/g)) ids.add(`<${m[1]}>`);
   const recipients = new Set<string>();
   for (const m of text.matchAll(/(?:Final|Original)-Recipient:\s*rfc822;\s*([^\s<>;]+@[^\s<>;]+)/gi))

@@ -290,16 +290,17 @@ export const RulesSchema = z.strictObject({
           autoSendRoutineChases: z.boolean().default(false),
           autoPostCleanInvoices: z.boolean().default(false),
           'concierge.autoReplyStatus': z.boolean().default(false),
-          'concierge.instantPrices': z.boolean().default(false),
+          // Not available in this version (B90): read as off whatever is stored; saving it is refused.
+          'concierge.instantPrices': z
+            .boolean()
+            .default(false)
+            .transform(() => false),
         })
         .refine((p) => p.allowPolicyApprovals || POLICY_KEYS.every((k) => !p[k]), {
           message: 'policies stay off until your operator allows policy approvals',
           path: ['allowPolicyApprovals'],
         })
-        .refine((p) => !p['concierge.instantPrices'], {
-          message: 'instant prices are not available in this version',
-          path: ['concierge.instantPrices'],
-        })
+
         .prefault({}),
     })
     .prefault({}),
@@ -324,11 +325,11 @@ export const RulesSchema = z.strictObject({
     .prefault({}),
   concierge: z
     .strictObject({
-      // Instant prices need the operator-locked policy, unavailable in this version (B90).
+      // Instant prices need the operator-locked policy, unavailable in this version (B90): read as off.
       regularRoutesInstantPrice: z
         .boolean()
         .default(false)
-        .refine((on) => !on, 'instant prices are not available in this version'),
+        .transform(() => false),
       instantPriceMaxMinor: minor.default(1_000_000),
       handoverUserIds: z.array(uuid).default([]),
       officeHoursOnlyHandover: z.boolean().default(true),
@@ -347,11 +348,11 @@ export const RulesSchema = z.strictObject({
     .strictObject({
       showFinancialsToOperations: z.boolean().default(true),
       digits: z.enum(['latin', 'arabic_indic']).default('latin'),
-      // Arabic and English in one draft needs bilingual prompts, not built in this version (B90).
+      // Arabic and English in one draft needs bilingual prompts, not built in this version (B90): read as off.
       bilingualDrafts: z
         .boolean()
         .default(false)
-        .refine((on) => !on, 'bilingual drafts are not available in this version'),
+        .transform(() => false),
     })
     .prefault({}),
   operator: z
@@ -476,4 +477,31 @@ export function debugLoggingActive(rules: Rules, now: Date): boolean {
   if (!debugLogging || !debugLoggingUntil) return false;
   const until = new Date(debugLoggingUntil).getTime();
   return now.getTime() < until && until - now.getTime() <= 24 * 3_600_000;
+}
+
+/**
+ * Settings this version cannot honour (B90): stored values are read as off, so a company that has them
+ * stays readable, and a change switching one on is refused with this message.
+ */
+export const UNAVAILABLE_SETTINGS: Record<string, string> = {
+  'display.bilingualDrafts': 'Bilingual drafts are not available in this version',
+  'concierge.regularRoutesInstantPrice': 'Instant prices are not available in this version',
+  'approvals.policies.concierge.instantPrices': 'Instant prices are not available in this version',
+};
+
+/** The unavailable settings a change switches on. */
+export function unavailableSettingsIn(patch: unknown): Array<{ path: string; message: string }> {
+  const at = (path: string) => {
+    const [section, ...rest] = path.split('.');
+    let node: unknown =
+      patch && typeof patch === 'object' ? (patch as Record<string, unknown>)[section!] : undefined;
+    // "approvals.policies.concierge.instantPrices": the policy key itself has a dot.
+    const keys = section === 'approvals' ? [rest[0]!, rest.slice(1).join('.')] : rest;
+    for (const k of keys)
+      node = node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined;
+    return node;
+  };
+  return Object.entries(UNAVAILABLE_SETTINGS)
+    .filter(([path]) => at(path) === true)
+    .map(([path, message]) => ({ path, message }));
 }

@@ -1,4 +1,5 @@
 import { CREW } from '@marsa/core/crew';
+import { newTraceId, traceShortCode } from '@marsa/core/trace';
 import type { Clock } from '@marsa/core/clock';
 import { forTenant, notificationsRepo, systemContext, usersRepo, type Db } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
@@ -16,10 +17,7 @@ export function crewAttention(deps: { db: Db; notifier: Notifier; clock: Clock; 
     const role = (JOBS as Record<string, JobDefinition>)[input.jobName]?.crewRoleKey;
     if (!role) return;
     try {
-      const scope = forTenant(
-        deps.db,
-        systemContext(input.tenantId, getContext()?.traceId ?? 'crew-attention'),
-      );
+      const scope = forTenant(deps.db, systemContext(input.tenantId, getContext()?.traceId ?? newTraceId()));
       const link = `/app/crew/${role}`;
       const since = new Date(deps.clock.now().getTime() - QUIET_MS);
       if (await notificationsRepo.sentSince(scope, { kind: 'crew_attention', link, since })) return;
@@ -33,7 +31,8 @@ export function crewAttention(deps: { db: Db; notifier: Notifier; clock: Clock; 
         channels: ['in_app'],
         kind: 'crew_attention',
         title: `${CREW[role].title} needs attention`,
-        body: `A task could not be finished: ${input.error}`.slice(0, 200),
+        // Internal details stay in the error log; the trace code finds them for the operator.
+        body: `A task could not be finished. Your operator has the details (reference ${traceShortCode(scope.ctx.traceId)}).`,
         link,
         traceId: scope.ctx.traceId,
       });

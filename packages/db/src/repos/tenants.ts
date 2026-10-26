@@ -2,6 +2,7 @@ import {
   diffSettings,
   isOperatorOnlyPath,
   parseRules,
+  unavailableSettingsIn,
   type FieldError,
   type Rules,
   type SettingsChange,
@@ -88,6 +89,8 @@ export async function updateSettings(
   const owners = await activeOwnerIds(scope);
   const before = parseRules(withTenantDefaults(tenant.settings, tenant, owners));
   if (!before.ok) throw new Error('Stored settings are invalid');
+  const unavailable = unavailableSettingsIn(patch);
+  if (unavailable.length > 0) return { ok: false, errors: unavailable };
   const merged = mergeSettings(tenant.settings, patch) as Record<string, unknown>;
   for (const path of replace) {
     const keys = path.split('.');

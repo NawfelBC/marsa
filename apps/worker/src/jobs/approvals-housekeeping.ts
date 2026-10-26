@@ -1,11 +1,15 @@
 import { agedPriority } from '@marsa/core/approval-kinds';
 import { neededBy } from '@marsa/core/chases';
 import type { Clock } from '@marsa/core/clock';
+import { LOCATION_GROUPS } from '@marsa/core/locations';
 import { businessMinutesBetween } from '@marsa/core/ops/health';
+import { localDateString } from '@marsa/core/time';
 import {
   approvalExpiryRepo,
   approvalsRepo,
   crewSystemRepo,
+  pricingRepo,
+  quotesRepo,
   forTenant,
   systemContext,
   tenantsRepo,
@@ -54,6 +58,16 @@ export function approvalsExpireJob(deps: HousekeepingDeps & { notifier?: Notifie
     for (const q of expiredQuotes) {
       if (!deps.notifier) break;
       const scope = forTenant(deps.db, systemContext(q.tenantId, currentTraceId() ?? system.traceId));
+      // Only when the lane still has rates valid today: otherwise re-pricing would only ask partners.
+      const quote = await quotesRepo.getQuoteDetail(scope, q.quoteId);
+      if (!quote?.mode || !quote.originCode || !quote.destinationCode) continue;
+      const today = localDateString(deps.clock.now(), 'UTC');
+      const lane = await pricingRepo.ratesForLane(scope, {
+        mode: quote.mode,
+        origins: [quote.originCode, ...(LOCATION_GROUPS[quote.originCode] ?? [])],
+        destinations: [quote.destinationCode, ...(LOCATION_GROUPS[quote.destinationCode] ?? [])],
+      });
+      if (!lane.some((rate) => rate.validFrom <= today && rate.validTo >= today)) continue;
       const sales = (await usersRepo.listUsers(scope)).filter(
         (u) => u.isActive && u.role !== 'operator' && (u.department === 'sales' || u.role === 'owner'),
       );
@@ -65,7 +79,7 @@ export function approvalsExpireJob(deps: HousekeepingDeps & { notifier?: Notifie
           channels: ['in_app'],
           kind: 'system',
           title: `“${q.title}” expired before anyone sent it`,
-          body: 'Re-price it with today’s rates from the quote.',
+          body: 'The rates for its lane are still valid: re-price it from the quote.',
           link: `/app/quotes/${q.quoteId}`,
           traceId: scope.ctx.traceId,
         })

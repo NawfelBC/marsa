@@ -378,3 +378,23 @@ export async function raiseFlag(
     .returning({ id: shipments.id });
   return rows.length > 0;
 }
+
+/**
+ * Of a chase's requirements, how many are still missing: a chase approved but not yet sent (held for the
+ * hour, or approved by policy) is not sent once none is (02 §3.3, D10).
+ */
+export async function stillMissing(scope: TenantDb, requirementIds: string[]): Promise<number> {
+  if (requirementIds.length === 0) return 0;
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(documentRequirements)
+    .where(
+      tenantWhere(
+        scope,
+        documentRequirements.tenantId,
+        inArray(documentRequirements.id, requirementIds),
+        eq(documentRequirements.status, 'missing'),
+      ),
+    );
+  return row?.n ?? 0;
+}

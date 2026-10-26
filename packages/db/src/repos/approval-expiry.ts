@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNotNull, lte, notInArray } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNotNull, isNull, lte, notInArray, notLike, or } from 'drizzle-orm';
 import { unwrap, type SystemDb } from '../scope';
 import { approvals, auditLog, quotes, supplierInvoices, tenants } from '../schema';
 
@@ -89,11 +89,9 @@ export async function expireDueApprovals(
             ),
           );
     }
-    if (r.kind === 'send_quote' && typeof r.payload.quoteId === 'string')
-      scope.expiredQuotes?.push({ tenantId: r.tenantId, quoteId: r.payload.quoteId, title: r.title });
-    if (r.kind === 'send_quote' && typeof r.payload.quoteId === 'string')
+    if (r.kind === 'send_quote' && typeof r.payload.quoteId === 'string') {
       // cross-tenant: the expired approval's own tenant.
-      await unwrap(system)
+      const changed = await unwrap(system)
         .update(quotes)
         .set({ status: 'expired', updatedAt: now })
         .where(
@@ -102,13 +100,20 @@ export async function expireDueApprovals(
             eq(quotes.id, r.payload.quoteId),
             eq(quotes.status, 'pending_approval'),
           ),
-        );
+        )
+        .returning({ id: quotes.id });
+      // Only a quote that really expired here is suggested for re-pricing (a lost one is not).
+      if (changed.length > 0)
+        scope.expiredQuotes?.push({ tenantId: r.tenantId, quoteId: r.payload.quoteId, title: r.title });
+    }
   }
   return rows.length;
 }
 
 /** How long an approved approval may wait for its job (longer than every retry backoff). */
 export const APPROVED_STUCK_MS = 15 * 60_000;
+/** Longer than the longest outbound hold (a WhatsApp chase waiting for 08:00). */
+export const HELD_STUCK_MS = 13 * 3_600_000;
 /** How long an execution may run (twice the job's expiry): beyond it, the worker died mid-send. */
 export const EXECUTING_STUCK_MS = 10 * 60_000;
 
@@ -124,6 +129,13 @@ export async function claimStuckApproved(system: SystemDb, realNow: Date, scope:
       and(
         eq(approvals.status, 'approved'),
         lte(approvals.updatedAt, new Date(realNow.getTime() - APPROVED_STUCK_MS)),
+        // A send held by the outbound limits has its delayed job already (until 08:00 at most): only one
+        // held far longer than any hold is lost.
+        or(
+          isNull(approvals.executionError),
+          notLike(approvals.executionError, 'Waiting%'),
+          lte(approvals.updatedAt, new Date(realNow.getTime() - HELD_STUCK_MS)),
+        ),
         scope.tenantId ? eq(approvals.tenantId, scope.tenantId) : undefined,
       ),
     )

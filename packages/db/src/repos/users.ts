@@ -4,7 +4,7 @@ import { asc, count, eq, isNull, ne, sql } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { newToken } from '../passwords';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { users, userTokens } from '../schema';
+import { contacts, users, userTokens } from '../schema';
 
 export const INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -282,4 +282,42 @@ export async function setUserActive(
       },
     ),
   );
+}
+
+/**
+ * Whether a WhatsApp number already belongs to another person of the company: a colleague, or a contact
+ * of a customer or partner. A user's number routes the owner's replies and the brief (02 §3.5), so it must
+ * never be someone else's (final review #7). Numbers compare without spaces, brackets or dashes.
+ */
+export async function whatsappInUse(
+  scope: TenantDb,
+  phone: string,
+  exceptUserId: string,
+): Promise<'colleague' | 'contact' | null> {
+  const bare = sql`regexp_replace(${phone}, '[\\s()-]', '', 'g')`;
+  const [colleague] = await unwrap(scope)
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      tenantWhere(
+        scope,
+        users.tenantId,
+        ne(users.id, exceptUserId),
+        sql`regexp_replace(${users.whatsappPhone}, '[\\s()-]', '', 'g') = ${bare}`,
+      ),
+    )
+    .limit(1);
+  if (colleague) return 'colleague';
+  const [contact] = await unwrap(scope)
+    .select({ id: contacts.id })
+    .from(contacts)
+    .where(
+      tenantWhere(
+        scope,
+        contacts.tenantId,
+        sql`regexp_replace(${contacts.whatsappPhone}, '[\\s()-]', '', 'g') = ${bare}`,
+      ),
+    )
+    .limit(1);
+  return contact ? 'contact' : null;
 }

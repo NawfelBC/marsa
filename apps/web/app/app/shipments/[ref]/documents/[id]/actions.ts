@@ -22,6 +22,8 @@ async function context(formData: FormData) {
   if (!parsed.success) return null;
   const base = `/app/shipments/${encodeURIComponent(parsed.data.ref)}`;
   const { user, scope } = await requireAppUser(`${base}/documents/${parsed.data.id}`);
+  // An operator viewing as this user confirms deciding as them (07 §4.8).
+  if (user.operator && formData.get('operatorConfirmed') !== 'true') return 'confirm' as const;
   const shipment = await shipmentsRepo.getShipmentByRef(scope, parsed.data.ref);
   if (!shipment) return null;
   return { user, scope, shipment, id: parsed.data.id, base, now: await businessNow(scope) };
@@ -35,6 +37,7 @@ const refresh = (base: string, id: string) => {
 export const verifyDocumentAction = tracedAction(
   async (_prev: DocumentActionState, formData: FormData): Promise<DocumentActionState> => {
     const c = await context(formData);
+    if (c === 'confirm') return { error: 'Confirm that you are deciding as this user.' };
     if (!c) return { error: 'This document could not be found.' };
     const page = await documentsRepo.documentPage(c.scope, c.shipment.id, c.id);
     if (!page?.document) return { error: 'This document could not be found.' };
@@ -62,6 +65,7 @@ export const waiveRequirementAction = tracedAction(
     const reason = Reason.safeParse(formData.get('reason') ?? '');
     if (!reason.success) return { error: reason.error.issues[0]?.message ?? 'Say why it is not needed' };
     const c = await context(formData);
+    if (c === 'confirm') return { error: 'Confirm that you are deciding as this user.' };
     if (!c) return { error: 'This document could not be found.' };
     const ok = await documentsRepo.waiveRequirement(c.scope, {
       shipmentId: c.shipment.id,

@@ -86,6 +86,13 @@ test('an invoice taken out of the batch goes back to "ready to post"', async ({ 
 
 test('several chases approved together, each its own decision', async ({ page }) => {
   const c = await company({ approvals: { bulkApproveKinds: ['post_supplier_invoice', 'send_chase'] } });
+  await rawDb(c.db)
+    .insert(schema.tenantCrew)
+    .values({ tenantId: c.tenantId, roleKey: 'shipment_controller', enabled: true, mode: 'normal' })
+    .onConflictDoUpdate({
+      target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+      set: { mode: 'normal' },
+    });
   const chases = await rawDb(c.db)
     .insert(schema.approvals)
     .values(

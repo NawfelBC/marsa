@@ -25,6 +25,8 @@ export interface ProcurementDeps {
   log?: Logger;
   /** Where attachments are kept: a partner's reply in an attached sheet or PDF is read from here. */
   storage?: FileStorage;
+  /** Queues the executor for a reminder a policy approved (see proposeApproval). */
+  execute?: (approvalId: string) => Promise<void>;
 }
 
 export type RequestRatesOutcome =
