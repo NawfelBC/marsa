@@ -73,6 +73,18 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
           <div className="m-stack" style={{ gap: 6 }}>
             <span className="m-title" style={{ fontSize: 14 }}>
               {result.errors.length} rows were not imported
+              {result.sheetId ? (
+                <>
+                  {' · '}
+                  <a
+                    href={`/app/settings/rate-sheets/${result.sheetId}/errors`}
+                    download
+                    style={{ fontSize: 13 }}
+                  >
+                    Download the list
+                  </a>
+                </>
+              ) : null}
             </span>
             <ul className="m-stack" style={{ gap: 2, margin: 0, paddingLeft: 18, fontSize: 13 }}>
               {result.errors.map((e) => (

@@ -192,6 +192,11 @@ test.describe('Settings › Pricing (M9)', () => {
     await m.getByRole('button', { name: 'Import rates' }).click();
     await expect(m.getByRole('status')).toContainText('4 rates imported on 4 lanes');
     await expect(m.getByRole('status')).toContainText('Row 6: Unknown place: Atlantis');
+    const csv = await page.request.get(
+      (await m.getByRole('link', { name: 'Download the list' }).getAttribute('href'))!,
+    );
+    expect(csv.headers()['content-type']).toContain('text/csv');
+    expect(await csv.text()).toContain('"6","Unknown place: Atlantis"');
     await m.getByRole('button', { name: 'Done' }).click();
     await expect(
       m.getByRole('table', { name: 'Rate sheets' }).getByRole('row', { name: /Air rates, November/ }),

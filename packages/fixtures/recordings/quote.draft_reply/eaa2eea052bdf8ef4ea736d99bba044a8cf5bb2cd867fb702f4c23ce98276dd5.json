@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Re: Air freight DXB to Frankfurt",
-      "body": "Dear Mr. Hassan,\n\nThank you for reaching out. Please find below our quote for your shipment of spare parts from DXB to Frankfurt (3 × 120 × 80 × 100 cm, 420 kg / 480 kg chargeable, ready Thu 29 Oct):\n\nOption A · direct, 1 day\nRouting: direct\nTransit time: 1 day\nPrice: AED 6,692\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExcludes: Duties and taxes\n\nOption B · via Doha, 2 days\nRouting: via Doha\nTransit time: 2 days\nPrice: AED 5,816\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExcludes: Duties and taxes\n\nThese rates are valid until Sat 31 Oct.\nRates subject to space and final dimensions.\n\nPlease let us know which option you prefer so we may proceed with the booking.\n\nBest regards,\nBahar Freight Services",
+      "body": "Dear Mr. Hassan,\n\nThank you for reaching out to us. Please find our quote below for your shipment of spare parts from DXB to Frankfurt (3 × 120 × 80 × 100 cm, 420 kg, 480 kg chargeable, ready Thu 29 Oct):\n\nOption A · direct, 1 day\nRouting: direct\nTransit time: 1 day\nTotal Price: AED 6,692\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExcludes: Duties and taxes\n\nOption B · via Doha, 2 days\nRouting: via Doha\nTransit time: 2 days\nTotal Price: AED 5,816\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExcludes: Duties and taxes\n\nRates are valid until Sat 31 Oct.\nRates subject to space and final dimensions.\n\nPlease let us know which option you prefer so we may proceed with the booking.\n\nBest regards,\nBahar Freight Services",
       "language": "en",
       "usedOptionLabels": ["Option A · direct, 1 day", "Option B · via Doha, 2 days"],
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nThank you for reaching out. Please find below our quote for your shipment of spare parts from DXB to Frankfurt (3 × 120 × 80 × 100 cm, 420 kg / 480 kg chargeable, ready Thu 29 Oct):\\n\\nOption A · direct, 1 day\\nRouting: direct\\nTransit time: 1 day\\nPrice: AED 6,692\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExcludes: Duties and taxes\\n\\nOption B · via Doha, 2 days\\nRouting: via Doha\\nTransit time: 2 days\\nPrice: AED 5,816\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExcludes: Duties and taxes\\n\\nThese rates are valid until Sat 31 Oct.\\nRates subject to space and final dimensions.\\n\\nPlease let us know which option you prefer so we may proceed with the booking.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Doha, 2 days\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nThank you for reaching out to us. Please find our quote below for your shipment of spare parts from DXB to Frankfurt (3 × 120 × 80 × 100 cm, 420 kg, 480 kg chargeable, ready Thu 29 Oct):\\n\\nOption A · direct, 1 day\\nRouting: direct\\nTransit time: 1 day\\nTotal Price: AED 6,692\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExcludes: Duties and taxes\\n\\nOption B · via Doha, 2 days\\nRouting: via Doha\\nTransit time: 2 days\\nTotal Price: AED 5,816\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExcludes: Duties and taxes\\n\\nRates are valid until Sat 31 Oct.\\nRates subject to space and final dimensions.\\n\\nPlease let us know which option you prefer so we may proceed with the booking.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Doha, 2 days\"\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1082,
-    "outputTokens": 319,
-    "thinkingTokens": 538
+    "outputTokens": 322,
+    "thinkingTokens": 542
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-25T22:57:04.606Z"
+  "recordedAt": "2026-10-26T00:24:00.446Z"
 }

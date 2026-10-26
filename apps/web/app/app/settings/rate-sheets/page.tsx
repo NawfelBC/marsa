@@ -67,7 +67,14 @@ export default async function RateSheetsPage() {
                         <span>{s.name}</span>
                         <span className="m-meta">
                           {s.carrierName ?? 'Several carriers'}
-                          {s.importErrors.length ? ` · ${s.importErrors.length} rows not imported` : ''}
+                          {s.importErrors.length ? (
+                            <>
+                              {' · '}
+                              <a href={`/app/settings/rate-sheets/${s.id}/errors`} download>
+                                {s.importErrors.length} rows not imported
+                              </a>
+                            </>
+                          ) : null}
                         </span>
                       </span>
                     </td>

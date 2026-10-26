@@ -177,7 +177,13 @@ describe('the Pricing Officer (02 §3.6)', () => {
       'Air freight DXB to Frankfurt',
       'Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks',
     );
+    const started = Date.now();
     const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    // The M9 gate: live with Gemini, the draft is ready in under 60 seconds (11-milestones M9).
+    if (RECORD) {
+      process.stdout.write(`Q-1194 drafted live in ${Math.round((Date.now() - started) / 100) / 10} s\n`);
+      expect(Date.now() - started).toBeLessThan(60_000);
+    }
     expect(outcome.kind).toBe('drafted');
     if (outcome.kind !== 'drafted') return;
     const quote = await quotesRepo.getQuoteDetail(scope, outcome.quoteId);
