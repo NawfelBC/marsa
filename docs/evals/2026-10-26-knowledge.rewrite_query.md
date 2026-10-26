@@ -1,10 +1,10 @@
 # Eval: knowledge.rewrite_query v2 (2026-10-26)
 
-- Provider: gemini (recorded)
+- Provider: gemini
 - Cases: 12, passed 12 (100%)
 - Thresholds: met
-- Cost: $0.0041 · latency p50 1147 ms, p95 1450 ms
-- Run: `1e770ef8-17a7-4739-962f-a04db4ef8f7e` (eval_runs)
+- Cost: $0.0042 · latency p50 1053.5 ms, p95 1395 ms
+- Run: `dfa0de9a-42c8-4153-8374-0a8e944f2540` (eval_runs)
 
 ## Fields
 

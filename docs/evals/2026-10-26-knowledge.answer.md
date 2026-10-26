@@ -1,10 +1,10 @@
 # Eval: knowledge.answer v1 (2026-10-26)
 
-- Provider: gemini (recorded)
+- Provider: gemini
 - Cases: 25, passed 25 (100%)
 - Thresholds: met
-- Cost: $0.0542 · latency p50 4475 ms, p95 9058 ms
-- Run: `d2a9944b-5402-4ff2-9d80-1526be77ecb1` (eval_runs)
+- Cost: $0.0559 · latency p50 4040 ms, p95 7189 ms
+- Run: `955f9b4b-dbef-4d8b-b88c-a76c86cc0797` (eval_runs)
 
 ## Fields
 
