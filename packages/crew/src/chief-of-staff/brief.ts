@@ -64,9 +64,12 @@ export async function composeAndSendBrief(
      * shows today's figures so far under "Yesterday", as the mockup's live moment does (09 §1.5).
      */
     demoNow?: boolean;
+    /** Settings › Owner's brief "Send me a test" (02 §2.11): now, to this user only, like demoNow. */
+    testFor?: string;
   },
 ): Promise<BriefOutcome> {
   const { scope, rules, now } = deps;
+  if (input.testFor) input = { ...input, demoNow: true };
   const tz = input.timeZone;
   const brief = rules.brief;
   const today = localDateString(now, tz);
@@ -80,11 +83,12 @@ export async function composeAndSendBrief(
   }
 
   const team = (await usersRepo.listUsers(scope)).filter((u) => u.isActive && u.role !== 'operator');
-  const recipients = (
-    brief.recipients.length
-      ? team.filter((u) => brief.recipients.includes(u.id))
-      : team.filter((u) => u.role === 'owner')
-  ).slice(0, 5);
+  const recipients = input.testFor
+    ? team.filter((u) => u.id === input.testFor)
+    : (brief.recipients.length
+        ? team.filter((u) => brief.recipients.includes(u.id))
+        : team.filter((u) => u.role === 'owner')
+      ).slice(0, 5);
   if (recipients.length === 0) return { kind: 'skipped', reason: 'no_recipient' };
 
   const tenant = await tenantsRepo.getTenant(scope);

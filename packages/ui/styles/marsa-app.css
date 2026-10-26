@@ -1419,6 +1419,32 @@ a.m-row {
   }
 }
 
+/* Settings: a row of checkboxes (the brief's days and recipients) and a sent brief's text. */
+.st-checks {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.st-checks legend {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.st-brief {
+  margin: 0;
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 360px;
+  overflow: auto;
+}
+
 /* The simulator full screen from a kiosk link (09 §3.8): the phone handed to the owner. */
 .wa-kiosk {
   min-height: 100dvh;

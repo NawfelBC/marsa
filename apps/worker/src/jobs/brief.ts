@@ -21,6 +21,8 @@ const Payload = z.object({
   tenantId: z.uuid().nullish(),
   traceId: z.string().optional(),
   demoNow: z.boolean().optional(),
+  /** "Send me a test" from Settings › Owner's brief: this user only, now. */
+  testFor: z.uuid().optional(),
 });
 
 export interface BriefJobDeps {
@@ -53,11 +55,16 @@ export function briefJob(deps: BriefJobDeps) {
         tenantsRepo.getTenant(scope),
         tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow),
       ]);
-      if (mode === 'off' && !data.demoNow) return;
-      if (!data.demoNow && clockTime(now, tenant.timezone) < rules.brief.time) return;
+      const asked = data.demoNow || Boolean(data.testFor);
+      if (mode === 'off' && !asked) return;
+      if (!asked && clockTime(now, tenant.timezone) < rules.brief.time) return;
       const outcome = await composeAndSendBrief(
         { scope, ai: deps.ai, notifier: deps.notifier, rules, now, jobId: job.id, log: deps.log },
-        { timeZone: tenant.timezone, ...(data.demoNow ? { demoNow: true } : {}) },
+        {
+          timeZone: tenant.timezone,
+          ...(data.demoNow ? { demoNow: true } : {}),
+          ...(data.testFor ? { testFor: data.testFor } : {}),
+        },
       );
       if (outcome.kind === 'sent')
         deps.log.info({ event: 'brief.sent', tenantId: t.tenantId, recipients: outcome.recipients });

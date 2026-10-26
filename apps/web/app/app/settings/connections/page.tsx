@@ -127,7 +127,7 @@ export default async function ConnectionsPage({
           </IconTile>
         }
         title="WhatsApp Business"
-        desc={maskPhone(whatsapp?.config.phoneNumber) ?? 'Arrives with the Customer Service Officer'}
+        desc={maskPhone(whatsapp?.config.phoneNumber) ?? 'Your Marsa operator connects your business number'}
         actions={statusChip(whatsapp?.status)}
       />
       <ListRow
