@@ -1,93 +1,343 @@
 # Deploying Marsa
 
 Marsa runs on Azure in UAE North (04-architecture §12). Everything is created by Terraform in
-`infra/terraform`, and the images are built from `infra/docker/Dockerfile`. Nothing has been deployed
-yet: the first deploy needs an Azure subscription and the steps below (listed under "Needs Nawfel" in
-`docs/PROGRESS.md`).
+`infra/terraform`, and the images are built from `infra/docker/Dockerfile`. There are two environments,
+`demo` and `production`, made from the same files. Only their variables differ.
 
-## What gets created (per environment: `demo`, `production`)
-
-| Resource | Purpose |
+| Address | Serves |
 |---|---|
-| Resource group `rg-marsa-<env>` | Everything below |
-| Log Analytics workspace | Container logs (30 days) |
-| Container registry | The `marsa-web`, `marsa-worker` and `marsa-tools` images |
-| Container Apps environment | Hosts the apps |
-| `ca-marsa-<env>-web` | The web app: public ingress on port 3000, 1–3 replicas, health probes `/api/health` and `/api/health/ready` |
-| `ca-marsa-<env>-worker` | The job runner: no ingress, exactly one replica so scheduled jobs run |
-| `caj-marsa-<env>-migrate` | A manual job that runs `pnpm db:migrate` before each deploy |
-| PostgreSQL Flexible Server 16 | Burstable B1ms to start, 14-day backups, `vector` and `pgcrypto` allowed, TLS required, Azure services only |
-| Storage account (ZRS) + private container `files` | Uploaded and received files, read only through the app's authenticated route |
-| Key Vault | Secrets, read by the apps' managed identity |
-| User-assigned identity | Pulls images (AcrPull) and reads secrets (Key Vault Secrets User) |
+| `usemarsa.com` | The marketing site (the landing page) |
+| `www.usemarsa.com` | A permanent redirect to `usemarsa.com` |
+| `app.usemarsa.com` | The app, the operator console, the Outlook add-in pages and the webhooks |
 
-All data (the database, files and logs) stays in UAE North. Backups are not geo-redundant because a
-second region would leave the UAE. The AI calls go to Google Gemini (`DATA_LOCATION_STATEMENT`).
+The demo is the seeded demo tenant inside the app (sign in at `app.usemarsa.com`). One web container
+serves all three host names. The proxy routes by host when `MARKETING_URL` is set
+(`apps/web/lib/host-routing.ts`):
+
+- `/app`, `/ops`, `/login`, `/invite`, `/addin`, `/api` and `/demo` on the marketing host (or on any
+  unknown host) move to the app host with a 308 redirect.
+- `/` on the app host opens `/app`.
+- `/api/health` answers on every host.
+
+DNS stays at Spaceship, the registrar. The Spacemail mailbox is not affected: it uses MX records only.
+
+## What the demo costs
+
+The `demo` environment is set to cost close to nothing on a new Azure account. This is done with
+variables only (`demo.tfvars.example`); the production shape is unchanged.
+
+| Resource | Demo | Production | Cost in the demo |
+|---|---|---|---|
+| Web app | `web_min_replicas = 0`, `web_max_replicas = 1`: scales to zero after about 5 quiet minutes | at least 1 replica, up to 3 | Inside the Container Apps free grant (180,000 vCPU-seconds and 360,000 GiB-seconds a month) at demo usage |
+| Worker | `worker_enabled = false`: no worker app. The web container runs it (`RUN_WORKER_IN_WEB=true`) | its own app, always 1 replica | none |
+| Registry | `use_acr = false`: images on `ghcr.io/<owner>` | Azure Container Registry Basic (about USD 5 a month) | none |
+| PostgreSQL Flexible Server | B1ms, 32 GB | same to start | Free for the account's first 12 months (750 hours a month of B1ms and 32 GB), then about USD 15 a month |
+| VNet, private DNS zone, Key Vault, ZRS storage, Log Analytics | same | same | Cents |
+
+There is no Front Door, Application Gateway, private endpoint or anything else billed by the hour.
+
+**Demo limitation: jobs run only while the web app is awake.** With the worker inside the web container,
+scheduled jobs (the morning brief, mail sync, overdue scans) and queued jobs run only while a web replica
+is running. A replica starts when someone opens the app and stops after about 5 quiet minutes. Before a
+meeting, open the app a minute early, then reset the demo (below). The first request after a quiet spell
+waits for a cold start of about 10–20 seconds.
+
+**A budget alert covers the whole subscription.** It is set to USD 5 a month (`budget_amount`), so costs
+made outside Terraform are caught too. It emails `budget_alert_emails` when the actual cost reaches 50%,
+80% and 100% of the budget, and when the forecast reaches 100%. Azure budgets only alert: they never stop
+anything. Cost data can lag by up to a day.
 
 ## Secrets
 
-Terraform generates and stores `AUTH-SECRET`, `ENCRYPTION-KEY`, `DATABASE-URL` and
-`AZURE-STORAGE-CONNECTION-STRING`.
+Terraform generates and stores `AUTH-SECRET`, `ENCRYPTION-KEY`, `DATABASE-URL`, `ADMIN-DATABASE-URL`,
+`APP-DB-PASSWORD` and `AZURE-STORAGE-CONNECTION-STRING`.
 
-Every other secret is set by hand, so its value never reaches the Terraform state:
+Every other secret is set by hand, so its value never reaches the Terraform state. The demo needs only:
+
+| Key Vault name | What it is |
+|---|---|
+| `GEMINI-API-KEY` | The Google AI Studio key (on a paid tier before any real client data, B42) |
+| `DEMO-PASSWORD` | The demo users' password, at least 8 characters |
+| `GHCR-TOKEN` | Only with `use_acr = false`. A GitHub **classic** personal access token with the single scope `read:packages`, from the account that owns the images. The apps' registry uses it to pull images. GitHub's container registry may not accept fine-grained tokens, so use a classic one. Give it an expiry date and a calendar reminder: once it expires, a replica that scales from zero cannot start. |
 
 ```sh
-az keyvault secret set --vault-name <key_vault output> --name GEMINI-API-KEY --value '<paid-tier key>'
-az keyvault secret set --vault-name <key_vault output> --name SMTP-PASSWORD --value '<ACS SMTP password>'
-az keyvault secret set --vault-name <key_vault output> --name DEMO-PASSWORD --value '<demo password>'   # demo only
+az keyvault secret set --vault-name <key_vault> --name GEMINI-API-KEY --value '<key>' -o none
+az keyvault secret set --vault-name <key_vault> --name DEMO-PASSWORD  --value '<password>' -o none
+az keyvault secret set --vault-name <key_vault> --name GHCR-TOKEN     --value '<ghp_…>' -o none
 ```
 
-The apps read these secrets as environment variables with underscores (`GEMINI_API_KEY`, …). List every
-secret an environment needs in `secret_names` in its tfvars. Before any real client data is processed,
-the production environment also needs `GEMINI_PAID_TIER_CONFIRMED=true` in `plain_settings` (B42).
+The apps read secrets as environment variables with underscores (`GEMINI_API_KEY`, …). List each one
+in `secret_names` in the tfvars. `GHCR-TOKEN` is the exception: only the registry reads it, never the
+apps.
 
-## First time (by hand)
+The demo sends no real email. `MAILER_DRIVER=fake` keeps every message in the outbox, so it needs no
+SMTP password. The demo tenant's connections (email, WhatsApp, accounting, TMS) are the demo adapters
+the seed creates. The AI is real Gemini. To run it from recordings instead, set `AI_PROVIDER = "fake"` and
+`AI_OFFLINE_MODE = "true"` in `plain_settings`.
 
-1. Sign in with `az login`, then choose the subscription.
-2. Make the Terraform state storage, once for all environments:
+## First deployment, from a fresh Azure account
+
+Do these steps once, in order. Commands run from the repository root unless a step says otherwise.
+
+### 1. Azure account and tools
+
+1. Sign up for the Azure free account and sign in: `az login`. Check the subscription with
+   `az account show`.
+2. Register the resource providers. Terraform does not do this (`resource_provider_registrations = "none"`),
+   because the deploy workflow's identity only has rights on the resource group.
    ```sh
-   az group create -n rg-marsa-tfstate -l uaenorth
-   az storage account create -n stmarsatfstate -g rg-marsa-tfstate -l uaenorth --sku Standard_ZRS --min-tls-version TLS1_2
-   az storage container create -n tfstate --account-name stmarsatfstate --auth-mode login
+   for rp in Microsoft.App Microsoft.OperationalInsights Microsoft.DBforPostgreSQL Microsoft.KeyVault \
+     Microsoft.Storage Microsoft.Network Microsoft.ManagedIdentity Microsoft.Consumption Microsoft.ContainerRegistry; do
+     az provider register -n "$rp" --wait
+   done
    ```
-3. In `infra/terraform`, copy `backend.example.hcl` to `backend.demo.hcl` and `demo.tfvars.example` to
-   `demo.tfvars`, then fill them in. Neither file is committed.
-4. Apply with a first image tag. The apps cannot start until images exist, so:
-   1. Apply the registry first:
-      ```sh
-      terraform init -backend-config=backend.demo.hcl
-      terraform apply -var-file=demo.tfvars -var image_tag=bootstrap -target=azurerm_container_registry.main
-      ```
-   2. Build and push the images under the tag `bootstrap`, as the workflow does.
-   3. Run `terraform apply -var-file=demo.tfvars -var image_tag=bootstrap`.
-5. Set the hand-made secrets (see Secrets), then start the migration job:
-   `az containerapp job start -n caj-marsa-demo-migrate -g rg-marsa-demo`.
-6. Demo environment only: seed the demo tenant by running the tools image once with `pnpm db:seed`, as a
-   job execution with the command overridden.
-7. Bind the custom domain and its managed certificate to the web app (`az containerapp hostname add`
-   and `bind`), and set `app_url` to it.
-8. Set up GitHub for the deploy workflow:
-   1. Create an Entra app registration with a federated credential for this repository's `demo` and
-      `production` environments, and give it Contributor plus User Access Administrator on the subscription.
-   2. Add the environment secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`,
-      `TF_BACKEND_HCL` (the content of `backend.<env>.hcl`) and `TF_VARS` (the content of `<env>.tfvars`).
+3. Check that the region offers what the demo needs on this subscription:
+   ```sh
+   # B1ms Flexible Server in UAE North (lists Standard_B1ms with its zones when offered):
+   az postgres flexible-server list-skus --location uaenorth -o json | grep -A3 '"Standard_B1ms"'
+   # Container Apps in UAE North (prints "UAE North"):
+   az provider show -n Microsoft.App \
+     --query "resourceTypes[?resourceType=='managedEnvironments'].locations | [0]" -o tsv | tr '\t' '\n' | grep 'UAE North'
+   ```
+   If either is missing (new and free subscriptions are sometimes restricted in a region), deploy the
+   demo to `westeurope` instead: set `location = "westeurope"` in `demo.tfvars`. Demo data is fake, so this
+   is acceptable for the demo only. Production stays in UAE North (`DATA_LOCATION_STATEMENT`).
+   B1ms in UAE North also needs zone 1 (`database.tf`), which the first command shows.
+
+### 2. Terraform state
+
+Create the state storage once for all environments. The storage account name must be globally unique.
+
+```sh
+az group create -n rg-marsa-tfstate -l uaenorth
+az storage account create -n stmarsatfstate -g rg-marsa-tfstate -l uaenorth --sku Standard_LRS \
+  --min-tls-version TLS1_2 --allow-blob-public-access false
+az role assignment create --assignee "$(az ad signed-in-user show --query id -o tsv)" \
+  --role "Storage Blob Data Contributor" \
+  --scope "$(az storage account show -n stmarsatfstate -g rg-marsa-tfstate --query id -o tsv)"
+az storage container create -n tfstate --account-name stmarsatfstate --auth-mode login   # retry after a minute if refused
+```
+
+In `infra/terraform`, copy `backend.example.hcl` to `backend.demo.hcl` and `demo.tfvars.example` to
+`demo.tfvars`. Fill them in: the subscription id, `ghcr_owner`, `budget_alert_emails`, and in
+`key_vault_secret_officers` your object id (`az ad signed-in-user show --query id -o tsv`) plus the deploy
+identity's (step 4). Neither file is committed.
+
+```sh
+cd infra/terraform
+terraform init -backend-config=backend.demo.hcl
+```
+
+### 3. Apply in three stages
+
+The container apps cannot be created until the Key Vault secrets they reference exist and their images
+can be pulled. So the first apply runs in stages.
+
+1. **Resource group, Key Vault and its roles:**
+   ```sh
+   terraform apply -var-file=demo.tfvars -var image_tag=bootstrap \
+     -target=azurerm_resource_group.main -target=azurerm_key_vault.main \
+     -target=azurerm_role_assignment.kv_admin -target=azurerm_role_assignment.kv_apps
+   terraform output key_vault
+   ```
+2. **Set the hand-made secrets** (see Secrets) in that vault.
+3. **Everything except the apps and jobs.** This includes the database (about 10 minutes), network,
+   storage, the Container Apps environment, the generated secrets and the budget. The budget is created
+   here, by you, because the deploy identity can only read budgets.
+   ```sh
+   terraform apply -var-file=demo.tfvars -var image_tag=bootstrap \
+     -target=azurerm_consumption_budget_subscription.main -target=azurerm_container_app_environment.main \
+     -target=azurerm_postgresql_flexible_server_configuration.extensions \
+     -target=azurerm_postgresql_flexible_server_database.marsa -target=azurerm_storage_container.files \
+     -target=azurerm_key_vault_secret.generated -target=azurerm_role_assignment.kv_admin
+   ```
+
+The deploy workflow's first run (step 5) pushes the images, creates the web app and the jobs, and runs the
+migrations. To do the whole thing by hand instead, push the three images under a tag (as the workflow
+does), run `terraform apply -var-file=demo.tfvars -var image_tag=<tag>`, then run the migrations with
+`infra/scripts/run-job.sh caj-marsa-demo-migrate rg-marsa-demo`.
+
+### 4. GitHub deploy identity (OpenID Connect, no stored password)
+
+The deploy workflow signs in to Azure with a federated credential. GitHub's short-lived token is
+exchanged for an Azure one, so no Azure password is stored anywhere. Its rights are limited to the
+environment's resource group.
+
+```sh
+app=$(az ad app create --display-name github-marsa-deploy-demo --query appId -o tsv)
+az ad sp create --id "$app"
+sp=$(az ad sp show --id "$app" --query id -o tsv)
+az ad app federated-credential create --id "$app" --parameters '{
+  "name": "github-demo-environment",
+  "issuer": "https://token.actions.githubusercontent.com",
+  "subject": "repo:<owner>/<repo>:environment:demo",
+  "audiences": ["api://AzureADTokenExchange"]}'
+rg=$(az group show -n rg-marsa-demo --query id -o tsv)
+az role assignment create --assignee-object-id "$sp" --assignee-principal-type ServicePrincipal --role Contributor --scope "$rg"
+az role assignment create --assignee-object-id "$sp" --assignee-principal-type ServicePrincipal \
+  --role "Role Based Access Control Administrator" --scope "$rg"
+az role assignment create --assignee-object-id "$sp" --assignee-principal-type ServicePrincipal \
+  --role "Storage Blob Data Contributor" \
+  --scope "$(az storage account show -n stmarsatfstate -g rg-marsa-tfstate --query id -o tsv)"
+# Read-only at the subscription, so each plan can read the budget:
+az role assignment create --assignee-object-id "$sp" --assignee-principal-type ServicePrincipal \
+  --role "Cost Management Reader" --scope "/subscriptions/<subscription id>"
+```
+
+Put `$sp` in `key_vault_secret_officers` in `demo.tfvars` and re-run stage 3. The workflow then keeps
+your access to the vault, and you keep its.
+
+In GitHub, create the environment `demo` (Settings › Environments; add yourself as a required reviewer if
+you like) and give it these secrets. None of them is a password:
+
+```sh
+gh api -X PUT repos/<owner>/<repo>/environments/demo
+gh secret set AZURE_CLIENT_ID --env demo --body "$app"
+gh secret set AZURE_TENANT_ID --env demo --body "$(az account show --query tenantId -o tsv)"
+gh secret set AZURE_SUBSCRIPTION_ID --env demo --body "$(az account show --query id -o tsv)"
+gh secret set TF_BACKEND_HCL --env demo < backend.demo.hcl
+gh secret set TF_VARS --env demo < demo.tfvars
+```
+
+Whenever `demo.tfvars` changes, set `TF_VARS` again.
+
+### 5. First deploy
+
+Run **Actions › Deploy › Run workflow**, environment `demo` (`gh workflow run deploy.yml -f environment=demo`),
+from a commit that passed CI. The workflow:
+
+1. builds the three images and pushes them to `ghcr.io/<owner>/marsa-web|worker|tools:<sha>` with the
+   run's own `GITHUB_TOKEN`;
+2. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration
+   job (it migrates first on every later deploy);
+3. waits for `/api/health/ready`.
+
+Then seed the demo tenant (also the reset before a meeting, see below):
+
+```sh
+infra/scripts/run-job.sh caj-marsa-demo-seed-demo rg-marsa-demo
+```
+
+Check the default address: `terraform output web_url`, then `/api/health/ready`. The app answers there
+before the custom domain is bound, because the proxy treats the Container App's own address as the app
+host.
+
+### 6. Custom domains at Spaceship
+
+Get the two values Spaceship needs:
+
+```sh
+terraform output -raw custom_domain_verification_id   # the asuid TXT value
+terraform output -raw static_ip                       # the apex A record
+terraform output -raw web_url                         # the CNAME target, without https://
+```
+
+**Add the records first** (Spaceship › Domains › usemarsa.com › Advanced DNS). Keep the existing MX and
+Spacemail records.
+
+| Type | Host | Value |
+|---|---|---|
+| TXT | `asuid` | `<custom_domain_verification_id>` |
+| TXT | `asuid.www` | `<custom_domain_verification_id>` |
+| TXT | `asuid.app` | `<custom_domain_verification_id>` |
+| A | `@` | `<static_ip>` |
+| CNAME | `www` | `ca-marsa-demo-web.<environment suffix>` (from `web_url`) |
+| CNAME | `app` | `ca-marsa-demo-web.<environment suffix>` (from `web_url`) |
+
+Remove any parking A or CNAME records Spaceship added for `@` and `www`.
+
+**Wait** until the records resolve:
+
+```sh
+dig +short TXT asuid.app.usemarsa.com
+dig +short A usemarsa.com
+dig +short CNAME app.usemarsa.com
+```
+
+**Bind** each name with a free managed certificate. The apex is validated over HTTP, and the CNAME names
+over CNAME:
+
+```sh
+for name in app.usemarsa.com www.usemarsa.com usemarsa.com; do
+  az containerapp hostname add -n ca-marsa-demo-web -g rg-marsa-demo --hostname "$name"
+done
+az containerapp hostname bind -n ca-marsa-demo-web -g rg-marsa-demo --environment cae-marsa-demo \
+  --hostname app.usemarsa.com --validation-method CNAME
+az containerapp hostname bind -n ca-marsa-demo-web -g rg-marsa-demo --environment cae-marsa-demo \
+  --hostname www.usemarsa.com --validation-method CNAME
+az containerapp hostname bind -n ca-marsa-demo-web -g rg-marsa-demo --environment cae-marsa-demo \
+  --hostname usemarsa.com --validation-method HTTP
+```
+
+Certificates can take up to 20 minutes. The bindings live outside Terraform. After binding, run a
+`terraform plan` and check it shows no change to the web app's domains. `app_url` and `marketing_url` in
+`demo.tfvars` are already the final addresses.
 
 ## Every deploy
 
-Run the **Deploy** workflow (Actions › Deploy › Run workflow) and pick the environment. It does four
-things:
+Run the **Deploy** workflow and pick the environment. It builds and pushes the images, runs the migrations
+with the new tools image while the old revision still serves (so migrations must stay compatible with the
+previous release), applies Terraform with the new tag, and waits for `/api/health/ready`.
 
-1. Builds the three images from the commit and pushes them tagged with its SHA.
-2. Points the migration job at the new tools image and runs it. The old revision keeps serving meanwhile,
-   so migrations must stay compatible with the previous release.
-3. Runs `terraform apply` with the new tag. The web app and the worker roll to the new revision.
-4. Waits for `/api/health/ready`.
+Rollback: run the workflow from the previous commit. Migrations are forward only, so a rollback needs the
+earlier code to accept the newer schema.
 
-Rollback: run the workflow from the previous commit. Migrations are forward only, so a rollback needs
-the earlier code to accept the newer schema (the rule above).
+## Before a demo meeting
+
+1. Open `https://app.usemarsa.com` a minute early, so the web replica (and the worker inside it) is up.
+2. Reset the demo, either from `/ops/demo` › Reset and dates, or with
+   `infra/scripts/run-job.sh caj-marsa-demo-seed-demo rg-marsa-demo`. This wipes and re-seeds the demo
+   tenant for today and checks it (`pnpm db:seed:demo` = seed + `seed:verify`). It is safe to re-run.
+
+## Tearing the demo down
+
+Two protections make a plain `terraform destroy` refuse or leave things behind:
+
+- `random_bytes.encryption_key` has `prevent_destroy`, because losing it makes every stored connection
+  credential unreadable. Production keeps it.
+- The Key Vault has purge protection. A deleted vault keeps its name reserved for 30 days (the
+  retention), and it cannot be purged early.
+
+To remove the demo, its data included:
+
+```sh
+cd infra/terraform
+# 1. Forget the key (the demo's credentials are demo adapters, nothing real is lost).
+terraform state rm random_bytes.encryption_key
+# 2. Delete everything else.
+terraform destroy -var-file=demo.tfvars -var image_tag=unused
+```
+
+The budget sits on the subscription, outside the resource group: `terraform destroy` removes it. If you
+delete the resource group by hand instead (`az group delete -n rg-marsa-demo`), also delete the budget
+(`az consumption budget delete --budget-name budget-marsa-demo`) and start the next demo from a new state
+key in `backend.demo.hcl`.
+
+The vault then stays soft-deleted for 30 days under its name. A new demo gets a new random suffix, so
+this never blocks a redeploy. Leave `rg-marsa-tfstate` in place (it costs cents) or delete it last.
+Never remove these protections from the production configuration.
+
+## Upgrade path: the first paying pilot
+
+Real client data needs more than the demo shape. Either deploy the `production` environment (Terraform
+refuses `production` without the worker app or with zero web replicas), or flip the demo's variables:
+
+| Change | Why |
+|---|---|
+| `worker_enabled = true` | Scheduled jobs (brief, mail sync, reminders, approval expiry) must run while nobody is signed in |
+| `web_min_replicas = 1` | No cold starts; webhooks (Graph, WhatsApp) answered at once |
+| `use_acr = true` (optional) | Images in the same Azure tenant, pulled with the managed identity; no GitHub token to rotate |
+| Gemini key on a paid tier, and `GEMINI_PAID_TIER_CONFIRMED=true` in `plain_settings` | The free tier may use prompts for training (B42) |
+| `MAILER_DRIVER` back to `smtp` with `SMTP_HOST`, `SMTP_USER` and an `SMTP-PASSWORD` secret | Invites, password resets and the brief by email |
+| Real connections (Microsoft 365, WhatsApp, Zoho) with their secrets in `secret_names` | The client's own systems instead of the demo adapters |
+| `budget_amount` raised to the expected spend | So the alerts stay meaningful |
+| `location = "uaenorth"` if the demo fell back to `westeurope` | Client data stays in the UAE |
 
 ## Local check of the images
 
-Run `pnpm demo:local`. It builds the same Dockerfile and starts Postgres, Mailpit, the web app and the
-worker, with the AI offline (09 §3.5). The first run writes `.demo-local.env` with secrets made on the
-machine and the demo password.
+`pnpm demo:local` builds the same Dockerfile and starts Postgres, Mailpit, the web app and the worker,
+with the AI offline (09 §3.5). The build needs about 4 GB of memory for Docker. A 2 GB Docker VM (a
+laptop's default) is killed during `next build` (exit 137), and CI's runners build it instead.
+
+`infra/docker/smoke-web.sh [image]` runs the web image as the demo does and checks the host routing,
+`/api/health`, the worker inside the container and a clean stop on SIGTERM. CI runs it on every push.
