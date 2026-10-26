@@ -4144,6 +4144,8 @@ const NOT_TENANT_SCOPED = [
   'recordHeartbeat',
   'recordJobEvent',
   'recordRequest',
+  // The nightly retention job: every tenant, each on its own setting.
+  'retentionRepo',
   'systemContext',
   'verifyPassword',
   'writeSystemAudit',

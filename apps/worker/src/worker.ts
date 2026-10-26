@@ -29,6 +29,7 @@ import {
   EXPIRE_JOB,
   RECOVER_JOB,
 } from './jobs/approvals-housekeeping';
+import { RETENTION_JOB, retentionPurgeJob } from './jobs/retention';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 import {
   BATCH_JOB,
@@ -189,6 +190,18 @@ export function createWorker(options: WorkerOptions): Worker {
           }),
         );
         const housekeeping = { db, system, clock, log, appNow: env.APP_NOW };
+        handlers[RETENTION_JOB] = wrapHandler(
+          RETENTION_JOB,
+          runner,
+          { retryLimit: JOBS[RETENTION_JOB].retryLimit },
+          retentionPurgeJob({
+            system,
+            storage: createStorage(env),
+            clock,
+            log,
+            maxDays: env.AI_CALLS_RETENTION_DAYS,
+          }),
+        );
         handlers[EXPIRE_JOB] = wrapHandler(
           EXPIRE_JOB,
           runner,

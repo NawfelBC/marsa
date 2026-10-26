@@ -50,6 +50,8 @@ export const JOBS = {
   },
   'mail.batch_summary': { retryLimit: 1, expireInSeconds: 120, quiet: true },
   'messages.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/10 * * * *', quiet: true },
+  // 06 §15, 07 §3.2: AI call inputs and raw emails past each tenant's retention, nightly (01:40 UTC).
+  'retention.purge': { retryLimit: 2, expireInSeconds: 1800, cron: '40 1 * * *' },
   'graph.subscriptions_renew': { retryLimit: 1, expireInSeconds: 600, cron: '17 */12 * * *' },
   // 02 §3.1 edge case 13: an AI outage retries 5 times over about 30 minutes; nothing is lost.
   'message.received': {
