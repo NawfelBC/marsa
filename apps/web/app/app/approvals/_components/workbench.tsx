@@ -55,6 +55,8 @@ export interface WorkbenchProps {
   failedChecks: string[];
   /** A link approval: the shipments to choose from (02 §3.1 step 7, "pick one"). */
   linkChoices?: Array<{ id: string; label: string }>;
+  /** A batch of invoices: any can be taken out before approving (02 §2.5.3); they wait for the next. */
+  batch?: Array<{ id: string; label: string }>;
 }
 
 const LANGUAGE = { en: 'English', ar: 'Arabic' } as const;
@@ -70,6 +72,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const [note, setNote] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [kept, setKept] = useState<string[]>(props.batch?.map((i) => i.id) ?? []);
   const [chosen, setChosen] = useState<string | null>(
     typeof props.payload?.chosenShipmentId === 'string' ? props.payload.chosenShipmentId : null,
   );
@@ -99,8 +102,9 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     message !== null &&
     (body !== message.body || (message.channel === 'email' && subject !== message.subject));
   const linkChanged = props.linkChoices !== undefined && chosen !== (props.payload?.chosenShipmentId ?? null);
+  const batchChanged = props.batch !== undefined && kept.length !== props.batch.length;
   const editedPayload =
-    (changed || linkChanged) && props.payload
+    (changed || linkChanged || batchChanged) && props.payload
       ? JSON.stringify({
           ...(changed && message
             ? editMessage(
@@ -109,16 +113,23 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
               )
             : props.payload),
           ...(props.linkChoices ? { chosenShipmentId: chosen } : {}),
+          // In the batch's own order, whatever order the boxes were ticked in.
+          ...(batchChanged
+            ? { invoiceIds: props.batch!.map((i) => i.id).filter((id) => kept.includes(id)) }
+            : {}),
         })
       : '';
   const needsChoice = props.linkChoices !== undefined && chosen === null;
+  const emptyBatch = props.batch !== undefined && kept.length === 0;
   const pending = props.status === 'pending';
   const copyMode = props.crewMode === 'draft_only';
   const label = copyMode
     ? 'Copy text'
     : changed
       ? props.primaryLabel.replace(/^Approve/, 'Approve edited')
-      : props.primaryLabel;
+      : batchChanged
+        ? `${props.primaryLabel} ${kept.length} of ${props.batch!.length}`
+        : props.primaryLabel;
 
   const onPrimary = async () => {
     if (copyMode && message) {
@@ -178,9 +189,14 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         size="lg"
         aria-keyshortcuts="a"
         loading={approving}
-        disabled={!props.decidable || needsChoice}
+        disabled={!props.decidable || needsChoice || emptyBatch}
         disabledReason={
-          props.blockedReason ?? (needsChoice ? 'Pick the shipment this email belongs to.' : undefined)
+          props.blockedReason ??
+          (needsChoice
+            ? 'Pick the shipment this email belongs to.'
+            : emptyBatch
+              ? 'Keep at least one invoice, or reject the batch.'
+              : undefined)
         }
         onClick={onPrimary}
       >
@@ -286,6 +302,31 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       </fieldset>
     </Card>
   ) : null;
+
+  const batchPicker =
+    props.batch && pending ? (
+      <Card as="section" aria-label="In this batch">
+        <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
+          <legend className="m-h3" style={{ marginBottom: 6 }}>
+            In this batch
+          </legend>
+          <span className="m-desc">Untick an invoice to leave it for the next batch.</span>
+          {props.batch.map((i) => (
+            <label key={i.id} className="m-cluster" style={{ gap: 8 }}>
+              <input
+                type="checkbox"
+                checked={kept.includes(i.id)}
+                disabled={!props.decidable}
+                onChange={(e) =>
+                  setKept((k) => (e.target.checked ? [...k, i.id] : k.filter((id) => id !== i.id)))
+                }
+              />
+              <span>{i.label}</span>
+            </label>
+          ))}
+        </fieldset>
+      </Card>
+    ) : null;
 
   const draft = message ? (
     <Card as="section" aria-label="Draft">
@@ -457,6 +498,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {header}
         {props.mobileBefore}
         {picker}
+        {batchPicker}
         {draft}
         {pending ? (
           <div className="m-cluster" style={{ gap: 8 }}>
@@ -482,6 +524,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         <div style={{ flex: '3 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
           {props.main}
           {picker}
+          {batchPicker}
           {draft}
           {props.afterDraft}
         </div>

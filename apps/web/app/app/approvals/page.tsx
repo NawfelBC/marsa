@@ -2,6 +2,7 @@ import { EmptyState, MobileHello, PageHead } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AppScreen } from '../_shell/screen';
+import { BulkChases } from './_components/bulk-chases';
 import { ApprovalDetail } from './_components/detail';
 import { DepartmentFilter, QueueItems, QueueList } from './_components/queue';
 import { ApprovalKeys } from './_components/workbench';
@@ -19,6 +20,17 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const first = queue.visible[0] ?? null;
   const detail = first ? await loadDetail(queue, first.id) : null;
   if (first && !detail) notFound();
+  // Routine chases approved together when the tenant allows it (02 §2.5.3); two or more make it worth it.
+  const chases = queue.rules.approvals.bulkApproveKinds.includes('send_chase')
+    ? queue.visible.filter((a) => a.kind === 'send_chase' && a.status === 'pending' && a.decidable)
+    : [];
+  const bulk =
+    chases.length >= 2 ? (
+      <BulkChases
+        chases={chases.map((c) => ({ id: c.id, title: c.title, summary: c.summary }))}
+        actingAs={queue.user.operator ? queue.user.name : null}
+      />
+    ) : null;
   return (
     <AppScreen
       active="approvals"
@@ -30,6 +42,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             sub={SUB}
             actions={<DepartmentFilter queue={queue} variant="desktop" />}
           />
+          {bulk}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
             <QueueList queue={queue} selectedId={first?.id ?? null} />
             {detail ? (
@@ -57,6 +70,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
           <>
             <MobileHello title={headline(queue.decidableCount)} sub={SUB} />
             <DepartmentFilter queue={queue} variant="mobile" />
+            {bulk}
             <QueueItems queue={queue} />
           </>
         ),

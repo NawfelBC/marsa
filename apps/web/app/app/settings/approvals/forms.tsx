@@ -14,6 +14,8 @@ export interface ApprovalValues {
   limits: Array<{ kind: string; label: string; staffMax: number; managerMax: number }>;
   submitTenderRole: 'staff' | 'manager' | 'owner';
   expiryHours: { send_quote: number; send_chase: number; send_followup: number; default: number };
+  /** Chases may be ticked and approved together in the queue (`bulkApproveKinds`). */
+  bulkChases: boolean;
   policies: {
     allowPolicyApprovals: boolean;
     autoSendRoutineChases: boolean;
@@ -90,6 +92,17 @@ export function ApprovalsForm({
                 ]}
               />
             </Label>
+          </Row>
+          <Row
+            title="Approve several chases at once"
+            desc="Tick routine chases in the queue and approve them together; each is still recorded on its own"
+          >
+            <Switch
+              name="bulkChases"
+              label="Approve several chases at once"
+              defaultChecked={on('bulkChases', values.bulkChases)}
+              disabled={!canEdit}
+            />
           </Row>
           {isOperator ? (
             <Row title="Allow policy approvals" desc="Your operator's switch after the go-live review">

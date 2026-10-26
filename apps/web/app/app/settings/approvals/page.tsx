@@ -63,6 +63,7 @@ export default async function ApprovalsSettingsPage() {
             }),
             submitTenderRole: a.limits.submit_tender.requiredRole,
             expiryHours: a.expiryHours,
+            bulkChases: a.bulkApproveKinds.includes('send_chase'),
             policies: {
               allowPolicyApprovals: a.policies.allowPolicyApprovals,
               autoSendRoutineChases: a.policies.autoSendRoutineChases,
