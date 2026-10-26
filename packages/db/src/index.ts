@@ -21,6 +21,7 @@ export {
   hashToken,
 } from './passwords';
 export * from './repos';
+export { embedFixtureKey } from './seed/knowledge';
 export * as metrics from './metrics';
 export {
   asOperator,

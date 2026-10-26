@@ -6,13 +6,14 @@ import { AppScreen } from '../../_shell/screen';
 // On a phone the nav is the More screen's list and each section opens on its own.
 
 export type SettingsSection =
-  'pricing' | 'rate-sheets' | 'local-charges' | 'invoices' | 'brief' | 'connections' | 'team';
+  'pricing' | 'rate-sheets' | 'local-charges' | 'invoices' | 'knowledge' | 'brief' | 'connections' | 'team';
 
 const SECTIONS: Array<{ key: SettingsSection; label: string; href: string }> = [
   { key: 'pricing', label: 'Pricing and margins', href: '/app/settings/pricing' },
   { key: 'rate-sheets', label: 'Rate sheets', href: '/app/settings/rate-sheets' },
   { key: 'local-charges', label: 'Local charges', href: '/app/settings/local-charges' },
   { key: 'invoices', label: 'Invoices and VAT', href: '/app/settings/invoices' },
+  { key: 'knowledge', label: 'Knowledge', href: '/app/settings/knowledge' },
   { key: 'brief', label: 'Owner’s brief', href: '/app/settings/brief' },
   { key: 'connections', label: 'Connections', href: '/app/settings/connections' },
   { key: 'team', label: 'Team and access', href: '/app/settings/team' },

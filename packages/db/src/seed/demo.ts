@@ -22,6 +22,7 @@ import * as s from '../schema';
 import { systemContext, tenantScopeOn } from '../scope';
 import { insertDataset } from './dataset';
 
+import { insertKnowledge } from './knowledge';
 import { insertPricing } from './pricing';
 import { seedReporting } from './reporting';
 import { deleteTenantData } from './reset';
@@ -217,6 +218,11 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
     );
 
     await insertPricing(tx as unknown as Database, { tenantId, anchor: options.anchor, organizations });
+    await insertKnowledge(tx as unknown as Database, {
+      tenantId,
+      organizations,
+      now: at(options.anchor, { days: -30, at: '09:00' }),
+    });
 
     // The Chief of Staff's reports and briefs, from the figures of the rows just written.
     const [tenantRow] = await tx

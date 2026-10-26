@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { embedFixtureKey } from '@marsa/db';
 import { fixtureKey, normalizeForFixture } from './hash';
 
 const anchor = new Date('2026-10-27T05:46:00Z');
@@ -31,5 +32,20 @@ describe('fixture keys (06 §4, D21)', () => {
     expect(fixtureKey(base)).not.toBe(fixtureKey({ ...base, promptVersion: 2 }));
     expect(fixtureKey({ ...base, fileShas: ['b', 'a'] })).toBe(fixtureKey({ ...base, fileShas: ['a', 'b'] }));
     expect(fixtureKey({ ...base, fileShas: ['a'] })).not.toBe(fixtureKey(base));
+  });
+});
+
+describe('the embedding recording key', () => {
+  it('core computes the same key as fixtureKey (the demo seed reads recorded vectors with it)', () => {
+    for (const [text, taskType] of [
+      ['Batha border', 'query'],
+      [
+        '# Hazardous cargo\nEvery   dangerous goods (DG) shipment to Saudi Arabia needs the shipper DG declaration and more text',
+        'document',
+      ],
+    ] as const)
+      expect(embedFixtureKey(text, taskType, 768)).toBe(
+        fixtureKey({ promptKey: 'embed', promptVersion: 1, input: { text, dimensions: 768, taskType } }),
+      );
   });
 });

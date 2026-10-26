@@ -2156,6 +2156,18 @@ const CASES: Record<string, Record<string, Case>> = {
       await aQuestion();
       expect(await repos.knowledgeRepo.recentQuestions(b.scope, a.owner.id)).toEqual([]);
     },
+    unembeddedChunks: async () => {
+      await unwrap(db)
+        .insert(knowledgeChunks)
+        .values({
+          tenantId: a.id,
+          sourceId: (await aSource()).sourceId,
+          ordinal: 1,
+          content: 'A, not embedded',
+        });
+      expect(await repos.knowledgeRepo.unembeddedChunks(b.scope)).toBe(0);
+      expect(await repos.knowledgeRepo.unembeddedChunks(a.scope)).toBeGreaterThan(0);
+    },
     unansweredQuestions: async () => {
       const { questionId } = await aQuestion();
       expect(
@@ -3613,6 +3625,8 @@ const NOT_TENANT_SCOPED = [
   'authRepo',
   'connect',
   'databaseReadiness',
+  // A hash of a text: the recording key of its embedding (no data).
+  'embedFixtureKey',
   'EXPECTED_MIGRATION',
   'evalsRepo',
   'forTenant',
