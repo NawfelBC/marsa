@@ -1,7 +1,8 @@
 import type { CrewRoleKey } from '@marsa/core/crew';
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { alias } from 'drizzle-orm/pg-core';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { memoryItems } from '../schema';
+import { memoryItems, organizations, users } from '../schema';
 
 // Memory selection for a prompt (06-ai-layer §9): the tenant's active rules whose scope matches, most
 // specific first, and the best-scoring active examples. Memory never crosses tenants.
@@ -253,11 +254,19 @@ export async function proposals(scope: TenantDb, crewRoleKey?: CrewRoleKey) {
 /** "Make it a rule": the proposal becomes an active rule, worded as the person left it. */
 export async function confirmProposal(
   scope: TenantDb,
-  input: { id: string; userId: string; instruction: string; now: Date },
+  input: {
+    id: string;
+    userId: string;
+    instruction: string;
+    /** What code applies (option order, quote currency); null keeps the proposal's own action. */
+    action?: Record<string, unknown> | null;
+    now: Date;
+  },
 ): Promise<boolean> {
   const rows = await unwrap(scope)
     .update(memoryItems)
     .set({
+      ...(input.action ? { action: input.action } : {}),
       active: true,
       instruction: input.instruction,
       title: input.instruction.slice(0, 160),
@@ -305,4 +314,114 @@ export async function getMemoryItem(scope: TenantDb, id: string) {
     .where(tenantWhere(scope, memoryItems.tenantId, eq(memoryItems.id, id)))
     .limit(1);
   return row ?? null;
+}
+
+/**
+ * A crew member's confirmed rules, on or switched off ("Rule since 9 Oct · confirmed by Faisal"), with the
+ * customer a rule is for and whether code applies it.
+ */
+export async function rulesOf(scope: TenantDb, crewRoleKey: CrewRoleKey) {
+  const confirmer = alias(users, 'confirmer');
+  return unwrap(scope)
+    .select({
+      id: memoryItems.id,
+      instruction: memoryItems.instruction,
+      title: memoryItems.title,
+      action: memoryItems.action,
+      active: memoryItems.active,
+      confirmedAt: memoryItems.confirmedAt,
+      confirmedByName: confirmer.name,
+      organizationName: organizations.name,
+      useCount: memoryItems.useCount,
+      lastUsedAt: memoryItems.lastUsedAt,
+    })
+    .from(memoryItems)
+    .leftJoin(confirmer, eq(confirmer.id, memoryItems.confirmedBy))
+    .leftJoin(
+      organizations,
+      and(
+        eq(organizations.tenantId, memoryItems.tenantId),
+        sql`${organizations.id}::text = ${memoryItems.scope} ->> 'organizationId'`,
+      ),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.crewRoleKey, crewRoleKey),
+        eq(memoryItems.kind, 'rule'),
+        isNotNull(memoryItems.confirmedAt),
+      ),
+    )
+    .orderBy(desc(memoryItems.confirmedAt));
+}
+
+/** Examples from edits a crew member uses now (active immediately, D20): the "What it learned" count. */
+export async function exampleCount(scope: TenantDb, crewRoleKey: CrewRoleKey): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(memoryItems)
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.crewRoleKey, crewRoleKey),
+        eq(memoryItems.kind, 'example'),
+        eq(memoryItems.active, true),
+      ),
+    );
+  return row?.n ?? 0;
+}
+
+/** A confirmed rule switched off or on again (02 §4.1); proposals are decided, not switched. */
+export async function setRuleActive(
+  scope: TenantDb,
+  input: { id: string; active: boolean; now: Date },
+): Promise<{ instruction: string | null; title: string } | null> {
+  const [row] = await unwrap(scope)
+    .update(memoryItems)
+    .set({ active: input.active, updatedAt: input.now })
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.id, input.id),
+        eq(memoryItems.kind, 'rule'),
+        isNotNull(memoryItems.confirmedAt),
+      ),
+    )
+    .returning({ instruction: memoryItems.instruction, title: memoryItems.title });
+  return row ?? null;
+}
+
+/**
+ * A customer's rules code applies (option order, quote currency), newest confirmed first: active,
+ * confirmed, with an action, for that customer or for everyone.
+ */
+export async function codeRulesFor(
+  scope: TenantDb,
+  input: { crewRoleKey: CrewRoleKey; organizationId: string | null },
+) {
+  return unwrap(scope)
+    .select({ id: memoryItems.id, action: memoryItems.action, scope: memoryItems.scope })
+    .from(memoryItems)
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.crewRoleKey, input.crewRoleKey),
+        eq(memoryItems.kind, 'rule'),
+        eq(memoryItems.active, true),
+        isNotNull(memoryItems.confirmedAt),
+        isNotNull(memoryItems.action),
+        input.organizationId
+          ? sql`coalesce(${memoryItems.scope} ->> 'organizationId', ${input.organizationId}) = ${input.organizationId}`
+          : sql`${memoryItems.scope} ->> 'organizationId' is null`,
+      ),
+    )
+    .orderBy(
+      // A customer's own rule before a rule for everyone, then the newest.
+      sql`(${memoryItems.scope} ->> 'organizationId') is null`,
+      desc(memoryItems.confirmedAt),
+    );
 }

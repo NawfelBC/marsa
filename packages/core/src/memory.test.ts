@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { changeSignature, groupKey, patternCandidates, ruleAllowed, type Correction } from './memory';
+import {
+  actionFromInstruction,
+  changeSignature,
+  groupKey,
+  patternCandidates,
+  quotePreferences,
+  ruleAllowed,
+  type Correction,
+} from './memory';
 
 // Rule proposals (02 §4.1, D20): 3 of the last 4 similar corrections with the same change, and never a
 // rule about prices, margins or VAT.
@@ -95,5 +103,32 @@ describe('pattern candidates: the corners', () => {
       organizationId: null,
     }));
     expect(patternCandidates(general, new Set())[0]?.organizationId).toBeNull();
+  });
+});
+
+describe('rules applied by code (02 §4.1)', () => {
+  it.each([
+    ['Put the cheapest option first for Al Majid Trading', { optionOrder: 'cheapest_first' }],
+    ['List the lowest-priced option first', { optionOrder: 'cheapest_first' }],
+    ['Show the fastest option first for Oasis', { optionOrder: 'fastest_first' }],
+    ['Quote Horizon Foods in USD', { quoteCurrency: 'USD' }],
+    [
+      'Send quotes to Bluewave in EUR with the cheapest option first',
+      { optionOrder: 'cheapest_first', quoteCurrency: 'EUR' },
+    ],
+    ["Write 'all-in' next to every price", null],
+    ['Prices in USD are shown with two decimals', null],
+  ] as const)('%s', (instruction, expected) => expect(actionFromInstruction(instruction)).toEqual(expected));
+
+  it('the newest rule wins per field, and unreadable actions are skipped', () => {
+    expect(
+      quotePreferences([
+        { optionOrder: 'fastest_first' },
+        { optionOrder: 'cheapest_first', quoteCurrency: 'USD' },
+        { optionOrder: 'by_mood' },
+        null,
+      ]),
+    ).toEqual({ optionOrder: 'fastest_first', quoteCurrency: 'USD' });
+    expect(quotePreferences([])).toEqual({});
   });
 });
