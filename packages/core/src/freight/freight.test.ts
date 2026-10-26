@@ -18,6 +18,7 @@ import {
   marginFloor,
   marginRuleFor,
   markupPercent,
+  marginRulesIn,
   presentOptions,
   quoteChecks,
   quoteValidUntil,
@@ -955,5 +956,32 @@ describe('a customer option order applied by code', () => {
     expect(presentOptions([a, b], 'cheapest_first').map((o) => o.id)).toEqual(['B', 'A']);
     expect(presentOptions([b, a], 'fastest_first').map((o) => o.id)).toEqual(['A', 'B']);
     expect(presentOptions([c, b, a], 'fastest_first').map((o) => o.id)).toEqual(['A', 'B', 'C']);
+  });
+});
+
+describe('margin rules in a customer’s quote currency', () => {
+  const fx = { base: 'AED', rates: { USD: 3.6725 } };
+  const rule = (markupType: 'percent' | 'fixed', markupValue: number, minMarginMinor: number | null) => ({
+    scope: 'customer' as const,
+    mode: null,
+    customerId: 'c',
+    originCode: null,
+    destinationCode: null,
+    markupType,
+    markupValue,
+    minMarginMinor,
+    floorPercent: 10,
+    priority: 0,
+  });
+  it('moves fixed amounts to the quote currency and keeps percentages', () => {
+    const [fixed, percent] = marginRulesIn(
+      [rule('fixed', 36_725, 18_363), rule('percent', 14, null)],
+      'AED',
+      'USD',
+      fx,
+    );
+    expect(fixed).toMatchObject({ markupValue: 10_000, minMarginMinor: 5000 });
+    expect(percent).toMatchObject({ markupValue: 14, minMarginMinor: null });
+    expect(marginRulesIn([fixed!], 'USD', 'USD', fx)[0]).toBe(fixed);
   });
 });

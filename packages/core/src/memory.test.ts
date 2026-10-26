@@ -118,6 +118,9 @@ describe('rules applied by code (02 §4.1)', () => {
     ],
     ["Write 'all-in' next to every price", null],
     ['Prices in USD are shown with two decimals', null],
+    ['Never put the cheapest option first for Oasis', null],
+    ["Don't quote in AED for Horizon", null],
+    ['Cheapest is slow for them; list the fastest first', { optionOrder: 'fastest_first' }],
   ] as const)('%s', (instruction, expected) => expect(actionFromInstruction(instruction)).toEqual(expected));
 
   it('the newest rule wins per field, and unreadable actions are skipped', () => {

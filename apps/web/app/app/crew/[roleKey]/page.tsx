@@ -107,9 +107,13 @@ export default async function CrewMemberPage({
   const query = await searchParams;
   const tab: Tab = TABS.some((t) => t.id === query.tab) ? (query.tab as Tab) : 'overview';
   const actionFilter = typeof query.action === 'string' && query.action ? query.action : undefined;
+  // The page cursor: the last entry shown (time and id, so entries with the same time are never skipped).
   const before =
-    typeof query.before === 'string' && !Number.isNaN(Date.parse(query.before))
-      ? new Date(query.before)
+    typeof query.before === 'string' &&
+    !Number.isNaN(Date.parse(query.before)) &&
+    typeof query.beforeId === 'string' &&
+    /^[0-9a-f-]{36}$/i.test(query.beforeId)
+      ? { createdAt: new Date(query.before), id: query.beforeId }
       : undefined;
   const { user, scope, tenant, rules, now } = await shellData();
   const tz = tenant.timezone;
@@ -378,7 +382,7 @@ export default async function CrewMemberPage({
     timeZone: tz,
   });
   const shown = activity.slice(0, ACTIVITY_PAGE);
-  const older = activity.length > ACTIVITY_PAGE ? shown[shown.length - 1]!.createdAt : null;
+  const older = activity.length > ACTIVITY_PAGE ? shown[shown.length - 1]! : null;
   const tabHref = (t: Tab, extra = '') =>
     `/app/crew/${roleKey}${t === 'overview' ? '' : `?tab=${t}`}${extra}`;
   const activityFilter = (
@@ -431,7 +435,7 @@ export default async function CrewMemberPage({
         <a
           href={tabHref(
             'activity',
-            `${actionFilter ? `&action=${encodeURIComponent(actionFilter)}` : ''}&before=${encodeURIComponent(older.toISOString())}`,
+            `${actionFilter ? `&action=${encodeURIComponent(actionFilter)}` : ''}&before=${encodeURIComponent(older.createdAt.toISOString())}&beforeId=${older.id}`,
           )}
           style={{ fontSize: 13, fontWeight: 700 }}
         >

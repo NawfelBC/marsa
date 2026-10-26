@@ -109,19 +109,25 @@ export const codeRuleAction = z.strictObject({
 });
 export type CodeRuleAction = z.infer<typeof codeRuleAction>;
 
-const CURRENCY = /\b(AED|USD|EUR|GBP|SAR|QAR|OMR|KWD|BHD|CNY|INR)\b/;
-
 /**
  * The action a confirmed rule's sentence names, when code can apply it: "cheapest option first",
  * "fastest first", "quote … in USD". Anything else stays a worded rule (null).
  */
 export function actionFromInstruction(instruction: string): CodeRuleAction | null {
   const text = instruction.toLowerCase();
+  // A negated rule ("never put the cheapest first", "don't quote in AED") is worded only, never applied.
+  if (/\b(not|never|don't|dont|do not|no longer|instead of|rather than)\b/.test(text)) return null;
   const action: CodeRuleAction = {};
-  if (/\b(cheapest|lowest[- ]priced?)\b.*\bfirst\b/.test(text)) action.optionOrder = 'cheapest_first';
-  else if (/\b(fastest|quickest)\b.*\bfirst\b/.test(text)) action.optionOrder = 'fastest_first';
-  const currency = /\bquotes?\b.*\bin\b/i.test(instruction) ? CURRENCY.exec(instruction)?.[1] : undefined;
-  if (currency) action.quoteCurrency = currency;
+  // The order word must come right before "first" ("the cheapest option first", "fastest first").
+  const order =
+    /\b(cheapest|lowest[- ]priced?|fastest|quickest)(?:\s+(?:option|options|one|quote))?\s+first\b/.exec(
+      text,
+    );
+  if (order) action.optionOrder = /fastest|quickest/.test(order[1]!) ? 'fastest_first' : 'cheapest_first';
+  const currency = /\bquotes?\b.*\bin\s+(AED|USD|EUR|GBP|SAR|QAR|OMR|KWD|BHD|CNY|INR)\b/i.exec(
+    instruction,
+  )?.[1];
+  if (currency) action.quoteCurrency = currency.toUpperCase();
   return action.optionOrder || action.quoteCurrency ? action : null;
 }
 

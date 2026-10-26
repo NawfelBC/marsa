@@ -1,6 +1,6 @@
 // The export's CSV files: one column per field of the first row (plus any later ones), dates as ISO,
-// objects as JSON, and values quoted when they hold a comma, a quote or a line break. A leading = + - @
-// is prefixed with ' so a spreadsheet never runs it as a formula.
+// objects as JSON, and values quoted when they hold a comma, a quote or a line break. A leading = + - @, tab or
+// carriage return is prefixed with ' so a spreadsheet never runs it as a formula.
 
 function cell(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -10,7 +10,7 @@ function cell(value: unknown): string {
       : typeof value === 'object'
         ? JSON.stringify(value)
         : String(value);
-  if (/^[=+\-@]/.test(text) && typeof value === 'string') text = `'${text}`;
+  if (/^[=+\-@\t\r]/.test(text) && typeof value === 'string') text = `'${text}`;
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 

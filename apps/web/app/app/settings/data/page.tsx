@@ -16,7 +16,8 @@ export default async function DataSettingsPage() {
   const rules = await tenantsRepo.getRules(scope);
   const r = rules.dataRetention;
   const isOperator = user.operator !== null;
-  const canExport = user.role === 'owner' || isOperator;
+  // The owner, or the operator viewing as the owner (who confirms, like any change made as a client).
+  const canExport = user.role === 'owner';
   const canSeeAudit = user.role === 'owner' || user.role === 'manager' || isOperator;
   return (
     <SettingsFrame
@@ -80,7 +81,13 @@ export default async function DataSettingsPage() {
           subtitle="Every table as CSV and JSON with your documents, in one zip. The download is logged."
         />
         {canExport ? (
-          <form method="post" action="/app/settings/data/export">
+          <form method="post" action="/app/settings/data/export" className="m-cluster" style={{ gap: 10 }}>
+            {isOperator ? (
+              <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
+                <input type="checkbox" name="operatorConfirmed" value="true" required />
+                As {user.name}
+              </label>
+            ) : null}
             <Button type="submit" variant="secondary">
               Export all data
             </Button>

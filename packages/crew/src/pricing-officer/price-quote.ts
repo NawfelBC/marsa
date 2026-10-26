@@ -6,6 +6,8 @@ import {
   lclChargeable,
   laneRates,
   floorFor,
+  convertMinor,
+  marginRulesIn,
   presentOptions,
   payloadWarning,
   prepareRequest,
@@ -241,11 +243,14 @@ export async function priceQuoteRequest(
     ? await organizationsRepo.getOrganization(scope, message.organizationId)
     : null;
   // A customer's quote currency confirmed as a rule (02 §4.1): code converts with the tenant's rates.
+  // The quote row starts in the tenant's currency and takes its options' currency once they are priced,
+  // so a quote priced later from partner replies (in the tenant's currency) never disagrees with it.
   const currency = await quoteCurrencyFor(
     scope,
     rules,
     customer?.kind === 'customer' ? customer.id : null,
     tenant.currency,
+    now,
   );
   const quote =
     existing ??
@@ -256,7 +261,7 @@ export async function priceQuoteRequest(
       requestReceivedAt: message.receivedAt ?? message.createdAt,
       shipmentId: message.shipmentId,
       sourceChannel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
-      currency,
+      currency: tenant.currency,
       now,
     }));
   const today = localDateString(now, deps.timeZone);
@@ -391,7 +396,8 @@ export async function priceQuoteRequest(
       fx: rules.invoices.fx,
       localCharges: charges,
       rates: lane.valid,
-      marginRules,
+      // Fixed markups and minimum margins are tenant-currency amounts: moved to the quote's currency.
+      marginRules: marginRulesIn(marginRules, tenant.currency, currency, rules.invoices.fx),
       defaultMarkupPercent: rules.pricing.defaultMarkupPercent,
       roundSellTo: rules.pricing.roundSellTo,
       maxOptions: rules.pricing.maxOptions,
@@ -488,6 +494,7 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
     chargeableWeightKg: chargeable.chargeableKg,
     validUntil,
     status: 'draft',
+    ...(options[0] ? { currency: options[0].currency } : {}),
     now,
   });
 
@@ -539,8 +546,8 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
       subjectId: quote.id,
       shipmentId: message.shipmentId,
       organizationId: customer?.id ?? null,
-      amountMinor: recommended.totalMinor,
-      currency: recommended.currency,
+      // Approval limits are in the tenant's base currency (a USD quote is checked at its AED value).
+      ...amountForLimits(recommended.totalMinor, recommended.currency, rules.invoices.fx),
       confidence: p.confidence,
       idempotencyKey: `send_quote:${quote.id}`,
       aiCallId: aiCallId ?? p.fallbackAiCallId,
@@ -644,11 +651,22 @@ async function quoteCurrencyFor(
   rules: Rules,
   organizationId: string | null,
   fallback: string,
+  now: Date,
 ): Promise<string> {
   const codeRules = await memoryRepo.codeRulesFor(scope, { crewRoleKey: 'pricing_officer', organizationId });
-  const wanted = quotePreferences(codeRules.map((r) => r.action)).quoteCurrency;
+  const rule = codeRules.find((r) => quotePreferences([r.action]).quoteCurrency);
+  const wanted = rule ? quotePreferences([rule.action]).quoteCurrency : undefined;
   const fx = rules.invoices.fx;
-  return wanted && (wanted === fx.base || fx.rates[wanted] !== undefined) ? wanted : fallback;
+  if (!rule || !wanted || (wanted !== fx.base && fx.rates[wanted] === undefined) || wanted === fallback)
+    return fallback;
+  await memoryRepo.markMemoryUsed(scope, [rule.id], now);
+  return wanted;
+}
+
+/** An approval's amount as its limits read it: in the tenant's base currency when there is a rate. */
+function amountForLimits(minor: number, currency: string, fx: Rules['invoices']['fx']) {
+  const inBase = convertMinor(minor, currency, fx.base, fx);
+  return inBase === null ? { amountMinor: minor, currency } : { amountMinor: inBase, currency: fx.base };
 }
 
 /** The options in the order a customer's confirmed rule asks for (cheapest or fastest first), else as priced. */

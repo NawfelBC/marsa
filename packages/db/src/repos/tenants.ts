@@ -81,12 +81,28 @@ export type UpdateSettingsResult =
 export async function updateSettings(
   scope: TenantDb,
   patch: Record<string, unknown>,
+  /** Paths whose value in the patch replaces the stored one instead of merging into it ("invoices.fx.rates"). */
+  replace: readonly string[] = [],
 ): Promise<UpdateSettingsResult> {
   const tenant = await getTenant(scope);
   const owners = await activeOwnerIds(scope);
   const before = parseRules(withTenantDefaults(tenant.settings, tenant, owners));
   if (!before.ok) throw new Error('Stored settings are invalid');
   const merged = mergeSettings(tenant.settings, patch) as Record<string, unknown>;
+  for (const path of replace) {
+    const keys = path.split('.');
+    const value = keys.reduce<unknown>(
+      (v, k) => (v && typeof v === 'object' ? (v as Record<string, unknown>)[k] : undefined),
+      patch,
+    );
+    if (value === undefined) continue;
+    let target = merged;
+    for (const k of keys.slice(0, -1)) {
+      target[k] = { ...((target[k] as Record<string, unknown> | undefined) ?? {}) };
+      target = target[k] as Record<string, unknown>;
+    }
+    target[keys[keys.length - 1]!] = value;
+  }
   const after = parseRules(withTenantDefaults(merged, tenant, owners));
   if (!after.ok) return after;
   const changes = diffSettings(before.rules, after.rules);

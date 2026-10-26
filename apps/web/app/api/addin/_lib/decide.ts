@@ -9,11 +9,19 @@ export async function decide(
   user: AddinUser,
   input: { approvalId: string; checksConfirmed: boolean; asCopy: boolean },
 ) {
-  const [tenant, rules, now] = await Promise.all([
+  const [tenant, rules, now, approval] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.getRules(scope),
     businessNow(scope),
+    approvalsRepo.getApproval(scope, input.approvalId),
   ]);
+  // The pane decides quotes only: the email it shows is the request the quote answers.
+  if (!approval || approval.kind !== 'send_quote')
+    return {
+      ok: false as const,
+      code: 'not_found' as const,
+      message: 'This approval cannot be decided from Outlook.',
+    };
   return approvalsRepo.approveApproval(scope, {
     id: input.approvalId,
     user: { id: user.id, name: user.name, role: user.role, approvalLimitMinor: user.approvalLimitMinor },

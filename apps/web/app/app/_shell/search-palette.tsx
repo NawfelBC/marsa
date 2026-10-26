@@ -50,6 +50,8 @@ export function SearchBox() {
 export function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState<SearchItem[]>([]);
+  /** The text the shown results answer: Enter never opens a result of an earlier query. */
+  const [answered, setAnswered] = useState('');
   const [active, setActive] = useState(-1);
   const [loading, setLoading] = useState(false);
   const base = useId().replace(/:/g, '');
@@ -73,6 +75,7 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
         if (res.ok) {
           const data = (await res.json()) as { items: SearchItem[] };
           setItems(data.items);
+          setAnswered(text);
           setActive(-1);
         }
       } catch {
@@ -100,7 +103,8 @@ export function SearchPalette({ open, onClose }: { open: boolean; onClose: () =>
     } else if (e.key === 'Enter') {
       e.preventDefault();
       // Enter opens the chosen result, else the first one (02 §2.3), else the results page.
-      const chosen = reachable[active] ?? (q.trim().length >= 2 ? reachable[0] : undefined);
+      const fresh = answered === q.trim();
+      const chosen = fresh ? (reachable[active] ?? reachable[0]) : undefined;
       if (chosen?.href) go(chosen.href);
       else if (q.trim()) go(`/app/search?q=${encodeURIComponent(q.trim())}`);
     }

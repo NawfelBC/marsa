@@ -224,12 +224,15 @@ export async function saveQuotePricing(
     chargeableWeightKg: number | null;
     validUntil: string | null;
     status: QuoteStatus;
+    /** The options' currency (a customer's quote-currency rule); unchanged when not given. */
+    currency?: string;
     now: Date;
   },
 ): Promise<void> {
   await unwrap(scope)
     .update(quotes)
     .set({
+      ...(input.currency ? { currency: input.currency } : {}),
       options: input.options,
       chargeableWeightKg: input.chargeableWeightKg,
       validUntil: input.validUntil,

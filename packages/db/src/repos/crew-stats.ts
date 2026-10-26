@@ -1,5 +1,5 @@
 import type { CrewRoleKey } from '@marsa/core/crew';
-import { and, eq, gt, gte, inArray, isNotNull, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, inArray, isNotNull, ne, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -294,7 +294,7 @@ export async function roleActions(scope: TenantDb, roleKey: CrewRoleKey) {
 /** A crew member's activity (the crew member page's Activity tab): its audit entries, newest first. */
 export async function roleActivity(
   scope: TenantDb,
-  input: { roleKey: CrewRoleKey; limit: number; before?: Date; action?: string },
+  input: { roleKey: CrewRoleKey; limit: number; before?: { createdAt: Date; id: string }; action?: string },
 ) {
   return unwrap(scope)
     .select({
@@ -323,10 +323,13 @@ export async function roleActivity(
         eq(auditLog.actorRoleKey, input.roleKey),
         ne(auditLog.action, 'approval.created'),
         input.action ? eq(auditLog.action, input.action) : undefined,
-        input.before ? sql`${auditLog.createdAt} < ${input.before}` : undefined,
+        input.before
+          ? // Dates in JavaScript stop at milliseconds; the column has microseconds.
+            sql`(date_trunc('milliseconds', ${auditLog.createdAt}), ${auditLog.id}) < (${input.before.createdAt}, ${input.before.id})`
+          : undefined,
       ),
     )
-    .orderBy(sql`${auditLog.createdAt} desc`)
+    .orderBy(sql`date_trunc('milliseconds', ${auditLog.createdAt}) desc`, desc(auditLog.id))
     .limit(input.limit);
 }
 

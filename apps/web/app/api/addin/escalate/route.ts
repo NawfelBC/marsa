@@ -24,9 +24,14 @@ export const POST = tracedRoute(async (request: Request) => {
     toUserId: body.data.userId,
     note: body.data.note,
     byName: auth.user.name,
+    byUserId: auth.user.id,
     now: await businessNow(auth.scope),
   });
-  if (!done) return NextResponse.json({ error: 'This approval was already decided.' }, { status: 409 });
+  if (!done)
+    return NextResponse.json(
+      { error: 'This approval was already decided, or that person cannot decide it.' },
+      { status: 409 },
+    );
   await notifier().notify({
     tenantId: auth.user.tenantId,
     recipients: [{ userId: body.data.userId }],

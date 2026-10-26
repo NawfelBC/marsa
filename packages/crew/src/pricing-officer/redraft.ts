@@ -1,8 +1,8 @@
-import { presentOptions, type QuoteOption } from '@marsa/core/freight';
+import type { QuoteOption } from '@marsa/core/freight';
 import { quotePreferences } from '@marsa/core/memory';
 import { displayOrganizationName } from '@marsa/core/names';
 import { approvalsRepo, inboxRepo, memoryRepo, quotesRepo, tenantsRepo, writeAudit } from '@marsa/db';
-import { draftQuoteReply, type PricingDeps } from './price-quote';
+import { draftQuoteReply, orderedForCustomer, type PricingDeps } from './price-quote';
 
 // A rule confirmed after a quote was drafted (09 §1.5 Al Majid: "confirming the rule and re-drafting
 // puts Option B first"): the customer's quotes still waiting for approval are drafted again with the
@@ -35,7 +35,8 @@ export async function redraftForRule(
     if (!quote?.requestMessageId || !quote.validUntil) continue;
     if (organizationId && quote.customerId !== organizationId) continue;
     const options = quote.options as unknown as QuoteOption[];
-    const ordered = presentOptions(options, order);
+    // Each quote's own order: a customer's rule wins over a rule for everyone (codeRulesFor's order).
+    const ordered = await orderedForCustomer(scope, options, quote.customerId, now);
     if (ordered.every((o, i) => o.id === options[i]?.id)) continue;
     const message = await inboxRepo.getForProcessing(scope, quote.requestMessageId);
     if (!message) continue;
@@ -78,7 +79,6 @@ export async function redraftForRule(
       status: quote.status,
       now,
     });
-    await memoryRepo.markMemoryUsed(scope, [item.id], now);
     await writeAudit(scope, {
       action: 'quote.redrafted',
       summary: `Pricing Officer drafted ${quote.number} again with the rule "${item.instruction ?? item.title}"`,

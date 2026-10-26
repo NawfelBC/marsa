@@ -93,5 +93,7 @@ describe('global search', () => {
     expect((await searchRepo.search(t.scope, '100%')).messages).toHaveLength(1);
     expect(Object.values(await searchRepo.search(t.scope, '%_')).flat()).toEqual([]);
     expect(Object.values(await searchRepo.search(t.scope, 'a')).flat()).toEqual([]);
+    // A legal suffix alone is not a company name.
+    expect((await searchRepo.search(t.scope, 'LLC')).organizations).toEqual([]);
   });
 });

@@ -17,7 +17,7 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { addBusinessHours } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
-import { and, eq, inArray, notInArray, or, sql } from 'drizzle-orm';
+import { and, eq, inArray, ne, notInArray, or, sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
@@ -498,6 +498,10 @@ export async function approveApproval(
     if (a.expiresAt && a.expiresAt <= input.now) {
       return { ok: false, code: 'expired', message: 'This approval has expired.' };
     }
+    // Only a message can be copied and sent by hand; a posting or a link must be applied by Marsa.
+    if (input.asCopy && !EXTERNAL_KINDS.includes(a.kind)) {
+      return { ok: false, code: 'not_allowed', message: 'This approval cannot be sent by hand.' };
+    }
     let payload = a.payload;
     let diff: Array<{ path: string; before: unknown; after: unknown }> = [];
     if (input.editedPayload !== undefined) {
@@ -552,6 +556,9 @@ export async function approveApproval(
         ...(input.decisionNote ? { decisionNote: input.decisionNote } : {}),
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
+    // A copied quote is sent by the person (Outlook's reply, draft-only mode): follow-ups count from now.
+    if (status === 'copied' && a.kind === 'send_quote' && typeof payload.quoteId === 'string')
+      await markQuoteSent(tx, payload.quoteId, input.now);
     if (diff.length > 0) {
       await recordMemoryCandidate(tx, a, {
         title: `Edited “${a.title}”`,
@@ -712,19 +719,29 @@ async function rateRequestsTurnedDown(tx: TenantDb, payload: Record<string, unkn
 }
 
 /**
- * "Escalate" (02 §2.15): a pending approval is given to a manager with a note; the caller notifies them.
- * Returns the approval's title, or null when it is no longer pending or the person is not in the company.
+ * "Escalate" (02 §2.15): a pending approval is given to a manager or the owner with a note; the caller
+ * notifies them. Returns the approval's title, or null when it is no longer pending or the person cannot take it.
  */
 export async function escalateApproval(
   scope: TenantDb,
-  input: { id: string; toUserId: string; note: string; byName: string; now: Date },
+  input: { id: string; toUserId: string; note: string; byName: string; byUserId: string; now: Date },
 ): Promise<{ title: string; toName: string } | null> {
   return inTransaction(scope, async (tx) => {
     const [to] = await unwrap(tx)
       .select({ id: users.id, name: users.name })
       .from(users)
-      .where(tenantWhere(tx, users.tenantId, eq(users.id, input.toUserId), eq(users.isActive, true)))
+      .where(
+        tenantWhere(
+          tx,
+          users.tenantId,
+          eq(users.id, input.toUserId),
+          eq(users.isActive, true),
+          inArray(users.role, ['manager', 'owner']),
+          ne(users.id, input.byUserId),
+        ),
+      )
       .limit(1);
+    // A manager or the owner, and someone other than the person passing it on (02 §2.15).
     if (!to) return null;
     const rows = await unwrap(tx)
       .update(approvals)
@@ -811,6 +828,27 @@ export async function claimForExecution(scope: TenantDb, id: string, now: Date) 
   });
 }
 
+/** A quote that went out, by Marsa or by a person from their own mailbox: sent, with its reply time. */
+async function markQuoteSent(tx: TenantDb, quoteId: string, now: Date) {
+  await unwrap(tx)
+    .update(quotes)
+    .set({
+      status: 'sent',
+      sentAt: now,
+      updatedAt: now,
+      // Request received → sent (02 §3.6 step 14), the figure behind "median first reply".
+      firstReplySeconds: sql`greatest(0, extract(epoch from (${now}::timestamptz - coalesce(${quotes.requestReceivedAt}, ${quotes.createdAt}))))::int`,
+    })
+    .where(
+      tenantWhere(
+        tx,
+        quotes.tenantId,
+        eq(quotes.id, quoteId),
+        inArray(quotes.status, ['draft', 'pending_approval']),
+      ),
+    );
+}
+
 /**
  * What a sent approval changes besides itself (04 §5): the quote becomes sent, a chase or reminder is
  * counted, rate requests go out, and the shipment's timeline shows it. Same transaction as "executed".
@@ -818,25 +856,7 @@ export async function claimForExecution(scope: TenantDb, id: string, now: Date) 
 async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSelect, now: Date) {
   const p = a.payload;
   const id = (v: unknown) => (typeof v === 'string' ? v : null);
-  if (a.kind === 'send_quote' && id(p.quoteId)) {
-    await unwrap(tx)
-      .update(quotes)
-      .set({
-        status: 'sent',
-        sentAt: now,
-        updatedAt: now,
-        // Request received → sent (02 §3.6 step 14), the figure behind "median first reply".
-        firstReplySeconds: sql`greatest(0, extract(epoch from (${now}::timestamptz - coalesce(${quotes.requestReceivedAt}, ${quotes.createdAt}))))::int`,
-      })
-      .where(
-        tenantWhere(
-          tx,
-          quotes.tenantId,
-          eq(quotes.id, id(p.quoteId)!),
-          inArray(quotes.status, ['draft', 'pending_approval']),
-        ),
-      );
-  }
+  if (a.kind === 'send_quote' && id(p.quoteId)) await markQuoteSent(tx, id(p.quoteId)!, now);
   // An unbilled cost billed on (02 §3.10 step 4): its finding on the shipment is resolved.
   if (a.kind === 'bill_unbilled_cost' && id(p.shipmentId) && id(p.chargeCode)) {
     await unwrap(tx)

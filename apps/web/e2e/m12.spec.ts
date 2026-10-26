@@ -280,6 +280,13 @@ test.describe('Settings (M12)', () => {
     await expect(log).toContainText('Changed approvals.limits.send_quote.staffMaxMinor');
     await expect(log).toContainText("changed the Operations Coordinator's ignored senders (2)");
     await axe(page);
+    // Filtered to settings changes, then exported (02 §2.13).
+    await m.getByRole('combobox', { name: 'Action' }).selectOption('settings.updated');
+    await m.getByRole('button', { name: 'Show' }).click();
+    await expect(log).not.toContainText('ignored senders');
+    const csv = page.waitForEvent('download');
+    await m.getByRole('button', { name: 'Export CSV' }).click();
+    expect((await csv).suggestedFilename()).toBe('marsa-audit-log.csv');
 
     await page.goto('/app/settings/data');
     const download = page.waitForEvent('download');
@@ -334,7 +341,13 @@ function fakeOffice(mid: string) {
     },
     context: {
       mailbox: isTop
-        ? { item: { internetMessageId: mid, displayReplyForm: (b: string) => replies.push(b) } }
+        ? {
+            item: {
+              internetMessageId: mid,
+              displayReplyForm: (b: string | { htmlBody: string }) =>
+                replies.push(typeof b === 'string' ? b : b.htmlBody),
+            },
+          }
         : undefined,
       ui: {
         // The real dialog is a popup; here a hidden frame of the same sign-in page.
@@ -523,7 +536,7 @@ test.describe('Outlook add-in (M12)', () => {
     await page.getByRole('button', { name: 'Insert into reply' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'In your reply.' })).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __replies: string[] }).__replies)).toEqual([
-      'Dear Hassan,\nOption A, direct, 1 day: AED 6,692 all-in.',
+      '<p>Dear Hassan,<br>Option A, direct, 1 day: AED 6,692 all-in.</p>',
     ]);
     await expect(page.getByText('This quote was already decided (copied).')).toBeVisible();
 

@@ -12,7 +12,8 @@ export { numberOf };
 // One settings section saved as one audited change (02 §2.2): who may, the operator's confirmation when
 // acting as a client user, field errors back at the field, and the person's own values kept on refusal.
 
-export type Built = { patch: Record<string, unknown> } | { fieldErrors: Record<string, string> };
+export type Built =
+  { patch: Record<string, unknown>; replace?: readonly string[] } | { fieldErrors: Record<string, string> };
 
 export async function saveSection(
   formData: FormData,
@@ -36,7 +37,7 @@ export async function saveSection(
   const built = opts.build(submitted, { operator });
   if ('fieldErrors' in built)
     return { error: 'Some values need a look.', fieldErrors: built.fieldErrors, submitted };
-  const result = await tenantsRepo.updateSettings(scope, built.patch);
+  const result = await tenantsRepo.updateSettings(scope, built.patch, built.replace ?? []);
   if (!result.ok) {
     return {
       error: 'Some values need a look.',

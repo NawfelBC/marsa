@@ -47,7 +47,7 @@ const nextConfig: NextConfig = {
           {
             key: 'Content-Security-Policy',
             value:
-              "frame-ancestors 'self' https://outlook.office.com https://outlook.office365.com https://outlook.live.com https://*.outlook.com https://*.office.com https://*.officeapps.live.com",
+              "frame-ancestors 'self' https://outlook.office.com https://outlook.office365.com https://outlook.live.com https://*.outlook.com https://*.office.com https://*.officeapps.live.com https://outlook.cloud.microsoft https://*.cloud.microsoft",
           },
         ],
       },

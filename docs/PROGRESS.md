@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M12** (task 9: gate and review ritual). M0–M11 complete.
-- **Last verified state:** M11 complete (see the M11 log, B70–B76): every check green, 176 e2e tests at both widths, `seed:verify` passes with the knowledge sources.
-- **Next concrete step:** M12 task 9: run every check, re-read the M12 spec sections, run the independent reviewer on the M12 diff, compare `docs/screenshots/compare/`, write the M12 log.
+- **Current milestone:** **M13** (plan next). M0–M12 complete.
+- **Last verified state:** M12 complete (see the M12 log, B77–B85). Every check is green: 200 e2e tests at 1440, 390 and 360, Lighthouse on the landing page at 96/100/100/100, and Chrome reporting no installability errors.
+- **Next concrete step:** M13: read its section in docs/11-milestones.md, write the M13 plan at the top of this file, and start with its first task.
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
 
@@ -22,7 +22,7 @@ Gate (11-milestones.md): every screen in `design/README.md` implemented and matc
 | 6 | Landing page `/` per both mockups, the data-location copy (D29), contact links configurable | `apps/web` | e2e 1440/390 | done (B82): `/` from the mockup markup with responsive `l-*` CSS, 02's copy corrections, `SITE_*` contacts, OG image; e2e at 1440/390/360 (anchors, CTAs, menu, overflow, axe); screenshots compared with both mockups |
 | 7 | PWA manifest and icons; a mobile polish pass on every screen at 390 and 360 | `apps/web`, `packages/ui` | e2e at 360, Lighthouse | done (B83): manifest, service worker with an offline page, icons; Chrome installability errors empty (e2e); every client screen at 360 px without overflow (`e2e/m12-phone.spec.ts`) |
 | 8 | Leftovers from M11: customers excluded from automatic reminders listed in the weekly report; `pnpm demo:screenshots` storing the comparison screenshots | `packages/crew`, scripts | integration | done (B84): `excludedFromReminders` (core test) and the report card (e2e 1440/390); `pnpm demo:screenshots` with side-by-side images in `docs/screenshots/compare/` (25 images) |
-| 9 | Gate verification and review ritual | | | todo |
+| 9 | Gate verification and review ritual | | | done (see the M12 log) |
 
 ## M11 plan — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer
 
@@ -235,6 +235,45 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M12 — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish · completed 2026-10-26
+
+- **Gate:**
+  - Every screen in `design/README.md` is implemented at both widths. `pnpm demo:screenshots` stores each one next to its mockup in `docs/screenshots/compare/` (25 images). The differences are recorded decisions: one Settings page per section (B79), the mode switch with three segments (B78), and the "Renew soon" rule for the October air rates (B78).
+  - The add-in works end to end with a stand-in for Office.js (`e2e/m12.spec.ts`): Q-1194 as in the mockup, Insert into reply, Escalate, an unknown email with "Process now", and the token refused when missing or forged. The live sideload in Outlook on the web needs an HTTPS deployment and an Outlook account: under "Needs Nawfel".
+  - **Installable:** Chrome's own installability check (`Page.getInstallabilityErrors`) reports no errors. Lighthouse no longer has a PWA category (B83). Lighthouse on the landing page, mobile: performance 96, accessibility 100, best practices 100, SEO 100.
+  - **Accessibility:** axe runs in every M12 e2e test at 1440, 390 and 360 and finds no violations. Every client screen fits a 360 px phone (`e2e/m12-phone.spec.ts`).
+- **Built:**
+  - **Crew pages:**
+    - `/app/crew` shows each crew member's figures, its status and learned rules to confirm, the operator card, and pitches for the crew members not hired.
+    - `/app/crew/[roleKey]` has Overview, Rules it follows, What it learned (confirm, ignore, switch off) and Activity (filter, cursor paging, AI call links for operators).
+    - The D9 mode switch requires a passing golden test for the company (`pnpm eval --tenant`).
+  - **Rules applied by code:**
+    - option order, with letters kept;
+    - quote currency, with margins converted and limits checked in AED;
+    - confirmed order rules re-draft waiting quotes, which puts Q-1194's Option B first.
+  - **Settings:**
+    - a home page ("How your crew works") and the Setup checklist;
+    - sections: Approvals (operator-only policies, limits), Invoices and VAT, Documents, Crew, Data and security;
+    - the audit log with filters and a CSV export, and the "Export all data" zip;
+    - a sticky save on phones.
+  - **Global search:** the Ctrl/Cmd K palette and `/app/search`.
+  - **Outlook add-in:**
+    - the manifest route and the task pane;
+    - sign-in with a token (D24);
+    - approve, insert into reply, escalate and "Process now";
+    - icons, and Internet message ids on seeded emails.
+  - **Landing page:** responsive, with 02's copy corrections, `SITE_*` contacts and an Open Graph image.
+  - **Installable app:** manifest, service worker with an offline page, and icons.
+  - **Reports:** customers left out of automatic reminders are listed.
+- **Review ritual:**
+  - Every check is green:
+    - format, lint, typecheck and unit tests;
+    - integration tests: db 517 (including the tenancy cases for every new repo function), crew 143, worker 66;
+    - the build and 200 e2e tests;
+    - `seed:verify`, with the Pricing Officer page (386/352/34/41 s) and the crew card figures.
+  - Re-reading 02 §2.10, §2.11, §2.13, §2.15 and §2.18 found two gaps, both fixed: Enter opens the first search result, and the pane shows a shipment's open checks.
+  - The independent reviewer found 2 high, 6 medium and 14 low issues. All are resolved, except one high that turned out to be no defect ("Process now" is already scoped by the request context). Details are in B85.
 
 ### M11 — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer · completed 2026-10-26
 

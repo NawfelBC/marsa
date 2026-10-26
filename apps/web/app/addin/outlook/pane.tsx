@@ -26,6 +26,19 @@ const section: CSSProperties = {
   paddingTop: 4,
 };
 
+/** Outlook's reply form takes HTML: the plain draft is escaped and keeps its line breaks. */
+export function draftHtml(text: string): string {
+  const escaped = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+  return escaped
+    .split(/\n{2,}/)
+    .map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`)
+    .join('');
+}
+
 function officeReady(): Promise<OfficeNamespace | null> {
   return new Promise((resolve) => {
     let tries = 0;
@@ -140,7 +153,7 @@ export function Pane() {
       if (!res.ok) return setNote({ tone: 'crit', text: data.error ?? 'That did not work. Try again.' });
       setConfirmChecks(null);
       if (action === 'insert') {
-        if (draft) office.current?.context.mailbox?.item?.displayReplyForm(draft);
+        if (draft) office.current?.context.mailbox?.item?.displayReplyForm({ htmlBody: draftHtml(draft) });
         setNote({ tone: 'ok', text: 'In your reply. Send it from Outlook.' });
       } else {
         setNote({

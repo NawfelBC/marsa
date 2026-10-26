@@ -538,3 +538,32 @@ Format: date · decision · reason · how to reverse.
 - **B84 (2026-10-26, M12 leftovers).**
   - **Customers left out of automatic reminders:** customers flagged "no automatic reminders" are listed in the weekly and monthly report, with what they owe overdue today, so a person follows them up (02 §3.11 edge case). The list uses `excludedFromReminders` in core and shows whenever the Credit Controller is in the package. The demo flags Golden Sands Textiles as a key account.
   - **`pnpm demo:screenshots`:** builds the app, records the milestone screenshots (`RECORD_SCREENSHOTS`), and saves every designed screen of `design/README.md` next to its mockup, at 1440 and 390, in `docs/screenshots/compare/` (mockup left, Marsa right).
+- **B85 (2026-10-26, M12 review resolutions).** The independent reviewer's findings on the M12 diff:
+  - **High:**
+    - **Quote currency:** a customer's quote-currency rule now:
+      - converts fixed markups and minimum margins into the quote's currency (`marginRulesIn`);
+      - keeps the quote row in the tenant currency until options are priced, then gives it the options' currency, so the partner-rates path never disagrees;
+      - checks the approval against limits at its value in the tenant's base currency (`amountForLimits`);
+      - counts the rule as used.
+
+      `roundSellTo` applies in the quote's currency (round to USD 1, 5…). There is a recorded integration test.
+    - **"Process now" fan-out:** not a defect. The queue always takes the tenant from the request context, which the add-in token sets, and ignores any tenant in the payload. So the sync is the caller's company only, with the worker filter added in B81.
+  - **Medium:**
+    - `frame-ancestors` now includes `outlook.cloud.microsoft`.
+    - "Insert into reply" sends escaped HTML that keeps paragraphs and line breaks.
+    - The add-in decides `send_quote` approvals only, and `asCopy` refuses approvals that are not outgoing messages.
+    - A copied quote is marked sent (in draft-only mode too), so follow-ups and reply times count it.
+    - The data export streams its zip instead of building it in memory.
+  - **Low:**
+    - Escalation goes only to a manager or the owner other than the person asking.
+    - Rule wording: a negated rule gives no action, and the order word must sit right before "first".
+    - Re-draft orders each quote with its own customer's rules.
+    - The operator's exchange-rate list replaces the stored one (`updateSettings(…, replace)`).
+    - CSV guards tab and carriage return too.
+    - Export is for the owner (the operator acting as the owner confirms), with the origin checked against `APP_URL`.
+    - A company name that normalises to nothing ("LLC") does not match every company.
+    - Enter never opens a result of an earlier query.
+    - A one-person company can finish "Train your team".
+    - Audit and activity pages page by (time, id).
+    - The offline page uses 02's wording.
+    - The audit view has 02 §2.13's filters (dates, who, crew role, person, action, subject) and a CSV export (audited, at most 10,000 rows).

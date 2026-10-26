@@ -282,7 +282,9 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.tenantsRepo.getRules(b.scope)).pricing.defaultMarkupPercent).toBe(14);
     },
     updateSettings: async () => {
-      await repos.tenantsRepo.updateSettings(b.scope, { pricing: { minimumMarginPercent: 12 } });
+      await repos.tenantsRepo.updateSettings(b.scope, { pricing: { minimumMarginPercent: 12 } }, [
+        'pricing.minimumMarginPercent',
+      ]);
       expect((await repos.tenantsRepo.getRules(a.scope)).pricing.minimumMarginPercent).toBe(10);
     },
     mergeSettings: async () =>
@@ -3679,6 +3681,7 @@ const CASES: Record<string, Record<string, Case>> = {
           toUserId: b.owner.id,
           note: 'B',
           byName: 'B',
+          byUserId: crypto.randomUUID(),
           now: new Date(),
         }),
       ).toBeNull();
@@ -3913,6 +3916,17 @@ const CASES: Record<string, Record<string, Case>> = {
     listAudit: async () => {
       const rows = await repos.auditRepo.listAudit(b.scope, { limit: 500 });
       expect(rows.every((r) => r.tenantId === b.id)).toBe(true);
+    },
+    auditActions: async () => {
+      await unwrap(db).insert(auditLog).values({
+        tenantId: a.id,
+        actorType: 'system',
+        action: 'tenancy.audit_action',
+        summary: 'A only',
+        traceId: newTraceId(),
+      });
+      expect(await repos.auditRepo.auditActions(b.scope)).not.toContain('tenancy.audit_action');
+      expect(await repos.auditRepo.auditActions(a.scope)).toContain('tenancy.audit_action');
     },
   },
 };
