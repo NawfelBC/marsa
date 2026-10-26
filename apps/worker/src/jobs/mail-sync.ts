@@ -74,7 +74,11 @@ export function mailSyncJob(deps: MailDeps) {
   return async (job: Job<unknown>): Promise<void> => {
     const data = SyncPayload.parse(job.data);
     if (!data.mailboxId || !data.tenantId) {
-      for (const m of await mailSyncRepo.activeMailboxes(deps.system())) {
+      // The cron syncs every company; a company's own request ("Process now" in Outlook) only its own.
+      const mailboxes = (await mailSyncRepo.activeMailboxes(deps.system())).filter(
+        (m) => !data.tenantId || m.tenantId === data.tenantId,
+      );
+      for (const m of mailboxes) {
         await deps.send(
           SYNC_JOB,
           { mailboxId: m.mailboxId, tenantId: m.tenantId, traceId: newTraceId() },

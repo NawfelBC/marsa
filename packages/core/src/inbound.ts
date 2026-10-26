@@ -143,3 +143,22 @@ export function samePhone(a: string | null | undefined, b: string | null | undef
   const digits = (v: string) => v.replace(/\D/g, '').replace(/^00/, '');
   return Boolean(a && b && digits(a) !== '' && digits(a) === digits(b));
 }
+
+/** What a classified email is, in words (the inbox, the Outlook add-in's header chip). */
+export const CLASSIFICATION_LABEL: Record<string, string> = {
+  quote_request: 'Quote request',
+  booking: 'Booking',
+  shipment_update: 'Shipment update',
+  document_submission: 'Documents',
+  supplier_invoice: 'Supplier invoice',
+  rate_reply: 'Rate reply',
+  customer_query: 'Customer question',
+  complaint: 'Complaint',
+  payment: 'Payment',
+  internal: 'Internal',
+  marketing: 'Marketing',
+  other: 'Unsure',
+};
+
+/** Classifications the crew does nothing with ("Nothing for your crew here" in Outlook). */
+export const NOT_FOR_THE_CREW: readonly string[] = ['internal', 'marketing'];

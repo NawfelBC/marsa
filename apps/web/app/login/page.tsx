@@ -25,7 +25,11 @@ export default async function LoginPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
-  const next = safeNextPath(typeof params.next === 'string' ? params.next : null);
+  // The Outlook add-in's sign-in dialog (D24) comes back to the page that hands the pane its token.
+  const next =
+    params.addin === '1'
+      ? '/addin/outlook/sign-in'
+      : safeNextPath(typeof params.next === 'string' ? params.next : null);
   const user = await getSignedInUser();
   if (user) redirect(user.role === 'operator' ? '/ops' : next);
 

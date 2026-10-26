@@ -123,6 +123,7 @@ export async function insertDataset(
 
   // ---- messages (shipment emails, then quote requests) ----
   let externalSeq = 0;
+  // Each email gets an Internet message id, so the Outlook add-in finds it as it would a real one.
   const messageValues = (m: SeedMessage, shipmentId: string | null, threadId: string | null = null) => ({
     tenantId,
     channel: 'email' as const,
@@ -130,6 +131,7 @@ export async function insertDataset(
     mailboxId: ctx.mailboxes[m.mailbox] ?? null,
     connectionId: ctx.emailConnectionId,
     externalId: `demo-${++externalSeq}`,
+    internetMessageId: `<demo-${externalSeq}@mail.khaleejcargo.ae>`,
     fromAddress: m.fromAddress,
     fromName: m.fromName,
     to: [`${m.mailbox === 'operations' ? 'ops' : m.mailbox}@khaleejcargo.ae`],
@@ -308,7 +310,9 @@ export async function insertDataset(
           originName: q.origin[1],
           destinationCode: q.destination[0],
           destinationName: q.destination[1],
-          cargo: q.cargo,
+          cargo: q.readyDate
+            ? { ...q.cargo, readyDate: localDateString(t(q.readyDate), 'Asia/Dubai') }
+            : q.cargo,
           chargeableWeightKg: q.chargeableWeightKg ?? null,
           options: q.options,
           selectedOptionIndex: q.selectedOptionIndex ?? null,
