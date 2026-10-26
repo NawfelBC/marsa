@@ -1,0 +1,29 @@
+name: Setup
+description: pnpm, Node, dependencies and this job's Turbo cache (runs after actions/checkout).
+
+inputs:
+  cache-name:
+    description: Names this job's Turbo cache, so parallel jobs do not race to save the same key.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v6
+
+    - uses: actions/setup-node@v7
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Install
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    # Turbo replays tasks of packages whose inputs did not change.
+    - name: Restore the Turbo cache
+      uses: actions/cache@v6
+      with:
+        path: .turbo/cache
+        key: turbo-${{ runner.os }}-${{ inputs.cache-name }}-${{ github.sha }}
+        restore-keys: turbo-${{ runner.os }}-${{ inputs.cache-name }}-

@@ -23,59 +23,18 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  checks:
-    name: Lint, typecheck, test, build, e2e
+  # Five independent jobs run side by side; each one installs what it needs. The wall-clock time is the
+  # slowest job (end to end, desktop) instead of the sum of every step.
+
+  static:
+    name: Format, lint, typecheck, unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
-    services:
-      postgres:
-        image: pgvector/pgvector:0.8.7-pg16
-        env:
-          POSTGRES_USER: marsa
-          POSTGRES_PASSWORD: marsa
-          POSTGRES_DB: marsa_test
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd "pg_isready -U marsa -d marsa_test"
-          --health-interval 2s
-          --health-timeout 3s
-          --health-retries 30
-      mailpit:
-        # Catches invite and password-reset emails for the E2E suite.
-        image: axllent/mailpit:v1.32.0
-        env:
-          MP_SMTP_DISABLE_RDNS: 'true'
-        ports:
-          - 1025:1025
-          - 8025:8025
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
-      - uses: actions/setup-node@v7
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install
-        run: pnpm install --frozen-lockfile
-
-      # Turbo replays lint, typecheck, unit tests and builds of packages whose inputs did not change.
-      - name: Restore the Turbo cache
-        uses: actions/cache@v6
-        with:
-          path: .turbo/cache
-          key: turbo-${{ runner.os }}-${{ github.sha }}
-          restore-keys: turbo-${{ runner.os }}-
-
-      - name: Restore the Next.js build cache
-        uses: actions/cache@v6
-        with:
-          path: apps/web/.next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          cache-name: static
 
       - name: Format check
         run: pnpm format:check
@@ -89,6 +48,33 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
+      - name: Dependency audit (fail on critical)
+        run: pnpm audit --prod --audit-level critical
+
+  integration:
+    name: Integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres: &postgres
+        image: pgvector/pgvector:0.8.7-pg16
+        env:
+          POSTGRES_USER: marsa
+          POSTGRES_PASSWORD: marsa
+          POSTGRES_DB: marsa_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U marsa -d marsa_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache-name: integration
+
       - name: Migrate test database
         run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
 
@@ -100,6 +86,54 @@ jobs:
           # Azurite's published development account (the same for everyone), not a secret.
           AZURITE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;
         run: pnpm test:integration
+
+  evals:
+    name: AI evals (recorded answers)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres: *postgres
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache-name: evals
+
+      - name: Migrate test database
+        run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
+
+      - name: AI evals with recorded answers (wiring and scorers, 06 §14)
+        run: pnpm eval --provider fake --report-dir "$RUNNER_TEMP/evals"
+
+  e2e:
+    name: End to end (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [desktop, mobile]
+    services:
+      postgres: *postgres
+      mailpit: &mailpit # Catches invite and password-reset emails for the E2E suite.
+        image: axllent/mailpit:v1.32.0
+        env:
+          MP_SMTP_DISABLE_RDNS: 'true'
+        ports:
+          - 1025:1025
+          - 8025:8025
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache-name: e2e-${{ matrix.project }}
+
+      - name: Restore the Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-e2e-${{ matrix.project }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-e2e-${{ matrix.project }}-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Build
         run: pnpm build
@@ -113,47 +147,57 @@ jobs:
             fi
           done
 
-      - name: Playwright version
-        id: playwright
-        run: echo "version=$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/playwright
 
-      - name: Restore the Playwright browser
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-shell
-
-      - name: Install Playwright browser
-        # The headless shell is all the suites use. The runner image already has Chrome's system libraries,
-        # so the slow apt step (--with-deps) only runs if the browser cannot start without it.
-        working-directory: apps/web
-        run: |
-          pnpm exec playwright install --only-shell chromium
-          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" \
-            || pnpm exec playwright install-deps chromium
-
-      - name: End-to-end tests (desktop 1440 and mobile 390)
-        run: pnpm e2e
+      - name: End-to-end tests (${{ matrix.project }})
+        run: pnpm e2e --project ${{ matrix.project }}
 
       - name: Seed verify (09 §1.5 canonical values, seeded by the E2E setup)
         run: pnpm seed:verify
-
-      - name: Demo scenarios offline (09 §3.3, §5; the 20-minute walk)
-        run: pnpm demo:check
-
-      - name: AI evals with recorded answers (wiring and scorers, 06 §14)
-        run: pnpm eval --provider fake --report-dir "$RUNNER_TEMP/evals"
 
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.project }}
           path: apps/web/playwright-report
           retention-days: 7
 
-      - name: Dependency audit (fail on critical)
-        run: pnpm audit --prod --audit-level critical
+  demo:
+    name: Demo scenarios offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres: *postgres
+      mailpit: *mailpit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          cache-name: demo
+
+      - name: Restore the Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-demo-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-demo-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      - name: Build
+        run: pnpm build
+
+      - uses: ./.github/actions/playwright
+
+      - name: Demo scenarios offline (09 §3.3, §5; the 20-minute walk)
+        run: pnpm demo:check
+
+      - name: Upload scenario results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: demo-scenarios
+          path: apps/web/test-results-scenarios
+          retention-days: 7
 
   images:
     # The Docker images build (04 §12) and the worker's native modules load inside them (sharp reads TIFF
