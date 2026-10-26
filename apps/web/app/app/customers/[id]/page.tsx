@@ -7,7 +7,7 @@ import { STAGE_LABELS } from '@marsa/core/shipments';
 import { localDateString } from '@marsa/core/time';
 import type { ShipmentStage } from '@marsa/core/enums';
 import { customersRepo, tenantsRepo } from '@marsa/db';
-import { Card, Chip, DataTable, EmptyState, Field, FieldGrid, Stack } from '@marsa/ui';
+import { Card, Chip, EmptyState, Field, FieldGrid, Stack } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
@@ -45,31 +45,24 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const shipmentsCard = (
     <Card as="section" aria-label="Shipments moving" className="m-stack" style={{ gap: 12 }}>
       <h2 className="m-h3">Shipments moving</h2>
-      <DataTable
-        caption="Shipments moving"
-        rows={detail.activeShipments}
-        rowKey={(s) => s.id}
-        empty={<EmptyState>Nothing moving right now.</EmptyState>}
-        columns={[
-          {
-            key: 'ref',
-            header: 'Shipment',
-            mono: true,
-            render: (s) => <a href={`/app/shipments/${s.ref}`}>{s.ref}</a>,
-          },
-          {
-            key: 'lane',
-            header: 'Route',
-            render: (s) => [s.originName, s.destinationName].filter(Boolean).join(' → ') || '—',
-          },
-          {
-            key: 'stage',
-            header: 'Stage',
-            render: (s) => <Chip tone="muted">{STAGE_LABELS[s.stage as ShipmentStage] ?? s.stage}</Chip>,
-          },
-          { key: 'eta', header: 'ETA', render: (s) => (s.eta ? shortDate(s.eta, tz) : '—') },
-        ]}
-      />
+      {detail.activeShipments.length === 0 ? (
+        <EmptyState>Nothing moving right now.</EmptyState>
+      ) : (
+        <div className="m-stack" style={{ gap: 8 }}>
+          {detail.activeShipments.map((sh) => (
+            <a key={sh.id} className="m-inset qp-card" href={`/app/shipments/${sh.ref}`}>
+              <span className="m-cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
+                <span className="m-mono qp-name">{sh.ref}</span>
+                <Chip tone="muted">{STAGE_LABELS[sh.stage as ShipmentStage] ?? sh.stage}</Chip>
+              </span>
+              <span className="qp-line">
+                {[sh.originName, sh.destinationName].filter(Boolean).join(' → ') || '—'}
+                {sh.eta ? ` · ETA ${shortDate(sh.eta, tz)}` : ''}
+              </span>
+            </a>
+          ))}
+        </div>
+      )}
     </Card>
   );
 
@@ -146,15 +139,19 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <Field label="Overdue" value={overdue ?? 'None'} tone={overdue ? 'warn' : 'default'} />
       </FieldGrid>
       {detail.unpaidInvoices.map((i) => (
-        <div key={i.id} className="m-cluster" style={{ justifyContent: 'space-between', gap: 8 }}>
-          <span className="m-mono" style={{ fontSize: 13 }}>
-            {i.number}
+        <div key={i.id} className="m-stack" style={{ gap: 2 }}>
+          <span className="m-cluster" style={{ justifyContent: 'space-between', gap: 8 }}>
+            <span className="m-mono" style={{ fontSize: 13 }}>
+              {i.number}
+            </span>
+            <span className="m-num" style={{ fontSize: 13, fontWeight: 700 }}>
+              {formatMoney(i.balanceMinor, i.currency)}
+            </span>
           </span>
-          <span className="m-desc">due {shortDate(new Date(`${i.dueDate}T12:00:00Z`), tz)}</span>
-          <span className="m-num" style={{ fontSize: 13, fontWeight: 700 }}>
-            {formatMoney(i.balanceMinor, i.currency)}
+          <span className="m-cluster" style={{ justifyContent: 'space-between', gap: 8 }}>
+            <span className="m-desc">due {shortDate(new Date(`${i.dueDate}T12:00:00Z`), tz)}</span>
+            {i.overdue ? <Chip tone="warn">Overdue</Chip> : null}
           </span>
-          {i.overdue ? <Chip tone="warn">Overdue</Chip> : null}
         </div>
       ))}
     </Card>

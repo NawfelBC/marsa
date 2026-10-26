@@ -229,3 +229,23 @@ test('record the M9 approval of Q-1194', async ({ page }, info) => {
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${DIR}m9-approval-q1194-${width}.png`, fullPage: true });
 });
+
+test('record the M10 screens', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  await signedIn(page, DEMO.khalid, '/app/quotes');
+  for (const [name, path] of [
+    ['quotes', '/app/quotes'],
+    ['checkins', '/app/quotes/checkins'],
+    ['customers', '/app/customers'],
+  ] as const) {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `${DIR}m10-${name}-${width}.png`, fullPage: true });
+  }
+  await page.goto('/app/customers?q=horizon');
+  await page.locator('main:visible').getByRole('link', { name: /Horizon Foods/ }).first().click();
+  await page.waitForURL(/\/app\/customers\/[0-9a-f-]{36}$/);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m10-customer-${width}.png`, fullPage: true });
+});

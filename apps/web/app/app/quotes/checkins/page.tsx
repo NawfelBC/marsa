@@ -82,7 +82,7 @@ export default async function CheckinsPage({
                     {r.lostVolume.label} lost volume
                   </Chip>
                 </div>
-                <div className="m-inset m-stack" style={{ gap: 6 }}>
+                <div className="m-inset m-stack" style={{ gap: 6, padding: 14 }}>
                   <span className="m-meta">
                     {r.draft.to ? `To ${r.draft.to}` : 'No contact email yet'}
                     {r.draft.subject ? ` · ${r.draft.subject}` : ''}

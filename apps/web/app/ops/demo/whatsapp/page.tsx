@@ -52,7 +52,7 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
     tenantsRepo.getRules(scope),
     usersRepo.listUsers(scope),
     messagesRepo.whatsappConversations(scope),
-    conciergeRepo.customerContacts(scope),
+    conciergeRepo.customerContacts(scope, 200),
   ]);
   // The brief's recipients first (the owner by default), then everyone the number has talked to.
   const recipients = rules.brief.recipients.length

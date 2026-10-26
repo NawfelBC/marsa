@@ -34,7 +34,7 @@ export default async function CustomersPage({
       last: lastShipmentText(c.lastShipmentAt, now, tenant.timezone),
     }));
   const search = (size: 'md' | 'lg') => (
-    <form action="/app/customers" role="search">
+    <form action="/app/customers" role="search" aria-label="Customers">
       <SearchInput
         label="Search customers"
         name="q"
@@ -109,6 +109,7 @@ export default async function CustomersPage({
         tabBar: true,
         body: (
           <>
+            <h1 className="m-sr">Customers</h1>
             {search('lg')}
             {rows.length === 0 ? (
               <EmptyState>{empty}</EmptyState>

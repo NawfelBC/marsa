@@ -32,7 +32,14 @@ const kcs = () =>
       .select({ id: schema.approvals.id })
       .from(schema.approvals)
       .innerJoin(schema.tenants, eq(schema.tenants.id, schema.approvals.tenantId))
-      .where(and(eq(schema.tenants.slug, 'khaleej-cargo'), eq(schema.approvals.kind, 'resolve_mismatch')))
+      // The pending one: October's decided history holds other mismatch approvals.
+      .where(
+        and(
+          eq(schema.tenants.slug, 'khaleej-cargo'),
+          eq(schema.approvals.kind, 'resolve_mismatch'),
+          eq(schema.approvals.status, 'pending'),
+        ),
+      )
       .limit(1);
     const [check] = await rawDb(db)
       .select({ id: schema.checks.id })
