@@ -239,3 +239,20 @@ export const importRateSheetAction = tracedAction(
     };
   },
 );
+
+/** "Forget" a saved column mapping: the next sheet in that format is mapped again by hand. */
+export const deleteTemplateAction = tracedAction(async (formData: FormData): Promise<void> => {
+  const e = await editor(formData);
+  if (e.denied) return;
+  const id = z.uuid().safeParse(formData.get('id'));
+  if (!id.success) return;
+  if (await pricingRepo.deleteTemplate(e.scope, id.data)) {
+    await writeAudit(e.scope, {
+      action: 'rate_mapping.deleted',
+      summary: 'Removed a saved column mapping',
+      subjectType: 'rate_mapping_template',
+      subjectId: id.data,
+    });
+  }
+  revalidatePath('/app/settings/rate-sheets');
+});

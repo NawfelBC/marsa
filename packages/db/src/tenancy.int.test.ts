@@ -2049,6 +2049,29 @@ const CASES: Record<string, Record<string, Case>> = {
         'A format',
       );
     },
+    listTemplates: async () => {
+      await repos.pricingRepo.saveTemplate(a.scope, {
+        name: 'A list format',
+        carrierId: null,
+        headerSignature: 'a-list|signature',
+        mapping: {},
+      });
+      expect((await repos.pricingRepo.listTemplates(b.scope)).map((t) => t.name)).not.toContain(
+        'A list format',
+      );
+      expect((await repos.pricingRepo.listTemplates(a.scope)).map((t) => t.name)).toContain('A list format');
+    },
+    deleteTemplate: async () => {
+      const id = await repos.pricingRepo.saveTemplate(a.scope, {
+        name: 'A kept format',
+        carrierId: null,
+        headerSignature: 'a-kept|signature',
+        mapping: {},
+      });
+      expect(await repos.pricingRepo.deleteTemplate(b.scope, id)).toBe(false);
+      expect((await repos.pricingRepo.listTemplates(a.scope)).some((t) => t.id === id)).toBe(true);
+      expect(await repos.pricingRepo.deleteTemplate(a.scope, id)).toBe(true);
+    },
     saveTemplate: async () => {
       await repos.pricingRepo.saveTemplate(b.scope, {
         name: 'B format',
