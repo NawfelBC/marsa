@@ -448,6 +448,69 @@ describe('review fixes (B52)', () => {
     expect([...a.calls, ...b.calls]).toEqual([]);
   });
 
+  it('a bounce fails the approval whose email came back (02 §3.3 edge case: a chase bounced)', async () => {
+    const { id: approvalId } = await approvalsRepo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'shipment_controller',
+        kind: 'send_chase',
+        title: 'Chase: commercial invoice missing',
+        payload: {
+          requirementId: crypto.randomUUID(),
+          message: {
+            channel: 'email',
+            to: [{ email: 'chen@ningbo.test', name: 'Ms. Chen' }],
+            subject: 'KCS-10318',
+            body: 'Dear Ms. Chen',
+          },
+        },
+        idempotencyKey: `send_chase:${newTraceId()}`,
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    await rawDb(db)
+      .update(schema.approvals)
+      .set({ status: 'executed', decidedBy: t.owner.id })
+      .where(eq(schema.approvals.id, approvalId));
+    const [sent] = await rawDb(db)
+      .insert(schema.messages)
+      .values({
+        tenantId: t.id,
+        connectionId,
+        channel: 'email',
+        direction: 'outbound',
+        externalId: newTraceId(),
+        internetMessageId: '<chase-10318@kcs.test>',
+        to: ['chen@ningbo.test'],
+        subject: 'KCS-10318',
+        sentAt: now,
+      })
+      .returning({ id: schema.messages.id });
+    await rawDb(db)
+      .insert(schema.outboundMessages)
+      .values({
+        tenantId: t.id,
+        approvalId,
+        messageId: sent!.id,
+        channel: 'email',
+        adapter: 'email/demo',
+        status: 'sent',
+        sentAt: now,
+      });
+    const ndr = await receive({
+      fromAddress: 'postmaster@kcs.test',
+      subject: 'Undeliverable: KCS-10318',
+      bodyText:
+        "Your message to chen@ningbo.test couldn't be delivered.\nThe email address couldn't be found.\n\nMessage-ID: <chase-10318@kcs.test>",
+    });
+    const r = await run(ndr, {});
+    expect(r.outcome).toMatchObject({ kind: 'ignored', reason: 'delivery_failure' });
+    expect(await approvalsRepo.getApproval(t.scope, approvalId)).toMatchObject({
+      status: 'failed',
+      executionError: expect.stringContaining("couldn't be found"),
+    });
+  });
+
   it('an unsure classification goes to a person even when a reference placed it', async () => {
     const id = await receive({ subject: 'KCS-10318' });
     const { message } = await run(id, { classify: classification({ confidence: 0.4 }) });

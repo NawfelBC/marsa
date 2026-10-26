@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  bounceDetails,
   attachmentHandling,
   emailDomain,
   isAutoReply,
@@ -118,5 +119,34 @@ describe('samePhone', () => {
     expect(samePhone('+971501230002', '+971501230001')).toBe(false);
     expect(samePhone('', '')).toBe(false);
     expect(samePhone(null, '+971501230001')).toBe(false);
+  });
+});
+
+describe('bounceDetails (02 §3.3 edge case: a chase bounced)', () => {
+  it('reads the original Message-ID, the failed recipient and the reason from an Exchange NDR', () => {
+    const body = [
+      "Your message to chen@ningbohengda.example couldn't be delivered.",
+      "The email address couldn't be found.",
+      '',
+      'Reporting-MTA: dns;AM0PR01.prod.outlook.com',
+      'Final-Recipient: rfc822;chen@ningbohengda.example',
+      'Action: failed',
+      'Diagnostic-Code: smtp;550 5.1.1 RESOLVER.ADR.RecipNotFound; not found',
+      '',
+      'Message-ID: <marsa-approval-123@khaleejcargo.ae>',
+    ].join('\n');
+    const d = bounceDetails(body, { 'in-reply-to': '<marsa-approval-123@khaleejcargo.ae>' });
+    expect(d.messageIds).toEqual(['<marsa-approval-123@khaleejcargo.ae>']);
+    expect(d.recipients).toEqual(['chen@ningbohengda.example']);
+    expect(d.reason).toBe('550 5.1.1 RESOLVER.ADR.RecipNotFound; not found');
+  });
+
+  it('a plain bounce with only a sentence still gives the recipient and the reason', () => {
+    const d = bounceDetails(
+      'Delivery to the following recipients failed.\n\n   ops@example.com\n\nUser unknown',
+    );
+    expect(d.recipients).toEqual(['ops@example.com']);
+    expect(d.reason).toBe('User unknown');
+    expect(bounceDetails(null)).toEqual({ messageIds: [], recipients: [], reason: null });
   });
 });

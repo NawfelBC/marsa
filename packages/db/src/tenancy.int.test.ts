@@ -1730,6 +1730,16 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).toEqual({ organizationId: null, contactId: null });
     },
+    bouncedOriginal: async () => {
+      // B never finds A's outbound emails, by id or by address.
+      expect(
+        await repos.inboxRepo.bouncedOriginal(b.scope, {
+          messageIds: ['<a-only@example.com>'],
+          recipients: ['a-only@example.com'],
+          since: new Date(0),
+        }),
+      ).toBeNull();
+    },
     isOwnMessage: async () => {
       const [conn] = await unwrap(db)
         .insert(connections)
@@ -3795,6 +3805,9 @@ const CASES: Record<string, Record<string, Case>> = {
     failedChecksOf: async () => {
       const approval = await repos.approvalsRepo.getApproval(a.scope, aApprovalId);
       expect(await repos.approvalsRepo.failedChecksOf(b.scope, approval!)).toEqual([]);
+    },
+    markBounced: async () => {
+      expect(await repos.approvalsRepo.markBounced(b.scope, aApprovalId, 'x', new Date())).toBeNull();
     },
     holdExecution: async () => {
       await repos.approvalsRepo.holdExecution(b.scope, aApprovalId, 'Hijacked', new Date());
