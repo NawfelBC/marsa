@@ -160,6 +160,9 @@ export function ApprovalDetail({
               ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`
               : null,
             repeatNotice(approval.evidence.repeatOf),
+            Array.isArray(approval.evidence.otherRoutes) && approval.evidence.otherRoutes.length
+              ? `The email also asks for ${approval.evidence.otherRoutes.join(', ')}: each is its own quote, waiting for a person.`
+              : null,
           ]
             .filter(Boolean)
             .join(' ') || null

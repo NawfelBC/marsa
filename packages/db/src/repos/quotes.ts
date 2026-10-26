@@ -125,6 +125,15 @@ export async function quoteForMessage(scope: TenantDb, messageId: string) {
   return row ?? null;
 }
 
+/** Every quote made from one request (several routes in one email make one quote each). */
+export async function quotesForMessage(scope: TenantDb, messageId: string) {
+  return unwrap(scope)
+    .select({ id: quotes.id, number: quotes.number, status: quotes.status })
+    .from(quotes)
+    .where(tenantWhere(scope, quotes.tenantId, eq(quotes.requestMessageId, messageId)))
+    .orderBy(asc(quotes.createdAt));
+}
+
 /** A new quote for a request (02 §3.6 step 1): its number from the tenant's counter, status `extracting`. */
 export async function createQuote(
   scope: TenantDb,

@@ -1,0 +1,203 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "821572cc9033826154c84c6049842f5fd10ced7d299a1d7821b138296c0562e7",
+  "inputPreview": "{\"attachmentsText\":null,\"bodyText\":\"Hi, pls quote air freight DXB to Frankfurt and DXB to Riyadh, 3 pallets 120x80x100 cm, total 420 kg each, spare parts, ready Thursday. Thanks\",\"channel\":\"email\",\"customer\":{\"name\":\"Al Majid Trading\",\"preferredLanguage\":\"en\"},\"from\":{\"address\":\"hassan@almajidtradin",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "air",
+        "confidence": 0.95,
+        "source": {
+          "quote": "air freight",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": "DXB",
+        "confidence": 1,
+        "source": {
+          "quote": "DXB",
+          "page": null
+        }
+      },
+      "destination": {
+        "value": "Frankfurt and DXB to Riyadh",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Frankfurt and DXB to Riyadh",
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "unknown",
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": 3,
+        "confidence": 1,
+        "source": {
+          "quote": "3 pallets",
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": "pallets",
+        "confidence": 1,
+        "source": {
+          "quote": "pallets",
+          "page": null
+        }
+      },
+      "dimensions": [
+        {
+          "l": {
+            "value": 120,
+            "confidence": 1,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "w": {
+            "value": 80,
+            "confidence": 1,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "h": {
+            "value": 100,
+            "confidence": 1,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "unit": {
+            "value": "cm",
+            "confidence": 1,
+            "source": {
+              "quote": "120x80x100 cm",
+              "page": null
+            }
+          },
+          "qty": {
+            "value": 3,
+            "confidence": 0.9,
+            "source": {
+              "quote": "3 pallets",
+              "page": null
+            }
+          }
+        }
+      ],
+      "grossWeight": {
+        "value": 420,
+        "confidence": 1,
+        "source": {
+          "quote": "420 kg",
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": "kg",
+        "confidence": 1,
+        "source": {
+          "quote": "kg",
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": true,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": "spare parts",
+        "confidence": 1,
+        "source": {
+          "quote": "spare parts",
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "no",
+        "confidence": 0.9,
+        "source": {
+          "quote": "spare parts",
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "no",
+        "confidence": 0.8,
+        "source": {
+          "quote": "spare parts",
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": "2026-10-29",
+        "confidence": 0.9,
+        "source": {
+          "quote": "Thursday",
+          "page": null
+        }
+      },
+      "missingInfo": [],
+      "language": "en",
+      "notes": "The message requests quotes for two distinct destinations: Frankfurt and Riyadh."
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"air\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"air freight\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"DXB\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"DXB\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"Frankfurt and DXB to Riyadh\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"Frankfurt and DXB to Riyadh\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": 3,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"3 pallets\",\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": \"pallets\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"pallets\",\n      \"page\": null\n    }\n  },\n  \"dimensions\": [\n    {\n      \"l\": {\n        \"value\": 120,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"w\": {\n        \"value\": 80,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"h\": {\n        \"value\": 100,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"unit\": {\n        \"value\": \"cm\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"120x80x100 cm\",\n          \"page\": null\n        }\n      },\n      \"qty\": {\n        \"value\": 3,\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"3 pallets\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"grossWeight\": {\n    \"value\": 420,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"420 kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"kg\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"kg\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": true,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": \"spare parts\",\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.8,\n    \"source\": {\n      \"quote\": \"spare parts\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-10-29\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"Thursday\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [],\n  \"language\": \"en\",\n  \"notes\": \"The message requests quotes for two distinct destinations: Frankfurt and Riyadh.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1229,
+    "outputTokens": 1160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T15:03:30.815Z",
+  "latencyMs": 3875,
+  "input": {
+    "attachmentsText": null,
+    "bodyText": "Hi, pls quote air freight DXB to Frankfurt and DXB to Riyadh, 3 pallets 120x80x100 cm, total 420 kg each, spare parts, ready Thursday. Thanks",
+    "channel": "email",
+    "customer": {
+      "name": "Al Majid Trading",
+      "preferredLanguage": "en"
+    },
+    "from": {
+      "address": "hassan@almajidtrading.ae",
+      "name": "Hassan Al Majid"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "Air freight DXB to Frankfurt and DXB to Riyadh"
+  }
+}

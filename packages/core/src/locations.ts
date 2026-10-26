@@ -210,3 +210,49 @@ export function laneDirection(
   if (toUae && !fromUae) return 'import';
   return fromUae ? 'export' : 'cross_trade';
 }
+
+/**
+ * Every route a request names (02 §3.6 edge case 7: several routes in one email): "DXB to Frankfurt and
+ * DXB to Riyadh", "Dubai to Frankfurt and Riyadh", "DXB → FRA, DXB → LHR". Only known places joined by
+ * "to", an arrow or a dash count, so a city merely mentioned is never a route.
+ */
+export function routesIn(text: string, mode: Mode): Array<{ origin: string; destination: string }> {
+  const kinds = KIND_FOR[mode];
+  const lower = text.toLowerCase().normalize('NFKC');
+  const names = PLACES.filter((p) => kinds.includes(p.kind))
+    .sort((a, b) => kinds.indexOf(a.kind) - kinds.indexOf(b.kind))
+    .flatMap((p) => p.names.map((n) => ({ code: p.code, name: n.toLowerCase() })));
+  // Each place mentioned, longest name first where names overlap ("dubai world central" over "dubai").
+  const found: Array<{ start: number; end: number; code: string }> = [];
+  for (const { code, name } of [...names].sort((a, b) => b.name.length - a.name.length)) {
+    const pattern = new RegExp(
+      `(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`,
+      'gu',
+    );
+    for (const m of lower.matchAll(pattern)) {
+      const start = m.index;
+      const end = start + m[0].length;
+      if (!found.some((f) => start < f.end && end > f.start)) found.push({ start, end, code });
+    }
+  }
+  found.sort((a, b) => a.start - b.start);
+  const routes: Array<{ origin: string; destination: string }> = [];
+  const add = (origin: string, destination: string) => {
+    if (origin !== destination && !routes.some((r) => r.origin === origin && r.destination === destination))
+      routes.push({ origin, destination });
+  };
+  let origin: string | null = null;
+  for (let i = 1; i < found.length; i++) {
+    const gap = lower.slice(found[i - 1]!.end, found[i]!.start).trim();
+    if (/^(to|→|->|-|–|till|إلى|الى)$/.test(gap)) {
+      origin = found[i - 1]!.code;
+      add(origin, found[i]!.code);
+    } else if (origin !== null && /^(,|and|&|, and|or|و)$/.test(gap)) {
+      // "to Frankfurt and Riyadh": another destination from the same origin.
+      add(origin, found[i]!.code);
+    } else {
+      origin = null;
+    }
+  }
+  return routes;
+}
