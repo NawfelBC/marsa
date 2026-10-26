@@ -317,6 +317,42 @@ export async function saveTemplate(
   return row!.id;
 }
 
+/** The saved column mappings, newest first, with the carrier's name (Settings › Rate sheets). */
+export async function listTemplates(scope: TenantDb) {
+  return unwrap(scope)
+    .select({
+      id: rateMappingTemplates.id,
+      name: rateMappingTemplates.name,
+      carrierName: organizations.name,
+      createdAt: rateMappingTemplates.createdAt,
+    })
+    .from(rateMappingTemplates)
+    .leftJoin(
+      organizations,
+      and(
+        eq(organizations.id, rateMappingTemplates.carrierId),
+        eq(organizations.tenantId, rateMappingTemplates.tenantId),
+      ),
+    )
+    .where(tenantWhere(scope, rateMappingTemplates.tenantId))
+    .orderBy(desc(rateMappingTemplates.createdAt));
+}
+
+/** A mapping no longer wanted; sheets imported with it keep their rates (the link is cleared). */
+export async function deleteTemplate(scope: TenantDb, id: string): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    await unwrap(tx)
+      .update(rateSheets)
+      .set({ mappingTemplateId: null })
+      .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.mappingTemplateId, id)));
+    const rows = await unwrap(tx)
+      .delete(rateMappingTemplates)
+      .where(tenantWhere(tx, rateMappingTemplates.tenantId, eq(rateMappingTemplates.id, id)))
+      .returning({ id: rateMappingTemplates.id });
+    return rows.length > 0;
+  });
+}
+
 /** Every local charge, by location, mode and direction (02 §2.11 local-charges). */
 export async function listLocalCharges(scope: TenantDb) {
   const rows = await unwrap(scope)

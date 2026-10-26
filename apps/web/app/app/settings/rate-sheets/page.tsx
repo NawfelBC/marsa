@@ -1,11 +1,12 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { localDateString, addDays } from '@marsa/core/time';
 import { organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, EmptyState } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { deleteTemplateAction } from './actions';
 import { ImportWizard } from './forms';
 
 export const metadata: Metadata = { title: 'Rate sheets' };
@@ -16,8 +17,9 @@ const day = (d: string) => DAY.format(new Date(`${d}T00:00:00Z`));
 
 export default async function RateSheetsPage() {
   const { user, scope } = await requireAppUser('/app/settings/rate-sheets');
-  const [sheets, carriers, tenant, now] = await Promise.all([
+  const [sheets, templates, carriers, tenant, now] = await Promise.all([
     pricingRepo.listRateSheets(scope),
+    pricingRepo.listTemplates(scope),
     organizationsRepo.listOrganizations(scope, { kind: 'carrier' }),
     tenantsRepo.getTenant(scope),
     businessNow(scope),
@@ -95,6 +97,56 @@ export default async function RateSheetsPage() {
           </div>
         )}
       </Card>
+      {templates.length > 0 ? (
+        <Card as="section" aria-label="Saved column mappings">
+          <CardHeader
+            title="Saved column mappings"
+            subtitle="A sheet with the same columns is mapped like this next time."
+          />
+          <div className="m-tablewrap" tabIndex={0}>
+            <table className="m-table st-rows">
+              <caption className="m-sr">Saved column mappings</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Mapping</th>
+                  <th scope="col">Carrier</th>
+                  <th scope="col">Saved</th>
+                  <th scope="col">
+                    <span className="m-sr">Actions</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {templates.map((t) => (
+                  <tr key={t.id}>
+                    <td>{t.name}</td>
+                    <td>{t.carrierName ?? 'Several carriers'}</td>
+                    <td>{day(localDateString(t.createdAt, tenant.timezone))}</td>
+                    <td>
+                      {canEdit ? (
+                        <form action={deleteTemplateAction}>
+                          <input type="hidden" name="id" value={t.id} />
+                          {user.operator ? (
+                            <input type="hidden" name="operatorConfirmed" value="true" />
+                          ) : null}
+                          <Button
+                            type="submit"
+                            variant="ghost"
+                            size="sm"
+                            aria-label={`Forget the mapping ${t.name}`}
+                          >
+                            Forget
+                          </Button>
+                        </form>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      ) : null}
       {canEdit ? (
         <Card as="section" aria-label="Import a rate sheet">
           <CardHeader

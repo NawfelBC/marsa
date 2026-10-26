@@ -210,6 +210,11 @@ test.describe('Settings › Pricing (M9)', () => {
     });
     await m.getByRole('button', { name: 'Read the sheet' }).click();
     await expect(m).toContainText('mapping from the saved template “Air rates, November”');
+    // Forgetting the mapping: the next sheet in this format is mapped by hand again.
+    await page.goto('/app/settings/rate-sheets');
+    const mappings = m.getByRole('table', { name: 'Saved column mappings' });
+    await mappings.getByRole('button', { name: 'Forget the mapping Air rates, November' }).click();
+    await expect(m.getByRole('region', { name: 'Saved column mappings' })).toHaveCount(0);
   });
 
   test('change the margins and add a customer rule and a local charge', async ({ page }, info) => {
