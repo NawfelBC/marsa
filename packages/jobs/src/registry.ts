@@ -64,6 +64,8 @@ export const JOBS = {
     crewRoleKey: 'operations_coordinator',
   },
   'approvals.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/5 * * * *', quiet: true },
+  // 02 §2.5.1: a quote request two business hours old, or a chase now within 48 hours, becomes urgent.
+  'approvals.reprioritise': { retryLimit: 1, expireInSeconds: 120, cron: '*/15 * * * *', quiet: true },
   // 02 §3.2: reading a file (an AI outage retries like message.received) and the cross-check after it.
   'document.extract': {
     retryLimit: 5,

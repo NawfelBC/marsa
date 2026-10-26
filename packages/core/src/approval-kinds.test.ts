@@ -5,6 +5,7 @@ import {
   outboundMessages,
   parsePayload,
   payloadDiff,
+  agedPriority,
   priorityFor,
   PAYLOAD_SCHEMAS,
 } from './approval-kinds';
@@ -96,6 +97,20 @@ describe('priorityFor (02 §2.5.1)', () => {
     ['send_followup', {}, 'normal'],
     ['send_email', { checkIn: true }, 'low'],
   ] as const)('%s %j → %s', (kind, ctx, priority) => expect(priorityFor(kind, ctx)).toBe(priority));
+});
+
+describe('agedPriority (02 §2.5.1, B90)', () => {
+  it.each([
+    ['send_quote', 'high', { quoteRequestAgeBusinessMinutes: 121 }, 'urgent'],
+    ['send_quote', 'high', { quoteRequestAgeBusinessMinutes: 120 }, 'high'],
+    ['send_chase', 'normal', { blockingDocumentWithin48h: true }, 'urgent'],
+    ['send_chase', 'normal', { blockingDocumentWithin48h: false }, 'normal'],
+    // Never lowered: an urgent chase stays urgent after the shipment's date moves out.
+    ['send_chase', 'urgent', { blockingDocumentWithin48h: false }, 'urgent'],
+    ['send_email', 'high', { checkIn: true }, 'high'],
+  ] as const)('%s %s %j → %s', (kind, current, ctx, priority) =>
+    expect(agedPriority(kind, current, ctx)).toBe(priority),
+  );
 });
 
 describe('expiresAtFor', () => {

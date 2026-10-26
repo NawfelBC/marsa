@@ -26,8 +26,10 @@ import { approvalExecuteJob, EXECUTE_JOB } from './jobs/approval-execute';
 import {
   approvalsExpireJob,
   approvalsRecoverJob,
+  approvalsReprioritiseJob,
   EXPIRE_JOB,
   RECOVER_JOB,
+  REPRIORITISE_JOB,
 } from './jobs/approvals-housekeeping';
 import { RETENTION_JOB, retentionPurgeJob } from './jobs/retention';
 import { WHATSAPP_INBOUND_JOB, whatsappInboundJob } from './jobs/whatsapp-inbound';
@@ -208,6 +210,12 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[EXPIRE_JOB].retryLimit },
           approvalsExpireJob(housekeeping),
+        );
+        handlers[REPRIORITISE_JOB] = wrapHandler(
+          REPRIORITISE_JOB,
+          runner,
+          { retryLimit: JOBS[REPRIORITISE_JOB].retryLimit, recordSuccess: false },
+          approvalsReprioritiseJob(housekeeping),
         );
         handlers[RECOVER_JOB] = wrapHandler(
           RECOVER_JOB,
