@@ -225,7 +225,7 @@ export function createWorker(options: WorkerOptions): Worker {
           EXPIRE_JOB,
           runner,
           { retryLimit: JOBS[EXPIRE_JOB].retryLimit },
-          approvalsExpireJob(housekeeping),
+          approvalsExpireJob({ ...housekeeping, notifier }),
         );
         handlers[REPRIORITISE_JOB] = wrapHandler(
           REPRIORITISE_JOB,

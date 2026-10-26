@@ -50,6 +50,8 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/invoices/actions.ts#uploadInvoiceAction': app(),
   'app/app/quotes/actions.ts#markWonAction': app('canRecordQuoteOutcome'),
   'app/app/quotes/actions.ts#markLostAction': app('canRecordQuoteOutcome'),
+  // Prices an expired, unsent quote again from its request; the draft still goes to Approvals.
+  'app/app/quotes/actions.ts#repriceAction': app('canRecordQuoteOutcome'),
   'app/app/quotes/actions.ts#newQuoteAction': app(),
   'app/app/quotes/actions.ts#dismissSuggestionAction': app(),
   'app/app/quotes/actions.ts#reviewCheckinAction': app(),

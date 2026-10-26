@@ -339,3 +339,40 @@ export const dismissCheckinAction = tracedAction(
     redirect('/app/quotes/checkins?dismissed=1');
   },
 );
+
+/**
+ * "Re-price with today's rates" (02 §2.5.3): a quote whose approval expired before anyone sent it is
+ * priced again from its request, as the Pricing Officer first did; rates that expired meanwhile lead to
+ * partner rates or a person, as for any request.
+ */
+export const repriceAction = tracedAction(
+  async (_prev: OutcomeState, formData: FormData): Promise<OutcomeState> => {
+    const quoteId = z.uuid().safeParse(formData.get('quoteId'));
+    if (!quoteId.success) return { error: 'This quote no longer exists.' };
+    const r = await recorder(quoteId.data, formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    const quote = await quotesRepo.getQuoteDetail(r.scope, quoteId.data);
+    if (!quote) return { error: 'This quote no longer exists.' };
+    if (quote.status !== 'expired' || quote.sentAt || !quote.requestMessageId)
+      return { error: 'Only a quote that expired before it was sent can be priced again.' };
+    // An email with several routes is priced for its first route; the others are a person's.
+    const [first] = await quotesRepo.quotesForMessage(r.scope, quote.requestMessageId);
+    if (first?.id !== quote.id)
+      return { error: 'This route came from an email with several routes: price it by hand.' };
+    // Back to "pricing" so the job takes it up again; a double click queues one run (singleton key).
+    await quotesRepo.setQuoteStatus(r.scope, quote.id, { status: 'pricing', now: r.now });
+    await writeAudit(r.scope, {
+      action: 'quote.repriced',
+      summary: `${r.user.name} asked the Pricing Officer to price ${quote.number} again`,
+      subjectType: 'quote',
+      subjectId: quote.id,
+    });
+    await queue().send(
+      'quote.price',
+      { messageId: quote.requestMessageId },
+      { singletonKey: `reprice:${quote.id}`, singletonSeconds: 60 },
+    );
+    revalidatePath(`/app/quotes/${quote.id}`);
+    return { error: null, done: 'The Pricing Officer is pricing it again. The draft comes to Approvals.' };
+  },
+);
