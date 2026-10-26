@@ -257,10 +257,13 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
   test('a document opens as a PDF; another tenant’s file is a 404', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318');
-    const href = await main(page)
+    // The row opens the document viewer (02 §2.6); the file itself is behind "Open the file".
+    await main(page)
       .getByRole('region', { name: 'Documents' })
       .getByRole('link', { name: /Bill of Lading/ })
-      .getAttribute('href');
+      .click();
+    await expect(page).toHaveURL(/\/app\/shipments\/KCS-10318\/documents\//);
+    const href = await main(page).getByRole('link', { name: 'Open the file' }).getAttribute('href');
     expect(href).toMatch(/^\/api\/files\/[0-9a-f-]+$/);
     const pdf = await page.request.get(href!);
     expect(pdf.status()).toBe(200);
