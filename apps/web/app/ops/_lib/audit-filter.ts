@@ -30,4 +30,4 @@ export function isOperatorAction(row: { actorType: string; action: string }): bo
   return row.actorType === 'operator' || row.action.startsWith('operator.') || row.action.startsWith('demo.');
 }
 
-export { csvCell } from '@/lib/csv';
+export { csvCell } from '../../../lib/csv';
