@@ -5,6 +5,12 @@ resource "azurerm_container_app_environment" "main" {
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   infrastructure_subnet_id   = azurerm_subnet.apps.id
   tags                       = local.tags
+  # Serverless consumption (billed per use, scales to zero) inside a workload-profiles environment, the
+  # kind Azure creates now; declared so plans show no drift.
+  workload_profile {
+    name                  = "Consumption"
+    workload_profile_type = "Consumption"
+  }
 }
 
 locals {
