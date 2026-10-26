@@ -505,3 +505,14 @@ Format: date · decision · reason · how to reverse.
     - "Export all data" is for the owner and the operator acting as the owner. It is a same-origin POST that streams a zip: every company table as CSV and JSON, without password hashes or connection credentials, plus files up to 250 MB. It is audited as `data.exported`. CSV cells that start with = + - @ are prefixed with `'`.
   - **Setup:** the onboarding checklist (08) has these steps: mail connected, rate sheets, margin rules (02 §3.6 edge case 16 flags "no margin rule"), golden test per hired crew member (not needed for the demo), team signed in, crew Active. Each step's state is computed from data.
   - **Numbers:** typed numbers accept thousands commas ("50,000") and a decimal comma ("1,5").
+- **B80 (2026-10-26, M12 global search).** Search lives in three places:
+  - **`searchRepo.search`** looks up:
+    - shipments by any stored reference (prefix match on the normalised references, so "msku48" or "MSKU 482-1930" find the container), their ref, or the customer;
+    - quotes by number or customer;
+    - supplier invoices by normalised number or supplier;
+    - companies by name, tax number or email domain (an address finds its company);
+    - inbound emails and messages by subject or sender.
+
+    LIKE wildcards are literal, and fewer than two characters searches nothing.
+  - **The top bar's field** is a GET form to `/app/search`, which works without JavaScript. With JavaScript, focusing it or pressing Ctrl K / ⌘K opens a combobox palette: debounced, five results per kind, arrow keys, and Enter opens the selected result or the full results page. Phones get a search button on top-level screens.
+  - **Result links:** only customers open a company page (the customer page). Other companies show without a link.

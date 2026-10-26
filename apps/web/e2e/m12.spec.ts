@@ -286,3 +286,36 @@ test.describe('Settings (M12)', () => {
     expect((await download).suggestedFilename()).toMatch(/^marsa-export-\d{4}-\d{2}-\d{2}\.zip$/);
   });
 });
+
+test.describe('Global search (M12)', () => {
+  test('Ctrl K opens the palette; a shipment reference goes to its page', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the phone uses the search page (next test)');
+    await signedIn(page, DEMO.faisal, '/app');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    const box = dialog.getByRole('combobox');
+    await box.fill('Al Majid');
+    await expect(dialog.getByRole('group', { name: 'Companies' })).toContainText('Al Majid Trading');
+    await box.fill('kcs 10342');
+    await expect(dialog.getByRole('option').first()).toContainText('KCS-10342');
+    await axe(page);
+    await box.press('ArrowDown');
+    await expect(dialog.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    await box.press('Enter');
+    await page.waitForURL('**/app/shipments/KCS-10342');
+  });
+
+  test('the search page groups results and works from the phone', async ({ page }) => {
+    await signedIn(page, DEMO.faisal, '/app');
+    await page.goto('/app/search?q=INV-20931');
+    const m = main(page);
+    await expect(m.getByRole('region', { name: 'Supplier invoices' })).toContainText('INV-20931');
+    await page.goto('/app/search');
+    const field = m.getByRole('searchbox', { name: 'Search' });
+    await field.fill('Q-1194');
+    await field.press('Enter');
+    await expect(m.getByRole('region', { name: 'Quotes' })).toContainText('Q-1194');
+    await noSideScroll(page);
+    await axe(page);
+  });
+});

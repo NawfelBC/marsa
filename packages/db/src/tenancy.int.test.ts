@@ -2232,6 +2232,15 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  searchRepo: {
+    search: async () => {
+      // A's shipment is found by its reference in A only.
+      const ofA = await repos.searchRepo.search(a.scope, aShipmentRef, { limit: 20 });
+      expect(ofA.shipments.some((s) => s.id === aShipmentId)).toBe(true);
+      const ofB = await repos.searchRepo.search(b.scope, aShipmentRef, { limit: 20 });
+      expect(ofB.shipments.some((s) => s.id === aShipmentId)).toBe(false);
+    },
+  },
   exportsRepo: {
     tenantExport: async () => {
       const ofB = await repos.exportsRepo.tenantExport(b.scope);
@@ -4077,6 +4086,7 @@ const TENANT_SCOPED = [
   'knowledgeRepo',
   'crewStatsRepo',
   'exportsRepo',
+  'searchRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
