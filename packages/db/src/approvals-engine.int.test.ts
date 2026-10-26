@@ -5,7 +5,16 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import { approvalExpiryRepo, approvalsRepo as repo } from './repos';
 import { asSystem, unwrap } from './scope';
-import { approvals, auditLog, checks, memoryItems, quotes, tenantCrew } from './schema';
+import {
+  approvals,
+  auditLog,
+  checks,
+  memoryItems,
+  quotes,
+  shipments,
+  supplierInvoices,
+  tenantCrew,
+} from './schema';
 
 // The approvals engine (02 §2.5.3 acceptance criteria): idempotent creation, limits, edits, concurrency,
 // expiry, draft-only mode, the subject lock, rejection reasons and executor claims.
@@ -288,6 +297,32 @@ describe('approveApproval', () => {
     });
   });
 
+  it('a shipment changing after the draft does not stop a chase about it (final review, B90)', async () => {
+    const [sh] = await unwrap(db)
+      .insert(shipments)
+      .values({ tenantId: t.id, ref: `KCS-${newTraceId().slice(-5)}`, mode: 'sea_fcl', direction: 'import' })
+      .returning({ id: shipments.id });
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'shipment_controller',
+        kind: 'send_chase',
+        title: 'Chase: commercial invoice missing',
+        payload: { message: email(), requirementId: crypto.randomUUID() },
+        subjectType: 'shipment',
+        subjectId: sh!.id,
+        idempotencyKey: `send_chase:${newTraceId()}`,
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    // The same scan raises the shipment's flag right after drafting.
+    await unwrap(db)
+      .update(shipments)
+      .set({ statusFlag: 'blocked', updatedAt: new Date(now.getTime() + 60_000) })
+      .where(eq(shipments.id, sh!.id));
+    expect(await decide(id, staff)).toMatchObject({ ok: true, status: 'approved' });
+  });
+
   it('refuses a quote whose rates expired while it waited', async () => {
     const [q] = await unwrap(db)
       .insert(quotes)
@@ -416,6 +451,86 @@ describe('expiry and the full queue', () => {
     expect(await approvalExpiryRepo.expireDueApprovals(asSystem(db), now)).toBeGreaterThanOrEqual(1);
     expect((await repo.getApproval(t.scope, id))!.status).toBe('expired');
     expect(await approvalExpiryRepo.expireDueApprovals(asSystem(db), now)).toBe(0);
+  });
+});
+
+describe('what a closed approval held is let go (final review, B90)', () => {
+  const freshQuote = async () => {
+    const [q] = await unwrap(db)
+      .insert(quotes)
+      .values({ tenantId: t.id, number: `Q-${newTraceId().slice(-6)}`, status: 'pending_approval' })
+      .returning({ id: quotes.id });
+    return q!.id;
+  };
+  const sendQuote = (qid: string) =>
+    repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Quote ready',
+        payload: { quoteId: qid, message: email() },
+        subjectType: 'quote',
+        subjectId: qid,
+        amountMinor: 1000,
+        currency: 'AED',
+        idempotencyKey: `send_quote:${newTraceId()}`,
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+  const quoteStatus = async (qid: string) =>
+    (await unwrap(db).select({ s: quotes.status }).from(quotes).where(eq(quotes.id, qid)))[0]!.s;
+
+  it('a rejected quote goes back to a draft; an expired one becomes expired', async () => {
+    const rejected = await freshQuote();
+    const r = await sendQuote(rejected);
+    await repo.rejectApproval(t.scope, {
+      id: r.id,
+      user: staff,
+      reason: 'other',
+      note: 'customer called',
+      rules: DEFAULT_RULES,
+      now,
+      timeZone: TZ,
+    });
+    expect(await quoteStatus(rejected)).toBe('draft');
+
+    const late = await freshQuote();
+    const e = await sendQuote(late);
+    await unwrap(db)
+      .update(approvals)
+      .set({ expiresAt: new Date(now.getTime() - 1) })
+      .where(eq(approvals.id, e.id));
+    await approvalExpiryRepo.expireDueApprovals(asSystem(db), now, { tenantId: t.id });
+    expect(await quoteStatus(late)).toBe('expired');
+  });
+
+  it("an expired batch's invoices go back to ready to post", async () => {
+    const [inv] = await unwrap(db)
+      .insert(supplierInvoices)
+      .values({ tenantId: t.id, status: 'pending_approval', currency: 'AED' })
+      .returning({ id: supplierInvoices.id });
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'accounts_payable_officer',
+        kind: 'post_supplier_invoice',
+        title: 'Post 1 invoice',
+        payload: { invoiceIds: [inv!.id] },
+        idempotencyKey: `post:${newTraceId()}`,
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    await unwrap(db)
+      .update(approvals)
+      .set({ expiresAt: new Date(now.getTime() - 1) })
+      .where(eq(approvals.id, id));
+    await approvalExpiryRepo.expireDueApprovals(asSystem(db), now, { tenantId: t.id });
+    const [row] = await unwrap(db)
+      .select({ s: supplierInvoices.status })
+      .from(supplierInvoices)
+      .where(eq(supplierInvoices.id, inv!.id));
+    expect(row!.s).toBe('ready_to_post');
   });
 });
 

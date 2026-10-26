@@ -228,6 +228,12 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         return;
       }
       if (mode === 'off') throw new PermanentFailure('This crew member is switched off: nothing was sent');
+      // The operator's kill switch (02 §2.2): nothing external leaves this tenant while it is on.
+      if (
+        EXTERNAL_KINDS.includes(approval.kind) &&
+        (await tenantsRepo.getRules(scope)).operator.outboundKillSwitch
+      )
+        throw new PermanentFailure('Outbound sending is stopped by the operator: nothing was sent');
       if (approval.kind === 'send_payment_reminder') {
         const note = await reminderObsolete(scope, deps, approval.payload, approval.evidence);
         if (note) {

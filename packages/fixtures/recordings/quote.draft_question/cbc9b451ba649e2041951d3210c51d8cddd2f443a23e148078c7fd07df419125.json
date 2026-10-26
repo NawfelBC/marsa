@@ -1,0 +1,39 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "cbc9b451ba649e2041951d3210c51d8cddd2f443a23e148078c7fd07df419125",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"name\":\"Al Majid Trading\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"Can the pallets be stacked?\",\"why\":\"asked by the person approving the quote\"}],\"originalMessageExcerpt\":\"Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100",
+  "response": {
+    "data": {
+      "subject": "Re: Air freight DXB to Frankfurt",
+      "body": "Dear Hassan Al Majid,\n\nThank you for your request. We understand you need air freight from DXB to Frankfurt for 3 pallets.\n\nTo provide the quote, could you please let us know: Can the pallets be stacked?\n\nWe will send the price as soon as we receive these details.\n\nBest regards,\nBahar Freight Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt\",\n  \"body\": \"Dear Hassan Al Majid,\\n\\nThank you for your request. We understand you need air freight from DXB to Frankfurt for 3 pallets.\\n\\nTo provide the quote, could you please let us know: Can the pallets be stacked?\\n\\nWe will send the price as soon as we receive these details.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 675,
+    "outputTokens": 109
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T13:28:45.192Z",
+  "latencyMs": 1119,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Hassan Al Majid",
+      "name": "Al Majid Trading"
+    },
+    "language": "en",
+    "missingInfo": [
+      {
+        "field": "Can the pallets be stacked?",
+        "why": "asked by the person approving the quote"
+      }
+    ],
+    "originalMessageExcerpt": "Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks",
+    "originalSubject": "Air freight DXB to Frankfurt",
+    "requestSummary": "DXB → Frankfurt",
+    "signature": "Bahar Freight Services"
+  }
+}

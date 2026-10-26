@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@marsa/ai';
 import {
   airChargeable,
@@ -318,8 +319,8 @@ export async function priceQuoteRequest(
     return askCustomer(deps, {
       quote,
       message,
-      e,
-      prepared,
+      missing: prepared.missing,
+      summary: [e.mode.value, e.origin.value, e.destination.value].filter(Boolean).join(' '),
       language,
       customerName: customer?.name ?? message.fromName ?? 'the customer',
     });
@@ -789,21 +790,19 @@ async function askCustomer(
   input: {
     quote: QuoteRef;
     message: Message;
-    e: Extraction;
-    prepared: PreparedRequest;
+    missing: Array<{ field: string; why: string }>;
+    summary: string;
     language: 'en' | 'ar';
     customerName: string;
+    /** A person's question on a quote already waiting for approval: the quote keeps its status. */
+    byPerson?: { key: string };
   },
 ): Promise<PricingOutcome> {
   const { scope, rules, now } = deps;
-  const { quote, message, prepared, language } = input;
+  const { quote, message, language, missing, summary } = input;
   const tenant = await tenantsRepo.getTenant(scope);
   const signature = await signatureOf(scope, rules, tenant.name);
   const channel = message.channel === 'whatsapp' ? 'whatsapp' : 'email';
-  const missing = prepared.missing;
-  const summary = [input.e.mode.value, input.e.origin.value, input.e.destination.value]
-    .filter(Boolean)
-    .join(' ');
   const drafted = await callAi(deps.ai, {
     ctx: {
       tenantId: scope.tenantId,
@@ -848,13 +847,15 @@ async function askCustomer(
           '',
           signature,
         ].join('\n');
-  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'draft', now });
+  if (!input.byPerson) await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'draft', now });
   const result = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
     {
       crewRoleKey: 'pricing_officer',
       kind: channel === 'whatsapp' ? 'send_whatsapp' : 'send_email',
-      title: `Ask ${input.customerName} for the missing details`,
+      title: input.byPerson
+        ? `Ask ${input.customerName} about ${quote.number}`
+        : `Ask ${input.customerName} for the missing details`,
       summary: missing.map((m) => m.field).join(', '),
       payload: {
         message:
@@ -885,9 +886,13 @@ async function askCustomer(
       subjectId: quote.id,
       shipmentId: message.shipmentId,
       organizationId: message.organizationId,
-      idempotencyKey: `ask_customer:${quote.id}`,
+      idempotencyKey: input.byPerson
+        ? `ask_customer:${quote.id}:${input.byPerson.key}`
+        : `ask_customer:${quote.id}`,
       aiCallId: drafted.ok ? drafted.aiCallId : null,
-      auditSummary: `Pricing Officer asked for the missing details of ${quote.number}`,
+      auditSummary: input.byPerson
+        ? `Pricing Officer drafted a question to the customer about ${quote.number}`
+        : `Pricing Officer asked for the missing details of ${quote.number}`,
     },
   );
   return { kind: 'asked_customer', quoteId: quote.id, approvalId: result.id };
@@ -935,4 +940,33 @@ function plainReply(input: {
     '',
     input.signature,
   ].join('\n');
+}
+
+/**
+ * "Ask customer" on a quote waiting for approval (02 §2.5.2): the person's question becomes a separate
+ * draft to the customer, written by the AI like the missing-details question and approved like any send.
+ * The quote keeps waiting for its own approval.
+ */
+export async function askCustomerAboutQuote(
+  deps: PricingDeps,
+  input: { quoteId: string; question: string },
+): Promise<{ approvalId: string } | null> {
+  const { scope } = deps;
+  const detail = await quotesRepo.getQuoteDetail(scope, input.quoteId);
+  const messageId = detail?.requestMessageId ?? null;
+  const message = messageId ? await inboxRepo.getForProcessing(scope, messageId) : null;
+  if (!detail || !message) return null;
+  const question = input.question.trim().slice(0, 300);
+  if (!question) return null;
+  const arabic = /\p{Script=Arabic}/u.test(`${message.subject ?? ''} ${message.bodyText ?? ''}`);
+  const outcome = await askCustomer(deps, {
+    quote: { id: detail.id, number: detail.number },
+    message,
+    missing: [{ field: question, why: 'asked by the person approving the quote' }],
+    summary: [detail.originName, detail.destinationName].filter(Boolean).join(' → '),
+    language: arabic ? 'ar' : 'en',
+    customerName: detail.customerName ?? message.fromName ?? 'the customer',
+    byPerson: { key: createHash('sha256').update(question.toLowerCase()).digest('hex').slice(0, 16) },
+  });
+  return outcome.kind === 'asked_customer' ? { approvalId: outcome.approvalId } : null;
 }

@@ -28,6 +28,8 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/approvals/actions.ts#approveAction': app('decider'),
   'app/app/approvals/actions.ts#rejectAction': app('decider'),
   'app/app/approvals/actions.ts#retryAction': app('decider'),
+  // Drafts a question for approval; nothing is sent by it.
+  'app/app/approvals/actions.ts#askCustomerAction': app('decider'),
   'app/app/ask/actions.ts#askAction': app(),
   'app/app/ask/actions.ts#helpfulAction': app(),
   'app/app/checks/[id]/actions.ts#acceptDifferenceAction': app(),

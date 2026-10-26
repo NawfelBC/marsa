@@ -1,12 +1,14 @@
 'use server';
 
 import { REJECT_REASONS } from '@marsa/core/approval-kinds';
+import { askCustomerAboutQuote } from '@marsa/crew';
 import { approvalsRepo, tenantsRepo } from '@marsa/db';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { businessNow } from '@/lib/server';
+import { aiRuntime } from '@/lib/ai';
+import { businessNow, logger, notifier } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 // Decisions (02 §2.5.3). The engine re-checks everything under a row lock; these actions validate the
@@ -136,5 +138,44 @@ export const retryAction = tracedAction(
     }
     await execute(id.data);
     redirect(`/app/approvals/${id.data}`);
+  },
+);
+
+export interface AskState {
+  error: string | null;
+}
+
+const AskInput = z.object({
+  id: z.uuid(),
+  question: z.string().trim().min(3, 'Type the question.').max(300),
+});
+
+/**
+ * "Ask customer" (02 §2.5.2): the question becomes a separate draft to the customer, written by the
+ * Pricing Officer and approved like any send; the quote keeps waiting for its own approval.
+ */
+export const askCustomerAction = tracedAction(
+  async (_prev: AskState, formData: FormData): Promise<AskState> => {
+    const parsed = AskInput.safeParse({ id: formData.get('id'), question: formData.get('question') });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Type the question.' };
+    const d = await decider();
+    const approval = await approvalsRepo.getApproval(d.scope, parsed.data.id);
+    const quoteId = approval?.kind === 'send_quote' ? approval.payload.quoteId : null;
+    if (!approval || approval.status !== 'pending' || typeof quoteId !== 'string')
+      return { error: 'This quote is no longer waiting.' };
+    const asked = await askCustomerAboutQuote(
+      {
+        scope: d.scope,
+        ai: aiRuntime(),
+        notifier: notifier(),
+        rules: d.rules,
+        now: d.now,
+        timeZone: d.timeZone,
+        log: logger(),
+      },
+      { quoteId, question: parsed.data.question },
+    );
+    if (!asked) return { error: 'The customer’s request could not be found to reply to.' };
+    redirect(`/app/approvals/${asked.approvalId}`);
   },
 );

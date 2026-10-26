@@ -612,6 +612,21 @@ describe('approval.execute', () => {
     expect(await outbound(off)).toEqual([]);
   });
 
+  it("the operator's kill switch stops every external send (02 §2.2)", async () => {
+    const t = await tenant({ isDemo: true, demoEmail: true });
+    const id = await approved(t);
+    await rawDb(db)
+      .update(schema.tenants)
+      .set({ settings: { operator: { outboundKillSwitch: true } } })
+      .where(eq(schema.tenants.id, t.id));
+    await execute(job(t, id));
+    expect(await approvalsRepo.getApproval(t.scope, id)).toMatchObject({
+      status: 'failed',
+      executionError: 'Outbound sending is stopped by the operator: nothing was sent',
+    });
+    expect(await outbound(id)).toEqual([]);
+  });
+
   it('a real tenant with a broken Outlook connection never falls back to the demo outbox', async () => {
     const t = await tenant({ isDemo: false, demoEmail: true });
     await rawDb(db)

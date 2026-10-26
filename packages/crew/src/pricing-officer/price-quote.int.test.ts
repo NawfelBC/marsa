@@ -17,7 +17,7 @@ import { DEMO_LOCAL_CHARGES, Q1194_RATES } from '@marsa/fixtures';
 import type { Notifier } from '@marsa/integrations';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { priceQuoteRequest, type PricingDeps } from './price-quote';
+import { askCustomerAboutQuote, priceQuoteRequest, type PricingDeps } from './price-quote';
 import { redraftForRule } from './redraft';
 
 // The Pricing Officer end to end (02 §3.6, 09 §1.5, 10-testing #24–26): Hassan Al Majid's request becomes
@@ -300,6 +300,26 @@ describe('the Pricing Officer (02 §3.6)', () => {
     const after = await approvalsRepo.getApproval(scope, q1194!.approvalId);
     expect((after!.payload.message as { body: string }).body).toBe('Edited by Faisal');
     await memoryRepo.setRuleActive(scope, { id: rule!.id, active: false, now });
+  });
+
+  it('"Ask customer" on the waiting Q-1194: a separate question to Hassan, the quote keeps waiting (02 §2.5.2)', async () => {
+    const quoteId = (await approvalsRepo.getApproval(scope, q1194!.approvalId))!.payload.quoteId as string;
+    const asked = await askCustomerAboutQuote(deps(), { quoteId, question: 'Can the pallets be stacked?' });
+    expect(asked).not.toBeNull();
+    const question = await approvalsRepo.getApproval(scope, asked!.approvalId);
+    expect(question).toMatchObject({
+      kind: 'send_email',
+      status: 'pending',
+      title: expect.stringContaining('about'),
+    });
+    const message = question!.payload.message as { to: Array<{ email: string }>; body: string };
+    expect(message.to[0]!.email).toContain('almajid');
+    expect(message.body.toLowerCase()).toContain('stack');
+    expect((await quotesRepo.getQuoteDetail(scope, quoteId))!.status).toBe('pending_approval');
+    // The same question twice is one draft.
+    expect(
+      (await askCustomerAboutQuote(deps(), { quoteId, question: 'Can the pallets be stacked?' }))!.approvalId,
+    ).toBe(asked!.approvalId);
   });
 
   it('"Quote Oasis in USD": options priced in USD, the approval checked against AED limits', async () => {

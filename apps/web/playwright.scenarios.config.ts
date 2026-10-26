@@ -19,7 +19,7 @@ const ai: Record<string, string> = RECORD
       AI_OFFLINE_LATENCY_FACTOR: '0',
       AI_OFFLINE_MIN_LATENCY_MS: '100',
       // A call with no recording leaves its input here, to compare with the recordings.
-      AI_FIXTURE_MISS_DIR: new URL('./test-results/fixture-misses', import.meta.url).pathname,
+      AI_FIXTURE_MISS_DIR: new URL('./test-results-scenarios/fixture-misses', import.meta.url).pathname,
     };
 const common = {
   APP_ENV: 'test',
@@ -37,6 +37,8 @@ const common = {
 export default defineConfig({
   testDir: './e2e',
   testMatch: /.*\.check\.ts$/,
+  // Its own folder: a main E2E run cleans test-results/ at its start.
+  outputDir: './test-results-scenarios',
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),
@@ -45,6 +47,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
+    // A missing button fails in a minute, not at the end of the test's half hour.
+    actionTimeout: 60_000,
     screenshot: 'only-on-failure',
   },
   projects: [

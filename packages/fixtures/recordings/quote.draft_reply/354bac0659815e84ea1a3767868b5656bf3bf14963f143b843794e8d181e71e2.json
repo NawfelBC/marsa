@@ -1,0 +1,70 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "354bac0659815e84ea1a3767868b5656bf3bf14963f143b843794e8d181e71e2",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"name\":\"Al Majid Trading\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Air freight\",\"Fuel surcharge\",\"Security surcharg",
+  "response": {
+    "data": {
+      "subject": "Re: Air freight DXB to Frankfurt",
+      "body": "Dear Mr. Hassan,\n\nThank you for your request regarding air freight DXB → Frankfurt, 2 × 100 × 120 × 110 cm, 310 kg (440 kg chargeable), auto parts, ready Wed 28 Oct. Our offer is below:\n\nOption A · direct, 1 day: AED 6,167 all-in, 1 day transit.\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents.\nExcludes: Duties and taxes.\n\nOption B · via Doha, 2 days: AED 5,365 all-in, 2 days transit.\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents.\nExcludes: Duties and taxes.\n\nRates are valid until Sat 31 Oct. Rates subject to space and final dimensions.\n\nPlease let us know which option you prefer so we may proceed.\n\nBest regards,\nFaisal Rahman\nKhaleej Cargo Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 1 day", "Option B · via Doha, 2 days"],
+      "notes": "Client rules specify signing the quote from Faisal Rahman; input signature was Sara Thomas."
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nThank you for your request regarding air freight DXB → Frankfurt, 2 × 100 × 120 × 110 cm, 310 kg (440 kg chargeable), auto parts, ready Wed 28 Oct. Our offer is below:\\n\\nOption A · direct, 1 day: AED 6,167 all-in, 1 day transit.\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents.\\nExcludes: Duties and taxes.\\n\\nOption B · via Doha, 2 days: AED 5,365 all-in, 2 days transit.\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents.\\nExcludes: Duties and taxes.\\n\\nRates are valid until Sat 31 Oct. Rates subject to space and final dimensions.\\n\\nPlease let us know which option you prefer so we may proceed.\\n\\nBest regards,\\nFaisal Rahman\\nKhaleej Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Doha, 2 days\"\n  ],\n  \"notes\": \"Client rules specify signing the quote from Faisal Rahman; input signature was Sara Thomas.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1301,
+    "outputTokens": 318,
+    "thinkingTokens": 1324
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T13:25:29.339Z",
+  "latencyMs": 14319,
+  "input": {
+    "assumptions": ["Rates subject to space and final dimensions"],
+    "channel": "email",
+    "customer": {
+      "contactName": "Hassan Al Majid",
+      "name": "Al Majid Trading"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": [
+          "Air freight",
+          "Fuel surcharge",
+          "Security surcharge",
+          "Origin handling and documents"
+        ],
+        "label": "Option A · direct, 1 day",
+        "routing": "direct",
+        "sellTotal": "AED 6,167",
+        "transitDays": "1 day"
+      },
+      {
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": [
+          "Air freight",
+          "Fuel surcharge",
+          "Security surcharge",
+          "Origin handling and documents"
+        ],
+        "label": "Option B · via Doha, 2 days",
+        "routing": "via Doha",
+        "sellTotal": "AED 5,365",
+        "transitDays": "2 days"
+      }
+    ],
+    "originalMessageExcerpt": "Hi, pls quote air DXB to Frankfurt, 2 pallets 100x120x110, 310 kg, auto parts, ready tomorrow",
+    "originalSubject": "Air freight DXB to Frankfurt",
+    "request": "Air freight DXB → Frankfurt, 2 × 100 × 120 × 110 cm, 310 kg (440 kg chargeable), auto parts, ready {{day+1}}",
+    "signature": "Sara Thomas\nKhaleej Cargo Services",
+    "styleRules": ["Write \"all-in\" next to every price"],
+    "tone": "formal",
+    "validUntil": "{{day+4}}"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}
