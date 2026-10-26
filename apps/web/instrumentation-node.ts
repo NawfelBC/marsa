@@ -2,6 +2,7 @@ import { EnvError, loadEnv } from '@marsa/core/env';
 import { acceptTraceId } from '@marsa/core/trace';
 import { createLogger, runWithContext, type Logger } from '@marsa/observability';
 import type { Instrumentation } from 'next';
+import { createEmbeddedWorker } from './lib/embedded-worker';
 
 let log: Logger | undefined;
 
@@ -18,12 +19,36 @@ try {
     { event: 'web.started', version: env.MARSA_VERSION, commit: env.MARSA_COMMIT },
     'Marsa web started',
   );
+  if (env.RUN_WORKER_IN_WEB) startEmbeddedWorker(log);
 } catch (err) {
   if (err instanceof EnvError) {
     process.stderr.write(`${err.message}\n`);
     process.exit(1);
   }
   throw err;
+}
+
+// The demo's single container (RUN_WORKER_IN_WEB): the worker runs beside Next.js and is stopped first
+// when Container Apps scales the replica down. NEXT_MANUAL_SIG_HANDLE=true leaves the signals to us;
+// without it Next.js exits at once and the worker is killed mid-job.
+function startEmbeddedWorker(logger: Logger) {
+  const worker = createEmbeddedWorker({ log: logger });
+  if (!worker.start()) return;
+  if (process.env.NEXT_MANUAL_SIG_HANDLE !== 'true') {
+    logger.warn(
+      { event: 'web.worker_signals' },
+      'RUN_WORKER_IN_WEB without NEXT_MANUAL_SIG_HANDLE=true: the worker cannot stop gracefully',
+    );
+  }
+  let stopping = false;
+  const shutdown = (signal: NodeJS.Signals) => {
+    if (stopping) return;
+    stopping = true;
+    logger.info({ event: 'web.stopping', signal });
+    void worker.stop().finally(() => process.exit(0));
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 type RequestErrorArgs = Parameters<Instrumentation.onRequestError>;

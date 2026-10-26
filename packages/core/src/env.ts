@@ -57,6 +57,11 @@ const EnvSchema = z.object({
   APP_ENV: z.enum(APP_ENVS, { message: `must be one of ${APP_ENVS.join(', ')}` }),
   DATABASE_URL: postgresUrl,
   APP_URL: httpUrl,
+  /**
+   * The marketing site's address (e.g. https://usemarsa.com). Set: the proxy routes by host (the
+   * marketing site on this host and www, the app on APP_URL's host). Unset: one host serves both.
+   */
+  MARKETING_URL: httpUrl.optional(),
   AUTH_SECRET: z.string().min(32, 'must be at least 32 characters'),
   ENCRYPTION_KEY: base64Key32,
 
@@ -125,7 +130,7 @@ const EnvSchema = z.object({
     .string()
     .regex(/^\+\d{8,15}$/, 'must be an international number like +971501234567')
     .optional(),
-  SITE_CONTACT_EMAIL: z.email().default('hello@marsa.ae'),
+  SITE_CONTACT_EMAIL: z.email().default('hello@usemarsa.com'),
   SITE_FOUNDER_PHOTO_URL: httpUrl.optional(),
   OPERATOR_ALERT_WHATSAPP: z.string().optional(),
 
@@ -150,6 +155,11 @@ const EnvSchema = z.object({
   WORKER_HEALTH_PORT: port.default(3001),
   /** false: no scheduled runs (the scenario check, where an hourly scan mid-run would change AI inputs). */
   WORKER_SCHEDULES: bool.default(true),
+  /**
+   * The web server also runs the worker in a child process (the demo's single container, without a
+   * worker app). Jobs and schedules then run only while the web container is awake.
+   */
+  RUN_WORKER_IN_WEB: bool.default(false),
 
   // Injected at build time; optional everywhere.
   MARSA_VERSION: z.string().default('0.0.0'),
@@ -188,7 +198,8 @@ function conditionalIssues(raw: Record<string, string>): EnvIssue[] {
   }
   if (raw.STORAGE_DRIVER === 'azure') require('AZURE_STORAGE_CONNECTION_STRING', 'when STORAGE_DRIVER=azure');
   if (raw.APP_ENV === 'production' || raw.APP_ENV === 'demo') {
-    require('SMTP_HOST', `when APP_ENV=${raw.APP_ENV}`);
+    // A demo may run on the fake mailer (nothing leaves); it still needs a sender for the outbox.
+    if (raw.MAILER_DRIVER !== 'fake') require('SMTP_HOST', `when APP_ENV=${raw.APP_ENV}`);
     require('MAIL_FROM', `when APP_ENV=${raw.APP_ENV}`);
   }
   if (raw.APP_ENV === 'production' && raw.APP_NOW !== undefined) {

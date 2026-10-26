@@ -222,7 +222,7 @@ describe('Graph subscriptions and app tokens', () => {
     );
     const r = await createSubscription(config, {
       mailbox: 'quotes@kcs.ae',
-      notificationUrl: 'https://app.marsa.ae/api/webhooks/graph',
+      notificationUrl: 'https://app.usemarsa.com/api/webhooks/graph',
       clientState: 'secret-state',
       expiresAt: new Date('2026-10-30T05:00:00Z'),
     });
@@ -277,7 +277,7 @@ describe('Graph subscriptions and app tokens', () => {
     const consent = new URL(
       adminConsentUrl({
         clientId: 'app',
-        redirectUri: 'https://app.marsa.ae/cb',
+        redirectUri: 'https://app.usemarsa.com/cb',
         state: 'st',
         directoryId: DIR,
       }),
@@ -285,7 +285,7 @@ describe('Graph subscriptions and app tokens', () => {
     expect(consent.pathname).toBe(`/${DIR}/v2.0/adminconsent`);
     expect(consent.searchParams.get('state')).toBe('st');
     const signIn = new URL(
-      signInUrl({ clientId: 'app', redirectUri: 'https://app.marsa.ae/cb', state: 's', nonce: 'n' }),
+      signInUrl({ clientId: 'app', redirectUri: 'https://app.usemarsa.com/cb', state: 's', nonce: 'n' }),
     );
     expect(signIn.pathname).toBe('/organizations/oauth2/v2.0/authorize');
     expect(signIn.searchParams.get('nonce')).toBe('n');
@@ -319,7 +319,7 @@ describe('Graph subscriptions and app tokens', () => {
       );
       return redeemSignIn(
         { clientId: 'app', clientSecret: 's', authorityBase: 'https://login.test' },
-        { code: 'c', redirectUri: 'https://app.marsa.ae/cb', nonce: 'n-1', now },
+        { code: 'c', redirectUri: 'https://app.usemarsa.com/cb', nonce: 'n-1', now },
       );
     };
 

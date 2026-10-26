@@ -19,7 +19,8 @@ const globalForServices = globalThis as unknown as { __marsaServices?: Services 
 function services(): Services {
   if (!globalForServices.__marsaServices) {
     const e = env();
-    const database = connect(e.DATABASE_URL, { max: 10, applicationName: 'marsa-web' });
+    // Five per replica: the B1ms server's connections are shared with the worker (apps/worker/src/worker.ts).
+    const database = connect(e.DATABASE_URL, { max: 5, applicationName: 'marsa-web' });
     globalForServices.__marsaServices = {
       db: database,
       notifier: createNotifier({ db: database, env: e, log: logger() }),
