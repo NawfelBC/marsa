@@ -108,6 +108,10 @@ export async function callAi<K extends PromptKey>(
     : null;
   const tenantRow = scope ? await tenantsRepo.getTenant(scope) : null;
   const tenantConfig = tenantRow ? parseTenantAiConfig(tenantRow.aiConfig) : {};
+  // A demo tenant's dates are hashed relative to its anchor (D21), even when the caller gives none: the
+  // worker's jobs run without one, and the recordings must match after a reset on another day.
+  const anchor =
+    args.ctx.anchor ?? (scope && tenantRow?.isDemo ? await tenantsRepo.demoAnchorInstant(scope) : null);
   const sleep = runtime.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
   const now = runtime.now();
   let attemptNo = 0;
@@ -281,7 +285,7 @@ export async function callAi<K extends PromptKey>(
             promptKey: args.promptKey,
             promptVersion: prompt.version,
             input,
-            anchor: args.ctx.anchor ?? null,
+            anchor,
           },
         });
         const parsed = def.output.safeParse(result.data);
