@@ -1,7 +1,5 @@
 'use server';
 
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
 import { backToGrowth, showFullPackage } from '@marsa/crew';
 import { anchorFromInstant, CANONICAL_ANCHOR, parseAnchor } from '@marsa/core/anchor';
 import { asOperator, demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
@@ -10,6 +8,7 @@ import { currentTraceId } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { aiRuntime } from '@/lib/ai';
+import { fixtureFile } from '@/lib/fixture-files';
 import { tracedAction } from '@/lib/request-context';
 import { clock, db, env, logger, notifier, storage } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
@@ -32,21 +31,10 @@ async function demoScope(tenantId: unknown) {
   return tenant ? forTenant(db(), systemContext(tenant.id, currentTraceId())) : null;
 }
 
-/** The committed tender file, found from the working directory upwards (as recordings are). */
+/** The committed tender file the Full switch prices. */
 function tenderFile(): { filename: string; bytes: Uint8Array } | null {
-  let dir = process.cwd();
-  for (let i = 0; i < 8; i++) {
-    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) {
-      const path = join(dir, 'packages', 'fixtures', 'committed', 'tenders', AL_FAJR_TENDER.filename);
-      return existsSync(path)
-        ? { filename: AL_FAJR_TENDER.filename, bytes: new Uint8Array(readFileSync(path)) }
-        : null;
-    }
-    const parent = dirname(dir);
-    if (parent === dir) break;
-    dir = parent;
-  }
-  return null;
+  const bytes = fixtureFile(`tenders/${AL_FAJR_TENDER.filename}`);
+  return bytes ? { filename: AL_FAJR_TENDER.filename, bytes } : null;
 }
 
 export const showFullPackageAction = tracedAction(

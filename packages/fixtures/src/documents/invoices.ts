@@ -551,3 +551,27 @@ export function invoiceExtractionOf(d: SupplierInvoiceDoc, pageText: string) {
     notes: null,
   };
 }
+
+/** Demo scenario 2 (09 §3.3): Gulf Line Haulage's next invoice, printed AED 450 above its lines and VAT. */
+export const SCENARIO_INVOICES = {
+  inv20977: invoice({
+    id: 'inv-20977',
+    layout: 0,
+    language: 'en',
+    documentKind: 'invoice',
+    supplier: DEMO_SUPPLIERS.gulf_line,
+    invoiceNumber: 'INV-20977',
+    invoiceDate: '2026-10-27',
+    dueDate: '2026-11-27',
+    currency: 'AED',
+    lines: [
+      line('Haulage Jebel Ali → Dubai Investments Park', 1, 1_350, 5),
+      line('Waiting time at port', 3, 150, 5, 'h'),
+      line('Port gate pass', 1, 85, 5),
+    ],
+    // Lines 1,885.00 + VAT 94.25 = 1,979.25, but the invoice says 2,429.25.
+    total: 2_429.25,
+    references: [{ kind: 'job_ref', value: 'KCS-10291' }],
+    bankDetails: true,
+  }),
+};

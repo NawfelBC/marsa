@@ -10,3 +10,4 @@ export { QUOTE_HISTORY } from './demo/quote-history';
 export * from './demo/pricing';
 export * from './demo/tender';
 export { KNOWLEDGE_SOURCES, type KnowledgeSourceSeed } from './demo/knowledge';
+export * from './demo/scenarios';

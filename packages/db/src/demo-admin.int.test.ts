@@ -3,9 +3,9 @@ import { newTraceId } from '@marsa/core/trace';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
-import { demoAdminRepo, tenantsRepo } from './repos';
+import { demoAdminRepo, opsRepo, tenantsRepo } from './repos';
 import { asOperator, unwrap } from './scope';
-import { auditLog, briefs, quotes } from './schema';
+import { auditLog, briefs, connections, jobEvents, messages, quotes } from './schema';
 
 // "Make it today" (09 §3.2): the demo tenant's timestamps move by the exact gap and its dates by whole
 // days, its audit trail too, the demo clock returns to real time, and nothing else can be moved.
@@ -107,5 +107,87 @@ describe('demo dates moved to today', () => {
       }),
     );
     expect(error).toContain('append-only');
+  });
+});
+
+describe('demo scenario runs (09 §3.3)', () => {
+  it('reads the clicks and what the crew did on their traces, for one tenant only', async () => {
+    const t = await createTestTenant(db, { name: 'Scenario Demo', isDemo: true });
+    const other = await createTestTenant(db, { name: 'Other Demo', isDemo: true });
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const trace = newTraceId();
+    const op = asOperator(db, { userId: operator.id, role: 'operator' }, trace);
+    const d = unwrap(db);
+    const [c] = await d
+      .insert(connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Demo mail' })
+      .returning({ id: connections.id });
+    const [m] = await d
+      .insert(messages)
+      .values({
+        tenantId: t.id,
+        connectionId: c!.id,
+        channel: 'email',
+        direction: 'inbound',
+        externalId: 'demo-scenario:x',
+      })
+      .returning({ id: messages.id });
+    await opsRepo.writeOperatorAudit(op, {
+      tenantId: t.id,
+      action: 'demo.scenario',
+      summary: 'ran scenario 1',
+      details: { key: 'quote_request', runId: 'run-1', step: 1, messageId: m!.id },
+    });
+    // A malformed row (no run id) is skipped, and another tenant's rows never show.
+    await opsRepo.writeOperatorAudit(op, {
+      tenantId: t.id,
+      action: 'demo.scenario',
+      summary: 'x',
+      details: {},
+    });
+    await opsRepo.writeOperatorAudit(op, {
+      tenantId: other.id,
+      action: 'demo.scenario',
+      summary: 'other',
+      details: { key: 'quote_request', runId: 'run-other', step: 1 },
+    });
+    await d.insert(auditLog).values([
+      { tenantId: t.id, actorType: 'crew', action: 'quote.drafted', summary: 'drafted', traceId: trace },
+      { tenantId: other.id, actorType: 'crew', action: 'invoice.checked', summary: 'x', traceId: trace },
+    ]);
+    await d.insert(jobEvents).values([
+      {
+        tenantId: t.id,
+        jobName: 'quote.price',
+        jobId: 'j1',
+        status: 'failed',
+        error: 'boom',
+        traceId: trace,
+      },
+      { tenantId: t.id, jobName: 'quote.price', jobId: 'j1', status: 'retrying', traceId: trace },
+    ]);
+
+    const runs = await demoAdminRepo.scenarioRuns(op, t.id);
+    expect(runs).toEqual([
+      expect.objectContaining({
+        runId: 'run-1',
+        key: 'quote_request',
+        step: 1,
+        traceId: trace,
+        messageId: m!.id,
+      }),
+    ]);
+    const progress = await demoAdminRepo.scenarioProgress(op, t.id, {
+      traceIds: [trace],
+      messageIds: [m!.id],
+    });
+    expect(progress.actions.map((a) => a.action)).toEqual(['quote.drafted']);
+    expect(progress.failures).toEqual([expect.objectContaining({ jobName: 'quote.price', error: 'boom' })]);
+    expect(progress.messages).toEqual([{ id: m!.id, status: 'new' }]);
+    expect(await demoAdminRepo.scenarioProgress(op, t.id, { traceIds: [], messageIds: [] })).toEqual({
+      actions: [],
+      failures: [],
+      messages: [],
+    });
   });
 });

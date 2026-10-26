@@ -12,7 +12,8 @@
     "test": "vitest run --passWithNoTests",
     "generate": "tsx scripts/generate.ts && prettier --write golden --log-level warn",
     "documents": "tsx scripts/documents.ts && prettier --write golden committed --log-level warn",
-    "tenders": "tsx scripts/tenders.ts"
+    "tenders": "tsx scripts/tenders.ts",
+    "scenarios": "tsx scripts/scenarios.ts"
   },
   "dependencies": {
     "@marsa/core": "workspace:*"
