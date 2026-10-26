@@ -10,7 +10,7 @@ import {
 } from '@marsa/core/concierge';
 import { displayOrganizationName } from '@marsa/core/names';
 import { extractReferences } from '@marsa/core/ref-extract';
-import type { Rules } from '@marsa/core/rules';
+import { policyOn, type PolicyKey, type Rules } from '@marsa/core/rules';
 import {
   conciergeRepo,
   inboxRepo,
@@ -25,13 +25,14 @@ import type { Logger } from '@marsa/observability';
 import { quoteNumbersIn } from '../sales-coordinator/replies';
 import { proposeApproval } from '../shared/propose';
 import { copyReply, mediaReply } from './copies';
-import { shipmentFacts } from './facts';
+import { shipmentFacts, statusReply } from './facts';
 
 // The Customer Service Officer on WhatsApp (02 §3.9): the sender is identified by number, a burst of
 // messages is answered once, the AI understands and words (`concierge.reply`) from facts code built from
 // the sender's own shipments only, and code decides who answers. Every reply is a `send_whatsapp`
-// approval (D7, the auto-reply policies are locked off in v1); a person takes over complaints, requests
-// for a person, unknown numbers asking about shipments and anything out of scope. "Stop" stops.
+// approval (D7); only when the operator unlocked the status policy does a status answer about one of a
+// verified contact's own shipments go out by itself, in code's words. A person takes over complaints,
+// requests for a person, unknown numbers asking about shipments and anything out of scope. "Stop" stops.
 
 export interface ConciergeDeps {
   scope: TenantDb;
@@ -48,6 +49,8 @@ export interface ConciergeDeps {
   log?: Logger;
   /** Queues the Pricing Officer for a price request. */
   send?: (job: 'quote.price' | 'quotes.reply_received', payload: Record<string, unknown>) => Promise<void>;
+  /** Queues the executor for a reply a policy approved (see proposeApproval). */
+  execute?: (approvalId: string) => Promise<void>;
 }
 
 export type ConciergeOutcome =
@@ -297,6 +300,29 @@ export async function answerWhatsApp(
         };
     }
   }
+  // The status policy (02 §2.5.3, §3.9 step 5): a status question from a verified contact about exactly
+  // one of their own shipments is answered from code's template, with no model words, and sent by itself.
+  let policy: PolicyKey | null = null;
+  if (
+    read.ok &&
+    read.data.intent === 'shipment_status' &&
+    decision.route === 'draft' &&
+    sender &&
+    media.length === 0 &&
+    policyOn(rules, 'concierge.autoReplyStatus')
+  ) {
+    const mine = [...new Set(named.map(refKey))].filter((r) => ownRefs.some((o) => refKey(o) === r));
+    const target =
+      mine.length === 1
+        ? shipments.find((s) => refKey(s.ref) === mine[0])
+        : mine.length === 0 && shipments.length === 1
+          ? shipments[0]
+          : undefined;
+    if (target) {
+      reply = statusReply(shipmentFacts(target, language, deps.timeZone), language);
+      policy = 'concierge.autoReplyStatus';
+    }
+  }
   return draftReply(deps, {
     message,
     pending,
@@ -305,6 +331,7 @@ export async function answerWhatsApp(
     language,
     decision,
     reply,
+    policy,
     attachments,
     read: read.ok ? { aiCallId: read.aiCallId, intent: read.data.intent } : null,
     ownRefs,
@@ -362,6 +389,7 @@ async function draftReply(
     language: 'en' | 'ar';
     decision: Decision;
     reply: string;
+    policy?: PolicyKey | null;
     attachments: Array<{ fileId: string; filename: string }>;
     read: { aiCallId: string; intent: string } | null;
     ownRefs: string[];
@@ -373,10 +401,18 @@ async function draftReply(
   const { message, pending, sender, phone, language, decision, reply, read, ownRefs } = input;
   const who = sender ? `${sender.contactName} (${displayOrganizationName(sender.organizationName)})` : phone;
   const result = await proposeApproval(
-    { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+    {
+      scope,
+      notifier: deps.notifier,
+      rules,
+      now,
+      ...(deps.log ? { log: deps.log } : {}),
+      ...(deps.execute ? { execute: deps.execute } : {}),
+    },
     {
       crewRoleKey: 'customer_service_officer',
       kind: 'send_whatsapp',
+      policy: input.policy ?? null,
       title:
         decision.route === 'handover'
           ? `WhatsApp: ${who} needs a person`

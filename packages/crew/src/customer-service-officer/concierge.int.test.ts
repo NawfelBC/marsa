@@ -431,4 +431,49 @@ describe('the Customer Service Officer (02 §3.9)', () => {
     expect(outcome.kind).toBe('handover');
     expect(queued).toContain('quotes.reply_received');
   });
+
+  it('the status policy, unlocked and on: a known contact’s status question about their shipment is sent in code’s words', async () => {
+    const [horizon] = await rawDb(db)
+      .select({ id: schema.organizations.id })
+      .from(schema.organizations)
+      .where(and(eq(schema.organizations.tenantId, t.id), eq(schema.organizations.name, 'Horizon Foods')));
+    await rawDb(db)
+      .insert(schema.contacts)
+      .values({
+        tenantId: t.id,
+        organizationId: horizon!.id,
+        name: 'Rui Alves',
+        whatsappPhone: '+971501116677',
+      });
+    const id = await whatsapp('+971501116677', 'Good morning, any update on KCS-10301?');
+    const executed: string[] = [];
+    const policyRules: Rules = {
+      ...rules,
+      approvals: {
+        ...rules.approvals,
+        policies: {
+          ...rules.approvals.policies,
+          allowPolicyApprovals: true,
+          'concierge.autoReplyStatus': true,
+        },
+      },
+    };
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'customer_service_officer', enabled: true, mode: 'normal' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { mode: 'normal' },
+      });
+    const outcome = await answerWhatsApp(
+      { ...deps(), rules: policyRules, execute: async (approvalId) => void executed.push(approvalId) },
+      { messageId: id },
+    );
+    expect(outcome.kind).toBe('drafted');
+    if (outcome.kind !== 'drafted') return;
+    expect(executed).toEqual([outcome.approvalId]);
+    const { approval, message } = await approvalOf(outcome.approvalId);
+    expect(approval).toMatchObject({ status: 'approved', decisionNote: 'policy:concierge.autoReplyStatus' });
+    expect(message.body).toBe('KCS-10301 (Santos → Jebel Ali): in transit. ETA Monday 2 November.');
+  });
 });

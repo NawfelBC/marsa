@@ -98,13 +98,14 @@ export function ApprovalsForm({
                 label="Allow policy approvals"
                 defaultChecked={on('policies.allowPolicyApprovals', p.allowPolicyApprovals)}
               />
+              {p.allowPolicyApprovals ? <input type="hidden" name="policies.editable" value="on" /> : null}
             </Row>
           ) : null}
           <Row
             title="Document chases to shippers and partners"
             desc={
               p.autoSendRoutineChases
-                ? 'Routine chases go out by policy'
+                ? 'First chases to people on file go out by policy'
                 : 'Turn off to let the Shipment Controller send routine chases itself'
             }
           >
@@ -120,7 +121,7 @@ export function ApprovalsForm({
             title="Post invoices that pass every check without review"
             desc={
               p.autoPostCleanInvoices
-                ? 'On: clean invoices post by policy'
+                ? 'On: a clean batch within the staff limit posts by policy'
                 : 'Off: accounts team approves each batch'
             }
           >
@@ -134,7 +135,11 @@ export function ApprovalsForm({
           </Row>
           <Row
             title="WhatsApp status replies without review"
-            desc={policyLocked ? LOCKED : 'Shipment status answers go out on their own'}
+            desc={
+              policyLocked
+                ? LOCKED
+                : 'Status answers to known contacts about their own shipment, in fixed wording'
+            }
           >
             <Switch
               name="policies.concierge.autoReplyStatus"
@@ -146,14 +151,14 @@ export function ApprovalsForm({
           </Row>
           <Row
             title="Instant WhatsApp prices on regular routes"
-            desc={policyLocked ? LOCKED : 'Prices from your rates, sent without review'}
+            desc={policyLocked ? LOCKED : 'Not available in this version'}
           >
             <Switch
               name="policies.concierge.instantPrices"
               label="Instant WhatsApp prices on regular routes"
               defaultChecked={on('policies.concierge.instantPrices', p.instantPrices)}
-              disabled={policyLocked || !p.allowPolicyApprovals}
-              disabledReason={policyReason}
+              disabled
+              disabledReason={policyLocked ? LOCKED : 'Not available in this version'}
             />
           </Row>
 

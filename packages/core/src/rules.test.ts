@@ -6,6 +6,7 @@ import {
   diffSettings,
   isOperatorOnlyPath,
   parseRules,
+  policyOn,
   TASK_ACTIONS,
 } from './rules';
 
@@ -105,6 +106,17 @@ describe('RulesSchema defaults (02 §2.2)', () => {
       approvals: { policies: { allowPolicyApprovals: true, autoPostCleanInvoices: true } },
     });
     expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(policyOn(result.rules, 'autoPostCleanInvoices')).toBe(true);
+    expect(policyOn(result.rules, 'autoSendRoutineChases')).toBe(false);
+    expect(policyOn(DEFAULT_RULES, 'autoPostCleanInvoices')).toBe(false);
+  });
+
+  it('instant prices stay locked in this version (B90: no owner-approved lanes yet)', () => {
+    const result = parseRules({
+      approvals: { policies: { allowPolicyApprovals: true, 'concierge.instantPrices': true } },
+    });
+    expect(result.ok).toBe(false);
   });
 });
 

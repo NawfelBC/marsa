@@ -7,6 +7,7 @@ import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
+import { policyExecute } from './policy-execute';
 import { sendInContext } from './quotes';
 
 // The Customer Service Officer's queue (02 §3.9): `concierge.reply` drafts the answer to a customer's
@@ -58,6 +59,7 @@ export function conciergeReplyJob(deps: ConciergeJobDeps) {
         jobId: job.id,
         log: deps.log,
         ...(deps.send ? { send: sendInContext(deps.send, data) } : {}),
+        ...policyExecute(deps.send, scope),
       },
       { messageId: data.messageId },
     );

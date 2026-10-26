@@ -30,12 +30,14 @@ const PRIMARY: Partial<Record<string, string>> = {
 
 function statusText(detail: Detail, timeZone: string): string | null {
   const a = detail.approval;
+  // Approved by a policy the operator unlocked, not by a person (02 §2.5.3).
+  const byPolicy = a.decisionNote?.startsWith('policy:') ? ' by policy' : '';
   switch (a.status) {
     case 'approved':
     case 'executing':
-      return 'Sending…';
+      return `Sending${byPolicy}…`;
     case 'executed':
-      return a.executedAt ? `Sent ${clockTime(a.executedAt, timeZone)}` : 'Sent';
+      return a.executedAt ? `Sent${byPolicy} ${clockTime(a.executedAt, timeZone)}` : `Sent${byPolicy}`;
     case 'copied':
       return 'Copied · nothing was sent (draft-only mode)';
     case 'rejected':

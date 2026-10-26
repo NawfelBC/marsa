@@ -3809,6 +3809,11 @@ const CASES: Record<string, Record<string, Case>> = {
     markBounced: async () => {
       expect(await repos.approvalsRepo.markBounced(b.scope, aApprovalId, 'x', new Date())).toBeNull();
     },
+    policyHistory: async () => {
+      expect(await repos.approvalsRepo.policyHistory(b.scope, new Date(0))).not.toContainEqual(
+        expect.objectContaining({ id: aApprovalId }),
+      );
+    },
     agingCandidates: async () => {
       const { quotes, chases } = await repos.approvalsRepo.agingCandidates(b.scope);
       expect([...quotes, ...chases].map((r) => r.id)).not.toContain(aApprovalId);

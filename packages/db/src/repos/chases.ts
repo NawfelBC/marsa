@@ -152,6 +152,8 @@ export interface ChaseContact {
   whatsapp: string | null;
   name: string | null;
   contactId: string | null;
+  /** The chase goes to a person on file at their own address (the routine-chase policy needs it). */
+  knownRecipient: boolean;
   organizationId: string;
   organizationName: string;
   language: 'en' | 'ar';
@@ -229,6 +231,9 @@ export async function chaseContact(
     whatsapp,
     name: person ? (person.salutation ?? person.name) : null,
     contactId: person?.id ?? null,
+    knownRecipient:
+      person !== null &&
+      (email ? person.email?.toLowerCase() === email.toLowerCase() : person.whatsappPhone === whatsapp),
     organizationId: org.id,
     organizationName: org.name,
     language: org.language === 'ar' ? 'ar' : 'en',

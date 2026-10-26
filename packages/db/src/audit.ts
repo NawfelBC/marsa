@@ -14,13 +14,15 @@ export interface AuditEntry {
   aiCallId?: string | null;
   /** Also shown in "Live crew activity" (B32). */
   feed?: boolean;
+  /** A decision no person or crew member made (a policy approval, 02 §2.5.3): recorded as the system. */
+  asSystem?: boolean;
 }
 
 /** Writes one audit row as the scope's actor. Operators acting as a client user are recorded as operators. */
 export async function writeAudit(scope: TenantDb, entry: AuditEntry): Promise<string> {
   const { actor } = scope.ctx;
   const impersonating = Boolean(actor.operatorId);
-  const actorType: AuditActorType = impersonating ? 'operator' : actor.type;
+  const actorType: AuditActorType = impersonating ? 'operator' : entry.asSystem ? 'system' : actor.type;
   const details = impersonating
     ? { ...entry.details, impersonatedUserId: actor.userId }
     : (entry.details ?? {});

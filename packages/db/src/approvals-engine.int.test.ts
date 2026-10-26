@@ -4,7 +4,7 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
 import { approvalExpiryRepo, approvalsRepo as repo } from './repos';
-import { asSystem, unwrap } from './scope';
+import { asSystem, forTenant, systemContext, unwrap } from './scope';
 import {
   approvals,
   auditLog,
@@ -376,6 +376,60 @@ describe('approveApproval', () => {
       await repo.approveApproval(other.scope, { id, user: owner, rules: DEFAULT_RULES, now, timeZone: TZ }),
     ).toMatchObject({ ok: true, status: 'copied' });
     expect(await repo.claimForExecution(other.scope, id, now)).toBeNull();
+  });
+});
+
+describe('policy approvals (02 §2.5.3)', () => {
+  async function chase(scope: TestTenant['scope'], policy: 'autoSendRoutineChases' | null) {
+    return repo.createApproval(
+      scope,
+      {
+        crewRoleKey: 'shipment_controller',
+        kind: 'send_email',
+        title: 'Chase: packing list missing',
+        payload: { message: email('Dear Hassan, could you send the packing list?') },
+        idempotencyKey: newTraceId(),
+        policy,
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+  }
+  const crewMode = (tenantId: string, mode: 'normal' | 'draft_only') =>
+    unwrap(db)
+      .insert(tenantCrew)
+      .values({ tenantId, roleKey: 'shipment_controller', enabled: true, mode })
+      .onConflictDoUpdate({ target: [tenantCrew.tenantId, tenantCrew.roleKey], set: { mode } });
+
+  it('a draft a policy covers is born approved by nobody, noted "policy:<name>", and the executor can claim it', async () => {
+    const other = await createTestTenant(db);
+    await crewMode(other.id, 'normal');
+    // The crew drafts as the system: the audit shows a policy decision, not a person's.
+    const crew = forTenant(db, systemContext(other.id, newTraceId(), 'shipment_controller'));
+    const { id, byPolicy } = await chase(crew, 'autoSendRoutineChases');
+    expect(byPolicy).toBe('autoSendRoutineChases');
+    expect(await repo.getApproval(other.scope, id)).toMatchObject({
+      status: 'approved',
+      decidedBy: null,
+      decisionNote: 'policy:autoSendRoutineChases',
+    });
+    const audits = await unwrap(db)
+      .select({ action: auditLog.action, actorType: auditLog.actorType })
+      .from(auditLog)
+      .where(and(eq(auditLog.tenantId, other.id), eq(auditLog.subjectId, id)));
+    expect(audits).toContainEqual({ action: 'approval.approved', actorType: 'system' });
+    expect(
+      (await repo.policyHistory(other.scope, new Date(now.getTime() - 60_000))).map((a) => a.id),
+    ).toEqual([id]);
+    expect(await repo.claimForExecution(other.scope, id, now)).not.toBeNull();
+  });
+
+  it('a crew member in draft-only mode never sends: the policy is ignored and a person decides', async () => {
+    const other = await createTestTenant(db);
+    await crewMode(other.id, 'draft_only');
+    const { id, byPolicy } = await chase(other.scope, 'autoSendRoutineChases');
+    expect(byPolicy).toBeNull();
+    expect(await repo.getApproval(other.scope, id)).toMatchObject({ status: 'pending', decisionNote: null });
+    expect(await repo.policyHistory(other.scope, new Date(now.getTime() - 60_000))).toEqual([]);
   });
 });
 

@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto';
+import { requiredRoleFor } from '@marsa/core/approvals';
 import { formatMoney } from '@marsa/core/format';
 import { toBase } from '@marsa/core/invoices';
+import { policyOn } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { supplierInvoicesRepo } from '@marsa/db';
 import { proposeApproval } from '../shared/propose';
@@ -8,7 +10,8 @@ import type { PayablesDeps } from './process-invoice';
 
 // The day's batch of clean invoices (02 §2.5.1, D8): every invoice whose checks all passed goes into one
 // `post_supplier_invoice` approval at `invoices.invoiceBatchTime`, so the queue shows one item, not
-// fourteen. A person may remove invoices before approving. Flagged invoices always have their own.
+// fourteen. A person may remove invoices before approving. Flagged invoices always have their own. With
+// the clean-invoice policy unlocked (02 §2.5.3), a batch within the staff limit is posted without a person.
 
 export async function prepareBatch(
   deps: PayablesDeps,
@@ -21,6 +24,8 @@ export async function prepareBatch(
   const totalMinor = ready.reduce((s, i) => s + toBase(Number(i.totalMinor ?? 0), i.currency, fx), 0);
   const day = localDateString(deps.now, input.timeZone);
   const ids = ready.map((i) => i.id);
+  const withinStaffLimit =
+    requiredRoleFor({ kind: 'post_supplier_invoice', amountMinor: totalMinor }, deps.rules) === 'staff';
   try {
     const result = await proposeApproval(
       {
@@ -29,10 +34,13 @@ export async function prepareBatch(
         rules: deps.rules,
         now: deps.now,
         ...(deps.log ? { log: deps.log } : {}),
+        ...(deps.execute ? { execute: deps.execute } : {}),
       },
       {
         crewRoleKey: 'accounts_payable_officer',
         kind: 'post_supplier_invoice',
+        policy:
+          withinStaffLimit && policyOn(deps.rules, 'autoPostCleanInvoices') ? 'autoPostCleanInvoices' : null,
         title: `All checks passed · ready to post ${ready.length} invoice${ready.length === 1 ? '' : 's'}`,
         summary: `${formatMoney(totalMinor, fx.base)} in total`,
         payload: { invoiceIds: ids },

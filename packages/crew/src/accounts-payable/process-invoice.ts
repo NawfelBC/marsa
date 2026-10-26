@@ -45,6 +45,8 @@ export interface PayablesDeps {
   anchor?: Date | null;
   jobId?: string;
   log?: Logger;
+  /** Queues the executor for a batch a policy approved (see proposeApproval). */
+  execute?: (approvalId: string) => Promise<void>;
 }
 
 export type InvoiceOutcome =

@@ -22,6 +22,7 @@ const EXPIRY_FIELDS = {
 } as const;
 const POLICY_FIELDS = [
   'policies.allowPolicyApprovals',
+  'policies.editable',
   'policies.chasesReviewed',
   'policies.autoPostCleanInvoices',
   'policies.concierge.autoReplyStatus',
@@ -57,6 +58,8 @@ export const saveApprovalsAction = tracedAction(
           ]),
         );
         const on = (k: string) => v[k] === 'on';
+        const allow = on('policies.allowPolicyApprovals');
+        const editable = allow && on('policies.editable');
         return {
           patch: {
             approvals: {
@@ -71,13 +74,16 @@ export const saveApprovalsAction = tracedAction(
               // Policies are the operator's (§2.5.3): a client's form does not send them.
               ...(operator
                 ? {
+                    // A disabled switch is not sent: policies change only when their switches could be
+                    // used (the operator had already allowed policies), and never stay on without it.
                     policies: {
-                      allowPolicyApprovals: on('policies.allowPolicyApprovals'),
+                      allowPolicyApprovals: allow,
                       // "Document chases …" on means a person reviews them: the policy is the opposite.
-                      autoSendRoutineChases: !on('policies.chasesReviewed'),
-                      autoPostCleanInvoices: on('policies.autoPostCleanInvoices'),
-                      'concierge.autoReplyStatus': on('policies.concierge.autoReplyStatus'),
-                      'concierge.instantPrices': on('policies.concierge.instantPrices'),
+                      autoSendRoutineChases: editable && !on('policies.chasesReviewed'),
+                      autoPostCleanInvoices: editable && on('policies.autoPostCleanInvoices'),
+                      'concierge.autoReplyStatus': editable && on('policies.concierge.autoReplyStatus'),
+                      // Not available in this version (B90).
+                      'concierge.instantPrices': false,
                     },
                   }
                 : {}),

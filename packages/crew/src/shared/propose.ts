@@ -6,7 +6,8 @@ import type { Logger } from '@marsa/observability';
 
 // How every crew member hands a draft to people (02 §2.5): one approval per natural key, and an in-app
 // notification to the people of its department who may decide it. Nothing is sent from here; the
-// approval executor sends once a person approves.
+// approval executor sends once a person approves, or once a policy the operator unlocked approves a
+// routine draft (02 §2.5.3).
 
 export interface ProposeDeps {
   scope: TenantDb;
@@ -14,14 +15,23 @@ export interface ProposeDeps {
   rules: Rules;
   now: Date;
   log?: Logger;
+  /**
+   * Queues the executor for a draft a policy approved. Without it the recovery job picks the approval up
+   * within about 20 minutes (it re-queues approved approvals left without a job).
+   */
+  execute?: (approvalId: string) => Promise<void>;
 }
 
 export async function proposeApproval(
   deps: ProposeDeps,
   input: ApprovalsRepo.CreateApprovalInput,
-): Promise<{ id: string; created: boolean; notified: string[] }> {
+): Promise<{ id: string; created: boolean; notified: string[]; byPolicy?: string | null }> {
   const result = await approvalsRepo.createApproval(deps.scope, input, { rules: deps.rules, now: deps.now });
   if (!result.created) return { ...result, notified: [] };
+  if (result.byPolicy) {
+    await deps.execute?.(result.id);
+    return { ...result, notified: [] };
+  }
   const approval = await approvalsRepo.getApproval(deps.scope, result.id);
   const team = await usersRepo.listUsers(deps.scope);
   const recipients = approvalRecipients(

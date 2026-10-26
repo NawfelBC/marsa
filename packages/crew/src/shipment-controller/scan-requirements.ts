@@ -11,7 +11,7 @@ import {
 } from '@marsa/core/chases';
 import type { DocType } from '@marsa/core/enums';
 import { longDate } from '@marsa/core/metrics';
-import type { Rules } from '@marsa/core/rules';
+import { policyOn, type Rules } from '@marsa/core/rules';
 import { formatContainerNumber } from '@marsa/core/shipments';
 import { localDateString, zonedTime } from '@marsa/core/time';
 import { chasesRepo, tenantsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
@@ -21,7 +21,9 @@ import { proposeApproval } from '../shared/propose';
 
 // The Shipment Controller (02 §3.3): which documents each active shipment still needs, and a chase to the
 // right party in time. Code decides who, when and how often (@marsa/core/chases); the AI only words the
-// message; every chase waits for approval. After three chases, or with no one to ask, a person takes over.
+// message; every chase waits for approval, unless the operator unlocked the routine-chase policy and this
+// is a first chase to a person on file (02 §2.5.3). After three chases, or with no one to ask, a person
+// takes over.
 
 export interface ControllerDeps {
   scope: TenantDb;
@@ -32,6 +34,8 @@ export interface ControllerDeps {
   anchor?: Date | null;
   jobId?: string;
   log?: Logger;
+  /** Queues the executor for a chase a policy approved (see proposeApproval). */
+  execute?: (approvalId: string) => Promise<void>;
 }
 
 export interface ScanOutcome {
@@ -298,6 +302,7 @@ async function draftChase(
       ? `Chase: ${items[0]!.label.toLowerCase()} missing`
       : `Chase: ${items.length} documents missing`;
   const keyDate = first.keyDate ? first.keyDate.replace(/^.* on /, '') : null;
+  const routine = chase.chaseNumber === 1 && contact.knownRecipient;
   const result = await proposeApproval(
     {
       scope,
@@ -305,10 +310,12 @@ async function draftChase(
       rules: deps.rules,
       now: deps.now,
       ...(deps.log ? { log: deps.log } : {}),
+      ...(deps.execute ? { execute: deps.execute } : {}),
     },
     {
       crewRoleKey: 'shipment_controller',
       kind: 'send_chase',
+      policy: routine && policyOn(deps.rules, 'autoSendRoutineChases') ? 'autoSendRoutineChases' : null,
       title,
       summary: [
         shipments.map((s) => s.ref).join(', '),
