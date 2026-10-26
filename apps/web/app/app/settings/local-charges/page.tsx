@@ -1,7 +1,7 @@
 import { currencyExponent, formatMoney } from '@marsa/core/format';
 import { canEditSettings } from '@marsa/core/roles';
 import { pricingRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, EmptyState } from '@marsa/ui';
+import { Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
@@ -114,14 +114,15 @@ export default async function LocalChargesPage({
                               {actingAs ? (
                                 <input type="hidden" name="operatorConfirmed" value="true" />
                               ) : null}
-                              <Button
-                                type="submit"
+                              <ConfirmButton
                                 variant="ghost"
                                 size="sm"
                                 aria-label={`Delete ${c.name} at ${c.locationCode}`}
+                                title={`Delete ${c.name} at ${c.locationCode}?`}
+                                description="New quotes no longer include it. Quotes already sent are not changed. This cannot be undone."
                               >
                                 Delete
-                              </Button>
+                              </ConfirmButton>
                             </form>
                           </span>
                         ) : null}

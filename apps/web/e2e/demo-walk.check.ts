@@ -3,7 +3,7 @@ import { DEMO_TENANT } from '@marsa/fixtures';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import type { ApprovalKind } from '@marsa/core/enums';
 import { and, eq, sql } from 'drizzle-orm';
-import { DEMO, signedIn } from './helpers';
+import { confirmDialog, DEMO, signedIn } from './helpers';
 import { RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
 
 // The 20-minute demo (09 §4.1) walked as the presenter gives it, after the scenario check: reset, then
@@ -88,6 +88,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   const dates = ops.getByRole('region', { name: 'Reset and dates' });
   await dates.getByLabel('Tuesday 27 October 2026, 09:46 (the mockups)').check();
   await dates.getByRole('button', { name: 'Reset to canonical state' }).click();
+  await confirmDialog(ops, 'Reset');
   await expect(dates.getByText('seed:verify passed')).toBeVisible({ timeout: 120_000 });
 
   const laptop = await as(browser, DEMO.faisal, '/app');

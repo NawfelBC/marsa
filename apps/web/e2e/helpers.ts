@@ -63,3 +63,8 @@ export async function linkFromEmail(to: string, subject: RegExp, pathPrefix: str
 export function uniqueEmail(prefix: string): string {
   return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@e2e.khaleejcargo.ae`;
 }
+
+/** Answers the confirmation a ConfirmButton opens, with its confirming button. */
+export async function confirmDialog(page: Page, name: string) {
+  await page.getByRole('dialog').getByRole('button', { name, exact: true }).click();
+}

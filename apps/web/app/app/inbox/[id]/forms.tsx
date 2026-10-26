@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label, Stack, useToast } from '@marsa/ui';
+import { Button, ConfirmButton, Input, Label, Stack, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
 import { dismissEmailAction, linkEmailAction, retryEmailAction, type LinkState } from './actions';
 
@@ -84,9 +84,15 @@ export function DismissEmailButton({ id }: { id: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="id" value={id} />
-      <Button type="submit" variant="ghost" loading={pending}>
+      <ConfirmButton
+        variant="ghost"
+        loading={pending}
+        title="Not about a shipment?"
+        description="The email leaves the review list and nothing is linked or drafted from it."
+        confirmLabel="Yes, not about a shipment"
+      >
         Not about a shipment
-      </Button>
+      </ConfirmButton>
     </form>
   );
 }

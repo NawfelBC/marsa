@@ -4,7 +4,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { expect, test, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import { E2E_NOW } from './env';
-import { DEMO, signedIn, uniqueEmail } from './helpers';
+import { confirmDialog, DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M9: Settings › Pricing and margins, Rate sheets (import with the column mapping and the row report,
 // 02 §2.11.2) and Local charges, at 1440 and 390. Changes run in a company of their own; the demo's
@@ -213,7 +213,14 @@ test.describe('Settings › Pricing (M9)', () => {
     // Forgetting the mapping: the next sheet in this format is mapped by hand again.
     await page.goto('/app/settings/rate-sheets');
     const mappings = m.getByRole('table', { name: 'Saved column mappings' });
+    // A misclick asks first: Cancel keeps the mapping.
     await mappings.getByRole('button', { name: 'Forget the mapping Air rates, November' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Forget the mapping Air rates, November?');
+    await confirmDialog(page, 'Cancel');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(mappings).toContainText('Air rates, November');
+    await mappings.getByRole('button', { name: 'Forget the mapping Air rates, November' }).click();
+    await confirmDialog(page, 'Forget');
     await expect(m.getByRole('region', { name: 'Saved column mappings' })).toHaveCount(0);
   });
 
@@ -452,6 +459,7 @@ test.describe('Quotes (M9)', () => {
     const lost = m.getByRole('form', { name: 'Mark lost' });
     await lost.getByLabel('Why was it lost?').selectOption('price');
     await lost.getByRole('button', { name: 'Mark lost' }).click();
+    await confirmDialog(page, 'Mark lost');
     await expect(m.getByRole('status')).toContainText('Marked lost.');
     await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Lost on price');
     await expect(m.getByRole('region', { name: 'Outcome' })).toHaveCount(0);
@@ -462,6 +470,7 @@ test.describe('Quotes (M9)', () => {
       .getByLabel('Option the customer took')
       .selectOption({ label: 'Option B · via Doha · AED 3,700' });
     await won.getByRole('button', { name: 'Mark won' }).click();
+    await confirmDialog(page, 'Mark won');
     await expect(m.getByRole('status')).toContainText(/Marked won\. Shipment T[A-Z0-9]+-10001 is open\./);
     await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Won');
     await expect(

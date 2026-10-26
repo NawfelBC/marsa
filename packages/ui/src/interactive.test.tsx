@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ConfirmButton } from './confirm';
 import { Dialog } from './dialog';
 import { FileDrop } from './file-drop';
 import { Segmented } from './segmented';
@@ -155,6 +156,53 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledTimes(2);
     rerender(<Dialog open={false} onClose={onClose} title="Approve anyway?" />);
     expect(dialog.hasAttribute('open')).toBe(false);
+  });
+});
+
+describe('ConfirmButton', () => {
+  function Harness({ onSubmit, required = false }: { onSubmit: (fd: FormData) => void; required?: boolean }) {
+    return (
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit(new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter));
+        }}
+      >
+        <input type="hidden" name="id" value="r1" />
+        {required ? <input name="reason" aria-label="Reason" required /> : null}
+        <ConfirmButton title="Delete this rule?" description="It cannot be undone." name="op" value="delete">
+          Delete
+        </ConfirmButton>
+      </form>
+    );
+  }
+
+  it('submits only after Confirm, with the form fields and its own value', () => {
+    const onSubmit = vi.fn();
+    render(<Harness onSubmit={onSubmit} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { name: 'Delete this rule?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(screen.queryByRole('heading', { name: 'Delete this rule?' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    const confirm = screen.getAllByRole('button', { name: 'Delete' }).at(-1)!;
+    fireEvent.click(confirm);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const fd = onSubmit.mock.calls[0]![0] as FormData;
+    expect(fd.get('id')).toBe('r1');
+    expect(fd.get('op')).toBe('delete');
+    expect(screen.queryByRole('heading', { name: 'Delete this rule?' })).toBeNull();
+  });
+
+  it('does not ask while the form is invalid', () => {
+    const onSubmit = vi.fn();
+    render(<Harness onSubmit={onSubmit} required />);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.queryByRole('heading', { name: 'Delete this rule?' })).toBeNull();
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Card, Chip } from '@marsa/ui';
+import { Card, Chip, ConfirmButton } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import { bulkApproveAction, type BulkState } from '../actions';
 
@@ -60,15 +60,17 @@ export function BulkChases({
               {state.error}
             </span>
           ) : null}
-          <Button
-            type="submit"
+          <ConfirmButton
             variant="primary"
             loading={pending}
             disabled={ticked.length === 0}
             disabledReason="Tick the chases to send"
+            title={`Send ${ticked.length} chase${ticked.length === 1 ? '' : 's'} now?`}
+            description="Each one goes to its recipient as written. Open a chase first to read or edit it."
+            confirmLabel={`Send ${ticked.length}`}
           >
             {`Approve ${ticked.length} chase${ticked.length === 1 ? '' : 's'}`}
-          </Button>
+          </ConfirmButton>
         </div>
       </form>
     </Card>

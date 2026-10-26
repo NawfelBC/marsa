@@ -3,7 +3,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, testDb } from '@marsa/db/testing';
 import { expect, test, type Page } from '@playwright/test';
 import { eq } from 'drizzle-orm';
-import { DEMO, signedIn } from './helpers';
+import { confirmDialog, DEMO, signedIn } from './helpers';
 
 // M13: the operator's demo controls (09 §3). Changes run on a demo copy; the canonical demo is only read.
 
@@ -134,6 +134,7 @@ test.describe('Demo controls (M13)', () => {
     await expect(controls.getByText('Outbox cleared.')).toBeVisible();
     await controls.getByLabel('Advance by').selectOption('24');
     await controls.getByRole('button', { name: 'Advance time' }).click();
+    await confirmDialog(page, 'Advance time');
     await expect(controls.getByText(/follow-ups, chases and reminders are being checked/)).toBeVisible();
     await axe(page);
   });
@@ -157,6 +158,7 @@ test.describe('Demo controls (M13)', () => {
       await expect(phone.getByText('This link has expired')).toBeVisible();
       // Revoked: the handed-over phone loses access.
       await page.getByRole('button', { name: 'Revoke kiosk links' }).click();
+      await confirmDialog(page, 'Revoke');
       await expect(page.getByText('Kiosk links revoked.')).toBeVisible();
       await phone.goto(`${href.pathname}${href.search}`);
       await expect(phone.getByText('This link has expired')).toBeVisible();

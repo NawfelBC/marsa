@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Grid, Input, Label, Select, useToast } from '@marsa/ui';
+import { Button, ConfirmButton, Grid, Input, Label, Select, useToast } from '@marsa/ui';
 import { useActionState, useEffect, useState } from 'react';
 import { addMailboxAction, setMailboxActiveAction, type MailboxFormState } from './actions';
 
@@ -61,15 +61,22 @@ export function MailboxToggle({ id, active, address }: { id: string; active: boo
     <form action={action}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="active" value={active ? 'false' : 'true'} />
-      <Button
-        type="submit"
-        size="sm"
-        variant="ghost"
-        loading={pending}
-        aria-label={`${active ? 'Pause' : 'Resume'} ${address}`}
-      >
-        {active ? 'Pause' : 'Resume'}
-      </Button>
+      {active ? (
+        <ConfirmButton
+          size="sm"
+          variant="ghost"
+          loading={pending}
+          aria-label={`Pause ${address}`}
+          title={`Pause ${address}?`}
+          description="Marsa stops reading new emails here until you resume it. Emails already read stay."
+        >
+          Pause
+        </ConfirmButton>
+      ) : (
+        <Button type="submit" size="sm" variant="ghost" loading={pending} aria-label={`Resume ${address}`}>
+          Resume
+        </Button>
+      )}
     </form>
   );
 }

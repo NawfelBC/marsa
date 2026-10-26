@@ -739,3 +739,14 @@ Format: date · decision · reason · how to reverse.
     - Seeded timestamps keep the local day they have at 09:46: a reset later in the day no longer pushes an evening event past midnight. Times that would cross midnight stop at that day's edge, and at 09:46 nothing moves (`@marsa/core/anchor` `at`).
     - The Nairobi partner's PDF is valid until 31 January 2027, so the quote's validity is the same across the shifted runs.
     - The 20-minute walk passes end to end, live and offline, on desktop and phone.
+- **B91 (2026-10-27, confirmations before risky actions).** One `ConfirmButton` (`packages/ui`) asks before a button whose effect is hard to take back. The dialog sits inside the form and confirming submits that form. Focus starts on Cancel, and the dialog opens only once the form is valid.
+  - **Asks first:** sending ticked chases in bulk; Mark won / Mark lost; "Not about a shipment" (the email leaves review and its link approval is cancelled); ignoring a learned rule; deleting a margin rule, a local charge, a saved column mapping or a knowledge source (this replaces a `window.confirm`); pausing a mailbox; saving retention periods (the nightly purge then deletes for good). Operator console: reset the demo, advance time, disconnect a connection, cancel a job, revoke kiosk links.
+  - **Already asked:** Post all, post corrected total, ask supplier, reject, Approve anyway, deactivate a user, crew mode, mark correct.
+  - **Left one click on purpose:**
+    - A single "Approve & send": the approval screen is the decision (quick approve takes one click unless checks failed; see "Checks before sending" above).
+    - Draft-creating buttons whose result still waits for approval: send gaps, prepare submission, put a check-in up for approval.
+    - Switches that are reversed with one click: pause/resume crew, switch a rule off or on, resume a mailbox.
+    - "Clear demo outbox", which deletes nothing.
+    - Bulk job retry, which already needs the count typed.
+    - "Mark not needed", which already needs a typed reason.
+  - Reverse: replace `ConfirmButton` with `Button type="submit"` at the call site.

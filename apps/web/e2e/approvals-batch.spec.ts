@@ -3,7 +3,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { eq, inArray } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
-import { signedIn, uniqueEmail } from './helpers';
+import { confirmDialog, signedIn, uniqueEmail } from './helpers';
 
 // Batch editing (02 §2.5.3): an invoice taken out of the day's batch waits for the next one; with
 // "Approve several chases at once" on, routine chases are approved together, each on its own record.
@@ -132,6 +132,7 @@ test('several chases approved together, each its own decision', async ({ page })
   await expect(panel).toContainText('3 chases ready to send');
   await panel.getByRole('checkbox', { name: /certificate of origin/ }).uncheck();
   await panel.getByRole('button', { name: 'Approve 2 chases' }).click();
+  await confirmDialog(page, 'Send 2');
   // With one chase left the panel is gone (two or more make it worth it); the one left waits in the queue.
   await expect(panel).toHaveCount(0);
   await expect(main(page).getByText('Chase: certificate of origin missing').first()).toBeVisible();

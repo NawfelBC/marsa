@@ -1,7 +1,7 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { localDateString, addDays } from '@marsa/core/time';
 import { organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, EmptyState } from '@marsa/ui';
+import { Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
@@ -129,14 +129,15 @@ export default async function RateSheetsPage() {
                           {user.operator ? (
                             <input type="hidden" name="operatorConfirmed" value="true" />
                           ) : null}
-                          <Button
-                            type="submit"
+                          <ConfirmButton
                             variant="ghost"
                             size="sm"
                             aria-label={`Forget the mapping ${t.name}`}
+                            title={`Forget the mapping ${t.name}?`}
+                            description="The next sheet in this layout has its columns matched again. Rates already imported are not affected."
                           >
                             Forget
-                          </Button>
+                          </ConfirmButton>
                         </form>
                       ) : null}
                     </td>

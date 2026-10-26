@@ -1,7 +1,7 @@
 'use client';
 
 import type { CrewMode } from '@marsa/core/enums';
-import { Button, Chip, Dialog, Textarea, useToast } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Dialog, Textarea, useToast } from '@marsa/ui';
 import { useActionState, useState, useTransition } from 'react';
 import {
   confirmRuleAction,
@@ -178,9 +178,15 @@ export function ProposalActions({
         <form action={ignore.submit} className="m-cluster" style={{ gap: 8 }}>
           <input type="hidden" name="id" value={id} />
           <ActingAs name={actingAs} />
-          <Button type="submit" variant="ghost" size="sm" loading={ignore.pending}>
+          <ConfirmButton
+            variant="ghost"
+            size="sm"
+            loading={ignore.pending}
+            title="Ignore this proposal?"
+            description={`“${instruction}” will not become a rule.`}
+          >
             Ignore
-          </Button>
+          </ConfirmButton>
         </form>
         <form action={confirm.submit} id={`rule-${id}`} className="m-cluster" style={{ gap: 8 }}>
           <input type="hidden" name="id" value={id} />
