@@ -2030,6 +2030,132 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  conciergeRepo: {
+    senderByPhone: async () => {
+      const { phone, orgId } = await aWhatsAppContact();
+      expect(await repos.conciergeRepo.senderByPhone(b.scope, phone)).toBeNull();
+      expect((await repos.conciergeRepo.senderByPhone(a.scope, phone))?.organizationId).toBe(orgId);
+    },
+    optOut: async () => {
+      const { contactId } = await aWhatsAppContact();
+      await repos.conciergeRepo.optOut(b.scope, contactId, new Date());
+      const [row] = await unwrap(db)
+        .select({ at: contacts.optedOutAt })
+        .from(contacts)
+        .where(eq(contacts.id, contactId));
+      expect(row!.at).toBeNull();
+    },
+    partyShipments: async () => {
+      const { orgId } = await aWhatsAppContact();
+      await unwrap(db)
+        .insert(shipments)
+        .values({
+          tenantId: a.id,
+          ref: `TW-${crypto.randomUUID().slice(0, 6)}`,
+          mode: 'air',
+          direction: 'import',
+          customerId: orgId,
+        });
+      expect(await repos.conciergeRepo.partyShipments(b.scope, orgId)).toEqual([]);
+      expect(await repos.conciergeRepo.partyShipments(a.scope, orgId)).toHaveLength(1);
+    },
+    unanswered: async () => {
+      const { phone } = await aWhatsAppContact();
+      await aWhatsAppMessage(phone);
+      expect(await repos.conciergeRepo.unanswered(b.scope, phone)).toEqual([]);
+      expect(await repos.conciergeRepo.unanswered(a.scope, phone)).toHaveLength(1);
+    },
+    linkSender: async () => {
+      const { phone, orgId, contactId } = await aWhatsAppContact();
+      const id = await aWhatsAppMessage(phone);
+      await repos.conciergeRepo.linkSender(b.scope, [id], { organizationId: orgId, contactId });
+      const [row] = await unwrap(db)
+        .select({ org: messages.organizationId })
+        .from(messages)
+        .where(eq(messages.id, id));
+      expect(row!.org).toBeNull();
+    },
+    setConversationState: async () => {
+      const { phone } = await aWhatsAppContact();
+      const id = await aWhatsAppMessage(phone);
+      await repos.conciergeRepo.setConversationState(b.scope, [id], 'closed');
+      const [row] = await unwrap(db)
+        .select({ state: messages.conversationState })
+        .from(messages)
+        .where(eq(messages.id, id));
+      expect(row!.state).toBeNull();
+    },
+    lastInboundAt: async () => {
+      const { phone } = await aWhatsAppContact();
+      await aWhatsAppMessage(phone);
+      expect(await repos.conciergeRepo.lastInboundAt(b.scope, phone)).toBeNull();
+      expect(await repos.conciergeRepo.lastInboundAt(a.scope, phone)).not.toBeNull();
+    },
+    chatsSince: async () => {
+      const { phone } = await aWhatsAppContact();
+      const id = await aWhatsAppMessage(phone);
+      await repos.conciergeRepo.setConversationState(a.scope, [id], 'open');
+      const since = new Date(Date.now() - 60_000);
+      const before = await repos.conciergeRepo.chatsSince(b.scope, since);
+      const mine = await repos.conciergeRepo.chatsSince(a.scope, since);
+      expect(mine.chats).toBeGreaterThanOrEqual(1);
+      // B's count never includes A's chat: another of A's messages leaves it unchanged.
+      const other = await aWhatsAppContact();
+      await repos.conciergeRepo.setConversationState(a.scope, [await aWhatsAppMessage(other.phone)], 'open');
+      expect(await repos.conciergeRepo.chatsSince(b.scope, since)).toEqual(before);
+    },
+    shipmentDocuments: async () => {
+      const { orgId, phone } = await aWhatsAppContact();
+      const [s] = await unwrap(db)
+        .insert(shipments)
+        .values({
+          tenantId: a.id,
+          ref: `TD-${crypto.randomUUID().slice(0, 6)}`,
+          mode: 'air',
+          direction: 'import',
+          customerId: orgId,
+        })
+        .returning({ id: shipments.id });
+      const [file] = await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId: a.id,
+          storageKey: `a/${crypto.randomUUID()}.pdf`,
+          filename: 'invoice.pdf',
+          mimeType: 'application/pdf',
+          sizeBytes: 10,
+          sha256: crypto.randomUUID(),
+          source: 'whatsapp',
+          messageId: await aWhatsAppMessage(phone),
+        })
+        .returning({ id: files.id });
+      await unwrap(db)
+        .insert(documents)
+        .values({ tenantId: a.id, fileId: file!.id, shipmentId: s!.id, docType: 'customer_invoice' });
+      expect(await repos.conciergeRepo.shipmentDocuments(b.scope, s!.id)).toEqual([]);
+      expect(await repos.conciergeRepo.shipmentDocuments(a.scope, s!.id)).toMatchObject([
+        { soleOnFile: true },
+      ]);
+    },
+    filesOfMessages: async () => {
+      const { phone } = await aWhatsAppContact();
+      const messageId = await aWhatsAppMessage(phone);
+      await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId: a.id,
+          storageKey: `a/${crypto.randomUUID()}.jpg`,
+          filename: 'photo.jpg',
+          mimeType: 'image/jpeg',
+          sizeBytes: 10,
+          sha256: crypto.randomUUID(),
+          source: 'whatsapp',
+          messageId,
+        });
+      expect(await repos.conciergeRepo.filesOfMessages(b.scope, [messageId])).toEqual([]);
+      expect(await repos.conciergeRepo.filesOfMessages(a.scope, [messageId])).toHaveLength(1);
+    },
+  },
   salesRepo: {
     followupCandidates: async () => {
       const number = `QS-${crypto.randomUUID().slice(0, 6)}`;
@@ -2957,6 +3083,7 @@ const TENANT_SCOPED = [
   'pricingRepo',
   'pipelineRepo',
   'salesRepo',
+  'conciergeRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
@@ -2991,6 +3118,41 @@ function checkinInput(organizationId: string) {
     draft: { subject: 'Checking in', body: 'Hello', language: 'en' as const, to: null },
     now: new Date(),
   };
+}
+
+/** A contact of one of A's customers with a WhatsApp number of its own. */
+async function aWhatsAppContact() {
+  const phone = `+9715${String(Math.floor(Math.random() * 1e8)).padStart(8, '0')}`;
+  const [org] = await unwrap(db)
+    .insert(organizations)
+    .values({ tenantId: a.id, name: `A chat ${phone}`, nameNormalized: `a chat ${phone}`, kind: 'customer' })
+    .returning({ id: organizations.id });
+  const [contact] = await unwrap(db)
+    .insert(contacts)
+    .values({ tenantId: a.id, organizationId: org!.id, name: 'A chatter', whatsappPhone: phone })
+    .returning({ id: contacts.id });
+  return { phone, orgId: org!.id, contactId: contact!.id };
+}
+
+async function aWhatsAppMessage(phone: string) {
+  const [conn] = await unwrap(db)
+    .insert(connections)
+    .values({ tenantId: a.id, kind: 'whatsapp_simulator', status: 'connected', displayName: 'A WhatsApp' })
+    .returning({ id: connections.id });
+  const [m] = await unwrap(db)
+    .insert(messages)
+    .values({
+      tenantId: a.id,
+      connectionId: conn!.id,
+      channel: 'whatsapp',
+      direction: 'inbound',
+      externalId: `wa-${crypto.randomUUID()}`,
+      fromAddress: phone,
+      bodyText: 'Where is my container?',
+      receivedAt: new Date(),
+    })
+    .returning({ id: messages.id });
+  return m!.id;
 }
 
 describe('tenant isolation', () => {

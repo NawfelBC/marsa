@@ -37,6 +37,54 @@ export function documentShareable(doc: {
   return 'no';
 }
 
+export type CopyType = 'customer_invoice' | 'bill_of_lading' | 'delivery_order';
+
+/** The copies a message names (the AI says a copy is wanted; code says which, in English or Arabic). */
+export function requestedCopies(text: string): CopyType[] {
+  const out: CopyType[] = [];
+  if (/\binvoice\b|فاتور/i.test(text)) out.push('customer_invoice');
+  if (/\bb\s*\/\s*l\b|\bbl\b|bill of lading|بوليص/i.test(text)) out.push('bill_of_lading');
+  // "DO" only in capitals: "do" is a verb.
+  if (/delivery order|[إا]ذن\s+(ال)?تسليم/i.test(text) || /\bD\.?O\b/.test(text)) out.push('delivery_order');
+  return out;
+}
+
+export interface ShipmentDocument {
+  docType: DocType;
+  isDraft: boolean;
+  superseded: boolean;
+  fileId: string;
+  filename: string;
+  /** No other document was read from the same file (a combined PDF would leak its other papers). */
+  soleOnFile: boolean;
+  createdAt: Date;
+}
+
+export type CopyDecision =
+  | { docType: CopyType; outcome: 'attach'; fileId: string; filename: string }
+  | { docType: CopyType; outcome: 'issued' | 'not_yet' | 'person' };
+
+/**
+ * What each requested copy becomes (02 §3.9 step 3): the latest final copy of their own invoice or B/L
+ * is attached; the delivery order is answered by its status; a copy shared with other papers in one
+ * file, or one we do not hold, goes to a person.
+ */
+export function decideCopies(wanted: CopyType[], docs: ShipmentDocument[]): CopyDecision[] {
+  return wanted.map((docType) => {
+    const current = docs
+      .filter((d) => d.docType === docType && !d.superseded)
+      .sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime());
+    const share = documentShareable({ docType, isDraft: false });
+    if (share === 'status_only') return { docType, outcome: current.length > 0 ? 'issued' : 'not_yet' };
+    const final = current.filter((d) => documentShareable(d) === 'send');
+    const sendable = final.find((d) => d.soleOnFile);
+    if (sendable) return { docType, outcome: 'attach', fileId: sendable.fileId, filename: sendable.filename };
+    // Only a draft B/L so far: the final one is not issued yet.
+    if (final.length === 0 && current.length > 0) return { docType, outcome: 'not_yet' };
+    return { docType, outcome: 'person' };
+  });
+}
+
 /** Below this, the assistant is not sure what was asked and a person answers (06 §8.3 "accepted"). */
 export const INTENT_ACCEPTED = 0.85;
 
@@ -56,21 +104,24 @@ export function conciergeRoute(input: {
   referencedRefs: string[];
   /** Refs of shipments the sender's organisation may see. */
   ownRefs: string[];
-}): { route: 'draft' | 'pricing' | 'handover'; reason: string | null } {
-  const hand = (reason: string) => ({ route: 'handover' as const, reason });
-  if (input.intent === 'complaint') return hand('Complaint');
-  if (input.intent === 'human_request') return hand('Asked for a person');
+}): { route: 'draft' | 'pricing' | 'handover'; reason: string | null; aiWords: boolean } {
+  const hand = (reason: string, aiWords = false) => ({ route: 'handover' as const, reason, aiWords });
+  const foreign = input.referencedRefs.some((r) => !input.ownRefs.includes(r));
+  // The model's own holding reply is kept only where it chose the handover for a known sender talking
+  // about their own shipments; a handover code decides gets code's words (nothing to echo or leak).
+  const aiWords = input.verified && !foreign;
+  if (input.intent === 'complaint') return hand('Complaint', aiWords);
+  if (input.intent === 'human_request') return hand('Asked for a person', aiWords);
   if (input.intent === 'other') return hand('Outside what the assistant answers');
   // A booking is confirmed by a person (outside the assistant's scope, 02 §3.9).
   if (input.intent === 'booking_request') return hand('Booking request: a colleague confirms it');
   if (input.confidence < INTENT_ACCEPTED) return hand('Not sure what was asked');
-  if (input.intent === 'quote_request') return { route: 'pricing', reason: null };
+  if (input.intent === 'quote_request') return { route: 'pricing', reason: null, aiWords: true };
   if (!input.verified && SHIPMENT_INTENTS.includes(input.intent))
     return hand('Unknown number asking about a shipment');
-  if (input.referencedRefs.some((r) => !input.ownRefs.includes(r)))
-    return hand('Asked about a shipment that is not theirs');
-  if (input.aiHandover) return hand('The assistant asked for a person');
-  return { route: 'draft', reason: null };
+  if (foreign) return hand('Asked about a shipment that is not theirs');
+  if (input.aiHandover) return hand('The assistant asked for a person', aiWords);
+  return { route: 'draft', reason: null, aiWords: true };
 }
 
 /** A burst of messages is answered once, after 20 seconds of quiet (02 §3.9 edge case). */
@@ -104,4 +155,28 @@ export function outsideOfficeHours(
   const p = localParts(now, cal.timeZone);
   const hhmm = `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
   return hhmm < cal.workdayStart || hhmm >= cal.workdayEnd;
+}
+
+/**
+ * After the 24-hour window, the approved template that carries a reply (`marsa_customer_update`: "Hello,
+ * this is {{1}} with an update: {{2}}"). Template parameters are single lines (Meta), so line breaks fold
+ * into " · " and the text is cut at 1,000 characters.
+ */
+export function customerUpdateTemplate(
+  companyName: string,
+  body: string,
+  language: 'en' | 'ar',
+): { name: string; language: string; params: [string, string]; rendered: string } {
+  const line = body
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join(' · ')
+    .replace(/\s{4,}/g, ' ')
+    .slice(0, 1000);
+  const rendered =
+    language === 'ar'
+      ? `مرحباً، معكم ${companyName} بتحديث: ${line}`
+      : `Hello, this is ${companyName} with an update: ${line}`;
+  return { name: 'marsa_customer_update', language, params: [companyName, line], rendered };
 }

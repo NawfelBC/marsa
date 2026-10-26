@@ -448,6 +448,22 @@ async function askToResend(
   const to = input.found.fromAddress;
   if (!to || !input.found.file.messageId) return;
   const subject = input.found.subject?.trim();
+  const reason = `${input.message.charAt(0).toLowerCase()}${input.message.slice(1)}`;
+  // A file sent on WhatsApp is asked for again on WhatsApp, to the same number.
+  const message =
+    input.found.file.source === 'whatsapp'
+      ? {
+          channel: 'whatsapp' as const,
+          to,
+          body: `Hello, we could not open ${input.filename} (${reason}). ${ask[input.reason] ?? ask.corrupt}`,
+        }
+      : {
+          channel: 'email' as const,
+          to: [{ email: to, name: null, contactId: null }],
+          subject: subject ? `Re: ${subject.replace(/^re:\s*/i, '')}` : `Please resend ${input.filename}`,
+          body: `Hello,\n\nThank you for your email. We could not open the attachment ${input.filename} (${reason}). ${ask[input.reason] ?? ask.corrupt}\n\nThank you.`,
+          inReplyToMessageId: input.found.file.messageId,
+        };
   await proposeApproval(
     {
       scope: deps.scope,
@@ -458,18 +474,10 @@ async function askToResend(
     },
     {
       crewRoleKey: 'documentation_officer',
-      kind: 'send_email',
+      kind: message.channel === 'whatsapp' ? 'send_whatsapp' : 'send_email',
       title: `Ask the sender to resend ${input.filename}`,
       summary: input.message,
-      payload: {
-        message: {
-          channel: 'email',
-          to: [{ email: to, name: null, contactId: null }],
-          subject: subject ? `Re: ${subject.replace(/^re:\s*/i, '')}` : `Please resend ${input.filename}`,
-          body: `Hello,\n\nThank you for your email. We could not open the attachment ${input.filename} (${input.message.charAt(0).toLowerCase()}${input.message.slice(1)}). ${ask[input.reason] ?? ask.corrupt}\n\nThank you.`,
-          inReplyToMessageId: input.found.file.messageId,
-        },
-      },
+      payload: { message },
       subjectType: 'file',
       subjectId: input.fileId,
       shipmentId: input.found.messageShipmentId,

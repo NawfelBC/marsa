@@ -5,9 +5,11 @@ import {
   type MessageDraft,
 } from '@marsa/core/approval-kinds';
 import type { Clock } from '@marsa/core/clock';
+import { customerUpdateTemplate, withinSessionWindow } from '@marsa/core/concierge';
 import { clockTime } from '@marsa/core/metrics';
 import {
   approvalsRepo,
+  conciergeRepo,
   filesRepo,
   forTenant,
   inboxRepo,
@@ -26,6 +28,7 @@ import {
   type OutboundAdapters,
   type OutboundEmail,
   type OutboundEnv,
+  type WhatsAppOutbound,
 } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
@@ -56,11 +59,7 @@ export interface ExecuteDeps {
   retryLimit: number;
 }
 
-async function attachmentsOf(
-  scope: TenantDb,
-  storage: FileStorage,
-  draft: Extract<MessageDraft, { channel: 'email' }>,
-) {
+async function attachmentsOf(scope: TenantDb, storage: FileStorage, draft: MessageDraft) {
   const out: OutboundEmail['attachments'] = [];
   for (const a of draft.attachments) {
     const file = await filesRepo.getFile(scope, a.fileId);
@@ -83,6 +82,8 @@ async function sendOne(
     organizationId: string | null;
     /** A later attempt: the provider may already have the message (02 §4.5). */
     checkSent: boolean;
+    /** The tenant's business clock (the demo runs on its anchor): the WhatsApp window is measured on it. */
+    now: Date;
   },
 ) {
   const key = `${context.approvalId}:${context.seq}`;
@@ -107,11 +108,76 @@ async function sendOne(
   }
   if (!adapters.whatsapp)
     throw new PermanentFailure(adapters.missing.whatsapp ?? 'WhatsApp is not connected');
+  // Free text only within 24 hours of the customer's last message; after that the approved template
+  // carries the reply (02 §3.9 step 7), so an approval that waited overnight still goes out.
+  const lastInbound = await conciergeRepo.lastInboundAt(scope, draft.to);
+  const open = withinSessionWindow(lastInbound, context.now);
+  if (draft.attachments.length > 0) {
+    // A template carries no file: documents wait until the customer writes again.
+    if (!open)
+      throw new PermanentFailure(
+        'The 24-hour WhatsApp window has closed: documents can be sent once the customer writes again',
+      );
+    return {
+      adapter: adapters.whatsapp.adapter,
+      channel: 'whatsapp' as const,
+      result: await sendDocuments(
+        adapters.whatsapp,
+        draft.to,
+        draft.body,
+        await attachmentsOf(scope, deps.storage, draft),
+        key,
+      ),
+    };
+  }
+  if (!open) {
+    const tenant = await tenantsRepo.getTenant(scope);
+    const template = customerUpdateTemplate(tenant.name, draft.body, draft.language);
+    return {
+      adapter: adapters.whatsapp.adapter,
+      channel: 'whatsapp' as const,
+      result: await adapters.whatsapp.sendTemplate(
+        draft.to,
+        { name: template.name, language: template.language, params: template.params },
+        template.rendered,
+        key,
+      ),
+    };
+  }
   return {
     adapter: adapters.whatsapp.adapter,
     channel: 'whatsapp' as const,
     result: await adapters.whatsapp.sendText(draft.to, draft.body, key),
   };
+}
+
+const CAPTION_MAX = 1024;
+
+/**
+ * The text as the first document's caption (or on its own when too long for one), then each further
+ * document; the first send stands for the message in the outbound record.
+ */
+async function sendDocuments(
+  sender: WhatsAppOutbound,
+  to: string,
+  body: string,
+  documents: OutboundEmail['attachments'],
+  key: string,
+) {
+  const separate = body.length > CAPTION_MAX;
+  const first = separate ? await sender.sendText(to, body, key) : null;
+  if (first && !first.ok) return first;
+  let result = first;
+  for (const [i, doc] of documents.entries()) {
+    const caption = i === 0 && !separate ? body : null;
+    const sent = await sender.sendDocument(to, doc, caption, i === 0 && !separate ? key : `${key}:doc${i}`);
+    if (!sent.ok) {
+      if (result === null) return sent;
+      throw new PermanentFailure(`WhatsApp took the message but not ${doc.filename}: ${sent.error.message}`);
+    }
+    result ??= sent;
+  }
+  return result!;
 }
 
 export function approvalExecuteJob(deps: ExecuteDeps) {
@@ -225,6 +291,7 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
             shipmentId: approval.shipmentId,
             organizationId: approval.organizationId,
             checkSent: approval.attempts > 1,
+            now: await businessNow(),
           });
           if (!outcome.result.ok) {
             await approvalsRepo.recordOutbound(scope, {

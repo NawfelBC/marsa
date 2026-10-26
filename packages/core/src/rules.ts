@@ -310,6 +310,8 @@ export const RulesSchema = z.strictObject({
       instantPriceMaxMinor: minor.default(1_000_000),
       handoverUserIds: z.array(uuid).default([]),
       officeHoursOnlyHandover: z.boolean().default(true),
+      /** Facts the WhatsApp assistant may share: office hours, address, documents needed (02 §3.9). */
+      faq: z.array(z.string().max(300)).max(10).default([]),
     })
     .prefault({}),
   escalation: z

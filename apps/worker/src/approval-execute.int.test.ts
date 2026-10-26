@@ -40,17 +40,23 @@ const env = {
   SMTP_PASSWORD: undefined,
   MAIL_FROM: undefined,
 };
+const storage = new FakeStorage();
 const execute = approvalExecuteJob({
   db,
   env,
-  storage: new FakeStorage(),
+  storage,
   notifier,
   clock,
   log,
   retryLimit: 3,
 });
 
-async function tenant(options: { isDemo: boolean; demoEmail?: boolean; outlookCreds?: boolean }) {
+async function tenant(options: {
+  isDemo: boolean;
+  demoEmail?: boolean;
+  outlookCreds?: boolean;
+  simulator?: boolean;
+}) {
   const suffix = newTraceId().slice(-8).toLowerCase();
   const [t] = await rawDb(db)
     .insert(schema.tenants)
@@ -64,6 +70,11 @@ async function tenant(options: { isDemo: boolean; demoEmail?: boolean; outlookCr
     await rawDb(db)
       .insert(schema.connections)
       .values({ tenantId: t!.id, kind: 'demo_email', status: 'connected', displayName: 'Microsoft 365' });
+  }
+  if (options.simulator) {
+    await rawDb(db)
+      .insert(schema.connections)
+      .values({ tenantId: t!.id, kind: 'whatsapp_simulator', status: 'connected', displayName: 'WhatsApp' });
   }
   if (options.outlookCreds) {
     await rawDb(db)
@@ -124,6 +135,84 @@ async function approved(
   return id;
 }
 
+/** A customer's WhatsApp message `hoursAgo`, and our approved reply to it. */
+async function approvedWhatsApp(t: T, hoursAgo: number, attach = false) {
+  const phone = '+971501112233';
+  const [conn] = await rawDb(db)
+    .select({ id: schema.connections.id })
+    .from(schema.connections)
+    .where(and(eq(schema.connections.tenantId, t.id), eq(schema.connections.kind, 'whatsapp_simulator')));
+  await rawDb(db)
+    .insert(schema.messages)
+    .values({
+      tenantId: t.id,
+      connectionId: conn!.id,
+      channel: 'whatsapp',
+      direction: 'inbound',
+      externalId: `wa-${newTraceId()}`,
+      fromAddress: phone,
+      bodyText: 'Where is my reefer from Santos?',
+      receivedAt: new Date(clock.now().getTime() - hoursAgo * 3_600_000),
+    });
+  const attachments: Array<{ fileId: string; filename: string }> = [];
+  if (attach) {
+    const storageKey = `${t.id}/whatsapp/${newTraceId()}.pdf`;
+    await storage.put(storageKey, new Uint8Array([37, 80, 68, 70]), 'application/pdf');
+    const [file] = await rawDb(db)
+      .insert(schema.files)
+      .values({
+        tenantId: t.id,
+        storageKey,
+        filename: 'KCS-10301 invoice.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 4,
+        sha256: newTraceId(),
+        source: 'upload',
+      })
+      .returning({ id: schema.files.id });
+    attachments.push({ fileId: file!.id, filename: 'KCS-10301 invoice.pdf' });
+  }
+  const { id } = await approvalsRepo.createApproval(
+    t.scope,
+    {
+      crewRoleKey: 'customer_service_officer',
+      kind: 'send_whatsapp',
+      title: 'WhatsApp reply to Daniel Costa',
+      payload: {
+        message: {
+          channel: 'whatsapp',
+          to: phone,
+          contactId: null,
+          body: 'KCS-10301 is in transit.\nETA Monday 2 November.',
+          language: 'en',
+          attachments,
+        },
+      },
+      idempotencyKey: newTraceId(),
+    },
+    { rules: DEFAULT_RULES, now: clock.now() },
+  );
+  const decided = await approvalsRepo.approveApproval(t.scope, {
+    id,
+    user: t.owner,
+    rules: DEFAULT_RULES,
+    now: clock.now(),
+    timeZone: 'Asia/Dubai',
+  });
+  expect(decided.ok).toBe(true);
+  return id;
+}
+
+async function sentText(approvalId: string) {
+  const [row] = await outbound(approvalId);
+  expect(row).toMatchObject({ status: 'sent', adapter: 'whatsapp/simulator' });
+  const [message] = await rawDb(db)
+    .select({ body: schema.messages.bodyText })
+    .from(schema.messages)
+    .where(eq(schema.messages.id, row!.messageId!));
+  return message!.body;
+}
+
 const job = (t: T, approvalId: string, retryCount = 0) =>
   ({
     id: newTraceId(),
@@ -159,6 +248,43 @@ describe('approval.execute', () => {
       .from(schema.auditLog)
       .where(and(eq(schema.auditLog.subjectId, id), eq(schema.auditLog.action, 'approval.executed')));
     expect(audit).toMatchObject({ actorType: 'crew', actorRoleKey: 'operations_coordinator', feed: true });
+  });
+
+  it('a WhatsApp reply within 24 hours of the customer goes out as typed (02 §3.9 step 7)', async () => {
+    const t = await tenant({ isDemo: true, simulator: true });
+    const id = await approvedWhatsApp(t, 2);
+    await execute(job(t, id));
+    expect(await sentText(id)).toBe('KCS-10301 is in transit.\nETA Monday 2 November.');
+  });
+
+  it('after 24 hours the approved template carries it, so a reply approved overnight still goes out', async () => {
+    const t = await tenant({ isDemo: true, simulator: true });
+    const id = await approvedWhatsApp(t, 26);
+    await execute(job(t, id));
+    const body = await sentText(id);
+    expect(body).toMatch(
+      /^Hello, this is Exec \w+ with an update: KCS-10301 is in transit\. · ETA Monday 2 November\.$/,
+    );
+    expect((await approvalsRepo.getApproval(t.scope, id))?.status).toBe('executed');
+  });
+
+  it('a document copy goes with the text as its caption, inside the 24-hour window', async () => {
+    const t = await tenant({ isDemo: true, simulator: true });
+    const id = await approvedWhatsApp(t, 2, true);
+    await execute(job(t, id));
+    expect(await sentText(id)).toBe(
+      'KCS-10301 is in transit.\nETA Monday 2 November.\nAttached: KCS-10301 invoice.pdf',
+    );
+  });
+
+  it('a document copy after 24 hours fails with a clear reason (no template carries a file)', async () => {
+    const t = await tenant({ isDemo: true, simulator: true });
+    const id = await approvedWhatsApp(t, 26, true);
+    await execute(job(t, id));
+    const a = await approvalsRepo.getApproval(t.scope, id);
+    expect(a?.status).toBe('failed');
+    expect(a?.executionError).toMatch(/24-hour WhatsApp window has closed/);
+    expect(await outbound(id)).toEqual([]);
   });
 
   it('a crash after sending never sends twice when the approval is retried', async () => {

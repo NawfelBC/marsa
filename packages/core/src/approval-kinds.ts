@@ -42,6 +42,8 @@ export const WhatsAppDraft = z.strictObject({
   contactId: uuid.nullable().default(null),
   body: body.max(4096),
   language: z.enum(['en', 'ar']).default('en'),
+  /** Copies of the customer's own documents (02 §3.9 step 3), each sent as a WhatsApp document. */
+  attachments: z.array(Attachment).max(3).default([]),
 });
 export type WhatsAppDraft = z.infer<typeof WhatsAppDraft>;
 
@@ -138,17 +140,18 @@ function mergeMessage(stored: MessageDraft | null, edited: MessageDraft, path: s
       ...edited,
       ...(edited.channel === 'email'
         ? { attachments: [], fromMailboxId: null, inReplyToMessageId: null }
-        : { contactId: null }),
+        : { attachments: [], contactId: null }),
     };
   if (stored.channel !== edited.channel) {
     issues.push({ path: `${path}.channel`, message: 'The channel cannot be changed' });
     return stored;
   }
+  const allowed = new Set(stored.attachments.map((a) => a.fileId));
+  if (edited.attachments.some((a) => !allowed.has(a.fileId))) {
+    issues.push({ path: `${path}.attachments`, message: 'Attachments can only be removed' });
+  }
+  const kept = stored.attachments.filter((a) => edited.attachments.some((e) => e.fileId === a.fileId));
   if (stored.channel === 'email' && edited.channel === 'email') {
-    const allowed = new Set(stored.attachments.map((a) => a.fileId));
-    if (edited.attachments.some((a) => !allowed.has(a.fileId))) {
-      issues.push({ path: `${path}.attachments`, message: 'Attachments can only be removed' });
-    }
     return {
       ...stored,
       to: edited.to,
@@ -156,10 +159,10 @@ function mergeMessage(stored: MessageDraft | null, edited: MessageDraft, path: s
       subject: edited.subject,
       body: edited.body,
       language: edited.language,
-      attachments: stored.attachments.filter((a) => edited.attachments.some((e) => e.fileId === a.fileId)),
+      attachments: kept,
     };
   }
-  return { ...stored, to: edited.to, body: edited.body, language: edited.language };
+  return { ...stored, to: edited.to, body: edited.body, language: edited.language, attachments: kept };
 }
 
 function subsetOf(stored: string[], edited: string[], path: string, what: string, issues: Issue[]) {

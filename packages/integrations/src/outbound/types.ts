@@ -59,6 +59,12 @@ export interface WhatsAppTemplate {
   params: string[];
 }
 
+export interface OutboundDocument {
+  filename: string;
+  contentType: string;
+  bytes: Uint8Array;
+}
+
 export interface WhatsAppSender {
   readonly adapter: string;
   sendText(to: string, text: string, idempotencyKey: string): Promise<Result<SendResult, IntegrationError>>;
@@ -71,9 +77,20 @@ export interface WhatsAppSender {
   ): Promise<Result<SendResult, IntegrationError>>;
 }
 
+/** What the approval executor sends to customers with: internal notices never carry files. */
+export interface WhatsAppOutbound extends WhatsAppSender {
+  /** A file as a WhatsApp document, with an optional caption (at most 1,024 characters). */
+  sendDocument(
+    to: string,
+    document: OutboundDocument,
+    caption: string | null,
+    idempotencyKey: string,
+  ): Promise<Result<SendResult, IntegrationError>>;
+}
+
 export interface OutboundAdapters {
   email: EmailSender | null;
-  whatsapp: WhatsAppSender | null;
+  whatsapp: WhatsAppOutbound | null;
   /** Why a channel is missing ("No mailbox is connected"). */
   missing: { email?: string; whatsapp?: string };
 }

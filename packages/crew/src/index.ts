@@ -60,3 +60,4 @@ export { chaseSlowPartners, noRepliesClosed, noRepliesYet } from './procurement-
 export { draftFollowups, longDay, sentWords, type SalesDeps } from './sales-coordinator/followups';
 export { handleQuoteReply, quoteNumbersIn, type QuoteReplyOutcome } from './sales-coordinator/replies';
 export { reviewCheckin, scanQuietCustomers, type ReviewCheckinResult } from './sales-coordinator/dormant';
+export { answerWhatsApp, type ConciergeDeps, type ConciergeOutcome } from './customer-service-officer/answer';
