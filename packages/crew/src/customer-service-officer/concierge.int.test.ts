@@ -437,14 +437,12 @@ describe('the Customer Service Officer (02 §3.9)', () => {
       .select({ id: schema.organizations.id })
       .from(schema.organizations)
       .where(and(eq(schema.organizations.tenantId, t.id), eq(schema.organizations.name, 'Horizon Foods')));
-    await rawDb(db)
-      .insert(schema.contacts)
-      .values({
-        tenantId: t.id,
-        organizationId: horizon!.id,
-        name: 'Rui Alves',
-        whatsappPhone: '+971501116677',
-      });
+    await rawDb(db).insert(schema.contacts).values({
+      tenantId: t.id,
+      organizationId: horizon!.id,
+      name: 'Rui Alves',
+      whatsappPhone: '+971501116677',
+    });
     const id = await whatsapp('+971501116677', 'Good morning, any update on KCS-10301?');
     const executed: string[] = [];
     const policyRules: Rules = {
