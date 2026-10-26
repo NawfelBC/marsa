@@ -38,13 +38,21 @@ describe.each([
 });
 
 describe('createStorage', () => {
-  it('builds the local driver and refuses Azure until it exists', () => {
+  it('builds the local driver, and the Azure driver only with its connection string', () => {
     expect(createStorage({ STORAGE_DRIVER: 'local', STORAGE_LOCAL_PATH: './storage' }).id).toBe(
       'storage/local',
     );
     expect(() => createStorage({ STORAGE_DRIVER: 'azure', STORAGE_LOCAL_PATH: './storage' })).toThrow(
-      /not available/,
+      /needs AZURE_STORAGE_CONNECTION_STRING/,
     );
+    expect(
+      createStorage({
+        STORAGE_DRIVER: 'azure',
+        STORAGE_LOCAL_PATH: './storage',
+        AZURE_STORAGE_CONNECTION_STRING:
+          'DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=a2V5;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;',
+      }).id,
+    ).toBe('storage/azure');
   });
 });
 
