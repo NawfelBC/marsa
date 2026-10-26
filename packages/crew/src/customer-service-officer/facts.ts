@@ -44,3 +44,28 @@ export function shipmentFacts(s: conciergeRepo.PartyShipment, language: 'en' | '
     missingFromCustomer: s.missingFromCustomer,
   };
 }
+
+/**
+ * A status reply written by code alone (02 §3.9 step 5): what the status policy may send without a person,
+ * since no model words are in it.
+ */
+export function statusReply(facts: ReturnType<typeof shipmentFacts>, language: 'en' | 'ar'): string {
+  if (language === 'ar') {
+    return [
+      `الشحنة ${facts.ref} (${facts.route}): ${facts.stage}.`,
+      facts.eta ? `${facts.eta}.` : null,
+      facts.missingFromCustomer.length ? `ما زلنا بانتظار: ${facts.missingFromCustomer.join('، ')}.` : null,
+    ]
+      .filter(Boolean)
+      .join(' ');
+  }
+  return [
+    `${facts.ref} (${facts.route}): ${facts.stage}.`,
+    facts.eta ? `${facts.eta}.` : null,
+    facts.missingFromCustomer.length
+      ? `We are still waiting for: ${facts.missingFromCustomer.join(', ')}.`
+      : null,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}

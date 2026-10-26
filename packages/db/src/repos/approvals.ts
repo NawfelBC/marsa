@@ -16,8 +16,8 @@ import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from '@
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { addBusinessHours } from '@marsa/core/freight';
-import type { Rules } from '@marsa/core/rules';
-import { and, eq, inArray, ne, notInArray, or, sql } from 'drizzle-orm';
+import type { PolicyKey, Rules } from '@marsa/core/rules';
+import { and, eq, gte, inArray, like, ne, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
@@ -48,7 +48,7 @@ import {
 // The approval queue and its engine (02 §2.5): reading the queue, creating approvals for crew drafts,
 // decisions under row locks, and the state changes of the approval executor.
 
-async function pending(scope: TenantDb) {
+async function pending(scope: TenantDb, where: SQL = eq(approvals.status, 'pending')) {
   return unwrap(scope)
     .select({
       id: approvals.id,
@@ -68,12 +68,22 @@ async function pending(scope: TenantDb) {
       requiredRole: approvals.requiredRole,
       expiresAt: approvals.expiresAt,
       createdAt: approvals.createdAt,
+      status: approvals.status,
     })
     .from(approvals)
-    .where(tenantWhere(scope, approvals.tenantId, eq(approvals.status, 'pending')));
+    .where(tenantWhere(scope, approvals.tenantId, where));
 }
 
 export type PendingApproval = Awaited<ReturnType<typeof pending>>[number];
+
+/** What policies approved since a time, newest first: the queue's "Done by policy" history (02 §2.5.3). */
+export async function policyHistory(scope: TenantDb, since: Date): Promise<PendingApproval[]> {
+  const rows = await pending(
+    scope,
+    and(like(approvals.decisionNote, 'policy:%'), gte(approvals.createdAt, since))!,
+  );
+  return rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 100);
+}
 
 /**
  * Every pending approval, in queue order (priority, then newest first: B34), including those the user
@@ -139,6 +149,12 @@ export interface CreateApprovalInput {
   /** Audit summary for the crew feed ("Pricing Officer drafted quote Q-1194 for Al Majid Trading"). */
   auditSummary?: string;
   aiCallId?: string | null;
+  /**
+   * A policy the operator and the tenant switched on approves this draft (02 §2.5.3): it is created
+   * `approved` with no person, `decision_note 'policy:<name>'`, and the executor sends it. The caller
+   * checks `policyOn` and that the draft is the routine case the policy covers.
+   */
+  policy?: PolicyKey | null;
 }
 
 /** The subject's version when it was drafted, so an approval of something that changed is stopped. */
@@ -181,7 +197,7 @@ export async function createApproval(
   scope: TenantDb,
   input: CreateApprovalInput,
   options: { rules: Rules; now: Date },
-): Promise<{ id: string; created: boolean }> {
+): Promise<{ id: string; created: boolean; byPolicy?: PolicyKey | null }> {
   const parsed = parsePayload(input.kind, input.payload);
   if (!parsed.ok) throw new Error(`Invalid ${input.kind} payload: ${JSON.stringify(parsed.errors)}`);
   const payload = parsed.payload as Record<string, unknown>;
@@ -212,6 +228,15 @@ export async function createApproval(
       )
       .limit(1);
     if (held) return { id: held.id, created: false };
+    // A crew member in draft-only mode never sends (02 §2.5): its drafts wait for a person whatever the policy.
+    const [crew] = input.policy
+      ? await unwrap(tx)
+          .select({ mode: tenantCrew.mode })
+          .from(tenantCrew)
+          .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, input.crewRoleKey)))
+          .limit(1)
+      : [];
+    const policy = crew?.mode === 'normal' ? (input.policy ?? null) : null;
     const [row] = await unwrap(tx)
       .insert(approvals)
       .values({
@@ -238,6 +263,9 @@ export async function createApproval(
           input.expiresAt === undefined
             ? expiresAtFor(input.kind, options.now, options.rules)
             : input.expiresAt,
+        ...(policy
+          ? { status: 'approved' as const, decidedAt: options.now, decisionNote: `policy:${policy}` }
+          : {}),
         traceId: tx.ctx.traceId,
         // Business time, like every age and "today" the screens and limits compute from it.
         createdAt: options.now,
@@ -254,7 +282,17 @@ export async function createApproval(
       feed: true,
       aiCallId: input.aiCallId ?? null,
     });
-    return { id: row.id, created: true };
+    if (policy)
+      await writeAudit(tx, {
+        action: 'approval.approved',
+        summary: `“${input.title}” approved by policy (${policy})`,
+        subjectType: 'approval',
+        subjectId: row.id,
+        details: { policy },
+        feed: true,
+        asSystem: true,
+      });
+    return { id: row.id, created: true, byPolicy: policy };
   });
 }
 

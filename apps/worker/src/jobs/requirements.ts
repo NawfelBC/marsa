@@ -8,6 +8,7 @@ import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
 import { eachTenant } from './each-tenant';
+import { policyExecute, type SendJob } from './policy-execute';
 
 // requirements.scan (02 §3.3): hourly over every tenant whose Shipment Controller works, or one shipment
 // when the payload names it (a stage change, "Advance time" in the demo). Chases are drafted for approval;
@@ -29,6 +30,7 @@ export interface RequirementsJobDeps {
   clock: Clock;
   log: Logger;
   appNow?: string | undefined;
+  send?: SendJob;
 }
 
 export function requirementsScanJob(deps: RequirementsJobDeps) {
@@ -51,7 +53,16 @@ export function requirementsScanJob(deps: RequirementsJobDeps) {
       ]);
       if (mode === 'off') return;
       const outcome = await scanRequirements(
-        { scope, ai: deps.ai, notifier: deps.notifier, rules, now, jobId: job.id, log: deps.log },
+        {
+          scope,
+          ai: deps.ai,
+          notifier: deps.notifier,
+          rules,
+          now,
+          jobId: job.id,
+          log: deps.log,
+          ...policyExecute(deps.send, scope),
+        },
         { timeZone: tenant.timezone, ...(data.shipmentId ? { shipmentId: data.shipmentId } : {}) },
       );
       if (outcome.drafted.length || outcome.escalated.length) {

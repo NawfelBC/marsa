@@ -2,6 +2,7 @@
 
 import { PACKAGES, CREW_ROLE_KEYS } from '@marsa/core/crew';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
+import { POLICY_KEYS } from '@marsa/core/rules';
 import {
   asOperator,
   forTenant,
@@ -158,7 +159,13 @@ export const saveOperatorSettingsAction = tracedAction(
         qualityReviewDay: String(formData.get('qualityReviewDay') ?? 'mon'),
         ...(support ? { whatsappSupportNumber: support } : {}),
       },
-      approvals: { policies: { allowPolicyApprovals: formData.get('allowPolicyApprovals') === 'on' } },
+      // Withdrawing the permission switches every policy off with it (they cannot stay on without it).
+      approvals: {
+        policies:
+          formData.get('allowPolicyApprovals') === 'on'
+            ? { allowPolicyApprovals: true }
+            : Object.fromEntries([['allowPolicyApprovals', false], ...POLICY_KEYS.map((k) => [k, false])]),
+      },
       dataRetention: {
         ...(optionalNumber(formData.get('aiCallInputsDays'))
           ? { aiCallInputsDays: optionalNumber(formData.get('aiCallInputsDays')) }

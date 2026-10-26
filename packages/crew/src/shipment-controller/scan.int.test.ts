@@ -285,3 +285,79 @@ describe('Shipment Controller (02 §3.3)', () => {
     expect(await scan(f)).toMatchObject({ drafted: [], escalated: [f] });
   });
 });
+
+describe('the routine-chase policy (02 §2.5.3)', () => {
+  it('unlocked and on: a first chase to a person on file goes to the executor without a person', async () => {
+    // The same company, shipper and shipment as the first chase above, so the recorded draft answers.
+    const other = await createTestTenant(db, { name: 'Bahar Freight Services' });
+    await rawDb(db).update(schema.tenants).set({ refPrefix: 'KCS' }).where(eq(schema.tenants.id, other.id));
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: other.id, roleKey: 'shipment_controller', enabled: true, mode: 'normal' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { mode: 'normal' },
+      });
+    const crew = forTenant(db, systemContext(other.id, newTraceId(), 'shipment_controller'));
+    const shipper = await organizationsRepo.createOrganization(crew, {
+      name: 'Ningbo Hengda Export Co.',
+      kind: 'shipper',
+      country: 'CN',
+      emails: ['export@ningbohengda.example'],
+    });
+    await organizationsRepo.createContact(crew, {
+      organizationId: shipper.id,
+      name: 'Chen Li',
+      salutation: 'Ms. Chen',
+      email: 'chen@ningbohengda.example',
+      isPrimary: true,
+    });
+    const s = await shipmentsRepo.createShipment(crew, {
+      ref: 'KCS-10318',
+      mode: 'sea_fcl',
+      direction: 'import',
+      stage: 'in_transit',
+      shipperId: shipper.id,
+      originCode: 'CNNGB',
+      originName: 'Ningbo',
+      destinationCode: 'AEJEA',
+      destinationName: 'Jebel Ali',
+      containers: [{ number: 'MSCU6612083', type: '40HC' }],
+      etd: new Date('2026-10-12T04:00:00Z'),
+      eta: new Date('2026-10-29T04:00:00Z'),
+    });
+    await rawDb(db).insert(schema.documentRequirements).values({
+      tenantId: other.id,
+      shipmentId: s.id,
+      docType: 'commercial_invoice',
+      label: 'Signed commercial invoice',
+      requiredForStage: 'customs',
+      status: 'missing',
+    });
+    const rules = {
+      ...DEFAULT_RULES,
+      approvals: {
+        ...DEFAULT_RULES.approvals,
+        policies: {
+          ...DEFAULT_RULES.approvals.policies,
+          allowPolicyApprovals: true,
+          autoSendRoutineChases: true,
+        },
+      },
+    };
+    const executed: string[] = [];
+    sent.length = 0;
+    const outcome = await scanRequirements(
+      { scope: crew, ai: runtime, notifier, rules, now, execute: async (id) => void executed.push(id) },
+      { timeZone: 'Asia/Dubai', shipmentId: s.id },
+    );
+    expect(outcome.drafted).toHaveLength(1);
+    expect(executed).toEqual(outcome.drafted);
+    expect(await approvalsRepo.getApproval(crew, outcome.drafted[0]!)).toMatchObject({
+      status: 'approved',
+      decisionNote: 'policy:autoSendRoutineChases',
+    });
+    // Nobody is asked to approve what a policy approved.
+    expect(sent.filter((m) => m.kind === 'approval_assigned')).toEqual([]);
+  });
+});

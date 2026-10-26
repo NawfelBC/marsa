@@ -22,6 +22,8 @@ export const DEPARTMENTS = [
   { key: 'finance', label: 'Finance' },
   // The Customer Service Officer's drafts (02 §3.9 step 5); the tab shows only while there are some.
   { key: 'whatsapp', label: 'WhatsApp replies' },
+  // What policies sent in the last 30 days (02 §2.5.3); the tab shows once the operator allows policies.
+  { key: 'policy', label: 'Done by policy' },
 ] as const;
 export type DeptFilter = (typeof DEPARTMENTS)[number]['key'];
 
@@ -36,13 +38,29 @@ export interface QueueItem extends ApprovalsRepo.PendingApproval {
 const isWhatsAppReply = (a: { kind: string; crewRoleKey: string }) =>
   a.kind === 'send_whatsapp' && a.crewRoleKey === 'customer_service_officer';
 
-/** The filters shown: the departments always, "WhatsApp replies" while any wait (or it is chosen). */
-export const shownFilters = (queue: { counts: Record<DeptFilter, number>; dept: DeptFilter }) =>
-  DEPARTMENTS.filter((d) => d.key !== 'whatsapp' || queue.counts.whatsapp > 0 || queue.dept === 'whatsapp');
+/**
+ * The filters shown: the departments always, "WhatsApp replies" while any wait, "Done by policy" while
+ * policies are allowed or have sent something (either also when it is chosen).
+ */
+export const shownFilters = (queue: {
+  counts: Record<DeptFilter, number>;
+  dept: DeptFilter;
+  policiesAllowed: boolean;
+}) =>
+  DEPARTMENTS.filter(
+    (d) =>
+      (d.key !== 'whatsapp' || queue.counts.whatsapp > 0 || queue.dept === 'whatsapp') &&
+      (d.key !== 'policy' || queue.policiesAllowed || queue.counts.policy > 0 || queue.dept === 'policy'),
+  );
+
+const HISTORY_DAYS = 30;
 
 export async function loadQueue(deptParam: string | undefined) {
   const { user, scope, tenant, rules, now } = await shellData();
-  const all = await approvalsRepo.pendingQueue(scope);
+  const [all, byPolicy] = await Promise.all([
+    approvalsRepo.pendingQueue(scope),
+    approvalsRepo.policyHistory(scope, new Date(now.getTime() - HISTORY_DAYS * 86_400_000)),
+  ]);
   const items: QueueItem[] = all.map((a) => {
     const check = canDecide(
       user,
@@ -65,6 +83,7 @@ export async function loadQueue(deptParam: string | undefined) {
     operations: 0,
     finance: 0,
     whatsapp: items.filter(isWhatsAppReply).length,
+    policy: byPolicy.length,
   };
   for (const a of items)
     if (a.assignedDepartment && a.assignedDepartment in counts) counts[a.assignedDepartment as DeptFilter]++;
@@ -74,12 +93,16 @@ export async function loadQueue(deptParam: string | undefined) {
       ? (user.department as DeptFilter)
       : 'all';
   const dept: DeptFilter = DEPARTMENTS.some((d) => d.key === deptParam) ? (deptParam as DeptFilter) : own;
+  // Decided by policy, so nobody's to decide again.
+  const history: QueueItem[] = byPolicy.map((a) => ({ ...a, decidable: false, needs: null }));
   const visible =
     dept === 'all'
       ? items
       : dept === 'whatsapp'
         ? items.filter(isWhatsAppReply)
-        : items.filter((a) => a.assignedDepartment === (dept as Department));
+        : dept === 'policy'
+          ? history
+          : items.filter((a) => a.assignedDepartment === (dept as Department));
   return {
     user,
     scope,
@@ -90,6 +113,7 @@ export async function loadQueue(deptParam: string | undefined) {
     visible,
     counts,
     dept,
+    policiesAllowed: rules.approvals.policies.allowPolicyApprovals,
     decidableCount: items.filter((a) => a.decidable).length,
   };
 }

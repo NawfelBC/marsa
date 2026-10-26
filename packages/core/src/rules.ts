@@ -92,6 +92,15 @@ export const POLICY_KEYS = [
   'concierge.instantPrices',
 ] as const;
 export type PolicyKey = (typeof POLICY_KEYS)[number];
+/**
+ * Policies the crew can act on in this version (B90). Instant prices need the owner's pre-approved lanes,
+ * which v1 does not have, so that toggle stays locked even after the operator allows policies.
+ */
+export const AVAILABLE_POLICIES: readonly PolicyKey[] = [
+  'autoSendRoutineChases',
+  'autoPostCleanInvoices',
+  'concierge.autoReplyStatus',
+];
 
 // Strict at every level: an unknown or misspelt key is an error, so a typo can never be saved silently
 // (02 §2.2: invalid values save nothing).
@@ -287,6 +296,10 @@ export const RulesSchema = z.strictObject({
           message: 'policies stay off until your operator allows policy approvals',
           path: ['allowPolicyApprovals'],
         })
+        .refine((p) => !p['concierge.instantPrices'], {
+          message: 'instant prices are not available in this version',
+          path: ['concierge.instantPrices'],
+        })
         .prefault({}),
     })
     .prefault({}),
@@ -438,3 +451,13 @@ export const LIMITED_APPROVAL_KINDS = [
   'post_supplier_invoice',
   'bill_unbilled_cost',
 ] as const satisfies readonly (typeof APPROVAL_KINDS)[number][];
+
+/**
+ * Whether a policy approves this kind of draft by itself (02 §2.5.3): only when the operator has allowed
+ * policy approvals and the tenant has switched this one on. The crew still decides whether a draft is the
+ * routine case the policy covers.
+ */
+export function policyOn(rules: Rules, policy: PolicyKey): boolean {
+  const p = rules.approvals.policies;
+  return p.allowPolicyApprovals && p[policy] && AVAILABLE_POLICIES.includes(policy);
+}

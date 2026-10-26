@@ -19,6 +19,7 @@ import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
+import { policyExecute, type SendJob } from './policy-execute';
 
 // The Accounts Payable Officer's queues (02 §3.4): `invoice.process` reads the invoice files of an email
 // (or one file the Documentation Officer identified); `invoices.batch_ready` puts the day's clean
@@ -46,6 +47,7 @@ export interface InvoiceJobDeps {
   clock: Clock;
   log: Logger;
   appNow?: string | undefined;
+  send?: SendJob;
 }
 
 async function setup(deps: InvoiceJobDeps, tenantId: string, traceId: string) {
@@ -128,6 +130,7 @@ export function batchReadyJob(deps: InvoiceJobDeps) {
           now,
           jobId: job.id,
           log: deps.log,
+          ...policyExecute(deps.send, scope),
         },
         { timeZone: tenant.timezone },
       );

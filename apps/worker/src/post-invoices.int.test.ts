@@ -5,7 +5,7 @@ import { ok } from '@marsa/core/result';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
 import type { AiRuntime } from '@marsa/ai';
-import { processInvoiceFile } from '@marsa/crew';
+import { prepareBatch, processInvoiceFile } from '@marsa/crew';
 import { approvalsRepo, connect, forTenant, supplierInvoicesRepo, systemContext, type Db } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import type { AccountingAdapter, Notifier, SupplierBill } from '@marsa/integrations';
@@ -488,6 +488,64 @@ describe('what is posted is what was decided', () => {
     expect(r.ok).toBe(true);
     for (const i of [a, b])
       expect((await supplierInvoicesRepo.getInvoice(t.scope, i))?.status).toBe('ready_to_post');
+  });
+});
+
+describe('the clean-invoice policy (02 §2.5.3)', () => {
+  const policyRules = {
+    ...DEFAULT_RULES,
+    approvals: {
+      ...DEFAULT_RULES.approvals,
+      policies: {
+        ...DEFAULT_RULES.approvals.policies,
+        allowPolicyApprovals: true,
+        autoPostCleanInvoices: true,
+      },
+    },
+  };
+  async function batch(t: T) {
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'accounts_payable_officer', enabled: true, mode: 'normal' })
+      .onConflictDoNothing();
+    const executed: string[] = [];
+    const prepared = await prepareBatch(
+      {
+        scope: t.scope,
+        ai: {} as AiRuntime,
+        notifier,
+        storage,
+        rules: policyRules,
+        now: clock.now(),
+        execute: async (id) => void executed.push(id),
+      },
+      { timeZone: 'Asia/Dubai' },
+    );
+    return { prepared: prepared!, executed };
+  }
+
+  it('a clean batch within the staff limit posts without a person', async () => {
+    const t = await tenant(true);
+    const a = await plainInvoice(t);
+    const b = await plainInvoice(t);
+    const { prepared, executed } = await batch(t);
+    expect(executed).toEqual([prepared.approvalId]);
+    expect(await approvalsRepo.getApproval(t.scope, prepared.approvalId)).toMatchObject({
+      status: 'approved',
+      decidedBy: null,
+      decisionNote: 'policy:autoPostCleanInvoices',
+    });
+    await execute(job(t, prepared.approvalId));
+    for (const i of [a, b])
+      expect((await supplierInvoicesRepo.getInvoice(t.scope, i))?.status).toBe('posted');
+  });
+
+  it('a batch above the staff limit still waits for a person', async () => {
+    const t = await tenant(true);
+    await plainInvoice(t, { lines: [['Ocean freight', 1, 2_500_000, 2_500_000, 'FREIGHT_SEA']] });
+    const { prepared, executed } = await batch(t);
+    expect(executed).toEqual([]);
+    expect((await approvalsRepo.getApproval(t.scope, prepared.approvalId))?.status).toBe('pending');
   });
 });
 

@@ -1,0 +1,50 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "c697d71ead9c587412ba78e2c34f1887b296c0109c8110fe41f2c16bbf1958c9",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Rui Alves\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos (Saturday 17 October)\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali\",\"stage\":\"in transit\"}],\"faq\":",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 1,
+      "reply": "Good morning! Shipment KCS-10301 is currently in transit. Last event: Departed Santos (Saturday 17 October). ETA is Monday 2 November.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": ["KCS-10301"],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 1,\n  \"reply\": \"Good morning! Shipment KCS-10301 is currently in transit. Last event: Departed Santos (Saturday 17 October). ETA is Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1121,
+    "outputTokens": 121
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T14:21:29.778Z",
+  "latencyMs": 1465,
+  "input": {
+    "customer": {
+      "contactName": "Rui Alves",
+      "language": "en",
+      "name": "Horizon Foods",
+      "verified": true
+    },
+    "customerShipments": [
+      {
+        "eta": "ETA Monday 2 November",
+        "lastEvent": "Departed Santos (Saturday 17 October)",
+        "missingFromCustomer": [],
+        "ref": "KCS-10301",
+        "route": "Santos → Jebel Ali",
+        "stage": "in transit"
+      }
+    ],
+    "faq": ["Office hours: Monday to Friday, 08:00 to 18:00 Dubai time"],
+    "handoverContact": null,
+    "instantPriceLanes": [],
+    "message": "Good morning, any update on KCS-10301?",
+    "outsideOfficeHours": false,
+    "recentConversation": []
+  }
+}

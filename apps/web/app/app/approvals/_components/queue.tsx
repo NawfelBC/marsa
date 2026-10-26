@@ -8,11 +8,22 @@ import { queueHref, shownFilters, type Queue, type QueueItem } from '../_lib/loa
 // The queue (02 §2.5.1): department filter with counts, one row per approval, the selected one
 // highlighted, and the ones the user cannot decide shown locked with who can.
 
+/** A policy's history shows what became of each send. */
+const STATE: Partial<Record<QueueItem['status'], string>> = {
+  approved: 'sending',
+  executing: 'sending',
+  executed: 'sent',
+  failed: 'failed',
+  copied: 'copied',
+  cancelled: 'withdrawn',
+};
+
 function meta(a: QueueItem, now: Date, selected: boolean) {
   const age = ageLabel(a.createdAt, now).replace(' minutes', ' min').replace(' minute', ' min');
   return (
     <span style={selected ? { color: 'var(--accent-text)' } : undefined}>
       {CREW[a.crewRoleKey].title} · {age}
+      {a.status !== 'pending' ? ` · ${STATE[a.status] ?? a.status}` : null}
       {a.needs ? (
         <>
           {' · '}

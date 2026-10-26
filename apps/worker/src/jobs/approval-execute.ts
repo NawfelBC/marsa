@@ -4,8 +4,10 @@ import {
   parsePayload,
   type MessageDraft,
 } from '@marsa/core/approval-kinds';
+import { approvalRecipients } from '@marsa/core/approvals';
 import type { Clock } from '@marsa/core/clock';
 import { CALLING_CODES, customerUpdateTemplate, withinSessionWindow } from '@marsa/core/concierge';
+import type { ApprovalKind, Department } from '@marsa/core/enums';
 import { formatMoney } from '@marsa/core/format';
 import { stillOwed } from '@marsa/core/collections';
 import { clockTime, shortDate } from '@marsa/core/metrics';
@@ -442,9 +444,11 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         }
         result = { sent: drafts.length, parts: parts.length, sentThisAttempt: sent };
         // A conversation a person had to answer is now in their hands (02 §3.9 step 6).
-        for (const draft of drafts)
-          if (draft.channel === 'whatsapp' && approval.crewRoleKey === 'customer_service_officer')
-            await conciergeRepo.markHandedOver(scope, draft.to);
+        // A reply a policy sent was nobody's to take over: the assistant keeps the conversation.
+        if (!approval.decisionNote?.startsWith('policy:'))
+          for (const draft of drafts)
+            if (draft.channel === 'whatsapp' && approval.crewRoleKey === 'customer_service_officer')
+              await conciergeRepo.markHandedOver(scope, draft.to);
         summary = `Sent “${approval.title}”`;
       }
       await approvalsRepo.markExecuted(scope, approval.id, result, await businessNow(), summary);
@@ -461,11 +465,17 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
       const message = error instanceof Error ? error.message : String(error);
       const final = error instanceof PermanentFailure || job.retryCount >= deps.retryLimit;
       await approvalsRepo.markExecutionFailed(scope, approval.id, message, final, deps.clock.now());
-      if (final && approval.decidedBy) {
+      // A policy send has nobody who approved it: the people who could have decided it hear instead.
+      const failedFor = approval.decidedBy
+        ? [approval.decidedBy]
+        : approval.decisionNote?.startsWith('policy:')
+          ? await decidersOf(scope, approval)
+          : [];
+      if (final && failedFor.length > 0) {
         try {
           await deps.notifier.notify({
             tenantId: data.tenantId,
-            recipients: [{ userId: approval.decidedBy }],
+            recipients: failedFor.map((userId) => ({ userId })),
             channels: ['in_app'],
             kind: 'approval_failed',
             title: `“${approval.title}” could not be sent`,
@@ -591,4 +601,22 @@ async function doneText(
   }
   if (approval.kind === 'post_supplier_invoice') return `Done. “${approval.title}” was posted ${when}.`;
   return `Done. “${approval.title}” was sent${to ? ` to ${to}` : ''} ${when}.`;
+}
+
+/** Who may decide an approval like this one (its department, its amount), for a policy send that failed. */
+async function decidersOf(
+  scope: TenantDb,
+  approval: { kind: ApprovalKind; amountMinor: number | null; assignedDepartment: Department | null },
+): Promise<string[]> {
+  const [team, rules] = await Promise.all([usersRepo.listUsers(scope), tenantsRepo.getRules(scope)]);
+  return approvalRecipients(
+    team.filter((u) => u.role !== 'operator').map((u) => ({ ...u, role: u.role })),
+    {
+      kind: approval.kind,
+      amountMinor: approval.amountMinor,
+      belowMarginFloor: false,
+      department: approval.assignedDepartment,
+    },
+    rules,
+  );
 }
