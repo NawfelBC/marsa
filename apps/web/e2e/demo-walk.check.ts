@@ -132,9 +132,10 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   await ops.goto('/ops/demo/whatsapp');
   const owner = ops.getByRole('region', { name: /Conversation with Mr\. Khalid/ });
   // The seeded history holds a brief for every past day, each "Good morning" with nothing to decide (and
-  // the simulator shows the latest messages only): wait for today's, which lists the Al Majid quote.
+  // the simulator shows the latest messages only): wait for today's, which lists the Al Majid quote to decide.
   await ops.getByRole('button', { name: 'Send brief now' }).click();
-  await expect(owner.locator('.wa-brief').last()).toContainText('Al Majid Trading quote ready', {
+  // Live, the Chief of Staff words the item its own way: what matters is that the quote is listed.
+  await expect(owner.locator('.wa-brief').last()).toContainText(/Needs a decision today[\s\S]*Al Majid/, {
     timeout: WAIT,
   });
   await owner.getByRole('textbox', { name: 'Message' }).fill('Approve the Al Majid quote');
