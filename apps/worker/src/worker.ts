@@ -2,13 +2,17 @@ import { randomUUID } from 'node:crypto';
 import { hostname } from 'node:os';
 import type { Server } from 'node:http';
 import { systemClock, type Clock } from '@marsa/core/clock';
+import { debugLoggingActive } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
 import {
   asSystem,
   connect,
   crewSystemRepo,
+  forTenant,
   heartbeatsTableExists,
   recordHeartbeat,
+  systemContext,
+  tenantsRepo,
   type Db,
 } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
@@ -147,6 +151,8 @@ export function createWorker(options: WorkerOptions): Worker {
       await boss.start();
       // Paused demo crews (09 §3.4), looked up at most every 3 s per tenant.
       const pausedCache = new Map<string, { paused: boolean; at: number }>();
+      // Tenants the operator is debugging (07 §2.2), looked up at most once a minute.
+      const debugCache = new Map<string, { on: boolean; at: number }>();
       const runner: RunnerDeps = {
         log,
         system,
@@ -167,6 +173,14 @@ export function createWorker(options: WorkerOptions): Worker {
             });
             if (!id) log.warn({ event: 'job.hold_resend_refused', job: name, jobId });
           },
+        },
+        debugging: async (tenantId) => {
+          const hit = debugCache.get(tenantId);
+          if (hit && Date.now() - hit.at < 60_000) return hit.on;
+          const scope = forTenant(db, systemContext(tenantId, newTraceId()));
+          const on = debugLoggingActive(await tenantsRepo.getRules(scope), clock.now());
+          debugCache.set(tenantId, { on, at: Date.now() });
+          return on;
         },
       };
       const handlers: Partial<Record<JobName, (jobs: Job<JobPayload>[]) => Promise<void>>> = {

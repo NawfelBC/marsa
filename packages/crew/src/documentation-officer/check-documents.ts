@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { createHash } from 'node:crypto';
 import { callAi } from '@marsa/ai';
 import {
@@ -284,7 +285,7 @@ async function proposeCorrection(
         recipient: {
           name: recipient.organizationName ?? recipient.email,
           contactName: recipient.name,
-          language: recipient.language,
+          language: draftLanguage(deps.rules, recipient.language),
         },
         shipmentRef: shipment.ref,
         reference,
@@ -358,7 +359,7 @@ async function proposeCorrection(
               to: [{ email: recipient.email, name: recipient.name, contactId: null }],
               subject,
               body,
-              language: recipient.language,
+              language: draftLanguage(deps.rules, recipient.language),
               inReplyToMessageId: recipient.messageId,
               attachments,
             }

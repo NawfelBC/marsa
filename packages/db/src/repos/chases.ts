@@ -156,7 +156,8 @@ export interface ChaseContact {
   knownRecipient: boolean;
   organizationId: string;
   organizationName: string;
-  language: 'en' | 'ar';
+  /** The organisation's own language; null when not known (the tenant's default applies). */
+  language: 'en' | 'ar' | null;
   /** The mailbox the last email from them came into (the chase replies from it). */
   mailboxId: string | null;
   inReplyToMessageId: string | null;
@@ -236,7 +237,7 @@ export async function chaseContact(
       (email ? person.email?.toLowerCase() === email.toLowerCase() : person.whatsappPhone === whatsapp),
     organizationId: org.id,
     organizationName: org.name,
-    language: org.language === 'ar' ? 'ar' : 'en',
+    language: org.language === 'ar' || org.language === 'en' ? org.language : null,
     mailboxId: lastFromOrg?.mailboxId ?? null,
     inReplyToMessageId: lastFromOrg?.id ?? null,
   };

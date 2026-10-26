@@ -1,6 +1,7 @@
 import { newTraceId } from '@marsa/core/trace';
 import { recordErrorEvent, recordJobEvent, type JobEventInput, type SystemDb } from '@marsa/db';
 import {
+  annotateContext,
   describeError,
   errorFingerprint,
   getContext,
@@ -32,6 +33,8 @@ export interface RunnerDeps {
     paused: (tenantId: string) => Promise<boolean>;
     defer: (name: string, data: JobPayload, jobId: string) => Promise<void>;
   };
+  /** Whether the operator is debugging this tenant (07 §2.2): its jobs then write debug log lines. */
+  debugging?: (tenantId: string) => Promise<boolean>;
   /** A tenant's job failed for good: its crew member needs attention (02 §2.13). */
   attention?: (input: { tenantId: string; jobName: string; error: string }) => Promise<void>;
 }
@@ -100,6 +103,8 @@ export function wrapHandler<T extends JobPayload>(
             log.info({ event: 'job.held', reason: 'demo_crew_paused' });
             return;
           }
+          if (data.tenantId && deps.debugging)
+            annotateContext({ debug: await deps.debugging(data.tenantId).catch(() => false) });
           const started = Date.now();
           log.debug({ event: 'job.started' });
           if (options.recordSuccess !== false) await record({ jobId: job.id, status: 'started', attempt });

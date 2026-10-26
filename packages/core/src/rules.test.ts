@@ -5,6 +5,7 @@ import {
   DEFAULT_RULES,
   diffSettings,
   isOperatorOnlyPath,
+  debugLoggingActive,
   parseRules,
   policyOn,
   TASK_ACTIONS,
@@ -205,4 +206,29 @@ describe('diffSettings', () => {
     expect(isOperatorOnlyPath('approvals.limits.send_quote')).toBe(false);
     expect(isOperatorOnlyPath('pricing.defaultMarkupPercent')).toBe(false);
   });
+});
+
+describe('settings that cannot take effect in this version are refused (B90)', () => {
+  it.each([[{ display: { bilingualDrafts: true } }], [{ concierge: { regularRoutesInstantPrice: true } }]])(
+    '%j',
+    (settings) => expect(parseRules(settings).ok).toBe(false),
+  );
+});
+
+describe('debugLoggingActive (07 §2.2)', () => {
+  const now = new Date('2026-10-27T08:00:00Z');
+  const at = (debugLogging: boolean, until: string | null) => ({
+    ...DEFAULT_RULES,
+    operator: { ...DEFAULT_RULES.operator, debugLogging, debugLoggingUntil: until },
+  });
+  it.each([
+    [true, '2026-10-27T20:00:00.000Z', true],
+    [true, '2026-10-27T07:59:00.000Z', false],
+    // Never longer than a day, whatever was stored.
+    [true, '2026-10-29T08:00:00.000Z', false],
+    [true, null, false],
+    [false, '2026-10-27T20:00:00.000Z', false],
+  ] as const)('on %s until %s → %s', (on, until, active) =>
+    expect(debugLoggingActive(at(on, until), now)).toBe(active),
+  );
 });

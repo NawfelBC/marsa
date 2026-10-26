@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type PromptInput } from '@marsa/ai';
 import { formatMoney } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
@@ -64,7 +65,7 @@ export async function handleQuoteReply(
         validUntil: quote.validUntil ? longDay(quote.validUntil) : null,
       },
       reply: { from: message.fromAddress, bodyText: (message.bodyText ?? '').slice(0, 4_000) },
-      language: customer?.preferredLanguage === 'ar' ? 'ar' : 'en',
+      language: draftLanguage(deps.rules, customer?.preferredLanguage),
     } satisfies PromptInput<'quote.classify_outcome'>,
     subject: { type: 'quote', id: quote.id },
     memoryScope: { organizationId: quote.customerId },

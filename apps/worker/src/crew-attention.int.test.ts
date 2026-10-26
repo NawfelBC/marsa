@@ -32,7 +32,7 @@ const notifier: Notifier = {
       .insert(schema.notifications)
       .values(
         m.recipients.map((r) => ({
-          tenantId: m.tenantId,
+          tenantId: m.tenantId!,
           userId: (r as { userId: string }).userId,
           kind: m.kind,
           title: m.title,

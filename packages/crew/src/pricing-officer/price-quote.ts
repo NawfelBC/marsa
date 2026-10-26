@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { createHash } from 'node:crypto';
 import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@marsa/ai';
 import {
@@ -314,7 +315,10 @@ export async function priceQuoteRequest(
     formatDate: dayText,
   });
   await saveRequest(deps, quote.id, e, prepared);
-  const language = e.language === 'ar' || customer?.preferredLanguage === 'ar' ? 'ar' : 'en';
+  const language = draftLanguage(
+    rules,
+    e.language === 'ar' || customer?.preferredLanguage === 'ar' ? 'ar' : 'en',
+  );
   if (prepared.handToPerson) return handToPerson(deps, quote, message, prepared.handToPerson);
   if (!prepared.request)
     return askCustomer(deps, {
@@ -740,8 +744,13 @@ async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, pr
   });
 }
 
-/** The approval's sign-off: the sales lead named in the settings, else the company (memory rules may say whom). */
+/**
+ * The approval's sign-off: the sales lead named in the settings, else the company (memory rules may say
+ * whom). With `signatureByUser` the person who approves signs instead (the engine swaps the name); without
+ * it, drafts are signed by the company alone.
+ */
 export async function signatureOf(scope: TenantDb, rules: Rules, company: string): Promise<string> {
+  if (!rules.general.signatureByUser) return company;
   const id = rules.escalation.salesUserId ?? rules.escalation.operationsUserId;
   const user = id ? (await usersRepo.listUsers(scope)).find((u) => u.id === id) : null;
   return user ? `${user.name}\n${company}` : company;

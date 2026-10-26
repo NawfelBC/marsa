@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime } from '@marsa/ai';
 import { overdueInvoices, reminderPlan, statementTotals, type ReminderStep } from '@marsa/core/collections';
 import { formatMoney } from '@marsa/core/format';
@@ -195,7 +196,7 @@ export async function remindCustomer(
         dateKey: today,
       })
     : null;
-  const language = customer.preferredLanguage === 'ar' ? 'ar' : 'en';
+  const language = draftLanguage(rules, customer.preferredLanguage);
   const level = LEVEL[plan.step];
   const lines = plan.invoices.map((i) => ({
     number: i.number,

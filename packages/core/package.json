@@ -20,6 +20,7 @@
     "./approvals": "./src/approvals.ts",
     "./country": "./src/country/ae.ts",
     "./doc-fields": "./src/doc-fields.ts",
+    "./drafts": "./src/drafts.ts",
     "./mentions": "./src/mentions.ts",
     "./names": "./src/names.ts",
     "./time": "./src/time.ts",

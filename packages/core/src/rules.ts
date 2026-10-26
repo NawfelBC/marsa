@@ -324,7 +324,11 @@ export const RulesSchema = z.strictObject({
     .prefault({}),
   concierge: z
     .strictObject({
-      regularRoutesInstantPrice: z.boolean().default(false),
+      // Instant prices need the operator-locked policy, unavailable in this version (B90).
+      regularRoutesInstantPrice: z
+        .boolean()
+        .default(false)
+        .refine((on) => !on, 'instant prices are not available in this version'),
       instantPriceMaxMinor: minor.default(1_000_000),
       handoverUserIds: z.array(uuid).default([]),
       officeHoursOnlyHandover: z.boolean().default(true),
@@ -343,7 +347,11 @@ export const RulesSchema = z.strictObject({
     .strictObject({
       showFinancialsToOperations: z.boolean().default(true),
       digits: z.enum(['latin', 'arabic_indic']).default('latin'),
-      bilingualDrafts: z.boolean().default(false),
+      // Arabic and English in one draft needs bilingual prompts, not built in this version (B90).
+      bilingualDrafts: z
+        .boolean()
+        .default(false)
+        .refine((on) => !on, 'bilingual drafts are not available in this version'),
     })
     .prefault({}),
   operator: z
@@ -460,4 +468,12 @@ export const LIMITED_APPROVAL_KINDS = [
 export function policyOn(rules: Rules, policy: PolicyKey): boolean {
   const p = rules.approvals.policies;
   return p.allowPolicyApprovals && p[policy] && AVAILABLE_POLICIES.includes(policy);
+}
+
+/** Debug logs for this tenant (07 §2.2): switched on by the operator until a time at most a day ahead. */
+export function debugLoggingActive(rules: Rules, now: Date): boolean {
+  const { debugLogging, debugLoggingUntil } = rules.operator;
+  if (!debugLogging || !debugLoggingUntil) return false;
+  const until = new Date(debugLoggingUntil).getTime();
+  return now.getTime() < until && until - now.getTime() <= 24 * 3_600_000;
 }

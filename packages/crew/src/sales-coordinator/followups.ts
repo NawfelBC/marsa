@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime, type PromptInput } from '@marsa/ai';
 import { displayOrganizationName } from '@marsa/core/names';
 import { amountText } from '@marsa/core/pipeline';
@@ -117,7 +118,7 @@ async function draftOne(
 ): Promise<void> {
   const { scope, rules, now, timeZone } = deps;
   const customer = q.customerName ? displayOrganizationName(q.customerName) : 'Customer';
-  const language = q.preferredLanguage === 'ar' ? 'ar' : 'en';
+  const language = draftLanguage(rules, q.preferredLanguage);
   // The option to mention: the recommended one, else the first.
   const pick = Math.max(
     0,
