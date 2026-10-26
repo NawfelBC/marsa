@@ -41,7 +41,10 @@ export const savePricingAction = tracedAction(
     const unconfirmed = confirmed(e.user, formData);
     if (unconfirmed) return { error: unconfirmed };
     const submitted = Object.fromEntries(
-      [...NUMERIC, 'defaultOptionOrder', 'allInWording'].map((k) => [k, String(formData.get(k) ?? '')]),
+      [...NUMERIC, 'defaultOptionOrder', 'allInWording', 'manualDestinations'].map((k) => [
+        k,
+        String(formData.get(k) ?? ''),
+      ]),
     );
     const numbers: Record<string, number> = {};
     const notNumbers: Record<string, string> = {};
@@ -59,6 +62,14 @@ export const savePricingAction = tracedAction(
         ...numbers,
         defaultOptionOrder: submitted.defaultOptionOrder,
         allInWording: submitted.allInWording === 'on',
+        manualDestinations: [
+          ...new Set(
+            submitted
+              .manualDestinations!.toUpperCase()
+              .split(/[\s,;]+/)
+              .filter(Boolean),
+          ),
+        ],
       },
     };
     const result = await tenantsRepo.updateSettings(e.scope, patch);
@@ -66,7 +77,8 @@ export const savePricingAction = tracedAction(
       return {
         error: 'Some values need a look.',
         fieldErrors: Object.fromEntries(
-          result.errors.map((x) => [x.path.replace('pricing.', ''), x.message]),
+          // A bad code in the list ("pricing.manualDestinations.1") belongs to the list's field.
+          result.errors.map((x) => [x.path.replace('pricing.', '').replace(/\.\d+$/, ''), x.message]),
         ),
         submitted,
       };

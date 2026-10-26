@@ -61,6 +61,7 @@ export default async function PricingSettingsPage({
             quoteValidityDays: p.quoteValidityDays,
             defaultOptionOrder: p.defaultOptionOrder,
             allInWording: p.allInWording,
+            manualDestinations: p.manualDestinations.join(', '),
             currency: tenant.currency,
           }}
           canEdit={canEdit}

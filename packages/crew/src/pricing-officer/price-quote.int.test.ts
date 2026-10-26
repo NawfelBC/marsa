@@ -381,6 +381,16 @@ describe('the Pricing Officer (02 §3.6)', () => {
     expect(notified.some((n) => n.includes('needs a person: Hazardous cargo'))).toBe(true);
   });
 
+  it('a destination on the "priced by a person" list goes to a person (02 §3.6 step 4)', async () => {
+    const id = await request(
+      'Air Tbilisi',
+      'Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.',
+    );
+    const rules = { ...DEFAULT_RULES, pricing: { ...DEFAULT_RULES.pricing, manualDestinations: ['GETBS'] } };
+    const outcome = await priceQuoteRequest({ ...deps(), rules }, { messageId: id });
+    expect(outcome).toMatchObject({ kind: 'handed_to_person', reason: 'Destination priced by a person' });
+  });
+
   it('no rate for the lane: a person prices it unless the Procurement Officer asks partners', async () => {
     const id = await request(
       'Air Tbilisi',

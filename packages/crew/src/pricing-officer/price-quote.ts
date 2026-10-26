@@ -308,6 +308,7 @@ export async function priceQuoteRequest(
     today,
     workingDays: rules.general.workingDays,
     maxPieceCm: rules.pricing.oversize.maxPieceCm,
+    manualDestinations: rules.pricing.manualDestinations,
     alwaysManual: customer?.flags?.alwaysManualQuotes === true,
     requestText: `${message.subject ?? ''}\n${message.bodyText ?? ''}`,
     formatDate: dayText,

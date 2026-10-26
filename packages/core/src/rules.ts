@@ -158,6 +158,11 @@ export const RulesSchema = z.strictObject({
       roadVolumetricDivisor: positiveInt.default(3000),
       allInWording: z.boolean().default(true),
       hazardousHandling: z.literal('hand_to_person').default('hand_to_person'),
+      /** Destinations a person always prices (02 §3.6 step 4), as UN/LOCODEs. */
+      manualDestinations: z
+        .array(z.string().regex(/^[A-Z]{5}$/, 'Use UN/LOCODEs such as SAJED'))
+        .max(100)
+        .default([]),
       oversize: z
         .strictObject({
           maxPieceCm: z
