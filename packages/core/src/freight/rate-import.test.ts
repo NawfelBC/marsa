@@ -205,7 +205,7 @@ describe('rate sheet import (02 §2.11.2)', () => {
     } as const;
     const r = parseRateRows(
       [
-        ['Shanghai', 'Jebel Ali', 'USD 42', '-', 'about a week', 'n/a', 'x'],
+        ['Shanghai', 'Jebel Ali', 'USD 42', '-', 'about a week', 'n/a', ''],
         ['Shanghai', '', '40', '', '', '', ''],
         ['Shanghai', 'Jebel Ali', 'abc', '', '', '', ''],
       ],
@@ -234,5 +234,50 @@ describe('rate sheet import (02 §2.11.2)', () => {
     );
     expect(r.rates).toEqual([]);
     expect(r.errors).toEqual([{ row: 3, message: 'Price not a positive number (20)' }]);
+  });
+
+  it('M9 review: real row numbers, decimal commas, dates, currencies, minimums and surcharge units', () => {
+    const map = {
+      0: 'origin',
+      1: 'destination',
+      2: 'break:0',
+      3: 'validTo',
+      4: 'currency',
+      5: 'min',
+      6: 'fsc',
+    } as const;
+    const rows = [
+      ['DXB', 'FRA', '9,20', '', '', '', ''],
+      ['DXB', 'LHR', '1,450.50', '12/31/2026', '', '', ''],
+      ['DXB', 'CDG', '9.10', '31/13/2026', '', '', ''],
+      ['DXB', 'AMS', '9.10', '', 'TBA', '', ''],
+      ['DXB', 'BRU', '9.10', '', '', '-50', ''],
+      ['DXB', 'MAD', '9.10', '', 'KWD', '', 'x'],
+    ];
+    const r = parseRateRows(rows, map, { ...sheet, rowNumbers: [3, 5, 6, 7, 8, 9] });
+    expect(r.errors).toEqual([
+      { row: 3, message: 'Price not a positive number at +0' },
+      { row: 6, message: 'Date not understood: 31/13/2026' },
+      { row: 7, message: 'Unknown currency: TBA' },
+      { row: 8, message: 'Minimum charge is not a positive number' },
+      { row: 9, message: 'Fuel surcharge is not a number' },
+    ]);
+    expect(r.rates[0]).toMatchObject({
+      destinationCode: 'GBLHR',
+      validTo: '2026-12-31',
+      breaks: [{ priceMinor: 145_050 }],
+    });
+    // A semicolon file: the comma is the decimal point; KWD has three decimals; LCL surcharges per W/M.
+    const eu = parseRateRows([['Jebel Ali', 'Mombasa', '9,20', '', 'KWD', '', '0,5']], map, {
+      ...sheet,
+      mode: 'sea_lcl',
+      decimalComma: true,
+    });
+    expect(eu.errors).toEqual([]);
+    expect(eu.rates[0]).toMatchObject({
+      currency: 'KWD',
+      breaks: [{ minQty: 0, priceMinor: 9200 }],
+      surcharges: [{ code: 'FSC', basis: 'per_wm', amountMinor: 500 }],
+    });
   });
 });

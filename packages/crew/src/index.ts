@@ -56,3 +56,4 @@ export {
   type RequestRatesOutcome,
 } from './procurement-officer/request-rates';
 export { parseRateReply, rateRequestRefOf, type ParseReplyOutcome } from './procurement-officer/parse-reply';
+export { chaseSlowPartners, noRepliesClosed, noRepliesYet } from './procurement-officer/deadlines';

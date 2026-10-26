@@ -26,12 +26,14 @@ import {
   approvalContextRepo,
   inboxRepo,
   organizationsRepo,
+  rateRequestsRepo,
   tenantsRepo,
   writeAudit,
   type TenantDb,
 } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
+import { rateRequestRefOf } from '../procurement-officer/parse-reply';
 import { proposeApproval } from '../shared/propose';
 import { coordinatorSettings, isIgnoredSender } from './settings';
 
@@ -184,7 +186,13 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
   const sure = classified.confidence >= thresholds.classification;
   // Only a confident "automatic reply" hides an email: a misread never makes a customer's email vanish.
   if (c.isAutoReply && sure) return ignore(deps, m.id, 'auto_reply', sender, code, [classified.aiCallId]);
-  const classification: MessageClassification = sure ? c.classification : 'other';
+  // A partner answering our "[RR-n]" request is a rate reply, whatever the model read (D28): it must
+  // never be priced as a customer's quote request or lost as "other".
+  const classification: MessageClassification = (await isPartnerRateReply(scope, m, sender.organizationId))
+    ? 'rate_reply'
+    : sure
+      ? c.classification
+      : 'other';
   const aiCallIds = [classified.aiCallId];
 
   // Step 3, edge case 12: an unknown sender asking for a price becomes a customer to review.
@@ -423,6 +431,25 @@ async function ignore(
   );
   if (!written) return { kind: 'skipped', reason: 'already_processed' };
   return { kind: 'ignored', reason, shipmentId: code.kind === 'link' ? code.shipmentId : null };
+}
+
+/** The subject names an open rate request and the sender is one of the partners it went to. */
+async function isPartnerRateReply(
+  scope: TenantDb,
+  m: { subject: string | null; fromAddress: string | null },
+  organizationId: string | null,
+): Promise<boolean> {
+  const ref = rateRequestRefOf(m.subject);
+  const request = ref ? await rateRequestsRepo.requestByRef(scope, ref) : null;
+  if (!request || request.status === 'drafted' || request.status === 'closed') return false;
+  const from = (m.fromAddress ?? '').toLowerCase();
+  const domain = from.split('@')[1] ?? '';
+  return request.recipients.some(
+    (r) =>
+      (organizationId !== null && r.partnerId === organizationId) ||
+      r.emails.some((e) => e.toLowerCase() === from) ||
+      (domain !== '' && r.emailDomains.includes(domain)),
+  );
 }
 
 /** Step 8's follow-up work: documents to read, a quote to price, an invoice to check, a rate reply. */

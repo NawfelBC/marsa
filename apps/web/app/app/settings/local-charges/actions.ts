@@ -36,6 +36,8 @@ const Charge = z.object({
   basis: z.enum(CHARGE_BASES),
   amount: z.coerce.number().min(0, 'Not below 0').max(1_000_000),
   minCharge: z.coerce.number().min(0).max(1_000_000).nullable(),
+  amount40: z.coerce.number().min(0, 'Not below 0').max(1_000_000).nullable(),
+  amount40hc: z.coerce.number().min(0, 'Not below 0').max(1_000_000).nullable(),
   currency: z
     .string()
     .trim()
@@ -70,6 +72,8 @@ export const saveLocalChargeAction = tracedAction(
       basis: formData.get('basis'),
       amount: formData.get('amount'),
       minCharge: blank(formData.get('minCharge')),
+      amount40: blank(formData.get('amount40')),
+      amount40hc: blank(formData.get('amount40hc')),
       currency: formData.get('currency'),
       vatCategory: formData.get('vatCategory'),
       active: formData.get('active') === 'on',
@@ -93,6 +97,15 @@ export const saveLocalChargeAction = tracedAction(
       basis: c.basis,
       amountMinor: minor(c.amount),
       minChargeMinor: c.minCharge === null ? null : minor(c.minCharge),
+      // A per-container charge can differ by size: the amount is the 20′ price, the others when given.
+      amountByContainer:
+        c.basis === 'per_container' && (c.amount40 !== null || c.amount40hc !== null)
+          ? {
+              '20': minor(c.amount),
+              ...(c.amount40 !== null ? { '40': minor(c.amount40) } : {}),
+              ...(c.amount40hc !== null ? { '40hc': minor(c.amount40hc) } : {}),
+            }
+          : null,
       currency: c.currency,
       vatCategory: c.vatCategory,
       active: c.active,

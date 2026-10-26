@@ -6,15 +6,15 @@
   "response": {
     "data": {
       "subject": "[RR-1001] Rate request: Jebel Ali to Nairobi port to door",
-      "body": "Dear Team, please provide your best rate for the following lane and scope: Jebel Ali to Nairobi, port to door. Cargo: 1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02. Service needed: customs clearance and door delivery. Please reply by 12:55 Dubai time today. Kindly include an all-in price or a breakdown, the currency, validity, and transit time. Baha Freight Services",
+      "body": "Dear Team, Please provide your rate for the following lane: Jebel Ali to Nairobi, port to door. Cargo: 1 x 40HC, 18000 kg, foodstuff, ready 2026-11-02. Service needed: customs clearance and door delivery. Please reply by 12:55 Dubai time today. Kindly provide an all-in price or a breakdown, the currency, the validity, and the transit time. Best regards, Bahar Freight Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Nairobi port to door\",\n  \"body\": \"Dear Team, please provide your best rate for the following lane and scope: Jebel Ali to Nairobi, port to door. Cargo: 1 × 40HC, 18000 kg, foodstuff, ready 2026-11-02. Service needed: customs clearance and door delivery. Please reply by 12:55 Dubai time today. Kindly include an all-in price or a breakdown, the currency, validity, and transit time. Baha Freight Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"[RR-1001] Rate request: Jebel Ali to Nairobi port to door\",\n  \"body\": \"Dear Team, Please provide your rate for the following lane: Jebel Ali to Nairobi, port to door. Cargo: 1 x 40HC, 18000 kg, foodstuff, ready 2026-11-02. Service needed: customs clearance and door delivery. Please reply by 12:55 Dubai time today. Kindly provide an all-in price or a breakdown, the currency, the validity, and the transit time. Best regards, Bahar Freight Services\",\n  \"notes\": null\n}"
   },
   "usage": {
-    "inputTokens": 653,
-    "outputTokens": 146
+    "inputTokens": 677,
+    "outputTokens": 148
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T23:10:53.938Z"
+  "recordedAt": "2026-10-26T01:07:05.132Z"
 }

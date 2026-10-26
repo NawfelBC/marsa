@@ -1,7 +1,14 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { addBusinessHours, procurementState } from '@marsa/core/freight';
-import { parseRateReply, priceFromPartnerRates, requestRates } from '@marsa/crew';
+import {
+  chaseSlowPartners,
+  noRepliesClosed,
+  noRepliesYet,
+  parseRateReply,
+  priceFromPartnerRates,
+  requestRates,
+} from '@marsa/crew';
 import {
   crewSystemRepo,
   forTenant,
@@ -11,7 +18,7 @@ import {
   type Db,
   type SystemDb,
 } from '@marsa/db';
-import type { Notifier } from '@marsa/integrations';
+import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
@@ -34,6 +41,8 @@ export interface RatesJobDeps {
   clock: Clock;
   log: Logger;
   appNow?: string | undefined;
+  /** Attachments of partner replies are read from here. */
+  storage?: FileStorage;
 }
 
 async function setup(
@@ -92,6 +101,7 @@ export function ratesReplyJob(deps: RatesJobDeps) {
         timeZone: s.timeZone,
         jobId: job.id,
         log: deps.log,
+        ...(deps.storage ? { storage: deps.storage } : {}),
       },
       { messageId: data.messageId },
     );
@@ -111,6 +121,17 @@ export function ratesDeadlineJob(deps: RatesJobDeps) {
     await eachTenant(targets, deps.log, RATES_DEADLINE_JOB, async (t) => {
       const s = await setup(deps, t.tenantId, data.traceId ?? system.traceId, 'procurement_officer');
       if (s.off) return;
+      const procurement = {
+        scope: s.scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        rules: s.rules,
+        now: s.now,
+        timeZone: s.timeZone,
+        jobId: job.id,
+        log: deps.log,
+      };
+      await chaseSlowPartners(procurement);
       for (const due of await rateRequestsRepo.pastDeadline(s.scope, s.now)) {
         const request = await rateRequestsRepo.requestByRef(s.scope, due.ref);
         if (!request) continue;
@@ -147,8 +168,9 @@ export function ratesDeadlineJob(deps: RatesJobDeps) {
             lane: { ...request.lane, extended: true },
             now: s.now,
           });
+          await noRepliesYet(procurement, request, deadlineAt);
         } else if (state === 'hand_to_person') {
-          await rateRequestsRepo.updateRequest(s.scope, request.id, { status: 'closed', now: s.now });
+          await noRepliesClosed(procurement, request);
         }
       }
     });

@@ -1,8 +1,9 @@
 import {
   applyMargin,
   compareReplies,
+  containerSizeKey,
   localChargeLines,
-  marginFloor,
+  floorFor,
   marginRuleFor,
   markupPercent,
   PricingError,
@@ -37,7 +38,8 @@ export async function priceFromPartnerRates(
   const quote = await quotesRepo.getQuoteDetail(scope, input.quoteId);
   if (!quote || !quote.mode || !quote.originCode || !quote.destinationCode)
     return { kind: 'not_found', quoteId: input.quoteId };
-  if (!['needs_rates', 'draft'].includes(quote.status)) return { kind: 'exists', quoteId: quote.id };
+  if (!['needs_rates', 'draft', 'pricing'].includes(quote.status))
+    return { kind: 'exists', quoteId: quote.id };
   const request = await rateRequestsRepo.requestByRef(
     scope,
     (await rateRequestsRepo.requestForQuote(scope, quote.id))?.ref ?? '',
@@ -46,11 +48,13 @@ export async function priceFromPartnerRates(
     ? await inboxRepo.getForProcessing(scope, quote.requestMessageId)
     : null;
   if (!request || !message) return { kind: 'not_found', quoteId: quote.id };
+  // The reply job and the deadline job may both get here: only the one that claims the quote prices it.
+  if (!(await quotesRepo.claimForPricing(scope, quote.id, now))) return { kind: 'exists', quoteId: quote.id };
   const tenant = await tenantsRepo.getTenant(scope);
   const cargo = quote.cargo as {
     grossWeightKg?: number;
     volumeCbm?: number;
-    containers?: Array<{ count: number }>;
+    containers?: Array<{ count: number; unit?: string }>;
     readyDate?: string;
     incoterm?: string | null;
     assumptions?: string[];
@@ -123,7 +127,12 @@ export async function priceFromPartnerRates(
       incoterm: cargo.incoterm ?? null,
       customerId: customer?.id ?? null,
       chargeableQty: Number(quote.chargeableWeightKg ?? cargo.grossWeightKg ?? 1),
+      chargeableKg: quote.chargeableWeightKg === null ? null : Number(quote.chargeableWeightKg),
       containers: (cargo.containers ?? []).reduce((s, c) => s + c.count, 0),
+      containerSizes: (cargo.containers ?? []).flatMap((c) => {
+        const size = c.unit ? containerSizeKey(c.unit) : null;
+        return size ? [{ size, count: c.count }] : [];
+      }),
       volumeCbm: cargo.volumeCbm ?? 0,
       currency: tenant.currency,
       fx: rules.invoices.fx,
@@ -191,7 +200,16 @@ export async function priceFromPartnerRates(
     isHazardous: false,
     specialHandling: false,
     chargeableFormula: ratesLine,
-    floorPercent: marginFloor(marginRules, customer?.id ?? null, rules.pricing.minimumMarginPercent),
+    floorPercent: floorFor(
+      marginRules,
+      {
+        mode: quote.mode,
+        customerId: customer?.id ?? null,
+        originCode: quote.originCode,
+        destinationCode: quote.destinationCode,
+      },
+      rules.pricing.minimumMarginPercent,
+    ),
     customerName: customer?.name ?? null,
   });
   const language = customer?.preferredLanguage === 'ar' ? 'ar' : 'en';

@@ -14,7 +14,7 @@
             "value": "40HC to Nairobi",
             "confidence": 1,
             "source": {
-              "quote": "All-in USD 3,050 per 40HC to Nairobi",
+              "quote": "USD 3,050 per 40HC to Nairobi",
               "page": null
             }
           },
@@ -30,7 +30,7 @@
             "value": "USD",
             "confidence": 1,
             "source": {
-              "quote": "USD 3,050",
+              "quote": "USD",
               "page": null
             }
           },
@@ -56,7 +56,7 @@
         "value": "USD",
         "confidence": 1,
         "source": {
-          "quote": "All-in USD 3,050",
+          "quote": "USD",
           "page": null
         }
       },
@@ -81,12 +81,12 @@
       "isOutOfOffice": false,
       "confidence": 1
     },
-    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"40HC to Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"All-in USD 3,050 per 40HC to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3050.0,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3050.0,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 5,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"transit 5 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"All-in\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"40HC to Nairobi\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050 per 40HC to Nairobi\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 3050,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD 3,050\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per 40HC\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 3050,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"All-in USD 3,050\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"valid until 30 November 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 5,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"transit 5 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"All-in\"\n  ],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
   },
   "usage": {
     "inputTokens": 922,
-    "outputTokens": 552
+    "outputTokens": 530
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-25T23:11:14.536Z"
+  "recordedAt": "2026-10-26T01:07:22.547Z"
 }

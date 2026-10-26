@@ -126,6 +126,19 @@ describe('comparing replies (02 §3.7 step 6)', () => {
     expect(r.missingRates).toEqual(['SAR']);
   });
 
+  it('a per-cbm price without a known volume is not ranked as free', () => {
+    const r = compareReplies(
+      [
+        reply('percbm', {
+          lines: [{ description: 'LCL', amountMinor: 4_500, currency: 'USD', basis: 'per_cbm' }],
+        }),
+        reply('allin', { totalMinor: 300_000, currency: 'USD' }),
+      ],
+      { ...ctx, volumeCbm: 0 },
+    );
+    expect(r.ranked.map((x) => x.partnerId)).toEqual(['allin']);
+  });
+
   it('ties go to the faster partner', () => {
     const r = compareReplies(
       [

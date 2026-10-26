@@ -14,6 +14,7 @@ import {
   quotes,
   rateRequestRecipients,
   rateRequests,
+  shipments,
 } from './schema';
 
 // The Quotes pipeline's data (02 §2.9): what each open quote's card needs, the period's decided quotes,
@@ -220,7 +221,7 @@ describe('recording the outcome', () => {
       shipmentId: null,
       now,
     });
-    expect(won).toEqual({ ok: true, shipmentId: null });
+    expect(won).toEqual({ ok: true, shipmentId: null, openedRef: null });
     const [row] = await unwrap(db).select().from(quotes).where(eq(quotes.id, id));
     expect(row).toMatchObject({ status: 'won', outcomeReason: null, selectedOptionIndex: 0, outcomeAt: now });
     const [f] = await unwrap(db).select().from(approvals).where(eq(approvals.id, followup));
@@ -246,6 +247,27 @@ describe('recording the outcome', () => {
         now,
       }),
     ).toEqual({ ok: false, reason: 'not_found' });
+  });
+
+  it('two "Mark won" at once open one booking, linked to the quote', async () => {
+    const id = await quote('Q-3204');
+    const won = () =>
+      quotesRepo.recordOutcome(t.scope, id, {
+        outcome: 'won',
+        reason: null,
+        selectedOptionIndex: 0,
+        shipmentId: null,
+        newShipment: { mode: 'air', direction: 'export', stage: 'booked', customerId, bookedAt: now },
+        now,
+      });
+    const results = await Promise.all([won(), won()]);
+    const opened = results.filter((r) => r.ok && r.openedRef);
+    expect(opened).toHaveLength(1);
+    expect(results.filter((r) => !r.ok)).toEqual([{ ok: false, reason: 'already_decided' }]);
+    const booked = await unwrap(db).select().from(shipments).where(eq(shipments.quoteId, id));
+    expect(booked).toHaveLength(1);
+    const [row] = await unwrap(db).select().from(quotes).where(eq(quotes.id, id));
+    expect(row!.shipmentId).toBe(booked[0]!.id);
   });
 
   it('a draft waiting for approval is decided in Approvals, not here', async () => {

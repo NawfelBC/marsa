@@ -16,7 +16,7 @@ import { headerRowIndex, readTables } from '@marsa/integrations';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { tracedAction } from '@/lib/request-context';
-import { storage } from '@/lib/server';
+import { logger, storage } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 // Rate sheet import (02 §2.11.2): upload, the column mapping proposed (or a saved template applied),
@@ -54,7 +54,7 @@ async function editor(formData: FormData) {
 }
 
 /** The sheet with the most rows: a workbook's first tab is often a cover page. */
-function mainTable(tables: Array<{ name: string; rows: string[][] }>, name?: string) {
+function mainTable<T extends { name: string; rows: string[][] }>(tables: T[], name?: string): T {
   return (
     (name ? tables.find((t) => t.name === name) : undefined) ??
     [...tables].sort((a, b) => b.rows.length - a.rows.length)[0]!
@@ -157,6 +157,8 @@ export const importRateSheetAction = tracedAction(
       return { error: 'Map the origin and destination columns.' };
     if (!columns.some((c) => c && (c.startsWith('break:') || c.startsWith('per_'))))
       return { error: 'Map at least one price column.' };
+    const twice = columns.filter((c, i) => c && columns.indexOf(c) !== i);
+    if (twice.length) return { error: `Two columns are mapped to the same field (${twice[0]}). Pick one.` };
 
     const file = await filesRepo.getFile(e.scope, d.fileId);
     const stored = file ? await storage().get(file.storageKey) : null;
@@ -171,13 +173,24 @@ export const importRateSheetAction = tracedAction(
       validFrom: d.validFrom,
       validTo: d.validTo,
       headerRow: h,
+      rowNumbers: table.rowNumbers.slice(h + 1),
+      decimalComma: table.delimiter === ';',
     });
+    if (table.truncated) {
+      result.errors.push({
+        row: table.rowNumbers.at(-1)! + 1,
+        message: 'Rows after this one were not read (5,000 at most): split the sheet',
+      });
+    }
     if (result.rates.length === 0) {
       return { error: 'No row could be imported. Check the mapping.', errors: result.errors.slice(0, 50) };
     }
     // Carriers named on the rows become the carrier of their rates when we know them.
     const carriers = await organizationsRepo.listOrganizations(e.scope, { kind: 'carrier' });
     const byName = new Map(carriers.map((c) => [normalizeOrganizationName(c.name), c.id]));
+    // The chosen carrier is one of this company's.
+    if (d.carrierId && !carriers.some((c) => c.id === d.carrierId))
+      return { error: 'Pick the carrier from the list.' };
     const sheetId = await pricingRepo.createRateSheet(e.scope, {
       name: d.name,
       carrierId: d.carrierId,
@@ -196,35 +209,44 @@ export const importRateSheetAction = tracedAction(
           mapping: d.mapping,
         })
       : null;
-    const { expired } = await pricingRepo.activateRateSheet(e.scope, sheetId, {
-      rates: result.rates.map((r) => ({
-        originCode: r.originCode,
-        destinationCode: r.destinationCode,
-        viaCode: r.viaCode,
-        carrierId:
-          (r.carrierName ? byName.get(normalizeOrganizationName(r.carrierName)) : undefined) ?? d.carrierId,
-        service: r.service,
-        routing: r.routing,
-        transitDays: r.transitDays,
-        unit: r.unit,
-        breaks: r.breaks,
-        minChargeMinor: r.minChargeMinor,
-        currency: r.currency,
-        surcharges: r.surcharges,
-        validFrom: r.validFrom,
-        validTo: r.validTo,
-        notes:
-          r.carrierName && !byName.has(normalizeOrganizationName(r.carrierName))
-            ? `Carrier: ${r.carrierName}`
-            : null,
-      })),
-      errors: result.errors,
-      routeCount: result.lanes,
-      mappingTemplateId: templateId,
-    });
+    const activated = await pricingRepo
+      .activateRateSheet(e.scope, sheetId, {
+        rates: result.rates.map((r) => ({
+          originCode: r.originCode,
+          destinationCode: r.destinationCode,
+          viaCode: r.viaCode,
+          carrierId:
+            (r.carrierName ? byName.get(normalizeOrganizationName(r.carrierName)) : undefined) ?? d.carrierId,
+          service: r.service,
+          routing: r.routing,
+          transitDays: r.transitDays,
+          unit: r.unit,
+          breaks: r.breaks,
+          minChargeMinor: r.minChargeMinor,
+          currency: r.currency,
+          surcharges: r.surcharges,
+          validFrom: r.validFrom,
+          validTo: r.validTo,
+          notes:
+            r.carrierName && !byName.has(normalizeOrganizationName(r.carrierName))
+              ? `Carrier: ${r.carrierName}`
+              : null,
+        })),
+        errors: result.errors,
+        routeCount: result.lanes,
+        mappingTemplateId: templateId,
+      })
+      .catch(async (error: unknown) => {
+        // Never a sheet left "importing": it is marked failed and the person told.
+        logger().error({ event: 'rate_sheet.import_failed', sheetId, err: error });
+        await pricingRepo.markRateSheetFailed(e.scope, sheetId);
+        return null;
+      });
+    if (!activated) return { error: 'The sheet could not be saved. Nothing was changed; try again.' };
+    const { expired } = activated;
     await writeAudit(e.scope, {
       action: 'rate_sheet.imported',
-      summary: `Imported ${d.name}: ${result.rates.length} rates on ${result.lanes} lanes${result.errors.length ? `, ${result.errors.length} rows failed` : ''}${expired ? `; ${expired} older sheet expired` : ''}`,
+      summary: `Imported ${d.name}: ${result.rates.length} rates on ${result.lanes} lanes${result.errors.length ? `, ${result.errors.length} rows failed` : ''}${expired ? `; ${expired} older sheet ends the day before it starts` : ''}`,
       subjectType: 'rate_sheet',
       subjectId: sheetId,
       details: { failed: result.errors.length, expired },

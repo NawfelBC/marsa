@@ -12,6 +12,7 @@ import {
   approvals,
   localCharges,
   marginRules,
+  rateRequestRecipients,
   rateRequests,
   rateSheets,
   rates,
@@ -438,6 +439,36 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   filesRepo: {
+    filesOfMessage: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A files' })
+        .returning({ id: connections.id });
+      const [m] = await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `fm-${crypto.randomUUID()}`,
+        })
+        .returning({ id: messages.id });
+      await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId: a.id,
+          storageKey: `a/${crypto.randomUUID()}.xlsx`,
+          filename: 'rates.xlsx',
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          sizeBytes: 10,
+          sha256: crypto.randomUUID(),
+          source: 'email_attachment',
+          messageId: m!.id,
+        });
+      expect(await repos.filesRepo.filesOfMessage(b.scope, m!.id)).toEqual([]);
+      expect(await repos.filesRepo.filesOfMessage(a.scope, m!.id)).toHaveLength(1);
+    },
     getFile: async () => {
       expect(await repos.filesRepo.getFile(b.scope, aFileId)).toBeNull();
       expect((await repos.filesRepo.getFile(a.scope, aFileId))?.filename).toBe('a.pdf');
@@ -504,6 +535,18 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    claimForPricing: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QC-${crypto.randomUUID().slice(0, 6)}`, status: 'needs_rates' })
+        .returning({ id: quotes.id });
+      expect(await repos.quotesRepo.claimForPricing(b.scope, q!.id, new Date())).toBe(false);
+      const [row] = await unwrap(db)
+        .select({ status: quotes.status })
+        .from(quotes)
+        .where(eq(quotes.id, q!.id));
+      expect(row!.status).toBe('needs_rates');
+    },
     quoteActivity: async () => {
       const [q] = await unwrap(db)
         .insert(quotes)
@@ -1710,6 +1753,72 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   rateRequestsRepo: {
+    hasLiveApproval: async () => {
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [],
+        now: new Date(),
+      });
+      await unwrap(db).insert(approvals).values({
+        tenantId: a.id,
+        crewRoleKey: 'procurement_officer',
+        kind: 'send_email',
+        title: 'A chase',
+        status: 'executed',
+        payload: {},
+        originalPayload: {},
+        subjectType: 'rate_request',
+        subjectId: r.id,
+        idempotencyKey: crypto.randomUUID(),
+        traceId: newTraceId(),
+      });
+      expect(await repos.rateRequestsRepo.hasLiveApproval(b.scope, r.id)).toBe(false);
+      expect(await repos.rateRequestsRepo.hasLiveApproval(a.scope, r.id)).toBe(true);
+    },
+    awaitingReplies: async () => {
+      const [partner] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A partner', nameNormalized: 'a partner', kind: 'partner_agent' })
+        .returning({ id: organizations.id });
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(Date.now() + 3_600_000),
+        partnerIds: [partner!.id],
+        now: new Date(),
+      });
+      await unwrap(db).update(rateRequests).set({ status: 'sent' }).where(eq(rateRequests.id, r.id));
+      expect(
+        (await repos.rateRequestsRepo.awaitingReplies(b.scope, new Date())).some((x) => x.id === r.id),
+      ).toBe(false);
+      expect(
+        (await repos.rateRequestsRepo.awaitingReplies(a.scope, new Date())).some((x) => x.id === r.id),
+      ).toBe(true);
+    },
+    markChased: async () => {
+      const [partner] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A chased', nameNormalized: 'a chased', kind: 'partner_agent' })
+        .returning({ id: organizations.id });
+      const r = await repos.rateRequestsRepo.createRateRequest(a.scope, {
+        quoteId: null,
+        lane: {},
+        cargo: {},
+        deadlineAt: new Date(),
+        partnerIds: [partner!.id],
+        now: new Date(),
+      });
+      await repos.rateRequestsRepo.markChased(b.scope, r.id, [partner!.id], new Date());
+      const [row] = await unwrap(db)
+        .select({ chasedAt: rateRequestRecipients.chasedAt })
+        .from(rateRequestRecipients)
+        .where(eq(rateRequestRecipients.rateRequestId, r.id));
+      expect(row!.chasedAt).toBeNull();
+    },
     createRateRequest: async () => {
       const r = await repos.rateRequestsRepo.createRateRequest(b.scope, {
         quoteId: null,
@@ -2048,6 +2157,20 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pricingRepo.templateBySignature(a.scope, 'a-only|signature'))?.name).toBe(
         'A format',
       );
+    },
+    markRateSheetFailed: async () => {
+      const id = await repos.pricingRepo.createRateSheet(a.scope, {
+        name: 'A importing',
+        carrierId: null,
+        mode: 'road',
+        currency: 'AED',
+        validFrom: '2026-10-01',
+        validTo: null,
+        fileId: null,
+        uploadedBy: null,
+      });
+      await repos.pricingRepo.markRateSheetFailed(b.scope, id);
+      expect((await repos.pricingRepo.getRateSheet(a.scope, id))?.status).toBe('importing');
     },
     listTemplates: async () => {
       await repos.pricingRepo.saveTemplate(a.scope, {

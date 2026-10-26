@@ -251,14 +251,34 @@ describe('the Pricing Officer (02 §3.6)', () => {
     expect(notified.some((n) => n.includes('needs a person: Hazardous cargo'))).toBe(true);
   });
 
-  it('no rate for the lane: needs rates', async () => {
+  it('no rate for the lane: a person prices it unless the Procurement Officer asks partners', async () => {
     const id = await request(
       'Air Tbilisi',
       'Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.',
     );
-    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    // Procurement not hired here: the quote goes to a person ("no rate").
+    const off = await priceQuoteRequest(deps(), { messageId: id });
+    expect(off).toMatchObject({ kind: 'handed_to_person', reason: 'No rate for this lane' });
+
+    const again = await request(
+      'Air Tbilisi',
+      'Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.',
+    );
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'procurement_officer', enabled: true, mode: 'normal' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { mode: 'normal' },
+      });
+    const queued: Array<[string, Record<string, unknown>]> = [];
+    const outcome = await priceQuoteRequest(
+      { ...deps(), send: async (job, payload) => void queued.push([job, payload]) },
+      { messageId: again },
+    );
     expect(outcome.kind).toBe('needs_rates');
     expect((await quotesRepo.getQuoteDetail(scope, outcome.quoteId!))?.status).toBe('needs_rates');
+    expect(queued).toEqual([['rates.request', { quoteId: outcome.quoteId }]]);
   });
 
   it('an invoice is not a quote request', async () => {

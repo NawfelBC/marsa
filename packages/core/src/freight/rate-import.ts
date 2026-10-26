@@ -1,4 +1,5 @@
 import type { Mode } from '../enums';
+import { currencyExponent } from '../format';
 import { resolveLocation } from '../locations';
 import type { RateBreak, RateUnit, Surcharge } from './rates';
 
@@ -101,21 +102,44 @@ export interface ImportResult {
   lanes: number;
 }
 
-const amount = (cell: string | undefined): number | null => {
+/**
+ * A price cell as a number: a currency code in front ("USD 42") is dropped, thousands commas are fine
+ * ("1,450.00"), a decimal comma only in a semicolon file ("9,20"); "9,20" in a comma file is ambiguous
+ * and fails the row instead of becoming 920. Words ("TBA") fail too.
+ */
+const amount = (cell: string | undefined, decimalComma = false): number | null => {
   if (cell === undefined) return null;
-  // A currency code in front of the number ("USD 42") is dropped; words such as "TBA" stay and fail.
-  const t = cell.replace(/[,\s]/g, '').replace(/^[A-Z]{3}(?=[\d.-])/i, '');
-  if (t === '' || t === '-') return null;
+  let t = cell.replace(/\s/g, '').replace(/^[A-Z]{3}(?=[\d.,-])/i, '');
+  // "n/a", "-" and the like mean no price in this column.
+  if (t === '' || /^(-|–|—|n\/?a|nil|none)$/i.test(t)) return null;
+  if (decimalComma) t = t.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.');
+  else if (/^-?\d+,\d{1,2}$/.test(t)) return Number.NaN;
+  else t = t.replace(/,(?=\d{3}\b)/g, '');
   const n = Number(t);
   return Number.isFinite(n) ? n : Number.NaN;
 };
 const DATE = /^(\d{4})-(\d{2})-(\d{2})$|^(\d{1,2})[/.](\d{1,2})[/.](\d{4})$/;
-const isoDate = (cell: string | undefined): string | null => {
-  const m = DATE.exec((cell ?? '').trim());
-  if (!m) return null;
-  if (m[1]) return `${m[1]}-${m[2]}-${m[3]}`;
-  return `${m[6]}-${m[5]!.padStart(2, '0')}-${m[4]!.padStart(2, '0')}`;
+/**
+ * A validity date: ISO, or day/month/year as the Gulf writes it, month/day/year when the second number
+ * cannot be a month ("12/31/2026"). A date that does not exist is `false` (the row fails); empty is null.
+ */
+const isoDate = (cell: string | undefined): string | null | false => {
+  const text = (cell ?? '').trim();
+  if (text === '') return null;
+  const m = DATE.exec(text);
+  if (!m) return false;
+  const [y, mo, d] = m[1]
+    ? [Number(m[1]), Number(m[2]), Number(m[3])]
+    : Number(m[5]) > 12
+      ? [Number(m[6]), Number(m[4]), Number(m[5])]
+      : [Number(m[6]), Number(m[5]), Number(m[4])];
+  const date = new Date(Date.UTC(y, mo - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d) return false;
+  return date.toISOString().slice(0, 10);
 };
+
+/** An ISO 4217 code the runtime knows (so "TBA" and "XXX" are not currencies). */
+const CURRENCIES = new Set(Intl.supportedValuesOf('currency'));
 
 /**
  * Every data row through the mapping (02 §2.11.2 step 5): places to UN/LOCODE for the sheet's mode,
@@ -125,8 +149,19 @@ const isoDate = (cell: string | undefined): string | null => {
 export function parseRateRows(
   rows: string[][],
   mapping: ColumnMapping,
-  sheet: { mode: Mode; currency: string; validFrom: string; validTo: string; headerRow: number },
+  sheet: {
+    mode: Mode;
+    currency: string;
+    validFrom: string;
+    validTo: string;
+    headerRow: number;
+    /** Each data row's number in the file (blank rows skipped by the reader still count). */
+    rowNumbers?: number[];
+    /** A semicolon CSV writes decimals with a comma. */
+    decimalComma?: boolean;
+  },
 ): ImportResult {
+  const money = (cell: string | undefined) => amount(cell, sheet.decimalComma ?? false);
   const col = (field: RateField) => Object.entries(mapping).find(([, f]) => f === field)?.[0];
   const cell = (row: string[], field: RateField) => {
     const c = col(field);
@@ -143,7 +178,7 @@ export function parseRateRows(
   const errors: ImportResult['errors'] = [];
   const lanes = new Set<string>();
   rows.forEach((row, i) => {
-    const line = sheet.headerRow + 1 + i + 1;
+    const line = sheet.rowNumbers?.[i] ?? sheet.headerRow + 1 + i + 1;
     if (row.every((c) => (c ?? '').trim() === '')) return;
     const originText = cell(row, 'origin');
     const destText = cell(row, 'destination');
@@ -157,13 +192,22 @@ export function parseRateRows(
       return;
     }
     const currency = (cell(row, 'currency') || sheet.currency).toUpperCase();
-    if (!/^[A-Z]{3}$/.test(currency)) {
+    if (!/^[A-Z]{3}$/.test(currency) || !CURRENCIES.has(currency)) {
       errors.push({ row: line, message: `Unknown currency: ${currency}` });
       return;
     }
-    const minor = (v: number) => Math.round(v * 100);
-    const validFrom = isoDate(cell(row, 'validFrom')) ?? sheet.validFrom;
-    const validTo = isoDate(cell(row, 'validTo')) ?? sheet.validTo;
+    const minor = (v: number) => Math.round(v * 10 ** currencyExponent(currency));
+    const from = isoDate(cell(row, 'validFrom'));
+    const to = isoDate(cell(row, 'validTo'));
+    if (from === false || to === false) {
+      errors.push({
+        row: line,
+        message: `Date not understood: ${from === false ? cell(row, 'validFrom') : cell(row, 'validTo')}`,
+      });
+      return;
+    }
+    const validFrom = from ?? sheet.validFrom;
+    const validTo = to ?? sheet.validTo;
     if (validTo < validFrom) {
       errors.push({ row: line, message: 'Valid to is before valid from' });
       return;
@@ -177,28 +221,35 @@ export function parseRateRows(
       carrierName: cell(row, 'carrier') || null,
       routing: via ? `via ${via}` : 'direct',
       transitDays: (() => {
-        const t = amount(cell(row, 'transitDays'));
+        const t = money(cell(row, 'transitDays'));
         return t === null || Number.isNaN(t) ? null : Math.round(t);
       })(),
       currency,
       validFrom,
       validTo,
     };
+    // Surcharges follow the sheet's unit: per kg for air and road, per W/M for LCL, per container for FCL.
+    const surchargeBasis =
+      sheet.mode === 'sea_lcl' ? 'per_wm' : sheet.mode === 'sea_fcl' ? 'per_container' : 'per_kg';
     const surcharges: Surcharge[] = [];
     for (const [field, code, name] of [
       ['fsc', 'FSC', 'Fuel surcharge'],
       ['ssc', 'SSC', 'Security surcharge'],
     ] as const) {
-      const v = amount(cell(row, field));
-      if (v !== null && !Number.isNaN(v) && v > 0)
-        surcharges.push({ code, name, basis: 'per_kg', amountMinor: minor(v), currency });
+      const v = money(cell(row, field));
+      if (v !== null && Number.isNaN(v)) {
+        errors.push({ row: line, message: `${name} is not a number` });
+        return;
+      }
+      if (v !== null && v > 0)
+        surcharges.push({ code, name, basis: surchargeBasis, amountMinor: minor(v), currency });
     }
     const made: ParsedRate[] = [];
     if (breakCols.length) {
       const breaks: RateBreak[] = [];
       let bad: string | null = null;
       for (const b of breakCols) {
-        const v = amount(row[b.c]);
+        const v = money(row[b.c]);
         if (v === null) continue;
         if (Number.isNaN(v) || v < 0) bad = `Price not a positive number at +${b.minQty}`;
         else breaks.push({ minQty: b.minQty, priceMinor: minor(v) });
@@ -210,19 +261,23 @@ export function parseRateRows(
         errors.push({ row: line, message: bad });
         return;
       }
-      const min = amount(cell(row, 'min'));
+      const min = money(cell(row, 'min'));
+      if (min !== null && (Number.isNaN(min) || min < 0)) {
+        errors.push({ row: line, message: 'Minimum charge is not a positive number' });
+        return;
+      }
       if (breaks.length > 0)
         made.push({
           ...base,
           service: via ? 'transshipment' : 'direct',
           unit: sheet.mode === 'sea_lcl' ? 'per_wm' : 'per_kg',
           breaks,
-          minChargeMinor: min !== null && !Number.isNaN(min) ? minor(min) : null,
+          minChargeMinor: min !== null ? minor(min) : null,
           surcharges,
         });
     }
     for (const u of unitCols) {
-      const v = amount(cell(row, u));
+      const v = money(cell(row, u));
       if (v === null) continue;
       if (Number.isNaN(v) || v < 0) {
         errors.push({ row: line, message: `Price not a positive number (${u.replace('per_', '')})` });

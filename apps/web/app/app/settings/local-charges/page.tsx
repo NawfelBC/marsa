@@ -87,7 +87,14 @@ export default async function LocalChargesPage({
                         </span>
                       </td>
                       <td className="m-num">
-                        {formatMoney(c.amountMinor, c.currency)} {BASIS[c.basis] ?? c.basis}
+                        {c.basis === 'per_container' && c.amountByContainer
+                          ? Object.entries(c.amountByContainer)
+                              .map(
+                                ([size, minor]) =>
+                                  `${size === '40hc' ? '40′ HC' : `${size}′`} ${formatMoney(minor, c.currency)}`,
+                              )
+                              .join(' · ')
+                          : `${formatMoney(c.amountMinor, c.currency)} ${BASIS[c.basis] ?? c.basis}`}
                         {c.minChargeMinor !== null
                           ? ` · min ${formatMoney(c.minChargeMinor, c.currency)}`
                           : ''}
@@ -144,7 +151,18 @@ export default async function LocalChargesPage({
                     code: editing.code,
                     name: editing.name,
                     basis: editing.basis,
-                    amount: decimals(editing.amountMinor, editing.currency),
+                    amount: decimals(
+                      editing.amountByContainer?.['20'] ?? editing.amountMinor,
+                      editing.currency,
+                    ),
+                    amount40:
+                      editing.amountByContainer?.['40'] !== undefined
+                        ? decimals(editing.amountByContainer['40'], editing.currency)
+                        : '',
+                    amount40hc:
+                      editing.amountByContainer?.['40hc'] !== undefined
+                        ? decimals(editing.amountByContainer['40hc'], editing.currency)
+                        : '',
                     minCharge:
                       editing.minChargeMinor === null
                         ? ''
@@ -162,6 +180,8 @@ export default async function LocalChargesPage({
                     name: '',
                     basis: 'per_shipment',
                     amount: '',
+                    amount40: '',
+                    amount40hc: '',
                     minCharge: '',
                     currency: tenant.currency,
                     vatCategory: 'standard',

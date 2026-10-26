@@ -148,6 +148,9 @@ export function compareReplies(
         ? [{ amount: r.totalMinor, currency: r.currency }]
         : r.lines.map((l) => ({ amount: Math.round(l.amountMinor * qty(l.basis)), currency: l.currency }));
     if (parts.length === 0) continue;
+    // A per-kg or per-cbm price on a quantity we do not know cannot be compared: never rank it as free.
+    if (r.totalMinor === null && r.lines.some((l) => l.basis !== 'per_shipment' && !(qty(l.basis) > 0)))
+      continue;
     let sum = 0;
     let ok = true;
     for (const p of parts) {

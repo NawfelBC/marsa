@@ -162,7 +162,13 @@ export interface SurchargeCharge {
 /** Each surcharge on its basis: per chargeable kg, per unit, per container, per shipment or % of freight. */
 export function surchargeCharges(
   rate: RateRow,
-  input: { chargeableQty: number; containers: number; freightMinor: number },
+  input: {
+    chargeableQty: number;
+    containers: number;
+    freightMinor: number;
+    /** Chargeable kg when the rate's own unit is not kg (a truck rate with a fuel surcharge per kg). */
+    chargeableKg?: number | null;
+  },
 ): SurchargeCharge[] {
   return rate.surcharges.map((s) => {
     const per = rateText(s.amountMinor, s.currency);
@@ -170,7 +176,7 @@ export function surchargeCharges(
       case 'per_kg':
         return {
           ...s,
-          amountMinor: Math.round(input.chargeableQty * s.amountMinor),
+          amountMinor: Math.round((input.chargeableKg ?? input.chargeableQty) * s.amountMinor),
           basis: `${formatMoney(s.amountMinor, s.currency)}/kg`,
         };
       case 'per_cbm':

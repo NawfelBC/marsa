@@ -111,6 +111,7 @@ export default async function PricingSettingsPage({
                           </a>
                           <form action={deleteMarginRuleAction}>
                             <input type="hidden" name="id" value={r.id} />
+                            {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
                             <Button
                               type="submit"
                               variant="ghost"

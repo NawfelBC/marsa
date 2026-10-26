@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "35f3af6cd09a9f27e61f64fb397415fb72b6c8143adf91dbd9f797be8546a296",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"name\":\"Al Majid Trading\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Air freight\",\"Fuel surcharge\",\"Security surcharg",
+  "response": {
+    "data": {
+      "subject": "Re: Air freight DXB to Frankfurt",
+      "body": "Dear Mr. Hassan,\n\nThank you for reaching out. Please find below our quotation for air freight DXB → Frankfurt, 3 × 120 × 80 × 100 cm, 420 kg (480 kg chargeable), spare parts, ready Thu 29 Oct.\n\nOption A · direct, 1 day\nRouting: direct | Transit time: 1 day\nPrice: AED 6,692 all-in\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExcludes: Duties and taxes\n\nOption B · via Doha, 2 days\nRouting: via Doha | Transit time: 2 days\nPrice: AED 5,816 all-in\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExcludes: Duties and taxes\n\nRates are valid until Sat 31 Oct.\nRates subject to space and final dimensions.\n\nPlease let us know which option you prefer so we may proceed with the booking.\n\nBest regards,\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 1 day", "Option B · via Doha, 2 days"],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nThank you for reaching out. Please find below our quotation for air freight DXB → Frankfurt, 3 × 120 × 80 × 100 cm, 420 kg (480 kg chargeable), spare parts, ready Thu 29 Oct.\\n\\nOption A · direct, 1 day\\nRouting: direct | Transit time: 1 day\\nPrice: AED 6,692 all-in\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExcludes: Duties and taxes\\n\\nOption B · via Doha, 2 days\\nRouting: via Doha | Transit time: 2 days\\nPrice: AED 5,816 all-in\\nIncludes: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExcludes: Duties and taxes\\n\\nRates are valid until Sat 31 Oct.\\nRates subject to space and final dimensions.\\n\\nPlease let us know which option you prefer so we may proceed with the booking.\\n\\nBest regards,\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Doha, 2 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1099,
+    "outputTokens": 321,
+    "thinkingTokens": 319
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T01:06:40.085Z"
+}

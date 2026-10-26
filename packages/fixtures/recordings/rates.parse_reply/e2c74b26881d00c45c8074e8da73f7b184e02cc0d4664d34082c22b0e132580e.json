@@ -12,7 +12,7 @@
         {
           "description": {
             "value": "Clearance",
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
               "quote": "Clearance USD 450",
               "page": null
@@ -20,17 +20,17 @@
           },
           "amount": {
             "value": 450,
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
-              "quote": "Clearance USD 450",
+              "quote": "USD 450",
               "page": null
             }
           },
           "currency": {
             "value": "USD",
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
-              "quote": "USD 450",
+              "quote": "USD",
               "page": null
             }
           },
@@ -46,7 +46,7 @@
         {
           "description": {
             "value": "Trucking Mombasa-Nairobi",
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
               "quote": "Trucking Mombasa-Nairobi USD 2,600",
               "page": null
@@ -54,7 +54,7 @@
           },
           "amount": {
             "value": 2600,
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
               "quote": "USD 2,600",
               "page": null
@@ -62,9 +62,9 @@
           },
           "currency": {
             "value": "USD",
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
-              "quote": "USD 2,600",
+              "quote": "USD",
               "page": null
             }
           },
@@ -80,7 +80,7 @@
         {
           "description": {
             "value": "Port charges",
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
               "quote": "Port charges USD 380",
               "page": null
@@ -88,7 +88,7 @@
           },
           "amount": {
             "value": 380,
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
               "quote": "USD 380",
               "page": null
@@ -96,9 +96,9 @@
           },
           "currency": {
             "value": "USD",
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
-              "quote": "USD 380",
+              "quote": "USD",
               "page": null
             }
           },
@@ -140,7 +140,7 @@
         "value": 4,
         "confidence": 0.95,
         "source": {
-          "quote": "Transit 4 days.",
+          "quote": "Transit 4 days",
           "page": null
         }
       },
@@ -149,13 +149,13 @@
       "isOutOfOffice": false,
       "confidence": 0.95
     },
-    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Clearance\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 450,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"USD 450\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Trucking Mombasa-Nairobi\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa-Nairobi USD 2,600\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2600,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"USD 2,600\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"USD 2,600\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa-Nairobi USD 2,600\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Port charges\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Port charges USD 380\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 380,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"USD 380\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"USD 380\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Port charges USD 380\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Validity: 30 Nov 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Transit 4 days.\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Clearance\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 450,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 450\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Clearance USD 450\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Trucking Mombasa-Nairobi\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa-Nairobi USD 2,600\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 2600,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 2,600\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa-Nairobi USD 2,600\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Port charges\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Port charges USD 380\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 380,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD 380\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"unknown\",\n        \"confidence\": 0.8,\n        \"source\": {\n          \"quote\": \"Port charges USD 380\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2026-11-30\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Validity: 30 Nov 2026\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 4,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Transit 4 days\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [],\n  \"exclusions\": [],\n  \"isOutOfOffice\": false,\n  \"confidence\": 0.95\n}"
   },
   "usage": {
     "inputTokens": 939,
-    "outputTokens": 1002,
-    "thinkingTokens": 879
+    "outputTokens": 986,
+    "thinkingTokens": 574
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-25T23:11:12.672Z"
+  "recordedAt": "2026-10-26T01:07:20.725Z"
 }

@@ -1,0 +1,112 @@
+import { localDateString } from '@marsa/core/time';
+import { quotesRepo, rateRequestsRepo, writeAudit } from '@marsa/db';
+import { proposeApproval } from '../shared/propose';
+import { tellSales } from '../shared/tell-sales';
+import type { ProcurementDeps } from './request-rates';
+
+// What happens while partners are asked (02 §3.7 steps 4 and 7): partners who have not answered by
+// `chaseNonRespondersAtPercent` of the time get one reminder (an approval, like every email out), and a
+// request nobody answered is extended once with the sales team told, then closed and the quote handed to
+// a person. Run by `rates.deadline_check`.
+
+/** Drafts one reminder per partner still silent at the chase point; returns how many were drafted. */
+export async function chaseSlowPartners(deps: ProcurementDeps): Promise<number> {
+  const { scope, rules, now } = deps;
+  const rows = await rateRequestsRepo.awaitingReplies(scope, now);
+  const byRequest = new Map<string, typeof rows>();
+  for (const r of rows) byRequest.set(r.id, [...(byRequest.get(r.id) ?? []), r]);
+  let drafted = 0;
+  for (const partners of byRequest.values()) {
+    const request = partners[0]!;
+    const sentAt = typeof request.lane.sentAt === 'string' ? new Date(request.lane.sentAt) : null;
+    if (!sentAt || !request.deadlineAt) continue;
+    const share = rules.procurement.chaseNonRespondersAtPercent / 100;
+    const due = sentAt.getTime() + share * (request.deadlineAt.getTime() - sentAt.getTime());
+    if (now.getTime() < due) continue;
+    const lane = `${String(request.lane.origin ?? '')} to ${String(request.lane.destination ?? '')}`;
+    const by = `${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: deps.timeZone }).format(request.deadlineAt)}${
+      localDateString(request.deadlineAt, deps.timeZone) === localDateString(now, deps.timeZone)
+        ? ' today'
+        : ''
+    }`;
+    const chased: string[] = [];
+    for (const p of partners) {
+      const email = p.emails[0];
+      if (!email) continue;
+      await proposeApproval(
+        { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+        {
+          crewRoleKey: 'procurement_officer',
+          kind: 'send_email',
+          title: `Remind ${p.partnerName} about ${request.ref}`,
+          summary: `No reply yet · deadline ${by}`,
+          payload: {
+            message: {
+              channel: 'email',
+              fromMailboxId: null,
+              to: [{ email, name: p.partnerName, contactId: null }],
+              subject: `RE: [${request.ref}] Rate request: ${lane}`,
+              body: [
+                `Dear ${p.partnerName} team,`,
+                '',
+                `A short reminder about our rate request ${request.ref} (${lane}). Could you send your price by ${by}? If you cannot quote this one, a short "no" helps us too.`,
+                '',
+                'Thank you.',
+              ].join('\n'),
+              language: 'en',
+            },
+          },
+          evidence: { ref: request.ref, deadline: request.deadlineAt.toISOString() },
+          subjectType: 'rate_request',
+          subjectId: request.id,
+          shipmentId: null,
+          idempotencyKey: `rate_chase:${request.id}:${p.partnerId}`,
+          aiCallId: null,
+          auditSummary: `Procurement Officer drafted a reminder to ${p.partnerName} (${request.ref})`,
+        },
+      );
+      chased.push(p.partnerId);
+      drafted++;
+    }
+    await rateRequestsRepo.markChased(scope, request.id, chased, now);
+  }
+  return drafted;
+}
+
+/** Nobody answered by the deadline: it was extended once, and the sales team hears so. */
+export async function noRepliesYet(
+  deps: ProcurementDeps,
+  request: { ref: string; quoteId: string | null },
+  newDeadline: Date,
+): Promise<void> {
+  await tellSales(deps, request.quoteId, {
+    title: `No partner has answered ${request.ref} yet`,
+    body: `Waiting until ${new Intl.DateTimeFormat('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: deps.timeZone }).format(newDeadline)}, then it goes to a person.`,
+  });
+}
+
+/** Still nobody after the extension: the request closes and the quote goes to a person. */
+export async function noRepliesClosed(
+  deps: ProcurementDeps,
+  request: { id: string; ref: string; quoteId: string | null },
+): Promise<void> {
+  await rateRequestsRepo.updateRequest(deps.scope, request.id, { status: 'closed', now: deps.now });
+  if (request.quoteId) {
+    await quotesRepo.setQuoteStatus(deps.scope, request.quoteId, {
+      status: 'draft',
+      handedToPersonReason: `No partner answered ${request.ref}: price it by hand`,
+      now: deps.now,
+    });
+  }
+  await writeAudit(deps.scope, {
+    action: 'rate_request.closed_unanswered',
+    summary: `Procurement Officer closed ${request.ref}: no partner answered`,
+    subjectType: 'rate_request',
+    subjectId: request.id,
+    feed: true,
+  });
+  await tellSales(deps, request.quoteId, {
+    title: `No partner answered ${request.ref}`,
+    body: 'The quote needs a person to price it.',
+  });
+}

@@ -1,10 +1,11 @@
 import type { Mode, QuoteStatus, ShipmentDirection } from '@marsa/core/enums';
 import { usuallyPicks, type UsualPick } from '@marsa/core/quotes';
 import { startOfLocalDay, localParts } from '@marsa/core/time';
-import { and, asc, eq, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import { MANUAL_REQUEST_PREFIX } from './manual-request';
+import { createShipment, type ShipmentInput } from './shipments';
 import { nextSequenceValue } from '../sequences';
 import {
   approvals,
@@ -172,6 +173,8 @@ export async function saveQuoteRequest(
     destinationName: string | null;
     cargo: Record<string, unknown>;
     extractedEvidence: Record<string, unknown>;
+    /** Air and road: kept with the request so partner prices per kg use it too (02 §3.7 step 6). */
+    chargeableWeightKg?: number | null;
     status: QuoteStatus;
     handedToPersonReason?: string | null;
     now: Date;
@@ -182,6 +185,31 @@ export async function saveQuoteRequest(
     .update(quotes)
     .set({ ...values, updatedAt: now })
     .where(tenantWhere(scope, quotes.tenantId, eq(quotes.id, id)));
+}
+
+/**
+ * Claims a quote for pricing (needs rates or a draft → pricing), so the reply job and the deadline job
+ * never price it at the same time. A claim left for 5 minutes (the run failed half-way) can be taken
+ * again by the retry. False when someone else has it, or it moved on.
+ */
+export async function claimForPricing(scope: TenantDb, id: string, now: Date): Promise<boolean> {
+  const stale = new Date(now.getTime() - 5 * 60_000);
+  const rows = await unwrap(scope)
+    .update(quotes)
+    .set({ status: 'pricing', updatedAt: now })
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        eq(quotes.id, id),
+        or(
+          inArray(quotes.status, ['needs_rates', 'draft']),
+          and(eq(quotes.status, 'pricing'), lt(quotes.updatedAt, stale)),
+        ),
+      ),
+    )
+    .returning({ id: quotes.id });
+  return rows.length > 0;
 }
 
 /** The priced options (02 §3.6 steps 9–11) and the quote's validity; status `pending_approval` follows the draft. */
@@ -349,7 +377,7 @@ export async function quoteActivity(scope: TenantDb, quoteId: string, requestMes
 }
 
 export type OutcomeResult =
-  | { ok: true; shipmentId: string | null }
+  | { ok: true; shipmentId: string | null; openedRef: string | null }
   | { ok: false; reason: 'not_found' | 'already_decided' | 'in_progress' };
 
 // Not while a draft waits for approval or partners: that decision comes first.
@@ -368,6 +396,8 @@ export async function recordOutcome(
     reason: string | null;
     selectedOptionIndex: number | null;
     shipmentId: string | null;
+    /** Won without a shipment to link: a new booking from the quote, made only if the outcome is recorded. */
+    newShipment?: ShipmentInput | null;
     now: Date;
   },
 ): Promise<OutcomeResult> {
@@ -399,6 +429,23 @@ export async function recordOutcome(
         reason: ['won', 'lost', 'cancelled'].includes(exists.status) ? 'already_decided' : 'in_progress',
       };
     }
+    // The booking is made inside the same transaction, after the quote was claimed: two clicks never
+    // open two shipments.
+    let openedRef: string | null = null;
+    let shipmentId = row.shipmentId;
+    if (input.outcome === 'won' && !shipmentId && input.newShipment) {
+      const shipment = await createShipment(
+        tx,
+        { ...input.newShipment, quoteId: row.id },
+        { generateRequirements: true },
+      );
+      await unwrap(tx)
+        .update(quotes)
+        .set({ shipmentId: shipment.id })
+        .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, row.id)));
+      shipmentId = shipment.id;
+      openedRef = shipment.ref;
+    }
     await unwrap(tx)
       .update(approvals)
       .set({ status: 'cancelled', decisionNote: `Quote marked ${input.outcome}`, updatedAt: input.now })
@@ -419,7 +466,7 @@ export async function recordOutcome(
       subjectId: row.id,
       details: { reason: input.reason, selectedOptionIndex: input.selectedOptionIndex },
     });
-    return { ok: true, shipmentId: row.shipmentId };
+    return { ok: true, shipmentId, openedRef };
   });
 }
 

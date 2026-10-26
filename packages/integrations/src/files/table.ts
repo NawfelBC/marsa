@@ -7,6 +7,12 @@ import ExcelJS from 'exceljs';
 export interface Table {
   name: string;
   rows: string[][];
+  /** Each row's number in the file (1-based), so errors point at the row a person sees. */
+  rowNumbers: number[];
+  /** The CSV delimiter (a semicolon file writes decimals with a comma); null for spreadsheets. */
+  delimiter: ',' | ';' | '\t' | null;
+  /** More rows than were read. */
+  truncated: boolean;
 }
 
 /** A cell as the text a person sees (dates as ISO, formulas as their result). */
@@ -22,8 +28,19 @@ export const cellText = (v: ExcelJS.CellValue): string => {
   return String(v).replace(/\s+/g, ' ').trim();
 };
 
-/** One CSV line into cells: quoted fields with commas and doubled quotes. */
-export function csvCells(line: string): string[] {
+/** The delimiter of a CSV from its first line: the one used most outside quotes (a comma when none). */
+export function csvDelimiter(line: string): ',' | ';' | '\t' {
+  const count = { ',': 0, ';': 0, '\t': 0 };
+  let quoted = false;
+  for (const ch of line) {
+    if (ch === '"') quoted = !quoted;
+    else if (!quoted && ch in count) count[ch as keyof typeof count]++;
+  }
+  return count[';'] > count[','] && count[';'] >= count['\t'] ? ';' : count['\t'] > count[','] ? '\t' : ',';
+}
+
+/** One CSV line into cells: quoted fields with the delimiter inside and doubled quotes. */
+export function csvCells(line: string, delimiter: ',' | ';' | '\t' = ','): string[] {
   const out: string[] = [];
   let cur = '';
   let quoted = false;
@@ -36,7 +53,7 @@ export function csvCells(line: string): string[] {
       } else if (ch === '"') quoted = false;
       else cur += ch;
     } else if (ch === '"') quoted = true;
-    else if (ch === ',' || ch === ';' || ch === '\t') {
+    else if (ch === delimiter) {
       out.push(cur.trim());
       cur = '';
     } else cur += ch;
@@ -52,12 +69,23 @@ export async function readTables(
 ): Promise<Result<Table[], { message: string }>> {
   if (/\.csv$/i.test(filename) || /\.txt$/i.test(filename)) {
     const text = new TextDecoder('utf-8').decode(bytes).replace(/^\uFEFF/, '');
-    const rows = text
+    const lines = text
       .split(/\r?\n/)
-      .filter((l) => l.trim() !== '')
-      .slice(0, maxRows)
-      .map(csvCells);
-    return rows.length ? ok([{ name: filename, rows }]) : err({ message: 'The file has no rows' });
+      .map((line, i) => ({ line, number: i + 1 }))
+      .filter((l) => l.line.trim() !== '');
+    const delimiter = csvDelimiter(lines[0]?.line ?? '');
+    const kept = lines.slice(0, maxRows);
+    return kept.length
+      ? ok([
+          {
+            name: filename,
+            rows: kept.map((l) => csvCells(l.line, delimiter)),
+            rowNumbers: kept.map((l) => l.number),
+            delimiter,
+            truncated: lines.length > maxRows,
+          },
+        ])
+      : err({ message: 'The file has no rows' });
   }
   const book = new ExcelJS.Workbook();
   try {
@@ -69,22 +97,32 @@ export async function readTables(
   book.eachSheet((sheet) => {
     if (sheet.state !== 'visible') return;
     const rows: string[][] = [];
+    const rowNumbers: number[] = [];
+    let truncated = false;
     sheet.eachRow({ includeEmpty: false }, (row) => {
-      if (rows.length >= maxRows) return;
+      if (rows.length >= maxRows) {
+        truncated = true;
+        return;
+      }
       const values = Array.isArray(row.values) ? row.values.slice(1) : [];
       rows.push(values.map((v) => cellText(v as ExcelJS.CellValue)));
+      rowNumbers.push(row.number);
     });
-    if (rows.length) tables.push({ name: sheet.name, rows });
+    if (rows.length) tables.push({ name: sheet.name, rows, rowNumbers, delimiter: null, truncated });
   });
   return tables.length ? ok(tables) : err({ message: 'The spreadsheet has no data' });
 }
 
-/** The header row: the first of the first rows with the most filled cells (titles above it are skipped). */
+/**
+ * The header row: of the first rows, the one with the most filled cells that are words, not numbers
+ * (titles above it are skipped, and a data row with an extra remark does not win).
+ */
 export function headerRowIndex(rows: string[][], look = 30): number {
   let best = 0;
   let bestCount = -1;
   rows.slice(0, look).forEach((r, i) => {
-    const filled = r.filter((c) => c.trim() !== '').length;
+    // Plain numbers are data; "+45" and "-45" are weight-break headings.
+    const filled = r.filter((c) => c.trim() !== '' && !/^\d[\d.,\s]*$/.test(c.trim())).length;
     if (filled > bestCount) {
       best = i;
       bestCount = filled;
