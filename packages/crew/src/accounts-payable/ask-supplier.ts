@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi } from '@marsa/ai';
 import { formatMoney } from '@marsa/core/format';
 import { organizationsRepo, supplierInvoicesRepo, tenantsRepo } from '@marsa/db';
@@ -79,7 +80,7 @@ export async function askSupplierToCorrect(
   const currency = invoice.currency;
   const issues = supplierQueryIssues(failed, currency);
   const total = formatMoney(Number(invoice.totalMinor ?? 0), currency, { decimals: 'always' });
-  const language = supplier?.preferredLanguage === 'ar' ? 'ar' : 'en';
+  const language = draftLanguage(deps.rules, supplier?.preferredLanguage);
   let subject = `${number}: please correct the invoice`;
   let body = fallbackBody({
     contact: source?.fromName ?? null,

@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi } from '@marsa/ai';
 import { displayOrganizationName } from '@marsa/core/names';
 import {
@@ -86,7 +87,7 @@ export async function scanQuietCustomers(deps: SalesDeps): Promise<{ suggested: 
       contacts.find((c) => c.email && !c.optedOutAt) ??
       null;
     const name = displayOrganizationName(org.name);
-    const language = org.preferredLanguage === 'ar' ? 'ar' : 'en';
+    const language = draftLanguage(rules, org.preferredLanguage);
     const drafted = await callAi(deps.ai, {
       ctx: {
         tenantId: scope.tenantId,

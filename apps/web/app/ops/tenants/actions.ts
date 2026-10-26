@@ -2,7 +2,7 @@
 
 import { PACKAGES, CREW_ROLE_KEYS } from '@marsa/core/crew';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
-import { POLICY_KEYS } from '@marsa/core/rules';
+import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
 import {
   asOperator,
   forTenant,
@@ -153,9 +153,19 @@ export const saveOperatorSettingsAction = tracedAction(
       }).filter(([, v]) => v !== undefined),
     );
     const support = String(formData.get('whatsappSupportNumber') ?? '').trim();
+    // Debug logs run for a day from when they were switched on; saving again keeps that end.
+    const current = await tenantsRepo.getRules(ctx.scope);
+    const debug = formData.get('debugLogging') === 'on';
+    const debugUntil = !debug
+      ? null
+      : debugLoggingActive(current, clock.now())
+        ? current.operator.debugLoggingUntil
+        : new Date(clock.now().getTime() + 24 * 3_600_000).toISOString();
     const patch = {
       operator: {
         outboundKillSwitch: formData.get('outboundKillSwitch') === 'on',
+        debugLogging: debug,
+        debugLoggingUntil: debugUntil,
         qualityReviewDay: String(formData.get('qualityReviewDay') ?? 'mon'),
         ...(support ? { whatsappSupportNumber: support } : {}),
       },

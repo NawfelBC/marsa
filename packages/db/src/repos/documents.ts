@@ -757,7 +757,8 @@ export interface CorrectionRecipient {
   name: string | null;
   organizationId: string | null;
   organizationName: string | null;
-  language: 'en' | 'ar';
+  /** Null when not known: the tenant's default draft language applies. */
+  language: 'en' | 'ar' | null;
   /** The mailbox the document came in on, to answer from it, and the email to reply to. */
   mailboxId: string | null;
   messageId: string | null;
@@ -827,7 +828,8 @@ export async function correctionRecipient(
     name,
     organizationId,
     organizationName: org?.name ?? null,
-    language: org?.language === 'ar' ? 'ar' : 'en',
+    // Null when not known: the tenant's default draft language applies.
+    language: org?.language === 'ar' || org?.language === 'en' ? org.language : null,
     mailboxId: doc?.mailboxId ?? null,
     messageId: doc?.messageId ?? null,
   };

@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime } from '@marsa/ai';
 import {
   missingDocumentsFlag,
@@ -248,6 +249,7 @@ async function draftChase(
     channel,
   });
   let aiCallId: string | null = null;
+  const language = draftLanguage(deps.rules, contact.language);
   const drafted = await callAi(deps.ai, {
     ctx: {
       tenantId: scope.tenantId,
@@ -261,7 +263,7 @@ async function draftChase(
         name: contact.organizationName,
         contactName: contact.name,
         role,
-        language: contact.language,
+        language: language,
       },
       shipments,
       chaseNumber: chase.chaseNumber,
@@ -286,7 +288,7 @@ async function draftChase(
           to: [{ email: contact.email!, name: contact.name, contactId: contact.contactId }],
           subject: subject!,
           body,
-          language: contact.language,
+          language: language,
           inReplyToMessageId: contact.inReplyToMessageId,
         }
       : {
@@ -294,7 +296,7 @@ async function draftChase(
           to: contact.whatsapp!,
           contactId: contact.contactId,
           body,
-          language: contact.language,
+          language: language,
         };
   const urgent = chase.neededBy !== null && chase.neededBy.getTime() - deps.now.getTime() <= 48 * 3_600_000;
   const title =

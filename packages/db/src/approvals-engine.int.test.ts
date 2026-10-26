@@ -14,6 +14,7 @@ import {
   shipments,
   supplierInvoices,
   tenantCrew,
+  tenants,
 } from './schema';
 
 // The approvals engine (02 §2.5.3 acceptance criteria): idempotent creation, limits, edits, concurrency,
@@ -376,6 +377,54 @@ describe('approveApproval', () => {
       await repo.approveApproval(other.scope, { id, user: owner, rules: DEFAULT_RULES, now, timeZone: TZ }),
     ).toMatchObject({ ok: true, status: 'copied' });
     expect(await repo.claimForExecution(other.scope, id, now)).toBeNull();
+  });
+});
+
+describe('how a draft reads (02 §2.2)', () => {
+  it('the person approving signs it (signatureByUser), and that is not counted as their edit', async () => {
+    const [tenant] = await unwrap(db)
+      .select({ name: tenants.name })
+      .from(tenants)
+      .where(eq(tenants.id, t.id));
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_email',
+        title: 'Reply to Al Majid',
+        payload: {
+          message: email(`Dear Hassan,\n\nThank you.\n\nBest regards,\nSara Staff\n${tenant!.name}`),
+        },
+        idempotencyKey: newTraceId(),
+      },
+      { rules: DEFAULT_RULES, now },
+    );
+    expect(await decide(id, manager)).toMatchObject({ ok: true, diff: [] });
+    const a = await repo.getApproval(t.scope, id);
+    expect((a!.payload.message as { body: string }).body).toMatch(
+      new RegExp(`Reema Manager\\n${tenant!.name}$`),
+    );
+    expect(a!.edited).toBe(false);
+  });
+
+  it('Arabic messages carry the tenant’s Arabic-Indic digits when it prefers them', async () => {
+    const rules = {
+      ...DEFAULT_RULES,
+      display: { ...DEFAULT_RULES.display, digits: 'arabic_indic' as const },
+    };
+    const { id } = await repo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_email',
+        title: 'رد على المجد',
+        payload: { message: { ...email('السعر 5,816 درهم للشحنة KCS-10318'), language: 'ar' } },
+        idempotencyKey: newTraceId(),
+      },
+      { rules, now },
+    );
+    const a = await repo.getApproval(t.scope, id);
+    expect((a!.payload.message as { body: string }).body).toBe('السعر ٥٬٨١٦ درهم للشحنة KCS-10318');
   });
 });
 

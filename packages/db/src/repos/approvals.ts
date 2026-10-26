@@ -11,6 +11,7 @@ import {
   type RejectReason,
 } from '@marsa/core/approval-kinds';
 import { canDecide, requiredRoleFor, type Decider } from '@marsa/core/approvals';
+import { signAs, styleMessages } from '@marsa/core/drafts';
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from '@marsa/core/enums';
 import { clockTime, shortDate } from '@marsa/core/metrics';
@@ -200,7 +201,8 @@ export async function createApproval(
 ): Promise<{ id: string; created: boolean; byPolicy?: PolicyKey | null }> {
   const parsed = parsePayload(input.kind, input.payload);
   if (!parsed.ok) throw new Error(`Invalid ${input.kind} payload: ${JSON.stringify(parsed.errors)}`);
-  const payload = parsed.payload as Record<string, unknown>;
+  // The tenant's digits in Arabic messages (display.digits), before anyone reads the draft.
+  const payload = styleMessages(parsed.payload, options.rules) as Record<string, unknown>;
   const requiredRole = requiredRoleFor(
     {
       kind: input.kind,
@@ -577,6 +579,9 @@ export async function approveApproval(
       };
     }
     const edited = a.edited || diff.length > 0;
+    // The person approving signs what goes out (general.signatureByUser); it is not an edit of theirs.
+    if (input.rules.general.signatureByUser && EXTERNAL_KINDS.includes(a.kind))
+      payload = await signedBy(tx, payload, input.user.name);
     const kept = new Set(invoiceIdsOf(payload));
     await releaseInvoices(
       tx,
@@ -623,6 +628,36 @@ export async function approveApproval(
     });
     return { ok: true, status, repeat: false, diff };
   });
+}
+
+/** Each message of the payload signed by `approver` instead of the colleague the draft named. */
+async function signedBy(tx: TenantDb, payload: Record<string, unknown>, approver: string) {
+  const [tenant, team] = await Promise.all([
+    getTenant(tx),
+    unwrap(tx)
+      .select({ name: users.name })
+      .from(users)
+      .where(tenantWhere(tx, users.tenantId, ne(users.role, 'operator'))),
+  ]);
+  const sign = (m: unknown) => {
+    if (!m || typeof m !== 'object' || typeof (m as { body?: unknown }).body !== 'string') return m;
+    const message = m as { body: string };
+    return {
+      ...message,
+      body: signAs(message.body, { signers: team.map((u) => u.name), approver, company: tenant.name }),
+    };
+  };
+  return {
+    ...payload,
+    ...('message' in payload ? { message: sign(payload.message) } : {}),
+    ...(Array.isArray(payload.requests)
+      ? {
+          requests: payload.requests.map((r: unknown) =>
+            r && typeof r === 'object' ? { ...r, message: sign((r as { message?: unknown }).message) } : r,
+          ),
+        }
+      : {}),
+  };
 }
 
 const invoiceIdsOf = (payload: Record<string, unknown>): string[] =>

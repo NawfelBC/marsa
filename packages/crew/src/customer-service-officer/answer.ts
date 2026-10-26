@@ -110,13 +110,17 @@ export async function answerWhatsApp(
     );
   const shipments = sender ? await conciergeRepo.partyShipments(scope, sender.organizationId) : [];
   const language = sender?.preferredLanguage === 'ar' || /[؀-ۿ]/.test(text) ? 'ar' : 'en';
-  const outside = outsideOfficeHours(now, {
-    timeZone: deps.timeZone,
-    workingDays: rules.general.workingDays,
-    publicHolidays: rules.general.publicHolidays,
-    workdayStart: rules.general.workdayStart,
-    workdayEnd: rules.general.workdayEnd,
-  });
+  // Outside office hours a person answers in the morning, unless the tenant takes handovers at any hour
+  // (concierge.officeHoursOnlyHandover off): then "shortly" is true at night too.
+  const outside =
+    rules.concierge.officeHoursOnlyHandover &&
+    outsideOfficeHours(now, {
+      timeZone: deps.timeZone,
+      workingDays: rules.general.workingDays,
+      publicHolidays: rules.general.publicHolidays,
+      workdayStart: rules.general.workdayStart,
+      workdayEnd: rules.general.workdayEnd,
+    });
   // What was said before this burst, for context (the burst itself is the message).
   const waiting = new Set(pending.map((m) => m.id));
   const conversation = (await messagesRepo.whatsappThread(scope, phone, 30))

@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime } from '@marsa/ai';
 import { addBusinessHours, selectPartners } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
@@ -136,7 +137,7 @@ export async function requestRates(
   let firstAiCall: string | null = null;
   for (const partner of picked.partners) {
     const info = candidates.find((c) => c.id === partner.id)!;
-    const language = info.preferredLanguage === 'ar' ? 'ar' : 'en';
+    const language = draftLanguage(rules, info.preferredLanguage);
     const drafted = await callAi(deps.ai, {
       ctx: {
         tenantId: scope.tenantId,

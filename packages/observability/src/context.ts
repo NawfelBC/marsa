@@ -17,6 +17,8 @@ export interface RunContext {
   job?: JobInfo | null;
   parentJobId?: string | null;
   crewRole?: string | null;
+  /** The operator turned on debug logs for this tenant (07 §2.2): debug lines are written for this work. */
+  debug?: boolean;
 }
 
 // Process-wide (like the database handle registry, B39): Next bundles route handlers apart from pages,
@@ -48,7 +50,7 @@ export function currentTraceId(): TraceId {
  * Adds who is acting to the current context once it is known (the session is read after the context
  * starts), so later log lines and the request log carry the user and tenant.
  */
-export function annotateContext(fields: Pick<RunContext, 'tenantId' | 'userId'>): void {
+export function annotateContext(fields: Pick<RunContext, 'tenantId' | 'userId' | 'debug'>): void {
   const store = storage.getStore();
   if (store) Object.assign(store, fields);
 }

@@ -132,4 +132,23 @@ describe('hashIdentifier', () => {
     expect(hashIdentifier('Faisal@KhaleejCargo.ae')).toBe(hashIdentifier(' faisal@khaleejcargo.ae'));
     expect(hashIdentifier('a@b.c')).toMatch(/^h:[0-9a-f]{10}$/);
   });
+
+  it('writes debug lines only for work the operator is debugging, whatever the level (07 §2.2)', () => {
+    const lines: Record<string, unknown>[] = [];
+    const destination = new Writable({
+      write(chunk: Buffer, _enc, done) {
+        for (const line of chunk.toString().split('\n').filter(Boolean)) lines.push(JSON.parse(line));
+        done();
+      },
+    });
+    const log = createLogger({ service: 'test', env: 'test', level: 'info', destination }).child({
+      job: 'x',
+    });
+    log.debug({ event: 'match.candidates' });
+    runWithContext({ traceId: '01JBCDEFGHJKMNPQRS7K2Q9XH4', tenantId: 't1', debug: true }, () =>
+      log.debug({ event: 'match.scored' }),
+    );
+    expect(lines.map((l) => l.event)).toEqual(['match.scored']);
+    expect(lines[0]).toMatchObject({ level: 'debug', tenantId: 't1', job: 'x' });
+  });
 });

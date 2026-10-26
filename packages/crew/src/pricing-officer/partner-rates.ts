@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import {
   applyMargin,
   compareReplies,
@@ -212,7 +213,7 @@ export async function priceFromPartnerRates(
     ),
     customerName: customer?.name ?? null,
   });
-  const language = customer?.preferredLanguage === 'ar' ? 'ar' : 'en';
+  const language = draftLanguage(rules, customer?.preferredLanguage);
   return proposeQuote(deps, {
     quote: { id: quote.id, number: quote.number },
     message,

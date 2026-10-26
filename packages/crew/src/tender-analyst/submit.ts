@@ -1,3 +1,4 @@
+import { draftLanguage } from '@marsa/core/drafts';
 import { callAi } from '@marsa/ai';
 import { fullDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
@@ -64,7 +65,7 @@ export async function prepareSubmission(
   const user = deps.userId ? await usersRepo.getUser(scope, deps.userId) : null;
   const signature = user ? `${user.name}\n${tenant.name}` : tenant.name;
   const name = displayOrganizationName(org.name);
-  const language = org.preferredLanguage === 'ar' ? 'ar' : 'en';
+  const language = draftLanguage(rules, org.preferredLanguage);
   const drafted = await callAi(deps.ai, {
     ctx: {
       tenantId: scope.tenantId,

@@ -1,6 +1,8 @@
 import { CREW, PACKAGES, isRoleInPackage } from '@marsa/core/crew';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
 import { ROLE_LABELS } from '@marsa/core/roles';
+import { debugLoggingActive } from '@marsa/core/rules';
+import { clockTime } from '@marsa/core/metrics';
 import { asOperator, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import {
@@ -18,7 +20,7 @@ import {
 } from '@marsa/ui';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
-import { db } from '@/lib/server';
+import { clock, db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { startImpersonationAction } from '../../actions';
 import {
@@ -128,6 +130,19 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               />
               <span>
                 <strong>Outbound kill switch</strong>: nothing external leaves this company while on
+              </span>
+            </label>
+            <label className="m-cluster" style={{ gap: 8 }}>
+              <input
+                type="checkbox"
+                name="debugLogging"
+                defaultChecked={debugLoggingActive(rules, clock.now())}
+              />
+              <span>
+                <strong>Debug logs</strong> for this company for 24 hours (07 §2.2)
+                {debugLoggingActive(rules, clock.now()) && rules.operator.debugLoggingUntil
+                  ? `: on until ${clockTime(new Date(rules.operator.debugLoggingUntil), 'Asia/Dubai')} GST`
+                  : ''}
               </span>
             </label>
             <label className="m-cluster" style={{ gap: 8 }}>

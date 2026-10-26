@@ -35,12 +35,17 @@ export interface LoggerOptions {
   destination?: DestinationStream;
 }
 
-function wrap(base: PinoLogger): Logger {
+/**
+ * `verbose` is the same logger at debug level: work whose context has `debug` (a tenant the operator is
+ * debugging, 07 §2.2) writes its debug lines through it, whatever the service's own level.
+ */
+function wrap(base: PinoLogger, verbose: PinoLogger): Logger {
   const method =
     (level: LogLevel): LogMethod =>
     (fields, msg) => {
-      if (msg === undefined) base[level](fields);
-      else base[level](fields, msg);
+      const target = level === 'debug' && getContext()?.debug ? verbose : base;
+      if (msg === undefined) target[level](fields);
+      else target[level](fields, msg);
     };
   return {
     trace: method('trace'),
@@ -49,7 +54,7 @@ function wrap(base: PinoLogger): Logger {
     warn: method('warn'),
     error: method('error'),
     fatal: method('fatal'),
-    child: (bindings) => wrap(base.child(bindings)),
+    child: (bindings) => wrap(base.child(bindings), verbose.child(bindings)),
   };
 }
 
@@ -81,5 +86,6 @@ export function createLogger(options: LoggerOptions): Logger {
     },
     destination,
   );
-  return wrap(base);
+  const level = options.level ?? 'info';
+  return wrap(base, level === 'trace' || level === 'debug' ? base : base.child({}, { level: 'debug' }));
 }

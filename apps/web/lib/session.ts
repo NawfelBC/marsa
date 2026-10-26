@@ -6,6 +6,7 @@ import { notFound, redirect } from 'next/navigation';
 import { cache } from 'react';
 import { auth } from '@/auth';
 import { initials } from './auth-policy';
+import { tenantDebugging } from './debug-logging';
 import { requestIp } from './request-context';
 import { readImpersonation } from './impersonation';
 import { db } from './server';
@@ -76,12 +77,14 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
 /** A tenant scope for the current user, with the actor recorded for audit. */
 export async function scopeFor(user: CurrentUser): Promise<TenantDb> {
   if (!user.tenantId) throw new Error('scopeFor needs a tenant user');
-  return forTenant(db(), {
+  const scope = forTenant(db(), {
     tenantId: user.tenantId,
     traceId: currentTraceId(),
     ip: await requestIp(),
     actor: { type: 'user', userId: user.id, role: user.role, operatorId: user.operator?.id ?? null },
   });
+  annotateContext({ debug: await tenantDebugging(scope) });
+  return scope;
 }
 
 /**
