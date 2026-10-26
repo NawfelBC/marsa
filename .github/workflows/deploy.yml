@@ -59,6 +59,8 @@ jobs:
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.14.1
+          # The wrapper adds lines to captured output ($(terraform output -raw …)).
+          terraform_wrapper: false
 
       - name: Terraform init
         working-directory: infra/terraform
@@ -74,9 +76,11 @@ jobs:
       - name: Registry
         id: registry
         working-directory: infra/terraform
+        # From the configuration, not the outputs, so the first deploy (before any app exists) works too.
         run: |
-          echo "server=$(terraform output -raw registry)" >> "$GITHUB_OUTPUT"
-          echo "use_acr=$(terraform output -raw use_acr)" >> "$GITHUB_OUTPUT"
+          value() { echo "$1" | terraform console -var-file=env.tfvars -var image_tag=unused | tr -d '"'; }
+          echo "server=$(value local.image_prefix)" >> "$GITHUB_OUTPUT"
+          echo "use_acr=$(value var.use_acr)" >> "$GITHUB_OUTPUT"
 
       - name: Sign in to the registry
         env:
@@ -99,22 +103,17 @@ jobs:
           done
 
       - name: Migrate (before the apps change)
+        id: migrate
         working-directory: infra/terraform
         run: |
-          rg=$(terraform output -raw resource_group)
-          job=$(terraform output -raw migrate_job)
+          # The first deploy has no migration job yet: it migrates right after the apply instead.
+          if ! job=$(terraform output -raw migrate_job 2>/dev/null) || [ -z "$job" ]; then
+            echo "first=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # The new schema first, with the new tools image, while the old revisions still serve.
-          az containerapp job update --name "$job" --resource-group "$rg" \
-            --image "${{ steps.registry.outputs.server }}/marsa-tools:$TAG" > /dev/null
-          run=$(az containerapp job start --name "$job" --resource-group "$rg" --query name -o tsv)
-          for i in $(seq 1 90); do
-            status=$(az containerapp job execution show --name "$job" --resource-group "$rg" --job-execution-name "$run" --query properties.status -o tsv)
-            echo "migration: $status"
-            [ "$status" = "Succeeded" ] && exit 0
-            [ "$status" = "Failed" ] && exit 1
-            sleep 10
-          done
-          exit 1
+          ../scripts/run-job.sh "$job" "$(terraform output -raw resource_group)" \
+            "${{ steps.registry.outputs.server }}/marsa-tools:$TAG"
 
       - name: Terraform apply (new image tag)
         working-directory: infra/terraform
@@ -122,6 +121,11 @@ jobs:
           terraform plan -input=false -var-file=env.tfvars -var "image_tag=$TAG" -out=deploy.tfplan
           terraform show -no-color deploy.tfplan | tail -40
           terraform apply -input=false deploy.tfplan
+
+      - name: Migrate (first deploy)
+        if: steps.migrate.outputs.first == 'true'
+        working-directory: infra/terraform
+        run: ../scripts/run-job.sh "$(terraform output -raw migrate_job)" "$(terraform output -raw resource_group)"
 
       - name: Smoke check
         working-directory: infra/terraform

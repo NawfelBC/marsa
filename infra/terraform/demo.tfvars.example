@@ -27,3 +27,6 @@ plain_settings = {
 }
 # GHCR-TOKEN is set by hand too (see docs/DEPLOY.md) but is not listed here: only the registry reads it.
 secret_names = ["GEMINI_API_KEY", "DEMO_PASSWORD"]
+
+# Object ids allowed to write Key Vault secrets: you, and the deploy workflow's service principal.
+key_vault_secret_officers = ["<your object id>", "<deploy service principal object id>"]
