@@ -131,7 +131,9 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
     key: 'owner_approves',
     title: 'The owner approves the Al Majid quote on WhatsApp',
     full: false,
-    whatsapp: { from: '+971501230001', text: 'Approve the Al Majid quote' },
+    // Names the quote: after scenario 1 Al Majid has two waiting (Q-1194, Q-1195), and "the Al Majid
+    // quote" alone is answered with "Which one?" (B87).
+    whatsapp: { from: '+971501230001', text: 'Approve the Al Majid quote Q-1194' },
     followUp: { label: 'Reply YES', kind: 'owner_yes', readyWhen: 'confirmation_asked' },
     sees: 'Marsa asks for YES, then confirms; approval #1 leaves the queue and the email is in the demo outbox.',
     doneWhen: ['approval.via_whatsapp'],

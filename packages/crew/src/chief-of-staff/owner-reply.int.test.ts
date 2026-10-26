@@ -268,3 +268,52 @@ describe('the owner approves from WhatsApp (D6)', () => {
       .where(and(eq(schema.tenantCrew.tenantId, t.id), eq(schema.tenantCrew.roleKey, 'pricing_officer')));
   });
 });
+
+describe('an approval that could mean several items (09 §3.3 scenario 5 after scenario 1)', () => {
+  it('"Approve the Al Majid quote" with two Al Majid quotes waiting asks which one', async () => {
+    const other = await createTestTenant(db, { name: 'Bahar Two Quotes' });
+    const otherScope = forTenant(db, systemContext(other.id, newTraceId(), 'chief_of_staff'));
+    const customer = (
+      await organizationsRepo.createOrganization(otherScope, { name: 'Al Majid Trading', kind: 'customer' })
+    ).id;
+    for (const [number, best] of [
+      ['Q-1194', '5,816'],
+      ['Q-1195', '3,120'],
+    ] as const) {
+      const [q] = await rawDb(db)
+        .insert(schema.quotes)
+        .values({ tenantId: other.id, number, customerId: customer, status: 'pending_approval' })
+        .returning({ id: schema.quotes.id });
+      await approvalsRepo.createApproval(
+        otherScope,
+        {
+          crewRoleKey: 'pricing_officer',
+          kind: 'send_quote',
+          title: 'Quote ready: Air DXB → FRA',
+          summary: `Al Majid Trading · best AED ${best}`,
+          payload: {
+            quoteId: q!.id,
+            message: {
+              channel: 'email',
+              to: [{ email: 'hassan@almajid.example', name: 'Hassan Al Majid' }],
+              subject: `Quote ${number}`,
+              body: 'Dear Mr. Hassan',
+            },
+          },
+          amountMinor: Number(best.replace(',', '')) * 100,
+          currency: 'AED',
+          idempotencyKey: newTraceId(),
+        },
+        { rules: DEFAULT_RULES, now },
+      );
+    }
+    const r = await handleOwnerReply(
+      { ...deps(), scope: otherScope },
+      { userId: other.owner.id, text: 'Approve the Al Majid quote' },
+    );
+    expect(r.kind).toBe('clarify');
+    expect(r.reply).toContain('Which one?');
+    expect(r.reply).toContain('AED 5,816');
+    expect(r.reply).toContain('AED 3,120');
+  });
+});

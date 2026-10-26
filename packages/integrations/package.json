@@ -14,6 +14,7 @@
     "test:integration": "vitest run -c vitest.int.config.ts"
   },
   "dependencies": {
+    "@azure/storage-blob": "12.27.0",
     "@marsa/ai": "workspace:*",
     "@marsa/core": "workspace:*",
     "@marsa/db": "workspace:*",

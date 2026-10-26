@@ -1,0 +1,17 @@
+# Built inside the image from the sources; nothing local, secret or generated goes in.
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+**/test-results
+**/playwright-report
+**/storage
+**/*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.git
+coverage
+logs
+docs/screenshots
+design

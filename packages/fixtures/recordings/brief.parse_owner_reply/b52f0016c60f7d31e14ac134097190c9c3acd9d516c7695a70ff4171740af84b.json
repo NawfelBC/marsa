@@ -1,0 +1,51 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "b52f0016c60f7d31e14ac134097190c9c3acd9d516c7695a70ff4171740af84b",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"KCS-10318 invoice still missing, ship arrives Thursday\"},{\"index\":2,\"title\":\"Desert Logistics invoice has no tax number\"},{\"index\":3,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,365\"},{\"index\":4,\"title\":\"Quote ready: Air DXB → FRA · Al Ma",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": 3,
+      "question": null,
+      "confidence": 0.8,
+      "notes": "The owner said Al Majid quote, but there are two quotes for Al Majid (index 3 and 4). Index 3 is chosen as the first or most prominent matching option."
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 3,\n  \"question\": null,\n  \"confidence\": 0.8,\n  \"notes\": \"The owner said Al Majid quote, but there are two quotes for Al Majid (index 3 and 4). Index 3 is chosen as the first or most prominent matching option.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 828,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T11:41:15.042Z",
+  "latencyMs": 1292,
+  "input": {
+    "briefDecisions": [
+      {
+        "index": 1,
+        "title": "KCS-10318 invoice still missing, ship arrives Thursday"
+      },
+      {
+        "index": 2,
+        "title": "Desert Logistics invoice has no tax number"
+      },
+      {
+        "index": 3,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,365"
+      },
+      {
+        "index": 4,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816"
+      },
+      {
+        "index": 5,
+        "title": "Quote draft: Sea Jebel Ali → Nairobi door · Horizon Foods · best partner rate USD 2,840 so far"
+      }
+    ],
+    "language": "en",
+    "message": "Approve the Al Majid quote",
+    "pendingConfirmation": null
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

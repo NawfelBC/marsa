@@ -45,14 +45,15 @@ const CASES: RouteCase[] = [
   {
     name: 'search results',
     path: () => '/app/search/results?q=KCS-10342',
-    marker: 'KCS-10342',
+    // The answer echoes the query: the customer's name shows that a result came back.
+    marker: 'Gulf Steel Works',
     expect: { anon: 'login', ...APP_USERS, operator: 'ops', other: 'ok-empty' },
   },
   {
+    // An Excel file: status only (its tenant scoping is the shipment list's, tested in tenancy).
     name: 'shipments export',
     path: () => '/app/shipments/export',
-    marker: 'KCS-10342',
-    expect: { anon: 'login', ...APP_USERS, operator: 'ops', other: 'ok-empty' },
+    expect: { anon: 'login', ...APP_USERS, operator: 'ops', other: 'ok' },
   },
   {
     name: 'weekly report PDF',
@@ -67,17 +68,19 @@ const CASES: RouteCase[] = [
   {
     name: 'rate sheet rows not imported',
     path: (ids) => `/app/settings/rate-sheets/${ids.rateSheetId}/errors`,
-    expect: { anon: 'nf', ...APP_USERS, operator: 'nf', other: 'nf' },
+    // Signed out: the proxy sends every /app URL to sign-in before the route runs.
+    expect: { anon: 'login', ...APP_USERS, operator: 'nf', other: 'nf' },
   },
   {
     name: 'tender output of another company',
     path: () => `/app/tenders/${NONE}/output`,
-    expect: { anon: 'login', staff: 'nf', manager: 'nf', owner: 'nf', operator: 'ops', other: 'nf' },
+    expect: { anon: 'login', staff: 'nf', manager: 'nf', owner: 'nf', operator: 'nf', other: 'nf' },
   },
   {
     name: 'operator audit export',
     path: () => '/ops/audit/export',
-    expect: { anon: 'nf', staff: 'nf', manager: 'nf', owner: 'nf', operator: 'ok', other: 'nf' },
+    // Signed in but not an operator: a 404, never a hint that /ops exists (02 §2.1).
+    expect: { anon: 'login', staff: 'nf', manager: 'nf', owner: 'nf', operator: 'ok', other: 'nf' },
   },
   {
     name: 'audit log export',
@@ -187,5 +190,16 @@ test.describe('Authorization matrix: route handlers × roles (10-testing §6.4)'
         await ctx.close();
       }
     }
+  });
+
+  test('security headers: a CSP everywhere, framing only for the Outlook add-in', async ({ request }) => {
+    const page = await request.get('/login');
+    expect(page.headers()['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(page.headers()['x-frame-options']).toBe('DENY');
+    expect(page.headers()['strict-transport-security']).toContain('max-age=');
+    const addin = await request.get('/addin/outlook');
+    expect(addin.headers()['content-security-policy']).toContain('https://outlook.office.com');
+    expect(addin.headers()['content-security-policy']).toContain('https://appsforoffice.microsoft.com');
+    expect(addin.headers()['x-frame-options']).toBeUndefined();
   });
 });

@@ -128,9 +128,12 @@ export async function handleOwnerReply(
       },
       ...(deps.jobId ? { jobId: deps.jobId } : {}),
     });
-    // Unclear: ask again; a pending confirmation stays until its 10 minutes are up.
-    if (!parsed.ok || parsed.data.confidence < 0.85) return { kind: 'unclear', reply: await say(UNCLEAR) };
-    intent = parsed.data;
+    // Unclear: ask again; a pending confirmation stays until its 10 minutes are up. An approval meant
+    // for one of several items ("the Al Majid quote" with two of them waiting) asks which one instead.
+    if (!parsed.ok) return { kind: 'unclear', reply: await say(UNCLEAR) };
+    const sure = parsed.data.confidence >= 0.85;
+    if (!sure && parsed.data.intent !== 'approve') return { kind: 'unclear', reply: await say(UNCLEAR) };
+    intent = sure ? parsed.data : { ...parsed.data, decisionIndex: null };
   }
 
   if ((plainYes || intent?.intent === 'confirm_yes') && pending) {
@@ -203,7 +206,7 @@ export async function handleOwnerReply(
         kind: 'clarify',
         reply: await say(
           listed.length
-            ? `Which one? Reply "approve 1", "approve 2" or "approve 3":\n${lines}`
+            ? `Which one? Reply "approve" and its number:\n${lines}`
             : 'Nothing is waiting for your decision right now.',
         ),
       };

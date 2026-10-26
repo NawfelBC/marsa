@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { embedFixtureKey } from '@marsa/db';
-import { fixtureKey, normalizeForFixture } from './hash';
+import { fixtureKey, normalizeForFixture, shiftAnswerDates } from './hash';
 
 const anchor = new Date('2026-10-27T05:46:00Z');
 
@@ -25,6 +25,36 @@ describe('fixture keys (06 §4, D21)', () => {
       ready: '{{anchor+1d}}',
     });
     expect(normalizeForFixture(new Date('2026-10-27T05:46:00Z'), anchor)).toBe('{{anchor}}');
+  });
+
+  it('hashes a date with its weekday as the date, so a reset on another weekday still matches', () => {
+    const tuesday = { messageDate: '2026-10-27 (Tuesday)' };
+    const thursday = { messageDate: '2026-11-26 (Thursday)' };
+    const later = new Date('2026-11-26T05:46:00Z');
+    expect(fixtureKey({ promptKey: 'k', promptVersion: 1, input: tuesday, anchor })).toBe(
+      fixtureKey({ promptKey: 'k', promptVersion: 1, input: thursday, anchor: later }),
+    );
+    // Calendar dates count from the anchor's instant, as plain dates do (midnight is "anchor-1d").
+    expect(normalizeForFixture(tuesday, anchor)).toEqual({ messageDate: '{{anchor-1d}}' });
+    // The key before this rule, for recordings made before it.
+    expect(normalizeForFixture(tuesday, anchor, true)).toEqual(tuesday);
+    // Without an anchor (not a demo) nothing is rewritten.
+    expect(normalizeForFixture(tuesday)).toEqual(tuesday);
+  });
+
+  it('moves the dates of a recorded answer by whole days, leaving everything else', () => {
+    const answer = {
+      readyDate: { value: '2026-10-28', source: { quote: 'tomorrow' } },
+      at: '2026-10-27T05:46:00.000Z',
+      lines: [{ amount: 12.5, note: 'valid to 2026-10-31' }],
+    };
+    expect(shiftAnswerDates(answer, 30)).toEqual({
+      readyDate: { value: '2026-11-27', source: { quote: 'tomorrow' } },
+      at: '2026-11-26T05:46:00.000Z',
+      lines: [{ amount: 12.5, note: 'valid to 2026-10-31' }],
+    });
+    expect(shiftAnswerDates(answer, 0)).toBe(answer);
+    expect(shiftAnswerDates('2026-10-28', -30)).toBe('2026-09-28');
   });
 
   it('changes with the prompt version and the files', () => {

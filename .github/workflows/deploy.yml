@@ -1,0 +1,108 @@
+name: Deploy
+
+# Manual only (04-architecture §12, docs/DEPLOY.md): builds the three images, pushes them to the
+# environment's registry, runs the migrations with the new tools image, then applies Terraform with the
+# new tag so the container apps roll to the new revision, and checks readiness. Migrations must stay
+# backward compatible for one release (the old revision serves while they run). Needs the Azure OIDC
+# secrets listed in docs/DEPLOY.md; the first deploy is made by hand (docs/DEPLOY.md, "First time").
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: demo or production
+        required: true
+        type: choice
+        options: [demo, production]
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    timeout-minutes: 45
+    env:
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.1
+
+      - name: Terraform init
+        working-directory: infra/terraform
+        env:
+          ARM_USE_OIDC: 'true'
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: |
+          printf '%s' "${{ secrets.TF_BACKEND_HCL }}" > backend.hcl
+          printf '%s' "${{ secrets.TF_VARS }}" > env.tfvars
+          terraform init -input=false -backend-config=backend.hcl
+
+      - name: Registry
+        id: registry
+        working-directory: infra/terraform
+        run: echo "server=$(terraform output -raw registry)" >> "$GITHUB_OUTPUT"
+
+      - name: Build and push images
+        run: |
+          az acr login --name "${{ steps.registry.outputs.server }}"
+          for target in web worker tools; do
+            docker build --file infra/docker/Dockerfile --target "$target" \
+              --build-arg MARSA_VERSION="$TAG" --build-arg MARSA_COMMIT="$TAG" \
+              --tag "${{ steps.registry.outputs.server }}/marsa-$target:$TAG" .
+            docker push "${{ steps.registry.outputs.server }}/marsa-$target:$TAG"
+          done
+
+      - name: Migrate (before the apps change)
+        working-directory: infra/terraform
+        run: |
+          rg=$(terraform output -raw resource_group)
+          job=$(terraform output -raw migrate_job)
+          # The new schema first, with the new tools image, while the old revisions still serve.
+          az containerapp job update --name "$job" --resource-group "$rg" \
+            --image "${{ steps.registry.outputs.server }}/marsa-tools:$TAG" > /dev/null
+          run=$(az containerapp job start --name "$job" --resource-group "$rg" --query name -o tsv)
+          for i in $(seq 1 90); do
+            status=$(az containerapp job execution show --name "$job" --resource-group "$rg" --job-execution-name "$run" --query properties.status -o tsv)
+            echo "migration: $status"
+            [ "$status" = "Succeeded" ] && exit 0
+            [ "$status" = "Failed" ] && exit 1
+            sleep 10
+          done
+          exit 1
+
+      - name: Terraform apply (new image tag)
+        working-directory: infra/terraform
+        env:
+          ARM_USE_OIDC: 'true'
+          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+        run: terraform apply -input=false -auto-approve -var-file=env.tfvars -var "image_tag=$TAG"
+
+      - name: Smoke check
+        working-directory: infra/terraform
+        run: |
+          url=$(terraform output -raw web_url)
+          for i in $(seq 1 30); do
+            curl -fsS "$url/api/health/ready" && exit 0
+            sleep 10
+          done
+          exit 1

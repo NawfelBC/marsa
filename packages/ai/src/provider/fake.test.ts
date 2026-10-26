@@ -140,3 +140,31 @@ describe('offline demo pacing (09 §3.5)', () => {
     await expect(paced.generateStructured(req({ q: 2 }))).rejects.toBeInstanceOf(FixtureMissingError);
   });
 });
+
+describe('replay on another demo day (D21)', () => {
+  it('finds the recording made on another anchor and moves its dates by the days between', async () => {
+    const store = new MemoryFixtureStore();
+    const dated = { classification: 'quote_request', confidence: 0.9, reference: '2026-10-28', refs: [] };
+    const recorder = new FakeLlmProvider({
+      mode: 'record',
+      store,
+      delegate: {
+        ...real,
+        generateStructured: async () => ({ ...(await real.generateStructured(req({}))), data: dated }),
+      },
+    });
+    const at = (anchor: string, messageDate: string) => ({
+      ...req({ messageDate }),
+      meta: {
+        promptKey: 'message.classify',
+        promptVersion: 1,
+        input: { messageDate },
+        anchor: new Date(anchor),
+      },
+    });
+    await recorder.generateStructured(at('2026-10-27T05:46:00Z', '2026-10-27 (Tuesday)'));
+    const replay = new FakeLlmProvider({ mode: 'replay', store });
+    const later = await replay.generateStructured(at('2026-11-26T05:46:00Z', '2026-11-26 (Thursday)'));
+    expect(later.data).toMatchObject({ reference: '2026-11-27' });
+  });
+});

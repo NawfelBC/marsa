@@ -1,0 +1,85 @@
+# `pnpm demo:local` (09 §3.5): the whole demo on a laptop with the network off. Postgres, the web app and
+# the worker from the same images as production, the AI answering from the committed recordings.
+# Secrets come from .demo-local.env, made once per machine by scripts/demo-local.mjs (never committed).
+name: marsa-demo
+
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: infra/docker/Dockerfile
+  env_file: ../../.demo-local.env
+  environment: &env
+    APP_ENV: demo
+    DATABASE_URL: postgres://marsa:marsa@postgres:5432/marsa
+    APP_URL: http://localhost:3000
+    AI_PROVIDER: fake
+    AI_FAKE_MODE: replay
+    AI_OFFLINE_MODE: 'true'
+    STORAGE_DRIVER: local
+    STORAGE_LOCAL_PATH: /data/files
+    # Invites and reports land in the local Mailpit (http://localhost:8025), never outside.
+    MAILER_DRIVER: smtp
+    SMTP_HOST: mailpit
+    SMTP_PORT: '1025'
+    MAIL_FROM: demo@marsa.local
+    LOG_LEVEL: info
+  volumes:
+    - files:/data/files
+  depends_on:
+    setup:
+      condition: service_completed_successfully
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg16
+    environment:
+      POSTGRES_USER: marsa
+      POSTGRES_PASSWORD: marsa
+      POSTGRES_DB: marsa
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U marsa -d marsa']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:v1.32.0
+    ports:
+      - '8025:8025'
+
+  # Migrations, then the demo seed the first time (an existing demo is kept: reset it from /ops/demo).
+  setup:
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: tools
+    env_file: ../../.demo-local.env
+    environment: *env
+    volumes:
+      - files:/data/files
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ['sh', '-c', 'pnpm db:migrate && (pnpm seed:verify >/dev/null 2>&1 || pnpm db:seed)']
+
+  web:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: web
+    ports:
+      - '3000:3000'
+
+  worker:
+    <<: *app
+    build:
+      context: ../..
+      dockerfile: infra/docker/Dockerfile
+      target: worker
+
+volumes:
+  db:
+  files:

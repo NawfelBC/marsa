@@ -18,3 +18,4 @@ playwright/.cache/
 packages/fixtures/generated/
 .DS_Store
 next-env.d.ts
+.demo-local.env

@@ -1,4 +1,5 @@
 import 'server-only';
+import { allow } from './rate-limit';
 import { asSystem, authRepo, forTenant, type TenantDb } from '@marsa/db';
 import { annotateContext, currentTraceId } from '@marsa/observability';
 import { NextResponse } from 'next/server';
@@ -50,6 +51,8 @@ export async function requireAddinUser(
     user.sessionVersion !== claims.sessionVersion
   )
     return unauthorized;
+  if (!allow('addin', user.id))
+    return { response: NextResponse.json({ error: 'Too many requests: wait a minute.' }, { status: 429 }) };
   annotateContext({ userId: user.id, tenantId: claims.tenantId });
   return {
     user: {
