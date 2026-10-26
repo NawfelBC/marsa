@@ -4,7 +4,8 @@ import { localDateString, addDays, isoWeek, zonedTime } from '@marsa/core/time';
 import { weekStartDate } from '@marsa/core/metrics';
 import { isRoleInPackage } from '@marsa/core/crew';
 import { formatMoney } from '@marsa/core/format';
-import { costControlRepo, reportsRepo, tenantsRepo } from '@marsa/db';
+import { excludedFromReminders } from '@marsa/core/collections';
+import { costControlRepo, creditRepo, reportsRepo, tenantsRepo } from '@marsa/db';
 import {
   Card,
   Cell,
@@ -253,6 +254,13 @@ export async function ReportPage({
           zonedTime(addDays(report.periodEnd, 1), '00:00', tenant.timezone),
         )
       : null;
+  // Customers the Credit Controller leaves alone ("no automatic reminders"): listed so a person follows
+  // them up (02 §3.11). As they stand today, not as of the period.
+  const keptOut = isRoleInPackage('credit_controller', tenant.package)
+    ? excludedFromReminders(await creditRepo.customersOwing(scope), today)
+    : [];
+  const keptOutLine = (c: (typeof keptOut)[number]) =>
+    `${c.overdue.map((o) => formatMoney(o.minor, o.currency)).join(' + ')} overdue on ${c.invoices === 1 ? '1 invoice' : `${c.invoices} invoices`}`;
   const slug = slugOf(report.periodStart);
   const base = `/app/reports/${slug}`;
   const baselineFrom = typeof report.metrics.baselineFrom === 'string' ? report.metrics.baselineFrom : null;
@@ -370,6 +378,28 @@ export async function ReportPage({
           <CrewBars view={view} />
         </Card>
       </div>
+      {keptOut.length ? (
+        <Card
+          as="section"
+          aria-label="Not reminded automatically"
+          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
+        >
+          <h2 className="m-h2">Not reminded automatically</h2>
+          <p className="m-desc">
+            You asked the Credit Controller to leave these customers to you. Overdue today:
+          </p>
+          {keptOut.map((c) => (
+            <div key={c.name} className="m-row">
+              <div className="m-row-main">
+                <span className="m-title" style={{ fontSize: 14 }}>
+                  {c.name}
+                </span>
+                <span className="m-desc">{keptOutLine(c)}</span>
+              </div>
+            </div>
+          ))}
+        </Card>
+      ) : null}
       {view.narrative ? (
         <Card
           as="section"
@@ -493,6 +523,15 @@ export async function ReportPage({
           <div className="mm-card">
             <Narrative view={view} lang={lang} />
           </div>
+        </MobileSection>
+      ) : null}
+      {keptOut.length ? (
+        <MobileSection title="Not reminded automatically">
+          <GroupedList label="Customers left to you">
+            {keptOut.map((c) => (
+              <Cell key={c.name} title={c.name} desc={keptOutLine(c)} />
+            ))}
+          </GroupedList>
         </MobileSection>
       ) : null}
       {canAct ? (

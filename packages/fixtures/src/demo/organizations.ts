@@ -36,7 +36,8 @@ const GENERATED_CUSTOMERS: DemoOrganization[] = [
   customer('Emirates Medical Devices', 'Abu Dhabi', 45, ['medical'], {
     flags: { requiresLegalisedDocs: true },
   }),
-  customer('Golden Sands Textiles', 'Sharjah', 30, ['textiles']),
+  // A key account the owner follows up personally (02 §3.11: skipped by the Credit Controller, listed in reports).
+  customer('Golden Sands Textiles', 'Sharjah', 30, ['textiles'], { flags: { noAutoReminders: true } }),
   customer('Arabian Building Supplies', 'Abu Dhabi', 60, ['building materials']),
   customer('Corniche Cosmetics', 'Dubai', 30, ['cosmetics']),
   customer('Falcon Tyres Trading', 'Sharjah', 45, ['automotive parts']),

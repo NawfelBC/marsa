@@ -122,3 +122,36 @@ export function statementTotals(
 export function stillOwed(invoiceIds: string[], current: ArInvoice[]): boolean {
   return current.some((i) => invoiceIds.includes(i.id) && i.balanceMinor > 0 && i.status !== 'paid');
 }
+
+export interface ExcludedCustomer {
+  name: string;
+  invoices: number;
+  /** What is overdue, per currency (largest first). */
+  overdue: Array<{ currency: string; minor: number }>;
+}
+
+/**
+ * Customers flagged "no automatic reminders" who have something overdue (02 §3.11 edge case: skipped by
+ * the Credit Controller and listed in the report, so a person follows them up). Largest balance first.
+ */
+export function excludedFromReminders(
+  customers: Array<{ name: string; noAutoReminders: boolean; invoices: ArInvoice[] }>,
+  today: string,
+): ExcludedCustomer[] {
+  return customers
+    .filter((c) => c.noAutoReminders)
+    .map((c) => {
+      const overdue = overdueInvoices(c.invoices, today);
+      const byCurrency = new Map<string, number>();
+      for (const i of overdue) byCurrency.set(i.currency, (byCurrency.get(i.currency) ?? 0) + i.balanceMinor);
+      return {
+        name: c.name,
+        invoices: overdue.length,
+        overdue: [...byCurrency.entries()]
+          .map(([currency, minor]) => ({ currency, minor }))
+          .sort((a, b) => b.minor - a.minor),
+      };
+    })
+    .filter((c) => c.invoices > 0)
+    .sort((a, b) => (b.overdue[0]?.minor ?? 0) - (a.overdue[0]?.minor ?? 0));
+}
