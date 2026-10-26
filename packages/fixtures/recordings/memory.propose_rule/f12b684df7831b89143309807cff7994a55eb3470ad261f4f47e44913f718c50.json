@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 3,
+  "key": "f12b684df7831b89143309807cff7994a55eb3470ad261f4f47e44913f718c50",
+  "inputPreview": "{\"corrections\":[{\"after\":\"options.totalMinor: [190000]\",\"before\":\"options.totalMinor: [200000]\",\"changed\":[\"options.totalMinor\"]},{\"after\":\"options.totalMinor: [285000]\",\"before\":\"options.totalMinor: [300000]\",\"changed\":[\"options.totalMinor\"]},{\"after\":\"options.totalMinor: [480000]\",\"before\":\"option",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "The corrections change amounts (totalMinor), which violates the rule that a rule may never change an amount."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"The corrections change amounts (totalMinor), which violates the rule that a rule may never change an amount.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 938,
+    "outputTokens": 85
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T06:06:22.132Z"
+}

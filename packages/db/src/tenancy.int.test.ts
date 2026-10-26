@@ -574,6 +574,71 @@ const CASES: Record<string, Record<string, Case>> = {
       const [row] = await unwrap(db).select().from(memoryItems).where(eq(memoryItems.id, aMemoryId));
       expect(row?.useCount).toBe(0);
     },
+    correctionsSince: async () => {
+      const id = await aCorrection();
+      expect((await repos.memoryRepo.correctionsSince(b.scope, new Date(0))).some((c) => c.id === id)).toBe(
+        false,
+      );
+      expect((await repos.memoryRepo.correctionsSince(a.scope, new Date(0))).some((c) => c.id === id)).toBe(
+        true,
+      );
+    },
+    quietGroups: async () => {
+      await aProposal();
+      expect(
+        (await repos.memoryRepo.quietGroups(b.scope, new Date())).has('sales_coordinator|followup.draft|'),
+      ).toBe(false);
+    },
+    proposeRule: async () => {
+      const id = await repos.memoryRepo.proposeRule(b.scope, {
+        crewRoleKey: 'sales_coordinator',
+        promptKey: 'followup.draft',
+        organizationId: null,
+        instruction: 'B only',
+        evidence: '3 of 4',
+        correctionIds: [],
+        signature: [],
+        now: new Date(),
+      });
+      expect(await repos.memoryRepo.getMemoryItem(a.scope, id)).toBeNull();
+    },
+    markNoRule: async () => {
+      await repos.memoryRepo.markNoRule(b.scope, {
+        crewRoleKey: 'chief_of_staff',
+        promptKey: 'brief.write',
+        organizationId: null,
+        reason: 'B',
+        now: new Date(),
+      });
+      expect(
+        (await repos.memoryRepo.quietGroups(a.scope, new Date())).has('chief_of_staff|brief.write|'),
+      ).toBe(false);
+    },
+    proposals: async () => {
+      const id = await aProposal();
+      expect((await repos.memoryRepo.proposals(b.scope)).some((p) => p.id === id)).toBe(false);
+      expect((await repos.memoryRepo.proposals(a.scope)).some((p) => p.id === id)).toBe(true);
+    },
+    confirmProposal: async () => {
+      const id = await aProposal();
+      expect(
+        await repos.memoryRepo.confirmProposal(b.scope, {
+          id,
+          userId: b.owner.id,
+          instruction: 'B',
+          now: new Date(),
+        }),
+      ).toBe(false);
+    },
+    dismissProposal: async () => {
+      const id = await aProposal();
+      expect(await repos.memoryRepo.dismissProposal(b.scope, { id, now: new Date() })).toBe(false);
+      expect((await repos.memoryRepo.getMemoryItem(a.scope, id))?.dismissedAt).toBeNull();
+    },
+    getMemoryItem: async () => {
+      expect(await repos.memoryRepo.getMemoryItem(b.scope, aMemoryId)).toBeNull();
+      expect((await repos.memoryRepo.getMemoryItem(a.scope, aMemoryId))?.id).toBe(aMemoryId);
+    },
   },
   quotesRepo: {
     claimForPricing: async () => {
@@ -3700,6 +3765,40 @@ function checkinInput(organizationId: string) {
 }
 
 /** A delivered shipment of A's, for the Cost Controller's cases. */
+/** A correction of A's (an example with before and after). */
+async function aCorrection() {
+  const [row] = await unwrap(db)
+    .insert(memoryItems)
+    .values({
+      tenantId: a.id,
+      crewRoleKey: 'sales_coordinator',
+      promptKey: 'followup.draft',
+      kind: 'example',
+      title: 'A edit',
+      before: { body: 'a' },
+      after: { body: 'b' },
+    })
+    .returning({ id: memoryItems.id });
+  return row!.id;
+}
+
+/** A rule A's crew proposed, waiting for a person. */
+async function aProposal() {
+  const [row] = await unwrap(db)
+    .insert(memoryItems)
+    .values({
+      tenantId: a.id,
+      crewRoleKey: 'sales_coordinator',
+      promptKey: 'followup.draft',
+      kind: 'rule',
+      title: 'A proposal',
+      instruction: 'A proposal',
+      active: false,
+    })
+    .returning({ id: memoryItems.id });
+  return row!.id;
+}
+
 /** A unit vector along one axis (768 dimensions, as the schema stores them). */
 function unitVector(axis: number): number[] {
   return Array.from({ length: 768 }, (_, i) => (i === axis ? 1 : 0));

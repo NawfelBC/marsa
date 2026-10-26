@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 3,
+  "key": "9166858e0a73f95d7b0b86969986bce374299c50ad122164ae873fd117085e23",
+  "inputPreview": "{\"corrections\":[{\"after\":\"message.body: Dear Mr. Hassan, Please find our offer for your shipment. The total is shown in the attached quote. Best regards, Faisal Rahman\",\"before\":\"message.body: Hello Hassan, Please find our offer for your shipment. The total is shown in the attached quote. Best regar",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Address the customer formally as Dear Mr. Hassan for Al Majid Trading",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": "quote"
+      },
+      "evidenceCount": 3,
+      "notes": "All three corrections consistently change the informal greeting to Dear Mr. Hassan."
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Address the customer formally as Dear Mr. Hassan for Al Majid Trading\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": \"quote\"\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"All three corrections consistently change the informal greeting to Dear Mr. Hassan.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1084,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T06:06:23.371Z"
+}

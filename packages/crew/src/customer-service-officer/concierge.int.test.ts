@@ -295,7 +295,8 @@ describe('the Customer Service Officer (02 §3.9)', () => {
     const [contact] = await rawDb(db)
       .select()
       .from(schema.contacts)
-      .where(eq(schema.contacts.name, 'Mariam Haddad'));
+      // This tenant's contact: the demo seed (run by other packages' tests at the same time) has one too.
+      .where(and(eq(schema.contacts.tenantId, t.id), eq(schema.contacts.name, 'Mariam Haddad')));
     expect(contact!.optedOutAt).not.toBeNull();
   });
 

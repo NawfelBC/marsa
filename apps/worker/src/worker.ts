@@ -58,6 +58,7 @@ import { CONCIERGE_JOB, conciergeReplyJob } from './jobs/concierge';
 import { MARGIN_SCAN_JOB, marginScanJob } from './jobs/cost';
 import { AR_REPLY_JOB, AR_SCAN_JOB, arReplyJob, arScanJob } from './jobs/credit';
 import { KNOWLEDGE_INGEST_JOB, knowledgeIngestJob } from './jobs/knowledge';
+import { MEMORY_PATTERNS_JOB, memoryPatternsJob } from './jobs/memory';
 import { TENDER_PARSE_JOB, TENDER_PRICE_JOB, tenderParseJob, tenderPriceJob } from './jobs/tender';
 import {
   DORMANT_SCAN_JOB,
@@ -333,6 +334,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[MARGIN_SCAN_JOB].retryLimit, recordSuccess: false },
           marginScanJob(invoices),
+        );
+        handlers[MEMORY_PATTERNS_JOB] = wrapHandler(
+          MEMORY_PATTERNS_JOB,
+          { log, system },
+          { retryLimit: JOBS[MEMORY_PATTERNS_JOB].retryLimit, recordSuccess: false },
+          memoryPatternsJob({ ...documents, system }),
         );
         handlers[KNOWLEDGE_INGEST_JOB] = wrapHandler(
           KNOWLEDGE_INGEST_JOB,

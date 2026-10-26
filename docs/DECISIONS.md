@@ -419,3 +419,9 @@ Format: date · decision · reason · how to reverse.
   - **Demo seed:** the 20 sources and their chunks are seeded with the embedding recorded for each chunk's text, read by the same key the AI layer uses (`embedFixtureKey` in `@marsa/db`, pinned to `fixtureKey` by a test). seed:verify expects 8 procedures, 12 customer rules tied to their customers, and no chunk without an embedding.
   - **Screens:** an "Ask" pill when the package has the Knowledge Officer (Full only), and a cell under More on phones.
   - *Reverse:* the candidate count and search settings are in `knowledgeRepo.searchChunks` and `crew/knowledge-officer/ask.ts`.
+- **B74 (2026-10-26) · Rule proposals.**
+  - **Where they live:** a proposal is a `memory_items` row of kind `rule` with `active = false`, the AI's instruction, the evidence ("3 of the last 4 similar edits") and the corrections it came from. `memoryForPrompt` only uses active rules, so nothing a person has not confirmed reaches a prompt (D20). "Make it a rule" activates it with the person's wording, which must still pass `ruleAllowed`: no prices, margins or VAT (D3). "Ignore" dismisses it.
+  - **Quiet groups:** a group (crew member, prompt, customer) is not searched again while it has a rule (confirmed or waiting) or a dismissal from the last 30 days. When the AI finds no rule, or proposes one about money, a dismissed "No rule" row is written, so the same group is not asked every night.
+  - **The nightly pass:** `memory.detect_patterns` runs hourly and acts at 02:00 local for every tenant where a crew member works, at most 10 proposals a night. It reads the corrections of the last 90 days. The prompt gets the changed fields on both sides as text ("message.body: …"), not the whole payloads.
+  - **Actions:** `confirmRuleAction` and `ignoreRuleAction` (owner, managers, operator) are ready for the crew page's "What it learned · n to confirm" (M12).
+  - *Reverse:* the limits are in `crew/memory/propose.ts`.
