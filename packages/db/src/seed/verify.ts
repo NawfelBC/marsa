@@ -507,6 +507,14 @@ export async function verifyDemoSeed(
     23,
     await crewStatsRepo.actionCount(scope, 'quote.drafted', midnight),
   );
+  // The Pricing Officer page (09 §1.5): October 352 drafted of 386, 34 handed to a person, 41 s to draft.
+  const octoberPricing = await crewStatsRepo.pricingMonth(scope, { start: monthStart, end: now });
+  const handed = octoberPricing.handovers.reduce((n, h) => n + h.count, 0);
+  check(
+    'Pricing Officer October: requests / drafted / handed to a person / median time to draft (s)',
+    [386, 352, 34, 41],
+    [octStats.requests, octStats.requests - handed, handed, octoberPricing.medianDraftSeconds],
+  );
   const partners = await crewStatsRepo.partnerRequests(scope, new Date(now.getTime() - 30 * 86_400_000));
   check(
     'Procurement Officer: open requests / partners / median reply (min)',

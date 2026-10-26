@@ -73,12 +73,21 @@ const LANES: Array<Pick<SeedQuote, 'mode' | 'direction' | 'origin' | 'destinatio
 type Outcome = 'won' | 'lost' | 'expired' | 'open';
 type Speed = 'fast' | 'medium' | 'slow';
 
+/** The 34 October handovers: 8 hazardous, 6 oversize, the rest without a rate (the pipeline's wording). */
+const HANDOVER_REASONS = [
+  { upTo: 8, reason: 'Hazardous cargo' },
+  { upTo: 14, reason: 'Oversize piece (320 × 240 × 210 cm)' },
+  { upTo: Infinity, reason: 'No rate for this lane: priced by a person' },
+];
+
 interface Plan {
   outcome: Outcome;
   /** The request's day offset. */
   day: number;
   speed: Speed;
   handed: boolean;
+  /** Why a person priced it (the Pricing Officer page's "hazardous, oversize or no rate"). */
+  handedReason?: string;
   wonAfterFollowup?: boolean;
   lostReason?: string;
   /** Index into QUOTE_HISTORY.wonToday. */
@@ -193,7 +202,10 @@ export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
   plans
     .filter((p) => p.speed === 'slow' && month(when(p.day, '12:00')) === 'oct')
     .slice(0, H.octoberHanded)
-    .forEach((p) => (p.handed = true));
+    .forEach((p, i) => {
+      p.handed = true;
+      p.handedReason = HANDOVER_REASONS.find((r) => i < r.upTo)!.reason;
+    });
   // September is slower overall (its requests decided in October keep October's bands).
   const decidedInOct = new Set(octDecided);
   plans
@@ -376,7 +388,7 @@ export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
       ...(outcomeAt ? { outcomeAt } : {}),
       ...(p.outcome === 'won' ? { selectedOptionIndex: p.wonToday !== undefined ? 0 : drawnOption } : {}),
       ...(p.lostReason && p.outcome === 'lost' ? { outcomeReason: p.lostReason } : {}),
-      ...(p.handed ? { handedToPerson: 'No rate for this lane: priced by a person' } : {}),
+      ...(p.handed && p.handedReason ? { handedToPerson: p.handedReason } : {}),
       ...(followed
         ? {
             followupCount: 1 + (p.outcome === 'expired' ? 1 : 0),

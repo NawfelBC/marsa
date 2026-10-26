@@ -2216,6 +2216,35 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   crewStatsRepo: {
+    pricingMonth: async () => {
+      await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `Q-A-${Math.floor(Math.random() * 1e6)}`,
+          handedToPersonReason: 'Hazardous cargo',
+          requestReceivedAt: new Date(),
+        });
+      const period = { start: new Date(Date.now() - 86_400_000), end: new Date(Date.now() + 60_000) };
+      expect((await repos.crewStatsRepo.pricingMonth(b.scope, period)).handovers).toEqual([]);
+      expect((await repos.crewStatsRepo.pricingMonth(a.scope, period)).handovers.length).toBeGreaterThan(0);
+    },
+    roleActions: async () => {
+      await unwrap(db).insert(auditLog).values({
+        tenantId: a.id,
+        actorType: 'crew',
+        actorRoleKey: 'pricing_officer',
+        action: 'tenancy.role_action',
+        summary: 'A only',
+        traceId: newTraceId(),
+      });
+      const seen = async (scope: typeof a.scope) =>
+        (await repos.crewStatsRepo.roleActions(scope, 'pricing_officer')).some(
+          (r) => r.action === 'tenancy.role_action',
+        );
+      expect(await seen(b.scope)).toBe(false);
+      expect(await seen(a.scope)).toBe(true);
+    },
     actionCount: async () => {
       await unwrap(db).insert(auditLog).values({
         tenantId: a.id,

@@ -461,7 +461,7 @@ export function memoryItems(): SeedMemory[] {
       {
         organization: 'al_majid',
         action: { optionOrder: 'cheapest_first' },
-        evidence: 'Faisal moved the cheapest option to the top in 3 of the last 4 Al Majid quotes.',
+        evidence: 'Your team reordered options on 3 of their last 4 quotes',
         created: when(-1, '18:10'),
         confirmedBy: null,
       },

@@ -44,3 +44,20 @@ export function usuallyPicks(won: WonQuote[]): UsualPick {
   if (best < 0.6) return 'no_pattern';
   return best === cheapest ? 'cheapest' : best === fastest ? 'fastest' : 'direct';
 }
+
+export type HandoverCategory = 'hazardous' | 'oversize' | 'no_rate' | 'other';
+
+export const HANDOVER_LABEL: Record<HandoverCategory, string> = {
+  hazardous: 'hazardous',
+  oversize: 'oversize',
+  no_rate: 'no rate',
+  other: 'other',
+};
+
+/** Why a person priced a quote, grouped for the Pricing Officer page ("hazardous, oversize or no rate"). */
+export function handoverCategory(reason: string): HandoverCategory {
+  if (/hazard|dangerous|\bUN\s?\d{4}\b/i.test(reason)) return 'hazardous';
+  if (/oversize|overweight|out of gauge/i.test(reason)) return 'oversize';
+  if (/no rate|needs rates|without a rate/i.test(reason)) return 'no_rate';
+  return 'other';
+}

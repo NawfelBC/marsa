@@ -461,3 +461,28 @@ Format: date · decision · reason · how to reverse.
     - The phone summary's big number counts hired crew members not paused.
     - Not-hired cards show a short pitch (`CREW[role].pitch`), matching the mockup's lowercase lines.
     - "Talk to your operator" opens WhatsApp to `operator.whatsappSupportNumber`, with a short message. It is hidden when there is no number or when every member is hired.
+- **B78 (2026-10-26, M12 crew member page).**
+  - **Rules applied by code (02 §4.1, closes B76's deferral):**
+    - A confirmed Pricing Officer rule gets a structured action from its wording (`actionFromInstruction`): "cheapest/fastest … first" sets the option order, and "quote … in USD" sets the quote currency.
+    - The action follows the words the person confirmed. A rule worded otherwise stays a prompt rule.
+    - Option order moves the options but keeps their letters, so "Option B · via Doha" is still Option B when listed first (09 §1.5: "puts Option B first").
+    - The quote currency applies on the rate-sheet path, only when the tenant has an exchange rate. The partner-rates path stays in the tenant currency.
+    - To reverse, drop the `action` in `confirmRuleAction`.
+  - **Re-draft:**
+    - Confirming an order rule queues `quote.redraft_for_rule`.
+    - That customer's waiting `send_quote` drafts are drafted again in the new order, with the same approval and the same prices.
+    - Only drafts nobody edited are touched (`payload = original_payload`). A currency rule does not re-draft, because it would need repricing.
+    - The demo's Q-1194 re-draft recording is made with M13's demo recordings (the integration test records its own company's).
+  - **Mode switch (D9):**
+    - The switch has three segments: Active, Drafts only, Paused. Changing mode asks for confirmation and is audited (`crew.mode_changed`).
+    - Choices a person cannot make stay focusable and say why: "Ask your operator to activate".
+    - The golden test is `pnpm eval --suite <key> --tenant <id>`. Active needs every suite in `CREW_PROMPTS[role]` passed for that company in the last 30 days. Demo companies are exempt.
+  - **Rate sheet status:**
+    - 02's rule ("Renew soon" within 7 days) beats 09's value, so at the canonical anchor "Air rates, October v3" (valid to 31 Oct) shows "Renew soon · expires in 4 days" rather than "Current".
+    - The mockup's "Current" contradicts the rule, which also applies on Settings › Rate sheets.
+  - **Overview figures:**
+    - Pricing Officer: drafted = October requests − quotes handed to a person (the seed now splits the 34 handovers: 8 hazardous, 6 oversize, 20 no rate). The median time to draft is measured from the request's arrival to the drafted `send_quote` approval (41 s).
+    - Other crew members: tasks this month, approved without edits this month, and their two card figures.
+  - **Learned rules:**
+    - The shown title is the short rule ("Put the cheapest option first for Al Majid Trading"). The prompt wording is editable under "Change the wording", and the title follows it only when the person changes it.
+    - Decisions are reported in a toast, because the decided row leaves the list.

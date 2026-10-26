@@ -14,7 +14,9 @@ import { createAiRuntime } from '../runtime';
 import type { Tier } from '../provider/types';
 
 // `pnpm eval [--suite <promptKey|all>] [--provider gemini|fake] [--record] [--models fast=…,smart=…]
-//            [--prompt-version N] [--limit N] [--report-dir docs/evals]` (06 §14, 10-testing §4.2).
+//            [--prompt-version N] [--limit N] [--report-dir docs/evals] [--tenant <uuid>]` (06 §14, 10-testing §4.2).
+// `--tenant` records the run as that company's golden test: a crew member may be made Active only when
+// each of its suites passed for the company in the last 30 days (D9).
 // Each case runs through callAi(); the run is stored in eval_runs/eval_results and a markdown report is
 // written. Exits 1 when a threshold fails. `--provider fake` replays recordings (CI); `--record` calls
 // Gemini through the fake provider in record mode, refreshing the recordings.
@@ -56,6 +58,9 @@ if (limit !== undefined && (!Number.isInteger(limit) || limit < 1))
 if (promptVersion !== undefined && (!Number.isInteger(promptVersion) || promptVersion < 1)) {
   throw new Error('--prompt-version must be a positive integer');
 }
+const tenantId = arg('tenant') ?? null;
+if (tenantId !== null && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tenantId))
+  throw new Error('--tenant must be a company id (uuid)');
 const recordings = findRecordingsDir();
 if (!recordings) throw new Error('Run pnpm eval inside the workspace');
 const root = goldenRoot(recordings);
@@ -87,7 +92,7 @@ try {
     const cases = [...loadGoldenSuite(root, suite), ...fromConsole].slice(0, limit);
     const version = runtime.registry.get(suite, promptVersion).version;
     const runId = await evalsRepo.createEvalRun(system, {
-      tenantId: null,
+      tenantId,
       suite,
       provider: providerLabel,
       modelMap: Object.fromEntries(

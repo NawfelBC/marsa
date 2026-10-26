@@ -15,6 +15,7 @@ import {
   rateRequests,
   rateResponses,
   shipmentFinancials,
+  shipments,
   tenders,
 } from '../schema';
 
@@ -227,10 +228,73 @@ export async function knowledgeWork(scope: TenantDb, since: Date) {
   };
 }
 
+/**
+ * The Pricing Officer's month (02 §2.10 overview): requests handed to a person by reason, and the median
+ * time from the request's arrival to the drafted quote.
+ */
+export async function pricingMonth(scope: TenantDb, period: { start: Date; end: Date }) {
+  const handovers = await unwrap(scope)
+    .select({ reason: quotes.handedToPersonReason, count: sql<number>`count(*)::int` })
+    .from(quotes)
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        isNotNull(quotes.handedToPersonReason),
+        gte(quotes.requestReceivedAt, period.start),
+        sql`${quotes.requestReceivedAt} < ${period.end}`,
+      ),
+    )
+    .groupBy(quotes.handedToPersonReason);
+  const [median] = await unwrap(scope)
+    .select({
+      seconds: sql<
+        number | null
+      >`percentile_cont(0.5) within group (order by extract(epoch from (${approvals.createdAt} - ${quotes.requestReceivedAt})))`,
+    })
+    .from(approvals)
+    .innerJoin(quotes, and(eq(quotes.id, approvals.subjectId), eq(quotes.tenantId, approvals.tenantId)))
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'send_quote'),
+        eq(approvals.crewRoleKey, 'pricing_officer'),
+        isNotNull(quotes.requestReceivedAt),
+        gte(approvals.createdAt, period.start),
+        sql`${approvals.createdAt} < ${period.end}`,
+      ),
+    );
+  return {
+    handovers: handovers.map((h) => ({ reason: h.reason ?? '', count: n(h.count) })),
+    medianDraftSeconds:
+      median?.seconds === null || median?.seconds === undefined ? null : Math.round(Number(median.seconds)),
+  };
+}
+
+/** The kinds of work in a crew member's activity (the Activity tab's filter), most frequent first. */
+export async function roleActions(scope: TenantDb, roleKey: CrewRoleKey) {
+  const rows = await unwrap(scope)
+    .select({ action: auditLog.action, n: sql<number>`count(*)::int` })
+    .from(auditLog)
+    .where(
+      tenantWhere(
+        scope,
+        auditLog.tenantId,
+        eq(auditLog.actorRoleKey, roleKey),
+        ne(auditLog.action, 'approval.created'),
+      ),
+    )
+    .groupBy(auditLog.action)
+    .orderBy(sql`count(*) desc`)
+    .limit(12);
+  return rows.map((r) => ({ action: r.action, count: n(r.n) }));
+}
+
 /** A crew member's activity (the crew member page's Activity tab): its audit entries, newest first. */
 export async function roleActivity(
   scope: TenantDb,
-  input: { roleKey: CrewRoleKey; limit: number; before?: Date },
+  input: { roleKey: CrewRoleKey; limit: number; before?: Date; action?: string },
 ) {
   return unwrap(scope)
     .select({
@@ -241,14 +305,24 @@ export async function roleActivity(
       subjectId: auditLog.subjectId,
       aiCallId: auditLog.aiCallId,
       createdAt: auditLog.createdAt,
+      shipmentRef: shipments.ref,
     })
     .from(auditLog)
+    .leftJoin(
+      shipments,
+      and(
+        eq(auditLog.subjectType, 'shipment'),
+        sql`${shipments.id}::text = ${auditLog.subjectId}`,
+        eq(shipments.tenantId, auditLog.tenantId),
+      ),
+    )
     .where(
       tenantWhere(
         scope,
         auditLog.tenantId,
         eq(auditLog.actorRoleKey, input.roleKey),
         ne(auditLog.action, 'approval.created'),
+        input.action ? eq(auditLog.action, input.action) : undefined,
         input.before ? sql`${auditLog.createdAt} < ${input.before}` : undefined,
       ),
     )
