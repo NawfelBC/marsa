@@ -7,6 +7,7 @@ import type { DemoScenario } from '@marsa/fixtures';
 export type ScenarioStatus = 'idle' | 'running' | 'waiting' | 'done' | 'failed' | 'not_recorded';
 
 export interface RunStep {
+  id?: string;
   runId: string;
   key: string;
   step: number;

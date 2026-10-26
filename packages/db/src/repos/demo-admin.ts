@@ -4,9 +4,9 @@ import { DEMO_TENANT } from '@marsa/fixtures';
 import { and, desc, eq, ilike, inArray, ne, or, sql } from 'drizzle-orm';
 import type pg from 'pg';
 import type { DbHandle } from '../client';
-import { unwrap, type OperatorDb } from '../scope';
+import { unwrap, type OperatorDb, type SystemDb } from '../scope';
 import { writeOperatorAudit } from './ops';
-import { auditLog, jobEvents, messages, tenants } from '../schema';
+import { auditLog, jobEvents, messages, tenants, users } from '../schema';
 import { seedDemo, shiftDemoTenant } from '../seed';
 import { verifyDemoSeed } from '../seed/verify';
 
@@ -27,12 +27,30 @@ export async function canonicalDemoTenant(op: OperatorDb): Promise<{ id: string;
 /** Wipes and re-seeds the canonical demo tenant at the anchor (under a minute: about 5 s locally). */
 export async function resetDemo(op: OperatorDb, input: { anchor: Anchor; password: string; seed?: number }) {
   // cross-tenant: the seed replaces the demo tenant's rows only (deleteTenantData refuses other tenants).
-  return seedDemo(unwrap(op), {
+  const result = await seedDemo(unwrap(op), {
     anchor: input.anchor,
     password: input.password,
     keepOperatorPassword: true,
     ...(input.seed !== undefined ? { seed: input.seed } : {}),
   });
+  await dropQueuedJobs(op, result.tenantId);
+  return result;
+}
+
+/**
+ * Jobs still waiting for the demo tenant (held by a pause, a rate deadline, a retry) belong to the data
+ * the reset replaced: they would run against the fresh demo and change its canonical numbers.
+ */
+async function dropQueuedJobs(op: OperatorDb, tenantId: string): Promise<void> {
+  // cross-tenant: the queue's waiting jobs of the one demo tenant just reset.
+  const queue = await unwrap(op).execute<{ exists: boolean }>(
+    sql`select to_regclass('pgboss.job') is not null as exists`,
+  );
+  if (!queue.rows[0]?.exists) return;
+  // cross-tenant: the same tenant's waiting jobs.
+  await unwrap(op).execute(
+    sql`delete from pgboss.job where data->>'tenantId' = ${tenantId} and state in ('created', 'retry')`,
+  );
 }
 
 /** The demo clock of a tenant: its last anchor and when it was set (null outside demo tenants). */
@@ -98,6 +116,8 @@ export async function verifyDemo(op: OperatorDb) {
 
 /** One click on a demo scenario (09 §3.3): which scenario, which run, which step, on which trace. */
 export interface ScenarioRunRow {
+  /** The audit row (ties between two clicks in the same instant are broken on it). */
+  id: string;
   runId: string;
   key: string;
   step: number;
@@ -110,7 +130,7 @@ export interface ScenarioRunRow {
 export async function scenarioRuns(op: OperatorDb, tenantId: string, limit = 60): Promise<ScenarioRunRow[]> {
   // cross-tenant: one demo tenant's scenario rows, for the operator.
   const rows = await unwrap(op)
-    .select({ details: auditLog.details, traceId: auditLog.traceId, at: auditLog.createdAt })
+    .select({ id: auditLog.id, details: auditLog.details, traceId: auditLog.traceId, at: auditLog.createdAt })
     .from(auditLog)
     .where(and(eq(auditLog.tenantId, tenantId), eq(auditLog.action, 'demo.scenario')))
     .orderBy(desc(auditLog.createdAt))
@@ -120,6 +140,7 @@ export async function scenarioRuns(op: OperatorDb, tenantId: string, limit = 60)
     if (typeof d.runId !== 'string' || typeof d.key !== 'string') return [];
     return [
       {
+        id: r.id,
         runId: d.runId,
         key: d.key,
         step: typeof d.step === 'number' ? d.step : 1,
@@ -322,4 +343,36 @@ async function isDemoTenant(op: OperatorDb, tenantId: string): Promise<boolean> 
     .where(eq(tenants.id, tenantId))
     .limit(1);
   return row?.isDemo === true;
+}
+
+/** "Revoke kiosk links" (09 §3.8): every kiosk link of the demo tenant issued before now stops working. */
+export async function revokeKioskLinks(op: OperatorDb, tenantId: string): Promise<boolean> {
+  if (!(await isDemoTenant(op, tenantId))) return false;
+  await writeOperatorAudit(op, { tenantId, action: 'demo.kiosk_revoked', summary: 'Kiosk links revoked' });
+  return true;
+}
+
+/**
+ * A kiosk link still holds: its operator is active and no revocation came after it was issued. The page
+ * and its typing check this on every request (the link itself is only signed).
+ */
+export async function kioskLinkValid(
+  handle: SystemDb | OperatorDb,
+  input: { tenantId: string; operatorId: string; issuedAt: Date },
+): Promise<boolean> {
+  // cross-tenant: the operator who made the link (operators have no tenant).
+  const [operator] = await unwrap(handle)
+    .select({ isActive: users.isActive, role: users.role })
+    .from(users)
+    .where(eq(users.id, input.operatorId))
+    .limit(1);
+  if (!operator?.isActive || operator.role !== 'operator') return false;
+  // cross-tenant: the demo tenant's latest revocation.
+  const [revoked] = await unwrap(handle)
+    .select({ at: auditLog.createdAt })
+    .from(auditLog)
+    .where(and(eq(auditLog.tenantId, input.tenantId), eq(auditLog.action, 'demo.kiosk_revoked')))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(1);
+  return !revoked || revoked.at.getTime() < input.issuedAt.getTime();
 }

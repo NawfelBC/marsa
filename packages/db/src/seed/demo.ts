@@ -71,9 +71,9 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
     const [operator] = found[0]
       ? await tx
           .update(s.users)
+          // An operator someone deactivated stays deactivated: a reset never re-opens the console to them.
           .set({
             name: DEMO_OPERATOR.name,
-            isActive: true,
             ...(options.keepOperatorPassword ? {} : { passwordHash }),
           })
           .where(eq(s.users.id, found[0].id))

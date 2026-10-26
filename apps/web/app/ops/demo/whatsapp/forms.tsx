@@ -4,7 +4,13 @@ import { Button, Chip, Send } from '@marsa/ui';
 import { Mic } from 'lucide-react';
 import { CopyButton } from '../../_components/copy-button';
 import { useActionState, useEffect, useRef } from 'react';
-import { createKioskLinkAction, sendBriefNowAction, type KioskState, type SimState } from './actions';
+import {
+  createKioskLinkAction,
+  revokeKioskLinksAction,
+  sendBriefNowAction,
+  type KioskState,
+  type SimState,
+} from './actions';
 
 const initial: SimState = { error: null };
 
@@ -111,6 +117,30 @@ export function KioskLink({ tenantId }: { tenantId: string }) {
       ) : null}
       <Button type="submit" variant="secondary" loading={pending}>
         Kiosk link
+      </Button>
+    </form>
+  );
+}
+
+/** Ends every kiosk link made so far (the phone went home with someone). */
+export function RevokeKioskLinks({ tenantId }: { tenantId: string }) {
+  const [state, action, pending] = useActionState<KioskState, FormData>(revokeKioskLinksAction, {
+    error: null,
+  });
+  return (
+    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      {state.error ? (
+        <span className="m-field-error" role="alert">
+          {state.error}
+        </span>
+      ) : state.revoked ? (
+        <span className="m-meta" role="status">
+          Kiosk links revoked.
+        </span>
+      ) : null}
+      <Button type="submit" variant="ghost" loading={pending}>
+        Revoke kiosk links
       </Button>
     </form>
   );

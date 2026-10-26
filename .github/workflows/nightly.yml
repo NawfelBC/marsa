@@ -3,6 +3,10 @@ name: Nightly
 # Not blocking merges (10-testing §7): the performance budgets (§6.1) on the production build, and,
 # when the GEMINI_API_KEY secret is set, the live eval run and one live pass of the demo scenarios.
 
+permissions:
+  contents: read
+  issues: write
+
 on:
   schedule:
     - cron: '30 22 * * *' # 02:30 in Dubai
@@ -57,6 +61,12 @@ jobs:
       - name: Performance budgets (10-testing §6.1)
         run: PERF=1 pnpm --filter @marsa/web exec playwright test perf
 
+      - name: Demo scenarios offline after a ±30-day shift and at another time of day (D21)
+        run: |
+          SCENARIO_SHIFT_DAYS=30 pnpm demo:check
+          SCENARIO_SHIFT_DAYS=-30 pnpm demo:check
+          SCENARIO_ANCHOR_TIME=15:30 pnpm demo:check
+
       - name: Live eval run and live demo scenarios (only with the Gemini key)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -68,3 +78,13 @@ jobs:
           pnpm eval --provider gemini --report-dir "$RUNNER_TEMP/evals"
           # Recording into the workspace only (nothing is committed): proves the scenarios run live.
           SCENARIO_RECORD=1 pnpm demo:check
+
+      - name: Open an issue when a nightly check fails (10-testing §6.1)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Nightly checks failed ($(date -u +%F))" \
+            --body "The nightly run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            --label nightly || gh issue create --title "Nightly checks failed ($(date -u +%F))" \
+            --body "The nightly run failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

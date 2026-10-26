@@ -93,6 +93,13 @@ export interface ResetState extends DemoState {
   verify?: { ok: boolean; differences: string[]; dateDependent: number };
 }
 
+/** 2026-02-31 or 25:99 pass the format but name no moment. */
+function realMoment(date: string, time: string): boolean {
+  const [h, m] = time.split(':').map(Number);
+  const day = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === date && h! < 24 && m! < 60;
+}
+
 const ResetInput = z.object({
   when: z.enum(['today', 'now', 'canonical', 'custom']),
   date: z
@@ -124,6 +131,7 @@ export const resetDemoAction = tracedAction(
     const tz = DEMO_TENANT.timezone;
     const { when, date, time } = parsed.data;
     if (when === 'custom' && (!date || !time)) return { error: 'Give the date and time "now" should be.' };
+    if (when === 'custom' && !realMoment(date!, time!)) return { error: 'That date or time does not exist.' };
     const anchor =
       when === 'canonical'
         ? CANONICAL_ANCHOR

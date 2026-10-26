@@ -153,8 +153,14 @@ export function createWorker(options: WorkerOptions): Worker {
             pausedCache.set(tenantId, { paused, at: Date.now() });
             return paused;
           },
-          defer: async (name, data) => {
-            await boss.send(name, data as object, { startAfter: 10 });
+          defer: async (name, data, jobId) => {
+            // A key of its own: a queue that keeps one job per key (a shipment's cross-check) must not
+            // drop a second held job as a duplicate of the first.
+            const id = await boss.send(name, data as object, {
+              startAfter: 10,
+              singletonKey: `held:${jobId}`,
+            });
+            if (!id) log.warn({ event: 'job.hold_resend_refused', job: name, jobId });
           },
         },
       };

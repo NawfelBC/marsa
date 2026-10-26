@@ -5,3 +5,4 @@ export { handleOf, unwrap as rawDb } from './scope';
 export * as schema from './schema';
 export { deleteTenantData, seedDemo, type SeedOptions, type SeedResult } from './seed';
 export { verifyDemoSeed } from './seed/verify';
+export { APP_ROLE, ensureAppRole } from './roles';

@@ -30,7 +30,7 @@ export interface RunnerDeps {
    */
   hold?: {
     paused: (tenantId: string) => Promise<boolean>;
-    defer: (name: string, data: JobPayload) => Promise<void>;
+    defer: (name: string, data: JobPayload, jobId: string) => Promise<void>;
   };
 }
 
@@ -94,7 +94,7 @@ export function wrapHandler<T extends JobPayload>(
         },
         async () => {
           if (data.tenantId && deps.hold && (await deps.hold.paused(data.tenantId))) {
-            await deps.hold.defer(name, data);
+            await deps.hold.defer(name, data, job.id);
             log.info({ event: 'job.held', reason: 'demo_crew_paused' });
             return;
           }

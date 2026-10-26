@@ -634,3 +634,32 @@ Format: date · decision · reason · how to reverse.
     - Replayed answers move their ISO dates and their text dates ("Valid until Sat 31 Oct" becomes "Mon 30 Nov" 30 days later) by the days between the recording's anchor and the demo's, in the same style. Evidence quotes are not moved.
     - Recordings made before these rules are still found by the older key.
     - Limitation: weekday-relative words in a customer's own text ("ready Sunday") are answered as on the recording's day.
+- **B89 (2026-10-26, M13 independent review).** The reviewer's 20 findings on the M13 diff, with what was done:
+  - **Fixed:**
+    - Outbox clear cutoff: compared on `messages.created_at`, real time like the clear, not the demo-clock `sent_at`.
+    - Make it today: no longer moves `demo.advanced` rows, nor `user_tokens` and the other real-time tables.
+    - Pause crew: also stops the scheduled fan-out scans (`crewTenants`/`activeTenants` skip a paused demo tenant).
+    - Held jobs: re-sent with a key of their own and a warning if refused, so a queue with one job per key cannot drop them.
+    - Reset: drops the demo tenant's waiting queue jobs.
+    - Offline replay leaves an extracted value whose evidence names a date as the document says. Only relative ones ("tomorrow") move.
+    - Key datetimes are hashed by calendar day, not minutes, so a reset at another time of day hashes the same. Nightly runs `demo:check` at 15:30 as well as ±30 days.
+    - CI runs the offline `demo:check`, including the 20-minute walk.
+    - Terraform: Postgres on a private network (delegated subnet, private DNS, no public access). The apps connect as `marsa_app`, made by `pnpm db:roles`: data rights only in `public`, owner of `pgboss`, unable to alter tables or disable the audit trigger (tested). Only the migration job uses the administrator. `prevent_destroy` on the encryption key.
+    - `.dockerignore` keeps machine secrets, tfvars and state out of images.
+    - The CSP is strict: a nonce per request with `'strict-dynamic'` set in `proxy.ts`, no inline scripts, images from the app and the configured founder-photo origin only. Every page renders per request.
+    - The seed no longer re-activates an operator. A deployed demo (`APP_ENV=demo`) keeps the operator's password.
+    - Kiosk links carry their issue time and end when revoked ("Revoke kiosk links") or when their operator is no longer active.
+    - A scenario's second step claims itself before acting, so a double click cannot send YES twice.
+    - Deploy workflow: main only, a green CI for the commit, secrets through the environment, apply from a saved plan.
+    - A custom reset anchor must name a real date and time.
+    - Nightly opens an issue when it fails.
+    - Scenario 1 offline must finish under 15 s (10 §6.1).
+    - The offline check asserts that every AI call came from a recording (09 §5 #2).
+  - **Kept, with reasons:**
+    - seed:verify's date-dependent list on non-canonical anchors (B87). Computing 09's values for any anchor would mean a second seed model; the list only applies off the canonical anchor, which CI uses.
+    - Advance time runs the three scans 09 §3.4 names, not every scheduled job.
+    - Dates inside approval payloads (a drafted quote's validity) do not move with "Make it today". The demo re-drafts on reset, and a shift during a session is rare.
+    - Kiosk is a separate page `/demo/whatsapp?k=` rather than `?kiosk=1` on `/ops`, so the phone never holds an operator session.
+    - There is no runtime matrix for server actions (B88).
+    - The readiness report is Playwright's list output; `pnpm demo:check` exits non-zero on any failed check.
+    - The time-of-day rule assumes resets in the Gulf's daytime: a reset between 00:00 and 04:00 Dubai time falls on another UTC day and can miss recordings.

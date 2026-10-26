@@ -11,6 +11,12 @@ export const SHIFT_DAYS = Number(process.env.SCENARIO_SHIFT_DAYS ?? 0);
 /** Live AI recorded into packages/fixtures/recordings (needs GEMINI_API_KEY): `--record`. */
 export const RECORD = process.env.SCENARIO_RECORD === '1';
 
+/** Another time of day for the anchor (a demo reset at 15:30 rather than 09:46): `SCENARIO_ANCHOR_TIME`. */
+export const ANCHOR_TIME = process.env.SCENARIO_ANCHOR_TIME ?? CANONICAL_ANCHOR.time;
+
 export function scenarioAnchor(): Anchor {
-  return { ...CANONICAL_ANCHOR, date: addDays(CANONICAL_ANCHOR.date, SHIFT_DAYS) };
+  return { ...CANONICAL_ANCHOR, date: addDays(CANONICAL_ANCHOR.date, SHIFT_DAYS), time: ANCHOR_TIME };
 }
+
+/** Canonical values (seed:verify) hold at the canonical anchor only. */
+export const CANONICAL = SHIFT_DAYS === 0 && ANCHOR_TIME === CANONICAL_ANCHOR.time;

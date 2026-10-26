@@ -3,6 +3,7 @@ resource "azurerm_container_app_environment" "main" {
   location                   = azurerm_resource_group.main.location
   resource_group_name        = azurerm_resource_group.main.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+  infrastructure_subnet_id   = azurerm_subnet.apps.id
   tags                       = local.tags
 }
 
@@ -173,7 +174,7 @@ resource "azurerm_container_app_job" "migrate" {
     identity = azurerm_user_assigned_identity.apps.id
   }
   dynamic "secret" {
-    for_each = toset(local.all_secret_names)
+    for_each = toset(concat(local.all_secret_names, local.job_only_secrets))
     content {
       name                = lower(secret.value)
       key_vault_secret_id = "${azurerm_key_vault.main.vault_uri}secrets/${secret.value}"
@@ -182,11 +183,12 @@ resource "azurerm_container_app_job" "migrate" {
   }
   template {
     container {
-      name    = "migrate"
-      image   = local.image.tools
-      cpu     = 0.5
-      memory  = "1Gi"
-      command = ["pnpm", "db:migrate"]
+      name   = "migrate"
+      image  = local.image.tools
+      cpu    = 0.5
+      memory = "1Gi"
+      # Migrations as the administrator, then the app role and its grants (idempotent).
+      command = ["sh", "-c", "pnpm db:migrate && pnpm db:roles"]
       dynamic "env" {
         for_each = local.plain
         content {
@@ -195,11 +197,19 @@ resource "azurerm_container_app_job" "migrate" {
         }
       }
       dynamic "env" {
-        for_each = toset(local.all_secret_names)
+        for_each = toset([for n in local.all_secret_names : n if n != "DATABASE-URL"])
         content {
           name        = replace(env.value, "-", "_")
           secret_name = lower(env.value)
         }
+      }
+      env {
+        name        = "DATABASE_URL"
+        secret_name = "admin-database-url"
+      }
+      env {
+        name        = "APP_DB_PASSWORD"
+        secret_name = "app-db-password"
       }
     }
   }

@@ -2,6 +2,7 @@ import { acceptTraceId } from '@marsa/core/trace';
 import NextAuth from 'next-auth';
 import { NextResponse } from 'next/server';
 import { authConfig } from './auth.config';
+import { contentSecurityPolicy, originOf } from './lib/security-headers';
 
 export const TRACE_COOKIE = 'mr_trace';
 
@@ -10,6 +11,7 @@ const { auth } = NextAuth(authConfig);
 // Runs before every page and API request:
 // - assigns the traceId (07 §1.2) and the mr_trace cookie for the client error reference (B10);
 // - refreshes the sliding session (Auth.js re-issues the cookie when the JWT callback touches it);
+// - sets the per-request content security policy and its nonce;
 // - sends signed-out visitors of /app and /ops to the sign-in page. The full per-request user check
 //   (active, role, tenant, session version) happens on the server in lib/session.ts.
 export const proxy = auth((request) => {
@@ -21,6 +23,16 @@ export const proxy = auth((request) => {
     pathname === '/ops' ||
     pathname.startsWith('/ops/');
 
+  // A strict CSP with this request's nonce (10-testing §6.4): Next.js reads it from the request headers
+  // and puts the nonce on its own scripts.
+  const nonce = Buffer.from(crypto.randomUUID()).toString('base64');
+  const csp = contentSecurityPolicy({
+    addin: pathname === '/addin' || pathname.startsWith('/addin/'),
+    dev: process.env.NODE_ENV !== 'production',
+    nonce,
+    imageOrigin: originOf(process.env.SITE_FOUNDER_PHOTO_URL),
+  });
+
   let response: NextResponse;
   if (protectedPath && !request.auth) {
     const login = new URL('/login', request.nextUrl);
@@ -31,8 +43,11 @@ export const proxy = auth((request) => {
     headers.set('x-trace-id', traceId);
     // Server actions post to the page URL; the request log records it (lib/request-context.ts).
     headers.set('x-marsa-path', pathname);
+    headers.set('x-nonce', nonce);
+    headers.set('content-security-policy', csp);
     response = NextResponse.next({ request: { headers } });
   }
+  response.headers.set('content-security-policy', csp);
   response.headers.set('x-trace-id', traceId);
   response.cookies.set(TRACE_COOKIE, traceId, {
     path: '/',

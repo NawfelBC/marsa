@@ -118,7 +118,8 @@ describe('a paused demo crew (09 §3.4)', () => {
         ...deps,
         hold: {
           paused: async (tenantId) => tenantId === paused,
-          defer: async (name, data) => {
+          defer: async (name, data, jobId) => {
+            expect(jobId).toEqual(expect.any(String));
             deferred.push({ name, data });
           },
         },

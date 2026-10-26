@@ -1,6 +1,8 @@
-// Response headers (10-testing §6.4): a content security policy for every page, HSTS, and
-// framing refused everywhere except the Outlook add-in, which Outlook on the web shows in a frame.
-// Pure, so next.config.ts and the tests share it.
+// Response headers (10-testing §6.4). The content security policy is strict and made per request in
+// proxy.ts: scripts run only with that request's nonce (Next.js puts it on its own scripts), nothing
+// inline otherwise, images from the app and one configured photo origin, no framing except the Outlook
+// add-in by Office hosts. The fixed headers (HSTS, framing for older browsers, sniffing) are set in
+// next.config.ts. Pure, so both and the tests share it.
 
 /** Where Outlook shows the add-in (02 §2.15). */
 export const OFFICE_FRAME_ANCESTORS = [
@@ -18,22 +20,32 @@ const OFFICE_JS = 'https://appsforoffice.microsoft.com';
 /** Microsoft sign-in: the form posts there through a redirect (Chrome applies form-action to it). */
 const MICROSOFT_LOGIN = 'https://login.microsoftonline.com';
 
-export function contentSecurityPolicy(options: { addin: boolean; dev: boolean }): string {
+export interface CspOptions {
+  addin: boolean;
+  dev: boolean;
+  nonce: string;
+  /** The landing page's founder photo (SITE_FOUNDER_PHOTO_URL), the one outside image allowed. */
+  imageOrigin?: string | null;
+}
+
+export function contentSecurityPolicy(options: CspOptions): string {
   const directives: Array<[string, string[]]> = [
     ['default-src', ["'self'"]],
-    // Next.js inlines its bootstrap scripts; the policy still stops any script from another origin.
+    // A nonce per request with strict-dynamic: only scripts Next.js (or a nonced script) loads run.
+    // Office.js is listed for browsers without strict-dynamic.
     [
       'script-src',
       [
         "'self'",
-        "'unsafe-inline'",
+        `'nonce-${options.nonce}'`,
+        "'strict-dynamic'",
         ...(options.dev ? ["'unsafe-eval'"] : []),
         ...(options.addin ? [OFFICE_JS] : []),
       ],
     ],
+    // React sets style attributes; the kit's inline styles are not scripts.
     ['style-src', ["'self'", "'unsafe-inline'"]],
-    // The landing page's founder photo is a configurable https URL (SITE_FOUNDER_PHOTO_URL).
-    ['img-src', ["'self'", 'data:', 'blob:', 'https:']],
+    ['img-src', ["'self'", 'data:', 'blob:', ...(options.imageOrigin ? [options.imageOrigin] : [])]],
     ['font-src', ["'self'", 'data:']],
     ['connect-src', ["'self'", ...(options.addin ? [OFFICE_JS] : [])]],
     ['frame-src', options.addin ? ["'self'", OFFICE_JS] : ["'none'"]],
@@ -53,17 +65,27 @@ export interface Header {
 }
 
 /**
- * The headers of a page: the add-in's pages may be framed by Office, nothing else may. Next.js fixes them
- * at build time, so they cannot depend on the URL an image is later served from: HSTS is always sent
- * (browsers ignore it over plain http, as on the local demo).
+ * The fixed headers of a page. Next.js fixes them at build time, so they cannot depend on the URL an
+ * image is later served from: HSTS is always sent (browsers ignore it over plain http, as on the local
+ * demo). Only the add-in's pages may be framed.
  */
-export function securityHeaders(options: { addin: boolean; dev: boolean }): Header[] {
+export function securityHeaders(options: { addin: boolean }): Header[] {
   return [
     { key: 'X-Content-Type-Options', value: 'nosniff' },
     { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
     { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-    { key: 'Content-Security-Policy', value: contentSecurityPolicy(options) },
     ...(options.addin ? [] : [{ key: 'X-Frame-Options', value: 'DENY' }]),
     { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
   ];
+}
+
+/** The origin of an https URL, or null. */
+export function originOf(url: string | undefined | null): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' ? u.origin : null;
+  } catch {
+    return null;
+  }
 }

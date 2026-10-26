@@ -82,14 +82,29 @@ export const runScenarioAction = tracedAction(
     const step = Number(parsed.data.step);
     const runId = step === 1 ? randomUUID() : parsed.data.runId;
     if (!runId) return { error: 'Run the scenario first.' };
+    const record = (messageId: string | null) =>
+      opsRepo.writeOperatorAudit(op, {
+        tenantId: listed.id,
+        action: 'demo.scenario',
+        summary: `${operator.name} ran demo scenario ${def.number} (${def.title})${step > 1 ? `: ${def.followUp?.label}` : ''}`,
+        details: { key: def.key, runId, step, messageId },
+      });
+    if (step > 1) {
+      // The second step claims itself first: of two clicks (a double click, a second window) only the
+      // earliest claim goes on, so YES is never sent twice and the tender never priced twice.
+      const run = (await demoAdminRepo.scenarioRuns(op, listed.id)).find(
+        (s) => s.runId === runId && s.step === 1,
+      );
+      if (!run || run.key !== def.key) return { error: 'Run the scenario first.' };
+      const claimId = await record(null);
+      const claims = (await demoAdminRepo.scenarioRuns(op, listed.id))
+        .filter((s) => s.runId === runId && s.step > 1)
+        .sort((a, b) => a.at.getTime() - b.at.getTime() || a.id.localeCompare(b.id));
+      if (claims[0]?.id !== claimId) return { error: 'This step was already taken.' };
+    }
     const outcome = step === 1 ? await firstStep(ctx, def, runId) : await followUp(ctx, def, runId);
     if (outcome.error) return outcome;
-    await opsRepo.writeOperatorAudit(op, {
-      tenantId: listed.id,
-      action: 'demo.scenario',
-      summary: `${operator.name} ran demo scenario ${def.number} (${def.title})${step > 1 ? `: ${def.followUp?.label}` : ''}`,
-      details: { key: def.key, runId, step, messageId: outcome.messageId ?? null },
-    });
+    if (step === 1) await record(outcome.messageId ?? null);
     revalidatePath('/ops/demo');
     return { error: null, done: outcome.done };
   },
@@ -168,7 +183,6 @@ async function followUp(ctx: Ctx, def: DemoScenario, runId: string): Promise<Ste
   const steps = (await demoAdminRepo.scenarioRuns(ctx.op, ctx.tenantId)).filter((s) => s.runId === runId);
   const first = steps.find((s) => s.step === 1);
   if (!first || first.key !== def.key) return { error: 'Run the scenario first.' };
-  if (steps.some((s) => s.step > 1)) return { error: 'This step was already taken.' };
   if (def.followUp?.kind === 'owner_yes' && def.whatsapp)
     return whatsapp(ctx, def.whatsapp.from, 'YES', runId);
   if (def.followUp?.kind !== 'start_tender' || !first.messageId) return { error: 'Nothing to do next.' };

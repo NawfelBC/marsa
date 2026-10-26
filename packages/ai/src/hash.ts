@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { normalizeTextDates, shiftTextDates } from './text-dates';
+import { hasExplicitDate, normalizeTextDates, shiftTextDates } from './text-dates';
 
 // Stable input hashing for fixture keys (06 §4): keys sorted, long-string whitespace normalised,
 // volatile fields ignored, and dates written relative to the demo anchor (D21) so a reset on another
@@ -37,6 +37,13 @@ function anchorOffset(date: Date, anchor: Date, withTime: boolean): string {
   return `{{${label}${minutes ? ` ${minutes >= 0 ? '+' : ''}${minutes}m` : ''}}}`;
 }
 
+const utcDay = (d: Date) => Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+
+function calendarOffset(date: Date, anchor: Date): string {
+  const days = Math.round((utcDay(date) - utcDay(anchor)) / DAY);
+  return `{{day${days >= 0 ? '+' : ''}${days}}}`;
+}
+
 /**
  * The input as hashed: anchor-relative dates, no volatile fields, normalised whitespace. A date with its
  * weekday counts as the date alone, so a demo reset on another weekday finds the same recording (D21);
@@ -51,7 +58,9 @@ export function normalizeForFixture(
   if (value instanceof Date) return anchor ? anchorOffset(value, anchor, true) : value.toISOString();
   if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy, key));
   if (typeof value === 'string') {
-    if (anchor && ISO_DATETIME.test(value)) return anchorOffset(new Date(value), anchor, true);
+    if (anchor && ISO_DATETIME.test(value))
+      // By calendar day: the minutes depend on the time of day the demo was reset at.
+      return legacy ? anchorOffset(new Date(value), anchor, true) : calendarOffset(new Date(value), anchor);
     if (anchor && ISO_DATE.test(value)) return anchorOffset(new Date(`${value}T00:00:00Z`), anchor, false);
     const weekday = anchor && !legacy ? DATE_WITH_WEEKDAY.exec(value) : null;
     if (anchor && weekday) return anchorOffset(new Date(`${weekday[1]}T00:00:00Z`), anchor, false);
@@ -96,8 +105,13 @@ export function shiftAnswerDates(
     // An evidence quote stays the source's own words; drafts and notes move with the demo.
     return key === 'quote' ? value : shiftTextDates(value, days, near);
   }
-  if (value && typeof value === 'object')
+  if (value && typeof value === 'object') {
+    // An extracted value whose evidence names a date stays as the source says (a PDF's invoice date does
+    // not move with the demo); only values read from relative words ("ready tomorrow") move.
+    const source = (value as { source?: { quote?: unknown } }).source;
+    if ('value' in value && typeof source?.quote === 'string' && hasExplicitDate(source.quote)) return value;
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftAnswerDates(v, days, near, k)]));
+  }
   return value;
 }
 

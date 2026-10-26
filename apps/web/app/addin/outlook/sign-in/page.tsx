@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import Script from 'next/script';
 import { redirect } from 'next/navigation';
 import { issueAddinToken } from '@/lib/addin-auth';
@@ -16,7 +17,11 @@ export default async function AddinSignIn() {
   if (!token) redirect('/login?addin=1');
   return (
     <>
-      <Script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js" strategy="afterInteractive" />
+      <Script
+        src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"
+        strategy="afterInteractive"
+        nonce={(await headers()).get('x-nonce') ?? undefined}
+      />
       <SendToken token={token} />
     </>
   );

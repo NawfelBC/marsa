@@ -26,7 +26,7 @@ jobs:
   checks:
     name: Lint, typecheck, test, build, e2e
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     services:
       postgres:
         image: pgvector/pgvector:0.8.7-pg16
@@ -106,6 +106,9 @@ jobs:
 
       - name: Seed verify (09 §1.5 canonical values, seeded by the E2E setup)
         run: pnpm seed:verify
+
+      - name: Demo scenarios offline (09 §3.3, §5; the 20-minute walk)
+        run: pnpm demo:check
 
       - name: AI evals with recorded answers (wiring and scorers, 06 §14)
         run: pnpm eval --provider fake --report-dir "$RUNNER_TEMP/evals"

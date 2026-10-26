@@ -97,7 +97,8 @@ export async function outbox(scope: TenantDb, limit = 50, since: Date | null = n
       tenantWhere(
         scope,
         messages.tenantId,
-        and(eq(messages.direction, 'outbound'), since ? gt(messages.sentAt, since) : undefined),
+        // The clear is stamped in real time, like created_at (sent_at runs on the demo clock).
+        and(eq(messages.direction, 'outbound'), since ? gt(messages.createdAt, since) : undefined),
       ),
     )
     .orderBy(desc(messages.sentAt))

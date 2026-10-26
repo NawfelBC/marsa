@@ -20,7 +20,9 @@ describe('fixture keys (06 §4, D21)', () => {
     expect(fixtureKey({ promptKey: 'k', promptVersion: 1, input, anchor })).toBe(
       fixtureKey({ promptKey: 'k', promptVersion: 1, input: shifted, anchor: shiftedAnchor }),
     );
-    expect(normalizeForFixture(input, anchor)).toEqual({
+    expect(normalizeForFixture(input, anchor)).toEqual({ eta: '{{day+2}}', ready: '{{anchor+1d}}' });
+    // Before the calendar-day rule (recordings made earlier are found by this key).
+    expect(normalizeForFixture(input, anchor, true)).toEqual({
       eta: '{{anchor+1d +1214m}}',
       ready: '{{anchor+1d}}',
     });
@@ -79,6 +81,25 @@ describe('fixture keys (06 §4, D21)', () => {
     ).toEqual({
       body: 'Valid until Mon 30 Nov.',
       readyDate: { quote: 'ready 29 October', value: '2026-11-28' },
+    });
+  });
+
+  it('a reset at another time of day hashes the same', () => {
+    const at0946 = { eta: '2026-10-28T04:00:00.000Z' };
+    const at1530 = new Date('2026-10-27T11:30:00Z');
+    expect(fixtureKey({ promptKey: 'k', promptVersion: 1, input: at0946, anchor })).toBe(
+      fixtureKey({ promptKey: 'k', promptVersion: 1, input: at0946, anchor: at1530 }),
+    );
+  });
+
+  it('an extracted date stays as the document says; a relative one moves', () => {
+    const answer = {
+      invoiceDate: { value: '2026-10-27', confidence: 0.9, source: { quote: 'Date 27/10/2026' } },
+      readyDate: { value: '2026-10-28', confidence: 0.9, source: { quote: 'ready tomorrow' } },
+    };
+    expect(shiftAnswerDates(answer, 30, anchor)).toEqual({
+      invoiceDate: answer.invoiceDate,
+      readyDate: { value: '2026-11-27', confidence: 0.9, source: { quote: 'ready tomorrow' } },
     });
   });
 
