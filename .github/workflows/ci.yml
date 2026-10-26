@@ -123,3 +123,24 @@ jobs:
 
       - name: Dependency audit (fail on critical)
         run: pnpm audit --prod --audit-level critical
+
+  images:
+    # The Docker images build (04 §12) and the worker's native modules load inside them (sharp reads TIFF
+    # scans). A laptop's 2 GB Docker VM is too small for this build; the runner is not.
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the web and worker images
+        run: |
+          docker build -f infra/docker/Dockerfile --target web -t marsa-web:ci .
+          docker build -f infra/docker/Dockerfile --target worker -t marsa-worker:ci .
+      - name: The worker image reads a TIFF
+        run: |
+          docker run --rm --entrypoint node -w /app/packages/integrations marsa-worker:ci -e "
+            const sharp = require('sharp');
+            sharp({ create: { width: 2, height: 2, channels: 3, background: '#fff' } }).tiff().toBuffer()
+              .then((tiff) => sharp(tiff).png().toBuffer())
+              .then((png) => console.log('sharp converts TIFF to PNG:', png.length, 'bytes'));
+          "

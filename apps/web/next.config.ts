@@ -26,7 +26,11 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@marsa/ui', '@marsa/core', '@marsa/observability'],
   serverExternalPackages: ['pino', 'pino-pretty'],
   // Scanned supplier invoices are uploaded through a Server Action (up to 25 MB, 04-architecture §11).
-  experimental: { serverActions: { bodySizeLimit: '26mb' } },
+  experimental: {
+    serverActions: { bodySizeLimit: '26mb' },
+    // The Docker build sets one CPU so its build workers fit a 2 GB VM (infra/docker/Dockerfile).
+    ...(process.env.NEXT_BUILD_CPUS ? { cpus: Number(process.env.NEXT_BUILD_CPUS) } : {}),
+  },
   env: {
     MARSA_VERSION: process.env.MARSA_VERSION || '0.0.0',
     MARSA_COMMIT: process.env.MARSA_COMMIT || gitCommit(),

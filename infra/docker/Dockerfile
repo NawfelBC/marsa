@@ -26,7 +26,7 @@ ENV MARSA_VERSION=$MARSA_VERSION MARSA_COMMIT=$MARSA_COMMIT
 # One build at a time with a bounded heap: it fits a 2 GB Docker VM (a laptop's default).
 RUN APP_ENV=production APP_URL=https://build.invalid DATABASE_URL=postgres://build:build@localhost/build \
     AUTH_SECRET=build-only-secret-not-used-at-runtime-000000 ENCRYPTION_KEY=YnVpbGQtb25seS1rZXktbm90LXVzZWQtcnVudGltZSE= \
-    AI_PROVIDER=fake NODE_OPTIONS=--max-old-space-size=1536 \
+    AI_PROVIDER=fake NODE_OPTIONS=--max-old-space-size=1536 NEXT_BUILD_CPUS=1 \
     pnpm turbo build --filter=@marsa/web --filter=@marsa/worker --concurrency=1
 
 FROM base AS runtime
