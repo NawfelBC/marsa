@@ -108,6 +108,8 @@ async function approvalOf(id: string) {
 
 beforeAll(async () => {
   t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  // The demo's prefix, so refs in a message (KCS-10342) are read by code too.
+  await rawDb(db).update(schema.tenants).set({ refPrefix: 'KCS' }).where(eq(schema.tenants.id, t.id));
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'customer_service_officer'));
   const sara = await createTestUser(db, t.id, { role: 'staff', department: 'operations' });
   handover = sara.id;
@@ -346,5 +348,15 @@ describe('the Customer Service Officer (02 §3.9)', () => {
     expect(outcome.kind).toBe('handover');
     if (outcome.kind !== 'handover') return;
     expect((await approvalOf(outcome.approvalId)).message.body).toMatch(/type your question/);
+  });
+
+  it('an out-of-scope question is refused politely and handed to a person (the M10 gate)', async () => {
+    const at = new Date(received.getTime() + 8 * 3_600_000);
+    const id = await whatsapp('+971501112233', 'Can you recommend a good lawyer for a visa problem?', at);
+    const outcome = await answerWhatsApp(deps(new Date(at.getTime() + 30_000)), { messageId: id });
+    expect(outcome).toMatchObject({ kind: 'handover' });
+    if (outcome.kind !== 'handover') return;
+    const { message } = await approvalOf(outcome.approvalId);
+    expect(message.body).not.toMatch(/lawyer/i);
   });
 });

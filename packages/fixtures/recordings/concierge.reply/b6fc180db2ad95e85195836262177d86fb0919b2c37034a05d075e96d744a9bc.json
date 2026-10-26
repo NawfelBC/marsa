@@ -7,19 +7,19 @@
     "data": {
       "intent": "quote_request",
       "confidence": 0.95,
-      "reply": "Thank you for your request. The team will send you a price shortly.",
+      "reply": "Thank you for your request. The team will send a price for your shipment shortly.",
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
       "referencedShipmentRefs": [],
       "notes": null
     },
-    "rawText": "{\n  \"intent\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"reply\": \"Thank you for your request. The team will send you a price shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"reply\": \"Thank you for your request. The team will send a price for your shipment shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1197,
-    "outputTokens": 86
+    "outputTokens": 88
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:01:27.657Z"
+  "recordedAt": "2026-10-26T02:51:25.465Z"
 }

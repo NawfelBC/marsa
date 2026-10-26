@@ -7,19 +7,19 @@
     "data": {
       "intent": "document_copy",
       "confidence": 1,
-      "reply": "Hi Daniel, a colleague will send a copy of the invoice for KCS-10301 shortly.",
+      "reply": "A colleague will send a copy of the invoice for KCS-10301 shortly.",
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
       "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
-    "rawText": "{\n  \"intent\": \"document_copy\",\n  \"confidence\": 1,\n  \"reply\": \"Hi Daniel, a colleague will send a copy of the invoice for KCS-10301 shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"document_copy\",\n  \"confidence\": 1,\n  \"reply\": \"A colleague will send a copy of the invoice for KCS-10301 shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1237,
-    "outputTokens": 106
+    "outputTokens": 103
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:01:28.776Z"
+  "recordedAt": "2026-10-26T02:51:26.429Z"
 }
