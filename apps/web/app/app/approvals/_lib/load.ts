@@ -1,6 +1,7 @@
 import 'server-only';
 import { outboundMessages, parsePayload, type MessageDraft } from '@marsa/core/approval-kinds';
 import { canDecide } from '@marsa/core/approvals';
+import { signAs } from '@marsa/core/drafts';
 import { CREW } from '@marsa/core/crew';
 import type { ClientRole, Department } from '@marsa/core/enums';
 import {
@@ -9,6 +10,7 @@ import {
   messagesRepo,
   quotesRepo,
   tenantsRepo,
+  usersRepo,
   type approvalsRepo as ApprovalsRepo,
 } from '@marsa/db';
 import { shellData } from '../../_shell/data';
@@ -210,6 +212,14 @@ export async function loadDetail(queue: Queue, id: string) {
     linkMessage,
     candidates,
     customerReply,
+    signedByApprover:
+      rules.general.signatureByUser &&
+      message !== null &&
+      signAs(message.body, {
+        signers: (await usersRepo.listUsers(scope)).map((u) => u.name),
+        approver: user.name,
+        company: tenant.name,
+      }) !== message.body,
     position,
     prev: position > 0 ? queue.visible[position - 1]! : null,
     next: position >= 0 && position < queue.visible.length - 1 ? queue.visible[position + 1]! : null,
