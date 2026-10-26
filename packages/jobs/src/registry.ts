@@ -211,6 +211,23 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'cost_controller',
   },
+  // 02 §3.11: working days at 10:00 local (the hourly run acts in that hour).
+  'ar.overdue_scan': {
+    retryLimit: 3,
+    retryDelay: 120,
+    retryBackoff: true,
+    expireInSeconds: 1800,
+    cron: '10 * * * *',
+    quiet: true,
+    crewRoleKey: 'credit_controller',
+  },
+  'ar.read_reply': {
+    retryLimit: 4,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'credit_controller',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

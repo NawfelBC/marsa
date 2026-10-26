@@ -2,7 +2,7 @@ import { formatAmount } from '@marsa/core/format';
 import { ok, err, type Result } from '@marsa/core/result';
 import type { IntegrationError } from '../outbound/types';
 import type { FileStorage } from '../storage/types';
-import type { AccountingAdapter, PostedBill, SupplierBill } from './types';
+import type { AccountingAdapter, PostedBill, ReceivableBalance, SupplierBill } from './types';
 
 // The accounting export (02 §3.4 step 5): for tenants without a connected accounting system, every
 // approved bill is appended to a monthly CSV the accounts team imports. Always available. Idempotent:
@@ -51,6 +51,11 @@ export class ExportAccountingAdapter implements AccountingAdapter {
         return ok({ postingRef: `${key}#${reference}` });
       }
     }
+    return ok(null);
+  }
+
+  /** A file holds no receivables: Marsa's own records (synced or imported) stand. */
+  async invoiceBalances(): Promise<Result<ReceivableBalance[] | null, IntegrationError>> {
     return ok(null);
   }
 

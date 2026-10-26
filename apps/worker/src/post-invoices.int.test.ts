@@ -284,6 +284,9 @@ class CapturingAdapter implements AccountingAdapter {
     this.bills.push(bill);
     return ok({ postingRef: `ref-${this.bills.length}`, postedTotalMinor: bill.totalMinor });
   }
+  async invoiceBalances() {
+    return ok(null);
+  }
 }
 
 async function plainInvoice(

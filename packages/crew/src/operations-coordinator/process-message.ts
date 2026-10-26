@@ -64,7 +64,8 @@ export type Downstream =
   | { job: 'document.extract'; payload: { messageId: string; fileId: string } }
   | { job: 'quote.price'; payload: { messageId: string } }
   | { job: 'quotes.reply_received'; payload: { messageId: string } }
-  | { job: 'rates.parse_reply'; payload: { messageId: string } };
+  | { job: 'rates.parse_reply'; payload: { messageId: string } }
+  | { job: 'ar.read_reply'; payload: { messageId: string } };
 
 export type ProcessOutcome =
   | { kind: 'skipped'; reason: 'not_found' | 'already_processed' }
@@ -468,7 +469,7 @@ async function isPartnerRateReply(
   );
 }
 
-/** Step 8's follow-up work: documents to read, a quote to price, an invoice to check, a rate reply. */
+/** Step 8's follow-up work: documents to read, a quote to price, a rate reply, a payment reply. */
 export function followUps(
   messageId: string,
   classification: MessageClassification,
@@ -492,5 +493,7 @@ export function followUps(
   if (answersQuote) out.push({ job: 'quotes.reply_received', payload: { messageId } });
   else if (classification === 'quote_request') out.push({ job: 'quote.price', payload: { messageId } });
   if (classification === 'rate_reply') out.push({ job: 'rates.parse_reply', payload: { messageId } });
+  // About money owed (a reply to a reminder): the Credit Controller reads it (02 §3.11 edge cases).
+  if (classification === 'payment') out.push({ job: 'ar.read_reply', payload: { messageId } });
   return out;
 }

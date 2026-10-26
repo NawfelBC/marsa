@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "3a9a36ebe5e0a72ae815071f9b9d5aa20f70e51723d4f78de156cbfa6279aa3f",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "promise",
+      "invoiceNumbers": ["KCS-INV-26101", "KCS-INV-26118", "KCS-INV-26140"],
+      "promisedDate": "2026-10-29",
+      "quote": "We will transfer the full amount on Thursday.",
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"promise\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26101\",\n    \"KCS-INV-26118\",\n    \"KCS-INV-26140\"\n  ],\n  \"promisedDate\": \"2026-10-29\",\n  \"quote\": \"We will transfer the full amount on Thursday.\",\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1076,
+    "outputTokens": 113
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:12.864Z"
+}

@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "fa1c58283b76be5edb4e6b1d3055843bbd1cfded3ed09a43c13fcad67fe7d478",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "promise",
+      "invoiceNumbers": ["KCS-INV-26101", "KCS-INV-26118", "KCS-INV-26140"],
+      "promisedDate": "2026-10-31",
+      "quote": "Our finance team will release the payment at the end of the month.",
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"promise\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26101\",\n    \"KCS-INV-26118\",\n    \"KCS-INV-26140\"\n  ],\n  \"promisedDate\": \"2026-10-31\",\n  \"quote\": \"Our finance team will release the payment at the end of the month.\",\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1081,
+    "outputTokens": 118
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:15.314Z"
+}

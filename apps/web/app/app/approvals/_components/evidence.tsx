@@ -431,6 +431,46 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
       </FieldGrid>
     );
   }
+  if (approval.kind === 'send_payment_reminder') {
+    // The invoices and amounts are code's (02 §3.11): the draft lists them; this is what it must say.
+    const e = approval.evidence as { invoices?: unknown; overCreditLimit?: unknown; step?: unknown };
+    const rows = (Array.isArray(e.invoices) ? e.invoices : []) as Array<{
+      number: string;
+      dueDate: string;
+      daysOverdue: number;
+      balanceMinor: number;
+      currency: string;
+    }>;
+    return (
+      <Card as="section" aria-label="Overdue invoices">
+        <Stack gap={10}>
+          <h3 className="m-h3">
+            {rows.length === 1 ? '1 overdue invoice' : `${rows.length} overdue invoices`}
+            {typeof e.step === 'string' ? ` · ${e.step} reminder` : ''}
+          </h3>
+          <DataTable
+            caption="Overdue invoices in this reminder"
+            rows={rows}
+            rowKey={(r) => r.number}
+            columns={[
+              { key: 'n', header: 'Invoice', render: (r) => r.number },
+              { key: 'd', header: 'Due', render: (r) => r.dueDate },
+              { key: 'o', header: 'Days overdue', align: 'right', render: (r) => String(r.daysOverdue) },
+              {
+                key: 'b',
+                header: 'Balance',
+                align: 'right',
+                render: (r) => formatMoney(r.balanceMinor, r.currency, { decimals: 'always' }),
+              },
+            ]}
+          />
+          {e.overCreditLimit === true ? (
+            <span className="m-meta">The account is over its credit limit.</span>
+          ) : null}
+        </Stack>
+      </Card>
+    );
+  }
   if (approval.kind === 'bill_unbilled_cost') {
     // Code computed every number here (02 §3.10): the cost, what was billed and the markup.
     const p = approval.payload as { description?: unknown; amountMinor?: unknown; currency?: unknown };

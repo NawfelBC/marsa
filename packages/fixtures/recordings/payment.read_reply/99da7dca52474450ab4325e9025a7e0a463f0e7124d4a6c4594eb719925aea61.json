@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "99da7dca52474450ab4325e9025a7e0a463f0e7124d4a6c4594eb719925aea61",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "other",
+      "invoiceNumbers": [],
+      "promisedDate": null,
+      "quote": "I am out of the office until 2 November with limited access to email. For urgent matters call our office.",
+      "confidence": 1,
+      "notes": "Automatic out of office reply received."
+    },
+    "rawText": "{\n  \"intent\": \"other\",\n  \"invoiceNumbers\": [],\n  \"promisedDate\": null,\n  \"quote\": \"I am out of the office until 2 November with limited access to email. For urgent matters call our office.\",\n  \"confidence\": 1.0,\n  \"notes\": \"Automatic out of office reply received.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1091,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:24.747Z"
+}

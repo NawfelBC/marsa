@@ -173,3 +173,65 @@ describe('Zoho Books adapter', () => {
     expect(bills).toHaveLength(0);
   });
 });
+
+describe('Zoho Books receivables (02 §3.11)', () => {
+  it('reads balances by invoice number, maps paid, partly paid and void, and skips unknown numbers', async () => {
+    const book: Record<string, { balance: number; status: string; currency_code: string }> = {
+      'KCS-INV-27101': { balance: 0, status: 'paid', currency_code: 'AED' },
+      'KCS-INV-27102': { balance: 2400.5, status: 'partially_paid', currency_code: 'AED' },
+      'KCS-INV-27103': { balance: 120.25, status: 'overdue', currency_code: 'USD' },
+      'KCS-INV-27104': { balance: 50, status: 'void', currency_code: 'AED' },
+    };
+    server.use(
+      http.post('https://accounts.zoho.com/oauth/v2/token', () =>
+        HttpResponse.json({ access_token: 'at', expires_in: 3600 }),
+      ),
+      http.get(`${API}/invoices`, ({ request }) => {
+        const number = new URL(request.url).searchParams.get('invoice_number') ?? '';
+        const found = book[number];
+        return HttpResponse.json({
+          code: 0,
+          invoices: found ? [{ invoice_number: number, ...found }] : [],
+        });
+      }),
+    );
+    const result = await zoho().invoiceBalances([...Object.keys(book), 'KCS-INV-99999']);
+    expect(result).toEqual({
+      ok: true,
+      value: [
+        { number: 'KCS-INV-27101', balanceMinor: 0, status: 'paid' },
+        { number: 'KCS-INV-27102', balanceMinor: 240_050, status: 'partially_paid' },
+        { number: 'KCS-INV-27103', balanceMinor: 12_025, status: 'overdue' },
+        { number: 'KCS-INV-27104', balanceMinor: 5_000, status: 'written_off' },
+      ],
+    });
+  });
+
+  it('pages through every invoice when many are asked for', async () => {
+    const numbers = Array.from({ length: 12 }, (_, i) => `KCS-INV-${28000 + i}`);
+    const pages: string[] = [];
+    server.use(
+      http.post('https://accounts.zoho.com/oauth/v2/token', () =>
+        HttpResponse.json({ access_token: 'at', expires_in: 3600 }),
+      ),
+      http.get(`${API}/invoices`, ({ request }) => {
+        const page = new URL(request.url).searchParams.get('page') ?? '1';
+        pages.push(page);
+        const slice = page === '1' ? numbers.slice(0, 8) : numbers.slice(8);
+        return HttpResponse.json({
+          code: 0,
+          invoices: slice.map((n) => ({
+            invoice_number: n,
+            balance: 10,
+            status: 'sent',
+            currency_code: 'AED',
+          })),
+          page_context: { has_more_page: page === '1' },
+        });
+      }),
+    );
+    const result = await zoho().invoiceBalances(numbers);
+    expect(pages).toEqual(['1', '2']);
+    expect(result.ok && result.value?.length).toBe(12);
+  });
+});

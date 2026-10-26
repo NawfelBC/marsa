@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "2d4a892a471c3cf1510beaba2c6fc40c616e58353bd8608939b1886eea6b58fa",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "promise",
+      "invoiceNumbers": ["KCS-INV-26101", "KCS-INV-26118", "KCS-INV-26140"],
+      "promisedDate": "2026-11-03",
+      "quote": "سيتم تحويل المبلغ يوم 3 نوفمبر إن شاء الله.",
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"promise\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26101\",\n    \"KCS-INV-26118\",\n    \"KCS-INV-26140\"\n  ],\n  \"promisedDate\": \"2026-11-03\",\n  \"quote\": \"سيتم تحويل المبلغ يوم 3 نوفمبر إن شاء الله.\",\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1080,
+    "outputTokens": 117
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:16.558Z"
+}

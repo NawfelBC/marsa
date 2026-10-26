@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "9df043f21c212a84869e746e8d7fd9c70741628c6fc7dcd183a44f02585d9093",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "dispute",
+      "invoiceNumbers": ["KCS-INV-26140"],
+      "promisedDate": null,
+      "quote": "KCS-INV-26140 is not correct: the delivery was cancelled.",
+      "confidence": 0.95,
+      "notes": "The customer stated that invoice KCS-INV-26140 is not correct because the delivery was cancelled."
+    },
+    "rawText": "{\n  \"intent\": \"dispute\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26140\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"KCS-INV-26140 is not correct: the delivery was cancelled.\",\n  \"confidence\": 0.95,\n  \"notes\": \"The customer stated that invoice KCS-INV-26140 is not correct because the delivery was cancelled.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1103,
+    "outputTokens": 110
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:10.287Z"
+}

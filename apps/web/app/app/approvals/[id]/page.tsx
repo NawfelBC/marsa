@@ -70,6 +70,8 @@ export default async function ApprovalPage({
         ),
         body: (
           <>
+            {/* The top bar's title is not a heading: the page's h1 for screen readers. */}
+            <h1 className="m-sr">{headline(queue.decidableCount)}</h1>
             <DepartmentFilter queue={queue} variant="mobile" />
             <ApprovalDetail detail={detail} queue={queue} variant="mobile" />
           </>

@@ -7,12 +7,14 @@ import {
 import type { Clock } from '@marsa/core/clock';
 import { CALLING_CODES, customerUpdateTemplate, withinSessionWindow } from '@marsa/core/concierge';
 import { formatMoney } from '@marsa/core/format';
-import { clockTime } from '@marsa/core/metrics';
+import { stillOwed } from '@marsa/core/collections';
+import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import {
   approvalsRepo,
   conciergeRepo,
   costControlRepo,
+  creditRepo,
   filesRepo,
   forTenant,
   inboxRepo,
@@ -226,6 +228,14 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         return;
       }
       if (mode === 'off') throw new PermanentFailure('This crew member is switched off: nothing was sent');
+      if (approval.kind === 'send_payment_reminder') {
+        const note = await reminderObsolete(scope, deps, approval.payload, approval.evidence);
+        if (note) {
+          await approvalsRepo.cancelAtExecution(scope, approval.id, note, await businessNow());
+          deps.log.info({ event: 'approval.execute.cancelled', approvalId: approval.id, note });
+          return;
+        }
+      }
       let result: Record<string, unknown>;
       let summary: string;
       if (approval.kind === 'link_message') {
@@ -433,6 +443,54 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
       throw error;
     }
   };
+}
+
+/**
+ * A payment reminder's re-check at sending (02 §3.11 step 5, D10): balances are refreshed from the
+ * accounting system first; a reminder whose invoices were paid, disputed or changed since it was drafted
+ * is not sent (the next scan drafts one for what is still owed). The reason, or null to send.
+ */
+async function reminderObsolete(
+  scope: TenantDb,
+  deps: ExecuteDeps,
+  payload: Record<string, unknown>,
+  evidence: Record<string, unknown>,
+): Promise<string | null> {
+  const parsed = parsePayload('send_payment_reminder', payload);
+  if (!parsed.ok) throw new PermanentFailure('The approved reminder is not valid any more');
+  const ids = parsed.payload.invoiceIds;
+  const tenant = await tenantsRepo.getTenant(scope);
+  const accounting = await createAccountingAdapter({
+    scope,
+    isDemo: tenant.isDemo,
+    env: deps.env,
+    storage: deps.storage,
+    now: () => deps.clock.now(),
+  });
+  const before = await creditRepo.invoicesByIds(scope, ids);
+  if (accounting.adapter) {
+    const balances = await accounting.adapter.invoiceBalances(before.map((i) => i.number));
+    // Without a fresh balance the reminder is not sent on a guess: the queue tries again.
+    if (!balances.ok) throw new Error(`The balance could not be checked: ${balances.error.message}`);
+    if (balances.value) await creditRepo.applyBalances(scope, balances.value, deps.clock.now());
+  }
+  const current = await creditRepo.invoicesByIds(scope, ids);
+  if (!stillOwed(ids, current)) {
+    const paidAt = current.reduce<Date | null>((m, i) => (!m || i.updatedAt > m ? i.updatedAt : m), null);
+    return `Paid on ${paidAt ? shortDate(paidAt, tenant.timezone) : 'an earlier day'} — reminder not sent`;
+  }
+  const disputed = current.filter((i) => i.status === 'disputed').map((i) => i.number);
+  if (disputed.length) return `${disputed.join(', ')} disputed by the customer — reminder not sent`;
+  // What the reminder says each invoice owes, as drafted.
+  const drafted = new Map(
+    (Array.isArray(evidence.invoices) ? (evidence.invoices as Array<Record<string, unknown>>) : []).map(
+      (i) => [String(i.number), Number(i.balanceMinor)] as const,
+    ),
+  );
+  const changed = current.some(
+    (i) => i.balanceMinor === 0 || (drafted.has(i.number) && drafted.get(i.number) !== i.balanceMinor),
+  );
+  return changed ? 'The balance changed since the reminder was drafted — a new one will be drafted' : null;
 }
 
 /**

@@ -39,6 +39,13 @@ export interface PostedBill {
   postedTotalMinor?: number | null;
 }
 
+/** A customer invoice as the accounting system has it now (02 §3.11: the balance before a reminder). */
+export interface ReceivableBalance {
+  number: string;
+  balanceMinor: number;
+  status: 'open' | 'partially_paid' | 'paid' | 'overdue' | 'written_off';
+}
+
 export interface AccountingAdapter {
   readonly adapter: string;
   /** "Zoho Books", "Excel export": how the screens name it. */
@@ -46,4 +53,9 @@ export interface AccountingAdapter {
   /** The bill already posted under this reference, if any (a retry after a lost response). */
   findBill(reference: string): Promise<Result<PostedBill | null, IntegrationError>>;
   postSupplierBill(bill: SupplierBill): Promise<Result<PostedBill, IntegrationError>>;
+  /**
+   * Current balances of these customer invoices; null when this system does not hold receivables (an
+   * export, the demo), so Marsa's own records stand.
+   */
+  invoiceBalances(numbers: string[]): Promise<Result<ReceivableBalance[] | null, IntegrationError>>;
 }

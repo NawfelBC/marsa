@@ -40,6 +40,28 @@ export const ReminderDraft = z.object({
   notes: z.string().nullable(),
 });
 
+// ---- payment.read_reply (Credit Controller) ----
+
+export const PaymentReplyInput = z.object({
+  customer: z.object({ name: z.string() }),
+  /** Today in the tenant's time zone, YYYY-MM-DD: a promised day is read against it. */
+  today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  /** The customer's invoices still owed, written by code. */
+  openInvoices: z.array(z.object({ number: z.string(), dueDate: z.string(), balance: z.string() })).max(30),
+  reply: z.object({ subject: z.string().nullable(), bodyText: z.string().max(8000) }),
+});
+export const PaymentReply = z.object({
+  intent: z.enum(['dispute', 'promise', 'paid', 'question', 'other']),
+  /** Only numbers from openInvoices that the reply names (code drops any other). */
+  invoiceNumbers: z.array(z.string()),
+  /** promise only: the day they will pay, YYYY-MM-DD. */
+  promisedDate: z.string().nullable(),
+  /** The reply's own words that show the intent. */
+  quote: z.string().nullable(),
+  confidence: z.number().min(0).max(1),
+  notes: z.string().nullable(),
+});
+
 // ---- tender.map_columns ----
 
 export const TENDER_MAP_FIELDS = [

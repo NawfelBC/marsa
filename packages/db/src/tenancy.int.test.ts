@@ -498,6 +498,17 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.filesRepo.getFile(b.scope, aFileId)).toBeNull();
       expect((await repos.filesRepo.getFile(a.scope, aFileId))?.filename).toBe('a.pdf');
     },
+    createGenerated: async () => {
+      const id = await repos.filesRepo.createGenerated(b.scope, {
+        storageKey: `generated/${b.id}/${newTraceId()}.pdf`,
+        filename: 'b-statement.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 1,
+        sha256: newTraceId(),
+      });
+      expect(await repos.filesRepo.getFile(a.scope, id)).toBeNull();
+      expect((await repos.filesRepo.getFile(b.scope, id))?.filename).toBe('b-statement.pdf');
+    },
     createUpload: async () => {
       const id = await repos.filesRepo.createUpload(b.scope, {
         storageKey: `test/${b.id}/${newTraceId()}.pdf`,
@@ -2055,6 +2066,76 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  creditRepo: {
+    customersOwing: async () => {
+      const { customerId } = await anOverdueInvoice();
+      expect((await repos.creditRepo.customersOwing(b.scope)).some((c) => c.id === customerId)).toBe(false);
+      expect((await repos.creditRepo.customersOwing(a.scope)).some((c) => c.id === customerId)).toBe(true);
+    },
+    openInvoicesOf: async () => {
+      const { customerId } = await anOverdueInvoice();
+      expect(await repos.creditRepo.openInvoicesOf(b.scope, customerId)).toEqual([]);
+      expect(await repos.creditRepo.openInvoicesOf(a.scope, customerId)).toHaveLength(1);
+    },
+    invoicesByIds: async () => {
+      const { invoiceId } = await anOverdueInvoice();
+      expect(await repos.creditRepo.invoicesByIds(b.scope, [invoiceId])).toEqual([]);
+      expect(await repos.creditRepo.invoicesByIds(a.scope, [invoiceId])).toHaveLength(1);
+    },
+    lastReminder: async () => {
+      const { customerId, invoiceId } = await anOverdueInvoice('executed');
+      expect(await repos.creditRepo.lastReminder(b.scope, customerId, [invoiceId])).toBeNull();
+      expect((await repos.creditRepo.lastReminder(a.scope, customerId, [invoiceId]))?.step).toBe('friendly');
+    },
+    pendingReminders: async () => {
+      const { customerId } = await anOverdueInvoice('pending');
+      expect(await repos.creditRepo.pendingReminders(b.scope, customerId)).toEqual([]);
+      const [pending] = await repos.creditRepo.pendingReminders(a.scope, customerId);
+      expect(pending).toBeDefined();
+      // Withdrawn again: A's queue stays as the other cases expect it.
+      await unwrap(db).update(approvals).set({ status: 'cancelled' }).where(eq(approvals.id, pending!.id));
+    },
+    reminderContact: async () => {
+      const { customerId } = await anOverdueInvoice();
+      await unwrap(db)
+        .insert(contacts)
+        .values({ tenantId: a.id, organizationId: customerId, name: 'A accounts', email: 'a@a.example' });
+      expect(await repos.creditRepo.reminderContact(b.scope, customerId)).toBeNull();
+      expect((await repos.creditRepo.reminderContact(a.scope, customerId))?.email).toBe('a@a.example');
+    },
+    applyBalances: async () => {
+      const { number, invoiceId } = await anOverdueInvoice();
+      expect(
+        await repos.creditRepo.applyBalances(
+          b.scope,
+          [{ number, balanceMinor: 0, status: 'paid' }],
+          new Date(),
+        ),
+      ).toBe(0);
+      expect((await repos.creditRepo.invoicesByIds(a.scope, [invoiceId]))[0]?.balanceMinor).toBe(10_000);
+    },
+    markDisputed: async () => {
+      const { invoiceId } = await anOverdueInvoice();
+      await repos.creditRepo.markDisputed(b.scope, {
+        invoiceIds: [invoiceId],
+        now: new Date(),
+        summary: 'x',
+      });
+      expect((await repos.creditRepo.invoicesByIds(a.scope, [invoiceId]))[0]?.status).toBe('overdue');
+    },
+    setPromise: async () => {
+      const { customerId } = await anOverdueInvoice();
+      await repos.creditRepo.setPromise(b.scope, customerId, '2099-01-01', new Date());
+      const owing = await repos.creditRepo.customersOwing(a.scope);
+      expect(owing.find((c) => c.id === customerId)?.promisedUntil).toBeNull();
+    },
+    setEscalated: async () => {
+      const { customerId } = await anOverdueInvoice();
+      await repos.creditRepo.setEscalated(b.scope, customerId, new Date(), new Date());
+      const owing = await repos.creditRepo.customersOwing(a.scope);
+      expect(owing.find((c) => c.id === customerId)?.escalatedAt).toBeNull();
+    },
+  },
   costControlRepo: {
     shipmentsToReview: async () => {
       const id = await aDeliveredShipment();
@@ -2970,6 +3051,10 @@ const CASES: Record<string, Record<string, Case>> = {
       await repos.approvalsRepo.markExecuted(b.scope, aApprovalId, {}, new Date(), 'x');
       expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
     },
+    cancelAtExecution: async () => {
+      await repos.approvalsRepo.cancelAtExecution(b.scope, aApprovalId, 'x', new Date());
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
     markCopiedAtExecution: async () => {
       await repos.approvalsRepo.markCopiedAtExecution(b.scope, aApprovalId, new Date());
       expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
@@ -3332,6 +3417,7 @@ const TENANT_SCOPED = [
   'conciergeRepo',
   'customersRepo',
   'costControlRepo',
+  'creditRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
@@ -3369,6 +3455,51 @@ function checkinInput(organizationId: string) {
 }
 
 /** A delivered shipment of A's, for the Cost Controller's cases. */
+/** One of A's customers with an overdue invoice, and optionally a reminder (waiting or sent). */
+async function anOverdueInvoice(reminder: 'pending' | 'executed' | null = null) {
+  const number = `TC-INV-${crypto.randomUUID().slice(0, 8)}`;
+  const [org] = await unwrap(db)
+    .insert(organizations)
+    .values({
+      tenantId: a.id,
+      name: `A owes ${number}`,
+      nameNormalized: `a owes ${number}`,
+      kind: 'customer',
+    })
+    .returning({ id: organizations.id });
+  const [invoice] = await unwrap(db)
+    .insert(customerInvoices)
+    .values({
+      tenantId: a.id,
+      number,
+      customerId: org!.id,
+      issueDate: '2026-01-01',
+      dueDate: '2026-02-01',
+      currency: 'AED',
+      totalMinor: 10_000,
+      balanceMinor: 10_000,
+      status: 'overdue',
+    })
+    .returning({ id: customerInvoices.id });
+  if (reminder)
+    await unwrap(db)
+      .insert(approvals)
+      .values({
+        tenantId: a.id,
+        crewRoleKey: 'credit_controller',
+        kind: 'send_payment_reminder',
+        title: 'A reminder',
+        status: reminder,
+        payload: { customerId: org!.id, invoiceIds: [invoice!.id], cadenceStep: 1 },
+        originalPayload: {},
+        organizationId: org!.id,
+        requiredRole: 'staff',
+        idempotencyKey: `tc:${newTraceId()}`,
+        traceId: newTraceId(),
+      });
+  return { customerId: org!.id, invoiceId: invoice!.id, number };
+}
+
 async function aDeliveredShipment() {
   const [row] = await unwrap(db)
     .insert(shipments)

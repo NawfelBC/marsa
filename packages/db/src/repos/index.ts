@@ -21,6 +21,7 @@ export * as salesRepo from './sales';
 export * as conciergeRepo from './concierge';
 export * as customersRepo from './customers';
 export * as costControlRepo from './cost-control';
+export * as creditRepo from './credit';
 export * as shipmentsRepo from './shipments';
 export * as shipmentViewsRepo from './shipment-views';
 export * as tenantsRepo from './tenants';

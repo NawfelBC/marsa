@@ -1,0 +1,27 @@
+{
+  "customer": {
+    "name": "Al Noor Trading"
+  },
+  "today": "2026-10-27",
+  "openInvoices": [
+    {
+      "number": "KCS-INV-26101",
+      "dueDate": "30 September 2026",
+      "balance": "AED 12,400.00"
+    },
+    {
+      "number": "KCS-INV-26118",
+      "dueDate": "10 October 2026",
+      "balance": "AED 3,150.00"
+    },
+    {
+      "number": "KCS-INV-26140",
+      "dueDate": "20 October 2026",
+      "balance": "AED 8,800.00"
+    }
+  ],
+  "reply": {
+    "subject": "RE: Al Noor Trading - overdue invoices",
+    "bodyText": "We will pay KCS-INV-26101 on Sunday, but KCS-INV-26140 is not correct: the delivery was cancelled."
+  }
+}

@@ -929,6 +929,28 @@ export async function markExecuted(
 }
 
 /**
+ * The reason for an approved message disappeared before it left (D10: the invoice was paid since): the
+ * executor withdraws it instead of sending, with the reason shown on the approval.
+ */
+export async function cancelAtExecution(scope: TenantDb, id: string, note: string, now: Date): Promise<void> {
+  await inTransaction(scope, async (tx) => {
+    const rows = await unwrap(tx)
+      .update(approvals)
+      .set({ status: 'cancelled', decisionNote: note, updatedAt: now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'executing')))
+      .returning({ title: approvals.title });
+    if (rows.length === 0) return;
+    await writeAudit(tx, {
+      action: 'approval.cancelled',
+      summary: `“${rows[0]!.title}” was not sent: ${note}`,
+      subjectType: 'approval',
+      subjectId: id,
+      feed: true,
+    });
+  });
+}
+
+/**
  * The crew member was switched to draft-only after the approval: nothing is sent, the approval becomes
  * "copied" like a draft-only decision (04 §5: the executor checks the crew mode).
  */

@@ -1,6 +1,6 @@
 import { ruleAllowed } from '@marsa/core/memory';
 import type { z } from 'zod';
-import { numbersIn } from './evidence';
+import { numbersIn, quoteFound } from './evidence';
 import type {
   KnowledgeAnswer,
   KnowledgeAnswerInput,
@@ -10,6 +10,8 @@ import type {
   LocationResolution,
   OcrInput,
   OcrText,
+  PaymentReply,
+  PaymentReplyInput,
   ReminderDraft,
   ReminderDraftInput,
   RuleProposal,
@@ -52,6 +54,40 @@ export function checkReminderDraft(
   if (missing.length)
     return { ok: false, reason: `The reminder must list ${missing.map((i) => i.number).join(', ')}` };
   return { ok: true, data };
+}
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, '');
+const DAY = 86_400_000;
+
+/**
+ * A reply to a reminder: the intent must rest on the reply's own words, invoice numbers must be open
+ * ones the reply names, and a promised day must be a real date from today to 120 days ahead (else the
+ * promise is kept, without a date, at a confidence that sends it to a person).
+ */
+export function checkPaymentReply(
+  data: z.infer<typeof PaymentReply>,
+  input: z.input<typeof PaymentReplyInput>,
+): { data: z.infer<typeof PaymentReply>; confidence: number } {
+  const text = `${input.reply.subject ?? ''}\n${input.reply.bodyText}`;
+  const said = squash(text);
+  const invoiceNumbers = input.openInvoices
+    .map((i) => i.number)
+    .filter((n) => data.invoiceNumbers.some((d) => squash(d) === squash(n)) && said.includes(squash(n)));
+  const grounded = data.quote !== null && quoteFound(text, data.quote);
+  let promisedDate: string | null = null;
+  if (data.intent === 'promise' && data.promisedDate && /^\d{4}-\d{2}-\d{2}$/.test(data.promisedDate)) {
+    const at = Date.parse(`${data.promisedDate}T00:00:00Z`);
+    const today = Date.parse(`${input.today}T00:00:00Z`);
+    if (Number.isFinite(at) && at >= today && at <= today + 120 * DAY) promisedDate = data.promisedDate;
+  }
+  let confidence = data.confidence;
+  if ((data.intent === 'dispute' || data.intent === 'promise' || data.intent === 'paid') && !grounded)
+    confidence = Math.min(confidence, 0.5);
+  if (data.intent === 'promise' && !promisedDate) confidence = Math.min(confidence, 0.5);
+  return {
+    data: { ...data, invoiceNumbers, promisedDate, quote: grounded ? data.quote : null },
+    confidence,
+  };
 }
 
 export function checkTenderMapping(

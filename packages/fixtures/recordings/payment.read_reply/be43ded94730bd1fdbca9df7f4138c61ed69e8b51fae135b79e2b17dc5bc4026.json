@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "be43ded94730bd1fdbca9df7f4138c61ed69e8b51fae135b79e2b17dc5bc4026",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "dispute",
+      "invoiceNumbers": ["KCS-INV-26118"],
+      "promisedDate": null,
+      "quote": "Regarding KCS-INV-26118, we never agreed to the storage charges on this invoice. Please issue a credit note.",
+      "confidence": 1,
+      "notes": "The customer disputes the storage charges on invoice KCS-INV-26118 and requests a credit note."
+    },
+    "rawText": "{\n  \"intent\": \"dispute\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26118\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"Regarding KCS-INV-26118, we never agreed to the storage charges on this invoice. Please issue a credit note.\",\n  \"confidence\": 1,\n  \"notes\": \"The customer disputes the storage charges on invoice KCS-INV-26118 and requests a credit note.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1096,
+    "outputTokens": 117
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:04.985Z"
+}

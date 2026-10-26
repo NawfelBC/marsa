@@ -1,0 +1,23 @@
+{
+  "promptKey": "payment.read_reply",
+  "promptVersion": 1,
+  "key": "cd634eef0a57120c286261e4d321e0aae0fdd0dabcecf46fcbc01f35768b58f9",
+  "inputPreview": "{\"customer\":{\"name\":\"Al Noor Trading\"},\"openInvoices\":[{\"balance\":\"AED 12,400.00\",\"dueDate\":\"30 September 2026\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 3,150.00\",\"dueDate\":\"10 October 2026\",\"number\":\"KCS-INV-26118\"},{\"balance\":\"AED 8,800.00\",\"dueDate\":\"20 October 2026\",\"number\":\"KCS-INV-26140\"}],\"",
+  "response": {
+    "data": {
+      "intent": "paid",
+      "invoiceNumbers": ["KCS-INV-26118"],
+      "promisedDate": null,
+      "quote": "We paid KCS-INV-26118 yesterday, please find the remittance attached.",
+      "confidence": 1,
+      "notes": "Customer states the invoice was paid yesterday and attached the remittance."
+    },
+    "rawText": "{\n  \"intent\": \"paid\",\n  \"invoiceNumbers\": [\n    \"KCS-INV-26118\"\n  ],\n  \"promisedDate\": null,\n  \"quote\": \"We paid KCS-INV-26118 yesterday, please find the remittance attached.\",\n  \"confidence\": 1.0,\n  \"notes\": \"Customer states the invoice was paid yesterday and attached the remittance.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1087,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:21:18.191Z"
+}

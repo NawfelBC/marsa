@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "question",
+      "scorer": "exact",
+      "critical": true
+    },
+    "invoiceNumbers": {
+      "value": ["KCS-INV-26140"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "promisedDate": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["question", "en"]
+}

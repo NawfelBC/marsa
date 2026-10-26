@@ -424,6 +424,101 @@ describe('approval.execute', () => {
     expect((await approvalsRepo.getApproval(t.scope, id))?.status).toBe('executed');
   });
 
+  it('a payment reminder is re-checked when sent: a paid invoice cancels it, one still owed goes out', async () => {
+    const t = await tenant({ isDemo: true, demoEmail: true });
+    const [org] = await rawDb(db)
+      .insert(schema.organizations)
+      .values({ tenantId: t.id, name: 'Al Noor Trading LLC', nameNormalized: 'al noor', kind: 'customer' })
+      .returning({ id: schema.organizations.id });
+    const invoice = async (number: string) => {
+      const [row] = await rawDb(db)
+        .insert(schema.customerInvoices)
+        .values({
+          tenantId: t.id,
+          number,
+          customerId: org!.id,
+          issueDate: '2026-09-01',
+          dueDate: '2026-10-01',
+          currency: 'AED',
+          totalMinor: 1_240_000,
+          balanceMinor: 1_240_000,
+          status: 'overdue',
+        })
+        .returning({ id: schema.customerInvoices.id });
+      return row!.id;
+    };
+    const reminder = async (invoiceId: string, number: string) => {
+      const payload = {
+        customerId: org!.id,
+        invoiceIds: [invoiceId],
+        cadenceStep: 1,
+        message: {
+          channel: 'email',
+          to: [{ email: 'accounts@alnoor.example', name: 'Accounts' }],
+          subject: 'Al Noor Trading: overdue invoices',
+          body: `${number}, AED 12,400.00, is overdue.`,
+        },
+      };
+      const { id } = await approvalsRepo.createApproval(
+        t.scope,
+        {
+          crewRoleKey: 'credit_controller',
+          kind: 'send_payment_reminder',
+          title: `Friendly payment reminder to Al Noor Trading: ${number}`,
+          payload,
+          evidence: { invoices: [{ number, balanceMinor: 1_240_000, currency: 'AED' }] },
+          organizationId: org!.id,
+          idempotencyKey: newTraceId(),
+        },
+        { rules: DEFAULT_RULES, now: clock.now() },
+      );
+      const decided = await approvalsRepo.approveApproval(t.scope, {
+        id,
+        user: t.owner,
+        rules: DEFAULT_RULES,
+        now: clock.now(),
+        timeZone: 'Asia/Dubai',
+      });
+      expect(decided.ok).toBe(true);
+      return id;
+    };
+    const paidId = await invoice('KCS-INV-27101');
+    const paidReminder = await reminder(paidId, 'KCS-INV-27101');
+    // Paid after the reminder was approved, before it left.
+    await rawDb(db)
+      .update(schema.customerInvoices)
+      .set({ balanceMinor: 0, status: 'paid' })
+      .where(eq(schema.customerInvoices.id, paidId));
+    await execute(job(t, paidReminder));
+    const cancelled = await approvalsRepo.getApproval(t.scope, paidReminder);
+    expect(cancelled?.status).toBe('cancelled');
+    expect(cancelled?.decisionNote).toMatch(/^Paid on \d{1,2} \w{3} — reminder not sent$/);
+    expect(await approvalsRepo.sentMessages(t.scope, paidReminder)).toEqual([]);
+
+    // Partly paid since drafting: the amounts in the reminder are wrong, so it is not sent either.
+    const partId = await invoice('KCS-INV-27102');
+    const partReminder = await reminder(partId, 'KCS-INV-27102');
+    await rawDb(db)
+      .update(schema.customerInvoices)
+      .set({ balanceMinor: 240_000, status: 'partially_paid' })
+      .where(eq(schema.customerInvoices.id, partId));
+    await execute(job(t, partReminder));
+    expect((await approvalsRepo.getApproval(t.scope, partReminder))?.decisionNote).toBe(
+      'The balance changed since the reminder was drafted — a new one will be drafted',
+    );
+
+    const owedId = await invoice('KCS-INV-27103');
+    const owedReminder = await reminder(owedId, 'KCS-INV-27103');
+    await execute(job(t, owedReminder));
+    expect((await approvalsRepo.getApproval(t.scope, owedReminder))?.status).toBe('executed');
+    expect(await approvalsRepo.sentMessages(t.scope, owedReminder)).toHaveLength(1);
+    const [row] = await rawDb(db)
+      .select({ count: schema.customerInvoices.reminderCount })
+      .from(schema.customerInvoices)
+      .where(eq(schema.customerInvoices.id, owedId));
+    expect(row?.count).toBe(1);
+  });
+
   it('a crash after sending never sends twice when the approval is retried', async () => {
     const t = await tenant({ isDemo: true, demoEmail: true });
     const id = await approved(t);
