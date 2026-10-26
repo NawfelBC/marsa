@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": "Al Majid Trading",
+  "corrections": [
+    {
+      "before": "Dear Hassan,\nPlease find our quote.",
+      "after": "Dear Mr. Hassan,\nPlease find our quote.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Hello Hassan, thank you for your request.",
+      "after": "Dear Mr. Hassan, thank you for your request.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Hi Hassan,",
+      "after": "Dear Mr. Hassan,",
+      "changed": ["message.body"]
+    }
+  ]
+}

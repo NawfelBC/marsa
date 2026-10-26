@@ -1,0 +1,38 @@
+{
+  "question": "When must air export cargo reach the terminal at DXB?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-do-release#0",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Delivery order release at Jebel Ali\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nThe carrier releases the delivery order (DO) when the original bill of lading is surrendered (or a telex release or seaway bill is confirmed) and the carrier's local charges are paid."
+    },
+    {
+      "chunkId": "sop-do-release#1",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Free time\nStandard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise. A DO extension is charged by the carrier per day after free time; bill it to the customer as DO."
+    },
+    {
+      "chunkId": "sop-do-release#2",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Who does it\nOperations asks for the DO as soon as the arrival notice comes in, and books the truck only once the DO is in hand."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#0",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Air export documents from DXB\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nAn air export from Dubai needs the commercial invoice, the packing list, the shipper's letter of instruction and the export declaration filed by our customs broker."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#1",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Cut-off\nCargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. Dangerous goods need 24 hours and the shipper's DG declaration signed by a trained person."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#2",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Charges\nOrigin handling and documents at DXB are AED 350 per shipment (see Settings › Local charges)."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

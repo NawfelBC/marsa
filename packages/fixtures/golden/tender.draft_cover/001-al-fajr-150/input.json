@@ -1,0 +1,19 @@
+{
+  "slug": "al-fajr-150",
+  "customer": {
+    "name": "Al Fajr Building Materials",
+    "contactName": "Mr. Saeed",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Al Fajr 2027 sea freight tender",
+    "laneCount": 150,
+    "pricedCount": 138,
+    "gapCount": 12,
+    "validUntil": "31 December 2026",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

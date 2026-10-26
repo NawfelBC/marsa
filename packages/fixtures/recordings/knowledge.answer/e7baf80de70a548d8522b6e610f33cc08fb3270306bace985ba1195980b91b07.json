@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "e7baf80de70a548d8522b6e610f33cc08fb3270306bace985ba1195980b91b07",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-do-release#0\",\"sourceTitle\":\"Delivery order release at Jebel Ali\",\"text\":\"Delivery order release at Jebel Ali Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority. The carrier releases the delivery order (DO) when the origi",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information about Hapag-Lloyd's free time at Mundra in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": "What is the standard free time at Jebel Ali?"
+    },
+    "rawText": "{\"grounded\":false,\"answer\":\"I could not find information about Hapag-Lloyd's free time at Mundra in the company's documents. Faisal Rahman usually knows.\",\"citations\":[],\"followUpQuestion\":\"What is the standard free time at Jebel Ali?\"}"
+  },
+  "usage": {
+    "inputTokens": 1132,
+    "outputTokens": 57,
+    "thinkingTokens": 229
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:41:00.047Z"
+}

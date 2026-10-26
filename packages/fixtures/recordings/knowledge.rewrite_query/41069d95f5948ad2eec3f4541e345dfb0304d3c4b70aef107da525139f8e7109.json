@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "41069d95f5948ad2eec3f4541e345dfb0304d3c4b70aef107da525139f8e7109",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"free days at JA for DO?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "free time free days Jebel Ali JA delivery order DO demurrage and detention",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"free time free days Jebel Ali JA delivery order DO demurrage and detention\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 726,
+    "outputTokens": 49
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:13.917Z"
+}

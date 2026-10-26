@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "518e53343235616d6077d2cac3e7508f203640c961fd23a79f0843d7ce910ac8",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-damage-claim#0\",\"sourceTitle\":\"Handling a damaged cargo claim\",\"text\":\"Handling a damaged cargo claim Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority. 1. Ask the consignee to note the damage on the delivery note before",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information about when salaries are paid this month in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": null
+    },
+    "rawText": "{\"grounded\":false,\"answer\":\"I could not find information about when salaries are paid this month in the company's documents. Faisal Rahman usually knows.\",\"citations\":[],\"followUpQuestion\":null}"
+  },
+  "usage": {
+    "inputTokens": 1030,
+    "outputTokens": 42,
+    "thinkingTokens": 279
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:46.504Z"
+}

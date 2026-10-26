@@ -1,0 +1,23 @@
+{
+  "fields": {
+    "grounded": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "citations": {
+      "value": ["sop-damage-claim#1"],
+      "scorer": "overlap"
+    },
+    "answer#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "answer#facts": {
+      "value": ["20,000"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["answerable", "en"]
+}

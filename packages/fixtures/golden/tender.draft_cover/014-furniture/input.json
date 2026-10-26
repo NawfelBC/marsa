@@ -1,0 +1,19 @@
+{
+  "slug": "furniture",
+  "customer": {
+    "name": "Jumeirah Interiors",
+    "contactName": "Layla Ibrahim",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Jumeirah Interiors Europe imports",
+    "laneCount": 35,
+    "pricedCount": 35,
+    "gapCount": 0,
+    "validUntil": "30 April 2027",
+    "currency": "EUR"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

@@ -1,0 +1,31 @@
+{
+  "customer": {
+    "name": "Jumeirah Interiors"
+  },
+  "contact": {
+    "name": "Layla Ibrahim"
+  },
+  "language": "en",
+  "level": 3,
+  "invoices": [
+    {
+      "number": "KCS-INV-26003",
+      "issueDate": "28 July 2026",
+      "dueDate": "26 September 2026",
+      "daysOverdue": 31,
+      "balance": "AED 48,900.00",
+      "currency": "AED"
+    },
+    {
+      "number": "KCS-INV-26009",
+      "issueDate": "30 July 2026",
+      "dueDate": "28 September 2026",
+      "daysOverdue": 29,
+      "balance": "AED 12,100.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 61,000.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

@@ -1,0 +1,38 @@
+{
+  "question": "How do we bill demurrage to customers?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-do-release#0",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Delivery order release at Jebel Ali\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nThe carrier releases the delivery order (DO) when the original bill of lading is surrendered (or a telex release or seaway bill is confirmed) and the carrier's local charges are paid."
+    },
+    {
+      "chunkId": "sop-do-release#1",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Free time\nStandard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise. A DO extension is charged by the carrier per day after free time; bill it to the customer as DO."
+    },
+    {
+      "chunkId": "sop-do-release#2",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Who does it\nOperations asks for the DO as soon as the arrival notice comes in, and books the truck only once the DO is in hand."
+    },
+    {
+      "chunkId": "sop-demurrage-billing#0",
+      "sourceTitle": "Demurrage and detention: free time and how to bill",
+      "text": "Demurrage and detention\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nDemurrage is charged by the port or carrier while the full container stays in the port after free time. Detention is charged while the container is outside the port and not returned empty."
+    },
+    {
+      "chunkId": "sop-demurrage-billing#1",
+      "sourceTitle": "Demurrage and detention: free time and how to bill",
+      "text": "Billing\nBoth are real costs on the shipment and must be billed to the customer at cost plus 10%, under the STORAGE charge code, unless the quote was all-in and said so. The Cost Controller flags any storage cost not billed."
+    },
+    {
+      "chunkId": "sop-demurrage-billing#2",
+      "sourceTitle": "Demurrage and detention: free time and how to bill",
+      "text": "Disputes\nIf the customer disputes a demurrage charge, the account manager reviews the carrier's invoice and the free time on the booking before replying."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

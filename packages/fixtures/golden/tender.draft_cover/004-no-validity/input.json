@@ -1,0 +1,19 @@
+{
+  "slug": "no-validity",
+  "customer": {
+    "name": "Horizon Foods",
+    "contactName": "Daniel Costa",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Horizon reefer tender",
+    "laneCount": 25,
+    "pricedCount": 22,
+    "gapCount": 3,
+    "validUntil": null,
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

@@ -1,0 +1,112 @@
+{
+  "promptKey": "tender.map_columns",
+  "promptVersion": 1,
+  "key": "dcdf37d53c785a2a1c9e50f1304a4a79f85999d7fa5a59baffb4328b31efb7b5",
+  "inputPreview": "{\"customerName\":\"Crescent Auto Parts\",\"sheets\":[{\"name\":\"Instructions\",\"rows\":[[\"Please fill in the yellow columns on the Lanes sheet.\"],[\"Prices all-in, excluding duties. Deadline 15 November.\"]]},{\"name\":\"Lanes\",\"rows\":[[\"#\",\"Origin Country\",\"Origin City\",\"Destination Country\",\"Destination City\",\"",
+  "response": {
+    "data": {
+      "sheet": "Lanes",
+      "headerRow": 0,
+      "dataStartRow": 1,
+      "columns": [
+        {
+          "index": 0,
+          "header": "#",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 1,
+          "header": "Origin Country",
+          "field": "origin_country",
+          "band": null,
+          "confidence": 0.99
+        },
+        {
+          "index": 2,
+          "header": "Origin City",
+          "field": "origin",
+          "band": null,
+          "confidence": 0.99
+        },
+        {
+          "index": 3,
+          "header": "Destination Country",
+          "field": "destination_country",
+          "band": null,
+          "confidence": 0.99
+        },
+        {
+          "index": 4,
+          "header": "Destination City",
+          "field": "destination",
+          "band": null,
+          "confidence": 0.99
+        },
+        {
+          "index": 5,
+          "header": "Mode",
+          "field": "mode",
+          "band": null,
+          "confidence": 0.99
+        },
+        {
+          "index": 6,
+          "header": "Equipment",
+          "field": "equipment",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 7,
+          "header": "Volume",
+          "field": "volume",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 8,
+          "header": "Unit",
+          "field": "volume_unit",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 9,
+          "header": "Freight rate",
+          "field": "price_to_fill",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 10,
+          "header": "Currency",
+          "field": "currency",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 11,
+          "header": "T/T",
+          "field": "transit_to_fill",
+          "band": null,
+          "confidence": 0.95
+        }
+      ],
+      "outputColumns": {
+        "price": 9,
+        "transit": 11
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"sheet\": \"Lanes\",\n  \"headerRow\": 0,\n  \"dataStartRow\": 1,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"#\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Origin Country\",\n      \"field\": \"origin_country\",\n      \"band\": null,\n      \"confidence\": 0.99\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Origin City\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.99\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Destination Country\",\n      \"field\": \"destination_country\",\n      \"band\": null,\n      \"confidence\": 0.99\n    },\n    {\n      \"index\": 4,\n      \"header\": \"Destination City\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.99\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Mode\",\n      \"field\": \"mode\",\n      \"band\": null,\n      \"confidence\": 0.99\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Equipment\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Volume\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Unit\",\n      \"field\": \"volume_unit\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 9,\n      \"header\": \"Freight rate\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 10,\n      \"header\": \"Currency\",\n      \"field\": \"currency\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 11,\n      \"header\": \"T/T\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 9,\n    \"transit\": 11\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1189,
+    "outputTokens": 658,
+    "thinkingTokens": 694
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:51:19.308Z"
+}

@@ -1,0 +1,43 @@
+{
+  "question": "How long does legalisation take?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-legalised-co#0",
+      "sourceTitle": "Legalised certificate of origin: which customers need it",
+      "text": "Legalised certificate of origin\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority."
+    },
+    {
+      "chunkId": "sop-legalised-co#1",
+      "sourceTitle": "Legalised certificate of origin: which customers need it",
+      "text": "When it is needed\nA legalised certificate of origin is needed when the customer's buyer or the destination's customs asks for it, and always for customers flagged \"requires legalised documents\" in Marsa (Oasis Medical Supplies and Emirates Medical Devices)."
+    },
+    {
+      "chunkId": "sop-legalised-co#2",
+      "sourceTitle": "Legalised certificate of origin: which customers need it",
+      "text": "How\nThe shipper gets the certificate from its chamber of commerce, then the embassy of the destination country legalises it. Allow 5 working days. Ask the shipper for the legalised original before the vessel sails; a scan is not enough for customs."
+    },
+    {
+      "chunkId": "sop-legalised-co#3",
+      "sourceTitle": "Legalised certificate of origin: which customers need it",
+      "text": "Chasing\nThe Shipment Controller chases a missing legalised certificate 7 days before arrival."
+    },
+    {
+      "chunkId": "sop-do-release#0",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Delivery order release at Jebel Ali\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nThe carrier releases the delivery order (DO) when the original bill of lading is surrendered (or a telex release or seaway bill is confirmed) and the carrier's local charges are paid."
+    },
+    {
+      "chunkId": "sop-do-release#1",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Free time\nStandard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise. A DO extension is charged by the carrier per day after free time; bill it to the customer as DO."
+    },
+    {
+      "chunkId": "sop-do-release#2",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Who does it\nOperations asks for the DO as soon as the arrival notice comes in, and books the truck only once the DO is in hand."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

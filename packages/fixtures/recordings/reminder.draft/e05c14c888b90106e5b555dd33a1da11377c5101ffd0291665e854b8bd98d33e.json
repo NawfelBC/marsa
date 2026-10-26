@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "e05c14c888b90106e5b555dd33a1da11377c5101ffd0291665e854b8bd98d33e",
+  "inputPreview": "{\"contact\":{\"name\":\"Karim Haddad\"},\"customer\":{\"name\":\"Crescent Auto Parts\"},\"invoices\":[{\"balance\":\"AED 12,400.00\",\"currency\":\"AED\",\"daysOverdue\":4,\"dueDate\":\"23 October 2026\",\"issueDate\":\"8 September 2026\",\"number\":\"KCS-INV-26180\"}],\"language\":\"en\",\"level\":1,\"staffSignature\":\"Reema Haddad\\nFinance",
+  "response": {
+    "data": {
+      "subject": "Crescent Auto Parts - overdue invoices",
+      "body": "Dear Karim Haddad,\n\nI hope this email finds you well. It seems that the following invoice has slipped through:\n\nInvoice KCS-INV-26180, due on 23 October 2026, 4 days overdue, balance AED 12,400.00.\n\nTotal overdue: AED 12,400.00.\n\nThe statement of account is attached.\n\nCould you please arrange payment or let us know if something is unclear?\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Crescent Auto Parts - overdue invoices\",\n  \"body\": \"Dear Karim Haddad,\\n\\nI hope this email finds you well. It seems that the following invoice has slipped through:\\n\\nInvoice KCS-INV-26180, due on 23 October 2026, 4 days overdue, balance AED 12,400.00.\\n\\nTotal overdue: AED 12,400.00.\\n\\nThe statement of account is attached.\\n\\nCould you please arrange payment or let us know if something is unclear?\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 800,
+    "outputTokens": 161
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:24.315Z"
+}

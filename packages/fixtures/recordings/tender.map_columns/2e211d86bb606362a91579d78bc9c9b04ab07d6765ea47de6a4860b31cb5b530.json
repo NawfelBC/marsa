@@ -1,0 +1,70 @@
+{
+  "promptKey": "tender.map_columns",
+  "promptVersion": 1,
+  "key": "2e211d86bb606362a91579d78bc9c9b04ab07d6765ea47de6a4860b31cb5b530",
+  "inputPreview": "{\"customerName\":\"Golden Sands Textiles\",\"sheets\":[{\"name\":\"LCL\",\"rows\":[[\"مناقصة الشحن البحري / Sea freight tender\",\"\",\"\",\"\",\"\",\"\"],[\"ميناء التحميل / Port of Loading\",\"ميناء التفريغ / Port of Discharge\",\"CBM per year\",\"Rate per W/M (USD)\",\"Free days\",\"Comments\"],[\"Chittagong\",\"Jebel Ali\",\"320\",\"\",\"\"",
+  "response": {
+    "data": {
+      "sheet": "LCL",
+      "headerRow": 1,
+      "dataStartRow": 2,
+      "columns": [
+        {
+          "index": 0,
+          "header": "ميناء التحميل / Port of Loading",
+          "field": "origin",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 1,
+          "header": "ميناء التفريغ / Port of Discharge",
+          "field": "destination",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 2,
+          "header": "CBM per year",
+          "field": "volume",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 3,
+          "header": "Rate per W/M (USD)",
+          "field": "price_to_fill",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 4,
+          "header": "Free days",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.9
+        },
+        {
+          "index": 5,
+          "header": "Comments",
+          "field": "remarks",
+          "band": null,
+          "confidence": 0.95
+        }
+      ],
+      "outputColumns": {
+        "price": 3,
+        "transit": null
+      },
+      "notes": "Bilingual English/Arabic headers; price requested in USD per W/M; free days column present at index 4."
+    },
+    "rawText": "{\n  \"sheet\": \"LCL\",\n  \"headerRow\": 1,\n  \"dataStartRow\": 2,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"ميناء التحميل / Port of Loading\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"ميناء التفريغ / Port of Discharge\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"CBM per year\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Rate per W/M (USD)\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 4,\n      \"header\": \"Free days\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.9\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Comments\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 3,\n    \"transit\": null\n  },\n  \"notes\": \"Bilingual English/Arabic headers; price requested in USD per W/M; free days column present at index 4.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1023,
+    "outputTokens": 405,
+    "thinkingTokens": 561
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:51:27.026Z"
+}

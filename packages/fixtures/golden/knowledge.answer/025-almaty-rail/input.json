@@ -1,0 +1,28 @@
+{
+  "question": "Do we offer rail to Almaty?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-air-export-dxb#0",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Air export documents from DXB\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nAn air export from Dubai needs the commercial invoice, the packing list, the shipper's letter of instruction and the export declaration filed by our customs broker."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#1",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Cut-off\nCargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. Dangerous goods need 24 hours and the shipper's DG declaration signed by a trained person."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#2",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Charges\nOrigin handling and documents at DXB are AED 350 per shipment (see Settings › Local charges)."
+    },
+    {
+      "chunkId": "rule-desert-rose#0",
+      "sourceTitle": "Desert Rose Cosmetics: air exports",
+      "text": "Desert Rose Cosmetics\nPerfumes are flammable liquids (class 3): every air export needs the MSDS and a DG declaration. Almaty deliveries need the consignee's EAEU conformity certificate."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

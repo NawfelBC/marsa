@@ -1,0 +1,18 @@
+{
+  "question": "Who signs the quotes for Al Majid Trading?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "rule-al-majid#0",
+      "sourceTitle": "Al Majid Trading: how they like quotes",
+      "text": "Al Majid Trading\nAddress the purchasing contact as \"Mr. Hassan\". Quotes are signed by Faisal Rahman. Al Majid usually picks the cheapest option, so list it first. Their margin floor is 10%: anything lower needs a manager."
+    },
+    {
+      "chunkId": "rule-al-noor#0",
+      "sourceTitle": "Al Noor Trading: certificate of origin",
+      "text": "Al Noor Trading\nEvery Al Noor shipment needs a certificate of origin, even when the buyer does not ask. Mombasa deliveries need the import declaration form (IDF) number from the consignee before the vessel sails."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

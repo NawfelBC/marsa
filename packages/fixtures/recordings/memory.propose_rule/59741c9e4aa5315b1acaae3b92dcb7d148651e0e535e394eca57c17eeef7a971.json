@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "59741c9e4aa5315b1acaae3b92dcb7d148651e0e535e394eca57c17eeef7a971",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Option A: USD 4,710\",\"before\":\"Option A: USD 4,960\",\"changed\":[\"message.body\"]},{\"after\":\"Option A: USD 3,040\",\"before\":\"Option A: USD 3,200\",\"changed\":[\"message.body\"]},{\"after\":\"Option A: USD 1,995\",\"before\":\"Option A: USD 2,100\",\"changed\":[\"message.body\"]}],\"crewRoleKey\"",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "All corrections changed the price amounts, which is not allowed for rules."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"All corrections changed the price amounts, which is not allowed for rules.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 839,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:24.448Z"
+}

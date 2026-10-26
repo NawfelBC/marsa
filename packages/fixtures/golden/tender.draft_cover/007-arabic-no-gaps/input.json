@@ -1,0 +1,19 @@
+{
+  "slug": "arabic-no-gaps",
+  "customer": {
+    "name": "Oryx Industrial Equipment",
+    "contactName": null,
+    "language": "ar"
+  },
+  "tender": {
+    "name": "مناقصة أوريكس 2027",
+    "laneCount": 30,
+    "pricedCount": 30,
+    "gapCount": 0,
+    "validUntil": "31 مارس 2027",
+    "currency": "AED"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

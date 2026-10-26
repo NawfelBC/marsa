@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "d124629629fec6996bd8937973f8f0892d203cbebe8d49a42c55ca6068d545aa",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"What documents do I need for DG cargo going to Saudi?\",\"recentQues",
+  "response": {
+    "data": {
+      "searchQuery": "hazardous cargo dangerous goods DG Saudi Arabia documents required",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"hazardous cargo dangerous goods DG Saudi Arabia documents required\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 731,
+    "outputTokens": 43
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:02.418Z"
+}

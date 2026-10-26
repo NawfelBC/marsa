@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Marina Foodstuff Trading"
+  },
+  "contact": {
+    "name": "Mohammed Farouk"
+  },
+  "language": "en",
+  "level": 1,
+  "invoices": [
+    {
+      "number": "KCS-INV-26210",
+      "issueDate": "20 September 2026",
+      "dueDate": "20 October 2026",
+      "daysOverdue": 7,
+      "balance": "AED 2,450.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 2,450.00",
+  "statementAttached": false,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

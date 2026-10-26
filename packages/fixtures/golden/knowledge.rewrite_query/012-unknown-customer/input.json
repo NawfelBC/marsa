@@ -1,0 +1,31 @@
+{
+  "question": "Does Blue Ocean Traders need a CO?",
+  "language": "en",
+  "recentQuestions": [],
+  "knownCustomers": [
+    {
+      "id": "org-al-majid",
+      "name": "Al Majid Trading"
+    },
+    {
+      "id": "org-al-noor",
+      "name": "Al Noor Trading LLC"
+    },
+    {
+      "id": "org-oasis",
+      "name": "Oasis Medical Supplies"
+    },
+    {
+      "id": "org-horizon",
+      "name": "Horizon Foods"
+    },
+    {
+      "id": "org-al-fajr",
+      "name": "Al Fajr Building Materials"
+    },
+    {
+      "id": "org-zenith",
+      "name": "Zenith Electronics"
+    }
+  ]
+}

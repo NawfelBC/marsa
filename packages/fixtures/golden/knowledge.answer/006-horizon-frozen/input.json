@@ -1,0 +1,28 @@
+{
+  "question": "What temperature does Horizon Foods want for frozen meat from Santos?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-reefer-pti#0",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "Reefer pre-trip inspection\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nBefore a reefer container is loaded, the carrier's pre-trip inspection (PTI) report must show the set point, the ventilation setting and a passed test."
+    },
+    {
+      "chunkId": "sop-reefer-pti#1",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "Set points\nFrozen food is carried at -18 °C. Chilled fruit and vegetables at +2 to +4 °C unless the customer's rule says otherwise. Never accept a container whose PTI is older than 48 hours."
+    },
+    {
+      "chunkId": "sop-reefer-pti#2",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "On arrival\nDownload the temperature log within 24 hours of discharge and send it to the consignee if they ask."
+    },
+    {
+      "chunkId": "rule-horizon#0",
+      "sourceTitle": "Horizon Foods: reefer instructions",
+      "text": "Horizon Foods\nFrozen meat from Santos travels at -20 °C, not the standard -18 °C. Send Daniel Costa the temperature log after every reefer discharge without waiting to be asked. Nairobi door deliveries need 2 days' notice to the consignee."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

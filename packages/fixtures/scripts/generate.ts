@@ -26,6 +26,17 @@ import {
   SALES_SIGNATURE,
 } from '../src/golden/sales';
 import {
+  ANSWER_CASES,
+  COVER_CASES,
+  COVER_SIGNATURE,
+  FINANCE_SIGNATURE,
+  KNOWN_CUSTOMERS,
+  REMINDER_CASES,
+  REWRITE_CASES,
+  RULE_CASES,
+} from '../src/golden/back-office';
+import { locationBatches, MAPPING_CASES } from '../src/golden/tender';
+import {
   QUESTION_CASES,
   QUOTE_MESSAGE_DATE,
   QUOTE_REPLY_CASES,
@@ -513,16 +524,152 @@ function sales() {
   return { followups, outcomes, concierge };
 }
 
+// The Full package's text prompts (10-testing §4.1): drafts by facts and language, knowledge answers by
+// grounding and citation (8 unanswerable), rule proposals by the decision.
+function backOffice() {
+  const reminders = suite(
+    'reminder.draft',
+    REMINDER_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        customer: { name: c.customer },
+        contact: { name: c.contact },
+        language: c.language,
+        level: c.level,
+        invoices: c.invoices.map((i) => ({ ...i, currency: i.balance.slice(0, 3) })),
+        totalOverdue: c.totalOverdue,
+        statementAttached: c.statementAttached,
+        staffSignature: FINANCE_SIGNATURE,
+      },
+      fields: {
+        'body#language': { value: c.language, scorer: 'language', critical: true },
+        'body#facts': { value: c.invoices.map((i) => i.number), scorer: 'contains', critical: true },
+      },
+      tags: [`level-${c.level}`, c.language],
+    })),
+  );
+  const covers = suite(
+    'tender.draft_cover',
+    COVER_CASES.map((c) => ({
+      slug: c.slug,
+      input: { ...c, signature: COVER_SIGNATURE },
+      fields: {
+        'body#language': { value: c.customer.language, scorer: 'language', critical: true },
+        'body#facts': { value: [String(c.tender.pricedCount)], scorer: 'contains', critical: true },
+      },
+      tags: [c.tender.gapCount ? 'gaps' : 'no_gaps', c.customer.language],
+    })),
+  );
+  const rewrites = suite(
+    'knowledge.rewrite_query',
+    REWRITE_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        question: c.question,
+        language: c.language,
+        recentQuestions: c.recent,
+        knownCustomers: KNOWN_CUSTOMERS,
+      },
+      fields: {
+        mentionedCustomerId: { value: c.customerId, scorer: 'exact', critical: true },
+        'searchQuery#facts': { value: [c.mustContain], scorer: 'contains' },
+      },
+      tags: [c.language, c.customerId ? 'customer' : 'general'],
+    })),
+  );
+  const answers = suite(
+    'knowledge.answer',
+    ANSWER_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        question: c.question,
+        language: c.language,
+        chunks: c.chunks,
+        userRole: 'staff',
+        escalationContact: 'Faisal Rahman',
+      },
+      fields: {
+        grounded: { value: c.grounded, scorer: 'exact', critical: true },
+        citations: { value: c.expectedCitations, scorer: 'overlap' },
+        'answer#language': { value: c.language, scorer: 'language', critical: true },
+        ...(c.mustContain.length ? { 'answer#facts': { value: c.mustContain, scorer: 'contains' } } : {}),
+      },
+      tags: [c.grounded ? 'answerable' : 'unanswerable', c.language],
+    })),
+  );
+  const rules = suite(
+    'memory.propose_rule',
+    RULE_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        crewRoleKey: c.crewRoleKey,
+        promptKey: c.promptKey,
+        customerName: c.customerName,
+        corrections: c.corrections,
+      },
+      fields: {
+        propose: { value: c.propose, scorer: 'exact', critical: true },
+        ...(c.mustContain ? { 'instruction#facts': { value: [c.mustContain], scorer: 'contains' } } : {}),
+      },
+      tags: [c.propose ? 'propose' : 'no_rule'],
+    })),
+  );
+  return { reminders, covers, rewrites, answers, rules };
+}
+
+// The Tender Analyst (10-testing §4.3): mapping exact on every scored column, locations at 95% per batch.
+function tender() {
+  const mappings = suite(
+    'tender.map_columns',
+    MAPPING_CASES.map((c) => ({
+      slug: c.slug,
+      input: { sheets: c.sheets, customerName: c.customerName },
+      fields: {
+        sheet: { value: c.expected.sheet, scorer: 'exact', critical: true },
+        headerRow: { value: c.expected.headerRow, scorer: 'exact', critical: true },
+        'outputColumns.price': { value: c.expected.price, scorer: 'exact', critical: true },
+        ...Object.fromEntries(
+          c.expected.fields.flatMap((field, i) =>
+            field === null ? [] : [[`columns.${i}.field`, { value: field, scorer: 'exact', critical: true }]],
+          ),
+        ),
+      },
+      tags: [c.sheets.length > 1 ? 'multi_sheet' : 'one_sheet'],
+    })),
+  );
+  const batches = locationBatches();
+  suite(
+    'tender.normalize_locations',
+    batches.map((batch, b) => ({
+      slug: `batch-${b + 1}`,
+      input: { items: batch.map(({ expected: _e, ...item }) => item) },
+      fields: {
+        items: {
+          value: Object.fromEntries(batch.map((i) => [i.id, i.expected])),
+          scorer: 'mapping',
+          critical: true,
+        },
+      },
+      tags: [`${batch.length}_locations`],
+    })),
+  );
+  return { mappings, locations: batches.reduce((n, b) => n + b.length, 0) };
+}
+
 const c = classify();
 const l = link();
 const m = chief();
 const q = quotes();
 const sl = sales();
+const bo = backOffice();
+const td = tender();
 const share = Math.round((c.arabicOrMixed / c.total) * 1000) / 10;
 process.stdout.write(
   `message.classify: ${c.total} cases, ${c.arabicOrMixed} Arabic or mixed (${share}%, at least 15% required)\n` +
     `message.link_shipment: ${l} cases\n` +
     `chase.draft ${m.chases}, brief.write ${m.briefs}, brief.parse_owner_reply ${m.replies}, report.write_narrative ${m.narratives} cases\n` +
     `quote.extract_request ${q.requests}, quote.draft_reply ${q.replies}, quote.draft_question ${q.questions}, rates.draft_request ${q.rateRequests}, rates.parse_reply ${q.rateReplies} cases\n` +
-    `followup.draft ${sl.followups}, quote.classify_outcome ${sl.outcomes}, concierge.reply ${sl.concierge} cases\n`,
+    `followup.draft ${sl.followups}, quote.classify_outcome ${sl.outcomes}, concierge.reply ${sl.concierge} cases\n` +
+    `reminder.draft ${bo.reminders}, tender.draft_cover ${bo.covers}, knowledge.rewrite_query ${bo.rewrites}, knowledge.answer ${bo.answers}, memory.propose_rule ${bo.rules} cases\n` +
+    `tender.map_columns ${td.mappings} files, tender.normalize_locations ${td.locations} locations\n`,
 );

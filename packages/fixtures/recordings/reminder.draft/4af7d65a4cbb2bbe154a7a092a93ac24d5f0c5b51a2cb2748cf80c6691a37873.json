@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "4af7d65a4cbb2bbe154a7a092a93ac24d5f0c5b51a2cb2748cf80c6691a37873",
+  "inputPreview": "{\"contact\":{\"name\":\"Pradeep Shetty\"},\"customer\":{\"name\":\"Dune Pharma Distribution\"},\"invoices\":[{\"balance\":\"AED 6,840.00\",\"currency\":\"AED\",\"daysOverdue\":2,\"dueDate\":\"25 October 2026\",\"issueDate\":\"10 September 2026\",\"number\":\"KCS-INV-26222\"}],\"language\":\"en\",\"level\":1,\"staffSignature\":\"Reema Haddad\\n",
+  "response": {
+    "data": {
+      "subject": "Dune Pharma Distribution - Overdue Invoices",
+      "body": "Dear Pradeep Shetty,\n\nWe hope you are well. This is a polite note regarding invoice KCS-INV-26222 due on 25 October 2026, with a balance of AED 6,840.00 and 2 days overdue, which seems to have slipped through. The total overdue is AED 6,840.00.\n\nThe statement of account is attached.\n\nPlease arrange payment or let us know if something is unclear.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Dune Pharma Distribution - Overdue Invoices\",\n  \"body\": \"Dear Pradeep Shetty,\\n\\nWe hope you are well. This is a polite note regarding invoice KCS-INV-26222 due on 25 October 2026, with a balance of AED 6,840.00 and 2 days overdue, which seems to have slipped through. The total overdue is AED 6,840.00.\\n\\nThe statement of account is attached.\\n\\nPlease arrange payment or let us know if something is unclear.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 798,
+    "outputTokens": 156
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:41.944Z"
+}

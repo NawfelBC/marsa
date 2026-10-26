@@ -1,0 +1,38 @@
+{
+  "question": "How do I renew my residence visa?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-batha#0",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Batha border crossing checklist\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nRoad shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the UAE side)."
+    },
+    {
+      "chunkId": "sop-batha#1",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Before the truck leaves\n- Commercial invoice and packing list in Arabic or bilingual, stamped by the shipper.\n- Certificate of origin (GCC origin for duty exemption).\n- Saudi customs broker appointed and the FASAH declaration filed."
+    },
+    {
+      "chunkId": "sop-batha#2",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Timing\nPlan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier; bill it to the customer as WAITING."
+    },
+    {
+      "chunkId": "sop-do-release#0",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Delivery order release at Jebel Ali\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nThe carrier releases the delivery order (DO) when the original bill of lading is surrendered (or a telex release or seaway bill is confirmed) and the carrier's local charges are paid."
+    },
+    {
+      "chunkId": "sop-do-release#1",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Free time\nStandard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise. A DO extension is charged by the carrier per day after free time; bill it to the customer as DO."
+    },
+    {
+      "chunkId": "sop-do-release#2",
+      "sourceTitle": "Delivery order release at Jebel Ali",
+      "text": "Who does it\nOperations asks for the DO as soon as the arrival notice comes in, and books the truck only once the DO is in hand."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

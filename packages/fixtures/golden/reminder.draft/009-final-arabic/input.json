@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Oryx Industrial Equipment"
+  },
+  "contact": {
+    "name": null
+  },
+  "language": "ar",
+  "level": 3,
+  "invoices": [
+    {
+      "number": "KCS-INV-26020",
+      "issueDate": "1 أغسطس 2026",
+      "dueDate": "30 سبتمبر 2026",
+      "daysOverdue": 27,
+      "balance": "AED 33,500.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 33,500.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

@@ -1,0 +1,33 @@
+{
+  "question": "What do we need for Zenith laptops by air?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-hazardous-ksa#0",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Hazardous cargo to Saudi Arabia\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#1",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Documents\nEvery dangerous goods (DG) shipment to Saudi Arabia needs the shipper's DG declaration, the safety data sheet (MSDS) not older than 3 years, and the UN number and class on the commercial invoice and packing list."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#2",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Timing\nSend the DG declaration to the carrier at least 72 hours before the vessel cut-off. Road shipments through Batha need the DG approval number on the truck manifest."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#3",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Not accepted\nWe do not book class 1 (explosives) or class 7 (radioactive) cargo. Lithium batteries (UN3480, UN3481) are accepted by sea only when packed to the carrier's instructions; by air they go to a person for review."
+    },
+    {
+      "chunkId": "rule-zenith#0",
+      "sourceTitle": "Zenith Electronics: batteries",
+      "text": "Zenith Electronics\nLaptops and phones from Shenzhen contain lithium batteries: ask the shipper for the battery test summary (UN38.3) for every air shipment. Zenith wants quotes in USD."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

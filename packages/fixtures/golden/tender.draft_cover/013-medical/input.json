@@ -1,0 +1,19 @@
+{
+  "slug": "medical",
+  "customer": {
+    "name": "Emirates Medical Devices",
+    "contactName": "Dr. Huda Khalil",
+    "language": "en"
+  },
+  "tender": {
+    "name": "EMD 2027 freight tender",
+    "laneCount": 48,
+    "pricedCount": 42,
+    "gapCount": 6,
+    "validUntil": "31 December 2026",
+    "currency": "USD"
+  },
+  "assumptions": ["Legalised documents arranged by the shipper"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

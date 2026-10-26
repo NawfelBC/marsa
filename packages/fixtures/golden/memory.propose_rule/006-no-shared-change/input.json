@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": "Horizon Foods",
+  "corrections": [
+    {
+      "before": "Dear Daniel, our offer is below.",
+      "after": "Dear Daniel, our offer is below. Transit 22 days.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Rates valid until 31 October.",
+      "after": "Rates valid until 31 October, subject to space.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Kind regards, Faisal",
+      "after": "Best regards, Sara",
+      "changed": ["message.body"]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "a04db268b35936979b4ccfddf04414cda5cdf9aebed38abd260db4d41af9cd7a",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Option A: AED 6,692 all-in\",\"before\":\"Option A: AED 6,692\",\"changed\":[\"message.body\"]},{\"after\":\"Option B: AED 3,140 all-in\",\"before\":\"Option B: AED 3,140\",\"changed\":[\"message.body\"]},{\"after\":\"Total: AED 2,480 all-in\",\"before\":\"Total: AED 2,480\",\"changed\":[\"message.body\"]}",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Write all-in next to every price",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "All corrections consistently add the phrase 'all-in' next to the price amounts without altering the numerical values."
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Write all-in next to every price\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"All corrections consistently add the phrase 'all-in' next to the price amounts without altering the numerical values.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 843,
+    "outputTokens": 94
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:27.036Z"
+}

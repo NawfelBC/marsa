@@ -37,6 +37,18 @@ const runtime: AiRuntime = {
   spendCache: new SpendCache(0),
 };
 
+/**
+ * Suites sized otherwise by 10-testing §4.1 (5 tender files; 150 locations in 3 calls) or not sized there
+ * (B70: OCR 4 scans, rule proposals 10, query rewriting 12).
+ */
+const MINIMUM_CASES: Partial<Record<PromptKey, number>> = {
+  'tender.map_columns': 5,
+  'tender.normalize_locations': 3,
+  'document.ocr_text': 4,
+  'memory.propose_rule': 10,
+  'knowledge.rewrite_query': 12,
+};
+
 describe('eval runner', () => {
   it('every golden suite has cases with a recording for each, and meets its thresholds offline', async () => {
     const root = goldenRoot(recordings);
@@ -44,7 +56,7 @@ describe('eval runner', () => {
     expect(suites).toEqual(expect.arrayContaining(['message.classify', 'message.link_shipment']));
     for (const suite of suites as PromptKey[]) {
       const cases = loadGoldenSuite(root, suite);
-      expect(cases.length, suite).toBeGreaterThanOrEqual(13);
+      expect(cases.length, suite).toBeGreaterThanOrEqual(MINIMUM_CASES[suite] ?? 13);
       const system = asSystem(db);
       const runId = await evalsRepo.createEvalRun(system, {
         tenantId: null,

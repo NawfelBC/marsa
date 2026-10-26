@@ -1,0 +1,19 @@
+{
+  "slug": "small",
+  "customer": {
+    "name": "Corniche Cosmetics",
+    "contactName": "Layla Ibrahim",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Corniche Almaty air lanes",
+    "laneCount": 6,
+    "pricedCount": 5,
+    "gapCount": 1,
+    "validUntil": "15 December 2026",
+    "currency": "USD"
+  },
+  "assumptions": ["Dangerous goods (class 3) accepted with MSDS"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

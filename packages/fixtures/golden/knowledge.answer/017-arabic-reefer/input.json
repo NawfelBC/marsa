@@ -1,0 +1,38 @@
+{
+  "question": "ما هي درجة الحرارة للأغذية المجمدة في الحاوية المبردة؟",
+  "language": "ar",
+  "chunks": [
+    {
+      "chunkId": "sop-reefer-pti#0",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "Reefer pre-trip inspection\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nBefore a reefer container is loaded, the carrier's pre-trip inspection (PTI) report must show the set point, the ventilation setting and a passed test."
+    },
+    {
+      "chunkId": "sop-reefer-pti#1",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "Set points\nFrozen food is carried at -18 °C. Chilled fruit and vegetables at +2 to +4 °C unless the customer's rule says otherwise. Never accept a container whose PTI is older than 48 hours."
+    },
+    {
+      "chunkId": "sop-reefer-pti#2",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "On arrival\nDownload the temperature log within 24 hours of discharge and send it to the consignee if they ask."
+    },
+    {
+      "chunkId": "sop-batha#0",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Batha border crossing checklist\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nRoad shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the UAE side)."
+    },
+    {
+      "chunkId": "sop-batha#1",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Before the truck leaves\n- Commercial invoice and packing list in Arabic or bilingual, stamped by the shipper.\n- Certificate of origin (GCC origin for duty exemption).\n- Saudi customs broker appointed and the FASAH declaration filed."
+    },
+    {
+      "chunkId": "sop-batha#2",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Timing\nPlan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier; bill it to the customer as WAITING."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

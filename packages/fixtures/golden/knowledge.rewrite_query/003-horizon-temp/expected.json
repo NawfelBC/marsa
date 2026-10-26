@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "mentionedCustomerId": {
+      "value": "org-horizon",
+      "scorer": "exact",
+      "critical": true
+    },
+    "searchQuery#facts": {
+      "value": ["temperature"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["en", "customer"]
+}

@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 3,
+  "key": "12cd9f0a5fee49771a2973d2b7876afd391172b09ab3a02e4bebee0645dd003f",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Dear Daniel, our offer is below. Transit 22 days.\",\"before\":\"Dear Daniel, our offer is below.\",\"changed\":[\"message.body\"]},{\"after\":\"Rates valid until 31 October, subject to space.\",\"before\":\"Rates valid until 31 October.\",\"changed\":[\"message.body\"]},{\"after\":\"Best regards,",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 0,
+      "notes": "The corrections do not share one clear habit as each change addresses a completely different aspect (adding transit time, adding space subject, changing sign-off name)."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 0,\n  \"notes\": \"The corrections do not share one clear habit as each change addresses a completely different aspect (adding transit time, adding space subject, changing sign-off name).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 907,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:44:37.389Z"
+}

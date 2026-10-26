@@ -1,0 +1,34 @@
+{
+  "sheets": [
+    {
+      "name": "Instructions",
+      "rows": [
+        ["Please fill in the yellow columns on the Lanes sheet."],
+        ["Prices all-in, excluding duties. Deadline 15 November."]
+      ]
+    },
+    {
+      "name": "Lanes",
+      "rows": [
+        [
+          "#",
+          "Origin Country",
+          "Origin City",
+          "Destination Country",
+          "Destination City",
+          "Mode",
+          "Equipment",
+          "Volume",
+          "Unit",
+          "Freight rate",
+          "Currency",
+          "T/T"
+        ],
+        ["1", "Japan", "Yokohama", "UAE", "Jebel Ali", "Sea", "40HC", "24", "containers", "", "USD", ""],
+        ["2", "Germany", "Hamburg", "UAE", "Jebel Ali", "Sea", "20GP", "10", "containers", "", "USD", ""],
+        ["3", "China", "Shenzhen", "UAE", "Dubai", "Air", "", "1500", "kg", "", "USD", ""]
+      ]
+    }
+  ],
+  "customerName": "Crescent Auto Parts"
+}

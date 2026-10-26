@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "9eb79dd71a58994b2df657a4b2cdb58818a46ebc54e976d1adc3cf9786e36d38",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"ar\",\"question\":\"هل نكتب للفجر بالعربي؟\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "language preference communication Al Fajr Building Materials Arabic",
+      "searchQueryAr": "لغة التواصل المفضلة مواد البناء الفجر العربية",
+      "mentionedCustomerId": "org-al-fajr",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"language preference communication Al Fajr Building Materials Arabic\",\n  \"searchQueryAr\": \"لغة التواصل المفضلة مواد البناء الفجر العربية\",\n  \"mentionedCustomerId\": \"org-al-fajr\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 638,
+    "outputTokens": 62
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:06.876Z"
+}

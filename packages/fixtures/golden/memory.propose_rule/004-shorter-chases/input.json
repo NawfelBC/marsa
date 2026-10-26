@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "shipment_controller",
+  "promptKey": "chase.draft",
+  "customerName": null,
+  "corrections": [
+    {
+      "before": "Dear Ms. Chen, we hope you are well. We kindly remind you that we are still waiting for the commercial invoice for KCS-10318. We would be grateful if you could send it.",
+      "after": "Dear Ms. Chen, please send the commercial invoice for KCS-10318 by Thursday.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Dear Mr. Patel, we hope this email finds you well. We are still missing the packing list for KCS-10322 and would appreciate it.",
+      "after": "Dear Mr. Patel, please send the packing list for KCS-10322 by Wednesday.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Dear Ms. Silva, we hope you are doing well. Kindly note that the certificate of origin for KCS-10330 is still outstanding.",
+      "after": "Dear Ms. Silva, please send the certificate of origin for KCS-10330 by Friday.",
+      "changed": ["message.body"]
+    }
+  ]
+}

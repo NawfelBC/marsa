@@ -1,0 +1,711 @@
+{
+  "items": [
+    {
+      "id": "loc-48",
+      "text": "Shenzhen",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNSZX",
+          "name": "Shenzhen",
+          "country": "CN"
+        },
+        {
+          "code": "CNSHK",
+          "name": "Shekou",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-49",
+      "text": "canton",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNCAN",
+          "name": "Guangzhou",
+          "country": "CN"
+        },
+        {
+          "code": "EGCAI",
+          "name": "Cairo",
+          "country": "EG"
+        }
+      ]
+    },
+    {
+      "id": "loc-50",
+      "text": "Qigndao",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNTAO",
+          "name": "Qingdao",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-51",
+      "text": "Port of Tianjin",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNTSN",
+          "name": "Tianjin",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-52",
+      "text": "Xiamen, China",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNXMN",
+          "name": "Xiamen",
+          "country": "CN"
+        },
+        {
+          "code": "CNTSN",
+          "name": "Tianjin",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-53",
+      "text": "Dalian",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNDLC",
+          "name": "Dalian",
+          "country": "CN"
+        },
+        {
+          "code": "BDDAC",
+          "name": "Dhaka",
+          "country": "BD"
+        },
+        {
+          "code": "TZDAR",
+          "name": "Dar es Salaam",
+          "country": "TZ"
+        }
+      ]
+    },
+    {
+      "id": "loc-54",
+      "text": "FUZHOU",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNFOC",
+          "name": "Fuzhou",
+          "country": "CN"
+        },
+        {
+          "code": "CNCAN",
+          "name": "Guangzhou",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-55",
+      "text": "Bejiing",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNPEK",
+          "name": "Beijing",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-56",
+      "text": "Chengdu Airport",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNCTU",
+          "name": "Chengdu",
+          "country": "CN"
+        },
+        {
+          "code": "INMAA",
+          "name": "Chennai",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-57",
+      "text": "Zhangjiagang, China",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNZGZ",
+          "name": "Zhangjiagang",
+          "country": "CN"
+        },
+        {
+          "code": "CNTSN",
+          "name": "Tianjin",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-58",
+      "text": "Hong Kong",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "HKHKG",
+          "name": "Hong Kong",
+          "country": "HK"
+        },
+        {
+          "code": "VNHPH",
+          "name": "Haiphong",
+          "country": "VN"
+        }
+      ]
+    },
+    {
+      "id": "loc-59",
+      "text": "KAOHSIUNG",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "TWKHH",
+          "name": "Kaohsiung",
+          "country": "TW"
+        }
+      ]
+    },
+    {
+      "id": "loc-60",
+      "text": "Tapiei",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "TWTPE",
+          "name": "Taipei",
+          "country": "TW"
+        },
+        {
+          "code": "CNTAO",
+          "name": "Qingdao",
+          "country": "CN"
+        },
+        {
+          "code": "UZTAS",
+          "name": "Tashkent",
+          "country": "UZ"
+        }
+      ]
+    },
+    {
+      "id": "loc-61",
+      "text": "Port of Busan",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "KRPUS",
+          "name": "Busan",
+          "country": "KR"
+        }
+      ]
+    },
+    {
+      "id": "loc-62",
+      "text": "Incheon, KR",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "KRICN",
+          "name": "Incheon",
+          "country": "KR"
+        }
+      ]
+    },
+    {
+      "id": "loc-63",
+      "text": "Tokyo",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "JPTYO",
+          "name": "Tokyo",
+          "country": "JP"
+        }
+      ]
+    },
+    {
+      "id": "loc-64",
+      "text": "YOKOHAMA",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "JPYOK",
+          "name": "Yokohama",
+          "country": "JP"
+        }
+      ]
+    },
+    {
+      "id": "loc-65",
+      "text": "Port Klang, MY",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "MYPKG",
+          "name": "Port Klang",
+          "country": "MY"
+        }
+      ]
+    },
+    {
+      "id": "loc-66",
+      "text": "Kuala Lumpur",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "MYKUL",
+          "name": "Kuala Lumpur",
+          "country": "MY"
+        }
+      ]
+    },
+    {
+      "id": "loc-67",
+      "text": "TANJUNG PELEPAS",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "MYTPP",
+          "name": "Tanjung Pelepas",
+          "country": "MY"
+        },
+        {
+          "code": "IDJKT",
+          "name": "Jakarta",
+          "country": "ID"
+        }
+      ]
+    },
+    {
+      "id": "loc-68",
+      "text": "Laem hCabang",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "THLCH",
+          "name": "Laem Chabang",
+          "country": "TH"
+        }
+      ]
+    },
+    {
+      "id": "loc-69",
+      "text": "Port of Bangkok",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "THBKK",
+          "name": "Bangkok",
+          "country": "TH"
+        },
+        {
+          "code": "INBLR",
+          "name": "Bangalore",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-70",
+      "text": "Ho Chi Minh City, VN",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "VNSGN",
+          "name": "Ho Chi Minh City",
+          "country": "VN"
+        }
+      ]
+    },
+    {
+      "id": "loc-71",
+      "text": "Haiphong",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "VNHPH",
+          "name": "Haiphong",
+          "country": "VN"
+        },
+        {
+          "code": "HKHKG",
+          "name": "Hong Kong",
+          "country": "HK"
+        }
+      ]
+    },
+    {
+      "id": "loc-72",
+      "text": "HANOI",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "VNHAN",
+          "name": "Hanoi",
+          "country": "VN"
+        },
+        {
+          "code": "DEHAM",
+          "name": "Hamburg",
+          "country": "DE"
+        }
+      ]
+    },
+    {
+      "id": "loc-73",
+      "text": "Jaakrta",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "IDJKT",
+          "name": "Jakarta",
+          "country": "ID"
+        }
+      ]
+    },
+    {
+      "id": "loc-74",
+      "text": "Port of Surabaya",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "IDSUB",
+          "name": "Surabaya",
+          "country": "ID"
+        }
+      ]
+    },
+    {
+      "id": "loc-75",
+      "text": "Manila, PH",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "PHMNL",
+          "name": "Manila",
+          "country": "PH"
+        },
+        {
+          "code": "MXZLO",
+          "name": "Manzanillo",
+          "country": "MX"
+        },
+        {
+          "code": "BHBAH",
+          "name": "Bahrain",
+          "country": "BH"
+        }
+      ]
+    },
+    {
+      "id": "loc-76",
+      "text": "Hamburg",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "DEHAM",
+          "name": "Hamburg",
+          "country": "DE"
+        },
+        {
+          "code": "QAHMD",
+          "name": "Hamad Port",
+          "country": "QA"
+        }
+      ]
+    },
+    {
+      "id": "loc-77",
+      "text": "bremen",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "DEBRV",
+          "name": "Bremerhaven",
+          "country": "DE"
+        },
+        {
+          "code": "BEBRU",
+          "name": "Brussels",
+          "country": "BE"
+        }
+      ]
+    },
+    {
+      "id": "loc-78",
+      "text": "Fraknfurt",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "DEFRA",
+          "name": "Frankfurt",
+          "country": "DE"
+        }
+      ]
+    },
+    {
+      "id": "loc-79",
+      "text": "Munich Airport",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "DEMUC",
+          "name": "Munich",
+          "country": "DE"
+        },
+        {
+          "code": "INMUN",
+          "name": "Mundra",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-80",
+      "text": "Rotterdam, Netherlands",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "NLRTM",
+          "name": "Rotterdam",
+          "country": "NL"
+        },
+        {
+          "code": "NLAMS",
+          "name": "Amsterdam",
+          "country": "NL"
+        }
+      ]
+    },
+    {
+      "id": "loc-81",
+      "text": "Amsterdam",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "NLAMS",
+          "name": "Amsterdam",
+          "country": "NL"
+        },
+        {
+          "code": "NLRTM",
+          "name": "Rotterdam",
+          "country": "NL"
+        }
+      ]
+    },
+    {
+      "id": "loc-82",
+      "text": "antwerpen",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "BEANR",
+          "name": "Antwerp",
+          "country": "BE"
+        }
+      ]
+    },
+    {
+      "id": "loc-83",
+      "text": "Brussels",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "BEBRU",
+          "name": "Brussels",
+          "country": "BE"
+        }
+      ]
+    },
+    {
+      "id": "loc-84",
+      "text": "Port of Le Havre",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "FRLEH",
+          "name": "Le Havre",
+          "country": "FR"
+        }
+      ]
+    },
+    {
+      "id": "loc-85",
+      "text": "Fos-sur-Mer, France",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "FRFOS",
+          "name": "Fos-sur-Mer",
+          "country": "FR"
+        }
+      ]
+    },
+    {
+      "id": "loc-86",
+      "text": "Paris Charles de Gaulle",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "FRCDG",
+          "name": "Paris Charles de Gaulle",
+          "country": "FR"
+        }
+      ]
+    },
+    {
+      "id": "loc-87",
+      "text": "FELIXSTOWE",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "GBFXT",
+          "name": "Felixstowe",
+          "country": "GB"
+        }
+      ]
+    },
+    {
+      "id": "loc-88",
+      "text": "Soutahmpton",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "GBSOU",
+          "name": "Southampton",
+          "country": "GB"
+        }
+      ]
+    },
+    {
+      "id": "loc-89",
+      "text": "Port of London Gateway",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "GBLGP",
+          "name": "London Gateway",
+          "country": "GB"
+        },
+        {
+          "code": "GBLHR",
+          "name": "London Heathrow",
+          "country": "GB"
+        }
+      ]
+    },
+    {
+      "id": "loc-90",
+      "text": "London Heathrow, UK",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "GBLHR",
+          "name": "London Heathrow",
+          "country": "GB"
+        },
+        {
+          "code": "GBLGP",
+          "name": "London Gateway",
+          "country": "GB"
+        }
+      ]
+    },
+    {
+      "id": "loc-91",
+      "text": "Genoa",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "ITGOA",
+          "name": "Genoa",
+          "country": "IT"
+        }
+      ]
+    },
+    {
+      "id": "loc-92",
+      "text": "LA SPEZIA",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "ITSPE",
+          "name": "La Spezia",
+          "country": "IT"
+        },
+        {
+          "code": "USLAX",
+          "name": "Los Angeles",
+          "country": "US"
+        }
+      ]
+    },
+    {
+      "id": "loc-93",
+      "text": "Milan aMlpensa",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "ITMXP",
+          "name": "Milan Malpensa",
+          "country": "IT"
+        }
+      ]
+    },
+    {
+      "id": "loc-94",
+      "text": "Port of Valencia",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "ESVLC",
+          "name": "Valencia",
+          "country": "ES"
+        }
+      ]
+    },
+    {
+      "id": "loc-144",
+      "text": "Various",
+      "countryHint": null,
+      "candidates": []
+    },
+    {
+      "id": "loc-145",
+      "text": "Head office",
+      "countryHint": null,
+      "candidates": []
+    },
+    {
+      "id": "loc-146",
+      "text": "Zone B",
+      "countryHint": null,
+      "candidates": []
+    }
+  ]
+}

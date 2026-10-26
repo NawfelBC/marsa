@@ -1,0 +1,47 @@
+{
+  "customer": {
+    "name": "Lulu Garment Factory"
+  },
+  "contact": {
+    "name": "Sami Nasser"
+  },
+  "language": "en",
+  "level": 2,
+  "invoices": [
+    {
+      "number": "KCS-INV-26061",
+      "issueDate": "1 August 2026",
+      "dueDate": "31 August 2026",
+      "daysOverdue": 57,
+      "balance": "AED 1,200.00",
+      "currency": "AED"
+    },
+    {
+      "number": "KCS-INV-26072",
+      "issueDate": "10 August 2026",
+      "dueDate": "9 September 2026",
+      "daysOverdue": 48,
+      "balance": "AED 2,300.00",
+      "currency": "AED"
+    },
+    {
+      "number": "KCS-INV-26083",
+      "issueDate": "20 August 2026",
+      "dueDate": "19 September 2026",
+      "daysOverdue": 38,
+      "balance": "AED 3,400.00",
+      "currency": "AED"
+    },
+    {
+      "number": "KCS-INV-26094",
+      "issueDate": "30 August 2026",
+      "dueDate": "29 September 2026",
+      "daysOverdue": 28,
+      "balance": "AED 4,500.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 11,400.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

@@ -51,7 +51,8 @@
     "./collections": "./src/collections.ts",
     "./knowledge": "./src/knowledge.ts",
     "./tender": "./src/tender.ts",
-    "./memory": "./src/memory.ts"
+    "./memory": "./src/memory.ts",
+    "./locodes": "./src/locodes.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

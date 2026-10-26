@@ -1,0 +1,84 @@
+{
+  "promptKey": "tender.map_columns",
+  "promptVersion": 1,
+  "key": "97416997bae9d79ccbb7732bac854b979359c1a89075cf1d2aec42bbd64c5c58",
+  "inputPreview": "{\"customerName\":\"Al Fajr Building Materials\",\"sheets\":[{\"name\":\"Sea FCL\",\"rows\":[[\"Al Fajr Building Materials — Sea freight tender 2027\",\"\",\"\",\"\",\"\",\"\",\"\",\"\"],[\"Lane No\",\"POL\",\"POD\",\"Container\",\"Annual Volume (TEU)\",\"Rate USD/container\",\"Transit time (days)\",\"Remarks\"],[\"1\",\"Shanghai\",\"Jebel Ali\",\"4",
+  "response": {
+    "data": {
+      "sheet": "Sea FCL",
+      "headerRow": 1,
+      "dataStartRow": 2,
+      "columns": [
+        {
+          "index": 0,
+          "header": "Lane No",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 1,
+          "header": "POL",
+          "field": "origin",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 2,
+          "header": "POD",
+          "field": "destination",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 3,
+          "header": "Container",
+          "field": "equipment",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 4,
+          "header": "Annual Volume (TEU)",
+          "field": "volume",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 5,
+          "header": "Rate USD/container",
+          "field": "price_to_fill",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 6,
+          "header": "Transit time (days)",
+          "field": "transit_to_fill",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 7,
+          "header": "Remarks",
+          "field": "remarks",
+          "band": null,
+          "confidence": 0.95
+        }
+      ],
+      "outputColumns": {
+        "price": 5,
+        "transit": 6
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"sheet\": \"Sea FCL\",\n  \"headerRow\": 1,\n  \"dataStartRow\": 2,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Lane No\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 1,\n      \"header\": \"POL\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"POD\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Container\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 4,\n      \"header\": \"Annual Volume (TEU)\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Rate USD/container\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Transit time (days)\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Remarks\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 5,\n    \"transit\": 6\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1106,
+    "outputTokens": 467,
+    "thinkingTokens": 374
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:50:54.671Z"
+}

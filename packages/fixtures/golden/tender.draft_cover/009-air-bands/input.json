@@ -1,0 +1,19 @@
+{
+  "slug": "air-bands",
+  "customer": {
+    "name": "Dune Pharma Distribution",
+    "contactName": "Pradeep Shetty",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Dune Pharma air tender 2027",
+    "laneCount": 75,
+    "pricedCount": 66,
+    "gapCount": 9,
+    "validUntil": "31 March 2027",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates per kg by weight band", "Cold chain not included"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

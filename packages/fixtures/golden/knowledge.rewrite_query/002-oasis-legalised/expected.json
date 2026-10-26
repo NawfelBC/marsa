@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "mentionedCustomerId": {
+      "value": "org-oasis",
+      "scorer": "exact",
+      "critical": true
+    },
+    "searchQuery#facts": {
+      "value": ["legali"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["en", "customer"]
+}

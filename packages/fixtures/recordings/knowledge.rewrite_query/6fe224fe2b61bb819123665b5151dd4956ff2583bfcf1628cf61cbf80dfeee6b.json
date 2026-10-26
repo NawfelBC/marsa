@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "6fe224fe2b61bb819123665b5151dd4956ff2583bfcf1628cf61cbf80dfeee6b",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"What temperature for Horizon frozen meat?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "frozen meat temperature requirements Horizon Foods",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "org-horizon",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"frozen meat temperature requirements Horizon Foods\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"org-horizon\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 636,
+    "outputTokens": 43
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:01.161Z"
+}

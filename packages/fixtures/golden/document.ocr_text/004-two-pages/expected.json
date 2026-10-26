@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "pages#facts": { "value": ["Batha", "free time"], "scorer": "contains", "critical": true },
+    "pages.0.language": { "value": "en", "scorer": "exact", "critical": true }
+  },
+  "tags": ["en", "multi_page"]
+}

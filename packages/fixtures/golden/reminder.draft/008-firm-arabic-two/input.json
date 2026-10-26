@@ -1,0 +1,31 @@
+{
+  "customer": {
+    "name": "Arabian Building Supplies"
+  },
+  "contact": {
+    "name": "السيد طارق"
+  },
+  "language": "ar",
+  "level": 2,
+  "invoices": [
+    {
+      "number": "KCS-INV-26099",
+      "issueDate": "20 أغسطس 2026",
+      "dueDate": "15 أكتوبر 2026",
+      "daysOverdue": 12,
+      "balance": "AED 9,800.00",
+      "currency": "AED"
+    },
+    {
+      "number": "KCS-INV-26121",
+      "issueDate": "25 أغسطس 2026",
+      "dueDate": "20 أكتوبر 2026",
+      "daysOverdue": 7,
+      "balance": "AED 6,200.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 16,000.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "a1b131daea7d403336158aa8856c9e0049531f60d42324b32766fd29dd644020",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-do-release#0\",\"sourceTitle\":\"Delivery order release at Jebel Ali\",\"text\":\"Delivery order release at Jebel Ali Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority. The carrier releases the delivery order (DO) when the origi",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Standard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise.",
+      "citations": ["sop-do-release#1"],
+      "followUpQuestion": "How should demurrage and detention charges be billed to the customer?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Standard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise.\",\n  \"citations\": [\n    \"sop-do-release#1\"\n  ],\n  \"followUpQuestion\": \"How should demurrage and detention charges be billed to the customer?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1130,
+    "outputTokens": 86,
+    "thinkingTokens": 182
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:54.766Z"
+}

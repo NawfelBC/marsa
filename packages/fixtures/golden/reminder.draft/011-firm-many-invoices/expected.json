@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["KCS-INV-26061", "KCS-INV-26072", "KCS-INV-26083", "KCS-INV-26094"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["level-2", "en"]
+}

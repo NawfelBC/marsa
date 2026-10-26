@@ -9,7 +9,11 @@ export type ScorerName =
   /** Drafts (10-testing §4.3): the text is in the expected language ("en" or "ar"). */
   | 'language'
   /** Drafts: every expected snippet appears in the text (references, documents, the ask). */
-  | 'contains';
+  | 'contains'
+  /** Passes when the lists share at least one item (an answer cites a correct source). */
+  | 'overlap'
+  /** Expected `{ id: code }` against actual `[{ id, code }]`: passes at 95% of ids right (10-testing §4.3). */
+  | 'mapping';
 
 export interface FieldExpectation {
   value: unknown;
@@ -144,6 +148,24 @@ export function scoreField(field: string, expectation: FieldExpectation, actual:
       const text = squash(textOf(actual));
       const found = wanted.filter((w) => text.includes(squash(w))).length;
       return result(found === wanted.length, wanted.length ? found / wanted.length : 1);
+    }
+    case 'mapping': {
+      const wanted = (expectation.value ?? {}) as Record<string, unknown>;
+      const got = new Map(
+        (Array.isArray(actual) ? actual : []).map((a) => {
+          const item = a as { id?: unknown; code?: unknown };
+          return [String(item.id), item.code ?? null] as const;
+        }),
+      );
+      const ids = Object.keys(wanted);
+      const right = ids.filter((id) => (got.get(id) ?? null) === (wanted[id] ?? null)).length;
+      const score = ids.length ? right / ids.length : 1;
+      return result(score >= 0.95, score);
+    }
+    case 'overlap': {
+      const wanted = new Set((Array.isArray(expectation.value) ? expectation.value : []).map(normalizeId));
+      const got = (Array.isArray(actual) ? actual : []).map(normalizeId);
+      return result(wanted.size === 0 ? got.length === 0 : got.some((g) => wanted.has(g)));
     }
     case 'setMatch': {
       const m = setMatch(

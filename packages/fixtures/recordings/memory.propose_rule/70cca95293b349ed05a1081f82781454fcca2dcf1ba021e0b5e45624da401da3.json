@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "70cca95293b349ed05a1081f82781454fcca2dcf1ba021e0b5e45624da401da3",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Option B: AED 5,816 via Doha\\nOption A: AED 6,692 direct\",\"before\":\"Option A: AED 6,692 direct\\nOption B: AED 5,816 via Doha\",\"changed\":[\"options.id\",\"options.label\"]},{\"after\":\"Option B: AED 3,700 via Doha\\nOption A: AED 4,100 direct\",\"before\":\"Option A: AED 4,100 direct\\n",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Put the cheapest option first for Al Majid Trading",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": null
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Put the cheapest option first for Al Majid Trading\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 950,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:19.529Z"
+}

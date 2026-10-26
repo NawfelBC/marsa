@@ -1,3 +1,13 @@
+import {
+  checkKnowledgeAnswer,
+  checkKnowledgeQuery,
+  checkLocations,
+  checkOcr,
+  checkReminderDraft,
+  checkRuleProposal,
+  checkTenderCover,
+  checkTenderMapping,
+} from './back-office-checks';
 import { checkBriefDraft, checkChaseDraft, checkOwnerReply, checkReportNarrative } from './chief-checks';
 import { checkCorrectionDraft, checkExtraction, checkIdentification } from './document-checks';
 import { quoteFound, valueInQuote } from './evidence';
@@ -121,6 +131,32 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
   'concierge.reply': (data, input) => {
     const checked = checkConciergeReply(data, input);
     return checked.ok ? { ok: true, data: checked.data, confidence: checked.data.confidence } : checked;
+  },
+  'reminder.draft': (data, input) => {
+    const checked = checkReminderDraft(data, input);
+    return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;
+  },
+  'tender.map_columns': (data, input) => checkTenderMapping(data, input),
+  'tender.normalize_locations': (data, input) => ({ ok: true, ...checkLocations(data, input) }),
+  'tender.draft_cover': (data, input) => {
+    const checked = checkTenderCover(data, input);
+    return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;
+  },
+  'knowledge.rewrite_query': (data, input) => ({
+    ok: true,
+    data: checkKnowledgeQuery(data, input),
+    confidence: 1,
+  }),
+  'knowledge.answer': (data, input) => {
+    const checked = checkKnowledgeAnswer(data, input);
+    return checked.ok
+      ? { ok: true, data: checked.data, confidence: checked.data.grounded ? 1 : 0.5 }
+      : checked;
+  },
+  'memory.propose_rule': (data, input) => ({ ok: true, data: checkRuleProposal(data, input), confidence: 1 }),
+  'document.ocr_text': (data, input) => {
+    const checked = checkOcr(data, input);
+    return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;
   },
 };
 

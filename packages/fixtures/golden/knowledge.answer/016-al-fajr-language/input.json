@@ -1,0 +1,18 @@
+{
+  "question": "Which language do we use with Al Fajr?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "rule-al-majid#0",
+      "sourceTitle": "Al Majid Trading: how they like quotes",
+      "text": "Al Majid Trading\nAddress the purchasing contact as \"Mr. Hassan\". Quotes are signed by Faisal Rahman. Al Majid usually picks the cheapest option, so list it first. Their margin floor is 10%: anything lower needs a manager."
+    },
+    {
+      "chunkId": "rule-al-fajr#0",
+      "sourceTitle": "Al Fajr Building Materials: correspondence and tiles",
+      "text": "Al Fajr Building Materials\nWrite to Al Fajr in Arabic. Ceramic tiles are heavy: a 20' container takes at most 24 tonnes of tiles; book 20' containers, not 40'."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

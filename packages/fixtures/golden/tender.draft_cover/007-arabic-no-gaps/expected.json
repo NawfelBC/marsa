@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["30"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["no_gaps", "ar"]
+}

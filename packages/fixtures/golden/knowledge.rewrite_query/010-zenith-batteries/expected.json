@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "mentionedCustomerId": {
+      "value": "org-zenith",
+      "scorer": "exact",
+      "critical": true
+    },
+    "searchQuery#facts": {
+      "value": ["batter"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["en", "customer"]
+}

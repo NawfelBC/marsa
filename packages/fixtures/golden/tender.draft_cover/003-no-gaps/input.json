@@ -1,0 +1,19 @@
+{
+  "slug": "no-gaps",
+  "customer": {
+    "name": "Zenith Electronics",
+    "contactName": "Li Wei",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Zenith air freight RFQ Q1",
+    "laneCount": 40,
+    "pricedCount": 40,
+    "gapCount": 0,
+    "validUntil": "31 March 2027",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

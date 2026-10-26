@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "propose": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["no_rule"]
+}

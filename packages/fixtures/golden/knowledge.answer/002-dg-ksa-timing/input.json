@@ -1,0 +1,43 @@
+{
+  "question": "How early must the DG declaration reach the carrier?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-hazardous-ksa#0",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Hazardous cargo to Saudi Arabia\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#1",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Documents\nEvery dangerous goods (DG) shipment to Saudi Arabia needs the shipper's DG declaration, the safety data sheet (MSDS) not older than 3 years, and the UN number and class on the commercial invoice and packing list."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#2",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Timing\nSend the DG declaration to the carrier at least 72 hours before the vessel cut-off. Road shipments through Batha need the DG approval number on the truck manifest."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#3",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Not accepted\nWe do not book class 1 (explosives) or class 7 (radioactive) cargo. Lithium batteries (UN3480, UN3481) are accepted by sea only when packed to the carrier's instructions; by air they go to a person for review."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#0",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Air export documents from DXB\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nAn air export from Dubai needs the commercial invoice, the packing list, the shipper's letter of instruction and the export declaration filed by our customs broker."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#1",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Cut-off\nCargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. Dangerous goods need 24 hours and the shipper's DG declaration signed by a trained person."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#2",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Charges\nOrigin handling and documents at DXB are AED 350 per shipment (see Settings › Local charges)."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

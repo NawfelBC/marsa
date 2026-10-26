@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "aa11805aadec3f38077cb477a78bc29ec4fd8c4ae1269e7ea24c62e7cf554f9b",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-do-release#0\",\"sourceTitle\":\"Delivery order release at Jebel Ali\",\"text\":\"Delivery order release at Jebel Ali Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority. The carrier releases the delivery order (DO) when the origi",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Cargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. If the shipment contains dangerous goods, it must reach the terminal 24 hours before cut-off and include a shipper's DG declaration signed by a trained person.",
+      "citations": ["sop-air-export-dxb#1"],
+      "followUpQuestion": "What documents are needed for an air export shipment from DXB?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Cargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. If the shipment contains dangerous goods, it must reach the terminal 24 hours before cut-off and include a shipper's DG declaration signed by a trained person.\",\n  \"citations\": [\n    \"sop-air-export-dxb#1\"\n  ],\n  \"followUpQuestion\": \"What documents are needed for an air export shipment from DXB?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1098,
+    "outputTokens": 115,
+    "thinkingTokens": 192
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:05.846Z"
+}

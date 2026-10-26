@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": null,
+  "corrections": [
+    {
+      "before": "Road freight Jebel Ali to Riyadh, 3 days.",
+      "after": "Road freight Jebel Ali to Riyadh, 3 days, plus 1–2 days for Batha border clearance.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Truck to Dammam, transit 2 days.",
+      "after": "Truck to Dammam, transit 2 days, plus 1–2 days for Batha border clearance.",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Jebel Ali to Jeddah by road, 4 days.",
+      "after": "Jebel Ali to Jeddah by road, 4 days, plus 1–2 days for Batha border clearance.",
+      "changed": ["message.body"]
+    }
+  ]
+}

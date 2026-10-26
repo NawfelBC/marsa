@@ -1,0 +1,77 @@
+{
+  "promptKey": "tender.map_columns",
+  "promptVersion": 1,
+  "key": "8b9402a5d802126e6251956d89900747ad09b6b151ff2609535f9cb5b0f6235b",
+  "inputPreview": "{\"customerName\":\"Arabian Building Supplies\",\"sheets\":[{\"name\":\"Road\",\"rows\":[[\"ABS Logistics Procurement\",\"\",\"\",\"\",\"\",\"\",\"\"],[\"\",\"\",\"\",\"\",\"\",\"\",\"\"],[\"From (City)\",\"To (City)\",\"Truck type\",\"Trips per month\",\"Price per trip (AED)\",\"Validity\",\"Notes\"],[\"Jebel Ali\",\"Riyadh\",\"Flatbed 40ft\",\"12\",\"\",\"\",\"Ba",
+  "response": {
+    "data": {
+      "sheet": "Road",
+      "headerRow": 2,
+      "dataStartRow": 3,
+      "columns": [
+        {
+          "index": 0,
+          "header": "From (City)",
+          "field": "origin",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 1,
+          "header": "To (City)",
+          "field": "destination",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 2,
+          "header": "Truck type",
+          "field": "equipment",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 3,
+          "header": "Trips per month",
+          "field": "volume",
+          "band": null,
+          "confidence": 0.92
+        },
+        {
+          "index": 4,
+          "header": "Price per trip (AED)",
+          "field": "price_to_fill",
+          "band": null,
+          "confidence": 0.98
+        },
+        {
+          "index": 5,
+          "header": "Validity",
+          "field": "validity",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 6,
+          "header": "Notes",
+          "field": "remarks",
+          "band": null,
+          "confidence": 0.95
+        }
+      ],
+      "outputColumns": {
+        "price": 4,
+        "transit": null
+      },
+      "notes": "Currency (AED) is specified directly in the price column header."
+    },
+    "rawText": "{\n  \"sheet\": \"Road\",\n  \"headerRow\": 2,\n  \"dataStartRow\": 3,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"From (City)\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"To (City)\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Truck type\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Trips per month\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.92\n    },\n    {\n      \"index\": 4,\n      \"header\": \"Price per trip (AED)\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Validity\",\n      \"field\": \"validity\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Notes\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 4,\n    \"transit\": null\n  },\n  \"notes\": \"Currency (AED) is specified directly in the price column header.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1093,
+    "outputTokens": 428,
+    "thinkingTokens": 373
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:51:09.992Z"
+}

@@ -1,0 +1,19 @@
+{
+  "slug": "al-fajr-arabic",
+  "customer": {
+    "name": "Al Fajr Building Materials",
+    "contactName": "السيد سعيد",
+    "language": "ar"
+  },
+  "tender": {
+    "name": "مناقصة الفجر للشحن البحري 2027",
+    "laneCount": 150,
+    "pricedCount": 138,
+    "gapCount": 12,
+    "validUntil": "31 ديسمبر 2026",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

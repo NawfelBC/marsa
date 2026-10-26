@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 1,
+  "key": "5c04aef6f18a29e91ff694f3adb6b84d414915b6b4d8de7ec33070745773624d",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Dear Ms. Chen, please send the commercial invoice for KCS-10318 by Thursday.\",\"before\":\"Dear Ms. Chen, we hope you are well. We kindly remind you that we are still waiting for the commercial invoice for KCS-10318. We would be grateful if you could send it.\",\"changed\":[\"mess",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Make chase messages concise by directly asking for the missing document with a specific deadline.",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "All three corrections simplify the polite opening and vague request into a direct instruction including a specific day."
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Make chase messages concise by directly asking for the missing document with a specific deadline.\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"All three corrections simplify the polite opening and vague request into a direct instruction including a specific day.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 865,
+    "outputTokens": 98
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:41:24.695Z"
+}

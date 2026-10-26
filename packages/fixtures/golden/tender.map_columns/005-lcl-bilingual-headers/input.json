@@ -1,0 +1,21 @@
+{
+  "sheets": [
+    {
+      "name": "LCL",
+      "rows": [
+        ["مناقصة الشحن البحري / Sea freight tender", "", "", "", "", ""],
+        [
+          "ميناء التحميل / Port of Loading",
+          "ميناء التفريغ / Port of Discharge",
+          "CBM per year",
+          "Rate per W/M (USD)",
+          "Free days",
+          "Comments"
+        ],
+        ["Chittagong", "Jebel Ali", "320", "", "", "Garments"],
+        ["Karachi", "Jebel Ali", "150", "", "", ""]
+      ]
+    }
+  ],
+  "customerName": "Golden Sands Textiles"
+}

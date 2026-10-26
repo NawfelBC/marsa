@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "pages#facts": { "value": ["درجة الحرارة", "4"], "scorer": "contains", "critical": true },
+    "pages.0.language": { "value": "mixed", "scorer": "exact", "critical": true }
+  },
+  "tags": ["mixed", "single_page"]
+}

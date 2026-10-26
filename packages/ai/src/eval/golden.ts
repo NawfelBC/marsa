@@ -9,7 +9,17 @@ import type { FieldExpectation } from './scorers';
 
 const Expectation = z.object({
   value: z.unknown(),
-  scorer: z.enum(['exact', 'normalizedId', 'numeric', 'fuzzyText', 'setMatch', 'language', 'contains']),
+  scorer: z.enum([
+    'exact',
+    'normalizedId',
+    'numeric',
+    'fuzzyText',
+    'setMatch',
+    'language',
+    'contains',
+    'overlap',
+    'mapping',
+  ]),
   critical: z.boolean().optional(),
   tolerance: z.object({ absolute: z.number().optional(), relative: z.number().optional() }).optional(),
 });

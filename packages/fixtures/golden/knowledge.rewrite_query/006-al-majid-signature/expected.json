@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "mentionedCustomerId": {
+      "value": "org-al-majid",
+      "scorer": "exact",
+      "critical": true
+    },
+    "searchQuery#facts": {
+      "value": ["quot"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["en", "customer"]
+}
