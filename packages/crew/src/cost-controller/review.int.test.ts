@@ -286,6 +286,44 @@ describe('the Cost Controller (02 §3.10)', () => {
     expect(await reviewShipment(deps(), id)).toMatchObject({ kind: 'reviewed', unbilled: 1, proposed: [] });
   });
 
+  it('a carrier charge above the quoted cost line is a finding', async () => {
+    const id = await shipment('KCS-20005', { stage: 'closed', closedAt: new Date(now.getTime() - DAY) });
+    await rawDb(db)
+      .insert(schema.quotes)
+      .values({
+        tenantId: t.id,
+        number: 'Q-2005',
+        customerId: alNoor,
+        shipmentId: id,
+        status: 'won',
+        selectedOptionIndex: 0,
+        options: [
+          {
+            label: 'Haulage',
+            totalMinor: 300_000,
+            currency: 'AED',
+            costLines: [
+              {
+                chargeCode: 'TRANSPORT_LOCAL',
+                description: 'Haulage',
+                amountMinor: 240_000,
+                currency: 'AED',
+              },
+            ],
+          },
+        ],
+      });
+    await supplierInvoice(id, 'INV-3005', [['Haulage', 'TRANSPORT_LOCAL', 310_000]]);
+    await customerInvoice(id, 'KCS-INV-30005', [['Haulage', 'TRANSPORT_LOCAL', 360_000]]);
+    await reviewShipment(deps(), id);
+    const money = await costControlRepo.shipmentMoney(scope, id);
+    expect(money.findings.map((f) => f.kind)).toEqual(['invoice_vs_expected_cost']);
+    expect(money.findings[0]!.details).toMatchObject({
+      chargeCode: 'TRANSPORT_LOCAL',
+      differenceMinor: 70_000,
+    });
+  });
+
   it('the daily scan looks at delivered and closed shipments of the last 30 days', async () => {
     const out = await scanClosing(deps());
     expect(out.reviewed).toBeGreaterThanOrEqual(4);

@@ -148,7 +148,9 @@ export const confirmMappingAction = tracedAction(
       .filter((s) => s.include)
       .map((s) => {
         const sheet = state.sheets.find((x) => x.name === s.name);
-        return { sheet, mapping: mappingFromChoice(s, sheet?.headers ?? []) };
+        // The headers of the row the person chose (a sheet may have a title above its real header).
+        const headers = sheet?.top?.[s.headerRow] ?? sheet?.headers ?? [];
+        return { sheet, mapping: mappingFromChoice(s, headers) };
       });
     if (mappings.length === 0) return { error: 'Choose at least one sheet to price.' };
     for (const { sheet, mapping } of mappings) {
