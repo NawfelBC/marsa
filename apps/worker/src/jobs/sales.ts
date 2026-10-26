@@ -1,7 +1,7 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { localParts, localDateString, weekdayOf } from '@marsa/core/time';
-import { draftFollowups, handleQuoteReply, scanQuietCustomers } from '@marsa/crew';
+import { draftFollowups, expireQuotes, handleQuoteReply, scanQuietCustomers } from '@marsa/crew';
 import { crewSystemRepo, forTenant, systemContext, tenantsRepo, type Db, type SystemDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
@@ -60,7 +60,11 @@ export function followupScanJob(deps: SalesJobDeps) {
       const day = localDateString(s.now, s.timeZone);
       const working =
         s.rules.general.workingDays.includes(weekdayOf(day)) && !s.rules.general.publicHolidays.includes(day);
-      if (!data.force && (!working || localParts(s.now, s.timeZone).hour < 9)) return;
+      if (!data.force && (!working || localParts(s.now, s.timeZone).hour < 9)) {
+        // Expiry does not wait for office hours (a Friday's quote expires on Saturday).
+        await expireQuotes({ scope: s.scope, now: s.now, timeZone: s.timeZone });
+        return;
+      }
       const outcome = await draftFollowups({
         scope: s.scope,
         ai: deps.ai,

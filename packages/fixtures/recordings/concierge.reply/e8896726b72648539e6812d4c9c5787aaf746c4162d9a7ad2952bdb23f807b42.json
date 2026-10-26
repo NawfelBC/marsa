@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "intent": "faq",
-      "confidence": 1,
+      "confidence": 0.95,
       "reply": "Our office hours are Monday to Friday, 08:00 to 18:00 Dubai time.",
       "language": "en",
       "needsHandover": false,
@@ -14,12 +14,12 @@
       "referencedShipmentRefs": [],
       "notes": null
     },
-    "rawText": "{\n  \"intent\": \"faq\",\n  \"confidence\": 1,\n  \"reply\": \"Our office hours are Monday to Friday, 08:00 to 18:00 Dubai time.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"faq\",\n  \"confidence\": 0.95,\n  \"reply\": \"Our office hours are Monday to Friday, 08:00 to 18:00 Dubai time.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1153,
-    "outputTokens": 90
+    "outputTokens": 93
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:51:24.506Z"
+  "recordedAt": "2026-10-26T03:12:48.852Z"
 }

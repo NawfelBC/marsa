@@ -23,7 +23,11 @@ export interface ConciergeJobDeps {
   clock: Clock;
   log: Logger;
   appNow?: string | undefined;
-  send?: (name: JobName, payload: Record<string, unknown>) => Promise<unknown>;
+  send?: (
+    name: JobName,
+    payload: Record<string, unknown>,
+    options?: { startAfterSeconds?: number },
+  ) => Promise<unknown>;
 }
 
 export function conciergeReplyJob(deps: ConciergeJobDeps) {
@@ -36,7 +40,11 @@ export function conciergeReplyJob(deps: ConciergeJobDeps) {
       tenantsRepo.getTenant(scope),
       tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow),
     ]);
-    if (mode === 'off' || mode === null) return;
+    if (mode === 'off' || mode === null) {
+      // Nobody answers customers on WhatsApp then: say so once a message waits (it stays in the inbox).
+      deps.log.warn({ event: 'concierge.not_hired', messageId: data.messageId });
+      return;
+    }
     const outcome = await answerWhatsApp(
       {
         scope,
@@ -44,6 +52,7 @@ export function conciergeReplyJob(deps: ConciergeJobDeps) {
         notifier: deps.notifier,
         rules,
         now,
+        wallNow: deps.clock.now(),
         timeZone: tenant.timezone,
         companyName: tenant.name,
         jobId: job.id,
@@ -52,6 +61,9 @@ export function conciergeReplyJob(deps: ConciergeJobDeps) {
       },
       { messageId: data.messageId },
     );
+    // Still in a burst (or a clock ran ahead): look again when the 20 s of quiet are over.
+    if (outcome.kind === 'too_soon' && deps.send)
+      await deps.send(CONCIERGE_JOB, data, { startAfterSeconds: outcome.waitSeconds });
     deps.log.info({ event: 'concierge.answered', messageId: data.messageId, ...outcome });
   };
 }

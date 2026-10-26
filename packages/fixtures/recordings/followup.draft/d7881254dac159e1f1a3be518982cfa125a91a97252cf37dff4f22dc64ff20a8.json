@@ -5,16 +5,16 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 3 days: AED 6,100\",\"number\":\"Q-5001\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on Saturday\",",
   "response": {
     "data": {
-      "subject": "Quote Follow-up Q-5001",
-      "body": "Dear Ms. Nair,\n\nI am following up on quote Q-5001 for Road freight Jebel Ali → Riyadh sent on Saturday. We offered Option A · direct, 3 days: AED 6,100, which is valid until Friday 30 October. Would you like to book this option?\n\nBest regards,\nKhaleej Cargo Services",
+      "subject": "Follow-up on quote Q-5001",
+      "body": "Dear Ms. Nair,\n\nI am following up on quote Q-5001 for Road freight Jebel Ali → Riyadh sent on Saturday.\n\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book?\n\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Quote Follow-up Q-5001\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on quote Q-5001 for Road freight Jebel Ali → Riyadh sent on Saturday. We offered Option A · direct, 3 days: AED 6,100, which is valid until Friday 30 October. Would you like to book this option?\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-5001\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on quote Q-5001 for Road freight Jebel Ali → Riyadh sent on Saturday.\\n\\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book?\\n\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 823,
-    "outputTokens": 114
+    "outputTokens": 108
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T01:37:56.862Z"
+  "recordedAt": "2026-10-26T03:12:09.954Z"
 }

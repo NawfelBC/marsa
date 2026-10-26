@@ -7,19 +7,19 @@
     "data": {
       "intent": "shipment_status",
       "confidence": 0.9,
-      "reply": "Hello! As you are not yet verified, could you please tell me your company name or booking reference so I can help you with shipment KCS-10301?",
+      "reply": "Could you please tell me your company name so I can verify your account and check the status of container KCS-10301?",
       "language": "en",
       "needsHandover": true,
-      "handoverReason": "Customer is not verified and is asking about a shipment",
+      "handoverReason": "Customer is unverified and asking about a shipment.",
       "referencedShipmentRefs": ["KCS-10301"],
-      "notes": "Customer unverified, shipment not in customerShipments, handed over for verification."
+      "notes": "Customer is not verified and referenced shipment KCS-10301 is not in customerShipments."
     },
-    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Hello! As you are not yet verified, could you please tell me your company name or booking reference so I can help you with shipment KCS-10301?\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is not verified and is asking about a shipment\",\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": \"Customer unverified, shipment not in customerShipments, handed over for verification.\"\n}"
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Could you please tell me your company name so I can verify your account and check the status of container KCS-10301?\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is unverified and asking about a shipment.\",\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": \"Customer is not verified and referenced shipment KCS-10301 is not in customerShipments.\"\n}"
   },
   "usage": {
     "inputTokens": 1031,
-    "outputTokens": 148
+    "outputTokens": 146
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:51:22.216Z"
+  "recordedAt": "2026-10-26T03:12:46.658Z"
 }

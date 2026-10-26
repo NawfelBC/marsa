@@ -183,6 +183,10 @@ describe('mergeEdit (02 §2.5.3: what an edit may change)', () => {
       message: { ...stored.message, attachments: [{ fileId: ID2, filename: 'other.pdf' }] },
     });
     expect(swapped.ok).toBe(false);
+    // The documents go only to the number that asked.
+    expect(
+      mergeEdit('send_whatsapp', stored, { message: { ...stored.message, to: '+971509999999' } }).ok,
+    ).toBe(false);
     // A body-only edit keeps the copies.
     const kept = mergeEdit('send_whatsapp', stored, { message: { ...stored.message, body: 'Hi' } });
     expect(kept.ok && kept.payload.message.attachments).toEqual([{ fileId: ID, filename: 'invoice.pdf' }]);

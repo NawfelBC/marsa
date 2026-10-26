@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M10 — Sales Coordinator, Customer Service Officer, full demo seed** (tasks 1–6 done, review ritual in progress). M0–M9 complete.
-- **Last verified state:** M9 complete (see the M9 log, B63–B65): the live Q-1194 scenario drafts in 9–10 s, the extraction eval is 40/40, procurement completes the Horizon quote from parsed replies and redoes it on the 4th.
-- **Next concrete step:** M10 task 7, the review ritual. The independent review of the M10 diff is running; fix its findings, run every check, then write the M10 log and start M11.
+- **Current milestone:** **M11 — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer** (planning). M0–M10 complete.
+- **Last verified state:** M10 complete (see the M10 log, B66–B69): every check green; `seed:verify` matches 09 §1.5 including the quiet customers, 38 chats / 4 handed over and Pricing October 84%.
+- **Next concrete step:** write the M11 plan at the top of this file (02 §3.10 Cost Controller, §3.11 Credit Controller, §3.12 Tender Analyst, §3.13 Knowledge Officer, memory rule proposals), then start with the Cost Controller's shipment financials in core.
 
 ## M10 plan — Sales Coordinator, Customer Service Officer, full demo seed
 
@@ -20,7 +20,7 @@ Gate (11-milestones.md): all mockup screens show data consistent with `09-demo.m
 | 4 | Customer Service Officer: inbound WhatsApp from a non-user → sender identification → `concierge.reply` → `send_whatsapp` approval (D7, locked policies), handover with `conversation_state`, debounce, opt-out, images to the Documentation Officer, executor window check with template fallback | `packages/crew`, `apps/worker`, `packages/integrations` | integration + authorisation tests | done: `answerWhatsApp` (`concierge.reply` job, 21 s after the last message), `conciergeRepo`. Document copies are picked and worded by code (`decideCopies`); a WhatsApp draft carries the attachments, which the executor sends as documents (`sendDocument` in the simulator and the Cloud adapter). Photos and documents go to `document.extract`; a voice note gets a "please type" draft. The executor checks the 24-hour window and falls back to the `marsa_customer_update` template; documents cannot go out after the window closes. Tests: `concierge.int.test.ts` (10, recorded), executor window and document tests, tenancy cases. The first live recording found three bugs, all fixed: a handover echoed the customer's words about another company's shipment; a burst re-answered messages whose draft was still waiting; earlier unsent messages bled into a new burst |
 | 5 | Screens: `/app/customers`, `/app/customers/[id]` (contacts, shipments, quotes and win rate, AR balance, margin rules, conversation); Quotes "Customers gone quiet" and "Review check-ins"; suggested outcome on the quote page; Approvals "WhatsApp replies" filter; simulator replies | `apps/web` | e2e 1440 + 390, axe | done: `e2e/m10.spec.ts` (9 tests), screenshots `m10-*`; B68 |
 | 6 | Full demo seed per 09 §1.6: contacts (with WhatsApp numbers), customer invoices (~450, ~40 overdue), messages (~2,500 over 30 days), decided approvals (~3,000 in October), memory items (~25 incl. the 4 Pricing Officer rules), knowledge sources (8 SOPs + 12 customer rules), metric snapshots (120 days), shipment history behind the three quiet customers, today's Sales Coordinator and Customer Service figures (5 follow-ups, 38 chats, 4 handed over); `seed:verify` additions | `packages/fixtures`, `packages/db/src/seed` | seed tests, `seed:verify` | done except knowledge sources (with M11's ingestion, B68): `customers.test.ts`, `seed:verify` checks the quiet customers, follow-ups 5, chats 38/4, Pricing October 84% |
-| 7 | Gate verification and review ritual | | | todo |
+| 7 | Gate verification and review ritual | | | done (see the M10 log) |
 
 ## M9 plan — Pricing Officer and Procurement Officer
 
@@ -201,6 +201,39 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M10 — Sales Coordinator, Customer Service Officer, full demo seed · completed 2026-10-26
+
+- **Gate:**
+  - All mockup screens show data consistent with 09: `seed:verify` passes on a fresh seed, including the new quiet-customer, chat and approval figures, and the e2e suites at both widths are green.
+  - The Customer Service Officer refuses out-of-scope questions and hands over (`concierge.int.test.ts` "out-of-scope … the M10 gate", recorded live). It also hands over complaints, unknown numbers and other companies' shipments.
+  - Follow-up timing respects working days and the tenant time zone: core `followupDue` table tests and the recorded `sales.int.test.ts`.
+- **Built:**
+  - Core: `@marsa/core/sales` (follow-up timing, expiry, outcome thresholds, dormant customers, `topCustomers`) and `@marsa/core/concierge` (routing, burst quiet, 24-hour window, opt-out, copies, phone keys). Also `reviseToFloor` in freight.
+  - AI: `followup.draft`, `quote.classify_outcome` v2, `concierge.reply` v2 with golden sets (live evals 100%).
+  - Crew and jobs:
+    - the Sales Coordinator (`quotes.followup_scan`, `quotes.reply_received`, `customers.dormant_scan`, check-ins as suggestions);
+    - the Customer Service Officer (`concierge.reply`: facts by code, document copies, media, handover, opt-out, spam);
+    - the Pricing Officer's revision for "can you do better".
+    - The executor gained the WhatsApp window and template, per-part documents, and the opt-out check. The Cloud adapter sends documents.
+  - Screens:
+    - `/app/customers` and `/app/customers/[id]`;
+    - Quotes "Customers gone quiet" and `/app/quotes/checkins`;
+    - the suggested outcome on a quote;
+    - the Approvals "WhatsApp replies" filter and attachments on drafts;
+    - simulator customer contacts and voice notes.
+  - Seed: contacts with WhatsApp numbers, today's 38 chats, the quiet customers' history and check-ins, 452 receivables, 25 memory items, 2,851 October decisions, 312 emails linked today (~2,500 messages), 120 days of snapshots.
+- **Verified:**
+  - format, lint, typecheck;
+  - unit (core 964, web 107, fixtures 28);
+  - integration (db 416 including the tenancy cases, crew 100, worker 64);
+  - build; e2e (163 including `e2e/m10.spec.ts`, axe at both widths);
+  - `seed:verify` at the canonical anchor; offline replay of every recorded crew test.
+  - Screenshots `docs/screenshots/m10-*`: the quiet-customers table matches the Quotes mockup at both widths. The customer screens are built in the kit (not designed). The Arabic check-in draft renders correctly (isolated lane names).
+- **Review:**
+  - The live recordings found three concierge bugs, fixed in task 4: a handover echoed another company's details, a burst re-answered waiting messages, and old messages bled into a new burst. Re-recording later found a fourth: a ref the model left out. Code now reads refs itself.
+  - The independent review raised 15 findings; all were fixed or decided (B69). The main fixes: rejected follow-ups no longer return hourly; our invoice goes only to the billed customer; phone numbers are normalised, and shared numbers are treated as unknown; opt-out is enforced in the executor; partial document sends are no longer duplicated; WhatsApp quote replies are routed; "can you do better" revises at the floor.
+- **Not done here:** knowledge sources move to M11 with ingestion (B68), and the crew card screen to M12.
 
 ### M9 — Pricing Officer and Procurement Officer · completed 2026-10-26
 

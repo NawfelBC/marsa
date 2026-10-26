@@ -162,7 +162,11 @@ function mergeMessage(stored: MessageDraft | null, edited: MessageDraft, path: s
       attachments: kept,
     };
   }
-  return { ...stored, to: edited.to, body: edited.body, language: edited.language, attachments: kept };
+  // A customer's own documents go only to the number that asked for them.
+  if (stored.channel === 'whatsapp' && stored.attachments.length > 0 && edited.to !== stored.to)
+    issues.push({ path: `${path}.to`, message: 'A message with documents goes to the customer who asked' });
+  const to = stored.channel === 'whatsapp' && stored.attachments.length > 0 ? stored.to : edited.to;
+  return { ...stored, to, body: edited.body, language: edited.language, attachments: kept };
 }
 
 function subsetOf(stored: string[], edited: string[], path: string, what: string, issues: Issue[]) {

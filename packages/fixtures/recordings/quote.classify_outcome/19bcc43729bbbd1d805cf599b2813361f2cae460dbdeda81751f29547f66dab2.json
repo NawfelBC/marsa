@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "19bcc43729bbbd1d805cf599b2813361f2cae460dbdeda81751f29547f66dab2",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-5103\",\"options\":[{\"label\":\"Option A · direct, 3 days\",\"sellTotal\":\"AED 6,100\"}],\"validUntil\":\"Friday 30 October\"},\"reply\":{\"bodyText\":\"Thanks. Can you do a better price? Another forwarder offered less.\",\"from\":\"shipping@bluewave.example\"}}",
+  "response": {
+    "data": {
+      "outcome": "needs_revision",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": "Can you do a better price? Another forwarder offered less.",
+      "confidence": 0.95,
+      "notes": "Customer is asking for a better price because another forwarder offered less."
+    },
+    "rawText": "{\n  \"outcome\": \"needs_revision\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": \"Can you do a better price? Another forwarder offered less.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer is asking for a better price because another forwarder offered less.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 859,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:12:14.726Z"
+}

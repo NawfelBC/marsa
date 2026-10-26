@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  phoneKey,
   type CopyType,
   decideCopies,
   requestedCopies,
@@ -184,11 +185,15 @@ describe('document copies (02 §3.9 step 3)', () => {
     ['ابغى البوليصة', ['bill_of_lading']],
     ['هل إذن التسليم جاهز؟', ['delivery_order']],
     ['send me the documents', []],
+    ['Please send the commercial invoice for KCS-10342', []],
+    ['commercial invoice and your invoice please', ['customer_invoice']],
+    ['ارسل الفاتورة التجارية', []],
     ['Do you open on Saturday?', []],
   ])('%s', (text, expected) => {
     expect(requestedCopies(text)).toEqual(expected);
   });
 
+  const customer = { isCustomer: true };
   const doc = (over: Partial<ShipmentDocument>): ShipmentDocument => ({
     docType: 'customer_invoice',
     isDraft: false,
@@ -206,27 +211,52 @@ describe('document copies (02 §3.9 step 3)', () => {
       doc({ fileId: 'new', filename: 'invoice-2.pdf' }),
       doc({ fileId: 'replaced', superseded: true, createdAt: new Date('2026-10-25T08:00:00Z') }),
     ];
-    expect(decideCopies(['customer_invoice'], docs)).toEqual([
+    expect(decideCopies(['customer_invoice'], docs, customer)).toEqual([
       { docType: 'customer_invoice', outcome: 'attach', fileId: 'new', filename: 'invoice-2.pdf' },
     ]);
   });
 
   it('never sends a draft B/L, nor a copy bundled with other papers', () => {
-    expect(decideCopies(['bill_of_lading'], [doc({ docType: 'bill_of_lading', isDraft: true })])).toEqual([
-      { docType: 'bill_of_lading', outcome: 'not_yet' },
-    ]);
-    expect(decideCopies(['bill_of_lading'], [doc({ docType: 'bill_of_lading', soleOnFile: false })])).toEqual(
-      [{ docType: 'bill_of_lading', outcome: 'person' }],
-    );
-    expect(decideCopies(['customer_invoice'], [])).toEqual([
+    expect(
+      decideCopies(['bill_of_lading'], [doc({ docType: 'bill_of_lading', isDraft: true })], customer),
+    ).toEqual([{ docType: 'bill_of_lading', outcome: 'not_yet' }]);
+    expect(
+      decideCopies(['bill_of_lading'], [doc({ docType: 'bill_of_lading', soleOnFile: false })], customer),
+    ).toEqual([{ docType: 'bill_of_lading', outcome: 'person' }]);
+    expect(decideCopies(['customer_invoice'], [], customer)).toEqual([
       { docType: 'customer_invoice', outcome: 'person' },
     ]);
   });
 
+  it('our invoice goes only to the customer we billed, not the shipper or consignee', () => {
+    expect(decideCopies(['customer_invoice'], [doc({})], { isCustomer: false })).toEqual([
+      { docType: 'customer_invoice', outcome: 'person' },
+    ]);
+    expect(
+      decideCopies(['bill_of_lading'], [doc({ docType: 'bill_of_lading' })], { isCustomer: false })[0]
+        ?.outcome,
+    ).toBe('attach');
+  });
+
   it('answers the delivery order by its status only', () => {
-    expect(decideCopies(['delivery_order'], [doc({ docType: 'delivery_order' })])).toEqual([
+    expect(decideCopies(['delivery_order'], [doc({ docType: 'delivery_order' })], customer)).toEqual([
       { docType: 'delivery_order', outcome: 'issued' },
     ]);
-    expect(decideCopies(['delivery_order'], [])).toEqual([{ docType: 'delivery_order', outcome: 'not_yet' }]);
+    expect(decideCopies(['delivery_order'], [], customer)).toEqual([
+      { docType: 'delivery_order', outcome: 'not_yet' },
+    ]);
+  });
+});
+
+describe('phone numbers', () => {
+  it.each<[string, string | null]>([
+    ['+971 50 123 4567', '971501234567'],
+    ['00971501234567', '971501234567'],
+    ['050 123 4567', '971501234567'],
+    ['971501234567', '971501234567'],
+    ['+44 7700 900123', '447700900123'],
+    ['12345', null],
+  ])('%s', (raw, key) => {
+    expect(phoneKey(raw, '971')).toBe(key);
   });
 });

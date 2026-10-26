@@ -350,3 +350,29 @@ Format: date · decision · reason · how to reverse.
     - The demo FAQ is in `concierge.faq`.
   - **Deferred:** knowledge sources (8 SOPs and 12 customer rules) arrive with the Knowledge Officer's ingestion in M11, since sources without chunks would show as unanswerable. The crew card figures are seeded and checked by `seed:verify`; their screen is M12.
   - · 02 §2.13; 09 §1.4–1.6; 08 "Designing the undesigned screens". · `apps/web/app/app/customers`, `packages/db/src/repos/customers.ts`, `packages/fixtures/src/demo/{customers,emails,approval-history}.ts`.
+- **B69 (2026-10-26) · M10 review resolutions.**
+  - **Follow-ups:** a step's follow-up blocks that step whatever its state (waiting, rejected, copied or failed); only an executed one moves the quote to the next step. A rejected follow-up no longer returns every hour, and no AI call is made for a step that is already drafted. A quote requested on WhatsApp gets no email follow-up (its sender is a phone number) and a follow-up never replies to a WhatsApp message. Expiry runs every hour, weekends included.
+  - **Quote replies:** a WhatsApp answer to a quote reaches `quotes.reply_received` when it names the quote, or is a booking-like message and the customer has exactly one quote sent in the last 14 days (02 §3.8 edge case). This refines B66, which said "the same organisation within 14 days": that rule is for WhatsApp only, never for email in another thread. A new request written in an old quote's thread is priced unless it names the old quote. **"Can you do better?"** (02 §3.6 edge case 11) now runs the Pricing Officer's revision: the options are priced again at the margin floor (`reviseToFloor`, costs unchanged, total rounded as D1) as a new quote whose parent is the sent one, so the parent gets no more follow-ups. It is drafted for approval like any quote, with the margin before and after in the evidence. With no room above the floor, code's polite hold is drafted in the thread instead. Looking for a cheaper rate that appeared since is not done. Questions and unclear replies notify sales; drafting an answer for them is deferred, since it needs a prompt and a golden set. "We'll come back to you" snoozes 7 days; the classifier gives no date.
+  - **Customer Service Officer authorisation:**
+    - Numbers are matched by a normalised key, so the local "050…" and "00971…" match WhatsApp's international number (tenant country code).
+    - A number held by contacts of two organisations is treated as unknown.
+    - A shipment ref in the message is read by code as well as by the model.
+    - A shipment is "theirs" whatever its stage: closed ones count, and there is no 10-shipment cap.
+    - Our invoice goes only to the customer we billed, never to the shipper or consignee on the other side. "Commercial invoice" means the shipper's document and goes to a person.
+    - A copy request code cannot resolve (which paper, which shipment) goes to a person.
+    - The recipient of a WhatsApp draft with documents cannot be edited.
+  - **Opt-out:** "stop" opts out every contact with that number and withdraws replies still waiting. The executor refuses any WhatsApp to that number until the customer writes again; a template after 24 hours is proactive and is refused too. One opt-out covers proactive messages on every channel (05: "outbound limits"; 02: "never message proactively").
+  - **Conversation handling:**
+    - The 20 s of quiet is measured on the wall clock, since the demo's business clock is pinned. A job that comes too early queues itself again for the remaining seconds.
+    - A handover notifies `concierge.handoverUserIds`, else the named (or open) shipment's assigned user, else the sales escalation user.
+    - A conversation that needed a person is `handed_over` once a person's reply goes out.
+    - After 3 off-topic chats in a day the assistant stops answering that number and tells staff once.
+    - With the Customer Service Officer off, inbound WhatsApps stay in the inbox and a warning is logged; there is no notification.
+  - **Executor:** a WhatsApp message with documents is one outbound record per part (the text, then each document). A retry after a partial failure sends only what did not leave.
+  - **Customers:** the win rate counts expired quotes as not won (02 §3.8 step 4), as the pipeline does (B64). A non-customer id does not open the customer page. Revenue for "top 20%" is summed in the tenant's currency only.
+  - **Kept as they are:**
+    - `perMonth` divides by six, per the spec's "average over the previous 6 months".
+    - A check-in draft's "N days ago" is as of the scan.
+    - The number guard for concierge dates is mitigated by the approval.
+    - "Won after follow-up" is computed with the Crew page (M12).
+  - · Independent M10 review (15 findings). · `packages/core/src/{concierge,freight/quote}.ts`, `packages/db/src/repos/{concierge,sales,customers}.ts`, `packages/crew/src/{customer-service-officer,sales-coordinator}`, `packages/crew/src/pricing-officer/revise.ts`, `apps/worker/src/jobs/{approval-execute,concierge,sales}.ts`.

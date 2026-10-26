@@ -41,16 +41,17 @@ export async function scanQuietCustomers(deps: SalesDeps): Promise<{ suggested: 
       rules.sales.dormantCustomer,
     ),
   }));
+  const tenant = await tenantsRepo.getTenant(scope);
   // "Top 20% by revenue": the last 12 months of invoices, or shipments when there are none.
   const revenue = await salesRepo.revenueByCustomer(
     scope,
     localDateString(new Date(now.getTime() - 365 * DAY), deps.timeZone),
+    tenant.currency,
   );
   const top = topCustomers(
     revenue,
     verdicts.filter((x) => x.v.regular).map((x) => ({ id: x.id, perMonth: x.v.perMonth })),
   );
-  const tenant = await tenantsRepo.getTenant(scope);
   const signature = await signatureOf(scope, rules, tenant.name);
   let suggested = 0;
   for (const { id, rows, v } of verdicts) {

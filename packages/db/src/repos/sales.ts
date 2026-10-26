@@ -1,5 +1,5 @@
 import type { Mode } from '@marsa/core/enums';
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -69,6 +69,7 @@ export async function followupCandidates(scope: TenantDb): Promise<FollowupCandi
       requestSubject: request.subject,
       mailboxId: request.mailboxId,
       requestFrom: request.fromAddress,
+      requestChannel: request.channel,
       lastInboundAt: sql<Date | null>`(
         select max(r.received_at) from messages r
         where r.tenant_id = ${quotes.tenantId}
@@ -80,11 +81,12 @@ export async function followupCandidates(scope: TenantDb): Promise<FollowupCandi
       superseded: sql<boolean>`exists (
         select 1 from quotes c where c.tenant_id = ${quotes.tenantId} and c.parent_quote_id = ${quotes.id}
       )`,
+      // This step's follow-up exists in any state: waiting, rejected (staff said no to this one),
+      // copied or failed (the count did not move). Only an executed one moves to the next step.
       openFollowup: sql<boolean>`exists (
         select 1 from ${approvals}
-        where ${approvals.tenantId} = ${quotes.tenantId} and ${approvals.subjectType} = 'quote'
-          and ${approvals.subjectId} = ${quotes.id} and ${approvals.kind} = 'send_followup'
-          and ${approvals.status} = 'pending'
+        where ${approvals.tenantId} = ${quotes.tenantId} and ${approvals.kind} = 'send_followup'
+          and ${approvals.idempotencyKey} = 'send_followup:' || ${quotes.id} || ':' || (${quotes.followupCount} + 1)
       )`,
     })
     .from(quotes)
@@ -95,10 +97,13 @@ export async function followupCandidates(scope: TenantDb): Promise<FollowupCandi
     .leftJoin(contacts, and(eq(contacts.id, quotes.contactId), eq(contacts.tenantId, quotes.tenantId)))
     .leftJoin(request, and(eq(request.id, quotes.requestMessageId), eq(request.tenantId, quotes.tenantId)))
     .where(tenantWhere(scope, quotes.tenantId, eq(quotes.status, 'sent')));
-  return rows.map(({ requestFrom, lastInboundAt, ...r }) => ({
+  return rows.map(({ requestFrom, requestChannel, lastInboundAt, ...r }) => ({
     ...r,
-    // Without a contact row the request's sender is the one to follow up with.
-    contactEmail: r.contactEmail ?? requestFrom,
+    // Without a contact row the request's sender is the one to follow up with, when it came by email
+    // (a WhatsApp request's sender is a phone number: no email follow-up, B69).
+    contactEmail: r.contactEmail ?? (requestChannel === 'email' ? requestFrom : null),
+    // A follow-up replies in the request's email thread; never to a WhatsApp message.
+    requestMessageId: requestChannel === 'email' ? r.requestMessageId : null,
     lastInboundAt: lastInboundAt === null ? null : new Date(lastInboundAt),
   }));
 }
@@ -142,12 +147,38 @@ export async function expireSentQuotes(scope: TenantDb, today: string, now: Date
  */
 export async function quoteForReply(
   scope: TenantDb,
-  input: { threadId: string | null; organizationId: string | null; numbers: string[] },
+  input: {
+    threadId: string | null;
+    organizationId: string | null;
+    numbers: string[];
+    /**
+     * A WhatsApp answer has no thread (02 §3.8 edge case): the organisation's one quote sent since this
+     * instant (two or more is unclear, so none).
+     */
+    recentSince?: Date;
+  },
 ) {
   const request = alias(messages, 'request');
   const byThread = input.threadId ? eq(request.threadId, input.threadId) : undefined;
   const byNumber = input.numbers.length ? inArray(quotes.number, input.numbers) : undefined;
-  if (!byThread && !byNumber) return null;
+  let byRecent: SQL | undefined;
+  if (!byThread && !byNumber && input.recentSince && input.organizationId) {
+    const recent = await unwrap(scope)
+      .select({ id: quotes.id })
+      .from(quotes)
+      .where(
+        tenantWhere(
+          scope,
+          quotes.tenantId,
+          eq(quotes.status, 'sent'),
+          eq(quotes.customerId, input.organizationId),
+          gte(quotes.sentAt, input.recentSince),
+        ),
+      )
+      .limit(2);
+    if (recent.length === 1) byRecent = eq(quotes.id, recent[0]!.id);
+  }
+  if (!byThread && !byNumber && !byRecent) return null;
   const [row] = await unwrap(scope)
     .select({
       id: quotes.id,
@@ -171,7 +202,7 @@ export async function quoteForReply(
         scope,
         quotes.tenantId,
         inArray(quotes.status, ['sent', 'expired']),
-        or(byThread, byNumber),
+        or(byThread, byNumber, byRecent),
         input.organizationId ? eq(quotes.customerId, input.organizationId) : undefined,
       ),
     )
@@ -259,8 +290,12 @@ export async function customerShipments(scope: TenantDb, since: Date) {
   }));
 }
 
-/** Invoiced revenue per customer since a date (any currency, in minor units), for "top 20% by revenue". */
-export async function revenueByCustomer(scope: TenantDb, since: string): Promise<Map<string, number>> {
+/** Invoiced revenue per customer since a date in one currency (minor units), for "top 20% by revenue". */
+export async function revenueByCustomer(
+  scope: TenantDb,
+  since: string,
+  currency: string,
+): Promise<Map<string, number>> {
   const rows = await unwrap(scope)
     .select({
       customerId: customerInvoices.customerId,
@@ -273,6 +308,8 @@ export async function revenueByCustomer(scope: TenantDb, since: string): Promise
         customerInvoices.tenantId,
         sql`${customerInvoices.issueDate} >= ${since}`,
         sql`${customerInvoices.status} <> 'written_off'`,
+        // One currency, so amounts compare (Gulf customers are invoiced in the tenant's currency).
+        eq(customerInvoices.currency, currency),
       ),
     )
     .groupBy(customerInvoices.customerId);

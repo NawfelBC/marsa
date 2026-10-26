@@ -52,8 +52,9 @@ export function sentWords(sentAt: Date, now: Date, timeZone: string): string {
   return `${days} days ago`;
 }
 
-export async function draftFollowups(deps: SalesDeps): Promise<{ drafted: number; expired: string[] }> {
-  const { scope, rules, now, timeZone } = deps;
+/** Sent quotes past their validity expire, every day including weekends (02 §3.8 step 4). */
+export async function expireQuotes(deps: Pick<SalesDeps, 'scope' | 'now' | 'timeZone'>): Promise<string[]> {
+  const { scope, now, timeZone } = deps;
   const expired = await salesRepo.expireSentQuotes(scope, localDateString(now, timeZone), now);
   if (expired.length) {
     await writeAudit(scope, {
@@ -62,6 +63,12 @@ export async function draftFollowups(deps: SalesDeps): Promise<{ drafted: number
       feed: true,
     });
   }
+  return expired;
+}
+
+export async function draftFollowups(deps: SalesDeps): Promise<{ drafted: number; expired: string[] }> {
+  const { scope, rules, now, timeZone } = deps;
+  const expired = await expireQuotes(deps);
   const calendar = {
     timeZone,
     workingDays: rules.general.workingDays,

@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "2d5fe92729b0df216fb8ec9f745b4e630ca53a5d795232e8586e5002edc82075",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Mariam Haddad\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos (Saturday 17 October)\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali\",\"stage\":\"in transit\"}],\"f",
+  "response": {
+    "data": {
+      "intent": "booking_request",
+      "confidence": 0.95,
+      "reply": "Thank you for your booking request for quote Q-6001. A colleague will confirm the booking for you shortly.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Customer requested to book a quote.",
+      "referencedShipmentRefs": [],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"booking_request\",\n  \"confidence\": 0.95,\n  \"reply\": \"Thank you for your booking request for quote Q-6001. A colleague will confirm the booking for you shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer requested to book a quote.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1233,
+    "outputTokens": 102
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:12:53.997Z"
+}

@@ -136,7 +136,7 @@ async function approved(
 }
 
 /** A customer's WhatsApp message `hoursAgo`, and our approved reply to it. */
-async function approvedWhatsApp(t: T, hoursAgo: number, attach = false) {
+async function approvedWhatsApp(t: T, hoursAgo: number, attach: boolean | number = false) {
   const phone = '+971501112233';
   const [conn] = await rawDb(db)
     .select({ id: schema.connections.id })
@@ -155,7 +155,7 @@ async function approvedWhatsApp(t: T, hoursAgo: number, attach = false) {
       receivedAt: new Date(clock.now().getTime() - hoursAgo * 3_600_000),
     });
   const attachments: Array<{ fileId: string; filename: string }> = [];
-  if (attach) {
+  for (let n = 0; n < (attach === true ? 1 : Number(attach)); n++) {
     const storageKey = `${t.id}/whatsapp/${newTraceId()}.pdf`;
     await storage.put(storageKey, new Uint8Array([37, 80, 68, 70]), 'application/pdf');
     const [file] = await rawDb(db)
@@ -163,14 +163,17 @@ async function approvedWhatsApp(t: T, hoursAgo: number, attach = false) {
       .values({
         tenantId: t.id,
         storageKey,
-        filename: 'KCS-10301 invoice.pdf',
+        filename: n === 0 ? 'KCS-10301 invoice.pdf' : `KCS-10301 copy ${n + 1}.pdf`,
         mimeType: 'application/pdf',
         sizeBytes: 4,
         sha256: newTraceId(),
         source: 'upload',
       })
       .returning({ id: schema.files.id });
-    attachments.push({ fileId: file!.id, filename: 'KCS-10301 invoice.pdf' });
+    attachments.push({
+      fileId: file!.id,
+      filename: n === 0 ? 'KCS-10301 invoice.pdf' : `KCS-10301 copy ${n + 1}.pdf`,
+    });
   }
   const { id } = await approvalsRepo.createApproval(
     t.scope,
@@ -285,6 +288,40 @@ describe('approval.execute', () => {
     expect(a?.status).toBe('failed');
     expect(a?.executionError).toMatch(/24-hour WhatsApp window has closed/);
     expect(await outbound(id)).toEqual([]);
+  });
+
+  it('two documents go as two WhatsApp messages, each recorded, the text as the first caption', async () => {
+    const t = await tenant({ isDemo: true, simulator: true });
+    const id = await approvedWhatsApp(t, 1, 2);
+    await execute(job(t, id));
+    const rows = await outbound(id);
+    expect(rows.map((r) => [r.seq, r.status])).toEqual([
+      [0, 'sent'],
+      [1, 'sent'],
+    ]);
+    expect((await approvalsRepo.getApproval(t.scope, id))?.status).toBe('executed');
+  });
+
+  it('a customer who said "stop" gets nothing, until they write again', async () => {
+    const t = await tenant({ isDemo: true, simulator: true });
+    const [org] = await rawDb(db)
+      .insert(schema.organizations)
+      .values({ tenantId: t.id, name: 'Quiet Co', nameNormalized: 'quiet co', kind: 'customer' })
+      .returning({ id: schema.organizations.id });
+    await rawDb(db)
+      .insert(schema.contacts)
+      .values({
+        tenantId: t.id,
+        organizationId: org!.id,
+        name: 'Stopper',
+        whatsappPhone: '+971501112233',
+        optedOutAt: new Date(clock.now().getTime() - 60_000),
+      });
+    const id = await approvedWhatsApp(t, 2);
+    await execute(job(t, id));
+    const a = await approvalsRepo.getApproval(t.scope, id);
+    expect(a?.status).toBe('failed');
+    expect(a?.executionError).toMatch(/asked not to be messaged/);
   });
 
   it('a crash after sending never sends twice when the approval is retried', async () => {
