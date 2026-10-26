@@ -1,0 +1,312 @@
+import { callAi, type AiRuntime, type PromptInput } from '@marsa/ai';
+import {
+  conciergeRoute,
+  decideCopies,
+  isOptOut,
+  outsideOfficeHours,
+  readyToAnswer,
+  requestedCopies,
+} from '@marsa/core/concierge';
+import { displayOrganizationName } from '@marsa/core/names';
+import type { Rules } from '@marsa/core/rules';
+import { conciergeRepo, inboxRepo, messagesRepo, writeAudit, type TenantDb } from '@marsa/db';
+import type { Notifier } from '@marsa/integrations';
+import type { Logger } from '@marsa/observability';
+import { proposeApproval } from '../shared/propose';
+import { copyReply, mediaReply } from './copies';
+import { shipmentFacts } from './facts';
+
+// The Customer Service Officer on WhatsApp (02 §3.9): the sender is identified by number, a burst of
+// messages is answered once, the AI understands and words (`concierge.reply`) from facts code built from
+// the sender's own shipments only, and code decides who answers. Every reply is a `send_whatsapp`
+// approval (D7, the auto-reply policies are locked off in v1); a person takes over complaints, requests
+// for a person, unknown numbers asking about shipments and anything out of scope. "Stop" stops.
+
+export interface ConciergeDeps {
+  scope: TenantDb;
+  ai: AiRuntime;
+  notifier: Notifier;
+  rules: Rules;
+  now: Date;
+  timeZone: string;
+  companyName: string;
+  anchor?: Date | null;
+  jobId?: string;
+  log?: Logger;
+  /** Queues the Pricing Officer for a price request. */
+  send?: (job: 'quote.price', payload: Record<string, unknown>) => Promise<void>;
+}
+
+export type ConciergeOutcome =
+  | { kind: 'not_found' | 'not_latest' | 'too_soon' | 'opted_out' | 'unreadable' }
+  | { kind: 'drafted' | 'pricing' | 'handover'; approvalId: string; reason: string | null };
+
+export async function answerWhatsApp(
+  deps: ConciergeDeps,
+  input: { messageId: string },
+): Promise<ConciergeOutcome> {
+  const { scope, rules, now } = deps;
+  const message = await inboxRepo.getForProcessing(scope, input.messageId);
+  if (!message || message.channel !== 'whatsapp' || message.direction !== 'inbound' || !message.fromAddress)
+    return { kind: 'not_found' };
+  const phone = message.fromAddress;
+  const pending = await conciergeRepo.unanswered(scope, phone);
+  const latest = pending.at(-1);
+  // The job of the last message in a burst answers them all (02 §3.9: 20 seconds of quiet).
+  if (!latest || latest.id !== message.id) return { kind: 'not_latest' };
+  if (!readyToAnswer(latest.at ?? now, now)) return { kind: 'too_soon' };
+  const sender = await conciergeRepo.senderByPhone(scope, phone);
+  const text = pending
+    .map((m) => m.text ?? '')
+    .filter(Boolean)
+    .join('\n');
+  if (isOptOut(message.bodyText ?? '')) {
+    if (sender) await conciergeRepo.optOut(scope, sender.contactId, now);
+    await conciergeRepo.setConversationState(
+      scope,
+      pending.map((m) => m.id),
+      'closed',
+    );
+    await writeAudit(scope, {
+      action: 'whatsapp.opted_out',
+      summary: `${sender?.contactName ?? phone} asked not to be messaged on WhatsApp`,
+      subjectType: 'message',
+      subjectId: message.id,
+    });
+    return { kind: 'opted_out' };
+  }
+
+  if (sender)
+    await conciergeRepo.linkSender(
+      scope,
+      pending.map((m) => m.id),
+      sender,
+    );
+  const shipments = sender ? await conciergeRepo.partyShipments(scope, sender.organizationId) : [];
+  const language = sender?.preferredLanguage === 'ar' || /[؀-ۿ]/.test(text) ? 'ar' : 'en';
+  const outside = outsideOfficeHours(now, {
+    timeZone: deps.timeZone,
+    workingDays: rules.general.workingDays,
+    publicHolidays: rules.general.publicHolidays,
+    workdayStart: rules.general.workdayStart,
+    workdayEnd: rules.general.workdayEnd,
+  });
+  // What was said before this burst, for context (the burst itself is the message).
+  const waiting = new Set(pending.map((m) => m.id));
+  const conversation = (await messagesRepo.whatsappThread(scope, phone, 30))
+    .filter((l) => !waiting.has(l.id))
+    .slice(-10)
+    .map((l) => ({
+      from: l.direction === 'inbound' ? ('customer' as const) : ('us' as const),
+      text: l.text.slice(0, 500),
+    }));
+  const media = await conciergeRepo.filesOfMessages(
+    scope,
+    pending.map((m) => m.id),
+  );
+  const papers = media.filter((f) => !f.mimeType.startsWith('audio/')).length;
+  // Photos and documents went to the Documentation Officer on arrival; a message of files alone is
+  // acknowledged in code's words (02 §3.9 edge cases), with no AI call.
+  if (!text.trim() && media.length > 0) {
+    const route = { route: 'draft' as const, reason: null, aiWords: false };
+    return draftReply(deps, {
+      message,
+      pending,
+      sender,
+      phone,
+      language,
+      decision: route,
+      reply: mediaReply(papers > 0 ? 'papers' : 'voice', language),
+      attachments: [],
+      read: null,
+      ownRefs: shipments.map((s) => s.ref),
+    });
+  }
+  const aiInput: PromptInput<'concierge.reply'> = {
+    customer: {
+      name: sender ? displayOrganizationName(sender.organizationName) : null,
+      contactName: sender?.contactName ?? null,
+      language: sender ? language : null,
+      verified: sender !== null,
+    },
+    message:
+      text.slice(0, 2_000) +
+      (media.length > 0
+        ? `\n[The customer also sent ${media.length} ${papers > 0 ? 'file(s)' : 'voice note(s)'}]`
+        : ''),
+    recentConversation: conversation,
+    customerShipments: shipments.map((s) => shipmentFacts(s, language, deps.timeZone)),
+    faq: rules.concierge.faq,
+    instantPriceLanes: [],
+    outsideOfficeHours: outside,
+    handoverContact: null,
+  };
+  const read = await callAi(deps.ai, {
+    ctx: {
+      tenantId: scope.tenantId,
+      traceId: scope.ctx.traceId,
+      crewRoleKey: 'customer_service_officer',
+      anchor: deps.anchor ?? null,
+    },
+    promptKey: 'concierge.reply',
+    input: aiInput,
+    subject: { type: 'message', id: message.id },
+    memoryScope: { organizationId: sender?.organizationId ?? null },
+    ...(deps.jobId ? { jobId: deps.jobId } : {}),
+  });
+  if (!read.ok && read.error.retryable) throw new Error(`concierge.reply: ${read.error.message}`);
+  const ownRefs = shipments.map((s) => s.ref);
+  let decision = read.ok
+    ? conciergeRoute({
+        intent: read.data.intent,
+        confidence: read.confidence ?? read.data.confidence,
+        aiHandover: read.data.needsHandover,
+        verified: sender !== null,
+        referencedRefs: read.data.referencedShipmentRefs,
+        ownRefs,
+      })
+    : { route: 'handover' as const, reason: 'The assistant could not read the message', aiWords: false };
+  const holding =
+    language === 'ar'
+      ? `شكراً لرسالتكم. سيتواصل معكم أحد زملائنا${outside ? ' صباحاً' : ' قريباً'}.`
+      : `Thank you for your message. A colleague will get back to you${outside ? ' in the morning' : ' shortly'}.`;
+  // A handover decided by code (an unknown number, someone else's shipment) gets the code's holding
+  // message, never the model's words.
+  let reply = read.ok && decision.aiWords ? read.data.reply : holding;
+  let attachments: Array<{ fileId: string; filename: string }> = [];
+  // Copies (02 §3.9 step 3): which shipment and which papers are code's call, and so are the words.
+  // Without a clear shipment or document the model's reply asks, or says a colleague sends it.
+  if (read.ok && read.data.intent === 'document_copy' && decision.route === 'draft') {
+    const named = read.data.referencedShipmentRefs.filter((r) => ownRefs.includes(r));
+    const target =
+      named.length === 1
+        ? shipments.find((s) => s.ref === named[0])
+        : named.length === 0 && shipments.length === 1
+          ? shipments[0]
+          : undefined;
+    const wanted = requestedCopies(text);
+    if (target && wanted.length > 0) {
+      const copies = decideCopies(wanted, await conciergeRepo.shipmentDocuments(scope, target.id));
+      reply = copyReply(copies, target.ref, language);
+      attachments = copies.flatMap((c) =>
+        c.outcome === 'attach' ? [{ fileId: c.fileId, filename: c.filename }] : [],
+      );
+      if (copies.some((c) => c.outcome === 'person'))
+        decision = {
+          route: 'handover',
+          reason: 'Asked for a document copy a person must send',
+          aiWords: false,
+        };
+    }
+  }
+  return draftReply(deps, {
+    message,
+    pending,
+    sender,
+    phone,
+    language,
+    decision,
+    reply,
+    attachments,
+    read: read.ok ? { aiCallId: read.aiCallId, intent: read.data.intent } : null,
+    ownRefs,
+  });
+}
+
+type Decision = { route: 'draft' | 'pricing' | 'handover'; reason: string | null; aiWords: boolean };
+
+/** The `send_whatsapp` approval, the conversation state, the handover notice and the audit. */
+async function draftReply(
+  deps: ConciergeDeps,
+  input: {
+    message: { id: string; bodyText: string | null };
+    pending: Array<{ id: string }>;
+    sender: Awaited<ReturnType<typeof conciergeRepo.senderByPhone>>;
+    phone: string;
+    language: 'en' | 'ar';
+    decision: Decision;
+    reply: string;
+    attachments: Array<{ fileId: string; filename: string }>;
+    read: { aiCallId: string; intent: string } | null;
+    ownRefs: string[];
+  },
+): Promise<ConciergeOutcome> {
+  const { scope, rules, now } = deps;
+  const { message, pending, sender, phone, language, decision, reply, read, ownRefs } = input;
+  const who = sender ? `${sender.contactName} (${displayOrganizationName(sender.organizationName)})` : phone;
+  const result = await proposeApproval(
+    { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+    {
+      crewRoleKey: 'customer_service_officer',
+      kind: 'send_whatsapp',
+      title:
+        decision.route === 'handover'
+          ? `WhatsApp: ${who} needs a person`
+          : decision.route === 'pricing'
+            ? `WhatsApp: price request from ${who}`
+            : `WhatsApp reply to ${who}`,
+      summary: decision.reason ?? (message.bodyText ?? '').slice(0, 120),
+      payload: {
+        message: {
+          channel: 'whatsapp',
+          to: phone,
+          contactId: sender?.contactId ?? null,
+          body: reply,
+          language,
+          attachments: input.attachments,
+        },
+      },
+      evidence: {
+        promptKey: 'concierge.reply',
+        intent: read?.intent ?? null,
+        handover: decision.route === 'handover' ? decision.reason : null,
+        shipments: ownRefs,
+      },
+      subjectType: 'message',
+      subjectId: message.id,
+      organizationId: sender?.organizationId ?? null,
+      idempotencyKey: `send_whatsapp:${message.id}`,
+      aiCallId: read?.aiCallId ?? null,
+      auditSummary: `Customer Service Officer drafted a WhatsApp reply to ${who}`,
+    },
+  );
+  await conciergeRepo.setConversationState(
+    scope,
+    pending.map((m) => m.id),
+    decision.route === 'handover' ? 'needs_review' : 'open',
+  );
+  if (decision.route === 'pricing' && deps.send) await deps.send('quote.price', { messageId: message.id });
+  if (decision.route === 'handover') {
+    const to = rules.concierge.handoverUserIds;
+    if (to.length) {
+      await deps.notifier
+        .notify({
+          tenantId: scope.tenantId,
+          recipients: to.map((userId) => ({ userId })),
+          channels: ['in_app'],
+          kind: 'system',
+          title: `WhatsApp from ${who} needs you: ${decision.reason}`,
+          body: (message.bodyText ?? '').slice(0, 200),
+          link: `/app/approvals/${result.id}`,
+          traceId: scope.ctx.traceId,
+        })
+        .catch((error: unknown) => deps.log?.warn({ event: 'concierge.notify_failed', err: error }));
+    }
+  }
+  await writeAudit(scope, {
+    action: 'whatsapp.answered',
+    summary:
+      decision.route === 'handover'
+        ? `Customer Service Officer handed ${who}'s WhatsApp to a person: ${decision.reason}`
+        : `Customer Service Officer drafted a WhatsApp reply to ${who}`,
+    subjectType: 'message',
+    subjectId: message.id,
+    aiCallId: read?.aiCallId ?? null,
+    feed: true,
+  });
+  return {
+    kind: decision.route === 'draft' ? 'drafted' : decision.route,
+    approvalId: result.id,
+    reason: decision.reason,
+  };
+}

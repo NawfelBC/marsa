@@ -1,5 +1,5 @@
 import { err, ok } from '@marsa/core/result';
-import { httpError, type WhatsAppSender, type WhatsAppTemplate } from './types';
+import { httpError, type OutboundDocument, type WhatsAppOutbound, type WhatsAppTemplate } from './types';
 
 // WhatsApp Cloud API text messages (04 §8). Outside the 24-hour customer window only templates are
 // allowed; Meta answers 131047 then, reported as rejected. The API has no idempotency key and no way to
@@ -22,7 +22,7 @@ export interface WhatsAppCloudConfig {
   baseUrl?: string;
 }
 
-export class WhatsAppCloudAdapter implements WhatsAppSender {
+export class WhatsAppCloudAdapter implements WhatsAppOutbound {
   readonly adapter = 'whatsapp/cloud';
   constructor(private readonly config: WhatsAppCloudConfig) {}
 
@@ -49,8 +49,72 @@ export class WhatsAppCloudAdapter implements WhatsAppSender {
     });
   }
 
+  /**
+   * Uploads the file to Meta, then sends it. Nothing reached the customer until the second request, so
+   * a failed upload is safe to retry; the send itself follows the text rules.
+   */
+  async sendDocument(
+    to: string,
+    document: OutboundDocument,
+    caption: string | null,
+    _idempotencyKey: string,
+  ) {
+    const media = await this.upload(document);
+    if (!media.ok) return media;
+    return this.post({
+      messaging_product: 'whatsapp',
+      to: to.replace(/^\+/, ''),
+      type: 'document',
+      document: { id: media.value, filename: document.filename, ...(caption ? { caption } : {}) },
+    });
+  }
+
+  private async upload(document: OutboundDocument) {
+    const form = new FormData();
+    form.set('messaging_product', 'whatsapp');
+    form.set('type', document.contentType);
+    form.set(
+      'file',
+      new Blob([document.bytes as Uint8Array<ArrayBuffer>], { type: document.contentType }),
+      document.filename,
+    );
+    try {
+      const res = await fetch(`${this.base}/${encodeURIComponent(this.config.phoneNumberId)}/media`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${this.config.accessToken}` },
+        body: form,
+        signal: AbortSignal.timeout(60_000),
+      });
+      const raw = await res.text();
+      if (!res.ok) return err(httpError('WhatsApp', res.status, raw));
+      let id: string | undefined;
+      try {
+        id = (JSON.parse(raw) as { id?: string }).id;
+      } catch {
+        id = undefined;
+      }
+      if (!id)
+        return err({
+          kind: 'unavailable' as const,
+          message: 'WhatsApp did not accept the file',
+          retryable: true,
+        });
+      return ok(id);
+    } catch {
+      return err({
+        kind: 'unavailable' as const,
+        message: 'WhatsApp unreachable (file upload)',
+        retryable: true,
+      });
+    }
+  }
+
+  private get base() {
+    return this.config.baseUrl ?? 'https://graph.facebook.com/v21.0';
+  }
+
   private async post(payload: Record<string, unknown>) {
-    const base = this.config.baseUrl ?? 'https://graph.facebook.com/v21.0';
+    const base = this.base;
     try {
       const res = await fetch(`${base}/${encodeURIComponent(this.config.phoneNumberId)}/messages`, {
         method: 'POST',

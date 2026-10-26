@@ -324,6 +324,19 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             {body}
           </p>
         )}
+        {message.attachments.length > 0 ? (
+          <span className="m-meta">
+            Attached:{' '}
+            {message.attachments.map((a, i) => (
+              <span key={a.fileId}>
+                {i > 0 ? ', ' : ''}
+                <a href={`/api/files/${a.fileId}`} target="_blank" rel="noreferrer">
+                  {a.filename}
+                </a>
+              </span>
+            ))}
+          </span>
+        ) : null}
         {changed && !editing ? (
           <span className="m-desc">Edited · your changes are sent and remembered.</span>
         ) : null}

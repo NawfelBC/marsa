@@ -166,6 +166,28 @@ describe('mergeEdit (02 §2.5.3: what an edit may change)', () => {
     expect(channel.ok).toBe(false);
   });
 
+  it('a WhatsApp document copy can be removed by the approver, never swapped for another file', () => {
+    const stored = {
+      message: {
+        channel: 'whatsapp',
+        to: '+971501234567',
+        body: 'Here is the invoice for KCS-10301.',
+        attachments: [{ fileId: ID, filename: 'invoice.pdf' }],
+      },
+    };
+    const removed = mergeEdit('send_whatsapp', stored, {
+      message: { ...stored.message, body: 'Here it is.', attachments: [] },
+    });
+    expect(removed.ok && removed.payload.message).toMatchObject({ body: 'Here it is.', attachments: [] });
+    const swapped = mergeEdit('send_whatsapp', stored, {
+      message: { ...stored.message, attachments: [{ fileId: ID2, filename: 'other.pdf' }] },
+    });
+    expect(swapped.ok).toBe(false);
+    // A body-only edit keeps the copies.
+    const kept = mergeEdit('send_whatsapp', stored, { message: { ...stored.message, body: 'Hi' } });
+    expect(kept.ok && kept.payload.message.attachments).toEqual([{ fileId: ID, filename: 'invoice.pdf' }]);
+  });
+
   it('only removes invoices from a batch', () => {
     const stored = { invoiceIds: [ID, ID2] };
     const removed = mergeEdit('post_supplier_invoice', stored, { invoiceIds: [ID2] });

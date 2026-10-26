@@ -2,7 +2,7 @@ import { err, ok } from '@marsa/core/result';
 import { messagesRepo, type TenantDb } from '@marsa/db';
 import type { WhatsAppTemplate } from './types';
 import type { SystemMailer } from '../mailer/types';
-import type { EmailSender, OutboundEmail, WhatsAppSender } from './types';
+import type { EmailSender, OutboundDocument, OutboundEmail, WhatsAppOutbound } from './types';
 
 // The demo adapters (04 §8, 09): they write the message into the tenant's own tables, where the /ops
 // demo outbox and the phone simulator show it. Nothing leaves. In development an email may also be
@@ -65,7 +65,7 @@ export class DemoEmailAdapter implements EmailSender {
   }
 }
 
-export class WhatsAppSimulatorAdapter implements WhatsAppSender {
+export class WhatsAppSimulatorAdapter implements WhatsAppOutbound {
   readonly adapter = 'whatsapp/simulator';
   constructor(
     private readonly scope: TenantDb,
@@ -77,6 +77,12 @@ export class WhatsAppSimulatorAdapter implements WhatsAppSender {
   /** The simulator shows what the owner reads: the template rendered with its variables. */
   async sendTemplate(to: string, _template: WhatsAppTemplate, rendered: string, idempotencyKey: string) {
     return this.sendText(to, rendered, idempotencyKey);
+  }
+
+  /** The simulator has no file viewer: the chat shows which document went with the caption. */
+  async sendDocument(to: string, document: OutboundDocument, caption: string | null, idempotencyKey: string) {
+    const line = `Attached: ${document.filename}`;
+    return this.sendText(to, caption ? `${caption}\n${line}` : line, idempotencyKey);
   }
 
   async sendText(to: string, text: string, idempotencyKey: string) {

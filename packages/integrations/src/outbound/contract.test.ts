@@ -214,6 +214,53 @@ describe('WhatsApp Cloud API', () => {
     });
   });
 
+  it('sends a document: the file is uploaded first, then sent with its caption', async () => {
+    let upload: FormData | null = null;
+    let body: unknown;
+    server.use(
+      http.post('https://graph.facebook.com/v21.0/1234567890/media', async ({ request }) => {
+        upload = await request.formData();
+        return HttpResponse.json({ id: 'media-1' });
+      }),
+      http.post('https://graph.facebook.com/v21.0/1234567890/messages', async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json({ messages: [{ id: 'wamid.DOC' }] });
+      }),
+    );
+    const doc = { filename: 'invoice.pdf', contentType: 'application/pdf', bytes: new Uint8Array([37, 80]) };
+    expect(await wa().sendDocument('+971501234567', doc, 'Your invoice', 'k')).toEqual({
+      ok: true,
+      value: { externalId: 'wamid.DOC', messageId: null },
+    });
+    expect(upload!.get('messaging_product')).toBe('whatsapp');
+    expect((upload!.get('file') as File).name).toBe('invoice.pdf');
+    expect(body).toEqual({
+      messaging_product: 'whatsapp',
+      to: '971501234567',
+      type: 'document',
+      document: { id: 'media-1', filename: 'invoice.pdf', caption: 'Your invoice' },
+    });
+  });
+
+  it('a failed upload sends nothing and may be retried', async () => {
+    let sent = false;
+    server.use(
+      http.post('https://graph.facebook.com/v21.0/1234567890/media', () =>
+        HttpResponse.json({}, { status: 503 }),
+      ),
+      http.post('https://graph.facebook.com/v21.0/1234567890/messages', () => {
+        sent = true;
+        return HttpResponse.json({ messages: [{ id: 'x' }] });
+      }),
+    );
+    const doc = { filename: 'bl.pdf', contentType: 'application/pdf', bytes: new Uint8Array([1]) };
+    expect(await wa().sendDocument('+971501234567', doc, null, 'k')).toMatchObject({
+      ok: false,
+      error: { retryable: true },
+    });
+    expect(sent).toBe(false);
+  });
+
   it('reports a message outside the 24-hour window as rejected', async () => {
     server.use(
       http.post('https://graph.facebook.com/v21.0/1234567890/messages', () =>

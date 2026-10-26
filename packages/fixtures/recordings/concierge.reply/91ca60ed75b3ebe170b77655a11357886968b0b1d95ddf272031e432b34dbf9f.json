@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "91ca60ed75b3ebe170b77655a11357886968b0b1d95ddf272031e432b34dbf9f",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Mariam Haddad\",\"language\":\"ar\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"الوصول المتوقع الاثنين، 2 نوفمبر\",\"lastEvent\":\"Departed Santos (السبت، 17 أكتوبر)\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos ← Jebel Ali\",\"stage\":\"في الطري",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.99,
+      "reply": "وعليكم السلام. بالنسبة لشحنتك الكنتير KCS-10301، هي في الطريق، والوصول المتوقع الاثنين، 2 نوفمبر. آخر حدث: Departed Santos (السبت، 17 أكتوبر).",
+      "language": "ar",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": ["KCS-10301"],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"وعليكم السلام. بالنسبة لشحنتك الكنتير KCS-10301، هي في الطريق، والوصول المتوقع الاثنين، 2 نوفمبر. آخر حدث: Departed Santos (السبت، 17 أكتوبر).\",\n  \"language\": \"ar\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1127,
+    "outputTokens": 141
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T02:01:23.333Z"
+}

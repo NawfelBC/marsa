@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "e8896726b72648539e6812d4c9c5787aaf746c4162d9a7ad2952bdb23f807b42",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Mariam Haddad\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos (Saturday 17 October)\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali\",\"stage\":\"in transit\"}],\"f",
+  "response": {
+    "data": {
+      "intent": "faq",
+      "confidence": 1,
+      "reply": "Our office hours are Monday to Friday, 08:00 to 18:00 Dubai time.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"faq\",\n  \"confidence\": 1,\n  \"reply\": \"Our office hours are Monday to Friday, 08:00 to 18:00 Dubai time.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1153,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T02:01:26.619Z"
+}

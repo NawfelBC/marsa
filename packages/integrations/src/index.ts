@@ -13,7 +13,14 @@ export { createNotifier, type Notifier, type NotifierEnv } from './notify/notifi
 export { createStorage } from './storage/factory';
 export type { FileStorage, StoredObject } from './storage/types';
 export { createOutboundAdapters, type OutboundEnv } from './outbound/factory';
-export type { IntegrationError, OutboundAdapters, OutboundEmail, SendResult } from './outbound/types';
+export type {
+  IntegrationError,
+  OutboundAdapters,
+  OutboundDocument,
+  OutboundEmail,
+  SendResult,
+  WhatsAppOutbound,
+} from './outbound/types';
 export { decryptCredentials, encryptCredentials } from './secrets';
 export { deliverDemoEmail } from './inbound/demo';
 export { createMailboxReader, graphTokenProvider, type InboundEnv } from './inbound/factory';

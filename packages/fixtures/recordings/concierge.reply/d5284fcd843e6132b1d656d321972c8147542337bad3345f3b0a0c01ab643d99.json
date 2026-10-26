@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "d5284fcd843e6132b1d656d321972c8147542337bad3345f3b0a0c01ab643d99",
+  "inputPreview": "{\"customer\":{\"contactName\":null,\"language\":null,\"name\":null,\"verified\":false},\"customerShipments\":[],\"faq\":[\"Office hours: Monday to Friday, 08:00 to 18:00 Dubai time\"],\"handoverContact\":null,\"instantPriceLanes\":[],\"message\":\"Where is my container KCS-10301?\",\"outsideOfficeHours\":false,\"recentConver",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.95,
+      "reply": "Hello! Since your account is not verified, please provide your company name or booking reference so I can check shipment KCS-10301 for you. A colleague will be in touch shortly.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Customer is not verified and is asking about a shipment not present in customerShipments.",
+      "referencedShipmentRefs": ["KCS-10301"],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.95,\n  \"reply\": \"Hello! Since your account is not verified, please provide your company name or booking reference so I can check shipment KCS-10301 for you. A colleague will be in touch shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is not verified and is asking about a shipment not present in customerShipments.\",\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1031,
+    "outputTokens": 144
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T02:01:24.425Z"
+}

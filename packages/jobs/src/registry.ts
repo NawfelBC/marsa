@@ -184,6 +184,14 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'sales_coordinator',
   },
+  // 02 §3.9: a customer's WhatsApp, answered 20 seconds after the last message of a burst.
+  'concierge.reply': {
+    retryLimit: 4,
+    retryDelay: 15,
+    retryBackoff: true,
+    expireInSeconds: 300,
+    crewRoleKey: 'customer_service_officer',
+  },
   // Customers gone quiet: drafted on Mondays (D8), checked hourly so a missed hour catches up.
   'customers.dormant_scan': {
     retryLimit: 2,

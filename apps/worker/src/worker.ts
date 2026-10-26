@@ -54,6 +54,7 @@ import {
   ratesReplyJob,
   ratesRequestJob,
 } from './jobs/rates';
+import { CONCIERGE_JOB, conciergeReplyJob } from './jobs/concierge';
 import {
   DORMANT_SCAN_JOB,
   dormantScanJob,
@@ -316,6 +317,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[RATES_DEADLINE_JOB].retryLimit, recordSuccess: false },
           ratesDeadlineJob(invoices),
+        );
+        handlers[CONCIERGE_JOB] = wrapHandler(
+          CONCIERGE_JOB,
+          { log, system },
+          { retryLimit: JOBS[CONCIERGE_JOB].retryLimit },
+          conciergeReplyJob(invoices),
         );
         handlers[FOLLOWUP_SCAN_JOB] = wrapHandler(
           FOLLOWUP_SCAN_JOB,
