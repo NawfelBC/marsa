@@ -130,9 +130,13 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
 
   // 15:00 The brief now, then the owner approves the Al Majid quote with YES (D6).
   await ops.goto('/ops/demo/whatsapp');
-  await ops.getByRole('button', { name: 'Send brief now' }).click();
   const owner = ops.getByRole('region', { name: /Conversation with Mr\. Khalid/ });
-  await expect(owner.locator('.wa-brief').last()).toContainText('Good morning', { timeout: WAIT });
+  // The seeded history holds a brief for every past day, each "Good morning" with nothing to decide (and
+  // the simulator shows the latest messages only): wait for today's, which lists the Al Majid quote.
+  await ops.getByRole('button', { name: 'Send brief now' }).click();
+  await expect(owner.locator('.wa-brief').last()).toContainText('Al Majid Trading quote ready', {
+    timeout: WAIT,
+  });
   await owner.getByRole('textbox', { name: 'Message' }).fill('Approve the Al Majid quote');
   await owner.getByRole('button', { name: 'Send' }).click();
   await expect(owner).toContainText('Reply YES to send Q-1194', { timeout: WAIT });
