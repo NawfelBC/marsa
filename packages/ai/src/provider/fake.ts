@@ -257,7 +257,7 @@ export class FakeLlmProvider implements LlmProvider {
         recording.anchor && meta.anchor
           ? Math.round((meta.anchor.getTime() - new Date(recording.anchor).getTime()) / 86_400_000)
           : 0;
-      const data = shiftAnswerDates(recording.response.data, days);
+      const data = shiftAnswerDates(recording.response.data, days, new Date(recording.anchor ?? Date.now()));
       if (this.options.replayPacing) {
         const wait = pacedLatency(recording.latencyMs, this.options.replayPacing);
         await new Promise((r) => setTimeout(r, wait));

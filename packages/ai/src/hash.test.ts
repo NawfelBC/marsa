@@ -42,6 +42,20 @@ describe('fixture keys (06 §4, D21)', () => {
     expect(normalizeForFixture(tuesday)).toEqual(tuesday);
   });
 
+  it('dates written by code move with the anchor; what a customer or document wrote is hashed as is', () => {
+    const later = new Date('2026-11-26T05:46:00Z');
+    const before = { keyDate: 'arrives on Thursday 29 October', attachmentsText: 'Date 27 October 2026' };
+    const after = { keyDate: 'arrives on Saturday 28 November', attachmentsText: 'Date 27 October 2026' };
+    expect(fixtureKey({ promptKey: 'k', promptVersion: 1, input: before, anchor })).toBe(
+      fixtureKey({ promptKey: 'k', promptVersion: 1, input: after, anchor: later }),
+    );
+    expect(normalizeForFixture(before, anchor)).toEqual({
+      keyDate: 'arrives on {{day+2}}',
+      attachmentsText: 'Date 27 October 2026',
+    });
+    expect(normalizeForFixture(before, anchor, true)).toEqual(before);
+  });
+
   it('moves the dates of a recorded answer by whole days, leaving everything else', () => {
     const answer = {
       readyDate: { value: '2026-10-28', source: { quote: 'tomorrow' } },
@@ -55,6 +69,17 @@ describe('fixture keys (06 §4, D21)', () => {
     });
     expect(shiftAnswerDates(answer, 0)).toBe(answer);
     expect(shiftAnswerDates('2026-10-28', -30)).toBe('2026-09-28');
+    // Text dates in a draft move too; an evidence quote keeps the source's words.
+    expect(
+      shiftAnswerDates(
+        { body: 'Valid until Sat 31 Oct.', readyDate: { quote: 'ready 29 October', value: '2026-10-29' } },
+        30,
+        anchor,
+      ),
+    ).toEqual({
+      body: 'Valid until Mon 30 Nov.',
+      readyDate: { quote: 'ready 29 October', value: '2026-11-28' },
+    });
   });
 
   it('changes with the prompt version and the files', () => {

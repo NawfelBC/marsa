@@ -628,3 +628,9 @@ Format: date · decision · reason · how to reverse.
     - Resources: resource group, Log Analytics, ACR, Container Apps environment, web (ingress, 1–3 replicas) and worker (exactly one replica), a manual migration job, PostgreSQL 16 Flexible Server (Burstable, `VECTOR,PGCRYPTO`, Azure services only, TLS), ZRS storage with a private `files` container, Key Vault (RBAC) and one managed identity.
     - Generated secrets are written to Key Vault. Third-party secrets are set by hand so they never reach the state. Backups are not geo-redundant, to keep data in the UAE.
   - **Deploy workflow:** manual only. It builds and pushes the images, runs the migrations with the new image while the old revision serves, then `terraform apply` with the new tag, then a readiness check. Migrations must stay compatible with the previous release. Nothing was deployed (Needs Nawfel).
+  - **Dates written for people (D21, found by scanning the recorded inputs):** code puts dates like "Thursday 29 October", "Sat 31 Oct" or "27 October 2026" into prompt inputs (chase key dates, quote validity, invoice dates, the brief's titles).
+    - In keys, those dates are written as days from the anchor and bare weekday names as one placeholder (`packages/ai/src/text-dates.ts`). Without that, offline replay worked only on the recording's own date.
+    - Fields with what a customer or a document wrote (`bodyText`, `attachmentsText`, `message`, `quote`, …) are hashed as written, because a PDF says 27 October whatever the demo's day.
+    - Replayed answers move their ISO dates and their text dates ("Valid until Sat 31 Oct" becomes "Mon 30 Nov" 30 days later) by the days between the recording's anchor and the demo's, in the same style. Evidence quotes are not moved.
+    - Recordings made before these rules are still found by the older key.
+    - Limitation: weekday-relative words in a customer's own text ("ready Sunday") are answered as on the recording's day.

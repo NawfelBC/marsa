@@ -23,9 +23,11 @@ ARG MARSA_VERSION=0.0.0
 ARG MARSA_COMMIT=unknown
 ENV MARSA_VERSION=$MARSA_VERSION MARSA_COMMIT=$MARSA_COMMIT
 # The build needs a valid environment to import the config; these values exist only in this stage.
+# One build at a time with a bounded heap: it fits a 2 GB Docker VM (a laptop's default).
 RUN APP_ENV=production APP_URL=https://build.invalid DATABASE_URL=postgres://build:build@localhost/build \
     AUTH_SECRET=build-only-secret-not-used-at-runtime-000000 ENCRYPTION_KEY=YnVpbGQtb25seS1rZXktbm90LXVzZWQtcnVudGltZSE= \
-    AI_PROVIDER=fake pnpm turbo build --filter=@marsa/web --filter=@marsa/worker
+    AI_PROVIDER=fake NODE_OPTIONS=--max-old-space-size=1536 \
+    pnpm turbo build --filter=@marsa/web --filter=@marsa/worker --concurrency=1
 
 FROM base AS runtime
 ENV NODE_ENV=production

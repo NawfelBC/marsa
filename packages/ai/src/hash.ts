@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { normalizeTextDates, shiftTextDates } from './text-dates';
 
 // Stable input hashing for fixture keys (06 §4): keys sorted, long-string whitespace normalised,
 // volatile fields ignored, and dates written relative to the demo anchor (D21) so a reset on another
@@ -10,6 +11,23 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** "2026-10-27 (Tuesday)": a date with its weekday, as the quote request reader gets "today". */
 const DATE_WITH_WEEKDAY = /^(\d{4}-\d{2}-\d{2}) \((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\)$/;
 const DAY = 86_400_000;
+/**
+ * Fields holding what a customer or a document wrote: their dates do not move with the demo (a PDF says
+ * 27 October whatever the day), so they are hashed as written.
+ */
+const VERBATIM = new Set([
+  'attachmentsText',
+  'bodyText',
+  'body',
+  'text',
+  'message',
+  'subject',
+  'pageText',
+  'pageTexts',
+  'question',
+  'emailBody',
+  'quote',
+]);
 
 function anchorOffset(date: Date, anchor: Date, withTime: boolean): string {
   const days = Math.floor((date.getTime() - anchor.getTime()) / DAY);
@@ -24,22 +42,29 @@ function anchorOffset(date: Date, anchor: Date, withTime: boolean): string {
  * weekday counts as the date alone, so a demo reset on another weekday finds the same recording (D21);
  * `legacy` hashes it as before, to find recordings made before that rule.
  */
-export function normalizeForFixture(value: unknown, anchor: Date | null = null, legacy = false): unknown {
+export function normalizeForFixture(
+  value: unknown,
+  anchor: Date | null = null,
+  legacy = false,
+  key: string | null = null,
+): unknown {
   if (value instanceof Date) return anchor ? anchorOffset(value, anchor, true) : value.toISOString();
-  if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy));
+  if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy, key));
   if (typeof value === 'string') {
     if (anchor && ISO_DATETIME.test(value)) return anchorOffset(new Date(value), anchor, true);
     if (anchor && ISO_DATE.test(value)) return anchorOffset(new Date(`${value}T00:00:00Z`), anchor, false);
     const weekday = anchor && !legacy ? DATE_WITH_WEEKDAY.exec(value) : null;
     if (anchor && weekday) return anchorOffset(new Date(`${weekday[1]}T00:00:00Z`), anchor, false);
-    return value.length > 80 ? value.replace(/\s+/g, ' ').trim() : value;
+    // Dates code wrote for people ("arrives Thursday 29 October") move with the demo like the data.
+    const text = anchor && !legacy && !(key && VERBATIM.has(key)) ? normalizeTextDates(value, anchor) : value;
+    return text.length > 80 ? text.replace(/\s+/g, ' ').trim() : text;
   }
   if (value && typeof value === 'object') {
     return Object.fromEntries(
       Object.keys(value)
         .filter((k) => !VOLATILE.has(k))
         .sort()
-        .map((k) => [k, normalizeForFixture((value as Record<string, unknown>)[k], anchor, legacy)]),
+        .map((k) => [k, normalizeForFixture((value as Record<string, unknown>)[k], anchor, legacy, k)]),
     );
   }
   return value;
@@ -49,9 +74,14 @@ export function normalizeForFixture(value: unknown, anchor: Date | null = null, 
  * A recorded answer replayed for a demo whose anchor is `days` later (D21): its dates move with it, so
  * "ready tomorrow" read on the recording's day still means tomorrow.
  */
-export function shiftAnswerDates(value: unknown, days: number): unknown {
+export function shiftAnswerDates(
+  value: unknown,
+  days: number,
+  near: Date = new Date(),
+  key: string | null = null,
+): unknown {
   if (days === 0) return value;
-  if (Array.isArray(value)) return value.map((v) => shiftAnswerDates(v, days));
+  if (Array.isArray(value)) return value.map((v) => shiftAnswerDates(v, days, near, key));
   if (typeof value === 'string') {
     if (ISO_DATE.test(value)) {
       const d = new Date(`${value}T00:00:00Z`);
@@ -63,10 +93,11 @@ export function shiftAnswerDates(value: unknown, days: number): unknown {
       const d = new Date(value);
       return Number.isNaN(d.getTime()) ? value : new Date(d.getTime() + days * DAY).toISOString();
     }
-    return value;
+    // An evidence quote stays the source's own words; drafts and notes move with the demo.
+    return key === 'quote' ? value : shiftTextDates(value, days, near);
   }
   if (value && typeof value === 'object')
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftAnswerDates(v, days)]));
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftAnswerDates(v, days, near, k)]));
   return value;
 }
 
