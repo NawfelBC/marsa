@@ -184,6 +184,10 @@ az role assignment create --assignee-object-id "$sp" --assignee-principal-type S
   --role "Cost Management Reader" --scope "/subscriptions/<subscription id>"
 ```
 
+GitHub may present the subject with the owner's and repository's numeric ids instead
+(`repo:<owner>@<owner id>/<repo>@<repo id>:environment:demo`). The failed login prints the exact subject
+(`AADSTS700213 … presented assertion subject '…'`). Add a second federated credential with that subject.
+
 Put `$sp` in `key_vault_secret_officers` in `demo.tfvars` and re-run stage 3. The workflow then keeps
 your access to the vault, and you keep its.
 
