@@ -29,7 +29,7 @@ describe('arabicIndicDigits (02 §3.6 edge case 8, display.digits)', () => {
     ['الشحنة KCS-10318 والحاوية MSCU6612083', 'الشحنة KCS-10318 والحاوية MSCU6612083'],
     ['راسلنا على ops2@kanzara.ae', 'راسلنا على ops2@kanzara.ae'],
     ['Q-1194 عرض', 'Q-1194 عرض'],
-    ['https://marsa.ae/q/123', 'https://marsa.ae/q/123'],
+    ['https://usemarsa.com/q/123', 'https://usemarsa.com/q/123'],
     ['+971 50 111 2233', '+971 50 111 2233'],
   ])('%s', (text, out) => expect(arabicIndicDigits(text)).toBe(out));
 });

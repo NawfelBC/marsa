@@ -120,7 +120,13 @@ export function createWorker(options: WorkerOptions): Worker {
   const startedAt = clock.now();
   const db = connect(options.databaseUrl, { max: 5, applicationName: 'marsa-worker' });
   const system = () => asSystem(db);
-  const boss = new PgBoss({ connectionString: options.databaseUrl, application_name: 'marsa-worker-queue' });
+  // Small pools: a B1ms server allows about 35 app connections in all (docs/DEPLOY.md): the worker
+  // takes 5 + 4, each web replica 5 + 2.
+  const boss = new PgBoss({
+    connectionString: options.databaseUrl,
+    application_name: 'marsa-worker-queue',
+    max: 4,
+  });
   const log = options.log;
   const state: HealthState = { instanceId, version: options.version, queueStarted: false, lastBeatAt: null };
   let interval: NodeJS.Timeout | undefined;

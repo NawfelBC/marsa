@@ -125,6 +125,25 @@ describe('parseEnv', () => {
     }
   });
 
+  it('lets a demo on the fake mailer go without an SMTP host, but not without a sender', () => {
+    const demo = {
+      ...minimal,
+      ...gemini,
+      APP_ENV: 'demo',
+      APP_URL: 'https://app.example.com',
+      MAILER_DRIVER: 'fake',
+    };
+    expect(errorOf(demo).issues.map((i) => i.variable)).toEqual(['MAIL_FROM']);
+    expect(parseEnv({ ...demo, MAIL_FROM: 'Marsa <no-reply@example.com>' }).MAILER_DRIVER).toBe('fake');
+  });
+
+  it('runs the worker in the web container only when asked, and reads the marketing address', () => {
+    expect(parseEnv(minimal).RUN_WORKER_IN_WEB).toBe(false);
+    const env = parseEnv({ ...minimal, RUN_WORKER_IN_WEB: 'true', MARKETING_URL: 'https://example.com' });
+    expect(env.RUN_WORKER_IN_WEB).toBe(true);
+    expect(env.MARKETING_URL).toBe('https://example.com');
+  });
+
   it('accepts a pinned business clock outside production only', () => {
     expect(parseEnv({ ...minimal, APP_NOW: '2026-10-27T09:46:00+04:00' }).APP_NOW).toBe(
       '2026-10-27T09:46:00+04:00',
