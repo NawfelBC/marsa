@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M12** (plan next). M0–M11 complete.
+- **Current milestone:** **M12** (task 2 next). M0–M11 complete.
 - **Last verified state:** M11 complete (see the M11 log, B70–B76): every check green, 176 e2e tests at both widths, `seed:verify` passes with the knowledge sources.
-- **Next concrete step:** M12: read its section in docs/11-milestones.md, write the M12 plan at the top of this file, and start with its first task.
+- **Next concrete step:** M12 task 2: the crew member page `/app/crew/[roleKey]` (mockup `CrewMember`, 02 §2.10 and §4.1).
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
 
@@ -14,7 +14,7 @@ Gate (11-milestones.md): every screen in `design/README.md` implemented and matc
 
 | # | Task | Where | Tests | Status |
 |---|---|---|---|---|
-| 1 | Crew list `/app/crew` per the mockup (02 §2.10): the operator card, three groups, a status chip and two stats per role (table in §2.10), "Not hired" cards with teasers from existing data, "Talk to your operator" | `apps/web`, `packages/db` (crew stats), seed check | e2e 1440/390, seed:verify (09 crew values) | todo |
+| 1 | Crew list `/app/crew` per the mockup (02 §2.10): the operator card, three groups, a status chip and two stats per role (table in §2.10), "Not hired" cards with teasers from existing data, "Talk to your operator" | `apps/web`, `packages/db` (crew stats), seed check | e2e 1440/390, seed:verify (09 crew values) | done (B77): `crewStatsRepo` (tenancy cases), the seed's crew facts (seed:verify: 312/99.1%, 9/31, 23, 6/19/2 h 40 min, 17, AED 600 teaser), `/app/crew` with `crew/_lib/view.ts` (21 unit tests), `operator.name` setting, `e2e/m12.spec.ts` at 1440/390 with axe; screenshots compared with `Crew.png` at both widths (only the phone top bar's search and avatar are missing, which comes with task 4) |
 | 2 | Crew member `/app/crew/[roleKey]`: the header with the mode switch (D9: clients go down; Active needs the operator; demo exempt; confirm dialog, audited); tabs Overview (role stats), Rules it follows (role settings), What it learned (proposals: Make it a rule / Ignore; rules: since, by whom, switch off), Activity (the role's audit). Rate sheets and margin rules cards for pricing roles. Rules applied by code: option order and quote currency per customer (B76), so confirming "cheapest first for Al Majid" and re-drafting puts Option B first | `apps/web`, `packages/crew`, `packages/db`, `packages/core` | integration + e2e 1440/390 | todo |
 | 3 | Settings: the missing sections `approvals`, `documents`, `crew`, `data` (export all data, audit link) and the onboarding checklist; the existing sections checked against 02 §2.11 and the mockup (Discard / Save, sticky bar on phones) | `apps/web`, `packages/db` | e2e 1440/390 | todo |
 | 4 | Global search (Ctrl/Cmd K): a command palette over shipments, quotes, invoices, organizations and messages, tenant-scoped, from the top bar and the phone | `apps/web`, `packages/db` | integration (search repo, tenancy) + e2e | todo |
