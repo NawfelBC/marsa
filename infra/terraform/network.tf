@@ -8,12 +8,20 @@ resource "azurerm_virtual_network" "main" {
   tags                = local.tags
 }
 
-# The Container Apps environment (consumption plan needs a /23).
+# The Container Apps environment (consumption plan needs a /23). Azure now creates environments with
+# workload profiles, whose subnet must be delegated to Container Apps.
 resource "azurerm_subnet" "apps" {
   name                 = "snet-apps"
   resource_group_name  = azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = ["10.40.0.0/23"]
+  delegation {
+    name = "container-apps"
+    service_delegation {
+      name    = "Microsoft.App/environments"
+      actions = ["Microsoft.Network/virtualNetworks/subnets/join/action"]
+    }
+  }
 }
 
 resource "azurerm_subnet" "postgres" {
