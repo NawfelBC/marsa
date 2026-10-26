@@ -1,3 +1,4 @@
+import { afterGreeting, repeatLine } from '@marsa/core/quotes';
 import { draftLanguage } from '@marsa/core/drafts';
 import { createHash } from 'node:crypto';
 import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@marsa/ai';
@@ -505,10 +506,40 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
   });
 
   const recommended = options.find((o) => o.recommended) ?? options[0]!;
-  const { channel, contactName, subject, body, simplified, aiCallId } = await draftQuoteReply(deps, {
-    ...p,
-    options,
-  });
+  const drafted = await draftQuoteReply(deps, { ...p, options });
+  const { channel, contactName, subject, simplified, aiCallId } = drafted;
+  // The same lane quoted to this customer in the last 7 days and still valid (02 §3.6 edge case 9): the
+  // reply names it, in code's words, and the approver sees it.
+  const earlier = customer
+    ? await quotesRepo.earlierSameLane(scope, {
+        customerId: customer.id,
+        mode: p.mode,
+        originCode: p.originCode,
+        destinationCode: p.destinationCode,
+        since: new Date(now.getTime() - 7 * 86_400_000),
+        today: localDateString(now, deps.timeZone),
+        excludeId: quote.id,
+      })
+    : null;
+  const earlierBest = earlier
+    ? ((earlier.options.find((o) => o.recommended === true) ?? earlier.options[0]) as
+        { totalMinor?: unknown; currency?: unknown } | undefined)
+    : undefined;
+  const samePrice =
+    earlierBest?.totalMinor === recommended.totalMinor && earlierBest?.currency === recommended.currency;
+  const body =
+    earlier && earlier.sentAt && earlier.validUntil
+      ? afterGreeting(
+          drafted.body,
+          repeatLine({
+            number: earlier.number,
+            sentOn: dayText(localDateString(earlier.sentAt, deps.timeZone)).replace(/^\w+ /, ''),
+            validUntil: dayText(earlier.validUntil).replace(/^\w+ /, ''),
+            samePrice,
+            language,
+          }),
+        )
+      : drafted.body;
   const belowFloor = checks.some((c) => c.kind === 'margin_floor' && c.result !== 'pass');
   const result = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
@@ -547,6 +578,7 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
         chargeable: chargeable.formula,
         assumptions: p.assumptions,
         draftSimplified: simplified,
+        ...(earlier ? { repeatOf: { number: earlier.number, quoteId: earlier.id, samePrice } } : {}),
       },
       subjectType: 'quote',
       subjectId: quote.id,

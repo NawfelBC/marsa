@@ -543,3 +543,47 @@ export async function createManualRequest(
     );
   return first ? { messageId: first.id, created: false } : null;
 }
+
+/**
+ * The customer's last quote for the same lane sent since `since` and still valid on `today` (02 §3.6 edge
+ * case 9), other than `excludeId`; null when there is none.
+ */
+export async function earlierSameLane(
+  scope: TenantDb,
+  input: {
+    customerId: string;
+    mode: Mode;
+    originCode: string;
+    destinationCode: string;
+    since: Date;
+    today: string;
+    excludeId: string;
+  },
+) {
+  const [row] = await unwrap(scope)
+    .select({
+      id: quotes.id,
+      number: quotes.number,
+      sentAt: quotes.sentAt,
+      validUntil: quotes.validUntil,
+      options: quotes.options,
+    })
+    .from(quotes)
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        eq(quotes.customerId, input.customerId),
+        eq(quotes.mode, input.mode),
+        eq(quotes.originCode, input.originCode),
+        eq(quotes.destinationCode, input.destinationCode),
+        eq(quotes.status, 'sent'),
+        gte(quotes.sentAt, input.since),
+        gte(quotes.validUntil, input.today),
+        sql`${quotes.id} <> ${input.excludeId}`,
+      ),
+    )
+    .orderBy(sql`${quotes.sentAt} desc`)
+    .limit(1);
+  return row ?? null;
+}

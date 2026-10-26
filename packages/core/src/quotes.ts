@@ -61,3 +61,34 @@ export function handoverCategory(reason: string): HandoverCategory {
   if (/no rate|needs rates|without a rate/i.test(reason)) return 'no_rate';
   return 'other';
 }
+
+/**
+ * A repeat request for a lane quoted to the same customer in the last 7 days (02 §3.6 edge case 9): the
+ * reply names the earlier quote, as still valid when today's price is the same, else as superseded.
+ */
+export function repeatLine(input: {
+  number: string;
+  sentOn: string;
+  validUntil: string;
+  samePrice: boolean;
+  language: 'en' | 'ar';
+}): string {
+  if (input.language === 'ar')
+    return input.samePrice
+      ? `هذا نفس عرضنا ${input.number} بتاريخ ${input.sentOn}، وما زال سارياً حتى ${input.validUntil}.`
+      : `تغيّرت الأسعار منذ عرضنا ${input.number} بتاريخ ${input.sentOn}، وفيما يلي أسعار اليوم.`;
+  return input.samePrice
+    ? `This is the same as our quote ${input.number} of ${input.sentOn}, still valid until ${input.validUntil}.`
+    : `Rates have changed since our quote ${input.number} of ${input.sentOn}; below are today's prices.`;
+}
+
+/** `line` as its own paragraph after the greeting ("Dear Hassan,"), or first when there is none. */
+export function afterGreeting(body: string, line: string): string {
+  const paragraphs = body.split(/\n\s*\n/);
+  const greets =
+    paragraphs.length > 1 &&
+    /^(dear|hi|hello|good (morning|afternoon)|السلام|مرحب|عزيزي|السادة)/i.test(paragraphs[0]!.trim());
+  return greets
+    ? [paragraphs[0], line, ...paragraphs.slice(1)].join('\n\n')
+    : [line, ...paragraphs].join('\n\n');
+}
