@@ -206,18 +206,27 @@ export class GeminiProvider implements LlmProvider {
 
   async embed(req: EmbedRequest) {
     const started = Date.now();
-    try {
-      const response = await this.client.models.embedContent({
+    const call = (texts: string[]) =>
+      this.client.models.embedContent({
         model: req.model,
-        contents: req.texts,
+        // One content per text: a list of plain strings can be read as the parts of one content, and a
+        // multimodal embedding model then returns a single vector for all of them.
+        contents: texts.map((text) => ({ role: 'user', parts: [{ text }] })),
         config: {
           outputDimensionality: req.dimensions,
           taskType: req.taskType === 'query' ? 'RETRIEVAL_QUERY' : 'RETRIEVAL_DOCUMENT',
           abortSignal: AbortSignal.timeout(req.timeoutMs),
         },
       });
+    try {
+      let vectors = ((await call(req.texts)).embeddings ?? []).map((e) => e.values ?? []);
+      // A model that still answers with fewer vectors than texts is asked one text at a time.
+      if (vectors.length !== req.texts.length) {
+        vectors = [];
+        for (const text of req.texts) vectors.push((await call([text])).embeddings?.[0]?.values ?? []);
+      }
       return {
-        vectors: (response.embeddings ?? []).map((e) => e.values ?? []),
+        vectors,
         usage: { inputTokens: 0, outputTokens: 0 },
         model: req.model,
         latencyMs: Date.now() - started,

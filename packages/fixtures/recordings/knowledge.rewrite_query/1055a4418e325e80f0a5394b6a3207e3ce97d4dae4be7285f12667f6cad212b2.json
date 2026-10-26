@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "1055a4418e325e80f0a5394b6a3207e3ce97d4dae4be7285f12667f6cad212b2",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"al fajr\"},{\"name\":\"al majid\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"},{\"name\":\"zenith\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "salaries paid this month",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"salaries paid this month\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 905,
+    "outputTokens": 39
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:45:49.333Z"
+}

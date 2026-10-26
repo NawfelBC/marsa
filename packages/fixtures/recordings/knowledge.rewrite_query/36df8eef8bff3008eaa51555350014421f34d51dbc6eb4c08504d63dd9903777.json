@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "36df8eef8bff3008eaa51555350014421f34d51dbc6eb4c08504d63dd9903777",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"al fajr\"},{\"name\":\"al majid\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"},{\"name\":\"zenith\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "dangerous goods DG hazardous cargo Saudi Arabia documents required",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"dangerous goods DG hazardous cargo Saudi Arabia documents required\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 864,
+    "outputTokens": 43
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:45:06.924Z"
+}

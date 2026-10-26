@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "49658f99fb0277f18919f7698d6a3504928240553156d22f48cb65189ecd704c",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"al majid\"},{\"name\":\"al fajr\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"},{\"name\":\"zenith\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "quote signing authorization approval customer Al Majid Trading",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "c1",
+      "notes": "Extracted the search query and mapped Al Majid Trading to customer id c1."
+    },
+    "rawText": "{\n  \"searchQuery\": \"quote signing authorization approval customer Al Majid Trading\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"c1\",\n  \"notes\": \"Extracted the search query and mapped Al Majid Trading to customer id c1.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 906,
+    "outputTokens": 60
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:45:31.813Z"
+}

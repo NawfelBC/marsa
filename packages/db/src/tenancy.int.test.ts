@@ -39,6 +39,9 @@ import {
   users,
   tenderLanes,
   tenders,
+  knowledgeChunks,
+  knowledgeQuestions,
+  knowledgeSources,
 } from './schema';
 import * as metricsModule from './metrics';
 import { DEFAULT_RULES } from '@marsa/core/rules';
@@ -2068,6 +2071,101 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  knowledgeRepo: {
+    createSource: async () => {
+      const id = await repos.knowledgeRepo.createSource(b.scope, {
+        title: 'B SOP',
+        kind: 'sop',
+        fileId: null,
+        textContent: 'b',
+        organizationId: null,
+      });
+      expect(await repos.knowledgeRepo.getSource(a.scope, id)).toBeNull();
+    },
+    listSources: async () => {
+      const { sourceId } = await aSource();
+      expect((await repos.knowledgeRepo.listSources(b.scope)).some((r) => r.source.id === sourceId)).toBe(
+        false,
+      );
+    },
+    getSource: async () => {
+      const { sourceId } = await aSource();
+      expect(await repos.knowledgeRepo.getSource(b.scope, sourceId)).toBeNull();
+      expect((await repos.knowledgeRepo.getSource(a.scope, sourceId))?.id).toBe(sourceId);
+    },
+    setSourceStatus: async () => {
+      const { sourceId } = await aSource();
+      await repos.knowledgeRepo.setSourceStatus(b.scope, sourceId, { status: 'failed', now: new Date() });
+      expect((await repos.knowledgeRepo.getSource(a.scope, sourceId))?.status).toBe('ready');
+    },
+    replaceChunks: async () => {
+      const { sourceId, chunkId } = await aSource();
+      await expect(
+        repos.knowledgeRepo.replaceChunks(b.scope, sourceId, [
+          { ordinal: 0, content: 'b', embedding: unitVector(1), metadata: {} },
+        ]),
+      ).rejects.toThrow();
+      expect((await repos.knowledgeRepo.chunksByIds(a.scope, [chunkId])).length).toBe(1);
+    },
+    deleteSource: async () => {
+      const { sourceId } = await aSource();
+      expect(await repos.knowledgeRepo.deleteSource(b.scope, sourceId)).toBe(false);
+      expect(await repos.knowledgeRepo.getSource(a.scope, sourceId)).not.toBeNull();
+    },
+    searchChunks: async () => {
+      const { chunkId } = await aSource();
+      const hits = await repos.knowledgeRepo.searchChunks(b.scope, { embedding: unitVector(0), limit: 50 });
+      expect(hits.some((h) => h.id === chunkId)).toBe(false);
+      const own = await repos.knowledgeRepo.searchChunks(a.scope, { embedding: unitVector(0), limit: 50 });
+      expect(own.some((h) => h.id === chunkId)).toBe(true);
+    },
+    chunksByIds: async () => {
+      const { chunkId } = await aSource();
+      expect(await repos.knowledgeRepo.chunksByIds(b.scope, [chunkId])).toEqual([]);
+    },
+    knownCustomers: async () => {
+      expect(
+        (await repos.knowledgeRepo.knownCustomers(b.scope, 'anything')).some((c) => c.id === aOrgId),
+      ).toBe(false);
+    },
+    customerFacts: async () => {
+      expect(await repos.knowledgeRepo.customerFacts(b.scope, [aOrgId])).toEqual([]);
+      expect(await repos.knowledgeRepo.customerFacts(a.scope, [aOrgId])).toHaveLength(1);
+    },
+    recordQuestion: async () => {
+      const id = await repos.knowledgeRepo.recordQuestion(b.scope, {
+        userId: b.owner.id,
+        question: 'B question',
+        answer: 'B answer',
+        grounded: false,
+        citedChunkIds: [],
+        aiCallId: null,
+        now: new Date(),
+      });
+      expect((await repos.knowledgeRepo.unansweredQuestions(a.scope, 200)).some((q) => q.id === id)).toBe(
+        false,
+      );
+    },
+    setHelpful: async () => {
+      const { questionId } = await aQuestion();
+      expect(
+        await repos.knowledgeRepo.setHelpful(b.scope, { id: questionId, userId: a.owner.id, helpful: true }),
+      ).toBe(false);
+    },
+    recentQuestions: async () => {
+      await aQuestion();
+      expect(await repos.knowledgeRepo.recentQuestions(b.scope, a.owner.id)).toEqual([]);
+    },
+    unansweredQuestions: async () => {
+      const { questionId } = await aQuestion();
+      expect(
+        (await repos.knowledgeRepo.unansweredQuestions(b.scope, 200)).some((q) => q.id === questionId),
+      ).toBe(false);
+      expect(
+        (await repos.knowledgeRepo.unansweredQuestions(a.scope, 200)).some((q) => q.id === questionId),
+      ).toBe(true);
+    },
+  },
   tendersRepo: {
     createTender: async () => {
       const id = await repos.tendersRepo.createTender(b.scope, {
@@ -3550,6 +3648,7 @@ const TENANT_SCOPED = [
   'costControlRepo',
   'creditRepo',
   'tendersRepo',
+  'knowledgeRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
@@ -3587,6 +3686,39 @@ function checkinInput(organizationId: string) {
 }
 
 /** A delivered shipment of A's, for the Cost Controller's cases. */
+/** A unit vector along one axis (768 dimensions, as the schema stores them). */
+function unitVector(axis: number): number[] {
+  return Array.from({ length: 768 }, (_, i) => (i === axis ? 1 : 0));
+}
+
+/** A ready knowledge source of A's with one embedded chunk. */
+async function aSource() {
+  const [source] = await unwrap(db)
+    .insert(knowledgeSources)
+    .values({ tenantId: a.id, title: 'A SOP', kind: 'sop', textContent: 'a', status: 'ready', chunkCount: 1 })
+    .returning({ id: knowledgeSources.id });
+  const [chunk] = await unwrap(db)
+    .insert(knowledgeChunks)
+    .values({ tenantId: a.id, sourceId: source!.id, ordinal: 0, content: 'A only', embedding: unitVector(0) })
+    .returning({ id: knowledgeChunks.id });
+  return { sourceId: source!.id, chunkId: chunk!.id };
+}
+
+/** A question of A's owner that found no answer. */
+async function aQuestion() {
+  const [row] = await unwrap(db)
+    .insert(knowledgeQuestions)
+    .values({
+      tenantId: a.id,
+      userId: a.owner.id,
+      question: 'A question',
+      answer: 'A answer',
+      grounded: false,
+    })
+    .returning({ id: knowledgeQuestions.id });
+  return { questionId: row!.id };
+}
+
 /** A tender of A's (on A's file), optionally with one gap lane. */
 async function aTender(status?: 'mapping_review', withLane = false) {
   const [row] = await unwrap(db)

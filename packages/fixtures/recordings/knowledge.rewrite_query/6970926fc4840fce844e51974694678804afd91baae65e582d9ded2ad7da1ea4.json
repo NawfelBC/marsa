@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "6970926fc4840fce844e51974694678804afd91baae65e582d9ded2ad7da1ea4",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"al fajr\"},{\"name\":\"al majid\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"},{\"name\":\"zenith\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "demurrage and detention billing procedures customer charge",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": "No customer mentioned in the question."
+    },
+    "rawText": "{\n  \"searchQuery\": \"demurrage and detention billing procedures customer charge\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": \"No customer mentioned in the question.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 908,
+    "outputTokens": 50
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:46:09.769Z"
+}

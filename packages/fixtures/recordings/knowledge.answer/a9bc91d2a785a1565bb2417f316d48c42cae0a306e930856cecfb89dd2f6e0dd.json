@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "a9bc91d2a785a1565bb2417f316d48c42cae0a306e930856cecfb89dd2f6e0dd",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Desert Rose Cosmetics: air exports\",\"text\":\"Desert Rose Cosmetics Perfumes are flammable liquids (class 3): every air export needs the MSDS and a DG declaration. Almaty deliveries need the consignee's EAEU conformity certificate.\"},{\"chunkId\":\"p2\",\"sourceTit",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find whether we offer rail transport to Almaty in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": "What documents are required for Almaty deliveries for Desert Rose Cosmetics?"
+    },
+    "rawText": "{\n  \"grounded\": false,\n  \"answer\": \"I could not find whether we offer rail transport to Almaty in the company's documents. Faisal Rahman usually knows.\",\n  \"citations\": [],\n  \"followUpQuestion\": \"What documents are required for Almaty deliveries for Desert Rose Cosmetics?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1233,
+    "outputTokens": 68,
+    "thinkingTokens": 286
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:57.750Z"
+}
