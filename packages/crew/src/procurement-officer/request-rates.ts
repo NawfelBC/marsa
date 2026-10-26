@@ -1,6 +1,6 @@
 import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime } from '@marsa/ai';
-import { addBusinessHours, selectPartners } from '@marsa/core/freight';
+import { addBusinessHours, selectPartners, servicesFor } from '@marsa/core/freight';
 import type { Rules } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
 import { quotesRepo, rateRequestsRepo, tenantsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
@@ -87,6 +87,7 @@ export async function requestRates(
       })),
     country,
     rules.procurement.partnersPerRequest,
+    servicesFor((quote.cargo ?? {}) as { serviceScope?: unknown }, quote.mode),
   );
   if (picked.handToPerson) {
     await quotesRepo.setQuoteStatus(scope, quote.id, {

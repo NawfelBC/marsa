@@ -26,28 +26,53 @@ export function addBusinessHours(from: Date, hours: number, clock: ChaseClock): 
   throw new Error('No business hours in the next 400 days');
 }
 
-/** Where a destination country's partners are tagged (the partner directory's regions). */
-export const REGION_OF_COUNTRY: Record<string, string> = {
-  KE: 'east_africa',
-  TZ: 'east_africa',
-  UG: 'east_africa',
-  RW: 'east_africa',
-  ET: 'east_africa',
-  SA: 'ksa',
-  DE: 'europe',
-  NL: 'europe',
-  BE: 'europe',
-  FR: 'europe',
-  IT: 'europe',
-  ES: 'europe',
-  GB: 'europe',
-  PL: 'europe',
-  IN: 'india',
-  KZ: 'central_asia',
-  UZ: 'central_asia',
-  CN: 'asia',
-  BR: 'latam',
+/**
+ * The regions a country's partners may be tagged with (the partner directory's regions). A partner also
+ * covers a country it is tagged with by code ("OM"), so any country can be covered without a region.
+ */
+export const REGIONS_OF_COUNTRY: Record<string, string[]> = {
+  KE: ['east_africa'],
+  TZ: ['east_africa'],
+  UG: ['east_africa'],
+  RW: ['east_africa'],
+  ET: ['east_africa'],
+  AE: ['gcc', 'middle_east'],
+  SA: ['ksa', 'gcc', 'middle_east'],
+  OM: ['gcc', 'middle_east'],
+  QA: ['gcc', 'middle_east'],
+  KW: ['gcc', 'middle_east'],
+  BH: ['gcc', 'middle_east'],
+  JO: ['middle_east'],
+  IQ: ['middle_east'],
+  DE: ['europe'],
+  NL: ['europe'],
+  BE: ['europe'],
+  FR: ['europe'],
+  IT: ['europe'],
+  ES: ['europe'],
+  GB: ['europe'],
+  PL: ['europe'],
+  IN: ['india'],
+  PK: ['south_asia'],
+  BD: ['south_asia'],
+  KZ: ['central_asia'],
+  UZ: ['central_asia'],
+  CN: ['asia'],
+  BR: ['latam'],
 };
+
+/** Services a partner can be tagged with; a partner tagged with none is a general agent (does all). */
+export const SERVICE_TAGS = ['customs', 'door_delivery', 'trucking'] as const;
+export type ServiceTag = (typeof SERVICE_TAGS)[number];
+
+/** What a request needs from the partner: clearance and delivery for door work, trucking by road. */
+export function servicesFor(cargo: { serviceScope?: unknown }, mode: string | null): ServiceTag[] {
+  const door = cargo.serviceScope === 'door_to_door' || cargo.serviceScope === 'port_to_door';
+  return [
+    ...(door ? (['customs', 'door_delivery'] as const) : []),
+    ...(mode === 'road' ? (['trucking'] as const) : []),
+  ];
+}
 
 export interface PartnerCandidate {
   id: string;
@@ -64,19 +89,27 @@ export interface PartnerCandidate {
 }
 
 /**
- * The partners to ask for a destination (02 §3.7 step 1): those covering its country or region, ranked by
- * the preferred flag, response rate, reply time and win share; at most `count`. Fewer than two means a
- * person sets partners up first.
+ * The partners to ask for a destination (02 §3.7 step 1): those covering its country (by their own
+ * country, a tag with its code, or one of its regions) and offering the services needed, ranked by the
+ * preferred flag, response rate, reply time and win share; at most `count`. Fewer than two means a person
+ * sets partners up first.
  */
 export function selectPartners(
   candidates: PartnerCandidate[],
   destinationCountry: string,
   count: number,
+  services: readonly ServiceTag[] = [],
 ): { partners: PartnerCandidate[]; handToPerson: string | null } {
-  const region = REGION_OF_COUNTRY[destinationCountry] ?? null;
-  const covering = candidates.filter(
-    (c) => c.country === destinationCountry || (region !== null && c.tags.includes(region)),
-  );
+  const regions = REGIONS_OF_COUNTRY[destinationCountry] ?? [];
+  const covers = (c: PartnerCandidate) =>
+    c.country === destinationCountry ||
+    c.tags.includes(destinationCountry) ||
+    regions.some((r) => c.tags.includes(r));
+  const offers = (c: PartnerCandidate) => {
+    const offered = c.tags.filter((t): t is ServiceTag => (SERVICE_TAGS as readonly string[]).includes(t));
+    return offered.length === 0 || services.every((s) => offered.includes(s));
+  };
+  const covering = candidates.filter((c) => covers(c) && offers(c));
   const score = (c: PartnerCandidate) =>
     (c.preferred ? 10 : 0) +
     (c.responseRate ?? 0.5) * 4 +

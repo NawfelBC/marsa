@@ -1,6 +1,6 @@
 import { draftLanguage } from '@marsa/core/drafts';
 import { callAi } from '@marsa/ai';
-import { addBusinessHours, convertMinor, selectPartners } from '@marsa/core/freight';
+import { addBusinessHours, convertMinor, selectPartners, servicesFor } from '@marsa/core/freight';
 import { displayOrganizationName } from '@marsa/core/names';
 import { GAP_TEXT, laneMarkup, type GapReason } from '@marsa/core/tender';
 import { rateRequestsRepo, tendersRepo, tenantsRepo, writeAudit } from '@marsa/db';
@@ -82,6 +82,8 @@ export async function sendGapsToPartners(deps: TenderDeps, tenderId: string): Pr
       })),
       country,
       rules.procurement.partnersPerRequest,
+      // Tender lanes are priced port to port; road lanes need a trucking partner.
+      servicesFor({}, all[0]?.mode ?? null),
     );
     if (picked.handToPerson || picked.partners.length === 0) {
       noPartners.push(country);
