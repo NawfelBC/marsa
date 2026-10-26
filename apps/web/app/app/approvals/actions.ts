@@ -3,6 +3,7 @@
 import { REJECT_REASONS } from '@marsa/core/approval-kinds';
 import { askCustomerAboutQuote } from '@marsa/crew';
 import { approvalsRepo, tenantsRepo } from '@marsa/db';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
@@ -86,6 +87,61 @@ export const approveAction = tracedAction(
     }
     if (result.status === 'approved') await execute(id.data);
     redirect(nextPath.parse(formData.get('next')));
+  },
+);
+
+export interface BulkState {
+  error: string | null;
+  done?: string;
+}
+
+const BulkIds = z.array(z.uuid()).min(1).max(50);
+
+/**
+ * Several chases approved at once (02 §2.5.3, `approvals.bulkApproveKinds`): each one is still decided on
+ * its own, under its own lock and audit entry, so one that changed or was decided meanwhile is skipped.
+ */
+export const bulkApproveAction = tracedAction(
+  async (_prev: BulkState, formData: FormData): Promise<BulkState> => {
+    const ids = BulkIds.safeParse(formData.getAll('id'));
+    if (!ids.success) return { error: 'Tick the chases to send first.' };
+    const d = await decider();
+    if (!d.rules.approvals.bulkApproveKinds.includes('send_chase'))
+      return { error: 'Approving several chases at once is switched off in Settings › Approvals.' };
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true') {
+      return { error: `Confirm that you are deciding as ${d.user.name}.` };
+    }
+    let approved = 0;
+    const skipped: string[] = [];
+    for (const id of new Set(ids.data)) {
+      const approval = await approvalsRepo.getApproval(d.scope, id);
+      // Only chases: anything else needs its own look.
+      if (!approval || approval.kind !== 'send_chase') {
+        skipped.push(approval?.title ?? 'An approval');
+        continue;
+      }
+      const result = await approvalsRepo.approveApproval(d.scope, {
+        id,
+        user: d.approving,
+        rules: d.rules,
+        now: d.now,
+        timeZone: d.timeZone,
+      });
+      if (!result.ok) {
+        skipped.push(approval.title);
+        continue;
+      }
+      if (result.status === 'approved' && !result.repeat) await execute(id);
+      approved += 1;
+    }
+    if (approved === 0) return { error: `Nothing was approved: ${skipped.join('; ')}.` };
+    revalidatePath('/app/approvals');
+    return {
+      error: null,
+      done: `${approved} chase${approved === 1 ? '' : 's'} approved${
+        skipped.length ? `; left for you to look at: ${skipped.join('; ')}` : ''
+      }.`,
+    };
   },
 );
 

@@ -139,6 +139,20 @@ export function ApprovalDetail({
             ? detail.candidates.map((c) => ({ id: c.id, label: c.ref }))
             : undefined
         }
+        batch={
+          approval.kind === 'post_supplier_invoice' && detail.invoices.length > 1
+            ? detail.invoices.map((i) => ({
+                id: i.id,
+                label: [
+                  i.invoiceNumber ?? 'No number',
+                  i.supplierName,
+                  i.totalMinor === null ? null : formatMoney(i.totalMinor, i.currency),
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              }))
+            : undefined
+        }
         notice={
           detail.customerReply
             ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`

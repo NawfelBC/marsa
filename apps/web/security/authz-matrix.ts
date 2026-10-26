@@ -28,6 +28,8 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/approvals/actions.ts#approveAction': app('decider'),
   'app/app/approvals/actions.ts#rejectAction': app('decider'),
   'app/app/approvals/actions.ts#retryAction': app('decider'),
+  // Several chases at once, each through the same engine decision as one (02 §2.5.3).
+  'app/app/approvals/actions.ts#bulkApproveAction': app('decider'),
   // Drafts a question for approval; nothing is sent by it.
   'app/app/approvals/actions.ts#askCustomerAction': app('decider'),
   'app/app/ask/actions.ts#askAction': app(),

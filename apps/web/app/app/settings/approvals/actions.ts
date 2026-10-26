@@ -30,6 +30,7 @@ const POLICY_FIELDS = [
 ] as const;
 const FIELDS = [
   'belowMinimumMarginRequires',
+  'bulkChases',
   'limits.submit_tender.requiredRole',
   ...Object.keys(LIMIT_FIELDS),
   ...Object.keys(EXPIRY_FIELDS),
@@ -64,6 +65,10 @@ export const saveApprovalsAction = tracedAction(
           patch: {
             approvals: {
               belowMinimumMarginRequires: v.belowMinimumMarginRequires,
+              // Clean invoice batches are always approved as one; chases together only when chosen.
+              bulkApproveKinds: on('bulkChases')
+                ? ['post_supplier_invoice', 'send_chase']
+                : ['post_supplier_invoice'],
               limits: { ...limits, submit_tender: { requiredRole: v['limits.submit_tender.requiredRole'] } },
               expiryHours: {
                 send_quote: numbers['expiryHours.send_quote'],
