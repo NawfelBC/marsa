@@ -4,12 +4,22 @@ import '@marsa/ui/styles/marsa-app.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { jetbrainsMono, manrope } from './fonts';
+import { ServiceWorker } from './_components/service-worker';
 import { Providers } from './providers';
 
 export const metadata: Metadata = {
   title: { default: 'Marsa', template: '%s · Marsa' },
   description:
     'An AI crew for Gulf freight forwarders. Your team approves everything that leaves the building.',
+  applicationName: 'Marsa',
+  appleWebApp: { capable: true, title: 'Marsa', statusBarStyle: 'black-translucent' },
+  icons: {
+    icon: [
+      { url: '/icons/icon-32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/icon-180.png', sizes: '180x180' }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -25,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${manrope.variable} ${jetbrainsMono.variable}`}>
       <body>
         <Providers>{children}</Providers>
+        <ServiceWorker />
       </body>
     </html>
   );
