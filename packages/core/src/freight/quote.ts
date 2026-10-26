@@ -428,6 +428,21 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
 }
 
 /**
+ * Margin rules for a quote priced in another currency (a customer's quote-currency rule, 02 §4.1): fixed
+ * markups and minimum margins are amounts in the tenant's currency, so they move to the quote's currency;
+ * percentages stay. A currency without a rate leaves the rule as it is (it is never chosen then).
+ */
+export function marginRulesIn(rules: MarginRule[], from: string, to: string, fx: FxTable): MarginRule[] {
+  if (from === to) return rules;
+  const move = (minor: number) => convertMinor(minor, from, to, fx) ?? minor;
+  return rules.map((r) => ({
+    ...r,
+    markupValue: r.markupType === 'fixed' ? move(r.markupValue) : r.markupValue,
+    minMarginMinor: r.minMarginMinor === null ? null : move(r.minMarginMinor),
+  }));
+}
+
+/**
  * A customer's option order (a rule applied by code, 02 §4.1): the options move, their letters stay, so
  * "Option B · via Doha" is still Option B when it is listed first.
  */

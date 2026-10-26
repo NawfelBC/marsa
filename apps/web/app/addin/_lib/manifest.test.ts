@@ -14,3 +14,12 @@ describe('Outlook add-in manifest', () => {
     );
   });
 });
+
+describe('the draft put into an Outlook reply', () => {
+  it('is escaped HTML that keeps its paragraphs and line breaks', async () => {
+    const { draftHtml } = await import('../outlook/pane');
+    expect(draftHtml('Dear Hassan,\n\nOption A: AED 6,692 <all-in> & fast\nValid 31 Oct')).toBe(
+      '<p>Dear Hassan,</p><p>Option A: AED 6,692 &lt;all-in&gt; &amp; fast<br>Valid 31 Oct</p>',
+    );
+  });
+});

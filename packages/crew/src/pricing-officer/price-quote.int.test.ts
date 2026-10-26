@@ -302,6 +302,42 @@ describe('the Pricing Officer (02 §3.6)', () => {
     await memoryRepo.setRuleActive(scope, { id: rule!.id, active: false, now });
   });
 
+  it('"Quote Oasis in USD": options priced in USD, the approval checked against AED limits', async () => {
+    const oasis = (
+      await organizationsRepo.createOrganization(scope, { name: 'Oasis Trading', kind: 'customer' })
+    ).id;
+    await rawDb(db)
+      .insert(schema.memoryItems)
+      .values({
+        tenantId: t.id,
+        crewRoleKey: 'pricing_officer',
+        promptKey: 'quote.draft_reply',
+        kind: 'rule',
+        title: 'Quote Oasis Trading in USD',
+        instruction: 'Quote Oasis Trading in USD',
+        scope: { organizationId: oasis },
+        action: { quoteCurrency: 'USD' },
+        active: true,
+        confirmedAt: now,
+      });
+    const id = await request(
+      'Air freight DXB to Frankfurt',
+      'Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks',
+      oasis,
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    expect(outcome.kind).toBe('drafted');
+    if (outcome.kind !== 'drafted') return;
+    const quote = await quotesRepo.getQuoteDetail(scope, outcome.quoteId);
+    expect(quote!.currency).toBe('USD');
+    expect(quote!.options.every((o) => o.currency === 'USD')).toBe(true);
+    const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
+    // Limits are in AED: the recommended USD total, at the tenant's rate.
+    const recommended = quote!.options.find((o) => o.recommended)!;
+    expect(approval!.currency).toBe('AED');
+    expect(approval!.amountMinor).toBe(Math.round(((recommended.totalMinor as number) / 100) * 3.6725 * 100));
+  });
+
   it('missing sizes: the customer is asked, no price is invented', async () => {
     const id = await request(
       'Garments to Mumbai',

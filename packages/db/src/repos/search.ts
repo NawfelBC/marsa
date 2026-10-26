@@ -20,7 +20,9 @@ export async function search(scope: TenantDb, query: string, options: { limit?: 
   if (q.length < 2) return empty;
   const key = normalizeRefKey(q);
   const like = contains(q);
-  const nameLike = contains(normalizeOrganizationName(q));
+  // "LLC" or "Co" normalise to nothing: then the name does not decide (it would match every company).
+  const name = normalizeOrganizationName(q);
+  const nameLike = name.trim() ? contains(name) : null;
   const keyPrefix = `${key.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
   const domain = q.includes('@')
     ? q.split('@').pop()!.toLowerCase()
@@ -116,7 +118,7 @@ export async function search(scope: TenantDb, query: string, options: { limit?: 
           scope,
           organizations.tenantId,
           or(
-            ilike(organizations.nameNormalized, nameLike),
+            nameLike ? ilike(organizations.nameNormalized, nameLike) : undefined,
             /^\d{6,}$/.test(q.replace(/\s/g, '')) ? eq(organizations.trn, q.replace(/\s/g, '')) : undefined,
             domain ? sql`${domain} = any(${organizations.emailDomains})` : undefined,
           ),

@@ -15,5 +15,13 @@ describe('export CSV', () => {
     ]);
   });
 
+  it('a cell starting with a tab or a carriage return is not a formula either', () => {
+    expect(
+      toCsv([{ a: '\t=1+1' }, { a: '\r=2' }])
+        .split('\r\n')
+        .slice(1, 3),
+    ).toEqual([`'\t=1+1`, `"'\r=2"`]);
+  });
+
   it('an empty table is a header-less empty file', () => expect(toCsv([])).toBe('\r\n'));
 });

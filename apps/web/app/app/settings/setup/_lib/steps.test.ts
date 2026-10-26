@@ -9,7 +9,7 @@ const fresh: SetupFacts = {
   hiredCrew: 9,
   goldenPassed: 0,
   isDemo: false,
-  activeUsers: 1,
+  activeUsers: 2,
   signedInUsers: 1,
   crewActive: 0,
 };
@@ -46,6 +46,12 @@ describe('onboarding checklist', () => {
       'team',
       'live',
     ]);
+  });
+
+  it('a one-person company has trained its team once that person signed in', () => {
+    expect(
+      setupSteps({ ...fresh, activeUsers: 1, signedInUsers: 1 }).find((s) => s.id === 'team')!.done,
+    ).toBe(true);
   });
 
   it('counts what is left', () => {

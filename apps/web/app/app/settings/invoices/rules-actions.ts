@@ -47,6 +47,8 @@ export const saveInvoiceRulesAction = tracedAction(
         if (typeof rates === 'string') errors['fx.rates'] = rates;
         if (Object.keys(errors).length) return { fieldErrors: errors };
         return {
+          // The operator's rate list is the whole list: a currency taken out is removed.
+          ...(operator ? { replace: ['invoices.fx.rates'] } : {}),
           patch: {
             invoices: {
               flagDifferencesAboveMinor: numbers.flagDifferencesAboveMinor,

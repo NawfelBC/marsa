@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "b8f116b6a1c65f61e7f35e8cb0f9273091e9d78d850d01946533ada252c703f7",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"name\":\"Oasis Trading\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Air freight\",\"Fuel surcharge\",\"Security surcharge\",",
+  "response": {
+    "data": {
+      "subject": "Re: Air freight DXB to Frankfurt",
+      "body": "Dear Mr. Hassan Al Majid,\n\nThank you for your inquiry regarding air freight DXB → Frankfurt, 3 × 120 × 80 × 100 cm, 420 kg (480 kg chargeable), spare parts, ready Thu 29 Oct.\n\nOption A · direct, 1 day\nRouting: direct\nTransit time: 1 day\nPrice: USD 1,822 all-in\nInclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExclusions: Duties and taxes\n\nOption B · via Doha, 2 days\nRouting: via Doha\nTransit time: 2 days\nPrice: USD 1,584 all-in\nInclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nExclusions: Duties and taxes\n\nValidity: Sat 31 Oct\nAssumptions: Rates subject to space and final dimensions\n\nPlease let us know which option you would prefer so we may proceed with the booking.\n\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 1 day", "Option B · via Doha, 2 days"],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt\",\n  \"body\": \"Dear Mr. Hassan Al Majid,\\n\\nThank you for your inquiry regarding air freight DXB → Frankfurt, 3 × 120 × 80 × 100 cm, 420 kg (480 kg chargeable), spare parts, ready Thu 29 Oct.\\n\\nOption A · direct, 1 day\\nRouting: direct\\nTransit time: 1 day\\nPrice: USD 1,822 all-in\\nInclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExclusions: Duties and taxes\\n\\nOption B · via Doha, 2 days\\nRouting: via Doha\\nTransit time: 2 days\\nPrice: USD 1,584 all-in\\nInclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nExclusions: Duties and taxes\\n\\nValidity: Sat 31 Oct\\nAssumptions: Rates subject to space and final dimensions\\n\\nPlease let us know which option you would prefer so we may proceed with the booking.\\n\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Doha, 2 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1110,
+    "outputTokens": 319,
+    "thinkingTokens": 829
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T09:26:47.428Z"
+}

@@ -73,7 +73,7 @@ export function setupSteps(f: SetupFacts): SetupStep[] {
       id: 'team',
       title: 'Train your team',
       detail: `${f.signedInUsers} of ${plural(f.activeUsers, 'person', 'people')} signed in`,
-      done: f.activeUsers > 1 && f.signedInUsers >= f.activeUsers,
+      done: f.activeUsers > 0 && f.signedInUsers >= f.activeUsers,
       action: { label: 'Team and access', href: '/app/settings/team' },
     },
     {

@@ -70,6 +70,12 @@ describe('settings (02 §2.2)', () => {
     expect((await tenantsRepo.updateSettings(asOp, { invoices: { fx: { rates: { USD: 3.7 } } } })).ok).toBe(
       true,
     );
+    // A list saved as a whole: a currency taken out of the rates is removed, not merged back.
+    await tenantsRepo.updateSettings(asOp, { invoices: { fx: { rates: { USD: 3.7, EUR: 4.0 } } } });
+    await tenantsRepo.updateSettings(asOp, { invoices: { fx: { rates: { USD: 3.68 } } } }, [
+      'invoices.fx.rates',
+    ]);
+    expect((await tenantsRepo.getRules(t.scope)).invoices.fx.rates).toEqual({ USD: 3.68 });
   });
 
   it('unknown keys save nothing, and a save that changes nothing writes no audit entry', async () => {
