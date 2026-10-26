@@ -1931,6 +1931,12 @@ const CASES: Record<string, Record<string, Case>> = {
         }),
       ).rejects.toThrow();
     },
+    outboundEmailsSince: async () => {
+      // B counts its own emails only, never A's.
+      const before = await repos.messagesRepo.outboundEmailsSince(b.scope, new Date(0));
+      await repos.messagesRepo.outbox(a.scope, 1);
+      expect(await repos.messagesRepo.outboundEmailsSince(b.scope, new Date(0))).toBe(before);
+    },
     outbox: async () => {
       const ofB = await repos.messagesRepo.outbox(b.scope);
       expect(ofB.every((m) => m.subject !== 'A only outbound')).toBe(true);
@@ -3789,6 +3795,11 @@ const CASES: Record<string, Record<string, Case>> = {
     failedChecksOf: async () => {
       const approval = await repos.approvalsRepo.getApproval(a.scope, aApprovalId);
       expect(await repos.approvalsRepo.failedChecksOf(b.scope, approval!)).toEqual([]);
+    },
+    holdExecution: async () => {
+      await repos.approvalsRepo.holdExecution(b.scope, aApprovalId, 'Hijacked', new Date());
+      const after = await repos.approvalsRepo.getApproval(a.scope, aApprovalId);
+      expect(after?.executionError).not.toBe('Hijacked');
     },
     markExecutionFailed: async () => {
       await repos.approvalsRepo.markExecutionFailed(b.scope, aApprovalId, 'x', true, new Date());

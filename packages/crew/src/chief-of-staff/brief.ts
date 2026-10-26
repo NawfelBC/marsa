@@ -271,6 +271,22 @@ export async function composeAndSendBrief(
       },
       feed: true,
     });
+    // WhatsApp was wanted but the brief went by email (template not approved, no number): the operator
+    // is told, so it does not quietly stay on email (02 §3.5 step 3).
+    const fallback =
+      brief.channel === 'whatsapp' && !viaWhatsApp ? (result.fallbacks?.[0]?.reason ?? null) : null;
+    if (fallback && !input.demoNow)
+      await deps.notifier
+        .notify({
+          tenantId: scope.tenantId,
+          recipients: [{ operatorAlert: true }],
+          channels: ['email'],
+          kind: 'system',
+          title: `${tenant.name}: the morning brief went by email, not WhatsApp`,
+          body: `${salutation}: ${fallback}`,
+          traceId: scope.ctx.traceId,
+        })
+        .catch((error: unknown) => deps.log?.warn({ event: 'brief.fallback_alert_failed', err: error }));
     sent++;
     last = { briefId: saved.id, text };
   }

@@ -190,3 +190,18 @@ export async function markHandled(scope: TenantDb, id: string, summary: string):
     .set({ status: 'processed', classification: 'other', summary })
     .where(tenantWhere(scope, messages.tenantId, eq(messages.id, id)));
 }
+
+/** Emails the tenant sent since a moment (02 §4.7: the hourly send rate protects its mailbox reputation). */
+export async function outboundEmailsSince(scope: TenantDb, since: Date): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        and(eq(messages.direction, 'outbound'), eq(messages.channel, 'email'), gt(messages.createdAt, since)),
+      ),
+    );
+  return row?.n ?? 0;
+}

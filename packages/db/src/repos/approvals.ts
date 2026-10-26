@@ -1102,6 +1102,22 @@ export async function markCopiedAtExecution(scope: TenantDb, id: string, now: Da
 }
 
 /**
+ * Held by an outbound limit (02 §4.7: the tenant's hourly email rate, WhatsApp hours): back to `approved`
+ * without counting the attempt; the executor queues it again for later.
+ */
+export async function holdExecution(scope: TenantDb, id: string, reason: string, now: Date): Promise<void> {
+  await unwrap(scope)
+    .update(approvals)
+    .set({
+      status: 'approved',
+      attempts: sql`greatest(${approvals.attempts} - 1, 0)`,
+      executionError: reason.slice(0, 2000),
+      updatedAt: now,
+    })
+    .where(tenantWhere(scope, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'executing')));
+}
+
+/**
  * A failed attempt: back to `approved` so the queue's retry can claim it again, or `failed` after the last
  * attempt (visible to users with a Retry button, 02 §2.5.3).
  */
