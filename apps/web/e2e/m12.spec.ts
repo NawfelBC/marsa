@@ -579,10 +579,13 @@ test.describe('Landing page (M12)', () => {
     if (info.project.name === 'mobile') {
       // The phone's menu opens and its links go to the sections.
       await page.locator('details.l-menu > summary').click();
-      await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Packages' }).click();
+      const menu = page.getByRole('navigation', { name: 'Menu' });
+      await expect(menu.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
+      await menu.getByRole('link', { name: 'Packages' }).click();
       await expect(page).toHaveURL(/#packages$/);
       await page.setViewportSize({ width: 360, height: 780 });
     } else {
+      await expect(page.locator('header').getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/login');
       await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Security' }).click();
       await expect(page).toHaveURL(/#trust$/);
     }
