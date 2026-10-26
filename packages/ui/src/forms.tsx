@@ -6,6 +6,7 @@ import {
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
+  type Ref,
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
@@ -77,6 +78,7 @@ export function InputWithSuffix({ suffix, className, ...props }: InputWithSuffix
 
 export interface SearchInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label: string;
+  ref?: Ref<HTMLInputElement>;
   size?: 'md' | 'lg';
   /** Keyboard hint shown at the end, e.g. "Ctrl K". */
   shortcut?: string;

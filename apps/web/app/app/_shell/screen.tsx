@@ -4,8 +4,8 @@ import {
   AppPage,
   Brand,
   DesktopOnly,
-  GlobalSearch,
   MobileBody,
+  MobileIconButton,
   MobileOnly,
   MobileShell,
   MobileTopBar,
@@ -16,10 +16,11 @@ import {
   TabBar,
   TopBar,
 } from '@marsa/ui';
-import { Box, CircleCheck, Ellipsis, House, ReceiptText } from 'lucide-react';
+import { Box, CircleCheck, Ellipsis, House, ReceiptText, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { shellData } from './data';
 import { AvatarMenu, NotificationsMenu } from './menus';
+import { SearchBox } from './search-palette';
 import { navEntries, type NavKey } from './nav';
 
 export interface MobileScreen {
@@ -86,10 +87,7 @@ export async function AppScreen(
       nav={<PillNav items={nav} />}
       tools={
         <>
-          {/* Searches shipments until the command palette arrives (M12). */}
-          <form action="/app/shipments" role="search">
-            <GlobalSearch />
-          </form>
+          <SearchBox />
           <NotificationsMenu
             unread={unread}
             items={notifications.map((n) => ({
@@ -118,7 +116,17 @@ export async function AppScreen(
       title={mobile.title}
       subtitle={mobile.subtitle}
       back={mobile.back}
-      actions={mobile.actions}
+      actions={
+        mobile.actions ??
+        // Top-level phone screens carry the search button (Crew mockup); detail screens have a back button.
+        (mobile.back && !mobile.tabBar ? undefined : (
+          <MobileIconButton
+            label="Search"
+            href="/app/search"
+            icon={<Search {...TAB_ICON_PROPS} size={18} />}
+          />
+        ))
+      }
     />
   );
 

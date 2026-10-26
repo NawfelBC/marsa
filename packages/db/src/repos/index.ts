@@ -39,3 +39,4 @@ export * as tendersRepo from './tenders';
 export * as knowledgeRepo from './knowledge';
 export * as crewStatsRepo from './crew-stats';
 export * as exportsRepo from './exports';
+export * as searchRepo from './search';

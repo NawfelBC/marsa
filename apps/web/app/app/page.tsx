@@ -537,8 +537,8 @@ export default async function MissionControlPage({
           actions: (
             <>
               <MobileIconButton
-                label="Search shipments"
-                href="/app/shipments"
+                label="Search"
+                href="/app/search"
                 icon={<Search size={18} aria-hidden="true" />}
               />
               <MobileIconButton
