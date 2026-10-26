@@ -43,3 +43,4 @@ export * as searchRepo from './search';
 export * as addinRepo from './addin';
 export * as demoAdminRepo from './demo-admin';
 export * as retentionRepo from './retention';
+export * as whatsappSystemRepo from './whatsapp-system';

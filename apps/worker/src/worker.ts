@@ -30,6 +30,7 @@ import {
   RECOVER_JOB,
 } from './jobs/approvals-housekeeping';
 import { RETENTION_JOB, retentionPurgeJob } from './jobs/retention';
+import { WHATSAPP_INBOUND_JOB, whatsappInboundJob } from './jobs/whatsapp-inbound';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
 import {
   BATCH_JOB,
@@ -251,6 +252,19 @@ export function createWorker(options: WorkerOptions): Worker {
             });
           },
         };
+        handlers[WHATSAPP_INBOUND_JOB] = wrapHandler(
+          WHATSAPP_INBOUND_JOB,
+          runner,
+          { retryLimit: JOBS[WHATSAPP_INBOUND_JOB].retryLimit },
+          whatsappInboundJob({
+            db,
+            system,
+            storage: createStorage(env),
+            encryptionKey: env.ENCRYPTION_KEY,
+            log,
+            send: mail.send,
+          }),
+        );
         handlers[SYNC_JOB] = wrapHandler(
           SYNC_JOB,
           runner,

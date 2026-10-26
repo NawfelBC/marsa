@@ -154,6 +154,14 @@ export const ROUTES: Record<string, Guard> = {
   'app/api/connect/microsoft/callback/route.ts#GET': app('canManageTeam'),
   'app/api/files/[id]/route.ts#GET': app(),
   'app/api/webhooks/graph/route.ts#POST': { guard: 'webhook', why: 'Microsoft Graph: clientState checked.' },
+  'app/api/webhooks/whatsapp/route.ts#GET': {
+    guard: 'webhook',
+    why: 'Meta subscription check: verify token.',
+  },
+  'app/api/webhooks/whatsapp/route.ts#POST': {
+    guard: 'webhook',
+    why: 'Meta signature (X-Hub-Signature-256) checked.',
+  },
   'app/app/reports/[period]/pdf/route.ts#GET': app(),
   'app/app/search/results/route.ts#GET': app(),
   'app/app/settings/rate-sheets/[id]/errors/route.ts#GET': app(),

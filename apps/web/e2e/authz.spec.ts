@@ -95,6 +95,17 @@ const CASES: RouteCase[] = [
     expect: { anon: 'login', staff: 'deny', manager: 'deny', owner: 'ok', operator: 'ops', other: 'ok' },
   },
   {
+    name: 'WhatsApp webhook subscription check without the verify token',
+    path: () => '/api/webhooks/whatsapp?hub.mode=subscribe&hub.verify_token=guess&hub.challenge=1',
+    expect: { anon: 'deny', staff: 'deny', manager: 'deny', owner: 'deny', operator: 'deny', other: 'deny' },
+  },
+  {
+    name: 'WhatsApp webhook delivery without Meta’s signature',
+    method: 'POST',
+    path: () => '/api/webhooks/whatsapp',
+    expect: { anon: 'deny', staff: 'deny', manager: 'deny', owner: 'deny', operator: 'deny', other: 'deny' },
+  },
+  {
     name: 'add-in API without its bearer token',
     path: () => '/api/addin/message?id=x',
     expect: { anon: 'deny', staff: 'deny', manager: 'deny', owner: 'deny', operator: 'deny', other: 'deny' },

@@ -70,3 +70,11 @@ export {
   type TenderOutput,
   type TenderSheet,
 } from './files/tender-workbook';
+export {
+  FakeWhatsAppMediaClient,
+  GraphWhatsAppMediaClient,
+  parseWhatsAppWebhook,
+  verifyWhatsAppSignature,
+  type WhatsAppInboundEvent,
+  type WhatsAppMediaClient,
+} from './inbound/whatsapp-cloud';

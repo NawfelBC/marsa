@@ -101,3 +101,9 @@ export {
   DEMO_TENDER_NAME,
   type FullOutcome,
 } from './demo/full-package';
+export {
+  routeInboundWhatsApp,
+  type InboundRoute,
+  type InboundSend,
+  type InboundWhatsApp,
+} from './shared/whatsapp-inbound';
