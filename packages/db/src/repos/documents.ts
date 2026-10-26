@@ -363,7 +363,12 @@ export async function attachToShipment(
  * D10: a chase waiting for approval is withdrawn ("document received") once every document it asks for
  * has arrived; a combined chase still asking for another document stays.
  */
-async function withdrawChases(tx: TenantDb, requirementId: string, now: Date): Promise<void> {
+async function withdrawChases(
+  tx: TenantDb,
+  requirementId: string,
+  now: Date,
+  note = 'document received',
+): Promise<void> {
   const pending = await unwrap(tx)
     .select({ id: approvals.id, title: approvals.title, payload: approvals.payload })
     .from(approvals)
@@ -399,11 +404,11 @@ async function withdrawChases(tx: TenantDb, requirementId: string, now: Date): P
     if (stillMissing) continue;
     await unwrap(tx)
       .update(approvals)
-      .set({ status: 'cancelled', decisionNote: 'document received', updatedAt: now })
+      .set({ status: 'cancelled', decisionNote: note, updatedAt: now })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id), eq(approvals.status, 'pending')));
     await writeAudit(tx, {
       action: 'approval.cancelled',
-      summary: `“${a.title}” was withdrawn: document received`,
+      summary: `“${a.title}” was withdrawn: ${note}`,
       subjectType: 'approval',
       subjectId: a.id,
     });
@@ -985,4 +990,154 @@ export async function approvalForKey(scope: TenantDb, idempotencyKey: string): P
     )
     .limit(1);
   return row?.id ?? null;
+}
+
+/**
+ * What the shipment's document viewer shows (02 §2.6): a requirement of the shipment with the document
+ * that satisfies it, or one of its other documents. `id` is either; anything of another shipment is null.
+ */
+export async function documentPage(scope: TenantDb, shipmentId: string, id: string) {
+  const [requirement] = await unwrap(scope)
+    .select()
+    .from(documentRequirements)
+    .where(
+      tenantWhere(
+        scope,
+        documentRequirements.tenantId,
+        eq(documentRequirements.id, id),
+        eq(documentRequirements.shipmentId, shipmentId),
+      ),
+    )
+    .limit(1);
+  const documentId = requirement ? requirement.documentId : id;
+  const [doc] = documentId
+    ? await unwrap(scope)
+        .select({ document: documents, file: files })
+        .from(documents)
+        .innerJoin(files, and(eq(files.id, documents.fileId), eq(files.tenantId, documents.tenantId)))
+        .where(
+          tenantWhere(
+            scope,
+            documents.tenantId,
+            eq(documents.id, documentId),
+            eq(documents.shipmentId, shipmentId),
+          ),
+        )
+        .limit(1)
+    : [];
+  if (!requirement && !doc) return null;
+  return { requirement: requirement ?? null, document: doc?.document ?? null, file: doc?.file ?? null };
+}
+
+/**
+ * "Mark verified" (02 §2.6): a person confirms what was read. The document and the requirement it
+ * satisfies become verified, and the timeline says who did it.
+ */
+export async function verifyDocument(
+  scope: TenantDb,
+  input: { shipmentId: string; documentId: string; userId: string; userName: string; now: Date },
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const [doc] = await unwrap(tx)
+      .update(documents)
+      .set({ status: 'verified', verifiedBy: input.userId, verifiedAt: input.now })
+      .where(
+        tenantWhere(
+          tx,
+          documents.tenantId,
+          eq(documents.id, input.documentId),
+          eq(documents.shipmentId, input.shipmentId),
+          // Nothing read is nothing to verify; a failed or superseded file is not the shipment's document.
+          inArray(documents.status, ['extracted', 'needs_review', 'verified']),
+          isNull(documents.supersededById),
+        ),
+      )
+      .returning({ id: documents.id, docType: documents.docType, isDraft: documents.isDraft });
+    if (!doc) return false;
+    await unwrap(tx)
+      .update(documentRequirements)
+      .set({ status: 'verified', updatedAt: input.now })
+      .where(
+        tenantWhere(
+          tx,
+          documentRequirements.tenantId,
+          eq(documentRequirements.documentId, doc.id),
+          eq(documentRequirements.status, 'received'),
+        ),
+      );
+    await unwrap(tx)
+      .insert(shipmentEvents)
+      .values({
+        tenantId: tx.tenantId,
+        shipmentId: input.shipmentId,
+        kind: 'document_checked',
+        title: `${docLabel(doc)} verified by ${input.userName}`,
+        actorType: 'user',
+        actorUserId: input.userId,
+        documentId: doc.id,
+        occurredAt: input.now,
+      });
+    await writeAudit(tx, {
+      action: 'document.verified',
+      summary: `${input.userName} verified the ${docLabel(doc).toLowerCase()}`,
+      subjectType: 'shipment',
+      subjectId: input.shipmentId,
+      details: { documentId: doc.id },
+    });
+    return true;
+  });
+}
+
+/**
+ * "Not needed" on a missing document (02 §3.3 edge case): staff waive it with a reason; it is never chased
+ * again, and a chase waiting only for it is withdrawn.
+ */
+export async function waiveRequirement(
+  scope: TenantDb,
+  input: {
+    shipmentId: string;
+    requirementId: string;
+    reason: string;
+    userId: string;
+    userName: string;
+    now: Date;
+  },
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const [req] = await unwrap(tx)
+      .update(documentRequirements)
+      .set({ status: 'waived', waivedBy: input.userId, waivedReason: input.reason, updatedAt: input.now })
+      .where(
+        tenantWhere(
+          tx,
+          documentRequirements.tenantId,
+          eq(documentRequirements.id, input.requirementId),
+          eq(documentRequirements.shipmentId, input.shipmentId),
+          eq(documentRequirements.status, 'missing'),
+        ),
+      )
+      .returning({ id: documentRequirements.id, label: documentRequirements.label });
+    if (!req) return false;
+    await withdrawChases(tx, req.id, input.now, 'not needed');
+    await unwrap(tx)
+      .insert(shipmentEvents)
+      .values({
+        tenantId: tx.tenantId,
+        shipmentId: input.shipmentId,
+        kind: 'note',
+        title: `${req.label} marked not needed by ${input.userName}`,
+        body: input.reason,
+        actorType: 'user',
+        actorUserId: input.userId,
+        occurredAt: input.now,
+      });
+    await writeAudit(tx, {
+      action: 'requirement.waived',
+      summary: `${input.userName} marked ${req.label.toLowerCase()} not needed: ${input.reason}`,
+      subjectType: 'shipment',
+      subjectId: input.shipmentId,
+      details: { requirementId: req.id },
+    });
+    return true;
+  });
 }

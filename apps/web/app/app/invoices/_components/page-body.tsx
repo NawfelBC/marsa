@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
+import { HistorySection } from '../../_components/history';
 import {
   DesktopDetail,
   DesktopHead,
@@ -55,6 +56,15 @@ export async function InvoicesPage({
         <ReviewList data={data} selectedId={detail?.id ?? null} actingAs={actingAs} />
         {detail ? <DesktopDetail detail={detail} actingAs={actingAs} fullPackage={fullPackage} /> : null}
       </div>
+      {selectedId && detail ? (
+        <HistorySection
+          scope={scope}
+          subjectType="supplier_invoice"
+          subjectIds={[detail.id]}
+          timeZone={tenant.timezone}
+          variant="desktop"
+        />
+      ) : null}
     </>
   );
 
@@ -71,6 +81,13 @@ export async function InvoicesPage({
             <>
               {notice}
               <MobileDetailCard detail={detail} actingAs={actingAs} fullPackage={fullPackage} standalone />
+              <HistorySection
+                scope={scope}
+                subjectType="supplier_invoice"
+                subjectIds={[detail.id]}
+                timeZone={tenant.timezone}
+                variant="mobile"
+              />
             </>
           ),
         }}

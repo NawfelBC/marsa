@@ -41,10 +41,15 @@ function handle(_request: NextRequest, { params }: { params: Promise<{ id: strin
       headers: {
         'content-type': inline ? object.contentType : 'application/octet-stream',
         'content-disposition': `${inline ? 'inline' : 'attachment'}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(file.filename)}`,
+        // Framed by Marsa's own pages only. A PDF is not sandboxed (browsers refuse to show a PDF in a
+        // sandbox; their viewer runs nothing from the file on this origin); anything else is.
         'content-security-policy':
-          "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'",
+          object.contentType === 'application/pdf'
+            ? "default-src 'none'; frame-ancestors 'self'"
+            : "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'",
         'cache-control': 'private, no-store',
         'x-content-type-options': 'nosniff',
+        'x-frame-options': 'SAMEORIGIN',
       },
     });
   });

@@ -261,7 +261,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
             {r.status === 'waived' ? 'Not needed' : r.line.text}
           </span>
         }
-        href={r.fileId ? `/api/files/${r.fileId}` : undefined}
+        href={`/app/shipments/${encodeURIComponent(shipment.ref)}/documents/${r.id}`}
       />
     );
   });
@@ -275,7 +275,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
       }
       title={<span style={{ fontSize: 14 }}>{DOC_NAMES[d.docType] ?? d.docType.replace(/_/g, ' ')}</span>}
       desc={`${d.fromName ? `From ${d.fromName}` : 'Received'} · ${shortDate(d.receivedAt, tz)}`}
-      href={d.fileId ? `/api/files/${d.fileId}` : undefined}
+      href={`/app/shipments/${encodeURIComponent(shipment.ref)}/documents/${d.id}`}
     />
   ));
 

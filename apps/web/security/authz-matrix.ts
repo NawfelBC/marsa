@@ -86,6 +86,9 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/shipments/[ref]/actions.ts#checkMoneyAction': app(),
   // A note on the timeline; anyone in the team who sees the shipment may write one.
   'app/app/shipments/[ref]/actions.ts#addNoteAction': app(),
+  // The document viewer: anyone in the team who sees the shipment verifies or waives its documents.
+  'app/app/shipments/[ref]/documents/[id]/actions.ts#verifyDocumentAction': app(),
+  'app/app/shipments/[ref]/documents/[id]/actions.ts#waiveRequirementAction': app(),
   'app/app/shipments/new/actions.ts#createShipmentAction': app(),
   'app/app/tenders/actions.ts#uploadTenderAction': app('canWorkTenders'),
   'app/app/tenders/actions.ts#confirmMappingAction': app('canWorkTenders'),

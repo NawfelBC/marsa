@@ -10,6 +10,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
+import { HistorySection } from '../../_components/history';
 import { AppScreen } from '../../_shell/screen';
 import { quoteTimeline } from '../_lib/view';
 import { suggestionView } from '../_lib/outcome';
@@ -325,6 +326,13 @@ export default async function QuotePage({
           />
         </FieldGrid>
       </Card>
+      <HistorySection
+        scope={scope}
+        subjectType="quote"
+        subjectIds={[quote.id]}
+        timeZone={tz}
+        variant="desktop"
+      />
     </>
   );
 

@@ -14,8 +14,13 @@ describe('security headers (10-testing §6.4)', () => {
     expect(csp).toContain("img-src 'self' data: blob:;");
     expect(csp).toContain("object-src 'none'");
     expect(csp).not.toContain('upgrade-insecure-requests');
+    // Pages frame only Marsa's own files (the document viewer).
+    expect(csp).toContain("frame-src 'self';");
     const page = securityHeaders({ addin: false });
     expect(header(page, 'X-Frame-Options')).toBe('DENY');
+    expect(header(securityHeaders({ addin: false, sameOriginFrames: true }), 'X-Frame-Options')).toBe(
+      'SAMEORIGIN',
+    );
     expect(header(page, 'Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
   });
 

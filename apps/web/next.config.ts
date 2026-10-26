@@ -35,8 +35,10 @@ const nextConfig: NextConfig = {
   // for the Outlook add-in (02 §2.15). The per-request CSP with its nonce is set in proxy.ts.
   async headers() {
     return [
-      { source: '/((?!addin/).*)', headers: securityHeaders({ addin: false }) },
+      { source: '/((?!addin/|api/files/).*)', headers: securityHeaders({ addin: false }) },
       { source: '/addin/:path*', headers: securityHeaders({ addin: true }) },
+      // A stored document may be framed by Marsa's own document viewer only.
+      { source: '/api/files/:path*', headers: securityHeaders({ addin: false, sameOriginFrames: true }) },
     ];
   },
 };
