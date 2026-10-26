@@ -4,13 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M13** (tasks 1, 2, 4–9 and 13 done; 3 and 11 wait for the final recording cycle; 10 and 12 left). M0–M12 complete.
-- **Last verified state:** every final-review finding fixed (B90), with unit, integration and e2e tests green for each piece. The full e2e suite and the scenario recordings have not run since then.
-- **Next concrete step:**
-  1. Rebuild, then run the recording cycle: `zsh <scratchpad>/cycle.sh` (record live, then offline, ±30 days and 15:30).
-  2. Format and commit the recordings, then push and watch CI.
-  3. Run the full checks: `pnpm lint typecheck test test:integration build e2e`.
-  4. Run the live eval (task 10), the review ritual screenshots, and the final report (task 12).
+- **Current milestone:** none: M0–M13 are complete (see the final verification report).
+- **Last verified state:** 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
+- **Next concrete step:** the items under "Needs Nawfel" (credentials, deployment, the checks only a person can do).
 
 ## M13 plan — Demo hardening, security, deployment, final QA
 
@@ -20,7 +16,7 @@ Gate (11-milestones.md, final): everything below passes; this file ends with a f
 |---|---|---|---|---|
 | 1 | Demo reset and date shift (09 §3.1–3.2): "Reset to canonical state" with the anchor choice, seed:verify after, `pnpm demo:reset`, a `demo.reset` job; "Make it today" shifts every timestamp of the demo tenant without re-seeding | `packages/db`, `apps/web` ops, `apps/worker` | integration + e2e | done (B86): `demoAdminRepo` (reset, verify, `shiftDemoToToday`), migration 0020, `/ops/demo` "Reset and dates", `pnpm demo:reset`; `demo-admin.int.test.ts` (moves, unique dates, audit, clock, real company refused), `e2e/m13.spec.ts` |
 | 2 | Scenario framework (09 §3.3): definitions in `packages/fixtures/src/demo/scenarios/`, injection through the demo email inbox and the WhatsApp simulator webhook, status / elapsed / trace on `/ops/demo`, unique external ids per run | `packages/fixtures`, `packages/crew`, `apps/web`, `apps/worker` | integration | done (B87): `DEMO_SCENARIOS` + committed attachments (`pnpm --filter @marsa/fixtures scenarios`), `/ops/demo` › Scenarios (`scenario-actions.ts`, `_lib/scenarios.ts` status with tests, follow-up steps), `demoAdminRepo.scenarioRuns/scenarioProgress` (integration), `pnpm demo:check` (`playwright.scenarios.config.ts`, own database) |
-| 3 | Scenarios 1–9 working live and recorded for offline mode (`pnpm fixtures:record`), with the ±30-day shifted replay test (D21) | `packages/fixtures`, recordings | integration (replay) | in progress: all nine run live to Done through `pnpm demo:check` (`SCENARIO_RECORD=1`); determinism fixes (B87: stable orders, advance from the anchor, weekday and text dates in keys, dates moved in replayed answers); final record + offline + ±30-day runs in progress |
+| 3 | Scenarios 1–9 working live and recorded for offline mode (`pnpm fixtures:record`), with the ±30-day shifted replay test (D21) | `packages/fixtures`, recordings | integration (replay) | done (B87, B90): all nine scenarios recorded live and replayed offline (`pnpm demo:check`, every AI call from a recording), also shifted ±28 days (same weekday) and reset at 15:30; seeded times keep their 09:46 day at any reset time |
 | 4 | Live vs offline toggle (`tenants.ai_config.offline`, AI_OFFLINE_MODE), the operator's badge, offline latency | `packages/ai`, `apps/web` | integration + e2e | done (B87): `/ops/demo` › AI mode (`demoAdminRepo.setAiOffline`, audited), offline pacing in `FakeLlmProvider` (recordings keep latency; tests), "Offline demo mode" chip in the `/ops` header and avatar dot; e2e in `m13.spec.ts` |
 | 5 | Other controls (09 §3.4, §3.8): advance time, clear outbox, pause / resume crew, the WhatsApp kiosk link | `apps/web`, `apps/worker`, `packages/db` | e2e | done (B87): `/ops/demo` › Crew and time (pause held in the worker's job wrapper, `demo.advanced` moves the clock from the anchor, outbox cutoff), kiosk link `/demo/whatsapp?k=` (`lib/kiosk-token-core.ts` tests); integration (`demo-admin.int.test.ts`, `job-runner.int.test.ts`) and e2e (`m13.spec.ts`) |
 | 6 | `pnpm demo:check` (09 §5 automated checks), `pnpm demo:local` (docker compose stack) | scripts | run | done (B87, B88): `demo:check` = readiness (seed:verify, demo-only adapters), the nine scenarios, what the audience sees, Advance time, the 20-minute walk (`e2e/demo-walk.check.ts`); `demo:local` = `infra/docker/compose.demo.yml` via `scripts/demo-local.mjs` (image build to verify on a 2 GB Docker VM) |
@@ -28,8 +24,8 @@ Gate (11-milestones.md, final): everything below passes; this file ends with a f
 | 8 | Security pass (10 §6.4): authz matrix test for every action and route × role, file routes, webhook signatures, CSP + HSTS, rate limits, client-bundle secret scan, `pnpm audit --prod` | `apps/web`, CI | e2e + unit | done (B88): `security/authz-matrix.ts` + static test (90 actions, 23 routes), `e2e/authz.spec.ts` (routes × 6 roles, headers), `lib/security-headers.ts`, `lib/rate-limit-core.ts` (Ask, kiosk, add-in); bundle scan and audit already in CI |
 | 9 | Terraform for Azure UAE North, GitHub Actions deploy, migrations job, `docs/DEPLOY.md` (no real deploy: Needs Nawfel) | `infra/`, `.github/workflows` | `terraform validate` | done (B88): `infra/terraform` (validated), `infra/docker/Dockerfile`, `.github/workflows/deploy.yml` (manual), Azure Blob driver with an Azurite contract test (CI), `docs/DEPLOY.md` |
 | 10 | Full eval run with live Gemini (report committed); final independent review of the whole product against 02 | evals, docs | `pnpm eval` | done: live run 2026-10-26, all 32 suites meet their thresholds (30 at 100%; `message.classify` 98.4%, `message.link_shipment` 97.6%), reports in `docs/evals/2026-10-26-*.md`; the final review's 23 findings and the follow-up review's 13 fixed (B90) |
-| 11 | The 20-minute demo script end to end (Playwright walk) offline and live, desktop and phone; glitches fixed | `apps/web/e2e` | e2e | in progress: `e2e/demo-walk.check.ts` (reset, Mission Control, scenario 1 approved, correction sent, INV-20931, brief + owner YES, crew rule, reports; the phone checks) recording now |
-| 12 | Final verification report, known limitations, `docs/DONE.md` | docs | | todo |
+| 11 | The 20-minute demo script end to end (Playwright walk) offline and live, desktop and phone; glitches fixed | `apps/web/e2e` | e2e | done (B90): `e2e/demo-walk.check.ts` passes live three times and offline (locally and in CI), desktop and phone; glitches fixed: the walk waits for today's brief, the quote's number in its email subject, link tabs, the reports' wording, the phone's tab bar |
+| 12 | Final verification report, known limitations, `docs/DONE.md` | docs | | todo | | done: final verification report below; `docs/DONE.md` |
 | 13 | Final whole-product review findings (against 02): all 23 dealt with | all | integration + e2e | done (B90): (a)–(i) and every medium/low item; new e2e specs `shipment-documents`, `approvals-batch`, `quote-reprice`, `ops-evals` at 1440/390; integration for priority aging, policies (engine, chases, invoice batch, WhatsApp status), crew attention, expiry notice, document page, signing and digits, repeat lane and several routes (recorded), quality signals; tenancy cases for every new repo function |
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
@@ -244,6 +240,62 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **M12/M13:** `X-Frame-Options: DENY` must be relaxed for `/addin/*` (Office hosts) together with the full CSP and HSTS. Docker images and Terraform are not started (`infra/` is empty). E2E is not sharded (suite runs in ~4 s).
 - **Arabic font:** Manrope has no Arabic glyphs; Arabic content falls back to the system Arabic font. Consider adding an Arabic face before demos that show Arabic drafts (scenario 7).
 
+## Final verification report (2026-10-26)
+
+Marsa is built from M0 to M13. Every milestone gate passed and was recorded in the milestone log, and the final gate below passes. What was checked, how, and what is honestly not done:
+
+### Checks
+- **Static:** format, lint (with architecture rules), strict typecheck across the 12 packages. All green.
+- **Unit tests:** core 1,186, web 199, ai, integrations, observability, fixtures, jobs. All green. Domain logic is table-tested in `packages/core`.
+- **Integration (real Postgres):**
+  - db 558, with the tenancy suite proving every exported repository function cannot read or write across tenants (419 cases);
+  - crew 153, every pipeline with recorded Gemini answers;
+  - worker 80.
+- **End to end:** 228 tests at 1440 and 390 (and 360 for the phone pass), with axe on every new screen. 0 failed.
+- **Demo:** `pnpm demo:check` checks:
+  - readiness, including the canonical values of `09-demo.md` through seed:verify;
+  - all nine scenarios to Done from `/ops/demo`;
+  - offline, every AI call answered from a recording;
+  - what the audience sees, and Advance time;
+  - the 20-minute walk, desktop and phone.
+
+  It passes recorded live, offline, shifted ±28 days and reset at 15:30. The walk ran live three times after the last fix. CI runs the offline check on every push.
+- **AI quality:** a live Gemini run of all 32 golden suites (reports in `docs/evals/2026-10-26-*.md`). Every threshold is met: 30 suites at 100%, message classification 98.4%, email-to-shipment linking 97.6%.
+- **Performance:**
+  - p95 page loads 19–50 ms on the demo dataset;
+  - approve round trip 107 ms;
+  - phone LCP 988 ms on Fast 3G with a cold cache;
+  - scenario 1 offline under 15 s.
+- **Security:**
+  - an authorization matrix for every server action and route, checked statically and per role in e2e;
+  - the tenancy suite;
+  - strict nonce CSP and HSTS; webhook signatures; rate limits;
+  - a client-bundle secret scan and `pnpm audit` in CI.
+- **Reviews:**
+  - an independent reviewer at every milestone;
+  - a final whole-product review against `02-features.md` (23 findings);
+  - an independent review of those fixes (13 findings).
+
+  All were fixed or decided (B89, B90).
+- **Design:** `pnpm demo:screenshots` stores every key screen beside its mockup in `docs/screenshots/compare/`. The differences are recorded decisions: added sections such as activity and History, one Settings page per section, the three-way mode switch.
+
+### The rules that must never break
+- **Only the approval executor sends anything external.** Internal sends go through `internalNotify`, which refuses any recipient outside the tenant. A test enforces both (D4).
+- **Policies:** off by default and locked until the operator allows them after the go-live review. Even then, a policy approval is a recorded `approved` row that the executor sends.
+- **Numbers used as facts come from code:** prices, weights, totals, VAT, margins. AI-read values carry evidence and confidence. Drafts pass a number guard.
+- **Tenant scoping:** every tenant query goes through the `packages/db` helpers, enforced by the static tenant guard and the tenancy suite.
+- **AI calls:** all go through `callAi()` and are recorded in `ai_calls`. Every outside service has a fake or demo adapter.
+
+### Known limitations (honest)
+- **Not deployed.** Terraform, the deploy workflow and `docs/DEPLOY.md` are ready, but the Azure subscription, the domain and the secrets are Nawfel's to provide.
+- **Live integrations are contract-tested only:** Microsoft 365, Zoho Books, WhatsApp Cloud and Gmail run against fakes. Each needs credentials and one live check (see "Needs Nawfel").
+- **Docker images:** the image build needs more than this Mac's 2 GB Docker VM. It is now built and checked in CI ("Docker images" job).
+- **Several routes in one email:** the first route is priced. The others become quotes waiting for a person (B90).
+- **Bilingual drafts and instant WhatsApp prices** are not available in this version. The settings refuse them (B90).
+- **Offline demo on a weekend:** working days and office hours genuinely change some answers. An offline demo reset onto a weekend may miss recordings (B90). The live demo is unaffected.
+- **PDF viewer:** the document viewer uses the browser's PDF viewer in a same-origin frame. It needs a check in desktop Chrome and Safari, because headless Chromium cannot render PDFs.
+- **Excel output and the Outlook add-in** need a person: open the tender output in Excel; sideload the add-in on an HTTPS deployment.
+
 ## Needs Nawfel
 
 - Nothing blocking. Pushing to GitHub is authorised (B8).
@@ -266,6 +318,17 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M13 — Demo hardening, security, deployment, final QA · completed 2026-10-26
+
+- **Gate:** everything in M13's scope passes (see the final verification report). PROGRESS ends with the report and its known limitations. The demo runs from the browser alone: `/ops/demo` resets it, runs every scenario, switches live and offline, and moves time.
+- **Built:**
+  - demo reset and date shift, scenarios 1–9 with recordings, the live/offline switch, pause, advance time, the kiosk link (B86, B87);
+  - the performance and security passes, Terraform and the deploy workflow (B88);
+  - the reviewers' fixes (B89);
+  - the final whole-product review's 23 findings and the 13 from its review (B90);
+  - the live eval and the 20-minute walk, live and offline.
+- **Verified by:** CI on every push (format, lint, typecheck, unit, integration, build, e2e, seed:verify, offline `demo:check`, evals on recordings, audit, Docker images), plus the local live runs listed in the report.
 
 ### M12 — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish · completed 2026-10-26
 
