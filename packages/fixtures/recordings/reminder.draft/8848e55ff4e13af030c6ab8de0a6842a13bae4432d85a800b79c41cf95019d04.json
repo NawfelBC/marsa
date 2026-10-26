@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Horizon Foods - Overdue Invoices",
-      "body": "Dear Daniel Costa, this is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached. Here are the details: Invoice KCS-INV-26112, due date 25 August 2026, days overdue 65, balance AED 42,420.00; Invoice KCS-INV-26196, due date 16 September 2026, days overdue 43, balance AED 25,650.00; Invoice KCS-INV-26268, due date 6 October 2026, days overdue 23, balance AED 9,070.00; Invoice KCS-INV-26319, due date 18 October 2026, days overdue 11, balance AED 13,100.00. Total overdue: AED 90,240.00. Please ask for payment or a call. Reema Haddad\nFinance, Khaleej Cargo Services",
+      "body": "Dear Daniel Costa,\n\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager. Please find the statement of account attached.\n\nOverdue invoices:\n- KCS-INV-26112, Due: 25 August 2026, Days Overdue: 65, Balance: AED 42,420.00\n- KCS-INV-26196, Due: 16 September 2026, Days Overdue: 43, Balance: AED 25,650.00\n- KCS-INV-26268, Due: 6 October 2026, Days Overdue: 23, Balance: AED 9,070.00\n- KCS-INV-26319, Due: 18 October 2026, Days Overdue: 11, Balance: AED 13,100.00\n\nTotal overdue: AED 90,240.00\n\nPlease arrange for payment or call us to discuss.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Horizon Foods - Overdue Invoices\",\n  \"body\": \"Dear Daniel Costa, this is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached. Here are the details: Invoice KCS-INV-26112, due date 25 August 2026, days overdue 65, balance AED 42,420.00; Invoice KCS-INV-26196, due date 16 September 2026, days overdue 43, balance AED 25,650.00; Invoice KCS-INV-26268, due date 6 October 2026, days overdue 23, balance AED 9,070.00; Invoice KCS-INV-26319, due date 18 October 2026, days overdue 11, balance AED 13,100.00. Total overdue: AED 90,240.00. Please ask for payment or a call. Reema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Horizon Foods - Overdue Invoices\",\n  \"body\": \"Dear Daniel Costa,\\n\\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager. Please find the statement of account attached.\\n\\nOverdue invoices:\\n- KCS-INV-26112, Due: 25 August 2026, Days Overdue: 65, Balance: AED 42,420.00\\n- KCS-INV-26196, Due: 16 September 2026, Days Overdue: 43, Balance: AED 25,650.00\\n- KCS-INV-26268, Due: 6 October 2026, Days Overdue: 23, Balance: AED 9,070.00\\n- KCS-INV-26319, Due: 18 October 2026, Days Overdue: 11, Balance: AED 13,100.00\\n\\nTotal overdue: AED 90,240.00\\n\\nPlease arrange for payment or call us to discuss.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1068,
-    "outputTokens": 271
+    "outputTokens": 302
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:19.669Z",
-  "latencyMs": 1694,
+  "recordedAt": "2026-10-26T16:48:30.164Z",
+  "latencyMs": 1592,
   "input": {
     "contact": {
       "name": "Daniel Costa"

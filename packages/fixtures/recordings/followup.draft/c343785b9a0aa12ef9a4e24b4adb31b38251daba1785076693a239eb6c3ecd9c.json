@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai",
-      "body": "Dear Zainab Qureshi,\n\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481, valid until Monday 2 November. Would you like to book this option?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "body": "Dear Zainab Qureshi,\n\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481 and is valid until Monday 2 November. Would you like to book?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481, valid until Monday 2 November. Would you like to book this option?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481 and is valid until Monday 2 November. Would you like to book?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 924,
-    "outputTokens": 113
+    "outputTokens": 112
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:19.670Z",
-  "latencyMs": 1660,
+  "recordedAt": "2026-10-26T16:48:32.107Z",
+  "latencyMs": 1553,
   "input": {
     "channel": "email",
     "customer": {

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "8fd5fc7e963f816c4b08febe8c4f812b322d066233c2bcc36b2c26b916216c45",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Zainab Qureshi\",\"language\":\"en\",\"name\":\"Al Barsha Spices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 6,698\",\"number\":\"Q-1180\",\"route\":\"Sea freight Shanghai → Jebel Ali\",\"sent\":\"on {{weekday}}\",\"validUn",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1180",
+      "body": "Dear Zainab Qureshi,\n\nI am following up on quote Q-1180 for Sea freight Shanghai → Jebel Ali sent on Tuesday.\n\nWould you like to book Option A: AED 6,698?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown and was not provided in the input."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1180\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nI am following up on quote Q-1180 for Sea freight Shanghai → Jebel Ali sent on Tuesday.\\n\\nWould you like to book Option A: AED 6,698?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown and was not provided in the input.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 115
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:27.758Z",
+  "latencyMs": 1582,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Zainab Qureshi",
+      "language": "en",
+      "name": "Al Barsha Spices"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 6,698",
+      "number": "Q-1180",
+      "route": "Sea freight Shanghai → Jebel Ali",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -5,19 +5,19 @@
   "inputPreview": "{\"contact\":{\"name\":\"Rajesh Menon\"},\"customer\":{\"name\":\"Gulf Steel Works\"},\"invoices\":[{\"balance\":\"AED 29,710.00\",\"currency\":\"AED\",\"daysOverdue\":54,\"dueDate\":\"{{day-52}}\",\"issueDate\":\"{{day-112}}\",\"number\":\"KCS-INV-26038\"},{\"balance\":\"AED 2,350.00\",\"currency\":\"AED\",\"daysOverdue\":43,\"dueDate\":\"{{day-4",
   "response": {
     "data": {
-      "subject": "Gulf Steel Works - overdue invoices",
-      "body": "Dear Rajesh Menon, This is the final reminder before the matter goes to the account manager regarding your overdue invoices. Invoice KCS-INV-26038 (due 5 September 2026, 54 days overdue, balance AED 29,710.00). Invoice KCS-INV-26093 (due 16 September 2026, 43 days overdue, balance AED 2,350.00). Invoice KCS-INV-26233 (due 27 October 2026, 2 days overdue, balance AED 36,040.00). Total overdue: AED 68,100.00. The statement of account is attached. Please ask for payment or a call. Reema Haddad Finance, Khaleej Cargo Services",
+      "subject": "Gulf Steel Works - Overdue invoices",
+      "body": "Dear Rajesh Menon, This is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please find the statement of account attached. Here are the details: Invoice KCS-INV-26038, due date 5 September 2026, days overdue 54, balance AED 29,710.00. Invoice KCS-INV-26093, due date 16 September 2026, days overdue 43, balance AED 2,350.00. Invoice KCS-INV-26233, due date 27 October 2026, days overdue 2, balance AED 36,040.00. Total overdue: AED 68,100.00. Please arrange payment or call us. Reema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Gulf Steel Works - overdue invoices\",\n  \"body\": \"Dear Rajesh Menon, This is the final reminder before the matter goes to the account manager regarding your overdue invoices. Invoice KCS-INV-26038 (due 5 September 2026, 54 days overdue, balance AED 29,710.00). Invoice KCS-INV-26093 (due 16 September 2026, 43 days overdue, balance AED 2,350.00). Invoice KCS-INV-26233 (due 27 October 2026, 2 days overdue, balance AED 36,040.00). Total overdue: AED 68,100.00. The statement of account is attached. Please ask for payment or a call. Reema Haddad Finance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Gulf Steel Works - Overdue invoices\",\n  \"body\": \"Dear Rajesh Menon, This is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please find the statement of account attached. Here are the details: Invoice KCS-INV-26038, due date 5 September 2026, days overdue 54, balance AED 29,710.00. Invoice KCS-INV-26093, due date 16 September 2026, days overdue 43, balance AED 2,350.00. Invoice KCS-INV-26233, due date 27 October 2026, days overdue 2, balance AED 36,040.00. Total overdue: AED 68,100.00. Please arrange payment or call us. Reema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 978,
-    "outputTokens": 215
+    "outputTokens": 226
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:37.911Z",
-  "latencyMs": 1913,
+  "recordedAt": "2026-10-26T16:48:44.243Z",
+  "latencyMs": 1567,
   "input": {
     "contact": {
       "name": "Rajesh Menon"

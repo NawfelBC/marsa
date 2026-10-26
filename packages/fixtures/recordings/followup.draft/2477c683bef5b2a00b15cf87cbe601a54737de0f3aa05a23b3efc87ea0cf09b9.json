@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Leila Mansour\",\"language\":\"en\",\"name\":\"Oasis Medical Supplies\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,884\",\"number\":\"Q-1172\",\"route\":\"Sea freight Shanghai → Jebel Ali\",\"sent\":\"on {{weekday}}\",\"v",
   "response": {
     "data": {
-      "subject": "Follow-up on quote Q-1172 - Sea freight Shanghai → Jebel Ali",
-      "body": "Dear Leila Mansour,\n\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali sent on Tuesday. Our best option is Option A: AED 11,884. The validity is unknown. Would you like to book this option?\n\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "Quote validity is unknown in the source data."
+      "subject": "Following up on quote Q-1172",
+      "body": "Dear Ms. Mansour,\n\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali, which we sent on Tuesday.\n\nOption A: AED 11,884. The validity is unknown, please confirm if you would like to book or if you need any further details.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date is unknown in the input data."
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1172 - Sea freight Shanghai → Jebel Ali\",\n  \"body\": \"Dear Leila Mansour,\\n\\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali sent on Tuesday. Our best option is Option A: AED 11,884. The validity is unknown. Would you like to book this option?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Quote validity is unknown in the source data.\"\n}"
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1172\",\n  \"body\": \"Dear Ms. Mansour,\\n\\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali, which we sent on Tuesday.\\n\\nOption A: AED 11,884. The validity is unknown, please confirm if you would like to book or if you need any further details.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is unknown in the input data.\"\n}"
   },
   "usage": {
     "inputTokens": 921,
-    "outputTokens": 124
+    "outputTokens": 130
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:25.503Z",
-  "latencyMs": 1915,
+  "recordedAt": "2026-10-26T16:48:38.310Z",
+  "latencyMs": 1285,
   "input": {
     "channel": "email",
     "customer": {

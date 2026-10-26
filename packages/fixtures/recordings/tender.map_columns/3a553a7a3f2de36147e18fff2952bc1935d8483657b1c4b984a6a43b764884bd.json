@@ -14,7 +14,7 @@
           "header": "Lane ID",
           "field": "ignore",
           "band": null,
-          "confidence": 0.98
+          "confidence": 0.95
         },
         {
           "index": 1,
@@ -84,7 +84,7 @@
           "header": "Comments",
           "field": "remarks",
           "band": null,
-          "confidence": 0.95
+          "confidence": 0.92
         },
         {
           "index": 11,
@@ -98,18 +98,18 @@
         "price": 7,
         "transit": 8
       },
-      "notes": "Column index 4 is an empty column separating Destination and Equipment. Header rows 0 and 1 contain title and quotation instruction banners."
+      "notes": "Column 4 is blank. Column 9 asks for free days at destination."
     },
-    "rawText": "{\n  \"sheet\": \"Sea Freight 2027\",\n  \"headerRow\": 2,\n  \"dataStartRow\": 3,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Lane ID\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Origin City\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Origin Country\",\n      \"field\": \"origin_country\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Destination\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 4,\n      \"header\": \"\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Equipment\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Est. annual volume (containers)\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Your rate USD\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Transit days\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 9,\n      \"header\": \"Free days at destination\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.85\n    },\n    {\n      \"index\": 10,\n      \"header\": \"Comments\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 11,\n      \"header\": \"Annual value USD\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 7,\n    \"transit\": 8\n  },\n  \"notes\": \"Column index 4 is an empty column separating Destination and Equipment. Header rows 0 and 1 contain title and quotation instruction banners.\"\n}"
+    "rawText": "{\n  \"sheet\": \"Sea Freight 2027\",\n  \"headerRow\": 2,\n  \"dataStartRow\": 3,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Lane ID\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Origin City\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Origin Country\",\n      \"field\": \"origin_country\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Destination\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 4,\n      \"header\": \"\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Equipment\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Est. annual volume (containers)\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Your rate USD\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Transit days\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.98\n    },\n    {\n      \"index\": 9,\n      \"header\": \"Free days at destination\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.85\n    },\n    {\n      \"index\": 10,\n      \"header\": \"Comments\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.92\n    },\n    {\n      \"index\": 11,\n      \"header\": \"Annual value USD\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 7,\n    \"transit\": 8\n  },\n  \"notes\": \"Column 4 is blank. Column 9 asks for free days at destination.\"\n}"
   },
   "usage": {
     "inputTokens": 2881,
-    "outputTokens": 693,
-    "thinkingTokens": 1138
+    "outputTokens": 682,
+    "thinkingTokens": 1178
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:05:58.144Z",
-  "latencyMs": 15998,
+  "recordedAt": "2026-10-26T16:48:12.951Z",
+  "latencyMs": 15892,
   "input": {
     "customerName": "Al Fajr Building Materials",
     "sheets": [

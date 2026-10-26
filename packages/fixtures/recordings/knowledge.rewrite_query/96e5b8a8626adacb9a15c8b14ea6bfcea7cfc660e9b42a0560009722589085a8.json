@@ -5,20 +5,20 @@
   "inputPreview": "{\"knownCustomers\":[{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Emirates Medical Devices\"},{\"name\":\"Al Barsha Spices\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Al Khor Motors Spares\"},{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading\"},{\"name\":\"Arabian Bu",
   "response": {
     "data": {
-      "searchQuery": "legalised certificate of origin CO rules",
+      "searchQuery": "certificate of origin (CO) legalised attested requirements",
       "searchQueryAr": null,
       "mentionedCustomerId": "c1",
       "notes": null
     },
-    "rawText": "{\n  \"searchQuery\": \"legalised certificate of origin CO rules\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"c1\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"searchQuery\": \"certificate of origin (CO) legalised attested requirements\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"c1\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1086,
-    "outputTokens": 43
+    "outputTokens": 46
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:02.419Z",
-  "latencyMs": 1215,
+  "recordedAt": "2026-10-26T16:48:17.294Z",
+  "latencyMs": 1679,
   "input": {
     "knownCustomers": [
       {

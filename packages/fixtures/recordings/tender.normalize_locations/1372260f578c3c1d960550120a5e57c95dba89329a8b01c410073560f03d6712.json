@@ -33,8 +33,8 @@
     "outputTokens": 137
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:05:59.878Z",
-  "latencyMs": 1385,
+  "recordedAt": "2026-10-26T16:48:14.420Z",
+  "latencyMs": 1107,
   "input": {
     "items": [
       {

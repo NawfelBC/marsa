@@ -95,7 +95,7 @@ test('what the audience sees after the scenarios', async ({ page }) => {
   await expect(main.getByText('Q-1195')).toBeVisible();
   // 2: the trucker's invoice is held for its total.
   await page.goto('/app/invoices');
-  await expect(main.getByText('INV-20977')).toBeVisible();
+  await expect(main.getByText('INV-20977').first()).toBeVisible();
   // 5: approval #1 went out through the demo outbox.
   await page.goto('/app/approvals');
   await expect(main.getByText('Q-1194')).toHaveCount(0);

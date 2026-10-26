@@ -30,7 +30,18 @@ export function at(anchor: Anchor, offset: AnchorOffset): Date {
   const o = offset as { days?: number; hours?: number; minutes?: number; seconds?: number };
   const ms =
     (((o.days ?? 0) * 24 + (o.hours ?? 0)) * 60 + (o.minutes ?? 0)) * 60_000 + (o.seconds ?? 0) * 1000;
-  return new Date(anchorNow(anchor).getTime() + ms);
+  const instant = new Date(anchorNow(anchor).getTime() + ms);
+  // The seed is written against 09:46: a reset at another time of day keeps every timestamp on the local
+  // day it has at 09:46, so "sails Thursday" stays Thursday (D21). Times that would cross midnight stop
+  // at that day's edge; at 09:46 nothing moves.
+  const day = localDateString(
+    new Date(zonedTime(anchor.date, CANONICAL_ANCHOR.time, anchor.timeZone).getTime() + ms),
+    anchor.timeZone,
+  );
+  const actual = localDateString(instant, anchor.timeZone);
+  if (actual > day) return new Date(zonedTime(addDays(day, 1), '00:00', anchor.timeZone).getTime() - 60_000);
+  if (actual < day) return zonedTime(day, '00:00', anchor.timeZone);
+  return instant;
 }
 
 /** The local date `days` from the anchor date, YYYY-MM-DD. */

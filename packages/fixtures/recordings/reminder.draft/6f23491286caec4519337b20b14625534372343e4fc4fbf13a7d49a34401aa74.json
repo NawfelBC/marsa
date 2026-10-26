@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Falcon Tyres Trading - overdue invoices",
-      "body": "Dear Hamad Al Suwaidi, This is the final reminder before the matter goes to the account manager. Here are the overdue invoices: Invoice KCS-INV-26023, due date 18 August 2026, 72 days overdue, balance AED 27,430.00; Invoice KCS-INV-26292, due date 27 October 2026, 2 days overdue, balance AED 1,680.00. The total overdue is AED 29,110.00. The statement of account is attached. Please arrange payment or a call. Reema Haddad\nFinance, Khaleej Cargo Services",
+      "body": "Dear Hamad Al Suwaidi, This is the final reminder before the matter goes to the account manager. Here are the overdue invoices: Invoice KCS-INV-26023, due 18 August 2026, 72 days overdue, balance AED 27,430.00; Invoice KCS-INV-26292, due 27 October 2026, 2 days overdue, balance AED 1,680.00. Total overdue: AED 29,110.00. The statement of account is attached. Please arrange payment or a call. Reema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Falcon Tyres Trading - overdue invoices\",\n  \"body\": \"Dear Hamad Al Suwaidi, This is the final reminder before the matter goes to the account manager. Here are the overdue invoices: Invoice KCS-INV-26023, due date 18 August 2026, 72 days overdue, balance AED 27,430.00; Invoice KCS-INV-26292, due date 27 October 2026, 2 days overdue, balance AED 1,680.00. The total overdue is AED 29,110.00. The statement of account is attached. Please arrange payment or a call. Reema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Falcon Tyres Trading - overdue invoices\",\n  \"body\": \"Dear Hamad Al Suwaidi, This is the final reminder before the matter goes to the account manager. Here are the overdue invoices: Invoice KCS-INV-26023, due 18 August 2026, 72 days overdue, balance AED 27,430.00; Invoice KCS-INV-26292, due 27 October 2026, 2 days overdue, balance AED 1,680.00. Total overdue: AED 29,110.00. The statement of account is attached. Please arrange payment or a call. Reema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 892,
-    "outputTokens": 186
+    "outputTokens": 182
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:27.817Z",
-  "latencyMs": 1649,
+  "recordedAt": "2026-10-26T16:48:35.151Z",
+  "latencyMs": 1191,
   "input": {
     "contact": {
       "name": "Hamad Al Suwaidi"

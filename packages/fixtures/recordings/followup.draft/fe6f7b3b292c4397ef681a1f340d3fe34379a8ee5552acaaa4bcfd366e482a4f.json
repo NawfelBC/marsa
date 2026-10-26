@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "fe6f7b3b292c4397ef681a1f340d3fe34379a8ee5552acaaa4bcfd366e482a4f",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Karim Haddad\",\"language\":\"en\",\"name\":\"Crescent Auto Parts\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,970\",\"number\":\"Q-1185\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva\",\"sent\":\"on {{weekday}}\",\"val",
+  "response": {
+    "data": {
+      "subject": "Follow-up on Quote Q-1185",
+      "body": "Dear Karim Haddad,\n\nI am following up on our quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday. We offered Option A: AED 2,970. Since the validity date is unknown, would you like to book this option?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date is missing in the input."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on Quote Q-1185\",\n  \"body\": \"Dear Karim Haddad,\\n\\nI am following up on our quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday. We offered Option A: AED 2,970. Since the validity date is unknown, would you like to book this option?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is missing in the input.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 923,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:34.333Z",
+  "latencyMs": 1345,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Karim Haddad",
+      "language": "en",
+      "name": "Crescent Auto Parts"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 2,970",
+      "number": "Q-1185",
+      "route": "Sea freight Jebel Ali → Nhava Sheva",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

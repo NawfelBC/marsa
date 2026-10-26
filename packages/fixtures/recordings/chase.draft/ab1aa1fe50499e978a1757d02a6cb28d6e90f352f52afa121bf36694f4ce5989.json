@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "ab1aa1fe50499e978a1757d02a6cb28d6e90f352f52afa121bf36694f4ce5989",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Layla Ibrahim\",\"language\":\"en\",\"name\":\"Corniche Cosmetics\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"sails from Jebel Ali on {{day+4}}\",\"keyRefs\":[\"container MAEU6399750\",\"container MAEU2971316\",\"B/L MAEU9703886\"],\"missingDocs\":[\"commer",
+  "response": {
+    "data": {
+      "subject": "KCS-10264: commercial invoice and export declaration needed",
+      "body": "Dear Layla Ibrahim, \n\nWe hope this message finds you well. Regarding shipment KCS-10264, which sails from Jebel Ali on Saturday 31 October under container MAEU6399750, container MAEU2971316, and B/L MAEU9703886, we are still missing the commercial invoice and export declaration (by broker) for the export declaration. \n\nCould you please provide these documents at your earliest convenience? \n\nBest regards,\nKhaleej Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10264: commercial invoice and export declaration needed\",\n  \"body\": \"Dear Layla Ibrahim, \\n\\nWe hope this message finds you well. Regarding shipment KCS-10264, which sails from Jebel Ali on Saturday 31 October under container MAEU6399750, container MAEU2971316, and B/L MAEU9703886, we are still missing the commercial invoice and export declaration (by broker) for the export declaration. \\n\\nCould you please provide these documents at your earliest convenience? \\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 980,
+    "outputTokens": 171
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:17.988Z",
+  "latencyMs": 1208,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": "Layla Ibrahim",
+      "language": "en",
+      "name": "Corniche Cosmetics",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "sails from Jebel Ali on {{day+4}}",
+        "keyRefs": ["container MAEU6399750", "container MAEU2971316", "B/L MAEU9703886"],
+        "missingDocs": ["commercial invoice", "export declaration (by broker)"],
+        "reason": "for the export declaration",
+        "ref": "KCS-10264",
+        "route": "Jebel Ali → Nhava Sheva"
+      }
+    ],
+    "signature": "Khaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

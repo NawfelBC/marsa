@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hessa Al Mazrouei\",\"language\":\"en\",\"name\":\"Fresh Valley Produce\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,712\",\"number\":\"Q-1181\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUnti",
   "response": {
     "data": {
-      "subject": "Follow-up on quote Q-1181",
-      "body": "Dear Hessa Al Mazrouei,\n\nI am following up on quote Q-1181 for LCL Jebel Ali → Mombasa sent on Tuesday.\n\nOption A: AED 2,712 is valid until the date is unknown. Would you like to book this option?\n\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "The validity date is unknown in the input data."
+      "subject": "Follow-up: Quote Q-1181 LCL Jebel Ali → Mombasa",
+      "body": "Dear Hessa Al Mazrouei,\n\nWe sent you quote Q-1181 for LCL Jebel Ali → Mombasa on Tuesday. I am just following up to see if you would like to book Option A: AED 2,712.\n\nPlease let us know if you would like to proceed.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown in the input, so it was omitted from the message."
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1181\",\n  \"body\": \"Dear Hessa Al Mazrouei,\\n\\nI am following up on quote Q-1181 for LCL Jebel Ali → Mombasa sent on Tuesday.\\n\\nOption A: AED 2,712 is valid until the date is unknown. Would you like to book this option?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"The validity date is unknown in the input data.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1181 LCL Jebel Ali → Mombasa\",\n  \"body\": \"Dear Hessa Al Mazrouei,\\n\\nWe sent you quote Q-1181 for LCL Jebel Ali → Mombasa on Tuesday. I am just following up to see if you would like to book Option A: AED 2,712.\\n\\nPlease let us know if you would like to proceed.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown in the input, so it was omitted from the message.\"\n}"
   },
   "usage": {
     "inputTokens": 921,
-    "outputTokens": 120
+    "outputTokens": 143
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:41.649Z",
-  "latencyMs": 1200,
+  "recordedAt": "2026-10-26T16:48:51.384Z",
+  "latencyMs": 1157,
   "input": {
     "channel": "email",
     "customer": {

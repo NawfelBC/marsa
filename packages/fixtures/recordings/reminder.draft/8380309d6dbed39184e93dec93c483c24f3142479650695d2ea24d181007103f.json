@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Marina Foodstuff Trading - Overdue Invoices",
-      "body": "Dear Mohammed Farouk, this is the final reminder before the matter goes to the account manager. Please arrange payment or a call. The statement of account is attached. Invoices: KCS-INV-26165, due 8 September 2026, 51 days overdue, balance AED 4,790.00; KCS-INV-26350, due 27 October 2026, 2 days overdue, balance AED 45,870.00. Total overdue: AED 50,660.00. Reema Haddad\nFinance, Khaleej Cargo Services",
+      "body": "Dear Mohammed Farouk, this is the final reminder before the matter goes to the account manager. Please arrange payment or a call. The statement of account is attached. Invoices: KCS-INV-26165, due 8 September 2026, 51 days overdue, balance AED 4,790.00; KCS-INV-26350, due 27 October 2026, 2 days overdue, balance AED 45,870.00. Total overdue: AED 50,660.00. Reema Haddad, Finance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Marina Foodstuff Trading - Overdue Invoices\",\n  \"body\": \"Dear Mohammed Farouk, this is the final reminder before the matter goes to the account manager. Please arrange payment or a call. The statement of account is attached. Invoices: KCS-INV-26165, due 8 September 2026, 51 days overdue, balance AED 4,790.00; KCS-INV-26350, due 27 October 2026, 2 days overdue, balance AED 45,870.00. Total overdue: AED 50,660.00. Reema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Marina Foodstuff Trading - Overdue Invoices\",\n  \"body\": \"Dear Mohammed Farouk, this is the final reminder before the matter goes to the account manager. Please arrange payment or a call. The statement of account is attached. Invoices: KCS-INV-26165, due 8 September 2026, 51 days overdue, balance AED 4,790.00; KCS-INV-26350, due 27 October 2026, 2 days overdue, balance AED 45,870.00. Total overdue: AED 50,660.00. Reema Haddad, Finance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 888,
-    "outputTokens": 175
+    "outputTokens": 174
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:39.463Z",
-  "latencyMs": 1179,
+  "recordedAt": "2026-10-26T16:48:45.863Z",
+  "latencyMs": 1258,
   "input": {
     "contact": {
       "name": "Mohammed Farouk"

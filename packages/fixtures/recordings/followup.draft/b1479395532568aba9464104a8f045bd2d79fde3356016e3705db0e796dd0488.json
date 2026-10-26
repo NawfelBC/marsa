@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Follow-up on quote Q-1195",
-      "body": "Dear Mr. Hassan,\n\nI am following up on quote Q-1195 for Air freight DXB → Frankfurt sent on Tuesday. Our best option is Option B · via Doha, 2 days: AED 5,365, valid until Saturday 31 October. Would you like to book this shipment?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "body": "Dear Mr. Hassan,\n\nI am following up on our quote Q-1195 for Air freight DXB → Frankfurt sent on Tuesday. Our best option is Option B · via Doha, 2 days: AED 5,365, which is valid until Saturday 31 October. Would you like to book this?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1195\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nI am following up on quote Q-1195 for Air freight DXB → Frankfurt sent on Tuesday. Our best option is Option B · via Doha, 2 days: AED 5,365, valid until Saturday 31 October. Would you like to book this shipment?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1195\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nI am following up on our quote Q-1195 for Air freight DXB → Frankfurt sent on Tuesday. Our best option is Option B · via Doha, 2 days: AED 5,365, which is valid until Saturday 31 October. Would you like to book this?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 930,
-    "outputTokens": 119
+    "outputTokens": 121
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:07:05.096Z",
-  "latencyMs": 1198,
+  "recordedAt": "2026-10-26T16:49:09.581Z",
+  "latencyMs": 1040,
   "input": {
     "channel": "email",
     "customer": {

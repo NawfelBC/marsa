@@ -1,0 +1,52 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "8697e1777c5c483be3ccf99bd9e3074af3e6d48fefcc1fd637401873148aa6cc",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Santos Fresh Fruit Exports\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+4}}\",\"keyRefs\":[\"B/L MAEU6440832\"],\"missingDocs\":[\"commercial invoice\"],\"reason\":\"to clear customs\",\"ref\":\"K",
+  "response": {
+    "data": {
+      "subject": "KCS-10261 & KCS-10323: missing shipping documents",
+      "body": "Dear Santos Fresh Fruit Exports Team,\n\nWe hope this message finds you well.\n\nRegarding shipment KCS-10261 (B/L MAEU6440832), which arrives in Jebel Ali on Saturday 31 October, we still need the commercial invoice to clear customs.\n\nFor shipment KCS-10323 (AWB 17659010453), which arrives in Dubai on Friday 30 October, we are still missing the insurance certificate.\n\nCould you please send these documents at your earliest convenience? Thank you for your help.\n\nKhaleej Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10261 & KCS-10323: missing shipping documents\",\n  \"body\": \"Dear Santos Fresh Fruit Exports Team,\\n\\nWe hope this message finds you well.\\n\\nRegarding shipment KCS-10261 (B/L MAEU6440832), which arrives in Jebel Ali on Saturday 31 October, we still need the commercial invoice to clear customs.\\n\\nFor shipment KCS-10323 (AWB 17659010453), which arrives in Dubai on Friday 30 October, we are still missing the insurance certificate.\\n\\nCould you please send these documents at your earliest convenience? Thank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1037,
+    "outputTokens": 197
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:08.346Z",
+  "latencyMs": 1129,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "Santos Fresh Fruit Exports",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+4}}",
+        "keyRefs": ["B/L MAEU6440832"],
+        "missingDocs": ["commercial invoice"],
+        "reason": "to clear customs",
+        "ref": "KCS-10261",
+        "route": "Shanghai → Jebel Ali"
+      },
+      {
+        "keyDate": "arrives in Dubai on {{day+3}}",
+        "keyRefs": ["AWB 17659010453"],
+        "missingDocs": ["insurance certificate"],
+        "reason": null,
+        "ref": "KCS-10323",
+        "route": "Frankfurt → Dubai"
+      }
+    ],
+    "signature": "Khaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

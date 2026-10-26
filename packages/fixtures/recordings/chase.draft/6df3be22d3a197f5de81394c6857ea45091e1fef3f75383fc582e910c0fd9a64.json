@@ -6,19 +6,19 @@
   "response": {
     "data": {
       "subject": "KCS-10315 and KCS-10318: missing documents",
-      "body": "Dear MSC team, \n\nFor shipment KCS-10315, which arrives in Jebel Ali on Friday 30 October (B/L MSCU2998712), we still need the b/L copy (or telex release / sea waybill) and arrival notice. \n\nFor shipment KCS-10318, which arrives in Jebel Ali on Thursday 29 October (container MSCU6612083, B/L MEDU7724519), we still need the delivery order to collect the cargo. \n\nThank you for your help.\n\nKhaleej Cargo Services",
+      "body": "Dear MSC team,\n\nFor shipment KCS-10315, which arrives in Jebel Ali on Friday 30 October (B/L MSCU2998712), we still need the b/L copy (or telex release / sea waybill) and the arrival notice.\n\nFor shipment KCS-10318, which arrives in Jebel Ali on Thursday 29 October (container MSCU6612083, B/L MEDU7724519), we still need the delivery order to collect the cargo.\n\nThank you for your help.\n\nKhaleej Cargo Services",
       "tone": "polite",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10315 and KCS-10318: missing documents\",\n  \"body\": \"Dear MSC team, \\n\\nFor shipment KCS-10315, which arrives in Jebel Ali on Friday 30 October (B/L MSCU2998712), we still need the b/L copy (or telex release / sea waybill) and arrival notice. \\n\\nFor shipment KCS-10318, which arrives in Jebel Ali on Thursday 29 October (container MSCU6612083, B/L MEDU7724519), we still need the delivery order to collect the cargo. \\n\\nThank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10315 and KCS-10318: missing documents\",\n  \"body\": \"Dear MSC team,\\n\\nFor shipment KCS-10315, which arrives in Jebel Ali on Friday 30 October (B/L MSCU2998712), we still need the b/L copy (or telex release / sea waybill) and the arrival notice.\\n\\nFor shipment KCS-10318, which arrives in Jebel Ali on Thursday 29 October (container MSCU6612083, B/L MEDU7724519), we still need the delivery order to collect the cargo.\\n\\nThank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1069,
-    "outputTokens": 200
+    "outputTokens": 198
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:17.090Z",
-  "latencyMs": 1391,
+  "recordedAt": "2026-10-26T16:48:29.470Z",
+  "latencyMs": 1840,
   "input": {
     "channel": "email",
     "chaseNumber": 1,

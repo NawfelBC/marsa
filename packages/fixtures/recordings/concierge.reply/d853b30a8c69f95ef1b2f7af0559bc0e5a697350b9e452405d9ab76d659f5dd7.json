@@ -6,23 +6,23 @@
   "response": {
     "data": {
       "intent": "shipment_status",
-      "confidence": 0.99,
-      "reply": "Good morning Daniel, your shipment KCS-10301 (Santos → Jebel Ali) is in transit, with an ETA of Monday 2 November.",
+      "confidence": 0.95,
+      "reply": "Good morning Daniel Costa, KCS-10301 (Santos → Jebel Ali) is in transit with ETA Monday 2 November.",
       "language": "en",
       "needsHandover": false,
       "handoverReason": null,
       "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
-    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"Good morning Daniel, your shipment KCS-10301 (Santos → Jebel Ali) is in transit, with an ETA of Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.95,\n  \"reply\": \"Good morning Daniel Costa, KCS-10301 (Santos → Jebel Ali) is in transit with ETA Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1583,
-    "outputTokens": 121
+    "outputTokens": 117
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:04:02.367Z",
-  "latencyMs": 1719,
+  "recordedAt": "2026-10-26T16:46:24.480Z",
+  "latencyMs": 1404,
   "input": {
     "customer": {
       "contactName": "Daniel Costa",

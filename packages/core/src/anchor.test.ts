@@ -44,3 +44,15 @@ describe('anchor', () => {
     expect(() => parseAnchor('tomorrow', 'Asia/Dubai')).toThrow(/Invalid anchor/);
   });
 });
+
+describe('a reset at another time of day (D21)', () => {
+  const late = { ...CANONICAL_ANCHOR, time: '15:30' };
+  it('keeps each timestamp on the local day it has at 09:46, stopping at midnight', () => {
+    // 21:00 tomorrow at 09:46 would be 02:44 the day after at 15:30: it stays tomorrow, at 23:59.
+    const evening = { minutes: 1440 + (21 * 60 - (9 * 60 + 46)) };
+    expect(at(CANONICAL_ANCHOR, evening).toISOString()).toBe('2026-10-28T17:00:00.000Z');
+    expect(at(late, evening).toISOString()).toBe('2026-10-28T19:59:00.000Z');
+    // Within the day it moves with "now": four minutes ago is still four minutes ago.
+    expect(at(late, { minutes: -4 }).toISOString()).toBe('2026-10-27T11:26:00.000Z');
+  });
+});

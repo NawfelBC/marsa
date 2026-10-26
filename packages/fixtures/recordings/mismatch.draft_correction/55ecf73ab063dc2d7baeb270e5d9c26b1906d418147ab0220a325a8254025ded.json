@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "KCS-10336: draft B/L correction",
-      "body": "Dear Rajesh Menon,\n\nPlease check the draft B/L for shipment KCS-10336 (B/L HLCU7736100), as the gross weight on the draft B/L (46,500 kg) differs from the packing list and commercial invoice (45,600 kg).\n\nPlease correct the document to 45,600 kg as per the packing list and commercial invoice (attached).\n\nRegards,\nKhaleej Cargo Services",
+      "body": "Dear Rajesh Menon,\n\nPlease check the draft B/L for shipment KCS-10336 (B/L HLCU7736100), as the gross weight on the draft Bill of Lading (46,500 kg) does not match the packing list and commercial invoice (45,600 kg).\n\nPlease correct the document to 45,600 kg as per the packing list and commercial invoice.\n\nBest regards,\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10336: draft B/L correction\",\n  \"body\": \"Dear Rajesh Menon,\\n\\nPlease check the draft B/L for shipment KCS-10336 (B/L HLCU7736100), as the gross weight on the draft B/L (46,500 kg) differs from the packing list and commercial invoice (45,600 kg).\\n\\nPlease correct the document to 45,600 kg as per the packing list and commercial invoice (attached).\\n\\nRegards,\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10336: draft B/L correction\",\n  \"body\": \"Dear Rajesh Menon,\\n\\nPlease check the draft B/L for shipment KCS-10336 (B/L HLCU7736100), as the gross weight on the draft Bill of Lading (46,500 kg) does not match the packing list and commercial invoice (45,600 kg).\\n\\nPlease correct the document to 45,600 kg as per the packing list and commercial invoice.\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 951,
-    "outputTokens": 148
+    "outputTokens": 149
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:03:36.750Z",
-  "latencyMs": 2082,
+  "recordedAt": "2026-10-26T16:45:58.909Z",
+  "latencyMs": 1951,
   "input": {
     "document": {
       "docType": "bill_of_lading",

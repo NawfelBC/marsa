@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "7879a1048a56c263cc085ff5acef9c1829742adee3badb76e9546792cd9d562f",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Dr. Huda Khalil\",\"language\":\"en\",\"name\":\"Emirates Medical Devices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,712\",\"number\":\"Q-1179\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"va",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1179: Air freight Shenzhen → Dubai",
+      "body": "Dear Dr. Huda Khalil,\n\nI am following up on quote Q-1179 for Air freight Shenzhen → Dubai that we sent on Tuesday. Would you like to book Option A: AED 2,712?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown in the input, so it was omitted from the follow-up text."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1179: Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nI am following up on quote Q-1179 for Air freight Shenzhen → Dubai that we sent on Tuesday. Would you like to book Option A: AED 2,712?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown in the input, so it was omitted from the follow-up text.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 920,
+    "outputTokens": 126
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:25.817Z",
+  "latencyMs": 1261,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Dr. Huda Khalil",
+      "language": "en",
+      "name": "Emirates Medical Devices"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 2,712",
+      "number": "Q-1179",
+      "route": "Air freight Shenzhen → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "grounded": true,
-      "answer": "Yes, Oasis Medical Supplies requires a legalised certificate of origin. All documents for Oasis Medical Supplies must be legalised (certificate of origin and commercial invoice), and they are always required for customers flagged \"requires legalised documents\" in Marsa.",
+      "answer": "Yes, Oasis Medical Supplies requires a legalised certificate of origin. All documents for Oasis Medical Supplies must be legalised, including both the certificate of origin and the commercial invoice, as they are flagged \"requires legalised documents\" in Marsa.",
       "citations": ["p3", "p4"],
-      "followUpQuestion": "What information must be included on the commercial invoice for Oasis Medical Supplies?"
+      "followUpQuestion": "What details must be included on the commercial invoice for medical devices for Oasis Medical Supplies?"
     },
-    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Yes, Oasis Medical Supplies requires a legalised certificate of origin. All documents for Oasis Medical Supplies must be legalised (certificate of origin and commercial invoice), and they are always required for customers flagged \\\"requires legalised documents\\\" in Marsa.\",\n  \"citations\": [\n    \"p3\",\n    \"p4\"\n  ],\n  \"followUpQuestion\": \"What information must be included on the commercial invoice for Oasis Medical Supplies?\"\n}"
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Yes, Oasis Medical Supplies requires a legalised certificate of origin. All documents for Oasis Medical Supplies must be legalised, including both the certificate of origin and the commercial invoice, as they are flagged \\\"requires legalised documents\\\" in Marsa.\",\n  \"citations\": [\n    \"p3\",\n    \"p4\"\n  ],\n  \"followUpQuestion\": \"What details must be included on the commercial invoice for medical devices for Oasis Medical Supplies?\"\n}"
   },
   "usage": {
     "inputTokens": 1164,
-    "outputTokens": 109,
-    "thinkingTokens": 262
+    "outputTokens": 112,
+    "thinkingTokens": 254
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:06:08.008Z",
-  "latencyMs": 4694,
+  "recordedAt": "2026-10-26T16:48:22.075Z",
+  "latencyMs": 4441,
   "input": {
     "chunks": [
       {

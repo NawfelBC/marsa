@@ -5,19 +5,19 @@
   "inputPreview": "{\"contact\":{\"name\":\"Zainab Qureshi\"},\"customer\":{\"name\":\"Al Barsha Spices\"},\"invoices\":[{\"balance\":\"AED 14,210.00\",\"currency\":\"AED\",\"daysOverdue\":91,\"dueDate\":\"{{day-89}}\",\"issueDate\":\"{{day-119}}\",\"number\":\"KCS-INV-26008\"},{\"balance\":\"AED 38,020.00\",\"currency\":\"AED\",\"daysOverdue\":51,\"dueDate\":\"{{da",
   "response": {
     "data": {
-      "subject": "Al Barsha Spices - Overdue Invoices",
-      "body": "Dear Zainab Qureshi,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices.\n\nHere are the details:\n- Invoice KCS-INV-26008, Due Date: 30 July 2026, Days Overdue: 91, Balance: AED 14,210.00\n- Invoice KCS-INV-26169, Due Date: 8 September 2026, Days Overdue: 51, Balance: AED 38,020.00\n- Invoice KCS-INV-26249, Due Date: 1 October 2026, Days Overdue: 28, Balance: AED 17,880.00\n- Invoice KCS-INV-26343, Due Date: 26 October 2026, Days Overdue: 3, Balance: AED 22,890.00\n- Invoice KCS-INV-26357, Due Date: 28 October 2026, Days Overdue: 1, Balance: AED 15,620.00\n\nTotal Overdue: AED 108,620.00\n\nThe statement of account is attached.\n\nPlease arrange payment or a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "subject": "Al Barsha Spices - Overdue invoices",
+      "body": "Dear Zainab Qureshi,\n\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please arrange payment or a call.\n\nInvoices:\n- KCS-INV-26008, Due: 30 July 2026, Days overdue: 91, Balance: AED 14,210.00\n- KCS-INV-26169, Due: 8 September 2026, Days overdue: 51, Balance: AED 38,020.00\n- KCS-INV-26249, Due: 1 October 2026, Days overdue: 28, Balance: AED 17,880.00\n- KCS-INV-26343, Due: 26 October 2026, Days overdue: 3, Balance: AED 22,890.00\n- KCS-INV-26357, Due: 28 October 2026, Days overdue: 1, Balance: AED 15,620.00\n\nTotal overdue: AED 108,620.00\n\nThe statement of account is attached.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Al Barsha Spices - Overdue Invoices\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices.\\n\\nHere are the details:\\n- Invoice KCS-INV-26008, Due Date: 30 July 2026, Days Overdue: 91, Balance: AED 14,210.00\\n- Invoice KCS-INV-26169, Due Date: 8 September 2026, Days Overdue: 51, Balance: AED 38,020.00\\n- Invoice KCS-INV-26249, Due Date: 1 October 2026, Days Overdue: 28, Balance: AED 17,880.00\\n- Invoice KCS-INV-26343, Due Date: 26 October 2026, Days Overdue: 3, Balance: AED 22,890.00\\n- Invoice KCS-INV-26357, Due Date: 28 October 2026, Days Overdue: 1, Balance: AED 15,620.00\\n\\nTotal Overdue: AED 108,620.00\\n\\nThe statement of account is attached.\\n\\nPlease arrange payment or a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Al Barsha Spices - Overdue invoices\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please arrange payment or a call.\\n\\nInvoices:\\n- KCS-INV-26008, Due: 30 July 2026, Days overdue: 91, Balance: AED 14,210.00\\n- KCS-INV-26169, Due: 8 September 2026, Days overdue: 51, Balance: AED 38,020.00\\n- KCS-INV-26249, Due: 1 October 2026, Days overdue: 28, Balance: AED 17,880.00\\n- KCS-INV-26343, Due: 26 October 2026, Days overdue: 3, Balance: AED 22,890.00\\n- KCS-INV-26357, Due: 28 October 2026, Days overdue: 1, Balance: AED 15,620.00\\n\\nTotal overdue: AED 108,620.00\\n\\nThe statement of account is attached.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1163,
-    "outputTokens": 363
+    "outputTokens": 342
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:13.250Z",
-  "latencyMs": 2511,
+  "recordedAt": "2026-10-26T16:48:24.957Z",
+  "latencyMs": 1827,
   "input": {
     "contact": {
       "name": "Zainab Qureshi"

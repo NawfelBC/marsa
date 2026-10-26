@@ -734,3 +734,8 @@ Format: date · decision · reason · how to reverse.
     - A policy send is signed by the company alone.
     - Partner reminders may go under the routine-chase policy (02 §3.7 step 4).
     - A batch with an invoice in a currency without a rate is never posted by policy.
+  - **Replay on another day and at another time (D21), after the final recordings:**
+    - The shifted replay moves ±28 days, keeping the weekday. Working days, office hours and chase windows really do differ on a weekend, so a shift onto one is not a replay fault. A demo reset on a Friday-Saturday weekend may replay some answers live (or miss them offline).
+    - Seeded timestamps keep the local day they have at 09:46: a reset later in the day no longer pushes an evening event past midnight. Times that would cross midnight stop at that day's edge, and at 09:46 nothing moves (`@marsa/core/anchor` `at`).
+    - The Nairobi partner's PDF is valid until 31 January 2027, so the quote's validity is the same across the shifted runs.
+    - The 20-minute walk passes end to end, live and offline, on desktop and phone.

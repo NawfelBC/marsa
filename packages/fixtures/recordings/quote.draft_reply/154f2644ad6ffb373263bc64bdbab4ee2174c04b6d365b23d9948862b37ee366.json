@@ -6,21 +6,21 @@
   "response": {
     "data": {
       "subject": "Re: طلب تسعيرة شحن بحري",
-      "body": "عزيزي السيد عبدالله القحطاني،\n\nنشكركم على طلبكم بخصوص Sea freight (FCL) ميناء جبل علي → الدمام, 1 × 40ft, 18,000 kg, بضائع عامة (أدوات منزلية), ready Sun 1 Nov. يسرنا تقديم العرض التالي:\n\nOption A · direct, 3 days\nالمسار ومدة العبور: direct, 3 days\nالسعر: AED 8,426 all-in\nيشمل: Sea freight, Bunker adjustment, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nيستثني: Duties and taxes\n\nالأسعار صالحة حتى Mon 2 Nov.\nالشروط: Rates subject to space and final dimensions.\n\nيرجى التكرم بتأكيد الخيار المناسب لكم للمتابعة.\n\nSara Thomas\nKhaleej Cargo Services",
+      "body": "عزيزي الأستاذ عبدالله القحطاني،\n\nنشكركم على تواصلكم. يسرنا تقديم عرض السعر لشحن بحري (FCL) من ميناء جبل علي إلى الدمام، 1 × 40ft، بوزن 18,000 kg بضائع عامة (أدوات منزلية)، جاهز للشحن Sun 1 Nov.\n\nOption A · direct, 3 days:\n- المسار ومدة العبور: direct، 3 days\n- السعر: AED 8,426 all-in\n- يشمل: Sea freight, Bunker adjustment, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\n- لا يشمل: Duties and taxes\n\nالأسعار صالحة حتى Mon 2 Nov.\nملاحظة: Rates subject to space and final dimensions.\n\nيرجى إفادتنا بتأكيدكم للخيار المناسب للمتابعة.\n\nSara Thomas\nKhaleej Cargo Services",
       "language": "ar",
       "usedOptionLabels": ["Option A · direct, 3 days"],
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Re: طلب تسعيرة شحن بحري\",\n  \"body\": \"عزيزي السيد عبدالله القحطاني،\\n\\nنشكركم على طلبكم بخصوص Sea freight (FCL) ميناء جبل علي → الدمام, 1 × 40ft, 18,000 kg, بضائع عامة (أدوات منزلية), ready Sun 1 Nov. يسرنا تقديم العرض التالي:\\n\\nOption A · direct, 3 days\\nالمسار ومدة العبور: direct, 3 days\\nالسعر: AED 8,426 all-in\\nيشمل: Sea freight, Bunker adjustment, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nيستثني: Duties and taxes\\n\\nالأسعار صالحة حتى Mon 2 Nov.\\nالشروط: Rates subject to space and final dimensions.\\n\\nيرجى التكرم بتأكيد الخيار المناسب لكم للمتابعة.\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"language\": \"ar\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 3 days\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Re: طلب تسعيرة شحن بحري\",\n  \"body\": \"عزيزي الأستاذ عبدالله القحطاني،\\n\\nنشكركم على تواصلكم. يسرنا تقديم عرض السعر لشحن بحري (FCL) من ميناء جبل علي إلى الدمام، 1 × 40ft، بوزن 18,000 kg بضائع عامة (أدوات منزلية)، جاهز للشحن Sun 1 Nov.\\n\\nOption A · direct, 3 days:\\n- المسار ومدة العبور: direct، 3 days\\n- السعر: AED 8,426 all-in\\n- يشمل: Sea freight, Bunker adjustment, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\n- لا يشمل: Duties and taxes\\n\\nالأسعار صالحة حتى Mon 2 Nov.\\nملاحظة: Rates subject to space and final dimensions.\\n\\nيرجى إفادتنا بتأكيدكم للخيار المناسب للمتابعة.\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"language\": \"ar\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 3 days\"\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1272,
-    "outputTokens": 297,
-    "thinkingTokens": 1697
+    "outputTokens": 310,
+    "thinkingTokens": 865
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:05:17.542Z",
-  "latencyMs": 19320,
+  "recordedAt": "2026-10-26T16:47:31.263Z",
+  "latencyMs": 9738,
   "input": {
     "assumptions": ["Rates subject to space and final dimensions"],
     "channel": "email",

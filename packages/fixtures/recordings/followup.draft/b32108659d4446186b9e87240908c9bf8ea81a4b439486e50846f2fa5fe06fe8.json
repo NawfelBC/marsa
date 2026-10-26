@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Following up on quote Q-1090",
-      "body": "Dear Leila Mansour,\n\nI am following up on quote Q-1090 for Sea freight Shanghai → Jebel Ali. If the shipment moved to a later date, let us know and we will keep the rate for you. Would you like to schedule a short call to discuss another option, or is there anything holding you back?\n\nSara Thomas\nKhaleej Cargo Services",
+      "body": "Dear Leila Mansour,\n\nI am following up on quote Q-1090 for Sea freight Shanghai → Jebel Ali. If the shipment moved to a later date, let us know and we will keep the rate for you. Please let us know if you would like to discuss another option or a short call, and if anything is holding you back.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Following up on quote Q-1090\",\n  \"body\": \"Dear Leila Mansour,\\n\\nI am following up on quote Q-1090 for Sea freight Shanghai → Jebel Ali. If the shipment moved to a later date, let us know and we will keep the rate for you. Would you like to schedule a short call to discuss another option, or is there anything holding you back?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1090\",\n  \"body\": \"Dear Leila Mansour,\\n\\nI am following up on quote Q-1090 for Sea freight Shanghai → Jebel Ali. If the shipment moved to a later date, let us know and we will keep the rate for you. Please let us know if you would like to discuss another option or a short call, and if anything is holding you back.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 925,
-    "outputTokens": 116
+    "outputTokens": 124
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:12.954Z",
-  "latencyMs": 2240,
+  "recordedAt": "2026-10-26T16:48:25.009Z",
+  "latencyMs": 1870,
   "input": {
     "channel": "email",
     "customer": {

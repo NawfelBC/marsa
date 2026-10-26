@@ -11,18 +11,18 @@
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer sent a sea freight tender document for 2027 and requested rate returns.",
+      "summary": "Al Fajr Building Materials invited us to submit rates for their 2027 sea freight tender attached to the email.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer sent a sea freight tender document for 2027 and requested rate returns.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Al Fajr Building Materials invited us to submit rates for their 2027 sea freight tender attached to the email.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1115,
-    "outputTokens": 86
+    "outputTokens": 93
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:05:40.067Z",
-  "latencyMs": 2342,
+  "recordedAt": "2026-10-26T16:47:54.576Z",
+  "latencyMs": 2237,
   "input": {
     "attachments": [
       {
