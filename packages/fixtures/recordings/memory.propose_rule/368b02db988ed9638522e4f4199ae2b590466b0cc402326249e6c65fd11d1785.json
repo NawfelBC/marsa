@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "368b02db988ed9638522e4f4199ae2b590466b0cc402326249e6c65fd11d1785",
+  "inputPreview": "{\"corrections\":[{\"after\":\"VAT 0% on storage\",\"before\":\"VAT 5% on storage: AED 30\",\"changed\":[\"message.body\"]},{\"after\":\"VAT 0% on handling\",\"before\":\"VAT 5% on handling: AED 12\",\"changed\":[\"message.body\"]},{\"after\":\"VAT 0% on gate pass\",\"before\":\"VAT 5% on gate pass: AED 4\",\"changed\":[\"message.body\"",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": "invoice"
+      },
+      "evidenceCount": 3,
+      "notes": "The corrections change amounts and tax rates (VAT 5% to VAT 0%), which is not allowed for rules."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": \"invoice\"\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"The corrections change amounts and tax rates (VAT 5% to VAT 0%), which is not allowed for rules.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 832,
+    "outputTokens": 90
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:30.868Z"
+}

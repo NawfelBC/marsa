@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "684897f5e9f95e4047e7c8bbf829a55a5c37704b413cafa17f67df3256ac76bf",
+  "inputPreview": "{\"assumptions\":[\"Rates per kg by weight band\",\"Cold chain not included\"],\"customer\":{\"contactName\":\"Pradeep Shetty\",\"language\":\"en\",\"name\":\"Dune Pharma Distribution\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKhaleej Cargo Services\",\"tender\":{\"currency\":\"USD\",\"gapCoun",
+  "response": {
+    "data": {
+      "subject": "Dune Pharma air tender 2027 - Our Offer",
+      "body": "Dear Pradeep Shetty,\n\nThank you for the invitation to participate in the Dune Pharma air tender 2027.\n\nWe have completed pricing for 66 out of 75 lanes. The remaining 9 lanes are currently being checked with our partners and will follow.\n\nOur proposal is valid until 31 March 2027 in USD.\n\nAssumptions:\n- Rates per kg by weight band\n- Cold chain not included\n\nExclusions:\n- Duties and taxes\n- Insurance\n\nPlease find the completed file attached. We are available for a call to go through the details together.\n\nBest regards,\nFaisal Rahman\nKhaleej Cargo Services",
+      "notes": "9 lanes pending partner confirmation will be submitted separately once received."
+    },
+    "rawText": "{\n  \"subject\": \"Dune Pharma air tender 2027 - Our Offer\",\n  \"body\": \"Dear Pradeep Shetty,\\n\\nThank you for the invitation to participate in the Dune Pharma air tender 2027.\\n\\nWe have completed pricing for 66 out of 75 lanes. The remaining 9 lanes are currently being checked with our partners and will follow.\\n\\nOur proposal is valid until 31 March 2027 in USD.\\n\\nAssumptions:\\n- Rates per kg by weight band\\n- Cold chain not included\\n\\nExclusions:\\n- Duties and taxes\\n- Insurance\\n\\nPlease find the completed file attached. We are available for a call to go through the details together.\\n\\nBest regards,\\nFaisal Rahman\\nKhaleej Cargo Services\",\n  \"notes\": \"9 lanes pending partner confirmation will be submitted separately once received.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 656,
+    "outputTokens": 206,
+    "thinkingTokens": 732
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:37:41.893Z"
+}

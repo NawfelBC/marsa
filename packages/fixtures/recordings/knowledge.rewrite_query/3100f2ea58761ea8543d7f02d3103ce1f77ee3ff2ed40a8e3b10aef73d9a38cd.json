@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "3100f2ea58761ea8543d7f02d3103ce1f77ee3ff2ed40a8e3b10aef73d9a38cd",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"how do we bill demurrage\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "demurrage and detention billing procedure",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"demurrage and detention billing procedure\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 726,
+    "outputTokens": 41
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:11.575Z"
+}

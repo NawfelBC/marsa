@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "sheet": {
+      "value": "Sea FCL",
+      "scorer": "exact",
+      "critical": true
+    },
+    "headerRow": {
+      "value": 1,
+      "scorer": "exact",
+      "critical": true
+    },
+    "outputColumns.price": {
+      "value": 5,
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.0.field": {
+      "value": "ignore",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.1.field": {
+      "value": "origin",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.2.field": {
+      "value": "destination",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.3.field": {
+      "value": "equipment",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.4.field": {
+      "value": "volume",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.5.field": {
+      "value": "price_to_fill",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.6.field": {
+      "value": "transit_to_fill",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.7.field": {
+      "value": "remarks",
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["one_sheet"]
+}

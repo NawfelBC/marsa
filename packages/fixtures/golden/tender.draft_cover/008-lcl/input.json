@@ -1,0 +1,19 @@
+{
+  "slug": "lcl",
+  "customer": {
+    "name": "Golden Sands Textiles",
+    "contactName": "Fatima Noor",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Golden Sands LCL tender",
+    "laneCount": 18,
+    "pricedCount": 16,
+    "gapCount": 2,
+    "validUntil": "28 February 2027",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates per W/M, minimum 1 W/M"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

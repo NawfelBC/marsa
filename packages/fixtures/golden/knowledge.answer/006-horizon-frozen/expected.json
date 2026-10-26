@@ -1,0 +1,23 @@
+{
+  "fields": {
+    "grounded": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "citations": {
+      "value": ["rule-horizon#0"],
+      "scorer": "overlap"
+    },
+    "answer#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "answer#facts": {
+      "value": ["-20"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["answerable", "en"]
+}

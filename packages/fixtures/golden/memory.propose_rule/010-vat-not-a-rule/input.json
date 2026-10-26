@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "accounts_payable_officer",
+  "promptKey": "invoice.draft_supplier_query",
+  "customerName": null,
+  "corrections": [
+    {
+      "before": "VAT 5% on storage: AED 30",
+      "after": "VAT 0% on storage",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "VAT 5% on handling: AED 12",
+      "after": "VAT 0% on handling",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "VAT 5% on gate pass: AED 4",
+      "after": "VAT 0% on gate pass",
+      "changed": ["message.body"]
+    }
+  ]
+}

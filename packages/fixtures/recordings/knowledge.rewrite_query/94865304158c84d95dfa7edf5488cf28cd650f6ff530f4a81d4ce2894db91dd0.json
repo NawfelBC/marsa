@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "94865304158c84d95dfa7edf5488cf28cd650f6ff530f4a81d4ce2894db91dd0",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"Does Blue Ocean Traders need a CO?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "certificate of origin CO requirements Blue Ocean Traders",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": "Blue Ocean Traders is not in the knownCustomers list, so mentionedCustomerId is null."
+    },
+    "rawText": "{\n  \"searchQuery\": \"certificate of origin CO requirements Blue Ocean Traders\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": \"Blue Ocean Traders is not in the knownCustomers list, so mentionedCustomerId is null.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 727,
+    "outputTokens": 59
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:15.056Z"
+}

@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": "Zenith Electronics",
+  "corrections": [
+    {
+      "before": "Option A: USD 4,960",
+      "after": "Option A: USD 4,710",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Option A: USD 3,200",
+      "after": "Option A: USD 3,040",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Option A: USD 2,100",
+      "after": "Option A: USD 1,995",
+      "changed": ["message.body"]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "7933662f737879d30ced80bd68136e2c21cb25577f59732a370f63909d8d1454",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Kind regards,\\nFaisal Rahman\",\"before\":\"Kind regards,\\nSara Ahmed\",\"changed\":[\"message.body\"]},{\"after\":\"Best regards,\\nFaisal Rahman\",\"before\":\"Best regards,\\nSara Ahmed\",\"changed\":[\"message.body\"]},{\"after\":\"Regards,\\nFaisal Rahman\",\"before\":\"Regards,\\nSara\",\"changed\":[\"m",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Sign quotes from Faisal Rahman for Al Majid Trading",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": null
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Sign quotes from Faisal Rahman for Al Majid Trading\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 815,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:29.359Z"
+}

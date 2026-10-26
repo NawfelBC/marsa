@@ -1,0 +1,23 @@
+{
+  "fields": {
+    "grounded": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "citations": {
+      "value": ["sop-batha#2"],
+      "scorer": "overlap"
+    },
+    "answer#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "answer#facts": {
+      "value": ["WAITING"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["answerable", "en"]
+}

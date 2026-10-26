@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 1,
+  "key": "fd89c2ef021eeef484a03375fb871903c76e1c60809b46c7bd7eaeef3ea154bf",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Kind regards,\\nFaisal Rahman\",\"before\":\"Kind regards,\\nSara Ahmed\",\"changed\":[\"message.body\"]},{\"after\":\"Best regards,\\nFaisal Rahman\",\"before\":\"Best regards,\\nSara Ahmed\",\"changed\":[\"message.body\"]},{\"after\":\"Regards,\\nFaisal Rahman\",\"before\":\"Regards,\\nSara\",\"changed\":[\"m",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "The corrections change the sender name in the signature, which is not a formatting or procedural habit for a rule."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"The corrections change the sender name in the signature, which is not a formatting or procedural habit for a rule.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 734,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:41:30.830Z"
+}

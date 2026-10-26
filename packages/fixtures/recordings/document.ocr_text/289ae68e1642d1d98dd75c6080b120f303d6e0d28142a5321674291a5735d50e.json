@@ -1,0 +1,25 @@
+{
+  "promptKey": "document.ocr_text",
+  "promptVersion": 1,
+  "key": "289ae68e1642d1d98dd75c6080b120f303d6e0d28142a5321674291a5735d50e",
+  "inputPreview": "{\"filename\":\"arabic-reefer.pdf\",\"fromPage\":1,\"toPage\":1}",
+  "response": {
+    "data": {
+      "pages": [
+        {
+          "page": 1,
+          "text": "Khaleej Cargo Services - Operations manual\n\nإجراءات استلام الشحنات المبردة\n\nقبل الوصول\nيجب طلب سجل درجة الحرارة من الخط الملاحي قبل وصول السفينة بيومين.\n\nعند التفريغ\nتنقل الحاوية إلى ساحة التبريد خلال 4 ساعات من التفريغ.\n\nالمسؤول\nيتابع قسم العمليات كل شحنة مبردة حتى التسليم للعميل.",
+          "language": "mixed"
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"pages\": [\n    {\n      \"page\": 1,\n      \"text\": \"Khaleej Cargo Services - Operations manual\\n\\nإجراءات استلام الشحنات المبردة\\n\\nقبل الوصول\\nيجب طلب سجل درجة الحرارة من الخط الملاحي قبل وصول السفينة بيومين.\\n\\nعند التفريغ\\nتنقل الحاوية إلى ساحة التبريد خلال 4 ساعات من التفريغ.\\n\\nالمسؤول\\nيتابع قسم العمليات كل شحنة مبردة حتى التسليم للعميل.\",\n      \"language\": \"mixed\"\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 979,
+    "outputTokens": 153
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:51:35.611Z"
+}

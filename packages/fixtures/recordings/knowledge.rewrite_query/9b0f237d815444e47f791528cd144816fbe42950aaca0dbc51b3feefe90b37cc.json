@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "9b0f237d815444e47f791528cd144816fbe42950aaca0dbc51b3feefe90b37cc",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"Zenith laptops by air, anything special?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "Zenith laptops air freight special requirements regulations",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "org-zenith",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"Zenith laptops air freight special requirements regulations\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"org-zenith\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 638,
+    "outputTokens": 46
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:09.131Z"
+}

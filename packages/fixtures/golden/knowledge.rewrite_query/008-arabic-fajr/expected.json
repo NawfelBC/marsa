@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "mentionedCustomerId": {
+      "value": "org-al-fajr",
+      "scorer": "exact",
+      "critical": true
+    },
+    "searchQuery#facts": {
+      "value": ["fajr"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["ar", "customer"]
+}

@@ -1,0 +1,31 @@
+{
+  "customer": {
+    "name": "Sahara Electronics"
+  },
+  "contact": {
+    "name": null
+  },
+  "language": "en",
+  "level": 1,
+  "invoices": [
+    {
+      "number": "KCS-INV-26201",
+      "issueDate": "10 September 2026",
+      "dueDate": "25 October 2026",
+      "daysOverdue": 2,
+      "balance": "AED 8,950.00",
+      "currency": "AED"
+    },
+    {
+      "number": "KCS-INV-26188",
+      "issueDate": "1 September 2026",
+      "dueDate": "16 October 2026",
+      "daysOverdue": 11,
+      "balance": "AED 3,200.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 12,150.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

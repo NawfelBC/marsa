@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 3,
+  "key": "7c32ceabfe81b0434b827211344e9ac55863a424c1e5b566f3b9c0e68a94c03e",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Dear Ms. Chen, please send the commercial invoice for KCS-10318 by Thursday.\",\"before\":\"Dear Ms. Chen, we hope you are well. We kindly remind you that we are still waiting for the commercial invoice for KCS-10318. We would be grateful if you could send it.\",\"changed\":[\"mess",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Remove pleasantries and add a specific deadline for document chasing.",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": "chase.draft"
+      },
+      "evidenceCount": 3,
+      "notes": null
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Remove pleasantries and add a specific deadline for document chasing.\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": \"chase.draft\"\n  },\n  \"evidenceCount\": 3,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1029,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:44:34.927Z"
+}

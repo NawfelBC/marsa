@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "54b5d5c4474135177f2ea978ef052bc4e6dfba2b4154c36111c369bb97d4615b",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-legalised-co#0\",\"sourceTitle\":\"Legalised certificate of origin: which customers need it\",\"text\":\"Legalised certificate of origin Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-legalised-co#1\",\"sourc",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "A surveyor is always appointed above AED 20,000. For claims below that amount, the account manager decides whether to appoint one.",
+      "citations": ["sop-damage-claim#1"],
+      "followUpQuestion": "Within how many days must the carrier be notified in writing of cargo damage?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"A surveyor is always appointed above AED 20,000. For claims below that amount, the account manager decides whether to appoint one.\",\n  \"citations\": [\n    \"sop-damage-claim#1\"\n  ],\n  \"followUpQuestion\": \"Within how many days must the carrier be notified in writing of cargo damage?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1099,
+    "outputTokens": 90,
+    "thinkingTokens": 137
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:01.713Z"
+}

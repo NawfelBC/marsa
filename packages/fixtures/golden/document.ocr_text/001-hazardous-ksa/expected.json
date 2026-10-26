@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "pages#facts": { "value": ["72 hours", "MSDS"], "scorer": "contains", "critical": true },
+    "pages.0.language": { "value": "en", "scorer": "exact", "critical": true }
+  },
+  "tags": ["en", "single_page"]
+}

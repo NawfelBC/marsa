@@ -1,0 +1,23 @@
+{
+  "fields": {
+    "grounded": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "citations": {
+      "value": ["sop-legalised-co#1"],
+      "scorer": "overlap"
+    },
+    "answer#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "answer#facts": {
+      "value": ["Oasis"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["answerable", "en"]
+}

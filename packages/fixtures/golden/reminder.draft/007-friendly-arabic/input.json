@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Al Fajr Building Materials"
+  },
+  "contact": {
+    "name": "السيد سعيد"
+  },
+  "language": "ar",
+  "level": 1,
+  "invoices": [
+    {
+      "number": "KCS-INV-26170",
+      "issueDate": "7 سبتمبر 2026",
+      "dueDate": "22 أكتوبر 2026",
+      "daysOverdue": 5,
+      "balance": "AED 15,300.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 15,300.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Dune Pharma Distribution"
+  },
+  "contact": {
+    "name": "Pradeep Shetty"
+  },
+  "language": "en",
+  "level": 1,
+  "invoices": [
+    {
+      "number": "KCS-INV-26222",
+      "issueDate": "10 September 2026",
+      "dueDate": "25 October 2026",
+      "daysOverdue": 2,
+      "balance": "AED 6,840.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 6,840.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

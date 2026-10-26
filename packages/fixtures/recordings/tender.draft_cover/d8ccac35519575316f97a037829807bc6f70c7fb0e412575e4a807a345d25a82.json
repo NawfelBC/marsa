@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "d8ccac35519575316f97a037829807bc6f70c7fb0e412575e4a807a345d25a82",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and equipment availability\"],\"customer\":{\"contactName\":\"Rania Aziz\",\"language\":\"en\",\"name\":\"Palm Furniture Gallery\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKhaleej Cargo Services\",\"tender\":{\"currency\":null,\"gapCount\":4,\"laneC",
+  "response": {
+    "data": {
+      "subject": "Palm Furniture FCL tender - Our Offer",
+      "body": "Dear Rania Aziz,\n\nThank you for inviting us to participate in the Palm Furniture FCL tender. We have priced 18 out of 22 lanes. The remaining 4 lanes are currently being checked with our partners and will follow shortly.\n\nOur offer is valid until 31 January 2027.\n\nAssumptions:\n- Rates subject to space and equipment availability\n\nExclusions:\n- Duties and taxes\n- Insurance\n\nThe completed file is attached. We would welcome a call to go through the submission with you.\n\nFaisal Rahman\nKhaleej Cargo Services",
+      "notes": "4 lanes pending partner verification; currency not specified in tender input."
+    },
+    "rawText": "{\"subject\":\"Palm Furniture FCL tender - Our Offer\",\"body\":\"Dear Rania Aziz,\\n\\nThank you for inviting us to participate in the Palm Furniture FCL tender. We have priced 18 out of 22 lanes. The remaining 4 lanes are currently being checked with our partners and will follow shortly.\\n\\nOur offer is valid until 31 January 2027.\\n\\nAssumptions:\\n- Rates subject to space and equipment availability\\n\\nExclusions:\\n- Duties and taxes\\n- Insurance\\n\\nThe completed file is attached. We would welcome a call to go through the submission with you.\\n\\nFaisal Rahman\\nKhaleej Cargo Services\",\"notes\":\"4 lanes pending partner verification; currency not specified in tender input.\"}"
+  },
+  "usage": {
+    "inputTokens": 641,
+    "outputTokens": 168,
+    "thinkingTokens": 1301
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:37:55.012Z"
+}

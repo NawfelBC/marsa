@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "d733a6a792303fa8d985738021b9d47c7f15a17872487410bebd6c87b9c5dadb",
+  "inputPreview": "{\"contact\":{\"name\":\"Mohammed Farouk\"},\"customer\":{\"name\":\"Marina Foodstuff Trading\"},\"invoices\":[{\"balance\":\"AED 2,450.00\",\"currency\":\"AED\",\"daysOverdue\":7,\"dueDate\":\"20 October 2026\",\"issueDate\":\"20 September 2026\",\"number\":\"KCS-INV-26210\"}],\"language\":\"en\",\"level\":1,\"staffSignature\":\"Reema Haddad\\",
+  "response": {
+    "data": {
+      "subject": "Marina Foodstuff Trading - Overdue Invoices",
+      "body": "Dear Mohammed Farouk,\n\nWe hope this note finds you well. It seems that the following invoice has slipped through:\n\nInvoice: KCS-INV-26210, Due Date: 20 October 2026, Days Overdue: 7, Balance: AED 2,450.00\nTotal overdue: AED 2,450.00\n\nCould you please arrange payment or let us know if something is unclear?\n\nBest regards,\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Marina Foodstuff Trading - Overdue Invoices\",\n  \"body\": \"Dear Mohammed Farouk,\\n\\nWe hope this note finds you well. It seems that the following invoice has slipped through:\\n\\nInvoice: KCS-INV-26210, Due Date: 20 October 2026, Days Overdue: 7, Balance: AED 2,450.00\\nTotal overdue: AED 2,450.00\\n\\nCould you please arrange payment or let us know if something is unclear?\\n\\nBest regards,\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 798,
+    "outputTokens": 160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:37.419Z"
+}

@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "bced20040388d15b0bcf34c78c27b8ece2f145e4d9c7e6c1375aeacf73889af7",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Road freight Jebel Ali to Riyadh, 3 days, plus 1–2 days for Batha border clearance.\",\"before\":\"Road freight Jebel Ali to Riyadh, 3 days.\",\"changed\":[\"message.body\"]},{\"after\":\"Truck to Dammam, transit 2 days, plus 1–2 days for Batha border clearance.\",\"before\":\"Truck to Dam",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Add the phrase 'plus 1–2 days for Batha border clearance' to road freight quotes.",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": "quote"
+      },
+      "evidenceCount": 3,
+      "notes": null
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Add the phrase 'plus 1–2 days for Batha border clearance' to road freight quotes.\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": \"quote\"\n  },\n  \"evidenceCount\": 3,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 874,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:28.217Z"
+}

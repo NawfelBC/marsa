@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "95dc7205545baeaae21aacef858bd7899fbe556948c4959950965dac4ae1f653",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and equipment availability\"],\"customer\":{\"contactName\":\"Karim Haddad\",\"language\":\"en\",\"name\":\"Crescent Auto Parts\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKhaleej Cargo Services\",\"tender\":{\"currency\":\"USD\",\"gapCount\":41,\"lane",
+  "response": {
+    "data": {
+      "subject": "Crescent Auto Parts global logistics tender - our offer",
+      "body": "Dear Karim Haddad,\n\nThank you for the invitation to participate in the Crescent Auto Parts global logistics tender. Please find attached our completed tender file.\n\nWe have priced 279 out of 320 lanes. The remaining 41 lanes are currently being checked with our partners and will follow.\n\nOur offer is valid until 31 December 2026, subject to the following:\n\nAssumptions:\n- Rates subject to space and equipment availability\n\nExclusions:\n- Duties and taxes\n- Insurance\n\nWe would be pleased to schedule a call to walk through the details of our submission.\n\nBest regards,\n\nFaisal Rahman\nKhaleej Cargo Services",
+      "notes": "41 unpriced lanes are under review with partners and will be submitted once confirmed."
+    },
+    "rawText": "{\n  \"subject\": \"Crescent Auto Parts global logistics tender - our offer\",\n  \"body\": \"Dear Karim Haddad,\\n\\nThank you for the invitation to participate in the Crescent Auto Parts global logistics tender. Please find attached our completed tender file.\\n\\nWe have priced 279 out of 320 lanes. The remaining 41 lanes are currently being checked with our partners and will follow.\\n\\nOur offer is valid until 31 December 2026, subject to the following:\\n\\nAssumptions:\\n- Rates subject to space and equipment availability\\n\\nExclusions:\\n- Duties and taxes\\n- Insurance\\n\\nWe would be pleased to schedule a call to walk through the details of our submission.\\n\\nBest regards,\\n\\nFaisal Rahman\\nKhaleej Cargo Services\",\n  \"notes\": \"41 unpriced lanes are under review with partners and will be submitted once confirmed.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 650,
+    "outputTokens": 211,
+    "thinkingTokens": 523
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:37:01.593Z"
+}

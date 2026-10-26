@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": "Al Majid Trading",
+  "corrections": [
+    {
+      "before": "Option A: AED 6,692 direct\nOption B: AED 5,816 via Doha",
+      "after": "Option B: AED 5,816 via Doha\nOption A: AED 6,692 direct",
+      "changed": ["options.id", "options.label"]
+    },
+    {
+      "before": "Option A: AED 4,100 direct\nOption B: AED 3,700 via Doha",
+      "after": "Option B: AED 3,700 via Doha\nOption A: AED 4,100 direct",
+      "changed": ["options.id", "options.label"]
+    },
+    {
+      "before": "Option A: AED 3,350 direct\nOption B: AED 2,980 via Muscat",
+      "after": "Option B: AED 2,980 via Muscat\nOption A: AED 3,350 direct",
+      "changed": ["options.id", "options.label"]
+    }
+  ]
+}

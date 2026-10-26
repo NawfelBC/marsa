@@ -1,5 +1,23 @@
 import type { z } from 'zod';
 import {
+  KnowledgeAnswer,
+  KnowledgeAnswerInput,
+  KnowledgeQuery,
+  KnowledgeQueryInput,
+  LocationInput,
+  LocationResolution,
+  OcrInput,
+  OcrText,
+  ReminderDraft,
+  ReminderDraftInput,
+  RuleProposal,
+  RuleProposalInput,
+  TenderCoverDraft,
+  TenderCoverInput,
+  TenderMapInput,
+  TenderSheetMapping,
+} from '../schemas/back-office';
+import {
   AirWaybillExtraction,
   ArrivalNoticeExtraction,
   BillOfLadingExtraction,
@@ -217,6 +235,54 @@ export const PROMPTS = {
     inputName: 'ConciergeReplyInput',
     output: ConciergeReply,
     outputName: 'ConciergeReply',
+  },
+  'reminder.draft': {
+    input: ReminderDraftInput,
+    inputName: 'ReminderDraftInput',
+    output: ReminderDraft,
+    outputName: 'ReminderDraft',
+  },
+  'tender.map_columns': {
+    input: TenderMapInput,
+    inputName: 'TenderMapInput',
+    output: TenderSheetMapping,
+    outputName: 'TenderSheetMapping',
+  },
+  'tender.normalize_locations': {
+    input: LocationInput,
+    inputName: 'LocationInput',
+    output: LocationResolution,
+    outputName: 'LocationResolution',
+  },
+  'tender.draft_cover': {
+    input: TenderCoverInput,
+    inputName: 'TenderCoverInput',
+    output: TenderCoverDraft,
+    outputName: 'TenderCoverDraft',
+  },
+  'knowledge.rewrite_query': {
+    input: KnowledgeQueryInput,
+    inputName: 'KnowledgeQueryInput',
+    output: KnowledgeQuery,
+    outputName: 'KnowledgeQuery',
+  },
+  'knowledge.answer': {
+    input: KnowledgeAnswerInput,
+    inputName: 'KnowledgeAnswerInput',
+    output: KnowledgeAnswer,
+    outputName: 'KnowledgeAnswer',
+  },
+  'memory.propose_rule': {
+    input: RuleProposalInput,
+    inputName: 'RuleProposalInput',
+    output: RuleProposal,
+    outputName: 'RuleProposal',
+  },
+  'document.ocr_text': {
+    input: OcrInput,
+    inputName: 'OcrInput',
+    output: OcrText,
+    outputName: 'OcrText',
   },
 } as const satisfies Record<
   string,

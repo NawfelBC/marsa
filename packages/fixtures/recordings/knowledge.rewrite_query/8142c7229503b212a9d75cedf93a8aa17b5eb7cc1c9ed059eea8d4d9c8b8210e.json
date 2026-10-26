@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "8142c7229503b212a9d75cedf93a8aa17b5eb7cc1c9ed059eea8d4d9c8b8210e",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"how long does batha clearance take\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "customs clearance transit time Al Batha border",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"customs clearance transit time Al Batha border\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 637,
+    "outputTokens": 43
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:02.287Z"
+}

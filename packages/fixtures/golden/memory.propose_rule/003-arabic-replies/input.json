@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "customer_service_officer",
+  "promptKey": "concierge.reply",
+  "customerName": "Al Fajr Building Materials",
+  "corrections": [
+    {
+      "before": "Your shipment is in transit.",
+      "after": "شحنتكم في الطريق.",
+      "changed": ["message.body", "message.language"]
+    },
+    {
+      "before": "The DO has been issued.",
+      "after": "تم إصدار إذن التسليم.",
+      "changed": ["message.body", "message.language"]
+    },
+    {
+      "before": "We will update you tomorrow.",
+      "after": "سنوافيكم بالتحديث غداً.",
+      "changed": ["message.body", "message.language"]
+    }
+  ]
+}

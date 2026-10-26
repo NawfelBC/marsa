@@ -1,0 +1,19 @@
+{
+  "slug": "arabic-gaps",
+  "customer": {
+    "name": "Al Barsha Spices",
+    "contactName": "السيد زينب",
+    "language": "ar"
+  },
+  "tender": {
+    "name": "مناقصة البرشاء للتوابل",
+    "laneCount": 12,
+    "pricedCount": 8,
+    "gapCount": 4,
+    "validUntil": "31 يناير 2027",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

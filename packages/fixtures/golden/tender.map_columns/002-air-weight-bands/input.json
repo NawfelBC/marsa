@@ -1,0 +1,25 @@
+{
+  "sheets": [
+    {
+      "name": "Air",
+      "rows": [
+        [
+          "Origin Airport",
+          "Destination Airport",
+          "Country",
+          "Min",
+          "-45 kg",
+          "+45 kg",
+          "+100 kg",
+          "+300 kg",
+          "+500 kg",
+          "Currency"
+        ],
+        ["FRA", "DXB", "Germany", "", "", "", "", "", "", "USD"],
+        ["MXP", "DXB", "Italy", "", "", "", "", "", "", "USD"],
+        ["BOM", "DWC", "India", "", "", "", "", "", "", "USD"]
+      ]
+    }
+  ],
+  "customerName": "Dune Pharma Distribution"
+}

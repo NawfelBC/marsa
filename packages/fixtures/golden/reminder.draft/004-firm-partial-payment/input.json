@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Golden Sands Textiles"
+  },
+  "contact": {
+    "name": "Fatima Noor"
+  },
+  "language": "en",
+  "level": 2,
+  "invoices": [
+    {
+      "number": "KCS-INV-26090",
+      "issueDate": "1 September 2026",
+      "dueDate": "1 October 2026",
+      "daysOverdue": 26,
+      "balance": "AED 4,100.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 4,100.00",
+  "statementAttached": false,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

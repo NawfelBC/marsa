@@ -240,17 +240,61 @@ export class FakeLlmProvider implements LlmProvider {
     throw new FixtureMissingError(meta.promptKey, key, preview);
   }
 
+  /**
+   * Embeddings: recorded per text (record mode asks the real provider for what is missing), replayed
+   * offline, and deterministic pseudo-vectors for texts never recorded (tests; offline retrieval then
+   * only finds recorded questions).
+   */
   async embed(req: EmbedRequest) {
-    // Deterministic pseudo-embeddings: the same text always maps to the same unit vector.
-    const vectors = req.texts.map((text) => {
-      const v = Array.from({ length: req.dimensions }, (_, i) => {
-        let h = 2166136261 ^ i;
-        for (let c = 0; c < text.length; c++) h = Math.imul(h ^ text.charCodeAt(c), 16777619);
-        return ((h >>> 0) / 4294967295) * 2 - 1;
+    const keyOf = (text: string) =>
+      fixtureKey({
+        promptKey: 'embed',
+        promptVersion: 1,
+        input: { text, dimensions: req.dimensions, taskType: req.taskType ?? 'document' },
       });
-      const norm = Math.hypot(...v) || 1;
-      return v.map((x) => x / norm);
-    });
+    const found = await Promise.all(req.texts.map((t) => this.options.store.get('embed', keyOf(t))));
+    const missing = req.texts.filter((_, i) => !found[i]);
+    if (this.options.mode === 'record' && missing.length > 0) {
+      if (!this.options.delegate) throw new Error('Record mode needs a real provider');
+      const real = await this.options.delegate.embed({ ...req, texts: missing });
+      for (const [i, text] of missing.entries()) {
+        const vector = real.vectors[i]!.map((x) => Math.round(x * 1e6) / 1e6);
+        await this.options.store.put({
+          promptKey: 'embed',
+          promptVersion: 1,
+          key: keyOf(text),
+          inputPreview: text.slice(0, 120),
+          response: { data: vector, rawText: '' },
+          usage: { inputTokens: 0, outputTokens: 0 },
+          model: real.model,
+          recordedAt: (this.options.now?.() ?? new Date()).toISOString(),
+        });
+        found[req.texts.indexOf(text)] = {
+          promptKey: 'embed',
+          promptVersion: 1,
+          key: keyOf(text),
+          inputPreview: '',
+          response: { data: vector, rawText: '' },
+          usage: { inputTokens: 0, outputTokens: 0 },
+          model: real.model,
+          recordedAt: '',
+        };
+      }
+    }
+    const vectors = req.texts.map(
+      (text, i) => (found[i]?.response.data as number[] | undefined) ?? pseudoVector(text, req.dimensions),
+    );
     return { vectors, usage: { inputTokens: 0, outputTokens: 0 }, model: 'fake:embed', latencyMs: 0 };
   }
+}
+
+/** The same text always maps to the same unit vector (tests and texts never recorded). */
+function pseudoVector(text: string, dimensions: number): number[] {
+  const v = Array.from({ length: dimensions }, (_, i) => {
+    let h = 2166136261 ^ i;
+    for (let c = 0; c < text.length; c++) h = Math.imul(h ^ text.charCodeAt(c), 16777619);
+    return ((h >>> 0) / 4294967295) * 2 - 1;
+  });
+  const norm = Math.hypot(...v) || 1;
+  return v.map((x) => x / norm);
 }

@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 1,
+  "key": "1b95f6710827b02bad90ca5ff6c9054afe525991c2d595ba9f88ea509370d8f9",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Option A: AED 6,692 all-in\",\"before\":\"Option A: AED 6,692\",\"changed\":[\"message.body\"]},{\"after\":\"Option B: AED 3,140 all-in\",\"before\":\"Option B: AED 3,140\",\"changed\":[\"message.body\"]},{\"after\":\"Total: AED 2,480 all-in\",\"before\":\"Total: AED 2,480\",\"changed\":[\"message.body\"]}",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "The shared change relates to pricing terms by adding 'all-in'. Rules may never change a price, a margin, a discount, a charge or VAT."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"The shared change relates to pricing terms by adding 'all-in'. Rules may never change a price, a margin, a discount, a charge or VAT.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 762,
+    "outputTokens": 97
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:41:28.271Z"
+}

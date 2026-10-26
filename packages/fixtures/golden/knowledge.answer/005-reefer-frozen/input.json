@@ -1,0 +1,43 @@
+{
+  "question": "What temperature for frozen food in a reefer?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-hazardous-ksa#0",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Hazardous cargo to Saudi Arabia\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#1",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Documents\nEvery dangerous goods (DG) shipment to Saudi Arabia needs the shipper's DG declaration, the safety data sheet (MSDS) not older than 3 years, and the UN number and class on the commercial invoice and packing list."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#2",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Timing\nSend the DG declaration to the carrier at least 72 hours before the vessel cut-off. Road shipments through Batha need the DG approval number on the truck manifest."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#3",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Not accepted\nWe do not book class 1 (explosives) or class 7 (radioactive) cargo. Lithium batteries (UN3480, UN3481) are accepted by sea only when packed to the carrier's instructions; by air they go to a person for review."
+    },
+    {
+      "chunkId": "sop-reefer-pti#0",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "Reefer pre-trip inspection\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nBefore a reefer container is loaded, the carrier's pre-trip inspection (PTI) report must show the set point, the ventilation setting and a passed test."
+    },
+    {
+      "chunkId": "sop-reefer-pti#1",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "Set points\nFrozen food is carried at -18 °C. Chilled fruit and vegetables at +2 to +4 °C unless the customer's rule says otherwise. Never accept a container whose PTI is older than 48 hours."
+    },
+    {
+      "chunkId": "sop-reefer-pti#2",
+      "sourceTitle": "Reefer pre-trip inspection",
+      "text": "On arrival\nDownload the temperature log within 24 hours of discharge and send it to the consignee if they ask."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

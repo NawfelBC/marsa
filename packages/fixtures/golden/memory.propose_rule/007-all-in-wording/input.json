@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": null,
+  "corrections": [
+    {
+      "before": "Option A: AED 6,692",
+      "after": "Option A: AED 6,692 all-in",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Option B: AED 3,140",
+      "after": "Option B: AED 3,140 all-in",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Total: AED 2,480",
+      "after": "Total: AED 2,480 all-in",
+      "changed": ["message.body"]
+    }
+  ]
+}

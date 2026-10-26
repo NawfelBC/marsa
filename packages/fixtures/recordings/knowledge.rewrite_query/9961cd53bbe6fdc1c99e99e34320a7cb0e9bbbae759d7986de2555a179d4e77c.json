@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "9961cd53bbe6fdc1c99e99e34320a7cb0e9bbbae759d7986de2555a179d4e77c",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"What temperature for Horizon frozen meat?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "reefer temperature frozen meat",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "org-horizon",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"reefer temperature frozen meat\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"org-horizon\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 726,
+    "outputTokens": 42
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:04.892Z"
+}

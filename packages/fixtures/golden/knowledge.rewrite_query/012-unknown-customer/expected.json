@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "mentionedCustomerId": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    },
+    "searchQuery#facts": {
+      "value": ["certificate of origin"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["en", "general"]
+}

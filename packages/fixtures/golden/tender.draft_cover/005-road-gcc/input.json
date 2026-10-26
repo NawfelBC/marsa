@@ -1,0 +1,19 @@
+{
+  "slug": "road-gcc",
+  "customer": {
+    "name": "Arabian Building Supplies",
+    "contactName": null,
+    "language": "en"
+  },
+  "tender": {
+    "name": "GCC road freight tender 2027",
+    "laneCount": 60,
+    "pricedCount": 55,
+    "gapCount": 5,
+    "validUntil": "30 June 2027",
+    "currency": "AED"
+  },
+  "assumptions": ["Rates per truck, FTL", "Batha clearance 1 to 2 days"],
+  "exclusions": ["Duties and taxes"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

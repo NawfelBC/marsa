@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "8bb3f0e80a6ca62e06ec52a19750ee2f6d748a46371b9dcb77df959398393539",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and equipment availability\"],\"customer\":{\"contactName\":null,\"language\":\"ar\",\"name\":\"Oryx Industrial Equipment\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKhaleej Cargo Services\",\"tender\":{\"currency\":\"AED\",\"gapCount\":0,\"laneCount",
+  "response": {
+    "data": {
+      "subject": "مناقصة أوريكس 2027 - عرضنا",
+      "body": "السادة Oryx Industrial Equipment، نشكركم على دعوتنا للمشاركة في مناقصة أوريكس 2027. يسرنا إعلامكم بأنه تم تسعير 30 مساراً من أصل 30 مساراً بالكامل. هذا العرض سارٍ حتى 31 مارس 2027. الافتراضات: الأسعار خاضعة لتوفر المساحة والمعدات. الاستثناءات: الرسوم والضرائب، والتأمين. تجدون ملف المناقصة المكتمل مرفقاً بهذا البريد، ويسعدنا ترتيب مكالمة لمراجعته معكم والإجابة عن أي استفسار. مع أطيب التحيات، Faisal Rahman - Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\"subject\": \"مناقصة أوريكس 2027 - عرضنا\", \"body\": \"السادة Oryx Industrial Equipment، نشكركم على دعوتنا للمشاركة في مناقصة أوريكس 2027. يسرنا إعلامكم بأنه تم تسعير 30 مساراً من أصل 30 مساراً بالكامل. هذا العرض سارٍ حتى 31 مارس 2027. الافتراضات: الأسعار خاضعة لتوفر المساحة والمعدات. الاستثناءات: الرسوم والضرائب، والتأمين. تجدون ملف المناقصة المكتمل مرفقاً بهذا البريد، ويسعدنا ترتيب مكالمة لمراجعته معكم والإجابة عن أي استفسار. مع أطيب التحيات، Faisal Rahman - Khaleej Cargo Services\", \"notes\": null}"
+  },
+  "usage": {
+    "inputTokens": 649,
+    "outputTokens": 190,
+    "thinkingTokens": 1840
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:37:17.638Z"
+}

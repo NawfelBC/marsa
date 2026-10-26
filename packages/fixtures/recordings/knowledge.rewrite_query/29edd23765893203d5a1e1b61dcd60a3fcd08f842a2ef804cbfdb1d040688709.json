@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "29edd23765893203d5a1e1b61dcd60a3fcd08f842a2ef804cbfdb1d040688709",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"free days at JA for DO?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "free days at Jebel Ali for delivery order",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": "Expanded abbreviations JA to Jebel Ali and DO to delivery order based on the user's question."
+    },
+    "rawText": "{\n  \"searchQuery\": \"free days at Jebel Ali for delivery order\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": \"Expanded abbreviations JA to Jebel Ali and DO to delivery order based on the user's question.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 636,
+    "outputTokens": 63
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:10.328Z"
+}

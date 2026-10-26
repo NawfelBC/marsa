@@ -1,0 +1,786 @@
+{
+  "items": [
+    {
+      "id": "loc-1",
+      "text": "Jebel Ali",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEJEA",
+          "name": "Jebel Ali",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-2",
+      "text": "dubai airport",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEJEA",
+          "name": "Jebel Ali",
+          "country": "AE"
+        },
+        {
+          "code": "AEDXB",
+          "name": "Dubai",
+          "country": "AE"
+        },
+        {
+          "code": "AEDWC",
+          "name": "Dubai World Central",
+          "country": "AE"
+        },
+        {
+          "code": "OMDQM",
+          "name": "Duqm",
+          "country": "OM"
+        }
+      ]
+    },
+    {
+      "id": "loc-3",
+      "text": "Dubai Wolrd Central",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEJEA",
+          "name": "Jebel Ali",
+          "country": "AE"
+        },
+        {
+          "code": "AEDXB",
+          "name": "Dubai",
+          "country": "AE"
+        },
+        {
+          "code": "AEDWC",
+          "name": "Dubai World Central",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-4",
+      "text": "Abu Dhabi Airport",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEAUH",
+          "name": "Abu Dhabi",
+          "country": "AE"
+        },
+        {
+          "code": "AEKHL",
+          "name": "Khalifa Port",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-5",
+      "text": "Khalifa Port, UAE",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEKHL",
+          "name": "Khalifa Port",
+          "country": "AE"
+        },
+        {
+          "code": "AESHJ",
+          "name": "Sharjah",
+          "country": "AE"
+        },
+        {
+          "code": "BHKBS",
+          "name": "Khalifa Bin Salman Port",
+          "country": "BH"
+        },
+        {
+          "code": "AEKLF",
+          "name": "Khor Fakkan",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-6",
+      "text": "Sharjah",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AESHJ",
+          "name": "Sharjah",
+          "country": "AE"
+        },
+        {
+          "code": "CNSHA",
+          "name": "Shanghai",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-7",
+      "text": "khorfakkan",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEKLF",
+          "name": "Khor Fakkan",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-8",
+      "text": "Fujiarah",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AEFJR",
+          "name": "Fujairah",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-9",
+      "text": "Port of Ras al Khaimah",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "AERKT",
+          "name": "Ras al Khaimah",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-10",
+      "text": "Jeddah, Saudi Arabia",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "SAJED",
+          "name": "Jeddah",
+          "country": "SA"
+        },
+        {
+          "code": "AEJEA",
+          "name": "Jebel Ali",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-11",
+      "text": "Dammam",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "SADMM",
+          "name": "Dammam",
+          "country": "SA"
+        },
+        {
+          "code": "BDDAC",
+          "name": "Dhaka",
+          "country": "BD"
+        },
+        {
+          "code": "TZDAR",
+          "name": "Dar es Salaam",
+          "country": "TZ"
+        }
+      ]
+    },
+    {
+      "id": "loc-12",
+      "text": "riyadh dry port",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "SARUH",
+          "name": "Riyadh",
+          "country": "SA"
+        }
+      ]
+    },
+    {
+      "id": "loc-13",
+      "text": "Juabil",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "SAJUB",
+          "name": "Jubail",
+          "country": "SA"
+        }
+      ]
+    },
+    {
+      "id": "loc-14",
+      "text": "Port of King Abdullah Port",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "SAKAC",
+          "name": "King Abdullah Port",
+          "country": "SA"
+        },
+        {
+          "code": "SADMM",
+          "name": "Dammam",
+          "country": "SA"
+        }
+      ]
+    },
+    {
+      "id": "loc-15",
+      "text": "Yanbu, Saudi Arabia",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "SAYNB",
+          "name": "Yanbu",
+          "country": "SA"
+        },
+        {
+          "code": "CNSZX",
+          "name": "Shenzhen",
+          "country": "CN"
+        },
+        {
+          "code": "CNYTN",
+          "name": "Yantian",
+          "country": "CN"
+        },
+        {
+          "code": "CNSHA",
+          "name": "Shanghai",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-16",
+      "text": "Muscat",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "OMMCT",
+          "name": "Muscat",
+          "country": "OM"
+        },
+        {
+          "code": "DEMUC",
+          "name": "Munich",
+          "country": "DE"
+        }
+      ]
+    },
+    {
+      "id": "loc-17",
+      "text": "sohar port",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "OMSOH",
+          "name": "Sohar",
+          "country": "OM"
+        }
+      ]
+    },
+    {
+      "id": "loc-18",
+      "text": "Saallah",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "OMSLL",
+          "name": "Salalah",
+          "country": "OM"
+        },
+        {
+          "code": "USSAV",
+          "name": "Savannah",
+          "country": "US"
+        }
+      ]
+    },
+    {
+      "id": "loc-19",
+      "text": "Port of Duqm",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "OMDQM",
+          "name": "Duqm",
+          "country": "OM"
+        },
+        {
+          "code": "AEJEA",
+          "name": "Jebel Ali",
+          "country": "AE"
+        },
+        {
+          "code": "AEDXB",
+          "name": "Dubai",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-20",
+      "text": "Hamad Port, QA",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "QAHMD",
+          "name": "Hamad Port",
+          "country": "QA"
+        },
+        {
+          "code": "DEHAM",
+          "name": "Hamburg",
+          "country": "DE"
+        },
+        {
+          "code": "QADOH",
+          "name": "Doha",
+          "country": "QA"
+        }
+      ]
+    },
+    {
+      "id": "loc-21",
+      "text": "Doha",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "QAHMD",
+          "name": "Hamad Port",
+          "country": "QA"
+        },
+        {
+          "code": "QADOH",
+          "name": "Doha",
+          "country": "QA"
+        }
+      ]
+    },
+    {
+      "id": "loc-22",
+      "text": "Shauiba",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "KWSAA",
+          "name": "Shuaiba",
+          "country": "KW"
+        },
+        {
+          "code": "AESHJ",
+          "name": "Sharjah",
+          "country": "AE"
+        },
+        {
+          "code": "CNSHA",
+          "name": "Shanghai",
+          "country": "CN"
+        }
+      ]
+    },
+    {
+      "id": "loc-23",
+      "text": "Khalifa Bin Salman Port, BH",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "BHKBS",
+          "name": "Khalifa Bin Salman Port",
+          "country": "BH"
+        },
+        {
+          "code": "AEKHL",
+          "name": "Khalifa Port",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-24",
+      "text": "umm qasr port",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "IQUQR",
+          "name": "Umm Qasr",
+          "country": "IQ"
+        }
+      ]
+    },
+    {
+      "id": "loc-25",
+      "text": "Banda rAbbas",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "IRBND",
+          "name": "Bandar Abbas",
+          "country": "IR"
+        }
+      ]
+    },
+    {
+      "id": "loc-26",
+      "text": "Port of Nhava Sheva",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INNSA",
+          "name": "Nhava Sheva",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-27",
+      "text": "Mumbai, India",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INBOM",
+          "name": "Mumbai",
+          "country": "IN"
+        },
+        {
+          "code": "INMUN",
+          "name": "Mundra",
+          "country": "IN"
+        },
+        {
+          "code": "DEMUC",
+          "name": "Munich",
+          "country": "DE"
+        }
+      ]
+    },
+    {
+      "id": "loc-28",
+      "text": "Mundra",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INMUN",
+          "name": "Mundra",
+          "country": "IN"
+        },
+        {
+          "code": "DEMUC",
+          "name": "Munich",
+          "country": "DE"
+        }
+      ]
+    },
+    {
+      "id": "loc-29",
+      "text": "madras",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INMAA",
+          "name": "Chennai",
+          "country": "IN"
+        },
+        {
+          "code": "ESMAD",
+          "name": "Madrid",
+          "country": "ES"
+        }
+      ]
+    },
+    {
+      "id": "loc-30",
+      "text": "Cohcin",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INCOK",
+          "name": "Cochin",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-31",
+      "text": "Port of Pipavav",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INPAV",
+          "name": "Pipavav",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-32",
+      "text": "Hazira, India",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INHZA",
+          "name": "Hazira",
+          "country": "IN"
+        },
+        {
+          "code": "VNHAN",
+          "name": "Hanoi",
+          "country": "VN"
+        },
+        {
+          "code": "DEHAM",
+          "name": "Hamburg",
+          "country": "DE"
+        }
+      ]
+    },
+    {
+      "id": "loc-33",
+      "text": "Tuticorin",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INTUT",
+          "name": "Tuticorin",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-34",
+      "text": "vizag",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INVTZ",
+          "name": "Visakhapatnam",
+          "country": "IN"
+        },
+        {
+          "code": "ATVIE",
+          "name": "Vienna",
+          "country": "AT"
+        }
+      ]
+    },
+    {
+      "id": "loc-35",
+      "text": "Koklata",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INCCU",
+          "name": "Kolkata",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-36",
+      "text": "Delhi Airport",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INDEL",
+          "name": "Delhi",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-37",
+      "text": "Bangalore, India",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INBLR",
+          "name": "Bangalore",
+          "country": "IN"
+        },
+        {
+          "code": "THBKK",
+          "name": "Bangkok",
+          "country": "TH"
+        }
+      ]
+    },
+    {
+      "id": "loc-38",
+      "text": "Hyderabad",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INHYD",
+          "name": "Hyderabad",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-39",
+      "text": "AHMEDABAD",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "INAMD",
+          "name": "Ahmedabad",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-40",
+      "text": "Kaarchi",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "PKKHI",
+          "name": "Karachi",
+          "country": "PK"
+        },
+        {
+          "code": "INCOK",
+          "name": "Cochin",
+          "country": "IN"
+        }
+      ]
+    },
+    {
+      "id": "loc-41",
+      "text": "Port of Port Qasim",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "PKBQM",
+          "name": "Port Qasim",
+          "country": "PK"
+        }
+      ]
+    },
+    {
+      "id": "loc-42",
+      "text": "Lahore, Pakistan",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "PKLHE",
+          "name": "Lahore",
+          "country": "PK"
+        },
+        {
+          "code": "USLAX",
+          "name": "Los Angeles",
+          "country": "US"
+        }
+      ]
+    },
+    {
+      "id": "loc-43",
+      "text": "Chittagong",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "BDCGP",
+          "name": "Chittagong",
+          "country": "BD"
+        },
+        {
+          "code": "USCHI",
+          "name": "Chicago",
+          "country": "US"
+        }
+      ]
+    },
+    {
+      "id": "loc-44",
+      "text": "DHAKA",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "BDDAC",
+          "name": "Dhaka",
+          "country": "BD"
+        }
+      ]
+    },
+    {
+      "id": "loc-45",
+      "text": "Coolmbo",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "LKCMB",
+          "name": "Colombo",
+          "country": "LK"
+        }
+      ]
+    },
+    {
+      "id": "loc-46",
+      "text": "Port of Shanghai",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNSHA",
+          "name": "Shanghai",
+          "country": "CN"
+        },
+        {
+          "code": "AESHJ",
+          "name": "Sharjah",
+          "country": "AE"
+        }
+      ]
+    },
+    {
+      "id": "loc-47",
+      "text": "Ningbo, China",
+      "countryHint": null,
+      "candidates": [
+        {
+          "code": "CNNGB",
+          "name": "Ningbo",
+          "country": "CN"
+        },
+        {
+          "code": "KENBO",
+          "name": "Nairobi",
+          "country": "KE"
+        }
+      ]
+    },
+    {
+      "id": "loc-141",
+      "text": "TBA",
+      "countryHint": null,
+      "candidates": []
+    },
+    {
+      "id": "loc-142",
+      "text": "Customer warehouse",
+      "countryHint": null,
+      "candidates": []
+    },
+    {
+      "id": "loc-143",
+      "text": "Any EU port",
+      "countryHint": null,
+      "candidates": []
+    }
+  ]
+}

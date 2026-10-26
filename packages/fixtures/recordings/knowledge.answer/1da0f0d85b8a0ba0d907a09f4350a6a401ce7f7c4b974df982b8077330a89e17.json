@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "1da0f0d85b8a0ba0d907a09f4350a6a401ce7f7c4b974df982b8077330a89e17",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-batha#0\",\"sourceTitle\":\"Batha border crossing checklist\",\"text\":\"Batha border crossing checklist Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority. Road shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaif",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information on how to renew a residence visa in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": null
+    },
+    "rawText": "{\"grounded\":false,\"answer\":\"I could not find information on how to renew a residence visa in the company's documents. Faisal Rahman usually knows.\",\"citations\":[],\"followUpQuestion\":null}"
+  },
+  "usage": {
+    "inputTokens": 1089,
+    "outputTokens": 42,
+    "thinkingTokens": 230
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:41.747Z"
+}

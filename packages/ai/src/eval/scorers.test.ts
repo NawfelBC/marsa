@@ -86,3 +86,32 @@ describe('draft scorers', () => {
     ).toBe(true);
   });
 });
+
+describe('overlap', () => {
+  it('passes when one cited source is expected; an empty expectation wants no citation', () => {
+    expect(
+      scoreField('citations', { value: ['sop-1', 'sop-2'], scorer: 'overlap' }, ['sop-9', 'SOP-2']).passed,
+    ).toBe(true);
+    expect(scoreField('citations', { value: ['sop-1'], scorer: 'overlap' }, ['sop-9']).passed).toBe(false);
+    expect(scoreField('citations', { value: [], scorer: 'overlap' }, []).passed).toBe(true);
+    expect(scoreField('citations', { value: [], scorer: 'overlap' }, ['x']).passed).toBe(false);
+  });
+});
+
+describe('mapping', () => {
+  it('passes when 95% of the ids get the expected code (null included)', () => {
+    const wanted = Object.fromEntries(
+      Array.from({ length: 20 }, (_, i) => [`l${i}`, i === 19 ? null : `C${i}`]),
+    );
+    const allRight = Object.entries(wanted).map(([id, code]) => ({ id, code }));
+    expect(scoreField('items', { value: wanted, scorer: 'mapping' }, allRight).passed).toBe(true);
+    const oneWrong = allRight.map((x, i) => (i === 0 ? { ...x, code: 'X' } : x));
+    expect(scoreField('items', { value: wanted, scorer: 'mapping' }, oneWrong)).toMatchObject({
+      passed: true,
+      score: 0.95,
+    });
+    const twoWrong = oneWrong.map((x, i) => (i === 1 ? { ...x, code: 'Y' } : x));
+    expect(scoreField('items', { value: wanted, scorer: 'mapping' }, twoWrong).passed).toBe(false);
+    expect(scoreField('items', { value: {}, scorer: 'mapping' }, null).passed).toBe(true);
+  });
+});

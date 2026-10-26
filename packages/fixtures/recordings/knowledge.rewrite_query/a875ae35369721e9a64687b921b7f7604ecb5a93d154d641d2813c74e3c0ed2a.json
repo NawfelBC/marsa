@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "a875ae35369721e9a64687b921b7f7604ecb5a93d154d641d2813c74e3c0ed2a",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"ar\",\"question\":\"ما هي درجة حرارة الحاويات المبردة للفواكه؟\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "refrigerated container temperature for fruits",
+      "searchQueryAr": "درجة حرارة الحاويات المبردة للفواكه",
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"refrigerated container temperature for fruits\",\n  \"searchQueryAr\": \"درجة حرارة الحاويات المبردة للفواكه\",\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 645,
+    "outputTokens": 54
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:05.729Z"
+}

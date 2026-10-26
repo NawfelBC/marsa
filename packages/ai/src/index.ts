@@ -36,3 +36,4 @@ export { draftExpectation, Expected } from './eval/golden';
 export { documentConfidence, verifyEvidence, type EvidenceFlag } from './document-checks';
 export { CRITICAL_FIELDS, DOC_TYPES, type DocType } from './schemas/documents';
 export { checkInvoiceExtraction, invoiceConfidence } from './invoice-checks';
+export { embedTexts, EMBED_DIMENSIONS, type EmbedOutcome } from './embed';

@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "953fa0d39c111629c9a5123e3b784ea2a9c3b108dc9773f74d077168411b5c89",
+  "inputPreview": "{\"contact\":{\"name\":\"Elena Petrova\"},\"customer\":{\"name\":\"Skyline Lighting\"},\"invoices\":[{\"balance\":\"AED 7,700.00\",\"currency\":\"AED\",\"daysOverdue\":42,\"dueDate\":\"15 September 2026\",\"issueDate\":\"1 August 2026\",\"number\":\"KCS-INV-26011\"},{\"balance\":\"USD 1,250.00\",\"currency\":\"USD\",\"daysOverdue\":40,\"dueDate\"",
+  "response": {
+    "data": {
+      "subject": "Skyline Lighting - Overdue Invoices",
+      "body": "Dear Elena Petrova,\n\nThis is the final reminder regarding your overdue invoices. Please find the statement of account attached.\n\n- Invoice KCS-INV-26011, due 15 September 2026, 42 days overdue, balance: AED 7,700.00\n- Invoice KCS-INV-26015, due 17 September 2026, 40 days overdue, balance: USD 1,250.00\n\nTotal overdue: AED 7,700.00 and USD 1,250.00\n\nThis is the final reminder before the matter goes to the account manager. Please arrange payment or a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Skyline Lighting - Overdue Invoices\",\n  \"body\": \"Dear Elena Petrova,\\n\\nThis is the final reminder regarding your overdue invoices. Please find the statement of account attached.\\n\\n- Invoice KCS-INV-26011, due 15 September 2026, 42 days overdue, balance: AED 7,700.00\\n- Invoice KCS-INV-26015, due 17 September 2026, 40 days overdue, balance: USD 1,250.00\\n\\nTotal overdue: AED 7,700.00 and USD 1,250.00\\n\\nThis is the final reminder before the matter goes to the account manager. Please arrange payment or a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 897,
+    "outputTokens": 215
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:40.676Z"
+}

@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "794ffdf85cb783edc9b1beb528afa5caaf855fcd2223fd95439d50efed720cb0",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"rule-al-majid#0\",\"sourceTitle\":\"Al Majid Trading: how they like quotes\",\"text\":\"Al Majid Trading Address the purchasing contact as \\\"Mr. Hassan\\\". Quotes are signed by Faisal Rahman. Al Majid usually picks the cheapest option, so list it first. Their margin floor is 10%: anyth",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Write to Al Fajr in Arabic.",
+      "citations": ["rule-al-fajr#0"],
+      "followUpQuestion": "What container size and weight limit should be used for ceramic tiles for Al Fajr?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Write to Al Fajr in Arabic.\",\n  \"citations\": [\n    \"rule-al-fajr#0\"\n  ],\n  \"followUpQuestion\": \"What container size and weight limit should be used for ceramic tiles for Al Fajr?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 737,
+    "outputTokens": 72,
+    "thinkingTokens": 249
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:33.706Z"
+}

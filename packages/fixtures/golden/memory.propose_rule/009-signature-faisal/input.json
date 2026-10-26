@@ -1,0 +1,22 @@
+{
+  "crewRoleKey": "pricing_officer",
+  "promptKey": "quote.draft_reply",
+  "customerName": "Al Majid Trading",
+  "corrections": [
+    {
+      "before": "Kind regards,\nSara Ahmed",
+      "after": "Kind regards,\nFaisal Rahman",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Best regards,\nSara Ahmed",
+      "after": "Best regards,\nFaisal Rahman",
+      "changed": ["message.body"]
+    },
+    {
+      "before": "Regards,\nSara",
+      "after": "Regards,\nFaisal Rahman",
+      "changed": ["message.body"]
+    }
+  ]
+}

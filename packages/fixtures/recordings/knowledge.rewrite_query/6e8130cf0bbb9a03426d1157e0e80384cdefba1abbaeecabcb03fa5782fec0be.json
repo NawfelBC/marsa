@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "6e8130cf0bbb9a03426d1157e0e80384cdefba1abbaeecabcb03fa5782fec0be",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"and for road shipments?\",\"recentQuestions\":[\"What documents do I n",
+  "response": {
+    "data": {
+      "searchQuery": "dangerous goods hazardous road shipments Saudi Arabia documents required",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": "Resolved the pronoun 'it' using the recent question about DG cargo going to Saudi Arabia, and added road freight terms."
+    },
+    "rawText": "{\n  \"searchQuery\": \"dangerous goods hazardous road shipments Saudi Arabia documents required\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": \"Resolved the pronoun 'it' using the recent question about DG cargo going to Saudi Arabia, and added road freight terms.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 742,
+    "outputTokens": 67
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:07.319Z"
+}

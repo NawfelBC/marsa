@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "daccfd87c423f50bccb7c06173f70fed84f06c4874cc6f905dbca909ace0ea2c",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Dear Ms. Chen, please send the commercial invoice for KCS-10318 by Thursday.\",\"before\":\"Dear Ms. Chen, we hope you are well. We kindly remind you that we are still waiting for the commercial invoice for KCS-10318. We would be grateful if you could send it.\",\"changed\":[\"mess",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "The corrections change the message body to include specific days of the week for deadlines, but since these days are dynamic and unique to each shipment in the input, no universal static rule can be proposed."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"The corrections change the message body to include specific days of the week for deadlines, but since these days are dynamic and unique to each shipment in the input, no universal static rule can be proposed.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 946,
+    "outputTokens": 103
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:23.241Z"
+}

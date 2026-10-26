@@ -1,0 +1,25 @@
+{
+  "promptKey": "document.ocr_text",
+  "promptVersion": 1,
+  "key": "adc717ff048fd9324690ab9ea59cd08510f8b43bf37383b9f04ca8daac59219c",
+  "inputPreview": "{\"filename\":\"reefer-noisy.pdf\",\"fromPage\":1,\"toPage\":1}",
+  "response": {
+    "data": {
+      "pages": [
+        {
+          "page": 1,
+          "text": "Khaleej Cargo Services - Operations manual\n\nReefer pre-trip inspection\n\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nBefore a reefer container is loaded, the carrier's pre-trip inspection (PTI) report must show the set point, the ventilation setting and a passed test.\n\nSet points\n\nFrozen food is carried at -18 °C. Chilled fruit and vegetables at +2 to +4 °C unless the customer's rule says otherwise. Never accept a container whose PTI is older than 48 hours.\n\nOn arrival\n\nDownload the temperature log within 24 hours of discharge and send it to the consignee if they ask.",
+          "language": "en"
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"pages\": [\n    {\n      \"page\": 1,\n      \"text\": \"Khaleej Cargo Services - Operations manual\\n\\nReefer pre-trip inspection\\n\\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\\n\\nBefore a reefer container is loaded, the carrier's pre-trip inspection (PTI) report must show the set point, the ventilation setting and a passed test.\\n\\nSet points\\n\\nFrozen food is carried at -18 °C. Chilled fruit and vegetables at +2 to +4 °C unless the customer's rule says otherwise. Never accept a container whose PTI is older than 48 hours.\\n\\nOn arrival\\n\\nDownload the temperature log within 24 hours of discharge and send it to the consignee if they ask.\",\n      \"language\": \"en\"\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 971,
+    "outputTokens": 214
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:51:33.673Z"
+}

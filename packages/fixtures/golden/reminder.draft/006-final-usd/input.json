@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Zenith Electronics"
+  },
+  "contact": {
+    "name": "Li Wei"
+  },
+  "language": "en",
+  "level": 3,
+  "invoices": [
+    {
+      "number": "KCS-INV-26051",
+      "issueDate": "12 August 2026",
+      "dueDate": "26 September 2026",
+      "daysOverdue": 31,
+      "balance": "USD 4,960.00",
+      "currency": "USD"
+    }
+  ],
+  "totalOverdue": "USD 4,960.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

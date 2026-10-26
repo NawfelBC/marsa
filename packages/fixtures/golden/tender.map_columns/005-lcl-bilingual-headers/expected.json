@@ -1,0 +1,45 @@
+{
+  "fields": {
+    "sheet": {
+      "value": "LCL",
+      "scorer": "exact",
+      "critical": true
+    },
+    "headerRow": {
+      "value": 1,
+      "scorer": "exact",
+      "critical": true
+    },
+    "outputColumns.price": {
+      "value": 3,
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.0.field": {
+      "value": "origin",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.1.field": {
+      "value": "destination",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.2.field": {
+      "value": "volume",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.3.field": {
+      "value": "price_to_fill",
+      "scorer": "exact",
+      "critical": true
+    },
+    "columns.5.field": {
+      "value": "remarks",
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["one_sheet"]
+}

@@ -1,0 +1,38 @@
+{
+  "question": "كم تكلفة التأمين البحري على الشحنات؟",
+  "language": "ar",
+  "chunks": [
+    {
+      "chunkId": "sop-batha#0",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Batha border crossing checklist\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nRoad shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the UAE side)."
+    },
+    {
+      "chunkId": "sop-batha#1",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Before the truck leaves\n- Commercial invoice and packing list in Arabic or bilingual, stamped by the shipper.\n- Certificate of origin (GCC origin for duty exemption).\n- Saudi customs broker appointed and the FASAH declaration filed."
+    },
+    {
+      "chunkId": "sop-batha#2",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Timing\nPlan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier; bill it to the customer as WAITING."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#0",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Air export documents from DXB\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nAn air export from Dubai needs the commercial invoice, the packing list, the shipper's letter of instruction and the export declaration filed by our customs broker."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#1",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Cut-off\nCargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. Dangerous goods need 24 hours and the shipper's DG declaration signed by a trained person."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#2",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Charges\nOrigin handling and documents at DXB are AED 350 per shipment (see Settings › Local charges)."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

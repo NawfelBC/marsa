@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Falcon Tyres Trading"
+  },
+  "contact": {
+    "name": "السيد حمد"
+  },
+  "language": "ar",
+  "level": 2,
+  "invoices": [
+    {
+      "number": "KCS-INV-26077",
+      "issueDate": "15 أغسطس 2026",
+      "dueDate": "29 سبتمبر 2026",
+      "daysOverdue": 28,
+      "balance": "AED 2,050.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 2,050.00",
+  "statementAttached": false,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

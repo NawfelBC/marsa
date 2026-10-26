@@ -1,0 +1,43 @@
+{
+  "question": "How long should I plan for Batha clearance?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-hazardous-ksa#0",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Hazardous cargo to Saudi Arabia\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#1",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Documents\nEvery dangerous goods (DG) shipment to Saudi Arabia needs the shipper's DG declaration, the safety data sheet (MSDS) not older than 3 years, and the UN number and class on the commercial invoice and packing list."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#2",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Timing\nSend the DG declaration to the carrier at least 72 hours before the vessel cut-off. Road shipments through Batha need the DG approval number on the truck manifest."
+    },
+    {
+      "chunkId": "sop-hazardous-ksa#3",
+      "sourceTitle": "Hazardous cargo to Saudi Arabia",
+      "text": "Not accepted\nWe do not book class 1 (explosives) or class 7 (radioactive) cargo. Lithium batteries (UN3480, UN3481) are accepted by sea only when packed to the carrier's instructions; by air they go to a person for review."
+    },
+    {
+      "chunkId": "sop-batha#0",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Batha border crossing checklist\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nRoad shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the UAE side)."
+    },
+    {
+      "chunkId": "sop-batha#1",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Before the truck leaves\n- Commercial invoice and packing list in Arabic or bilingual, stamped by the shipper.\n- Certificate of origin (GCC origin for duty exemption).\n- Saudi customs broker appointed and the FASAH declaration filed."
+    },
+    {
+      "chunkId": "sop-batha#2",
+      "sourceTitle": "Batha border crossing checklist",
+      "text": "Timing\nPlan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier; bill it to the customer as WAITING."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

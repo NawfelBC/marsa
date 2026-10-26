@@ -1,0 +1,24 @@
+{
+  "sheets": [
+    {
+      "name": "Sea FCL",
+      "rows": [
+        ["Al Fajr Building Materials — Sea freight tender 2027", "", "", "", "", "", "", ""],
+        [
+          "Lane No",
+          "POL",
+          "POD",
+          "Container",
+          "Annual Volume (TEU)",
+          "Rate USD/container",
+          "Transit time (days)",
+          "Remarks"
+        ],
+        ["1", "Shanghai", "Jebel Ali", "40'HC", "120", "", "", "Ceramic tiles"],
+        ["2", "Ningbo", "Jebel Ali", "20'GP", "80", "", "", ""],
+        ["3", "Qingdao", "Khalifa Port", "40'HC", "40", "", "", "Sanitary ware"]
+      ]
+    }
+  ],
+  "customerName": "Al Fajr Building Materials"
+}

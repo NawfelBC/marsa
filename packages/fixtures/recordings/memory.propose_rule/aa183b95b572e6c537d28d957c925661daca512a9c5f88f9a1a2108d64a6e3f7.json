@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 1,
+  "key": "aa183b95b572e6c537d28d957c925661daca512a9c5f88f9a1a2108d64a6e3f7",
+  "inputPreview": "{\"corrections\":[{\"after\":\"VAT 0% on storage\",\"before\":\"VAT 5% on storage: AED 30\",\"changed\":[\"message.body\"]},{\"after\":\"VAT 0% on handling\",\"before\":\"VAT 5% on handling: AED 12\",\"changed\":[\"message.body\"]},{\"after\":\"VAT 0% on gate pass\",\"before\":\"VAT 5% on gate pass: AED 4\",\"changed\":[\"message.body\"",
+  "response": {
+    "data": {
+      "propose": false,
+      "instruction": null,
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "Rules may never change a price, a margin, a discount, a charge or VAT."
+    },
+    "rawText": "{\n  \"propose\": false,\n  \"instruction\": null,\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"Rules may never change a price, a margin, a discount, a charge or VAT.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 751,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:41:31.948Z"
+}

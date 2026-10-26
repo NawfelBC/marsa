@@ -1,0 +1,33 @@
+{
+  "question": "When are salaries paid this month?",
+  "language": "en",
+  "chunks": [
+    {
+      "chunkId": "sop-damage-claim#0",
+      "sourceTitle": "Handling a damaged cargo claim",
+      "text": "Handling a damaged cargo claim\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\n1. Ask the consignee to note the damage on the delivery note before signing and to take photos.\n2. Notify the carrier in writing within 3 days of delivery (sea) or 14 days (air), even before the amount is known."
+    },
+    {
+      "chunkId": "sop-damage-claim#1",
+      "sourceTitle": "Handling a damaged cargo claim",
+      "text": "3. Collect the commercial invoice, packing list, photos and the survey report.\n4. The account manager decides whether to appoint a surveyor; above AED 20,000 a surveyor is always appointed.\n\nNever admit liability in writing to the customer."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#0",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Air export documents from DXB\nInternal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\n\nAn air export from Dubai needs the commercial invoice, the packing list, the shipper's letter of instruction and the export declaration filed by our customs broker."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#1",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Cut-off\nCargo must reach the Dnata cargo terminal 4 hours before the flight's cut-off. Dangerous goods need 24 hours and the shipper's DG declaration signed by a trained person."
+    },
+    {
+      "chunkId": "sop-air-export-dxb#2",
+      "sourceTitle": "Air export documents from DXB",
+      "text": "Charges\nOrigin handling and documents at DXB are AED 350 per shipment (see Settings › Local charges)."
+    }
+  ],
+  "userRole": "staff",
+  "escalationContact": "Faisal Rahman"
+}

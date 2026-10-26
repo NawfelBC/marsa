@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "c13561037d9bcff119865795edfbb73f0d692d5007b5172d002d4eac449c1f4a",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-legalised-co#0\",\"sourceTitle\":\"Legalised certificate of origin: which customers need it\",\"text\":\"Legalised certificate of origin Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-legalised-co#1\",\"sourc",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "A legalised certificate of origin is always needed for customers flagged \"requires legalised documents\" in Marsa, specifically Oasis Medical Supplies and Emirates Medical Devices.",
+      "citations": ["sop-legalised-co#1"],
+      "followUpQuestion": "How long does it take to obtain a legalised certificate of origin?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"A legalised certificate of origin is always needed for customers flagged \\\"requires legalised documents\\\" in Marsa, specifically Oasis Medical Supplies and Emirates Medical Devices.\",\"citations\":[\"sop-legalised-co#1\"],\"followUpQuestion\":\"How long does it take to obtain a legalised certificate of origin?\"}"
+  },
+  "usage": {
+    "inputTokens": 970,
+    "outputTokens": 70,
+    "thinkingTokens": 239
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:27.628Z"
+}

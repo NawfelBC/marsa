@@ -1,0 +1,19 @@
+{
+  "slug": "mixed-currency",
+  "customer": {
+    "name": "Palm Furniture Gallery",
+    "contactName": "Rania Aziz",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Palm Furniture FCL tender",
+    "laneCount": 22,
+    "pricedCount": 18,
+    "gapCount": 4,
+    "validUntil": "31 January 2027",
+    "currency": null
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

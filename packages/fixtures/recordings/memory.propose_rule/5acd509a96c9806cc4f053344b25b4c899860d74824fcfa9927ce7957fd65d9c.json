@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 2,
+  "key": "5acd509a96c9806cc4f053344b25b4c899860d74824fcfa9927ce7957fd65d9c",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Dear Mr. Hassan,\\nPlease find our quote.\",\"before\":\"Dear Hassan,\\nPlease find our quote.\",\"changed\":[\"message.body\"]},{\"after\":\"Dear Mr. Hassan, thank you for your request.\",\"before\":\"Hello Hassan, thank you for your request.\",\"changed\":[\"message.body\"]},{\"after\":\"Dear Mr. ",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Address Al Majid Trading as Dear Mr. Hassan",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": null
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Address Al Majid Trading as Dear Mr. Hassan\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 819,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:42:20.712Z"
+}

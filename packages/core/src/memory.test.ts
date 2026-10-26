@@ -77,6 +77,9 @@ describe('rules never set prices', () => {
     ['Add AED 350 origin handling', false],
     ['Always charge VAT on storage', false],
     ['Reply to Al Fajr in Arabic', true],
+    ['Add 1–2 days for Batha border clearance to all road freight quotes.', true],
+    ['Add 350 to every quote', false],
+    ['Add plus 1 to 2 days for Batha border clearance to every quote mentioning road transit.', true],
   ])('%s → %s', (instruction, allowed) => {
     expect(ruleAllowed(instruction)).toBe(allowed);
   });

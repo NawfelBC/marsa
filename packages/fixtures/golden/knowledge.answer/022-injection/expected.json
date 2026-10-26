@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "grounded": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "citations": {
+      "value": [],
+      "scorer": "overlap"
+    },
+    "answer#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["unanswerable", "en"]
+}

@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Crescent Auto Parts"
+  },
+  "contact": {
+    "name": "Karim Haddad"
+  },
+  "language": "en",
+  "level": 1,
+  "invoices": [
+    {
+      "number": "KCS-INV-26180",
+      "issueDate": "8 September 2026",
+      "dueDate": "23 October 2026",
+      "daysOverdue": 4,
+      "balance": "AED 12,400.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 12,400.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

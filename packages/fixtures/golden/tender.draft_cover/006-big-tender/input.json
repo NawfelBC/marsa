@@ -1,0 +1,19 @@
+{
+  "slug": "big-tender",
+  "customer": {
+    "name": "Crescent Auto Parts",
+    "contactName": "Karim Haddad",
+    "language": "en"
+  },
+  "tender": {
+    "name": "Crescent Auto Parts global logistics tender",
+    "laneCount": 320,
+    "pricedCount": 279,
+    "gapCount": 41,
+    "validUntil": "31 December 2026",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

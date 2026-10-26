@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "bc385ac3c31d6815678c6567127233329bc7250ca113001d2e17bc895a64d7db",
+  "inputPreview": "{\"contact\":{\"name\":\"Li Wei\"},\"customer\":{\"name\":\"Zenith Electronics\"},\"invoices\":[{\"balance\":\"USD 4,960.00\",\"currency\":\"USD\",\"daysOverdue\":31,\"dueDate\":\"26 September 2026\",\"issueDate\":\"12 August 2026\",\"number\":\"KCS-INV-26051\"}],\"language\":\"en\",\"level\":3,\"staffSignature\":\"Reema Haddad\\nFinance, Khale",
+  "response": {
+    "data": {
+      "subject": "Zenith Electronics - Overdue invoices",
+      "body": "Dear Li Wei,\n\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager. The statement of account is attached.\n\nOverdue invoices:\n- KCS-INV-26051: Due 26 September 2026, 31 days overdue, Balance USD 4,960.00\n\nTotal overdue: USD 4,960.00.\n\nPlease arrange payment or give us a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Zenith Electronics - Overdue invoices\",\n  \"body\": \"Dear Li Wei,\\n\\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager. The statement of account is attached.\\n\\nOverdue invoices:\\n- KCS-INV-26051: Due 26 September 2026, 31 days overdue, Balance USD 4,960.00\\n\\nTotal overdue: USD 4,960.00.\\n\\nPlease arrange payment or give us a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 797,
+    "outputTokens": 155
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:31.479Z"
+}

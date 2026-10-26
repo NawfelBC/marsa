@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "795de72b6555ecebbad52c07bd1f597ae07321e23f8d54933b8d0ac33501c24f",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"Does Oasis need legalised papers?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "legalised papers certificate of origin attestation requirements Oasis Medical Supplies",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "org-oasis",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"legalised papers certificate of origin attestation requirements Oasis Medical Supplies\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"org-oasis\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 726,
+    "outputTokens": 49
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:43:03.674Z"
+}

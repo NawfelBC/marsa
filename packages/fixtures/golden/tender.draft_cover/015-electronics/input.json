@@ -1,0 +1,19 @@
+{
+  "slug": "electronics",
+  "customer": {
+    "name": "Delta Home Appliances",
+    "contactName": null,
+    "language": "en"
+  },
+  "tender": {
+    "name": "Delta Home Appliances 2027 RFQ",
+    "laneCount": 90,
+    "pricedCount": 75,
+    "gapCount": 15,
+    "validUntil": "31 March 2027",
+    "currency": "USD"
+  },
+  "assumptions": ["Rates subject to space and equipment availability"],
+  "exclusions": ["Duties and taxes", "Insurance"],
+  "signature": "Faisal Rahman\nKhaleej Cargo Services"
+}

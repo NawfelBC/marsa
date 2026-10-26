@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "9c8596e44575ef73549d78559815e3ac8bf464351fc212354cbdc18ba83eec6b",
+  "inputPreview": "{\"contact\":{\"name\":null},\"customer\":{\"name\":\"Sahara Electronics\"},\"invoices\":[{\"balance\":\"AED 8,950.00\",\"currency\":\"AED\",\"daysOverdue\":2,\"dueDate\":\"25 October 2026\",\"issueDate\":\"10 September 2026\",\"number\":\"KCS-INV-26201\"},{\"balance\":\"AED 3,200.00\",\"currency\":\"AED\",\"daysOverdue\":11,\"dueDate\":\"16 Oct",
+  "response": {
+    "data": {
+      "subject": "Sahara Electronics - overdue invoices",
+      "body": "Dear Accounts Team,\n\nI hope this email finds you well. This is a polite note that these invoices seem to have slipped through:\n\n- Invoice KCS-INV-26201, due date 25 October 2026, 2 days overdue, balance AED 8,950.00\n- Invoice KCS-INV-26188, due date 16 October 2026, 11 days overdue, balance AED 3,200.00\n\nTotal overdue: AED 12,150.00\n\nThe statement of account is attached.\n\nPlease arrange payment or let us know if something is unclear.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": "Contact name is missing."
+    },
+    "rawText": "{\n  \"subject\": \"Sahara Electronics - overdue invoices\",\n  \"body\": \"Dear Accounts Team,\\n\\nI hope this email finds you well. This is a polite note that these invoices seem to have slipped through:\\n\\n- Invoice KCS-INV-26201, due date 25 October 2026, 2 days overdue, balance AED 8,950.00\\n- Invoice KCS-INV-26188, due date 16 October 2026, 11 days overdue, balance AED 3,200.00\\n\\nTotal overdue: AED 12,150.00\\n\\nThe statement of account is attached.\\n\\nPlease arrange payment or let us know if something is unclear.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": \"Contact name is missing.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 883,
+    "outputTokens": 209
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:25.813Z"
+}

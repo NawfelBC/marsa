@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 1,
+  "key": "89aab4f543dac660fa77719a2fdc0d7a7f515ac04f2e25300d189b64019cf4ed",
+  "inputPreview": "{\"corrections\":[{\"after\":\"شحنتكم في الطريق.\",\"before\":\"Your shipment is in transit.\",\"changed\":[\"message.body\",\"message.language\"]},{\"after\":\"تم إصدار إذن التسليم.\",\"before\":\"The DO has been issued.\",\"changed\":[\"message.body\",\"message.language\"]},{\"after\":\"سنوافيكم بالتحديث غداً.\",\"before\":\"We will ",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Reply to Al Fajr Building Materials in Arabic.",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "All corrections changed the message language from English to Arabic."
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Reply to Al Fajr Building Materials in Arabic.\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"All corrections changed the message language from English to Arabic.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 758,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:41:23.496Z"
+}

@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "propose": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "instruction#facts": {
+      "value": ["all-in"],
+      "scorer": "contains"
+    }
+  },
+  "tags": ["propose"]
+}

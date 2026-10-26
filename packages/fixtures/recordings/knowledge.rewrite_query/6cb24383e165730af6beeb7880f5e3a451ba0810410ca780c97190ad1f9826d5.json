@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "6cb24383e165730af6beeb7880f5e3a451ba0810410ca780c97190ad1f9826d5",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"Who signs quotes for Al Majid?\",\"recentQuestions\":[]}",
+  "response": {
+    "data": {
+      "searchQuery": "quote signing authority Al Majid Trading",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "org-al-majid",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"quote signing authority Al Majid Trading\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"org-al-majid\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 636,
+    "outputTokens": 46
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:04.476Z"
+}

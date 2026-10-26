@@ -76,12 +76,21 @@ export const groupKey = (c: Pick<Correction, 'crewRoleKey' | 'promptKey' | 'orga
 
 const MONEY_ACTION =
   /\b(discount|increase|reduce|lower|raise|add|charge|waive|markup|mark-up|margin|round)\b/i;
-const MONEY_THING = /\b(aed|usd|eur|price|prices|rate|rates|cost|costs|fee|fees|vat|tax|percent)\b|%|\d/i;
+// A time or a count ('1–2 days', 'by Thursday') is not money: only amounts, rates and taxes are.
+const MONEY_THING = /\b(aed|usd|eur|sar|price|prices|rate|rates|cost|costs|fee|fees|vat|tax|percent)\b|%/i;
 
 /**
  * A proposed rule that would change prices, margins or VAT is refused (06 §10 memory.propose_rule): those
  * are settings. Wording, order, greetings and signatures pass ("Write 'all-in' next to every price").
  */
 export function ruleAllowed(instruction: string): boolean {
-  return !(MONEY_ACTION.test(instruction) && MONEY_THING.test(instruction));
+  // Numbers in a sentence about time or weight ("1 to 2 days", "by 14:00") are not money; a bare
+  // number next to a money action anywhere else is ("Add 350 to every quote").
+  const aboutTime = /\b(days?|hours?|weeks?|minutes?|kg|tonnes?|cbm|pallets?|am|pm)\b|\d{1,2}:\d{2}/i.test(
+    instruction,
+  );
+  return !(
+    MONEY_ACTION.test(instruction) &&
+    (MONEY_THING.test(instruction) || (!aboutTime && /\d/.test(instruction)))
+  );
 }

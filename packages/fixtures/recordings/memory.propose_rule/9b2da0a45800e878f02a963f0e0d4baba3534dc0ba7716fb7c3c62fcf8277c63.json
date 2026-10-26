@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 3,
+  "key": "9b2da0a45800e878f02a963f0e0d4baba3534dc0ba7716fb7c3c62fcf8277c63",
+  "inputPreview": "{\"corrections\":[{\"after\":\"شحنتكم في الطريق.\",\"before\":\"Your shipment is in transit.\",\"changed\":[\"message.body\",\"message.language\"]},{\"after\":\"تم إصدار إذن التسليم.\",\"before\":\"The DO has been issued.\",\"changed\":[\"message.body\",\"message.language\"]},{\"after\":\"سنوافيكم بالتحديث غداً.\",\"before\":\"We will ",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Write messages in Arabic for Al Fajr Building Materials",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": null
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Write messages in Arabic for Al Fajr Building Materials\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 74
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:44:33.629Z"
+}

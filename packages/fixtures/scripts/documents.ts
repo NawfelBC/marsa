@@ -32,6 +32,7 @@ import {
   type SupplierInvoiceDoc,
 } from '../src/documents/invoices';
 import { renderHtml } from '../src/documents/templates';
+import { KNOWLEDGE_SOURCES } from '../src/demo/knowledge';
 
 // `pnpm fixtures:documents`: renders the synthetic shipping documents (09-demo §2) to PDF with Chromium,
 // makes the degraded scans with pdftoppm and sharp, and writes the golden cases for
@@ -117,6 +118,34 @@ async function degrade(
     rmSync(dir, { recursive: true, force: true });
   }
 }
+
+/** A procedure page as plain printed text (headings, lists, paragraphs), for the OCR scans. */
+function procedureHtml(text: string, rtl = false): string {
+  const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const body = text
+    .split('\n')
+    .map((line) =>
+      line.startsWith('## ')
+        ? `<h2>${esc(line.slice(3))}</h2>`
+        : line.startsWith('# ')
+          ? `<h1>${esc(line.slice(2))}</h1>`
+          : line.startsWith('- ')
+            ? `<li>${esc(line.slice(2))}</li>`
+            : line.trim()
+              ? `<p>${esc(line)}</p>`
+              : '',
+    )
+    .join('');
+  return `<html dir="${rtl ? 'rtl' : 'ltr'}"><body style="font-family: Arial, sans-serif; font-size: 15px; padding: 48px 56px; line-height: 1.5"><div style="font-size: 11px; color: #555">Khaleej Cargo Services · Operations manual</div>${body}</body></html>`;
+}
+
+const ARABIC_PROCEDURE = `# إجراءات استلام الشحنات المبردة
+## قبل الوصول
+يجب طلب سجل درجة الحرارة من الخط الملاحي قبل وصول السفينة بيومين.
+## عند التفريغ
+تُنقل الحاوية إلى ساحة التبريد خلال 4 ساعات من التفريغ.
+## المسؤول
+يتابع قسم العمليات كل شحنة مبردة حتى التسليم للعميل.`;
 
 async function main() {
   const browser = await chromium.launch();
@@ -265,6 +294,69 @@ async function main() {
       for (const p of await out.copyPages(src, src.getPageIndices())) out.addPage(p);
     }
     writeFileSync(merged, await out.save({ useObjectStreams: false }));
+  }
+
+  // document.ocr_text: scanned procedure pages with no text layer (Knowledge Officer ingestion).
+  const scan = async (html: string, mode: 'skew' | 'noise' | 'rotate90' = 'skew') => {
+    await page.setContent(html, { waitUntil: 'load' });
+    const pdf: Uint8Array = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: { top: '0', bottom: '0' },
+    });
+    return degrade(pdf, mode);
+  };
+  const source = (key: string) => KNOWLEDGE_SOURCES.find((k) => k.key === key)!.text;
+  const ocr: Array<{ id: string; pages: () => Promise<Uint8Array[]>; facts: string[]; language: string }> = [
+    {
+      id: 'hazardous-ksa',
+      pages: async () => [await scan(procedureHtml(source('sop-hazardous-ksa')))],
+      facts: ['72 hours', 'MSDS'],
+      language: 'en',
+    },
+    {
+      id: 'reefer-noisy',
+      pages: async () => [await scan(procedureHtml(source('sop-reefer-pti')), 'noise')],
+      facts: ['-18', '48 hours'],
+      language: 'en',
+    },
+    {
+      id: 'arabic-reefer',
+      pages: async () => [await scan(procedureHtml(ARABIC_PROCEDURE, true))],
+      facts: ['درجة الحرارة', '4'],
+      // The page header is in English: an Arabic page with one English line is mixed.
+      language: 'mixed',
+    },
+    {
+      id: 'two-pages',
+      pages: async () => [
+        await scan(procedureHtml(source('sop-batha'))),
+        await scan(procedureHtml(source('sop-do-release'))),
+      ],
+      facts: ['Batha', 'free time'],
+      language: 'en',
+    },
+  ];
+  for (const [i, c] of ocr.entries()) {
+    const dir = join(GOLDEN, 'document.ocr_text', `${String(i + 1).padStart(3, '0')}-${c.id}`);
+    const pdf = await keep(dir, async () => {
+      const merged = await PDFDocument.create();
+      for (const one of await c.pages()) {
+        const src = await PDFDocument.load(one);
+        for (const p of await merged.copyPages(src, src.getPageIndices())) merged.addPage(p);
+      }
+      return merged.save({ useObjectStreams: false });
+    });
+    const pages = await pageCount(pdf);
+    await write(join(dir, 'input.json'), { filename: `${c.id}.pdf`, fromPage: 1, toPage: pages });
+    await write(join(dir, 'expected.json'), {
+      fields: {
+        'pages#facts': { value: c.facts, scorer: 'contains', critical: true },
+        'pages.0.language': { value: c.language, scorer: 'exact', critical: true },
+      },
+      tags: [c.language, pages > 1 ? 'multi_page' : 'single_page'],
+    });
+    written++;
   }
 
   await browser.close();

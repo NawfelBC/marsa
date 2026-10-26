@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 1,
+  "key": "3678886190668f0cf772729af065c3e4690646e4f5fa67af18658b04083ea9ac",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"Al Majid Trading\"},{\"name\":\"Al Noor Trading LLC\"},{\"name\":\"Oasis Medical Supplies\"},{\"name\":\"Horizon Foods\"},{\"name\":\"Al Fajr Building Materials\"},{\"name\":\"Zenith Electronics\"}],\"language\":\"en\",\"question\":\"and for road shipments?\",\"recentQuestions\":[\"What documents do I n",
+  "response": {
+    "data": {
+      "searchQuery": "dangerous goods road shipments documents required Saudi Arabia",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": "Resolved 'it' using the recent question about DG cargo going to Saudi and added road shipments context."
+    },
+    "rawText": "{\n  \"searchQuery\": \"dangerous goods road shipments documents required Saudi Arabia\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": \"Resolved 'it' using the recent question about DG cargo going to Saudi and added road shipments context.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 652,
+    "outputTokens": 62
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:39:03.403Z"
+}

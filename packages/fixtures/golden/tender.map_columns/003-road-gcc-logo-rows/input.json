@@ -1,0 +1,24 @@
+{
+  "sheets": [
+    {
+      "name": "Road",
+      "rows": [
+        ["ABS Logistics Procurement", "", "", "", "", "", ""],
+        ["", "", "", "", "", "", ""],
+        [
+          "From (City)",
+          "To (City)",
+          "Truck type",
+          "Trips per month",
+          "Price per trip (AED)",
+          "Validity",
+          "Notes"
+        ],
+        ["Jebel Ali", "Riyadh", "Flatbed 40ft", "12", "", "", "Batha crossing"],
+        ["Jebel Ali", "Muscat", "Curtain side", "6", "", "", ""],
+        ["Abu Dhabi", "Dammam", "Flatbed 40ft", "8", "", "", ""]
+      ]
+    }
+  ],
+  "customerName": "Arabian Building Supplies"
+}

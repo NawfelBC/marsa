@@ -1,0 +1,23 @@
+{
+  "customer": {
+    "name": "Delta Home Appliances"
+  },
+  "contact": {
+    "name": "Zainab Qureshi"
+  },
+  "language": "en",
+  "level": 3,
+  "invoices": [
+    {
+      "number": "KCS-INV-26033",
+      "issueDate": "5 August 2026",
+      "dueDate": "19 September 2026",
+      "daysOverdue": 38,
+      "balance": "AED 18,640.00",
+      "currency": "AED"
+    }
+  ],
+  "totalOverdue": "AED 18,640.00",
+  "statementAttached": true,
+  "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services"
+}

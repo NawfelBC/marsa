@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "b1a64d9d71a9bf2654c4f2b7e64a368f95930ca8d31a6ce230f93d3779e165c1",
+  "inputPreview": "{\"contact\":{\"name\":\"Rania Aziz\"},\"customer\":{\"name\":\"Palm Furniture Gallery\"},\"invoices\":[{\"balance\":\"AED 21,600.00\",\"currency\":\"AED\",\"daysOverdue\":13,\"dueDate\":\"14 October 2026\",\"issueDate\":\"15 August 2026\",\"number\":\"KCS-INV-26105\"},{\"balance\":\"AED 5,450.00\",\"currency\":\"AED\",\"daysOverdue\":8,\"dueDat",
+  "response": {
+    "data": {
+      "subject": "Palm Furniture Gallery - Overdue Invoices",
+      "body": "Dear Rania Aziz,\n\nI am writing regarding your account with us. We note that the following invoices are now well overdue:\n\n- Invoice KCS-INV-26105, Due: 14 October 2026, Days Overdue: 13, Balance: AED 21,600.00\n- Invoice KCS-INV-26112, Due: 19 October 2026, Days Overdue: 8, Balance: AED 5,450.00\n- Invoice KCS-INV-26140, Due: 24 October 2026, Days Overdue: 3, Balance: AED 2,980.00\n\nTotal Overdue: AED 30,030.00\n\nThe statement of account is attached.\n\nPlease arrange for payment or provide a payment date this week.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Palm Furniture Gallery - Overdue Invoices\",\n  \"body\": \"Dear Rania Aziz,\\n\\nI am writing regarding your account with us. We note that the following invoices are now well overdue:\\n\\n- Invoice KCS-INV-26105, Due: 14 October 2026, Days Overdue: 13, Balance: AED 21,600.00\\n- Invoice KCS-INV-26112, Due: 19 October 2026, Days Overdue: 8, Balance: AED 5,450.00\\n- Invoice KCS-INV-26140, Due: 24 October 2026, Days Overdue: 3, Balance: AED 2,980.00\\n\\nTotal Overdue: AED 30,030.00\\n\\nThe statement of account is attached.\\n\\nPlease arrange for payment or provide a payment date this week.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 978,
+    "outputTokens": 259
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:27.420Z"
+}

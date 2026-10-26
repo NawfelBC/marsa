@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "b69b45d5cb9ca7baa1241ad0a6b76d089021528a8636ef9d1c8e1868f8b54937",
+  "inputPreview": "{\"assumptions\":[\"Dangerous goods (class 3) accepted with MSDS\"],\"customer\":{\"contactName\":\"Layla Ibrahim\",\"language\":\"en\",\"name\":\"Corniche Cosmetics\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKhaleej Cargo Services\",\"tender\":{\"currency\":\"USD\",\"gapCount\":1,\"laneCount\"",
+  "response": {
+    "data": {
+      "subject": "Corniche Almaty air lanes - Our Offer",
+      "body": "Dear Layla Ibrahim,\n\nThank you for the invitation to tender for Corniche Almaty air lanes.\n\nPlease find attached our completed tender file. We have priced 5 out of 6 lanes. The remaining lane is being checked with our partners and will follow shortly.\n\nOur proposal is valid until 15 December 2026.\n\nAssumptions:\n- Dangerous goods (class 3) accepted with MSDS\n\nExclusions:\n- Duties and taxes\n- Insurance\n\nWe would be pleased to arrange a call to walk through the file together.\n\nFaisal Rahman\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Corniche Almaty air lanes - Our Offer\",\n  \"body\": \"Dear Layla Ibrahim,\\n\\nThank you for the invitation to tender for Corniche Almaty air lanes.\\n\\nPlease find attached our completed tender file. We have priced 5 out of 6 lanes. The remaining lane is being checked with our partners and will follow shortly.\\n\\nOur proposal is valid until 15 December 2026.\\n\\nAssumptions:\\n- Dangerous goods (class 3) accepted with MSDS\\n\\nExclusions:\\n- Duties and taxes\\n- Insurance\\n\\nWe would be pleased to arrange a call to walk through the file together.\\n\\nFaisal Rahman\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 646,
+    "outputTokens": 175,
+    "thinkingTokens": 589
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:38:03.646Z"
+}

@@ -1,0 +1,26 @@
+{
+  "promptKey": "memory.propose_rule",
+  "promptVersion": 1,
+  "key": "d877829e322f70f044fed5ccf41966d038d0a4f7ad26c2fba85203a7a0d3417c",
+  "inputPreview": "{\"corrections\":[{\"after\":\"Road freight Jebel Ali to Riyadh, 3 days, plus 1–2 days for Batha border clearance.\",\"before\":\"Road freight Jebel Ali to Riyadh, 3 days.\",\"changed\":[\"message.body\"]},{\"after\":\"Truck to Dammam, transit 2 days, plus 1–2 days for Batha border clearance.\",\"before\":\"Truck to Dam",
+  "response": {
+    "data": {
+      "propose": true,
+      "instruction": "Add border clearance details for road freight involving the Batha border.",
+      "scope": {
+        "organizationId": null,
+        "lane": null,
+        "docType": null
+      },
+      "evidenceCount": 3,
+      "notes": "All corrections add the same note about Batha border clearance for road transport."
+    },
+    "rawText": "{\n  \"propose\": true,\n  \"instruction\": \"Add border clearance details for road freight involving the Batha border.\",\n  \"scope\": {\n    \"organizationId\": null,\n    \"lane\": null,\n    \"docType\": null\n  },\n  \"evidenceCount\": 3,\n  \"notes\": \"All corrections add the same note about Batha border clearance for road transport.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 793,
+    "outputTokens": 91
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:41:29.695Z"
+}
