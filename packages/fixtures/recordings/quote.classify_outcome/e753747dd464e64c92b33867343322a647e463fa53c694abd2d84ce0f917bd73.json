@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "e753747dd464e64c92b33867343322a647e463fa53c694abd2d84ce0f917bd73",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-5101\",\"options\":[{\"label\":\"Option A · direct, 3 days\",\"sellTotal\":\"AED 6,100\"},{\"label\":\"Option B · via Dammam, 4 days\",\"sellTotal\":\"AED 5,750\"}],\"validUntil\":\"Friday 30 October\"},\"reply\":{\"bodyText\":\"Hello, thank you. Please go ahead with option B via Dammam. P",
+  "response": {
+    "data": {
+      "outcome": "won",
+      "chosenOptionLabel": "Option B · via Dammam, 4 days",
+      "lostReason": null,
+      "reasonQuote": "Please go ahead with option B via Dammam.",
+      "confidence": 0.99,
+      "notes": "Customer requested pickup on Thursday."
+    },
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option B · via Dammam, 4 days\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"Please go ahead with option B via Dammam.\",\n  \"confidence\": 0.99,\n  \"notes\": \"Customer requested pickup on Thursday.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 903,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:37:58.875Z"
+}

@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "8a63faa23be60fffdfb0b94dea452c735590414004b34cf2d3548124e666fa99",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-5102\",\"options\":[{\"label\":\"Option A · direct, 3 days\",\"sellTotal\":\"AED 6,100\"},{\"label\":\"Option B · via Dammam, 4 days\",\"sellTotal\":\"AED 5,750\"}],\"validUntil\":\"Friday 30 October\"},\"reply\":{\"bodyText\":\"Can you do better on the price? Our budget is lower this mont",
+  "response": {
+    "data": {
+      "outcome": "needs_revision",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": "Can you do better on the price?",
+      "confidence": 0.95,
+      "notes": "Customer states their budget is lower this month and asks for a better price."
+    },
+    "rawText": "{\n  \"outcome\": \"needs_revision\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": \"Can you do better on the price?\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer states their budget is lower this month and asks for a better price.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 897,
+    "outputTokens": 77
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:37:59.798Z"
+}

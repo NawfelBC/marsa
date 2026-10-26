@@ -167,6 +167,32 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'shipment_controller',
   },
+  // 02 §3.8: follow-ups for sent quotes nobody answered and expiry, every tenant hourly from 09:00 local.
+  'quotes.followup_scan': {
+    retryLimit: 2,
+    retryDelay: 60,
+    expireInSeconds: 900,
+    cron: '5 * * * *',
+    quiet: true,
+    crewRoleKey: 'sales_coordinator',
+  },
+  // A customer's answer to a quote, from the Operations Coordinator.
+  'quotes.reply_received': {
+    retryLimit: 4,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'sales_coordinator',
+  },
+  // Customers gone quiet: drafted on Mondays (D8), checked hourly so a missed hour catches up.
+  'customers.dormant_scan': {
+    retryLimit: 2,
+    retryDelay: 300,
+    expireInSeconds: 1800,
+    cron: '35 * * * *',
+    quiet: true,
+    crewRoleKey: 'sales_coordinator',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

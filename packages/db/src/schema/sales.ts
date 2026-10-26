@@ -235,6 +235,20 @@ export const quotes = pgTable(
     shipmentId: uuid().references((): AnyPgColumn => shipments.id),
     followupCount: integer().notNull().default(0),
     lastFollowupAt: ts(),
+    /** "We'll come back to you next week": no follow-up before this instant (02 §3.8). */
+    followupSnoozedUntil: ts(),
+    /**
+     * An outcome the Sales Coordinator read in the customer's reply but was not sure enough to record
+     * (below 0.85): shown on the quote for a person to confirm.
+     */
+    suggestedOutcome: jsonb().$type<{
+      outcome: 'won' | 'lost';
+      optionIndex: number | null;
+      reason: string | null;
+      quote: string | null;
+      messageId: string;
+      at: string;
+    }>(),
     parentQuoteId: uuid().references((): AnyPgColumn => quotes.id),
     sourceChannel: text().$type<QuoteSourceChannel>().notNull().default('email'),
     handedToPersonReason: text(),

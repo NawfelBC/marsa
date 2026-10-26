@@ -1,4 +1,5 @@
 export * from './approvals';
+export * from './checkins';
 export * from './communication';
 export * from './documents';
 export * from './finance';

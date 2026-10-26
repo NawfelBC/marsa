@@ -127,6 +127,13 @@
       "when": 1792964936228,
       "tag": "0017_whatsapp_confirmations",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1792978256584,
+      "tag": "0018_sales_coordinator",
+      "breakpoints": true
     }
   ]
 }

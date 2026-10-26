@@ -64,7 +64,8 @@ export const PAYLOAD_SCHEMAS = {
     alsoRequirementIds: z.array(uuid).max(20).default([]),
     message: MessageDraft,
   }),
-  send_followup: z.strictObject({ quoteId: uuid, message: MessageDraft }),
+  /** A quote's follow-up, or a check-in with a quiet customer (no quote, 09 §1.4). */
+  send_followup: z.strictObject({ quoteId: uuid.nullable().default(null), message: MessageDraft }),
   send_payment_reminder: z.strictObject({
     customerId: uuid,
     invoiceIds: z.array(uuid).min(1),
