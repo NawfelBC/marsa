@@ -81,6 +81,9 @@ test.describe('Performance budgets (10-testing §6.1)', () => {
     test.skip(info.project.name !== 'mobile', 'the phone viewport');
     await signedIn(page, DEMO.faisal, '/app');
     const cdp = await context.newCDPSession(page);
+    // Throttling applies only with the network domain on, and a cold cache is the honest first visit.
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
     // Lighthouse's "Fast 3G": 562.5 ms round trip, 1.6 Mbit/s down, 750 kbit/s up.
     await cdp.send('Network.emulateNetworkConditions', {
       offline: false,
