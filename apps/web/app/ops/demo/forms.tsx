@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input, Label, Select } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Input, Label, Select } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import {
   backToGrowthAction,
@@ -84,9 +84,15 @@ export function ResetDemo() {
         </div>
       ) : null}
       <div className="m-cluster" style={{ gap: 10 }}>
-        <Button type="submit" variant="primary" loading={pending}>
+        <ConfirmButton
+          variant="primary"
+          loading={pending}
+          title="Reset the demo tenant?"
+          description="Everything in the demo tenant is wiped and seeded again, including approvals, edits and the outbox."
+          confirmLabel="Reset"
+        >
           Reset to canonical state
-        </Button>
+        </ConfirmButton>
         {pending ? (
           <span className="m-meta" role="status">
             Wiping and loading the demo, then checking the canonical values…
@@ -226,9 +232,14 @@ export function AdvanceTime({ tenantId }: { tenantId: string }) {
           ]}
         />
       </Label>
-      <Button type="submit" variant="secondary" loading={pending}>
+      <ConfirmButton
+        variant="secondary"
+        loading={pending}
+        title="Advance the demo clock?"
+        description="The clock jumps forward and the follow-up, document and overdue scans run on the new time. Only a reset takes it back."
+      >
         Advance time
-      </Button>
+      </ConfirmButton>
       <Outcome state={state} pending={pending} />
     </form>
   );

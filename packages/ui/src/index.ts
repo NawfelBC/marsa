@@ -1,6 +1,7 @@
 export * from './app-frame';
 export * from './brand';
 export * from './button';
+export * from './confirm';
 export * from './cx';
 export * from './data';
 export * from './dialog';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Send } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Send } from '@marsa/ui';
 import { Mic } from 'lucide-react';
 import { CopyButton } from '../../_components/copy-button';
 import { useActionState, useEffect, useRef } from 'react';
@@ -139,9 +139,15 @@ export function RevokeKioskLinks({ tenantId }: { tenantId: string }) {
           Kiosk links revoked.
         </span>
       ) : null}
-      <Button type="submit" variant="ghost" loading={pending}>
+      <ConfirmButton
+        variant="ghost"
+        loading={pending}
+        title="Revoke every kiosk link?"
+        description="Phones opened on a kiosk link lose access now. Make a new link for the next demo."
+        confirmLabel="Revoke"
+      >
         Revoke kiosk links
-      </Button>
+      </ConfirmButton>
     </form>
   );
 }

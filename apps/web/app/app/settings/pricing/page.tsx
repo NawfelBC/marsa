@@ -1,7 +1,7 @@
 import { formatMoney } from '@marsa/core/format';
 import { canEditSettings } from '@marsa/core/roles';
 import { organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, EmptyState } from '@marsa/ui';
+import { Card, CardHeader, EmptyState, ConfirmButton } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
@@ -113,14 +113,15 @@ export default async function PricingSettingsPage({
                           <form action={deleteMarginRuleAction}>
                             <input type="hidden" name="id" value={r.id} />
                             {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
-                            <Button
-                              type="submit"
+                            <ConfirmButton
                               variant="ghost"
                               size="sm"
                               aria-label={`Delete the rule for ${target(r)}`}
+                              title={`Delete the margin rule for ${target(r)}?`}
+                              description="New quotes no longer use it. Quotes already sent are not changed. This cannot be undone."
                             >
                               Delete
-                            </Button>
+                            </ConfirmButton>
                           </form>
                         </span>
                       ) : null}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input, Label, Select } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Input, Label, Select } from '@marsa/ui';
 import { useActionState } from 'react';
 import { LOST_REASON_LABEL, LOST_REASONS } from './_lib/outcome';
 import {
@@ -109,9 +109,19 @@ export function OutcomeForms({
         <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
           <Confirm actingAs={actingAs} />
           <Result state={won} />
-          <Button type="submit" variant="primary" loading={winning} disabled={losing}>
+          <ConfirmButton
+            variant="primary"
+            loading={winning}
+            disabled={losing}
+            title="Mark this quote won?"
+            description={
+              shipmentRef
+                ? `The quote is closed as won and linked to shipment ${shipmentRef}.`
+                : 'The quote is closed as won and linked to the shipment you typed, or to a new booking.'
+            }
+          >
             Mark won
-          </Button>
+          </ConfirmButton>
         </div>
       </form>
       <form action={lostAction} className="m-stack" style={{ gap: 10 }} aria-label="Mark lost">
@@ -128,9 +138,15 @@ export function OutcomeForms({
         <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
           <Confirm actingAs={actingAs} />
           <Result state={lost} />
-          <Button type="submit" variant="secondary" loading={losing} disabled={winning}>
+          <ConfirmButton
+            variant="secondary"
+            loading={losing}
+            disabled={winning}
+            title="Mark this quote lost?"
+            description="The quote is closed as lost, with the reason you chose."
+          >
             Mark lost
-          </Button>
+          </ConfirmButton>
         </div>
       </form>
     </div>

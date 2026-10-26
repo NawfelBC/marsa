@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui';
+import { Button, ConfirmButton } from '@marsa/ui';
 import { useActionState, type ReactNode } from 'react';
 import type { OpsFormState } from './actions';
 
@@ -14,6 +14,7 @@ export function OpsForm({
   variant = 'secondary',
   children,
   inline = false,
+  confirm,
 }: {
   action: Action;
   hidden: Record<string, string>;
@@ -21,6 +22,8 @@ export function OpsForm({
   variant?: 'primary' | 'secondary' | 'ghost';
   children?: ReactNode;
   inline?: boolean;
+  /** Asks before submitting, for actions that are hard to take back. */
+  confirm?: { title: string; description: string };
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
   return (
@@ -30,9 +33,15 @@ export function OpsForm({
       ))}
       {children}
       <div className="m-cluster" style={{ gap: 10 }}>
-        <Button type="submit" variant={variant} size={inline ? 'sm' : 'md'} loading={pending}>
-          {submit}
-        </Button>
+        {confirm ? (
+          <ConfirmButton variant={variant} size={inline ? 'sm' : 'md'} loading={pending} {...confirm}>
+            {submit}
+          </ConfirmButton>
+        ) : (
+          <Button type="submit" variant={variant} size={inline ? 'sm' : 'md'} loading={pending}>
+            {submit}
+          </Button>
+        )}
         {state.error ? (
           <span className="m-field-error" role="alert">
             {state.error}

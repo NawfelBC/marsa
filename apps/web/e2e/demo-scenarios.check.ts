@@ -2,7 +2,7 @@ import { createDb, schema, verifyDemoSeed } from '@marsa/db/admin';
 import { DEMO_SCENARIOS, DEMO_TENANT } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { DEMO, signedIn } from './helpers';
+import { confirmDialog, DEMO, signedIn } from './helpers';
 import { CANONICAL, RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
 
 // Every demo scenario (09 §3.3) run from /ops/demo as the presenter would: the input enters through the
@@ -115,6 +115,7 @@ test('Advance time runs the follow-up, chase and reminder scans on the later clo
   const controls = page.getByRole('region', { name: 'Crew and time' });
   await controls.getByLabel('Advance by').selectOption('48');
   await controls.getByRole('button', { name: 'Advance time' }).click();
+  await confirmDialog(page, 'Advance time');
   await expect(controls.getByRole('status')).toContainText('follow-ups, chases and reminders');
   const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
   try {

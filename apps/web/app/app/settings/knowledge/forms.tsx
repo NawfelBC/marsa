@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FileDrop, Input, Label, Select, Textarea } from '@marsa/ui';
+import { Button, ConfirmButton, FileDrop, Input, Label, Select, Textarea } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import { addSourceAction, deleteSourceAction, rereadSourceAction, type KnowledgeState } from './actions';
 
@@ -127,17 +127,19 @@ export function SourceActions({
           Read again
         </Button>
       </form>
-      <form
-        action={removeRun}
-        onSubmit={(e) => {
-          if (!window.confirm(`Remove "${title}"? Past answers keep their text.`)) e.preventDefault();
-        }}
-      >
+      <form action={removeRun}>
         <input type="hidden" name="sourceId" value={sourceId} />
         {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
-        <Button type="submit" size="sm" variant="ghost" loading={removing} aria-label={`Remove: ${title}`}>
+        <ConfirmButton
+          size="sm"
+          variant="ghost"
+          loading={removing}
+          aria-label={`Remove: ${title}`}
+          title={`Remove “${title}”?`}
+          description="Ask Marsa stops using it. Past answers keep their text."
+        >
           Remove
-        </Button>
+        </ConfirmButton>
       </form>
       <Outcome state={removed.error ? removed : reread} />
     </div>

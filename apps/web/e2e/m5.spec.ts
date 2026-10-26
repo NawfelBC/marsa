@@ -7,7 +7,7 @@ import { graphClientState } from '@marsa/integrations';
 import { and, eq, sql } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_AUTH_SECRET } from './env';
-import { DEMO, signedIn, uniqueEmail } from './helpers';
+import { confirmDialog, DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M5: the Graph webhook (validation, client state, one sync per burst), the Microsoft connect callback,
 // and Settings › Connections at 1440 and 390.
@@ -149,6 +149,7 @@ test.describe('Settings › Connections (M5)', () => {
     await boxes.getByRole('button', { name: 'Add mailbox' }).click();
     await expect(boxes.getByRole('table')).toContainText(address);
     await boxes.getByRole('button', { name: `Pause ${address}` }).click();
+    await confirmDialog(page, 'Pause');
     await expect(boxes.getByRole('row').filter({ hasText: address })).toContainText('Paused');
     await boxes.getByLabel('Mailbox address').fill(address);
     await boxes.getByRole('button', { name: 'Add mailbox' }).click();
@@ -289,6 +290,7 @@ test.describe('Emails to sort (M5)', () => {
     await main(page).getByRole('button', { name: 'Link to shipment' }).click();
     await expect(page.getByText('No shipment SRT-00000.')).toBeVisible();
     await main(page).getByRole('button', { name: 'Not about a shipment' }).click();
+    await confirmDialog(page, 'Yes, not about a shipment');
     await expect(page).toHaveURL(/\/app\/inbox$/);
     await expect(main(page)).not.toContainText(subject);
     await expect(main(page)).toContainText('Nothing to sort');

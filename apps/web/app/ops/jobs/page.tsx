@@ -1,5 +1,5 @@
 import { opsConsoleRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, DataTable, Input, Label, PageHead } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, ConfirmButton, DataTable, Input, Label, PageHead } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { opsContext, param, withParams, type SearchParams } from '../_lib/context';
 import { ms, opsAgo, opsTime, shortTrace } from '../_lib/format';
@@ -203,9 +203,14 @@ export default async function JobsPage({ searchParams }: { searchParams: SearchP
                   ) : j.state === 'created' || j.state === 'retry' ? (
                     <form action={cancelJobAction}>
                       <input type="hidden" name="jobId" value={j.id} />
-                      <Button type="submit" variant="ghost">
+                      <ConfirmButton
+                        variant="ghost"
+                        title={`Cancel ${j.name}?`}
+                        description="The job will not run. Its work is not done unless something queues it again."
+                        confirmLabel="Cancel the job"
+                      >
                         Cancel
-                      </Button>
+                      </ConfirmButton>
                     </form>
                   ) : null,
               },

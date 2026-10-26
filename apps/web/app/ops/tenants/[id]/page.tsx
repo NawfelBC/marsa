@@ -295,6 +295,11 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                       submit="Disconnect"
                       variant="ghost"
                       inline
+                      confirm={{
+                        title: `Disconnect ${c.displayName}?`,
+                        description:
+                          'Marsa stops using it for this tenant. Connecting again needs the credentials again.',
+                      }}
                     />
                   ) : null,
               },

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip } from '@marsa/ui';
+import { Button, Chip, ConfirmButton } from '@marsa/ui';
 import { useActionState, type ReactNode } from 'react';
 import type { SectionState } from './section-state';
 
@@ -20,6 +20,7 @@ export function SectionForm({
   canEdit,
   actingAs,
   label,
+  confirm,
   children,
 }: {
   action: (prev: SectionState, fd: FormData) => Promise<SectionState>;
@@ -27,6 +28,8 @@ export function SectionForm({
   actingAs: string | null;
   /** The form's accessible name ("Approvals settings"). */
   label: string;
+  /** Asks before saving, for sections whose save cannot be taken back (retention deletes data). */
+  confirm?: { title: string; description: string };
   children: (h: SectionHelpers) => ReactNode;
 }) {
   const [state, action, pending] = useActionState<SectionState, FormData>(serverAction, { error: null });
@@ -65,9 +68,15 @@ export function SectionForm({
           <Button type="reset" variant="ghost">
             Discard
           </Button>
-          <Button type="submit" variant="primary" loading={pending}>
-            Save changes
-          </Button>
+          {confirm ? (
+            <ConfirmButton variant="primary" loading={pending} {...confirm}>
+              Save changes
+            </ConfirmButton>
+          ) : (
+            <Button type="submit" variant="primary" loading={pending}>
+              Save changes
+            </Button>
+          )}
         </div>
       ) : (
         <p style={{ fontSize: 13, color: 'var(--muted)' }}>
