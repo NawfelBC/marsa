@@ -73,6 +73,10 @@ const EnvSchema = z.object({
   AI_FAKE_MODE: z.enum(['replay', 'record', 'generic']).default('replay'),
   /** Simulated latency of recorded answers (06 §4: default 300 ms; the demo uses 2–6 s). */
   AI_FAKE_LATENCY_MS: int(0).default(300),
+  /** Offline demo pacing (09 §3.5): replayed answers come after this share of the recorded latency… */
+  AI_OFFLINE_LATENCY_FACTOR: z.coerce.number().min(0).max(5).default(0.6),
+  /** …and never sooner than this. */
+  AI_OFFLINE_MIN_LATENCY_MS: int(0).default(1500),
   GEMINI_PAID_TIER_CONFIRMED: bool.default(false),
   GEMINI_INLINE_MAX_BYTES: int(1).default(15 * 1024 * 1024),
   AI_MAX_PDF_PAGES_PER_CALL: int(1).default(30),

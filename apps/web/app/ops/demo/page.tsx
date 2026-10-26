@@ -2,12 +2,22 @@ import { CREW } from '@marsa/core/crew';
 import { FULL_CREW } from '@marsa/crew';
 import { demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Card, CardHeader, Chip, EmptyState, PageHead, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, Cluster, EmptyState, PageHead, Stack } from '@marsa/ui';
+import { localDateString, localParts } from '@marsa/core/time';
 import type { Metadata } from 'next';
+import { isOfflineDemo } from '@/lib/ai';
 import { clock, db, env } from '@/lib/server';
 import { opsContext, type SearchParams } from '../_lib/context';
 import { pickDemoTenant } from '../_lib/demo';
-import { MakeItToday, PackageSwitch, ResetDemo } from './forms';
+import {
+  AdvanceTime,
+  AiModeSwitch,
+  ClearOutbox,
+  MakeItToday,
+  PackageSwitch,
+  PauseCrew,
+  ResetDemo,
+} from './forms';
 import { ScenariosSection } from './scenarios-section';
 
 export const metadata: Metadata = { title: 'Demo controls' };
@@ -28,14 +38,16 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
       </>
     );
   const scope = forTenant(db(), systemContext(listed.id, currentTraceId()));
-  const [tenant, crew, canonical, anchor] = await Promise.all([
+  const [tenant, crew, canonical, anchor, controls] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.listCrew(scope),
     demoAdminRepo.canonicalDemoTenant(op),
     demoAdminRepo.lastAnchor(op, listed.id),
+    demoAdminRepo.demoControlState(op, listed.id),
   ]);
   const isCanonical = canonical?.id === listed.id;
   const now = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
+  const offline = isOfflineDemo(tenant);
   const full = tenant.package === 'full';
   return (
     <>
@@ -63,6 +75,27 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
           <MakeItToday tenantId={tenant.id} />
         </Stack>
       </Card>
+      <Card as="section" aria-label="AI mode">
+        <Stack gap={12}>
+          <CardHeader
+            title="AI mode"
+            titleAs="h2"
+            subtitle={
+              env().AI_OFFLINE_MODE
+                ? 'Offline for every demo (AI_OFFLINE_MODE=true on this server).'
+                : offline
+                  ? 'Offline: recorded answers, paced like the real thing; no network needed.'
+                  : 'Live: real AI calls with real latency.'
+            }
+          />
+          <Cluster gap={10}>
+            <Chip tone={offline ? 'info' : 'ok'} dot>
+              {offline ? 'Offline demo mode' : 'Live'}
+            </Chip>
+          </Cluster>
+          {env().AI_OFFLINE_MODE ? null : <AiModeSwitch tenantId={tenant.id} offline={offline} />}
+        </Stack>
+      </Card>
       <ScenariosSection
         op={op}
         scope={scope}
@@ -71,6 +104,22 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
         now={now}
         realNow={clock.now()}
       />
+      <Card as="section" aria-label="Crew and time">
+        <Stack gap={12}>
+          <CardHeader
+            title="Crew and time"
+            titleAs="h2"
+            subtitle={`The demo's clock reads ${clockLabel(now, tenant.timezone)}.${
+              controls.paused ? ' The crew is paused: new work waits.' : ''
+            }`}
+          />
+          <Cluster gap={16}>
+            <PauseCrew tenantId={tenant.id} paused={controls.paused} />
+            <ClearOutbox tenantId={tenant.id} />
+          </Cluster>
+          <AdvanceTime tenantId={tenant.id} />
+        </Stack>
+      </Card>
       <Card as="section" aria-label="Package">
         <Stack gap={12}>
           <CardHeader
@@ -95,4 +144,10 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
       </Card>
     </>
   );
+}
+
+/** "2026-10-27 09:46" in the tenant's time zone. */
+function clockLabel(at: Date, timeZone: string): string {
+  const p = localParts(at, timeZone);
+  return `${localDateString(at, timeZone)} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 }

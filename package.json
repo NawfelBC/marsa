@@ -24,7 +24,7 @@
     "fixtures:record": "pnpm --filter @marsa/ai smoke --record && pnpm --filter @marsa/ai eval --record",
     "seed:verify": "pnpm --filter @marsa/db seed:verify",
     "demo:reset": "pnpm --filter @marsa/db seed && pnpm --filter @marsa/db seed:verify",
-    "demo:check": "pnpm --filter @marsa/web exec playwright test -c playwright.scenarios.config.ts",
+    "demo:check": "pnpm --filter @marsa/web exec tsx e2e/scenarios-prepare.ts && pnpm --filter @marsa/web exec playwright test -c playwright.scenarios.config.ts",
     "demo:screenshots": "pnpm --filter @marsa/web build && RECORD_SCREENSHOTS=1 DEMO_SCREENSHOTS=1 pnpm --filter @marsa/web exec playwright test screens kit demo-screenshots",
     "demo:local": "node scripts/not-yet.mjs demo:local M13"
   },

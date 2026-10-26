@@ -1,5 +1,5 @@
 import type { Channel, ConnectionKind } from '@marsa/core/enums';
-import { and, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, or, sql, type SQL } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { approvals, connections, mailboxes, messages, outboundMessages } from '../schema';
 import { MANUAL_REQUEST_PREFIX } from './manual-request';
@@ -75,7 +75,7 @@ export async function recordOutboundMessage(
 }
 
 /** What the tenant sent, newest first, with the approval that authorised each message (09 §4 outbox). */
-export async function outbox(scope: TenantDb, limit = 50) {
+export async function outbox(scope: TenantDb, limit = 50, since: Date | null = null) {
   return unwrap(scope)
     .select({
       id: messages.id,
@@ -93,7 +93,13 @@ export async function outbox(scope: TenantDb, limit = 50) {
     .from(messages)
     .leftJoin(outboundMessages, eq(outboundMessages.messageId, messages.id))
     .leftJoin(approvals, eq(approvals.id, outboundMessages.approvalId))
-    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'outbound')))
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        and(eq(messages.direction, 'outbound'), since ? gt(messages.sentAt, since) : undefined),
+      ),
+    )
     .orderBy(desc(messages.sentAt))
     .limit(Math.min(limit, 200));
 }

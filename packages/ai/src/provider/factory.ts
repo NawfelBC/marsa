@@ -57,7 +57,13 @@ export class ProviderSet {
 
   constructor(
     private readonly env: AiEnv,
-    options: { fixtureStore?: FixtureStore; fixturesDir?: string; fakeLatencyMs?: number } = {},
+    options: {
+      fixtureStore?: FixtureStore;
+      fixturesDir?: string;
+      fakeLatencyMs?: number;
+      /** Offline demo pacing (09 §3.5); without it offline answers come at `fakeLatencyMs`. */
+      offlinePacing?: { factor: number; minMs: number };
+    } = {},
   ) {
     this.store =
       options.fixtureStore ??
@@ -67,9 +73,23 @@ export class ProviderSet {
           join(process.cwd(), 'packages', 'fixtures', 'recordings'),
       );
     this.fakeLatencyMs = options.fakeLatencyMs ?? 0;
+    this.offlinePacing = options.offlinePacing;
   }
 
   private readonly fakeLatencyMs: number;
+  private readonly offlinePacing: { factor: number; minMs: number } | undefined;
+  private offlineFake: FakeLlmProvider | undefined;
+
+  /** The provider of offline mode: recorded answers only, paced like the real thing. */
+  offline(): FakeLlmProvider {
+    if (!this.offlinePacing) return this.fake('replay');
+    this.offlineFake ??= new FakeLlmProvider({
+      mode: 'replay',
+      store: this.store,
+      replayPacing: this.offlinePacing,
+    });
+    return this.offlineFake;
+  }
 
   private geminiProvider(): GeminiProvider {
     if (!this.env.GEMINI_API_KEY) throw new Error('GEMINI_API_KEY is not set');
@@ -108,6 +128,6 @@ export class ProviderSet {
     }[tier];
     const model = override?.model ?? tenant.models?.[tier] ?? envModel ?? `fake-${tier}`;
     if (providerId === 'gemini') return { provider: this.geminiProvider(), model, tier };
-    return { provider: this.fake(offline ? 'replay' : this.env.AI_FAKE_MODE), model, tier };
+    return { provider: offline ? this.offline() : this.fake(this.env.AI_FAKE_MODE), model, tier };
   }
 }

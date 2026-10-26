@@ -18,6 +18,7 @@ import {
 } from '@marsa/ui';
 import { Box, CircleCheck, Ellipsis, House, ReceiptText, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { isOfflineDemo } from '@/lib/ai';
 import { shellData } from './data';
 import { AvatarMenu, NotificationsMenu } from './menus';
 import { SearchBox } from './search-palette';
@@ -106,6 +107,7 @@ export async function AppScreen(
             title={user.title}
             tenantName={user.tenantName}
             canManageTeam={canManageTeam(user)}
+            offlineDemo={user.operator !== null && isOfflineDemo(tenant)}
           />
         </>
       }

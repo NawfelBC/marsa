@@ -3,14 +3,22 @@ import { E2E_AUTH_SECRET, E2E_PASSWORD } from './e2e/env';
 import { RECORD, SCENARIOS_DATABASE_URL } from './e2e/scenarios-env';
 
 // `pnpm demo:check` (09 §3.3, M13): every demo scenario run from /ops/demo through the real web app and
-// worker, offline from recordings (or recording them with SCENARIO_RECORD=1), on its own database.
+// worker, offline from recordings (or recording them with SCENARIO_RECORD=1), on its own database,
+// prepared by e2e/scenarios-prepare.ts before the servers start.
 
 const PORT = Number(process.env.SCENARIOS_PORT ?? 3200);
 const WORKER_PORT = Number(process.env.SCENARIOS_WORKER_PORT ?? 3202);
 
-const ai = RECORD
+const ai: Record<string, string> = RECORD
   ? { AI_PROVIDER: 'fake', AI_FAKE_MODE: 'record', AI_OFFLINE_MODE: 'false' }
-  : { AI_PROVIDER: 'fake', AI_FAKE_MODE: 'replay', AI_OFFLINE_MODE: 'true' };
+  : {
+      AI_PROVIDER: 'fake',
+      AI_FAKE_MODE: 'replay',
+      AI_OFFLINE_MODE: 'true',
+      // The check proves coverage, not pacing: answers come quickly.
+      AI_OFFLINE_LATENCY_FACTOR: '0',
+      AI_OFFLINE_MIN_LATENCY_MS: '100',
+    };
 const common = {
   APP_ENV: 'test',
   DATABASE_URL: SCENARIOS_DATABASE_URL,
@@ -27,7 +35,6 @@ const common = {
 export default defineConfig({
   testDir: './e2e',
   testMatch: /.*\.check\.ts$/,
-  globalSetup: './e2e/scenarios-setup.ts',
   fullyParallel: false,
   workers: 1,
   forbidOnly: Boolean(process.env.CI),

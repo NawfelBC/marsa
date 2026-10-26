@@ -242,6 +242,17 @@ a.m-iconbtn:hover {
 }
 .m-menu > button.m-avatar {
   cursor: pointer;
+  position: relative;
+}
+/* Offline demo mode (09 §3.5): a 4 px dot only the operator knows to look for. */
+.m-avatar-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--info);
 }
 .m-menu-panel {
   position: absolute;
@@ -1405,6 +1416,37 @@ a.m-row {
   .wa-phone {
     width: 100%;
     border-radius: 20px;
+  }
+}
+
+/* The simulator full screen from a kiosk link (09 §3.8): the phone handed to the owner. */
+.wa-kiosk {
+  min-height: 100dvh;
+  padding: 16px;
+  background: var(--bg);
+}
+.wa-kiosk .wa-layout {
+  justify-content: center;
+}
+.wa-kiosk .wa-phone {
+  max-height: calc(100dvh - 32px);
+}
+@media (max-width: 720px) {
+  .wa-kiosk {
+    padding: 8px 0 0;
+  }
+  .wa-kiosk .wa-layout {
+    gap: 8px;
+  }
+  .wa-kiosk .wa-contacts {
+    padding: 0 8px;
+  }
+  .wa-kiosk .wa-phone {
+    height: calc(100dvh - 72px);
+    min-height: 0;
+    max-height: none;
+    border-radius: 0;
+    border-width: 1px 0 0;
   }
 }
 

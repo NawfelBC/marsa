@@ -1,0 +1,23 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "46ac96cda6e9437fa2f0cd1b175589d173a634a2d7d0f8ca69a1c176fda5d239",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816\"}],\"language\":\"en\",\"message\":\"Approve the Al Majid quote\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": 1,
+      "question": null,
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 1,\n  \"question\": null,\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 707,
+    "outputTokens": 44
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T10:31:41.836Z",
+  "latencyMs": 1095
+}

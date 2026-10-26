@@ -1,6 +1,24 @@
+import { existsSync } from 'node:fs';
+import { dirname, isAbsolute, join } from 'node:path';
 import type { Env } from '@marsa/core/env';
 import { LocalStorage } from './local';
 import type { FileStorage } from './types';
+
+/**
+ * Where a relative STORAGE_LOCAL_PATH lives: the repository root when there is one, so the web app
+ * (run from apps/web) and the worker (run from apps/worker) share one folder; else the working directory.
+ */
+export function localStorageRoot(path: string, from: string = process.cwd()): string {
+  if (isAbsolute(path)) return path;
+  let dir = from;
+  for (let i = 0; i < 8; i++) {
+    if (existsSync(join(dir, 'pnpm-workspace.yaml'))) return join(dir, path);
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return join(from, path);
+}
 
 /** The storage configured by the environment (STORAGE_DRIVER). */
 export function createStorage(env: Pick<Env, 'STORAGE_DRIVER' | 'STORAGE_LOCAL_PATH'>): FileStorage {
@@ -8,5 +26,5 @@ export function createStorage(env: Pick<Env, 'STORAGE_DRIVER' | 'STORAGE_LOCAL_P
     // The Azure Blob driver arrives with the deployment milestone (M13).
     throw new Error('STORAGE_DRIVER=azure is not available yet; use local');
   }
-  return new LocalStorage(env.STORAGE_LOCAL_PATH);
+  return new LocalStorage(localStorageRoot(env.STORAGE_LOCAL_PATH));
 }

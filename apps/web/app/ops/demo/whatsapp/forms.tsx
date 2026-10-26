@@ -2,22 +2,34 @@
 
 import { Button, Chip, Send } from '@marsa/ui';
 import { Mic } from 'lucide-react';
+import { CopyButton } from '../../_components/copy-button';
 import { useActionState, useEffect, useRef } from 'react';
-import { sendBriefNowAction, simulateInboundAction, type SimState } from './actions';
+import { createKioskLinkAction, sendBriefNowAction, type KioskState, type SimState } from './actions';
 
 const initial: SimState = { error: null };
 
-/** The phone's message bar: what is typed arrives at the tenant's number as if from this contact. */
-export function Composer(props: { tenantId: string; number: string; placeholder: string; voice?: boolean }) {
-  const [state, action, pending] = useActionState(simulateInboundAction, initial);
+export type InboundAction = (prev: SimState, formData: FormData) => Promise<SimState>;
+
+/**
+ * The phone's message bar: what is typed arrives at the tenant's number as if from this contact. The
+ * action is the operator's or the kiosk link's; `fields` carry what authorises it.
+ */
+export function Composer(props: {
+  action: InboundAction;
+  fields: Record<string, string>;
+  placeholder: string;
+  voice?: boolean;
+}) {
+  const [state, action, pending] = useActionState(props.action, initial);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.done) form.current?.reset();
   }, [state]);
   return (
     <form ref={form} action={action} className="wa-composer">
-      <input type="hidden" name="tenantId" value={props.tenantId} />
-      <input type="hidden" name="number" value={props.number} />
+      {Object.entries(props.fields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
       <label className="wa-input">
         <span className="m-sr">Message</span>
         <input
@@ -72,6 +84,33 @@ export function SendBriefNow({ tenantId }: { tenantId: string }) {
       ) : null}
       <Button type="submit" variant="primary" loading={pending}>
         Send brief now
+      </Button>
+    </form>
+  );
+}
+
+/** The kiosk link (09 §3.8): the simulator full screen on the phone handed to the owner, for a demo day. */
+export function KioskLink({ tenantId }: { tenantId: string }) {
+  const [state, action, pending] = useActionState<KioskState, FormData>(createKioskLinkAction, {
+    error: null,
+  });
+  return (
+    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+      <input type="hidden" name="tenantId" value={tenantId} />
+      {state.error ? (
+        <span className="m-field-error" role="alert">
+          {state.error}
+        </span>
+      ) : state.link ? (
+        <span className="m-cluster" style={{ gap: 8 }}>
+          <a className="m-mono" href={state.link} target="_blank" rel="noreferrer" style={{ fontSize: 12 }}>
+            Kiosk link (12 h)
+          </a>
+          <CopyButton text={state.link} label="Copy link" />
+        </span>
+      ) : null}
+      <Button type="submit" variant="secondary" loading={pending}>
+        Kiosk link
       </Button>
     </form>
   );

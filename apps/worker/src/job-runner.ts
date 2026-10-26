@@ -24,6 +24,14 @@ export type JobHandler<T extends JobPayload> = (job: Job<T>) => Promise<void>;
 export interface RunnerDeps {
   log: Logger;
   system: () => SystemDb;
+  /**
+   * "Pause crew" on a demo tenant (09 §3.4): a paused tenant's job is put back to run a little later
+   * instead of running, and runs once the crew is resumed.
+   */
+  hold?: {
+    paused: (tenantId: string) => Promise<boolean>;
+    defer: (name: string, data: JobPayload) => Promise<void>;
+  };
 }
 
 export interface JobOptions {
@@ -85,6 +93,11 @@ export function wrapHandler<T extends JobPayload>(
           job: { name, id: job.id, attempt },
         },
         async () => {
+          if (data.tenantId && deps.hold && (await deps.hold.paused(data.tenantId))) {
+            await deps.hold.defer(name, data);
+            log.info({ event: 'job.held', reason: 'demo_crew_paused' });
+            return;
+          }
           const started = Date.now();
           log.debug({ event: 'job.started' });
           if (options.recordSuccess !== false) await record({ jobId: job.id, status: 'started', attempt });

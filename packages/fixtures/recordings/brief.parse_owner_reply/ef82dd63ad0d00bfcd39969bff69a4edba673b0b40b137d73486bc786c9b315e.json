@@ -1,0 +1,23 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "ef82dd63ad0d00bfcd39969bff69a4edba673b0b40b137d73486bc786c9b315e",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Al Majid quote, AED 5,816\"},{\"index\":2,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816\"}],\"language\":\"en\",\"message\":\"YES\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "other",
+      "decisionIndex": null,
+      "question": null,
+      "confidence": 0.4,
+      "notes": "User replied 'YES' without a pending confirmation or clear decision index, so intent defaults to other."
+    },
+    "rawText": "{\n  \"intent\": \"other\",\n  \"decisionIndex\": null,\n  \"question\": null,\n  \"confidence\": 0.4,\n  \"notes\": \"User replied 'YES' without a pending confirmation or clear decision index, so intent defaults to other.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 702,
+    "outputTokens": 62
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T10:31:43.614Z",
+  "latencyMs": 866
+}

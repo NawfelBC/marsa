@@ -1,6 +1,7 @@
 import { AppPage, Avatar, Brand, Button, Chip, SearchInput, TopBar } from '@marsa/ui';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { demoAdminRepo } from '@marsa/db';
 import { env } from '@/lib/server';
 import { signOutAction } from '../login/actions';
 import { OpsNav } from './_components/ops-nav';
@@ -19,8 +20,10 @@ export const metadata: Metadata = {
 const ENV_LABEL = { production: 'PROD', demo: 'DEMO', development: 'DEV', test: 'TEST' } as const;
 
 export default async function OpsLayout({ children }: { children: ReactNode }) {
-  const { operator, tenants, tenantId } = await opsContext();
+  const { operator, op, tenants, tenantId } = await opsContext();
   const e = env();
+  // The operator's reminder that demos answer from recordings (09 §3.5); never shown to clients.
+  const offline = e.AI_OFFLINE_MODE || (await demoAdminRepo.offlineDemoTenants(op)).length > 0;
   return (
     <AppPage>
       <TopBar
@@ -29,6 +32,7 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
             <Brand href="/ops" />
             <Chip tone="muted">Marsa operator</Chip>
             <Chip tone={e.APP_ENV === 'production' ? 'crit' : 'info'}>{ENV_LABEL[e.APP_ENV]}</Chip>
+            {offline ? <Chip tone="muted">Offline demo mode</Chip> : null}
           </span>
         }
         nav={<OpsNav />}

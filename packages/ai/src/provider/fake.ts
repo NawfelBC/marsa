@@ -28,6 +28,8 @@ export interface Recording {
   usage: LlmUsage;
   model: string;
   recordedAt: string;
+  /** How long the real provider took (recordings made since M13): offline replay paces itself on it. */
+  latencyMs?: number;
 }
 
 export class FixtureMissingError extends Error {
@@ -130,7 +132,20 @@ export interface FakeOptions {
   delegate?: LlmProvider;
   /** Simulated latency in ms (06 §4: 300 ms in tests, 2–6 s in the demo). */
   latencyMs?: number | (() => number);
+  /**
+   * Offline demo pacing (09 §3.5): a found recording is answered after factor × its recorded latency,
+   * never sooner than minMs, so the crew still visibly works. Replaces `latencyMs` for found answers.
+   */
+  replayPacing?: { factor: number; minMs: number };
   now?: () => Date;
+}
+
+/** The wait before a replayed answer under offline pacing (09 §3.5: 60% of the recorded latency, ≥ 1.5 s). */
+export function pacedLatency(
+  recordedMs: number | undefined,
+  pacing: { factor: number; minMs: number },
+): number {
+  return Math.max(pacing.minMs, Math.round((recordedMs ?? 0) * pacing.factor));
 }
 
 export class FakeLlmProvider implements LlmProvider {
@@ -186,7 +201,7 @@ export class FakeLlmProvider implements LlmProvider {
     stub: () => unknown,
   ): Promise<LlmResult<unknown>> {
     const started = Date.now();
-    await this.wait();
+    if (!this.options.replayPacing) await this.wait();
     this.throwInjected();
     const meta = req.meta;
     if (!meta) throw new Error('The fake provider needs request meta (prompt key, version, input)');
@@ -211,12 +226,17 @@ export class FakeLlmProvider implements LlmProvider {
         usage: result.usage,
         model: result.model,
         recordedAt: (this.options.now?.() ?? new Date()).toISOString(),
+        latencyMs: result.latencyMs,
       });
       return result;
     }
 
     const recording = await this.options.store.get(meta.promptKey, key);
     if (recording) {
+      if (this.options.replayPacing) {
+        const wait = pacedLatency(recording.latencyMs, this.options.replayPacing);
+        await new Promise((r) => setTimeout(r, wait));
+      }
       return {
         data: recording.response.data,
         rawText: recording.response.rawText,

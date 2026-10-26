@@ -3,9 +3,9 @@ import { newTraceId } from '@marsa/core/trace';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
-import { demoAdminRepo, opsRepo, tenantsRepo } from './repos';
-import { asOperator, unwrap } from './scope';
-import { auditLog, briefs, connections, jobEvents, messages, quotes } from './schema';
+import { crewSystemRepo, demoAdminRepo, opsRepo, tenantsRepo } from './repos';
+import { asOperator, asSystem, unwrap } from './scope';
+import { auditLog, briefs, connections, jobEvents, messages, quotes, tenants } from './schema';
 
 // "Make it today" (09 §3.2): the demo tenant's timestamps move by the exact gap and its dates by whole
 // days, its audit trail too, the demo clock returns to real time, and nothing else can be moved.
@@ -189,5 +189,93 @@ describe('demo scenario runs (09 §3.3)', () => {
       failures: [],
       messages: [],
     });
+  });
+});
+
+describe('demo AI mode (09 §3.5)', () => {
+  it('switches a demo tenant offline and back, audited, keeping its other AI settings', async () => {
+    const t = await createTestTenant(db, { name: 'Offline Demo', isDemo: true });
+    const real = await createTestTenant(db, { name: 'Real Co' });
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    const d = unwrap(db);
+    await d
+      .update(tenants)
+      .set({ aiConfig: { monthlyBudgetUsd: 50 } })
+      .where(eq(tenants.id, t.id));
+    expect(await demoAdminRepo.setAiOffline(op, t.id, true)).toBe(true);
+    const [row] = await d.select({ c: tenants.aiConfig }).from(tenants).where(eq(tenants.id, t.id));
+    expect(row!.c).toEqual({ monthlyBudgetUsd: 50, offline: true });
+    expect(await demoAdminRepo.offlineDemoTenants(op)).toContain(t.id);
+    expect(await demoAdminRepo.setAiOffline(op, t.id, false)).toBe(true);
+    expect(await demoAdminRepo.offlineDemoTenants(op)).not.toContain(t.id);
+    const audit = await d
+      .select({ action: auditLog.action })
+      .from(auditLog)
+      .where(and(eq(auditLog.tenantId, t.id), eq(auditLog.action, 'demo.ai_mode')));
+    expect(audit).toHaveLength(2);
+    // A real company's AI is never switched from the demo controls.
+    expect(await demoAdminRepo.setAiOffline(op, real.id, true)).toBe(false);
+  });
+});
+
+describe('demo controls in the audit trail (09 §3.4)', () => {
+  it('pauses and resumes the crew, clears the outbox and advances the clock without moving the anchor', async () => {
+    const t = await createTestTenant(db, { name: 'Controls Demo', isDemo: true });
+    const real = await createTestTenant(db, { name: 'Real Controls' });
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    const system = asSystem(db);
+    const anchor = { date: '2026-10-27', time: '09:46', timeZone: 'Asia/Dubai' };
+    const seededAt = new Date(Date.now() - 60_000);
+    await unwrap(db).insert(auditLog).values({
+      tenantId: t.id,
+      actorType: 'operator',
+      action: 'demo.seeded',
+      summary: 'Demo data loaded',
+      details: { anchor },
+      traceId: newTraceId(),
+      createdAt: seededAt,
+    });
+
+    expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(false);
+    expect(await demoAdminRepo.setCrewPaused(op, t.id, true)).toBe(true);
+    expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(true);
+    expect((await demoAdminRepo.demoControlState(op, t.id)).paused).toBe(true);
+    expect(await demoAdminRepo.setCrewPaused(op, t.id, false)).toBe(true);
+    expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(false);
+    // A real company is never paused from the demo controls.
+    expect(await demoAdminRepo.setCrewPaused(op, real.id, true)).toBe(false);
+    expect(await crewSystemRepo.demoCrewPaused(system, real.id)).toBe(false);
+
+    expect(await demoAdminRepo.clearOutbox(op, t.id)).toBe(true);
+    expect((await demoAdminRepo.demoControlState(op, t.id)).outboxClearedAt).toBeInstanceOf(Date);
+
+    const realNow = new Date();
+    const before = await tenantsRepo.businessNow(t.scope, realNow);
+    const out = await demoAdminRepo.advanceDemoClock(op, {
+      tenantId: t.id,
+      hours: 48,
+      businessNow: before,
+      realNow,
+    });
+    expect(out?.anchor.date).toBe('2026-10-29');
+    const after = await tenantsRepo.businessNow(t.scope, realNow);
+    expect(Math.abs(after.getTime() - before.getTime() - 48 * 3_600_000)).toBeLessThan(60_000);
+    // Recordings stay keyed on the seed's anchor (D21).
+    expect((await tenantsRepo.demoAnchorInstant(t.scope))?.toISOString()).toBe(
+      anchorNow(anchor).toISOString(),
+    );
+    expect(
+      await demoAdminRepo.advanceDemoClock(op, {
+        tenantId: real.id,
+        hours: 2,
+        businessNow: realNow,
+        realNow,
+      }),
+    ).toBeNull();
+    expect(
+      await demoAdminRepo.advanceDemoClock(op, { tenantId: t.id, hours: 0, businessNow: realNow, realNow }),
+    ).toBeNull();
   });
 });

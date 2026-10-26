@@ -4,11 +4,12 @@ import { backToGrowth, showFullPackage } from '@marsa/crew';
 import { anchorFromInstant, CANONICAL_ANCHOR, parseAnchor } from '@marsa/core/anchor';
 import { asOperator, demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { AL_FAJR_TENDER, DEMO_TENANT } from '@marsa/fixtures';
-import { currentTraceId } from '@marsa/observability';
+import { currentTraceId, runWithContext } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { aiRuntime } from '@/lib/ai';
 import { fixtureFile } from '@/lib/fixture-files';
+import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
 import { clock, db, env, logger, notifier, storage } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
@@ -165,6 +166,96 @@ export const shiftDemoAction = tracedAction(
         Math.abs(moved.deltaMs) < 60_000
           ? 'Already today.'
           : `Moved ${moved.deltaDays === 1 ? '1 day' : `${moved.deltaDays} days`} (${hours} h): today is ${moved.anchor.date} ${moved.anchor.time}.`,
+    };
+  },
+);
+
+/** Live or offline AI for the demo tenant (09 §3.5). AI_OFFLINE_MODE=true forces offline whatever this says. */
+export const setAiModeAction = tracedAction(
+  async (_prev: DemoState, formData: FormData): Promise<DemoState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const tenantId = z.uuid().safeParse(formData.get('tenantId'));
+    const mode = z.enum(['live', 'offline']).safeParse(formData.get('mode'));
+    if (!tenantId.success || !mode.success) return { error: 'Choose live or offline.' };
+    if (mode.data === 'live' && !env().GEMINI_API_KEY)
+      return { error: 'Live needs GEMINI_API_KEY on this server; the demo stays offline.' };
+    if (!(await demoAdminRepo.setAiOffline(op, tenantId.data, mode.data === 'offline')))
+      return { error: 'Only a demo tenant can be switched.' };
+    revalidatePath('/ops', 'layout');
+    return {
+      error: null,
+      done:
+        mode.data === 'offline' ? 'Offline: recorded answers, no network needed.' : 'Live: real AI calls.',
+    };
+  },
+);
+
+const ControlInput = z.object({ tenantId: z.uuid() });
+
+/** "Pause / resume crew" (09 §3.4): every job of the demo tenant waits while paused. */
+export const setCrewPausedAction = tracedAction(
+  async (_prev: DemoState, formData: FormData): Promise<DemoState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const input = ControlInput.safeParse({ tenantId: formData.get('tenantId') });
+    const paused = formData.get('paused') === 'true';
+    if (!input.success || !(await demoAdminRepo.setCrewPaused(op, input.data.tenantId, paused)))
+      return { error: 'Only a demo tenant can be paused.' };
+    revalidatePath('/ops/demo');
+    return {
+      error: null,
+      done: paused ? 'Crew paused: new work waits until you resume.' : 'Crew resumed: waiting work runs now.',
+    };
+  },
+);
+
+/** "Clear demo outbox" (09 §3.4): the outbox starts empty from now; nothing is deleted. */
+export const clearOutboxAction = tracedAction(
+  async (_prev: DemoState, formData: FormData): Promise<DemoState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const input = ControlInput.safeParse({ tenantId: formData.get('tenantId') });
+    if (!input.success || !(await demoAdminRepo.clearOutbox(op, input.data.tenantId)))
+      return { error: 'Only a demo tenant’s outbox can be cleared.' };
+    revalidatePath('/ops/demo');
+    revalidatePath('/ops/demo/outbox');
+    return { error: null, done: 'Outbox cleared.' };
+  },
+);
+
+/** The scheduled scans "Advance time" runs at once (09 §3.4): follow-ups, chases and reminders appear. */
+const ADVANCE_JOBS = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'] as const;
+
+/**
+ * "Advance time" (09 §3.4): the demo clock jumps forward and the scans that would run in those hours
+ * run now, on the new clock.
+ */
+export const advanceTimeAction = tracedAction(
+  async (_prev: DemoState, formData: FormData): Promise<DemoState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const input = z
+      .object({ tenantId: z.uuid(), hours: z.coerce.number().int().min(1).max(336) })
+      .safeParse({ tenantId: formData.get('tenantId'), hours: formData.get('hours') });
+    if (!input.success) return { error: 'Choose how far to go.' };
+    const scope = await demoScope(input.data.tenantId);
+    if (!scope) return { error: 'Only a demo tenant’s time can be advanced.' };
+    const businessNow = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
+    const moved = await demoAdminRepo.advanceDemoClock(op, {
+      tenantId: input.data.tenantId,
+      hours: input.data.hours,
+      businessNow,
+      realNow: clock.now(),
+    });
+    if (!moved) return { error: 'Only a demo tenant’s time can be advanced.' };
+    await runWithContext({ tenantId: input.data.tenantId }, async () => {
+      for (const name of ADVANCE_JOBS) await queue().send(name, { force: true }, { priority: 10 });
+    });
+    revalidatePath('/ops/demo');
+    return {
+      error: null,
+      done: `Now ${moved.anchor.date} ${moved.anchor.time}: follow-ups, chases and reminders are being checked.`,
     };
   },
 );
