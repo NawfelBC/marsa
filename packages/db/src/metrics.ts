@@ -4,6 +4,7 @@ import type { BriefFigures } from '@marsa/core/brief';
 import type { Rules } from '@marsa/core/rules';
 import { median, type Period } from '@marsa/core/metrics';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
+import { addDays, zonedTime } from '@marsa/core/time';
 import { hoursFreed, type PeriodMeasures } from '@marsa/core/reports';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
@@ -592,4 +593,33 @@ export async function latestCrewActivity(
     context: typeof r.details.context === 'string' ? r.details.context : null,
     at: r.at,
   }));
+}
+
+/**
+ * One day's figures kept for history (`metrics.rollup`, 09 §1.4 metric snapshots): tasks, checks and
+ * quote requests of the local day `date` (YYYY-MM-DD).
+ */
+export async function dailySnapshot(
+  scope: TenantDb,
+  date: string,
+  timeZone: string,
+): Promise<Record<string, number>> {
+  const day = {
+    start: zonedTime(date, '00:00', timeZone),
+    end: zonedTime(addDays(date, 1), '00:00', timeZone),
+  };
+  const [tasks, checked, quoteStats] = await Promise.all([
+    tasksHandled(scope, day),
+    checkedStats(scope, day),
+    quoteRequestStats(scope, day),
+  ]);
+  return {
+    tasks,
+    documents: checked.documents,
+    invoices: checked.invoices,
+    mismatches: checked.mismatches,
+    moneyFlaggedMinor: checked.moneyFlaggedMinor,
+    quoteRequests: quoteStats.requests,
+    medianFirstReplySeconds: quoteStats.medianFirstReplySeconds ?? -1,
+  };
 }

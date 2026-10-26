@@ -6,6 +6,7 @@ import {
   approvals,
   checkinSuggestions,
   contacts,
+  customerInvoices,
   messages,
   organizations,
   quotes,
@@ -256,6 +257,26 @@ export async function customerShipments(scope: TenantDb, since: Date) {
     at: new Date(r.at),
     containers: Number(r.containers),
   }));
+}
+
+/** Invoiced revenue per customer since a date (any currency, in minor units), for "top 20% by revenue". */
+export async function revenueByCustomer(scope: TenantDb, since: string): Promise<Map<string, number>> {
+  const rows = await unwrap(scope)
+    .select({
+      customerId: customerInvoices.customerId,
+      total: sql<number>`sum(${customerInvoices.totalMinor})::bigint`,
+    })
+    .from(customerInvoices)
+    .where(
+      tenantWhere(
+        scope,
+        customerInvoices.tenantId,
+        sql`${customerInvoices.issueDate} >= ${since}`,
+        sql`${customerInvoices.status} <> 'written_off'`,
+      ),
+    )
+    .groupBy(customerInvoices.customerId);
+  return new Map(rows.map((r) => [r.customerId, Number(r.total)]));
 }
 
 /** The latest check-in suggestion per customer (for the 30-day rule and the seasonal snooze). */

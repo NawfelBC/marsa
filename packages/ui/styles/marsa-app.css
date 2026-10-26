@@ -1376,6 +1376,10 @@ a.m-row {
   justify-content: center;
   cursor: pointer;
 }
+.wa-send--muted {
+  background: var(--surface-3);
+  color: var(--text);
+}
 .wa-send:disabled {
   opacity: 0.6;
 }
@@ -1585,6 +1589,13 @@ a.qp-card:hover {
 }
 .qp-card .is-warn {
   color: var(--warn);
+}
+.qp-plain {
+  color: var(--text);
+  font-weight: 600;
+}
+.qp-plain:hover {
+  color: var(--accent-text);
 }
 .qp-name {
   font-size: 14px;

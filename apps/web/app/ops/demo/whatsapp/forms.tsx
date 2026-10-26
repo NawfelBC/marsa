@@ -1,13 +1,14 @@
 'use client';
 
 import { Button, Chip, Send } from '@marsa/ui';
+import { Mic } from 'lucide-react';
 import { useActionState, useEffect, useRef } from 'react';
 import { sendBriefNowAction, simulateInboundAction, type SimState } from './actions';
 
 const initial: SimState = { error: null };
 
 /** The phone's message bar: what is typed arrives at the tenant's number as if from this contact. */
-export function Composer(props: { tenantId: string; number: string; placeholder: string }) {
+export function Composer(props: { tenantId: string; number: string; placeholder: string; voice?: boolean }) {
   const [state, action, pending] = useActionState(simulateInboundAction, initial);
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
@@ -28,6 +29,20 @@ export function Composer(props: { tenantId: string; number: string; placeholder:
           maxLength={1000}
         />
       </label>
+      {props.voice ? (
+        // A voice note (09 §1.7): the Customer Service Officer does not listen to it yet.
+        <button
+          type="submit"
+          name="media"
+          value="voice"
+          formNoValidate
+          className="wa-send wa-send--muted"
+          aria-label="Send a voice note"
+          disabled={pending}
+        >
+          <Mic size={18} strokeWidth={2.2} aria-hidden="true" />
+        </button>
+      ) : null}
       <button type="submit" className="wa-send" aria-label="Send" disabled={pending}>
         <Send size={18} strokeWidth={2.2} aria-hidden="true" />
       </button>

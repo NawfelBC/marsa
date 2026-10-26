@@ -40,6 +40,9 @@ export interface DatasetContext {
   users: Record<string, string>;
   mailboxes: Record<string, string>;
   emailConnectionId: string;
+  whatsappConnectionId: string;
+  /** The tenant's WhatsApp number (the chats' "to"). */
+  whatsappNumber: string;
 }
 
 export interface DatasetResult {
@@ -61,6 +64,7 @@ export async function insertDataset(
   // ---- organizations and contacts ----
   const organizations: Record<string, string> = {};
   const contacts: Record<string, string> = {};
+  const contactByPhone = new Map<string, string>();
   for (const o of organizationsList) {
     const emails = (o.emails ?? []).map((e) => e.toLowerCase());
     const [row] = await tx
@@ -98,6 +102,7 @@ export async function insertDataset(
         })
         .returning({ id: s.contacts.id });
       if (index === 0) contacts[o.key] = contact!.id;
+      if (c.whatsappPhone) contactByPhone.set(c.whatsappPhone, contact!.id);
     }
   }
   const org = (key: string | undefined) => (key ? (organizations[key] ?? null) : null);
@@ -450,6 +455,118 @@ export async function insertDataset(
       .returning({ id: s.approvals.id });
     chunk.forEach((a, i) => approvalIds.set(a.key, rows[i]!.id));
   });
+
+  // ---- WhatsApp chats today (the Customer Service Officer's 38, 4 handed to staff) ----
+  if (data.chats.length) {
+    await tx.insert(s.messages).values(
+      data.chats.flatMap((c, i) => [
+        {
+          tenantId,
+          channel: 'whatsapp' as const,
+          direction: 'inbound' as const,
+          connectionId: ctx.whatsappConnectionId,
+          externalId: `demo-wa-in-${i}`,
+          fromAddress: c.phone,
+          fromName: c.contactName,
+          to: [ctx.whatsappNumber],
+          bodyText: c.question,
+          language: c.language,
+          receivedAt: t(c.received),
+          organizationId: org(c.organization),
+          contactId: contactByPhone.get(c.phone) ?? null,
+          status: 'processed' as const,
+          conversationState: c.handedOver ? ('handed_over' as const) : ('open' as const),
+          createdAt: t(c.received),
+        },
+        {
+          tenantId,
+          channel: 'whatsapp' as const,
+          direction: 'outbound' as const,
+          connectionId: ctx.whatsappConnectionId,
+          externalId: `sim:demo-wa-out-${i}`,
+          fromAddress: ctx.whatsappNumber,
+          to: [c.phone],
+          bodyText: c.reply,
+          language: c.language,
+          sentAt: t(c.sent),
+          organizationId: org(c.organization),
+          status: 'processed' as const,
+          createdAt: t(c.sent),
+        },
+      ]),
+    );
+  }
+
+  // ---- customers gone quiet: Monday's check-ins (09 §1.5 Quotes) ----
+  if (data.checkins.length) {
+    await tx.insert(s.checkinSuggestions).values(
+      data.checkins.map((c) => ({
+        tenantId,
+        organizationId: org(c.organization)!,
+        perMonth: c.perMonth,
+        usually: c.usually,
+        usualLane: c.usualLane,
+        lastShipmentAt: t(c.lastShipment),
+        daysSinceLast: c.daysSinceLast,
+        lostVolume: c.lostVolume,
+        draft: c.draft,
+        createdAt: t(c.created),
+        updatedAt: t(c.created),
+      })),
+    );
+  }
+
+  // ---- receivables ----
+  await insertMany(data.customerInvoices, (chunk) =>
+    tx.insert(s.customerInvoices).values(
+      chunk.map((i) => {
+        const issued = t(i.issued);
+        return {
+          tenantId,
+          number: i.number,
+          customerId: org(i.customer)!,
+          shipmentId: i.shipment ? (shipments[i.shipment] ?? null) : null,
+          issueDate: localDateString(issued, ctx.timeZone),
+          dueDate: localDateString(new Date(issued.getTime() + i.dueDays * 86_400_000), ctx.timeZone),
+          currency: i.currency,
+          totalMinor: i.totalMinor,
+          balanceMinor: i.balanceMinor,
+          status: i.status,
+          createdAt: issued,
+        };
+      }),
+    ),
+  );
+
+  // ---- memory: examples from edits, rules (confirmed or waiting, D20) ----
+  if (data.memory.length) {
+    await tx.insert(s.memoryItems).values(
+      data.memory.map((m) => {
+        const created = t(m.created);
+        const confirmed = m.kind === 'rule' && m.confirmedBy ? ctx.users[m.confirmedBy]! : null;
+        return {
+          tenantId,
+          crewRoleKey: m.crewRoleKey,
+          promptKey: m.promptKey,
+          kind: m.kind,
+          title: m.title,
+          before: m.before ?? null,
+          after: m.after ?? null,
+          instruction: m.instruction ?? null,
+          scope: m.organization ? { organizationId: org(m.organization)! } : {},
+          action: m.action ?? null,
+          evidence: m.evidence ?? null,
+          active: m.kind === 'example' || confirmed !== null,
+          confirmedBy: confirmed,
+          confirmedAt: confirmed ? new Date(created.getTime() + 3_600_000) : null,
+          useCount: m.useCount,
+          lastUsedAt: m.useCount > 0 ? t({ minutes: -90 }) : null,
+          createdAt: created,
+          updatedAt: created,
+        };
+      }),
+    );
+  }
 
   // ---- supplier invoices and their checks ----
   // The engine's checks (the same rows a live run writes); each seeded status must be a later state of

@@ -9,7 +9,7 @@ import {
   type PipelinePeriod,
 } from '@marsa/core/pipeline';
 import type { Rules } from '@marsa/core/rules';
-import { metrics, pipelineRepo, type TenantDb } from '@marsa/db';
+import { metrics, pipelineRepo, salesRepo, type TenantDb } from '@marsa/db';
 import {
   ArrowLeftRight,
   Button,
@@ -17,6 +17,9 @@ import {
   Chip,
   CircleCheck,
   Clock,
+  DataTable,
+  GroupedList,
+  Cell,
   IconTile,
   MobileListItem,
   MobileSection,
@@ -29,10 +32,12 @@ import {
   cardView,
   deltaText,
   openColumns,
+  quietRow,
   recentlyMoved,
   speedBarWidth,
   type CardView,
   type Columns,
+  type QuietRow,
 } from '../_lib/view';
 
 // The Quotes pipeline (02 §2.9, Quotes mockup): the period's requests, first reply and win rate, win rate
@@ -57,6 +62,8 @@ export interface PipelineData {
   columns: Columns;
   won: { total: number; cards: CardView[] };
   lost: { total: number; summary: string | null };
+  /** Regular customers who stopped shipping, with their check-in drafted (02 §3.8, D8). */
+  quiet: QuietRow[];
 }
 
 export async function loadPipeline(
@@ -64,13 +71,14 @@ export async function loadPipeline(
   input: { kind: PipelineKind; now: Date; timeZone: string; country: string; rules: Rules },
 ): Promise<PipelineData> {
   const period = pipelinePeriod(input.kind, input.now, input.timeZone);
-  const [open, won, figures, previousFigures, stats, previousStats] = await Promise.all([
+  const [open, won, figures, previousFigures, stats, previousStats, checkins] = await Promise.all([
     pipelineRepo.openQuotes(scope),
     pipelineRepo.wonIn(scope, period.current, PER_COLUMN),
     pipelineRepo.periodFigures(scope, period.current),
     pipelineRepo.periodFigures(scope, period.previous),
     metrics.quoteRequestStats(scope, period.current),
     metrics.quoteRequestStats(scope, period.previous),
+    salesRepo.openCheckins(scope),
   ]);
   const view = (c: pipelineRepo.PipelineCard) => cardView(c, input.now, input.timeZone, input.country);
   const rate = winRate(figures.decided);
@@ -88,6 +96,7 @@ export async function loadPipeline(
     columns: openColumns(open.map(view)),
     won: { total: won.total, cards: won.latest.map(view) },
     lost: { total: figures.lostReasons.length, summary: lostSummary(figures.lostReasons) },
+    quiet: checkins.map((c) => quietRow(c, input.now, input.timeZone)),
   };
 }
 
@@ -221,6 +230,110 @@ function LostCard({ data, mobile }: { data: PipelineData; mobile?: boolean }) {
   );
 }
 
+function quietText(n: number) {
+  return n === 1
+    ? 'Sales Coordinator found 1 regular customer who stopped shipping. A check-in is drafted.'
+    : `Sales Coordinator found ${formatNumber(n)} regular customers who stopped shipping. Check-ins are drafted.`;
+}
+
+const draftChip = (r: QuietRow) =>
+  r.ready ? <Chip tone="accent">Check-in ready</Chip> : <Chip tone="warn">Needs a contact email</Chip>;
+
+function QuietDesktop({ rows }: { rows: QuietRow[] }) {
+  if (rows.length === 0) return null;
+  return (
+    <Card as="section" aria-label="Customers gone quiet" className="m-stack" style={{ gap: 12 }}>
+      <div className="m-head">
+        <Stack gap={4}>
+          <h2 className="m-h2">Customers gone quiet</h2>
+          <span className="m-desc">{quietText(rows.length)}</span>
+        </Stack>
+        <Button href="/app/quotes/checkins" variant="secondary">
+          Review check-ins
+        </Button>
+      </div>
+      <DataTable
+        caption="Customers gone quiet"
+        rows={rows}
+        rowKey={(r) => r.id}
+        columns={[
+          {
+            key: 'customer',
+            header: 'Customer',
+            render: (r) => (
+              <a href={`/app/customers/${r.organizationId}`} className="qp-plain">
+                {r.name}
+              </a>
+            ),
+          },
+          {
+            key: 'usually',
+            header: 'Usually ships',
+            render: (r) => <span className="m-num">{r.usually}</span>,
+          },
+          {
+            key: 'last',
+            header: 'Last shipment',
+            render: (r) => <span className="m-num">{r.lastShipment}</span>,
+          },
+          {
+            key: 'lost',
+            header: 'Lost volume',
+            render: (r) => (
+              <Chip tone={r.lostVolume.tone} dot>
+                {r.lostVolume.label}
+              </Chip>
+            ),
+          },
+          { key: 'draft', header: 'Draft', render: draftChip },
+        ]}
+      />
+    </Card>
+  );
+}
+
+function QuietMobile({ rows }: { rows: QuietRow[] }) {
+  if (rows.length === 0) return null;
+  const ready = rows.filter((r) => r.ready).length;
+  return (
+    <MobileSection
+      title="Customers gone quiet"
+      aside={
+        ready > 0 ? (
+          <Chip tone="accent">
+            {ready === 1 ? '1 check-in ready' : `${formatNumber(ready)} check-ins ready`}
+          </Chip>
+        ) : undefined
+      }
+    >
+      <p className="mm-sub" style={{ fontSize: 13 }}>
+        {quietText(rows.length)}
+      </p>
+      <GroupedList label="Customers gone quiet">
+        {rows.map((r) => (
+          <Cell
+            key={r.id}
+            href={`/app/customers/${r.organizationId}`}
+            chevron={false}
+            title={r.name}
+            desc={`${r.usually} · last ${r.lastShipment}`}
+            value={
+              <Chip tone={r.lostVolume.tone} dot>
+                {r.lostVolume.label}
+              </Chip>
+            }
+          />
+        ))}
+      </GroupedList>
+      <div style={{ marginTop: 12 }}>
+        <Button href="/app/quotes/checkins" variant="secondary" size="lg" block>
+          Review check-ins
+        </Button>
+      </div>
+    </MobileSection>
+  );
+}
+
 export function DesktopPipeline({ data }: { data: PipelineData }) {
   const { columns } = data;
   return (
@@ -234,6 +347,9 @@ export function DesktopPipeline({ data }: { data: PipelineData }) {
           </p>
         </Stack>
         <div className="m-cluster" style={{ gap: 10 }}>
+          <a href="/app/customers" style={{ fontSize: 13, fontWeight: 700 }}>
+            Customers
+          </a>
           <a href="/app/quotes/all" style={{ fontSize: 13, fontWeight: 700 }}>
             All quotes
           </a>
@@ -306,6 +422,7 @@ export function DesktopPipeline({ data }: { data: PipelineData }) {
           <LostCard data={data} />
         </Column>
       </div>
+      <QuietDesktop rows={data.quiet} />
     </>
   );
 }
@@ -479,6 +596,7 @@ export function MobilePipeline({ data, stage }: { data: PipelineData; stage: Sta
       ) : (
         <LostCard data={data} mobile />
       )}
+      <QuietMobile rows={data.quiet} />
     </>
   );
 }

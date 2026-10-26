@@ -48,7 +48,7 @@ describe('demo seed v2', () => {
     expect(firstCounts).toMatchObject({
       users: 6,
       crew: 13,
-      shipments: 202,
+      shipments: 237,
       orgs: ALL_DEMO_ORGANIZATIONS.length,
       mailboxes: 3,
       connections: 4,

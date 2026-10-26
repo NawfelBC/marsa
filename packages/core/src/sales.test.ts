@@ -7,6 +7,7 @@ import {
   lostVolume,
   outcomeAction,
   quoteExpired,
+  topCustomers,
   usuallyShipsText,
   type FollowupQuote,
 } from './sales';
@@ -199,5 +200,31 @@ describe('customers gone quiet (02 §3.8)', () => {
     expect(checkinAllowed(new Date(now.getTime() - 29 * 86_400_000), null, now)).toBe(false);
     expect(checkinAllowed(new Date(now.getTime() - 31 * 86_400_000), null, now)).toBe(true);
     expect(checkinAllowed(null, new Date(now.getTime() + 86_400_000), now)).toBe(false);
+  });
+});
+
+describe('top customers (02 §3.8)', () => {
+  it('ranks by invoiced revenue when there is any', () => {
+    const revenue = new Map([
+      ['a', 900],
+      ['b', 50],
+      ['c', 400],
+      ['d', 10],
+      ['e', 0],
+      ['f', 300],
+    ]);
+    // 5 with revenue: the top one.
+    expect([...topCustomers(revenue, [{ id: 'b', perMonth: 9 }])]).toEqual(['a']);
+  });
+
+  it('falls back to shipments a month among regular customers', () => {
+    expect([
+      ...topCustomers(new Map(), [
+        { id: 'x', perMonth: 2 },
+        { id: 'y', perMonth: 5 },
+        { id: 'z', perMonth: 3 },
+      ]),
+    ]).toEqual(['y']);
+    expect(topCustomers(new Map(), []).size).toBe(0);
   });
 });

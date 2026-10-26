@@ -1,6 +1,8 @@
 import { samePhone } from '@marsa/core/inbound';
+import { displayOrganizationName } from '@marsa/core/names';
 import {
   briefsRepo,
+  conciergeRepo,
   forTenant,
   messagesRepo,
   opsRepo,
@@ -45,11 +47,12 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
     );
   }
   const scope = forTenant(db(), systemContext(listed.id, currentTraceId()));
-  const [tenant, rules, team, threads] = await Promise.all([
+  const [tenant, rules, team, threads, customers] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.getRules(scope),
     usersRepo.listUsers(scope),
     messagesRepo.whatsappConversations(scope),
+    conciergeRepo.customerContacts(scope),
   ]);
   // The brief's recipients first (the owner by default), then everyone the number has talked to.
   const recipients = rules.brief.recipients.length
@@ -58,14 +61,23 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
   const contacts: Contact[] = recipients
     .filter((u) => u.isActive && u.whatsappPhone)
     .map((u) => ({ number: u.whatsappPhone!, name: u.salutation ?? u.name, owner: true }));
+  const customerName = (number: string) => {
+    const c = customers.find((x) => samePhone(x.whatsappPhone, number));
+    return c ? `${c.name} · ${displayOrganizationName(c.organizationName)}` : null;
+  };
   for (const t of threads) {
     if (contacts.some((c) => samePhone(c.number, t.number))) continue;
     const user = team.find((u) => samePhone(u.whatsappPhone, t.number));
     contacts.push({
       number: t.number,
-      name: user ? (user.salutation ?? user.name) : t.number,
+      name: user ? (user.salutation ?? user.name) : (customerName(t.number) ?? t.number),
       owner: Boolean(user),
     });
+  }
+  // Customers who have not written yet, so a demo can start their conversation (09 §2 scenario 4).
+  for (const c of customers) {
+    if (!c.whatsappPhone || contacts.some((x) => samePhone(x.number, c.whatsappPhone))) continue;
+    contacts.push({ number: c.whatsappPhone, name: customerName(c.whatsappPhone)!, owner: false });
   }
   const picked = param(sp, 'c');
   const contact = contacts.find((c) => picked && samePhone(c.number, picked)) ?? contacts[0] ?? null;
@@ -142,6 +154,7 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
               tenantId={listed.id}
               number={contact.number}
               placeholder={contact.owner ? 'Ask your crew anything' : `Message as ${contact.name}`}
+              voice={!contact.owner}
             />
           </section>
         ) : null}

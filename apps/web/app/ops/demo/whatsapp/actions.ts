@@ -1,5 +1,6 @@
 'use server';
 
+import { createHash } from 'node:crypto';
 import { newTraceId } from '@marsa/core/trace';
 import { asOperator, forTenant, messagesRepo, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId, runWithContext } from '@marsa/observability';
@@ -7,7 +8,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { clock, db, env } from '@/lib/server';
+import { clock, db, env, storage } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { receiveWhatsApp } from '@/lib/whatsapp-inbound';
 
@@ -31,8 +32,12 @@ async function demoTenant(tenantId: unknown) {
 
 const Inbound = z.object({
   number: z.string().regex(/^\+?[\d ]{6,20}$/),
-  text: z.string().trim().min(1, 'Type a message.').max(1000, 'Keep it under 1,000 characters.'),
+  text: z.string().trim().max(1000, 'Keep it under 1,000 characters.'),
+  media: z.enum(['voice']).optional(),
 });
+
+/** A few bytes standing in for a voice note: only its type matters to the crew. */
+const VOICE_NOTE = new TextEncoder().encode('OggS marsa simulated voice note');
 
 export const simulateInboundAction = tracedAction(
   async (_prev: SimState, formData: FormData): Promise<SimState> => {
@@ -40,20 +45,34 @@ export const simulateInboundAction = tracedAction(
     if (!ctx) return { error: 'The simulator works for demo tenants only.' };
     const parsed = Inbound.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Type a message.' };
+    if (!parsed.data.media && !parsed.data.text) return { error: 'Type a message.' };
     const scope = forTenant(db(), systemContext(ctx.tenant.id, currentTraceId()));
     const [sim] = (await messagesRepo.connectionsOf(scope, ['whatsapp_simulator'])).filter(
       (c) => c.status === 'connected',
     );
     if (!sim) return { error: 'The WhatsApp simulator is not connected for this tenant.' };
     const now = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
+    const media = [];
+    if (parsed.data.media === 'voice') {
+      const storageKey = `${ctx.tenant.id}/whatsapp/${newTraceId()}.ogg`;
+      await storage().put(storageKey, VOICE_NOTE, 'audio/ogg');
+      media.push({
+        storageKey,
+        filename: 'voice-note.ogg',
+        mimeType: 'audio/ogg',
+        sizeBytes: VOICE_NOTE.byteLength,
+        sha256: createHash('sha256').update(storageKey).digest('hex'),
+      });
+    }
     const route = await receiveWhatsApp(scope, {
       connectionId: sim.id,
       externalId: `sim-in:${newTraceId()}`,
       from: parsed.data.number,
       fromName: null,
       to: typeof sim.config.phoneNumber === 'string' ? sim.config.phoneNumber : '',
-      text: parsed.data.text,
+      text: parsed.data.media === 'voice' ? '' : parsed.data.text,
       receivedAt: now,
+      media,
     });
     await opsRepo.writeOperatorAudit(ctx.op, {
       tenantId: ctx.tenant.id,

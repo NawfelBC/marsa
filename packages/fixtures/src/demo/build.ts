@@ -13,7 +13,10 @@ import {
   todaysQuotes,
   todaysTasks,
 } from './activity';
+import { approvalHistory } from './approval-history';
 import { backgroundShipments } from './background';
+import { addBackgroundEmails } from './emails';
+import { customerInvoices, memoryItems, quietCheckins, quietHistory, whatsappChats } from './customers';
 import { invoiceHistory } from './invoice-history';
 import { quoteHistory } from './quote-history';
 import { canonicalShipments } from './canonical';
@@ -290,6 +293,10 @@ function tuneMovesToday(shipments: SeedShipment[], background: Set<SeedShipment>
   }
 }
 
+/** Closed in the last 90 days (09 §1.6 "60 closed"). */
+export const closedWithin90 = (s: SeedShipment) =>
+  s.stage === 'closed' && s.closed !== undefined && minutesOf(s.closed) >= -90 * 1440;
+
 export function buildDemoDataset(seed = 43): DemoDataset {
   const rng = createRng(seed);
   const canonical = canonicalShipments();
@@ -304,7 +311,8 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     },
     departures: target.departing - fixed.departing,
     activeTotal: target.active - canonical.filter(isActive).length,
-    closed: DEMO_CANONICAL.closed,
+    // "60 closed in the last 90 days" counts the quiet customers' last shipments too.
+    closed: DEMO_CANONICAL.closed - quietHistory().filter((s) => closedWithin90(s)).length,
   });
   const background = assignRefs(rng, canonical, generated);
   const shipments = [...canonical, ...background];
@@ -325,11 +333,22 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     ),
   );
   const recent = [...todaysQuotes(rng), ...referencedQuotes()];
+  // On its own stream, so adding mail never changes the rest of the dataset.
+  // Today's quote requests already linked to a shipment count among the 312.
+  const linkedQuotes = recent.filter(
+    (q) => q.shipment && wallClock(q.request.received).day === 0 && minutesOf(q.request.received) <= 0,
+  ).length;
+  addBackgroundEmails(createRng(seed + 404), shipments, backgroundSet, {
+    linkedTarget: 312 - linkedQuotes,
+    history: 700,
+  });
   const story = [...recent, ...customerHistory(recent)];
   // September and October requests behind the Quotes screen and the weekly report, on their own stream.
   const quotes = [...story, ...quoteHistory(createRng(seed + 202), story)];
   // Today's decisions and crew tasks come from today's quotes only; the history only feeds statistics.
   const approvals = [...pendingApprovals(), ...decidedApprovals(recent, rng)];
+  // October's history, on its own stream (statistics only: no crew tasks, no drafts).
+  const history = approvalHistory(createRng(seed + 505), approvals);
   const checks = crossChecks(backgroundActiveRefs);
   const documentsExtracted = allDocuments(shipments)
     .map((d) => d.document)
@@ -342,5 +361,40 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes: recent, approvals }),
     ...historyTasks(rng),
   ];
-  return { shipments, approvals, quotes, rateRequests: [horizonRateRequest()], invoices, checks, tasks };
+  // The customers gone quiet: their months of shipments before they stopped, and Monday's check-ins.
+  const withHistory = [...shipments, ...quietHistory()];
+  const chats = whatsappChats(withHistory, approvals);
+  const receivables = customerInvoices(createRng(seed + 303));
+  // Each chat's reply is the payload of the approval that sent it.
+  for (const chat of chats) {
+    const approval = approvals.find((a) => a.key === chat.approvalKey)!;
+    approval.organization = chat.organization;
+    approval.summary = chat.question.length > 80 ? `${chat.question.slice(0, 77)}…` : chat.question;
+    approval.title = chat.handedOver
+      ? `WhatsApp: ${chat.contactName} needs a person`
+      : `WhatsApp reply to ${chat.contactName}`;
+    approval.payload = {
+      message: {
+        channel: 'whatsapp',
+        to: chat.phone,
+        contactId: null,
+        body: chat.reply,
+        language: chat.language,
+        attachments: [],
+      },
+    };
+  }
+  return {
+    shipments: withHistory,
+    approvals: [...approvals, ...history],
+    quotes,
+    rateRequests: [horizonRateRequest()],
+    invoices,
+    checks,
+    tasks,
+    chats,
+    checkins: quietCheckins(withHistory, receivables),
+    customerInvoices: receivables,
+    memory: memoryItems(),
+  };
 }

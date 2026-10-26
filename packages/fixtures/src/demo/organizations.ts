@@ -54,6 +54,45 @@ const GENERATED_CUSTOMERS: DemoOrganization[] = [
   customer('Pearl Gulf Perfumes', 'Dubai', 30, ['cosmetics']),
 ];
 
+// One contact per generated customer (two for the first twelve), each with a WhatsApp number, so the
+// Customer Service Officer's 38 chats today come from real contacts (09 §1.5).
+const CONTACT_NAMES = [
+  ['Karim Haddad', 'Anita Joseph'],
+  ['Mohammed Farouk', 'Sunil Pillai'],
+  ['Grace Liu', 'Ahmed Saleh'],
+  ['Rania Aziz', 'Vikram Rao'],
+  ['Dr. Huda Khalil', 'Ben Carter'],
+  ['Fatima Noor', 'Arjun Das'],
+  ['Tariq Hussain', 'Maria Santos'],
+  ['Layla Ibrahim', 'Joseph Abraham'],
+  ['Hamad Al Suwaidi', 'Kavitha Raman'],
+  ['Zainab Qureshi', 'Rahul Verma'],
+  ['Elena Petrova', 'Yousef Darwish'],
+  ['Sami Nasser', 'Deepa Iyer'],
+  ['Noura Al Ali'],
+  ['Anil Kumar'],
+  ['Hessa Al Mazrouei'],
+  ['Pradeep Shetty'],
+  ['Marwan Khoury'],
+  ['Imran Patel'],
+  ['Salma Rashid'],
+];
+
+GENERATED_CUSTOMERS.forEach((c, i) => {
+  const domain = c.emails![0]!.split('@')[1]!;
+  c.contacts = CONTACT_NAMES[i]!.map((name, j) => ({
+    name,
+    email:
+      j === 0
+        ? c.emails![0]!
+        : `${name
+            .toLowerCase()
+            .replace(/[^a-z]+/g, '.')
+            .replace(/^\.|\.$/g, '')}@${domain}`,
+    whatsappPhone: `+97150${j === 0 ? 31 : 32}${String(100 + i).padStart(5, '0')}`,
+  }));
+});
+
 const overseas = (
   name: string,
   kind: 'shipper' | 'consignee',
@@ -245,6 +284,10 @@ export const BACKGROUND_CUSTOMER_KEYS = [
   ...DEMO_ORGANIZATIONS.filter((o) => o.kind === 'customer').map((o) => o.key),
   ...GENERATED_CUSTOMERS.map((o) => o.key),
 ];
+/** Customers the background shipments go to: not the three who stopped shipping (09 §1.5). */
+export const SHIPPING_CUSTOMER_KEYS = BACKGROUND_CUSTOMER_KEYS.filter(
+  (k) => !['al_fajr', 'oasis', 'pearl'].includes(k),
+);
 export const BACKGROUND_SHIPPER_KEYS = GENERATED_OVERSEAS.filter((o) => o.kind === 'shipper').map(
   (o) => o.key,
 );

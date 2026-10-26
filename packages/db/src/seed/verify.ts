@@ -27,12 +27,14 @@ import * as metrics from '../metrics';
 import {
   approvalsRepo,
   briefsRepo,
+  conciergeRepo,
   messagesRepo,
   organizationsRepo,
   pipelineRepo,
   pricingRepo,
   quotesRepo,
   reportsRepo,
+  salesRepo,
   shipmentViewsRepo,
   tenantsRepo,
   usersRepo,
@@ -40,6 +42,7 @@ import {
 import { fromHandle, forTenant, systemContext } from '../scope';
 import * as s from '../schema';
 import { newTraceId } from '@marsa/core/trace';
+import { localDateString, zonedTime } from '@marsa/core/time';
 import type { DbHandle } from '../client';
 
 // seed:verify (09 §1.6): recomputes every canonical value the screens show from the database, through
@@ -439,6 +442,45 @@ export async function verifyDemoSeed(
       soFar.flaggedMinor,
       soFar.flaggedInvoices,
     ],
+  );
+
+  // Customers gone quiet (09 §1.5 Quotes), as the Quotes page reads them: days in local calendar days.
+  const localDays = (from: Date) =>
+    Math.round(
+      (Date.parse(`${localDateString(now, tz)}T00:00:00Z`) -
+        Date.parse(`${localDateString(from, tz)}T00:00:00Z`)) /
+        86_400_000,
+    );
+  check(
+    'customers gone quiet: name / usually / days / lost volume / check-in ready',
+    [
+      ['Al Fajr Building Materials', '6 containers / month', 58, 'high', true],
+      ['Oasis Medical Supplies', '4 air shipments / month', 41, 'medium', true],
+      ['Pearl Home Furnishings', '2 containers / month', 37, 'medium', true],
+    ],
+    (await salesRepo.openCheckins(scope)).map((c) => [
+      c.name,
+      c.usually,
+      localDays(c.lastShipmentAt),
+      c.lostVolume,
+      c.draft.to !== null,
+    ]),
+  );
+  // The Sales Coordinator and Customer Service Officer cards (09 §1.5 Crew), counted since 00:00 (D11).
+  const midnight = localDay(now, tz).start;
+  check('follow-ups today', 5, await salesRepo.followupsDrafted(scope, midnight));
+  const chats = await conciergeRepo.chatsSince(scope, midnight);
+  check('WhatsApp chats today / handed to staff', [38, 4], [chats.chats, chats.handedOver]);
+  check(
+    'Pricing Officer October: approved without edits',
+    84,
+    (
+      await metrics.approvedWithoutEdits(
+        scope,
+        { start: zonedTime(`${localDateString(now, tz).slice(0, 8)}01`, '00:00', tz), end: now },
+        'pricing_officer',
+      )
+    ).percent,
   );
 
   check(

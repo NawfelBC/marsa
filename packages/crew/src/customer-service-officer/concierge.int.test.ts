@@ -339,12 +339,12 @@ describe('the Customer Service Officer (02 §3.9)', () => {
     expect(calls).toEqual([]);
   });
 
-  it('a voice note asks the customer to type', async () => {
+  it('a voice note goes to a person, with a draft asking the customer to type', async () => {
     const at = new Date(received.getTime() + 7 * 3_600_000);
     const id = await whatsapp('+971501112233', '', at, { filename: 'voice.ogg', mimeType: 'audio/ogg' });
     const outcome = await answerWhatsApp(deps(new Date(at.getTime() + 30_000)), { messageId: id });
-    expect(outcome.kind).toBe('drafted');
-    if (outcome.kind !== 'drafted') return;
+    expect(outcome.kind).toBe('handover');
+    if (outcome.kind !== 'handover') return;
     expect((await approvalOf(outcome.approvalId)).message.body).toMatch(/type your question/);
   });
 });

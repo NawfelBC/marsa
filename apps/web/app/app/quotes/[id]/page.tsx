@@ -12,6 +12,7 @@ import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
 import { quoteTimeline } from '../_lib/view';
+import { suggestionView } from '../_lib/outcome';
 import { OutcomeForms } from '../forms';
 
 export const metadata: Metadata = { title: 'Quote' };
@@ -90,6 +91,7 @@ export default async function QuotePage({
   const when = (d: Date | null) => (d ? `${shortDate(d, tz)}, ${clockTime(d, tz)}` : '—');
   const actingAs = user.operator ? user.name : null;
   const canDecide = canRecordQuoteOutcome(user) && OPEN_FOR_OUTCOME.includes(quote.status);
+  const suggestion = suggestionView(quote.suggestedOutcome, options);
   // After "Mark won" / "Mark lost" (only when the quote really is decided that way).
   const opened = query.opened && /^[A-Z0-9-]{3,40}$/.test(query.opened) ? query.opened : null;
   const notice =
@@ -286,6 +288,7 @@ export default async function QuotePage({
               }))}
               shipmentRef={quote.shipmentRef}
               actingAs={actingAs}
+              suggestion={suggestion}
             />
           </Stack>
         </Card>

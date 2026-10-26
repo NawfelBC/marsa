@@ -1,7 +1,7 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
 import { clockTime, weekStartDate } from '@marsa/core/metrics';
-import { addDays, localDateString, weekdayOf, zonedTime } from '@marsa/core/time';
+import { addDays, localDateString, weekdayOf } from '@marsa/core/time';
 import type { Rules } from '@marsa/core/rules';
 import { composeReport, sendReportToOwner } from '@marsa/crew';
 import {
@@ -116,23 +116,9 @@ export function reportsJob(deps: ReportsJobDeps) {
       // metrics.rollup: yesterday's figures, kept for history.
       const yesterday = addDays(today, -1);
       if (!(await reportsRepo.snapshotOn(scope, yesterday))) {
-        const day = { start: zonedTime(yesterday, '00:00', tz), end: zonedTime(today, '00:00', tz) };
-        const [tasks, checked, quotes] = await Promise.all([
-          metrics.tasksHandled(scope, day),
-          metrics.checkedStats(scope, day),
-          metrics.quoteRequestStats(scope, day),
-        ]);
         await reportsRepo.saveSnapshot(scope, {
           date: yesterday,
-          metrics: {
-            tasks,
-            documents: checked.documents,
-            invoices: checked.invoices,
-            mismatches: checked.mismatches,
-            moneyFlaggedMinor: checked.moneyFlaggedMinor,
-            quoteRequests: quotes.requests,
-            medianFirstReplySeconds: quotes.medianFirstReplySeconds ?? -1,
-          },
+          metrics: await metrics.dailySnapshot(scope, yesterday, tz),
         });
       }
     });
