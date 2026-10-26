@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M12** (task 6 next). M0–M11 complete.
+- **Current milestone:** **M12** (task 7 next). M0–M11 complete.
 - **Last verified state:** M11 complete (see the M11 log, B70–B76): every check green, 176 e2e tests at both widths, `seed:verify` passes with the knowledge sources.
-- **Next concrete step:** M12 task 6: the landing page `/` per `design/screens/site/landing-desktop.html` and `landing-mobile.html` (D29 data-location copy, configurable contact links).
+- **Next concrete step:** M12 task 7: PWA manifest and icons (icons exist in `apps/web/public/icons/`), then a mobile polish pass on every screen at 390 and 360.
 
 ## M12 plan — Crew pages, Settings, Search, Outlook add-in, Landing page, mobile polish
 
@@ -19,7 +19,7 @@ Gate (11-milestones.md): every screen in `design/README.md` implemented and matc
 | 3 | Settings: the missing sections `approvals`, `documents`, `crew`, `data` (export all data, audit link) and the onboarding checklist; the existing sections checked against 02 §2.11 and the mockup (Discard / Save, sticky bar on phones) | `apps/web`, `packages/db` | e2e 1440/390 | done (B79): `/app/settings` index ("How your crew works"), Setup checklist (`setup/_lib/steps.ts` tests), Approvals (policies operator-only), Invoices and VAT checks, Documents, Crew (Operations Coordinator senders), Data and security (retention, `/app/settings/audit`, export zip via `exportsRepo.tenantExport` without secrets); shared `SectionForm`/`saveSection`; `numberOf` tests; tenancy cases; `e2e/m12.spec.ts` settings tests at 1440/390 with axe |
 | 4 | Global search (Ctrl/Cmd K): a command palette over shipments, quotes, invoices, organizations and messages, tenant-scoped, from the top bar and the phone | `apps/web`, `packages/db` | integration (search repo, tenancy) + e2e | done (B80): `searchRepo.search` (13 integration tests + tenancy case), `/app/search` page, `/app/search/results` JSON, Ctrl K palette (`_shell/search-palette.tsx`), phone search button; `search/_lib/items.ts` tests; e2e at 1440/390 with axe |
 | 5 | Outlook add-in: manifest, `/addin/outlook` task pane per the mockup (Office.js reads the open email; classification, linked shipment, draft; approve / insert into the reply), sign-in in the pane, `docs/OUTLOOK_ADDIN.md` | `apps/web`, docs | e2e of the pane with a fake Office host | done (B81): manifest route, `/addin/outlook` pane, sign-in dialog page and token (D24, `lib/addin-token-core.ts` tests, `lib/addin-auth.ts`), `/api/addin/{message,approve,insert,escalate,process}`, `addinRepo` + `approvalsRepo.escalateApproval`/`asCopy` (tenancy cases), frame headers for `/addin/*`, icons script, seeded Internet message ids, `docs/OUTLOOK_ADDIN.md`; e2e with a stand-in Office.js (Q-1194, insert, escalate, unknown email, token refused). Live sideload in Outlook on the web: Needs Nawfel |
-| 6 | Landing page `/` per both mockups, the data-location copy (D29), contact links configurable | `apps/web` | e2e 1440/390 | todo |
+| 6 | Landing page `/` per both mockups, the data-location copy (D29), contact links configurable | `apps/web` | e2e 1440/390 | done (B82): `/` from the mockup markup with responsive `l-*` CSS, 02's copy corrections, `SITE_*` contacts, OG image; e2e at 1440/390/360 (anchors, CTAs, menu, overflow, axe); screenshots compared with both mockups |
 | 7 | PWA manifest and icons; a mobile polish pass on every screen at 390 and 360 | `apps/web`, `packages/ui` | e2e at 360, Lighthouse | todo |
 | 8 | Leftovers from M11: customers excluded from automatic reminders listed in the weekly report; `pnpm demo:screenshots` storing the comparison screenshots | `packages/crew`, scripts | integration | todo |
 | 9 | Gate verification and review ritual | | | todo |

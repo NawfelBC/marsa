@@ -28,5 +28,17 @@ for (const size of [16, 32, 64, 80, 128, 180, 192, 512]) {
 await page.setViewportSize({ width: 512, height: 512 });
 await page.setContent(html(512, true));
 await page.screenshot({ path: `${out}icon-maskable-512.png` });
+// The Open Graph image (02 §2.18): the mark, the name and the headline on the page's dark background.
+await page.setViewportSize({ width: 1200, height: 630 });
+await page.setContent(`<!doctype html><html><body style="margin:0">
+  <div style="width:1200px;height:630px;box-sizing:border-box;padding:80px;display:flex;flex-direction:column;justify-content:space-between;
+    background:radial-gradient(70% 90% at 85% 0%, rgba(242,107,58,.28), rgba(242,107,58,.05) 50%, transparent 75%), ${INK};font-family:system-ui,sans-serif;color:#F3F2EF">
+    <div style="display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700">
+      <div style="width:64px;height:64px;border-radius:50%;background:${ACCENT};display:flex;align-items:center;justify-content:center">${mark(36)}</div>Marsa
+    </div>
+    <div style="font-size:68px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;max-width:960px">Your team, with an AI crew working beside it.</div>
+    <div style="font-size:26px;color:#D2D4D8">AI operations for Gulf freight forwarders · Data stored in the UAE</div>
+  </div></body></html>`);
+await page.screenshot({ path: new URL('../public/og.png', import.meta.url).pathname });
 await browser.close();
 console.log(`Icons written to ${out}`);

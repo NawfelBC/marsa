@@ -524,3 +524,9 @@ Format: date · decision · reason · how to reverse.
   - **Process now:** queues `mail.sync` for the company's own mailboxes. The adapters have no fetch-by-id, and a company's request no longer fans out to every company.
   - **Demo data:** seeded emails now carry Internet message ids (`<demo-N@mail.khaleejcargo.ae>`) so the pane can find them. Q-1194's request is 41 s before its draft, matching the median time to draft, and the quote has its ready date (Thu 29 Oct).
   - **Icons:** PNG icons for the add-in (and the PWA) are rendered from the logo mark by `pnpm --filter @marsa/web icons` into `apps/web/public/icons/`.
+- **B82 (2026-10-26, M12 landing page).**
+  - **Layout:** one responsive page built from the desktop mockup's markup, with the mockup's `l-*` classes moved to `marsa-app.css` on kit tokens. Below 768 px it follows `landing-mobile`: smaller type, stacked hero buttons, and a `<details>` menu that works without JavaScript.
+  - **Copy corrections (02):** "Data stored in the UAE"; the Security tile is "Stored in the UAE" with `DATA_LOCATION_STATEMENT`.
+  - **Contacts:** `SITE_WHATSAPP_NUMBER` (the WhatsApp button shows only when it is set), `SITE_CONTACT_EMAIL` (default `hello@marsa.ae`) and `SITE_FOUNDER_PHOTO_URL` (a placeholder until set). The page renders per request, without database access, so these are runtime settings rather than baked in at build.
+  - **Open Graph:** the image `/og.png` is rendered by `pnpm --filter @marsa/web icons`, and `metadataBase` comes from `APP_URL`.
+  - **Sign in:** a "Sign in" link in the footer, which the mockup does not have.

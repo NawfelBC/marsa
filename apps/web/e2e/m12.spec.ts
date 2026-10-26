@@ -544,3 +544,36 @@ test.describe('Outlook add-in (M12)', () => {
     expect((await request.get('/addin/manifest.xml')).headers()['content-type']).toContain('application/xml');
   });
 });
+
+test.describe('Landing page (M12)', () => {
+  test('every anchor has its section, the CTAs open WhatsApp or email, and nothing overflows', async ({
+    page,
+  }, info) => {
+    await page.goto('/');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Your team, with an AI crew working beside it.' }),
+    ).toBeVisible();
+    for (const id of ['crew', 'how', 'packages', 'trust', 'about', 'visit'])
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    await expect(page.getByText('Data stored in the UAE')).toBeVisible();
+    await expect(page.locator('#trust')).toContainText('Your data is stored in the UAE.');
+    await expect(page.getByText('Hosted in the UAE')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Book a visit on WhatsApp' })).toHaveAttribute(
+      'href',
+      /^https:\/\/wa\.me\/971500000000\?text=/,
+    );
+    await expect(page.getByRole('link', { name: /^hello@/ })).toHaveAttribute('href', /^mailto:hello@/);
+    if (info.project.name === 'mobile') {
+      // The phone's menu opens and its links go to the sections.
+      await page.locator('details.l-menu > summary').click();
+      await page.getByRole('navigation', { name: 'Menu' }).getByRole('link', { name: 'Packages' }).click();
+      await expect(page).toHaveURL(/#packages$/);
+      await page.setViewportSize({ width: 360, height: 780 });
+    } else {
+      await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Security' }).click();
+      await expect(page).toHaveURL(/#trust$/);
+    }
+    await noSideScroll(page);
+    await axe(page);
+  });
+});
