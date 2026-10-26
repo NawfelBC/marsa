@@ -4,6 +4,7 @@ import {
   compareReplies,
   procurementState,
   selectPartners,
+  servicesFor,
   type PartnerCandidate,
   type PartnerReply,
 } from './procurement';
@@ -164,4 +165,40 @@ describe('when the quote goes ahead (02 §3.7 step 7)', () => {
       expect(procurementState({ replied, minResponses: 3, deadlinePassed, extended })).toBe(state);
     },
   );
+
+  it('a Gulf country is covered by its own tag or the gcc region (final review #19)', () => {
+    const r = selectPartners(
+      [
+        p('uae-trucks', { country: 'AE', tags: ['OM', 'trucking'] }),
+        p('gulf', { country: 'AE', tags: ['gcc'] }),
+        p('ksa-only', { country: 'SA', tags: ['ksa'] }),
+      ],
+      'OM',
+      4,
+    );
+    expect(r.partners.map((x) => x.id).sort()).toEqual(['gulf', 'uae-trucks']);
+  });
+
+  it('a partner tagged with its services is asked only for those; untagged partners do everything', () => {
+    const candidates = [
+      p('customs-only', { tags: ['east_africa', 'customs'] }),
+      p('door', { tags: ['east_africa', 'customs', 'door_delivery'] }),
+      p('general'),
+    ];
+    expect(
+      selectPartners(candidates, 'KE', 4, ['customs', 'door_delivery'])
+        .partners.map((x) => x.id)
+        .sort(),
+    ).toEqual(['door', 'general']);
+    expect(selectPartners(candidates, 'KE', 4, ['customs']).partners).toHaveLength(3);
+  });
+});
+
+describe('servicesFor (02 §3.7 step 1: door delivery, customs, trucking)', () => {
+  it.each([
+    [{ serviceScope: 'port_to_door' }, 'sea_fcl', ['customs', 'door_delivery']],
+    [{ serviceScope: 'door_to_door' }, 'air', ['customs', 'door_delivery']],
+    [{ serviceScope: 'port_to_port' }, 'sea_fcl', []],
+    [{}, 'road', ['trucking']],
+  ] as const)('%j %s → %j', (cargo, mode, services) => expect(servicesFor(cargo, mode)).toEqual(services));
 });
