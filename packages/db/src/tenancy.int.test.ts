@@ -2072,7 +2072,10 @@ const CASES: Record<string, Record<string, Case>> = {
     },
     customerDetail: async () => {
       const { orgId } = await aWhatsAppContact();
-      await unwrap(db).update(organizations).set({ roles: ['customer'] }).where(eq(organizations.id, orgId));
+      await unwrap(db)
+        .update(organizations)
+        .set({ roles: ['customer'] })
+        .where(eq(organizations.id, orgId));
       const today = new Date().toISOString().slice(0, 10);
       expect(await repos.customersRepo.customerDetail(b.scope, orgId, today)).toBeNull();
       expect((await repos.customersRepo.customerDetail(a.scope, orgId, today))?.contacts).toHaveLength(1);
