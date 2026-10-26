@@ -788,6 +788,18 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    earlierSameLane: async () =>
+      expect(
+        await repos.quotesRepo.earlierSameLane(b.scope, {
+          customerId: aOrgId,
+          mode: 'air',
+          originCode: 'AEDXB',
+          destinationCode: 'DEFRA',
+          since: new Date(0),
+          today: '2000-01-01',
+          excludeId: crypto.randomUUID(),
+        }),
+      ).toBeNull(),
     claimForPricing: async () => {
       const [q] = await unwrap(db)
         .insert(quotes)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handoverCategory, usuallyPicks, type WonQuote } from './quotes';
+import { afterGreeting, handoverCategory, repeatLine, usuallyPicks, type WonQuote } from './quotes';
 
 const q = (selected: number): WonQuote => ({
   options: [
@@ -42,4 +42,24 @@ describe('handover reasons', () => {
     ['No rate for this lane: priced by a person', 'no_rate'],
     ['Several container sizes in one request', 'other'],
   ] as const)('%s', (reason, category) => expect(handoverCategory(reason)).toBe(category));
+});
+
+describe('a repeat request for the same lane (02 §3.6 edge case 9)', () => {
+  it('names the earlier quote: still valid at the same price, else superseded', () => {
+    const base = { number: 'Q-1180', sentOn: '23 Oct', validUntil: '31 Oct' };
+    expect(repeatLine({ ...base, samePrice: true, language: 'en' })).toBe(
+      'This is the same as our quote Q-1180 of 23 Oct, still valid until 31 Oct.',
+    );
+    expect(repeatLine({ ...base, samePrice: false, language: 'en' })).toContain('Rates have changed since');
+    expect(repeatLine({ ...base, samePrice: true, language: 'ar' })).toContain('Q-1180');
+  });
+
+  it('goes after the greeting', () => {
+    expect(afterGreeting('Dear Hassan,\n\nOur offer:\n\nRegards', 'Same as Q-1180.')).toBe(
+      'Dear Hassan,\n\nSame as Q-1180.\n\nOur offer:\n\nRegards',
+    );
+    expect(afterGreeting('Our offer: AED 5,816', 'Same as Q-1180.')).toBe(
+      'Same as Q-1180.\n\nOur offer: AED 5,816',
+    );
+  });
 });

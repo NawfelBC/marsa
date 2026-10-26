@@ -429,4 +429,37 @@ describe('the Pricing Officer (02 §3.6)', () => {
     );
     expect((await priceQuoteRequest(deps(), { messageId: id })).kind).toBe('not_a_request');
   });
+
+  it('the same lane asked again within 7 days: the reply names the earlier quote, still valid (edge case 9)', async () => {
+    expect(q1194).not.toBeNull();
+    const first = await quotesRepo.getQuoteDetail(scope, q1194!.quoteId);
+    // An earlier quote for the lane, sent two days ago at today's prices.
+    await rawDb(db)
+      .insert(schema.quotes)
+      .values({
+        tenantId: t.id,
+        number: 'Q-0999',
+        customerId: almajid,
+        mode: 'air',
+        originCode: 'AEDXB',
+        destinationCode: 'DEFRA',
+        options: first!.options,
+        status: 'sent',
+        sentAt: new Date(now.getTime() - 2 * 86_400_000),
+        validUntil: '2026-10-31',
+        sourceChannel: 'email',
+      });
+    const id = await request(
+      'Air freight DXB to Frankfurt',
+      'Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks',
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    expect(outcome.kind).toBe('drafted');
+    if (outcome.kind !== 'drafted') return;
+    const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
+    expect(approval!.evidence.repeatOf).toMatchObject({ number: 'Q-0999', samePrice: true });
+    expect((approval!.payload.message as { body: string }).body).toContain(
+      'This is the same as our quote Q-0999 of 25 Oct, still valid until 31 Oct.',
+    );
+  });
 });

@@ -155,9 +155,14 @@ export function ApprovalDetail({
             : undefined
         }
         notice={
-          detail.customerReply
-            ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`
-            : null
+          [
+            detail.customerReply
+              ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`
+              : null,
+            repeatNotice(approval.evidence.repeatOf),
+          ]
+            .filter(Boolean)
+            .join(' ') || null
         }
         extraActions={isQuote ? <AskCustomer approvalId={detail.approval.id} size="lg" /> : null}
         headerChips={
@@ -224,4 +229,14 @@ export function ApprovalDetail({
       />
     </>
   );
+}
+
+/** The same lane quoted to this customer this week (02 §3.6 edge case 9): the reply already says so. */
+function repeatNotice(repeat: unknown): string | null {
+  if (!repeat || typeof repeat !== 'object') return null;
+  const r = repeat as { number?: unknown; samePrice?: unknown };
+  if (typeof r.number !== 'string') return null;
+  return r.samePrice
+    ? `Same lane and price as ${r.number}, sent this week; the reply refers to it.`
+    : `Same lane as ${r.number}, sent this week, at a different price; the reply says rates changed.`;
 }
