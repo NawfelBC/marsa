@@ -9,6 +9,7 @@ import {
   forTenant,
   systemContext,
   tenantsRepo,
+  usersRepo,
   writeAudit,
   type Db,
   type SystemDb,
@@ -34,19 +35,42 @@ export interface HousekeepingDeps {
   appNow?: string | undefined;
 }
 
-export function approvalsExpireJob(deps: HousekeepingDeps) {
+export function approvalsExpireJob(deps: HousekeepingDeps & { notifier?: Notifier }) {
   return async (): Promise<void> => {
     const system = deps.system();
     const demo = await approvalExpiryRepo.demoTenantIds(system);
+    const expiredQuotes: Array<{ tenantId: string; quoteId: string; title: string }> = [];
     let expired = await approvalExpiryRepo.expireDueApprovals(system, deps.clock.now(), {
       excludeTenantIds: demo,
+      expiredQuotes,
     });
     for (const tenantId of demo) {
       const scope = forTenant(deps.db, systemContext(tenantId, currentTraceId() ?? system.traceId));
       const now = await tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow);
-      expired += await approvalExpiryRepo.expireDueApprovals(system, now, { tenantId });
+      expired += await approvalExpiryRepo.expireDueApprovals(system, now, { tenantId, expiredQuotes });
     }
     if (expired > 0) deps.log.info({ event: 'approvals.expired', count: expired });
+    // The re-price suggestion (02 §2.5.3): the sales team hears of each quote that expired unsent.
+    for (const q of expiredQuotes) {
+      if (!deps.notifier) break;
+      const scope = forTenant(deps.db, systemContext(q.tenantId, currentTraceId() ?? system.traceId));
+      const sales = (await usersRepo.listUsers(scope)).filter(
+        (u) => u.isActive && u.role !== 'operator' && (u.department === 'sales' || u.role === 'owner'),
+      );
+      if (sales.length === 0) continue;
+      await deps.notifier
+        .notify({
+          tenantId: q.tenantId,
+          recipients: sales.map((u) => ({ userId: u.id })),
+          channels: ['in_app'],
+          kind: 'system',
+          title: `“${q.title}” expired before anyone sent it`,
+          body: 'Re-price it with today’s rates from the quote.',
+          link: `/app/quotes/${q.quoteId}`,
+          traceId: scope.ctx.traceId,
+        })
+        .catch((err: unknown) => deps.log.warn({ event: 'approvals.expired.notify_failed', err }));
+    }
   };
 }
 

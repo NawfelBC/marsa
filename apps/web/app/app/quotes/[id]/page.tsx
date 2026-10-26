@@ -15,6 +15,7 @@ import { AppScreen } from '../../_shell/screen';
 import { quoteTimeline } from '../_lib/view';
 import { suggestionView } from '../_lib/outcome';
 import { OutcomeForms } from '../forms';
+import { RepriceButton } from '../reprice';
 
 export const metadata: Metadata = { title: 'Quote' };
 
@@ -268,6 +269,17 @@ export default async function QuotePage({
 
   const side = (
     <>
+      {quote.status === 'expired' && !quote.sentAt && quote.requestMessageId && canDecide ? (
+        <Card as="section" aria-label="Expired before it was sent">
+          <Stack gap={12}>
+            <div className="m-stack" style={{ gap: 4 }}>
+              <h2 className="m-h3">Expired before it was sent</h2>
+              <span className="m-desc">The draft waited too long. Price it again with today’s rates.</span>
+            </div>
+            <RepriceButton quoteId={quote.id} actingAs={actingAs} />
+          </Stack>
+        </Card>
+      ) : null}
       <Card as="section" aria-label="Status">
         <Stack gap={12}>
           <h2 className="m-h3">Status</h2>

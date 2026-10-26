@@ -43,7 +43,12 @@ async function audit(
 export async function expireDueApprovals(
   system: SystemDb,
   now: Date,
-  scope: { tenantId?: string; excludeTenantIds?: string[] } = {},
+  scope: {
+    tenantId?: string;
+    excludeTenantIds?: string[];
+    /** Filled with the quotes whose approval expired, for the re-price suggestion (02 §2.5.3). */
+    expiredQuotes?: Array<{ tenantId: string; quoteId: string; title: string }>;
+  } = {},
 ): Promise<number> {
   // cross-tenant: the hourly job covers every tenant.
   const rows = await unwrap(system)
@@ -84,6 +89,8 @@ export async function expireDueApprovals(
             ),
           );
     }
+    if (r.kind === 'send_quote' && typeof r.payload.quoteId === 'string')
+      scope.expiredQuotes?.push({ tenantId: r.tenantId, quoteId: r.payload.quoteId, title: r.title });
     if (r.kind === 'send_quote' && typeof r.payload.quoteId === 'string')
       // cross-tenant: the expired approval's own tenant.
       await unwrap(system)
