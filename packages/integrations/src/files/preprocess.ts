@@ -3,11 +3,14 @@ import ExcelJS from 'exceljs';
 import { cellText } from './table';
 import mammoth from 'mammoth';
 import { PDFDocument } from 'pdf-lib';
+import sharp from 'sharp';
 import { extractText, getDocumentProxy } from 'unpdf';
 
 // File preprocessing for documents (02 §3.2 step 1): the type is read from the content, not the name;
 // PDFs are counted and their text layer read (for the evidence quote check, 06 §8.2); images go to the
-// model as images; Excel packing lists become a table in text (edge case 15) and Word files plain text.
+// model as images; TIFF scans (faxes, office scanners), which the model cannot read, become a PNG or, with
+// several pages, a PDF of them; Excel packing lists become a table in text (edge case 15) and Word files
+// plain text.
 // Limits and unreadable files fail with a reason a person can act on.
 
 export const MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -89,6 +92,8 @@ export async function preprocessFile(bytes: Uint8Array): Promise<Result<Prepared
         ai: { mimeType: mime, bytes },
         pageTexts: null,
       });
+    case 'image/tiff':
+      return prepareTiff(bytes);
     case XLSX:
       return prepareSpreadsheet(bytes);
     case DOCX:
@@ -100,6 +105,44 @@ export async function preprocessFile(bytes: Uint8Array): Promise<Result<Prepared
       );
     default:
       return fail('unsupported', 'This file type cannot be read as a document');
+  }
+}
+
+async function prepareTiff(bytes: Uint8Array): Promise<Result<PreparedFile, PreprocessFailure>> {
+  let pages: number;
+  try {
+    pages = (await sharp(bytes).metadata()).pages ?? 1;
+  } catch {
+    return fail('corrupt', 'The TIFF file is damaged and cannot be opened');
+  }
+  if (pages > MAX_PAGES) {
+    return fail('too_many_pages', `The file has ${pages} pages; the limit is ${MAX_PAGES}`);
+  }
+  try {
+    const png = (page: number) => sharp(bytes, { page }).png().toBuffer();
+    if (pages === 1) {
+      return ok({
+        kind: 'image',
+        mimeType: 'image/tiff',
+        pageCount: 1,
+        ai: { mimeType: 'image/png', bytes: new Uint8Array(await png(0)) },
+        pageTexts: null,
+      });
+    }
+    const pdf = await PDFDocument.create();
+    for (let page = 0; page < pages; page++) {
+      const image = await pdf.embedPng(await png(page));
+      pdf.addPage([image.width, image.height]).drawImage(image, { x: 0, y: 0 });
+    }
+    return ok({
+      kind: 'pdf',
+      mimeType: 'image/tiff',
+      pageCount: pages,
+      ai: { mimeType: 'application/pdf', bytes: await pdf.save() },
+      pageTexts: null,
+    });
+  } catch {
+    return fail('corrupt', 'The TIFF file is damaged and cannot be opened');
   }
 }
 
