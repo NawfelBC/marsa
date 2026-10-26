@@ -193,6 +193,8 @@ export interface SeedQuote {
   options: Array<Record<string, unknown>>;
   chargeableWeightKg?: number;
   cargo: Record<string, unknown>;
+  /** The cargo's ready date (stored in `cargo.readyDate` as a local date, shifted with the anchor). */
+  readyDate?: AnchorOffset;
   /** The option the customer accepted (won quotes). */
   selectedOptionIndex?: number;
   /** Source quotes of extracted values, highlighted in the original request (02 §2.5.2). */

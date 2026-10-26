@@ -1,3 +1,4 @@
+import { CLASSIFICATION_LABEL } from '@marsa/core/inbound';
 import { isRoleInPackage } from '@marsa/core/crew';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { canWorkTenders } from '@marsa/core/roles';
@@ -18,20 +19,7 @@ export const metadata: Metadata = { title: 'Email' };
 // One inbound email (02 §3.1): what it says, its files, and where the Operations Coordinator put it,
 // with link, relink and "not about a shipment". Not designed: built from the kit.
 
-const CLASSIFICATION: Record<string, string> = {
-  quote_request: 'Quote request',
-  booking: 'Booking',
-  shipment_update: 'Shipment update',
-  document_submission: 'Documents',
-  supplier_invoice: 'Supplier invoice',
-  rate_reply: 'Rate reply',
-  customer_query: 'Customer question',
-  complaint: 'Complaint',
-  payment: 'Payment',
-  internal: 'Internal',
-  marketing: 'Marketing',
-  other: 'Unsure',
-};
+const CLASSIFICATION = CLASSIFICATION_LABEL;
 
 const METHOD: Record<string, string> = {
   reference_match: 'by its reference',

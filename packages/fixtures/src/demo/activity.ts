@@ -352,7 +352,8 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
     };
   });
 
-  const q1194Received = ago(4, 40);
+  // 41 s before the draft at 09:42 (the Pricing Officer's median time to draft, 09 §1.5).
+  const q1194Received = ago(4, 41);
   const q1194Lane = {
     mode: 'air' as const,
     direction: 'export' as const,
@@ -368,6 +369,7 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
     requestReceived: q1194Received,
     shipment: 'KCS-10377',
     chargeableWeightKg: 480,
+    readyDate: when(2, '12:00'),
     request: {
       ...requestFor('al_majid', q1194Received, q1194Lane),
       subject: 'Air freight DXB to Frankfurt',

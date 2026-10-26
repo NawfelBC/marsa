@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { expect, test, type Page } from '@playwright/test';
+import { eq } from 'drizzle-orm';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M12: the Crew page and crew member pages on the demo company (09 §1.5 Crew), at 1440 and 390.
@@ -317,5 +318,229 @@ test.describe('Global search (M12)', () => {
     await expect(m.getByRole('region', { name: 'Quotes' })).toContainText('Q-1194');
     await noSideScroll(page);
     await axe(page);
+  });
+});
+
+/** A stand-in for Office.js (the real one runs only inside Outlook): the open email and the sign-in dialog. */
+function fakeOffice(mid: string) {
+  const isTop = window === window.top;
+  const replies: string[] = [];
+  (window as unknown as { __replies: string[] }).__replies = replies;
+  (window as unknown as { Office: unknown }).Office = {
+    EventType: { DialogMessageReceived: 'message', DialogEventReceived: 'event' },
+    onReady: (cb?: (info: { host: string }) => void) => {
+      cb?.({ host: 'Outlook' });
+      return Promise.resolve({ host: 'Outlook' });
+    },
+    context: {
+      mailbox: isTop
+        ? { item: { internetMessageId: mid, displayReplyForm: (b: string) => replies.push(b) } }
+        : undefined,
+      ui: {
+        // The real dialog is a popup; here a hidden frame of the same sign-in page.
+        displayDialogAsync: (url: string, _o: unknown, cb: (r: unknown) => void) => {
+          const frame = document.createElement('iframe');
+          frame.style.display = 'none';
+          frame.src = url;
+          document.body.appendChild(frame);
+          const handlers: Record<string, (arg: { message: string }) => void> = {};
+          window.addEventListener('message', (e) => {
+            const data = e.data as { addinToken?: string };
+            if (data?.addinToken) handlers.message?.({ message: data.addinToken });
+          });
+          cb({
+            status: 'succeeded',
+            value: {
+              addEventHandler: (t: string, h: (a: { message: string }) => void) => (handlers[t] = h),
+              close: () => frame.remove(),
+            },
+          });
+        },
+        messageParent: (m: string) => window.parent.postMessage({ addinToken: m }, window.location.origin),
+      },
+    },
+  };
+}
+
+async function openPane(page: Page, mid: string) {
+  await page.route('https://appsforoffice.microsoft.com/**', (r) =>
+    r.fulfill({ status: 200, contentType: 'application/javascript', body: '' }),
+  );
+  await page.addInitScript(fakeOffice, mid);
+  await page.setViewportSize({ width: 380, height: 900 });
+  await page.goto('/addin/outlook');
+}
+
+/** A company of its own with Hassan's request, its quote and the waiting approval (the pane's actions). */
+async function addinCompany() {
+  const db = testDb();
+  try {
+    const raw = rawDb(db);
+    const t = await createTestTenant(db, { name: 'Dhow Air Cargo' });
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    await createTestUser(db, t.id, {
+      role: 'manager',
+      email: uniqueEmail('mgr'),
+      password,
+      name: 'Reem Saleh',
+    });
+    await raw
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'pricing_officer', enabled: true, mode: 'normal' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { enabled: true, mode: 'normal' },
+      });
+    const [conn] = await raw
+      .insert(schema.connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+      .returning({ id: schema.connections.id });
+    const mid = `<addin-${Math.random().toString(36).slice(2)}@hassan.example>`;
+    const received = new Date(Date.now() - 60_000);
+    const [msg] = await raw
+      .insert(schema.messages)
+      .values({
+        tenantId: t.id,
+        connectionId: conn!.id,
+        channel: 'email',
+        direction: 'inbound',
+        externalId: `addin-${mid}`,
+        internetMessageId: mid,
+        subject: 'Air freight DXB to Frankfurt',
+        fromAddress: 'hassan@customer.example',
+        fromName: 'Hassan',
+        classification: 'quote_request',
+        status: 'processed',
+        receivedAt: received,
+      })
+      .returning({ id: schema.messages.id });
+    const [quote] = await raw
+      .insert(schema.quotes)
+      .values({
+        tenantId: t.id,
+        number: `Q-${Math.floor(Math.random() * 9000) + 1000}`,
+        requestMessageId: msg!.id,
+        mode: 'air',
+        originCode: 'AEDXB',
+        destinationCode: 'DEFRA',
+        status: 'pending_approval',
+        chargeableWeightKg: 480,
+        cargo: { pieces: 3, packageType: 'pallets', commodity: 'spare parts' },
+        options: [
+          {
+            id: 'A',
+            label: 'Option A · direct, 1 day',
+            totalMinor: 669_200,
+            marginMinor: 82_200,
+            markupPercent: 14,
+            currency: 'AED',
+            recommended: true,
+          },
+        ],
+      })
+      .returning({ id: schema.quotes.id });
+    const payload = {
+      quoteId: quote!.id,
+      recommendedOptionId: 'A',
+      belowMarginFloor: false,
+      message: {
+        channel: 'email',
+        fromMailboxId: null,
+        to: [{ email: 'hassan@customer.example', name: 'Hassan', contactId: null }],
+        cc: [],
+        subject: 'Re: Air freight DXB to Frankfurt',
+        body: 'Dear Hassan,\nOption A, direct, 1 day: AED 6,692 all-in.',
+        language: 'en',
+        inReplyToMessageId: null,
+        attachments: [],
+      },
+    };
+    await raw.insert(schema.approvals).values({
+      tenantId: t.id,
+      crewRoleKey: 'pricing_officer',
+      kind: 'send_quote',
+      title: 'Quote ready: Air DXB → FRA',
+      payload,
+      originalPayload: payload,
+      subjectType: 'quote',
+      subjectId: quote!.id,
+      amountMinor: 669_200,
+      currency: 'AED',
+      idempotencyKey: `send_quote:${quote!.id}`,
+      traceId: `MR-${Math.random().toString(36).slice(2, 10)}`,
+      createdAt: new Date(received.getTime() + 41_000),
+    });
+    return { owner: owner.email, mid };
+  } finally {
+    await db.close();
+  }
+}
+
+test.describe('Outlook add-in (M12)', () => {
+  // Playwright reads the fixtures from the first argument's pattern, so it must be a pattern.
+  // eslint-disable-next-line no-empty-pattern
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== 'desktop', 'the pane is a 380 px Outlook panel; one width');
+  });
+
+  test("Q-1194 in the pane: the crew's draft as in the mockup", async ({ page }) => {
+    const db = testDb();
+    let mid = '';
+    try {
+      const [row] = await rawDb(db)
+        .select({ mid: schema.messages.internetMessageId })
+        .from(schema.messages)
+        .innerJoin(schema.quotes, eq(schema.quotes.requestMessageId, schema.messages.id))
+        .where(eq(schema.quotes.number, 'Q-1194'))
+        .limit(1);
+      mid = row!.mid!;
+    } finally {
+      await db.close();
+    }
+    await signedIn(page, DEMO.faisal, '/app');
+    await openPane(page, mid);
+    await expect(page.getByText('Quote request')).toBeVisible();
+    await expect(page.getByText('Pricing Officer · drafted in 41 s')).toBeVisible();
+    await expect(page.getByText('Air · DXB → FRA')).toBeVisible();
+    await expect(page.getByText('AED 5,816', { exact: true })).toBeVisible();
+    await expect(page.getByText('margin AED 714 · 14%')).toBeVisible();
+    await expect(page.getByText('Thu 29 Oct')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Approve & send' })).toBeVisible();
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('insert into reply, escalate, an unknown email and a signed-out pane', async ({ page }) => {
+    const c = await addinCompany();
+    await signedIn(page, c.owner, '/app', password);
+    await openPane(page, c.mid.slice(1, -1));
+    await expect(page.getByText('3 pallets')).toBeVisible();
+    await page.getByRole('button', { name: 'Escalate' }).click();
+    await page.getByRole('combobox', { name: 'Who decides' }).selectOption({ label: 'Reem Saleh' });
+    await page.getByRole('textbox', { name: 'Note' }).fill('Customer asked for a call first');
+    await page.getByRole('button', { name: 'Pass it on' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'Passed to Reem Saleh.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Insert into reply' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'In your reply.' })).toBeVisible();
+    expect(await page.evaluate(() => (window as unknown as { __replies: string[] }).__replies)).toEqual([
+      'Dear Hassan,\nOption A, direct, 1 day: AED 6,692 all-in.',
+    ]);
+    await expect(page.getByText('This quote was already decided (copied).')).toBeVisible();
+
+    // An email Marsa has not seen, in the same pane.
+    await openPane(page, '<never-seen@x.example>');
+    await expect(page.getByText('Marsa hasn’t processed this email yet')).toBeVisible();
+    await page.getByRole('button', { name: 'Process now' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'reading your mailbox' })).toBeVisible();
+  });
+
+  test('the API refuses a missing or forged token', async ({ request }) => {
+    expect((await request.get('/api/addin/message?id=x')).status()).toBe(401);
+    expect(
+      (
+        await request.get('/api/addin/message?id=x', { headers: { authorization: 'Bearer abc.def' } })
+      ).status(),
+    ).toBe(401);
+    expect((await request.get('/addin/manifest.xml')).headers()['content-type']).toContain('application/xml');
   });
 });

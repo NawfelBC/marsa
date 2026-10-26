@@ -2232,6 +2232,37 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  addinRepo: {
+    messageByInternetId: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A' })
+        .returning({ id: connections.id });
+      const mid = `<addin-${crypto.randomUUID()}@a.test>`;
+      await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `addin-${crypto.randomUUID()}`,
+          internetMessageId: mid,
+        });
+      expect(await repos.addinRepo.messageByInternetId(b.scope, mid)).toBeNull();
+      // Office.js may give it without the angle brackets.
+      expect(await repos.addinRepo.messageByInternetId(a.scope, mid.slice(1, -1))).not.toBeNull();
+    },
+    quoteForMessage: async () => {
+      const [q] = await unwrap(db)
+        .select({ requestMessageId: quotes.requestMessageId })
+        .from(quotes)
+        .where(and(eq(quotes.tenantId, a.id), sql`${quotes.requestMessageId} is not null`))
+        .limit(1);
+      const messageId = q?.requestMessageId ?? crypto.randomUUID();
+      expect(await repos.addinRepo.quoteForMessage(b.scope, messageId)).toBeNull();
+    },
+  },
   searchRepo: {
     search: async () => {
       // A's shipment is found by its reference in A only.
@@ -3641,6 +3672,18 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   approvalsRepo: {
+    escalateApproval: async () => {
+      expect(
+        await repos.approvalsRepo.escalateApproval(b.scope, {
+          id: aApprovalId,
+          toUserId: b.owner.id,
+          note: 'B',
+          byName: 'B',
+          now: new Date(),
+        }),
+      ).toBeNull();
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.assignedUserId).toBeNull();
+    },
     replacePendingDraft: async () => {
       expect(
         await repos.approvalsRepo.replacePendingDraft(b.scope, {
@@ -4087,6 +4130,7 @@ const TENANT_SCOPED = [
   'crewStatsRepo',
   'exportsRepo',
   'searchRepo',
+  'addinRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',

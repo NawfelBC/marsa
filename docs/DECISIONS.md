@@ -516,3 +516,11 @@ Format: date · decision · reason · how to reverse.
     LIKE wildcards are literal, and fewer than two characters searches nothing.
   - **The top bar's field** is a GET form to `/app/search`, which works without JavaScript. With JavaScript, focusing it or pressing Ctrl K / ⌘K opens a combobox palette: debounced, five results per kind, arrow keys, and Enter opens the selected result or the full results page. Phones get a search button on top-level screens.
   - **Result links:** only customers open a company page (the customer page). Other companies show without a link.
+- **B81 (2026-10-26, M12 Outlook add-in).**
+  - **Sign-in dialog:** the dialog opens `/addin/outlook/sign-in`, which shows the token to a signed-in user and sends everyone else to `/login?addin=1`. `/login?addin=1` returns to the same page, so D24's flow is unchanged. Only `/addin/*` pages may be framed, by the Outlook hosts; every other page stays `X-Frame-Options: DENY`.
+  - **Manifest:** a route at `/addin/manifest.xml` built from `APP_URL`, instead of a static file under `public/` (02 §2.15). A static file could not follow the deployment's address.
+  - **Insert into reply:** marks the approval "copied" through `approveApproval(asCopy)`, which runs the same role, limit and check rules as approving. Nothing is sent by Marsa.
+  - **Escalate:** sets `assigned_user_id` with a note, is audited as `approval.escalated`, and notifies the chosen manager or owner through `internalNotify` (in-app and email).
+  - **Process now:** queues `mail.sync` for the company's own mailboxes. The adapters have no fetch-by-id, and a company's request no longer fans out to every company.
+  - **Demo data:** seeded emails now carry Internet message ids (`<demo-N@mail.khaleejcargo.ae>`) so the pane can find them. Q-1194's request is 41 s before its draft, matching the median time to draft, and the quote has its ready date (Thu 29 Oct).
+  - **Icons:** PNG icons for the add-in (and the PWA) are rendered from the logo mark by `pnpm --filter @marsa/web icons` into `apps/web/public/icons/`.

@@ -452,6 +452,11 @@ export async function approveApproval(
     quick?: boolean;
     /** How it was decided, kept with the decision ("via WhatsApp", D6). */
     decisionNote?: string;
+    /**
+     * The person sends it themselves ("Insert into reply" in Outlook, 02 §2.15): approved by them, marked
+     * "copied", and nothing is sent by Marsa.
+     */
+    asCopy?: boolean;
   },
 ): Promise<DecisionResult> {
   return inTransaction(scope, async (tx) => {
@@ -515,7 +520,10 @@ export async function approveApproval(
       .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, a.crewRoleKey)))
       .limit(1);
     // Draft-only is about what leaves the building (02 §2.5): an internal decision (a link) still applies.
-    const status = crew?.mode === 'draft_only' && EXTERNAL_KINDS.includes(a.kind) ? 'copied' : 'approved';
+    const status =
+      input.asCopy || (crew?.mode === 'draft_only' && EXTERNAL_KINDS.includes(a.kind))
+        ? 'copied'
+        : 'approved';
     if (status === 'copied' && input.quick) {
       return {
         ok: false,
@@ -557,7 +565,9 @@ export async function approveApproval(
         status === 'copied' ? 'approval.copied' : edited ? 'approval.approved_edited' : 'approval.approved',
       summary:
         status === 'copied'
-          ? `${input.user.name} copied “${a.title}” (draft-only mode: nothing was sent)`
+          ? input.asCopy
+            ? `${input.user.name} put “${a.title}” into an Outlook reply to send it themselves`
+            : `${input.user.name} copied “${a.title}” (draft-only mode: nothing was sent)`
           : `${input.user.name} approved${edited ? ' an edited version of' : ''} “${a.title}”`,
       subjectType: 'approval',
       subjectId: a.id,
@@ -699,6 +709,38 @@ async function rateRequestsTurnedDown(tx: TenantDb, payload: Record<string, unkn
         inArray(quotes.status, ['needs_rates', 'pricing']),
       ),
     );
+}
+
+/**
+ * "Escalate" (02 §2.15): a pending approval is given to a manager with a note; the caller notifies them.
+ * Returns the approval's title, or null when it is no longer pending or the person is not in the company.
+ */
+export async function escalateApproval(
+  scope: TenantDb,
+  input: { id: string; toUserId: string; note: string; byName: string; now: Date },
+): Promise<{ title: string; toName: string } | null> {
+  return inTransaction(scope, async (tx) => {
+    const [to] = await unwrap(tx)
+      .select({ id: users.id, name: users.name })
+      .from(users)
+      .where(tenantWhere(tx, users.tenantId, eq(users.id, input.toUserId), eq(users.isActive, true)))
+      .limit(1);
+    if (!to) return null;
+    const rows = await unwrap(tx)
+      .update(approvals)
+      .set({ assignedUserId: to.id, updatedAt: input.now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, input.id), eq(approvals.status, 'pending')))
+      .returning({ title: approvals.title });
+    if (rows.length === 0) return null;
+    await writeAudit(tx, {
+      action: 'approval.escalated',
+      summary: `${input.byName} passed “${rows[0]!.title}” to ${to.name}${input.note ? `: ${input.note}` : ''}`,
+      subjectType: 'approval',
+      subjectId: input.id,
+      details: { toUserId: to.id, note: input.note },
+    });
+    return { title: rows[0]!.title, toName: to.name };
+  });
 }
 
 /** The crew withdraws a pending approval whose reason disappeared (D10): the document arrived, the invoice was paid. */
