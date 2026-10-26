@@ -243,6 +243,14 @@ export const JOBS = {
     expireInSeconds: 3600,
     crewRoleKey: 'tender_analyst',
   },
+  // 02 §3.13: a knowledge source read, chunked and embedded.
+  'knowledge.ingest': {
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 1800,
+    crewRoleKey: 'knowledge_officer',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

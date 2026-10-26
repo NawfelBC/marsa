@@ -36,3 +36,4 @@ export * as crewSystemRepo from './crew-system';
 export * as briefsRepo from './briefs';
 export * as reportsRepo from './reports';
 export * as tendersRepo from './tenders';
+export * as knowledgeRepo from './knowledge';

@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "1d20647f3e2db33aa6e6a406589b97d228eeac876a3ae410f75159b20df20f9d",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Demurrage and detention: free time and how to bill\",\"text\":\"Billing Both are real costs on the shipment and must be billed to the customer at cost plus 10%, under the STORAGE charge code, unless the quote was all-in and said so. The Cost Controller flags any",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information about the CEO salary in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": null
+    },
+    "rawText": "{\"grounded\":false,\"answer\":\"I could not find information about the CEO salary in the company's documents. Faisal Rahman usually knows.\",\"citations\":[],\"followUpQuestion\":null}"
+  },
+  "usage": {
+    "inputTokens": 1213,
+    "outputTokens": 39,
+    "thinkingTokens": 212
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:46:02.413Z"
+}

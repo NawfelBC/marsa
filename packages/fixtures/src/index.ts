@@ -9,3 +9,4 @@ export { DEMO_BASELINE, DEMO_NARRATIVES, DEMO_TIME_SAVED } from './demo/reports'
 export { QUOTE_HISTORY } from './demo/quote-history';
 export * from './demo/pricing';
 export * from './demo/tender';
+export { KNOWLEDGE_SOURCES, type KnowledgeSourceSeed } from './demo/knowledge';

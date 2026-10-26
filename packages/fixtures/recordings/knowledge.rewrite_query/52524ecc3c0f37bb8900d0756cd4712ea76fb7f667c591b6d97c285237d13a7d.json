@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "52524ecc3c0f37bb8900d0756cd4712ea76fb7f667c591b6d97c285237d13a7d",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"al fajr\"},{\"name\":\"al majid\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"},{\"name\":\"zenith\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "reefer temperature fruit refrigerated container",
+      "searchQueryAr": "درجة حرارة الحاويات المبردة الفواكه",
+      "mentionedCustomerId": null,
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"reefer temperature fruit refrigerated container\",\n  \"searchQueryAr\": \"درجة حرارة الحاويات المبردة الفواكه\",\n  \"mentionedCustomerId\": null,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 914,
+    "outputTokens": 53
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:46:03.454Z"
+}

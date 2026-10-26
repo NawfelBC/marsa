@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "208d63250b5c4b57577bfa31cd5ed828a3c6149f91179ece03c16c7928b5e1c4",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Zenith Electronics: batteries\",\"text\":\"Zenith Electronics Laptops and phones from Shenzhen contain lithium batteries: ask the shipper for the battery test summary (UN38.3) for every air shipment. Zenith wants quotes in USD.\"},{\"chunkId\":\"p2\",\"sourceTitle\":\"H",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Zenith laptops contain lithium batteries, so you must ask the shipper for the battery test summary (UN38.3) for every air shipment. Additionally, Zenith requires quotes to be in USD.",
+      "citations": ["p1"],
+      "followUpQuestion": "What currency does Zenith require for quotes?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"Zenith laptops contain lithium batteries, so you must ask the shipper for the battery test summary (UN38.3) for every air shipment. Additionally, Zenith requires quotes to be in USD.\",\"citations\":[\"p1\"],\"followUpQuestion\":\"What currency does Zenith require for quotes?\"}"
+  },
+  "usage": {
+    "inputTokens": 1182,
+    "outputTokens": 67,
+    "thinkingTokens": 472
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:42.476Z"
+}

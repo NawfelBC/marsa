@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "1a7ba2a1cae034c316a7c0fc8c09d7fd52a0198a74395faaba8f8f974bb6404c",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"al fajr\"},{\"name\":\"al majid\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"},{\"name\":\"zenith\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "residence visa renewal process",
+      "searchQueryAr": null,
+      "mentionedCustomerId": null,
+      "notes": "The question is not related to freight forwarding procedures or customer rules."
+    },
+    "rawText": "{\n  \"searchQuery\": \"residence visa renewal process\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": null,\n  \"notes\": \"The question is not related to freight forwarding procedures or customer rules.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 906,
+    "outputTokens": 52
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:45:43.433Z"
+}

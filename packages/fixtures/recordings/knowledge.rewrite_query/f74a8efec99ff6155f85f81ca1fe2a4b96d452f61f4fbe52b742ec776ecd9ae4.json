@@ -1,0 +1,21 @@
+{
+  "promptKey": "knowledge.rewrite_query",
+  "promptVersion": 2,
+  "key": "f74a8efec99ff6155f85f81ca1fe2a4b96d452f61f4fbe52b742ec776ecd9ae4",
+  "inputPreview": "{\"knownCustomers\":[{\"name\":\"zenith\"},{\"name\":\"al fajr\"},{\"name\":\"al majid\"},{\"name\":\"al noor\"},{\"name\":\"albarshaspices\"},{\"name\":\"crescentautoparts\"},{\"name\":\"desert rose\"},{\"name\":\"emiratesmedicaldevic\"},{\"name\":\"freshvalleyproduce\"},{\"name\":\"gulf steel\"},{\"name\":\"horizon\"},{\"name\":\"oasis\"}],\"langu",
+  "response": {
+    "data": {
+      "searchQuery": "Zenith laptops air lithium batteries dangerous goods regulations",
+      "searchQueryAr": null,
+      "mentionedCustomerId": "c1",
+      "notes": null
+    },
+    "rawText": "{\n  \"searchQuery\": \"Zenith laptops air lithium batteries dangerous goods regulations\",\n  \"searchQueryAr\": null,\n  \"mentionedCustomerId\": \"c1\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 907,
+    "outputTokens": 45
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:45:35.942Z"
+}

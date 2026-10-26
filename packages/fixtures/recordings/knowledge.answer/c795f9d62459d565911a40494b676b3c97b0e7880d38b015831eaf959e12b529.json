@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "c795f9d62459d565911a40494b676b3c97b0e7880d38b015831eaf959e12b529",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Hazardous cargo to Saudi Arabia\",\"text\":\"Hazardous cargo to Saudi Arabia Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"p2\",\"sourceTitle\":\"Hazardous cargo to Saudi Arabia\",\"text\":\"Documen",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Every dangerous goods (DG) shipment to Saudi Arabia requires the shipper's DG declaration, a safety data sheet (MSDS) not older than 3 years, and the UN number and class listed on the commercial invoice and packing list. For road shipments through Batha, the DG approval number is also required on the truck manifest.",
+      "citations": ["p2", "p3"],
+      "followUpQuestion": "When does the DG declaration need to be sent to the carrier for ocean shipments?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"Every dangerous goods (DG) shipment to Saudi Arabia requires the shipper's DG declaration, a safety data sheet (MSDS) not older than 3 years, and the UN number and class listed on the commercial invoice and packing list. For road shipments through Batha, the DG approval number is also required on the truck manifest.\",\"citations\":[\"p2\",\"p3\"],\"followUpQuestion\":\"When does the DG declaration need to be sent to the carrier for ocean shipments?\"}"
+  },
+  "usage": {
+    "inputTokens": 1206,
+    "outputTokens": 106,
+    "thinkingTokens": 492
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:13.792Z"
+}
