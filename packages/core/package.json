@@ -19,6 +19,7 @@
     "./roles": "./src/roles.ts",
     "./approvals": "./src/approvals.ts",
     "./country": "./src/country/ae.ts",
+    "./mentions": "./src/mentions.ts",
     "./names": "./src/names.ts",
     "./time": "./src/time.ts",
     "./anchor": "./src/anchor.ts",

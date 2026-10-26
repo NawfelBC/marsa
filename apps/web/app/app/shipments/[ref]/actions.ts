@@ -1,9 +1,12 @@
 'use server';
 
-import { shipmentsRepo, tenantsRepo } from '@marsa/db';
+import { mentionedUsers } from '@marsa/core/mentions';
+import { shipmentsRepo, tenantsRepo, usersRepo } from '@marsa/db';
+import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
+import { businessNow, logger, notifier } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
 // "Check money now" (02 §3.10 trigger "on demand"): the Cost Controller looks at this one shipment in
@@ -39,3 +42,55 @@ export const checkMoneyAction = tracedAction(
     return { error: null, done: true };
   },
 );
+
+export interface NoteState {
+  error: string | null;
+  /** Bumped on each saved note, so the form clears. */
+  saved?: number;
+}
+
+const Note = z.object({
+  ref: z.string().min(1).max(64),
+  body: z.string().trim().min(1, 'Write the note first').max(2_000, 'Keep the note under 2,000 characters'),
+});
+
+/**
+ * A note on the shipment's timeline (02 §2.13); everyone it @mentions gets a notification. The operator
+ * acting as a user writes as that user, like every other action (the audit keeps both).
+ */
+export const addNoteAction = tracedAction(async (prev: NoteState, formData: FormData): Promise<NoteState> => {
+  const parsed = Note.safeParse({ ref: formData.get('ref'), body: formData.get('body') });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'The note could not be saved.' };
+  const path = `/app/shipments/${encodeURIComponent(parsed.data.ref)}`;
+  const { user, scope } = await requireAppUser(path);
+  const shipment = await shipmentsRepo.getShipmentByRef(scope, parsed.data.ref);
+  if (!shipment) return { error: 'This shipment could not be found.' };
+  const now = await businessNow(scope);
+  await shipmentsRepo.addNote(scope, {
+    shipmentId: shipment.id,
+    body: parsed.data.body,
+    userId: user.id,
+    userName: user.name,
+    now,
+  });
+  const team = (await usersRepo.listUsers(scope)).filter((u) => u.isActive && u.role !== 'operator');
+  const mentioned = mentionedUsers(parsed.data.body, team).filter((id) => id !== user.id);
+  if (mentioned.length > 0) {
+    // The note is saved; a notification that fails is logged, never a lost note.
+    await notifier()
+      .notify({
+        tenantId: scope.tenantId,
+        recipients: mentioned.map((userId) => ({ userId })),
+        channels: ['in_app'],
+        kind: 'mention',
+        title: `${user.name} mentioned you on ${shipment.ref}`,
+        body: parsed.data.body.slice(0, 200),
+        link: `${path}/activity`,
+        traceId: scope.ctx.traceId,
+      })
+      .catch((err: unknown) => logger().warn({ event: 'note.mention_failed', err }));
+  }
+  revalidatePath(path);
+  revalidatePath(`${path}/activity`);
+  return { error: null, saved: (prev.saved ?? 0) + 1 };
+});

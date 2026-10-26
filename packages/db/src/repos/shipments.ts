@@ -1,7 +1,7 @@
 import type { Mode, ShipmentDirection, ShipmentStage, StatusFlag } from '@marsa/core/enums';
 import { generateRequirements } from '@marsa/core/requirements';
-import { asc, eq } from 'drizzle-orm';
-import { withAudit } from '../audit';
+import { asc, count, desc, eq } from 'drizzle-orm';
+import { withAudit, writeAudit } from '../audit';
 import { nextSequenceValue } from '../sequences';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -195,4 +195,52 @@ export async function listShipmentEvents(scope: TenantDb, shipmentId: string) {
     .from(shipmentEvents)
     .where(tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.shipmentId, shipmentId)))
     .orderBy(asc(shipmentEvents.occurredAt));
+}
+
+/** Very long timelines paginate at 100 events (02 §2.6 edge case). */
+export const ACTIVITY_PAGE_SIZE = 100;
+
+/** One page of a shipment's timeline, newest first, with how many events it has in all. */
+export async function activityPage(scope: TenantDb, shipmentId: string, page: number) {
+  const where = tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.shipmentId, shipmentId));
+  const [events, [total]] = await Promise.all([
+    unwrap(scope)
+      .select()
+      .from(shipmentEvents)
+      .where(where)
+      .orderBy(desc(shipmentEvents.occurredAt), desc(shipmentEvents.id))
+      .limit(ACTIVITY_PAGE_SIZE)
+      .offset(Math.max(0, page - 1) * ACTIVITY_PAGE_SIZE),
+    unwrap(scope).select({ n: count() }).from(shipmentEvents).where(where),
+  ]);
+  return { events, total: total?.n ?? 0 };
+}
+
+/** A person's note on a shipment's timeline (02 §2.13), with who wrote it. */
+export async function addNote(
+  scope: TenantDb,
+  input: { shipmentId: string; body: string; userId: string; userName: string; now: Date },
+): Promise<string | null> {
+  // Only a shipment of this tenant takes the note.
+  if (!(await getShipment(scope, input.shipmentId))) return null;
+  const [row] = await unwrap(scope)
+    .insert(shipmentEvents)
+    .values({
+      tenantId: scope.tenantId,
+      shipmentId: input.shipmentId,
+      kind: 'note',
+      title: `${input.userName} added a note`,
+      body: input.body,
+      actorType: 'user',
+      actorUserId: input.userId,
+      occurredAt: input.now,
+    })
+    .returning({ id: shipmentEvents.id });
+  await writeAudit(scope, {
+    action: 'shipment.note_added',
+    summary: `${input.userName} added a note`,
+    subjectType: 'shipment',
+    subjectId: input.shipmentId,
+  });
+  return row!.id;
 }

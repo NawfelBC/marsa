@@ -23,6 +23,7 @@ import type { Job } from 'pg-boss';
 import { wrapHandler, type JobPayload, type RunnerDeps } from './job-runner';
 import { ALERTS_JOB, alertsCheckJob } from './jobs/alerts-check';
 import { approvalExecuteJob, EXECUTE_JOB } from './jobs/approval-execute';
+import { crewAttention } from './jobs/crew-attention';
 import {
   approvalsExpireJob,
   approvalsRecoverJob,
@@ -179,6 +180,7 @@ export function createWorker(options: WorkerOptions): Worker {
       if (options.env) {
         const env = options.env;
         const notifier = createNotifier({ db, env, log });
+        runner.attention = crewAttention({ db, notifier, clock, log });
         handlers[ALERTS_JOB] = wrapHandler(
           ALERTS_JOB,
           runner,
