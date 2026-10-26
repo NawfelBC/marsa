@@ -427,3 +427,110 @@ test.describe('Tender Analyst (M11)', () => {
     await expect(main(page).getByRole('heading', { name: 'Reading the file' })).toBeVisible();
   });
 });
+
+/** A Full-package company with two procedures, one answered question with its source and one unanswered. */
+async function knowledgeCompany() {
+  const db = testDb();
+  try {
+    const raw = rawDb(db);
+    const t = await createTestTenant(db, { name: 'Dhow Logistics', package: 'full' });
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    const [sop] = await raw
+      .insert(schema.knowledgeSources)
+      .values({
+        tenantId: t.id,
+        title: 'Batha border crossing checklist',
+        kind: 'sop',
+        textContent: 'Allow one to two days at Batha.',
+        status: 'ready',
+        chunkCount: 1,
+      })
+      .returning({ id: schema.knowledgeSources.id });
+    await raw.insert(schema.knowledgeSources).values({
+      tenantId: t.id,
+      title: 'Delivery order release at Jebel Ali',
+      kind: 'sop',
+      textContent: 'Release the DO after payment.',
+      status: 'ready',
+      chunkCount: 1,
+    });
+    const [chunk] = await raw
+      .insert(schema.knowledgeChunks)
+      .values({
+        tenantId: t.id,
+        sourceId: sop!.id,
+        ordinal: 0,
+        content: 'Batha: allow one to two days for clearance.',
+      })
+      .returning({ id: schema.knowledgeChunks.id });
+    const now = Date.parse(E2E_NOW);
+    await raw.insert(schema.knowledgeQuestions).values([
+      {
+        tenantId: t.id,
+        userId: owner.id,
+        question: 'How long does Batha take?',
+        answer: 'Allow one to two days for Batha clearance.',
+        grounded: true,
+        citedChunkIds: [chunk!.id],
+        createdAt: new Date(now - 3_600_000),
+      },
+      {
+        tenantId: t.id,
+        userId: owner.id,
+        question: 'Do we offer rail to Almaty?',
+        answer: "I couldn't find this in your company's documents.",
+        grounded: false,
+        createdAt: new Date(now - 1_800_000),
+      },
+    ]);
+    return { owner: owner.email };
+  } finally {
+    await db.close();
+  }
+}
+
+test.describe('Knowledge Officer (M11)', () => {
+  test('the conversation with numbered sources, thumbs, and the questions not answered', async ({ page }) => {
+    const c = await knowledgeCompany();
+    await signedIn(page, c.owner, '/app/ask?q=Does%20Oasis%20need%20a%20CO%3F', password);
+    const m = main(page);
+    const answers = m.getByRole('article');
+    await expect(answers).toHaveCount(2);
+    await expect(answers.first()).toContainText('Allow one to two days for Batha clearance.');
+    await expect(answers.nth(1)).toContainText('Not in your documents');
+    await expect(m.getByRole('textbox', { name: 'Your question' })).toHaveValue('Does Oasis need a CO?');
+    await answers.first().getByRole('button', { name: 'Source 1: Batha border crossing checklist' }).click();
+    await expect(page.getByRole('dialog', { name: 'Batha border crossing checklist' })).toContainText(
+      'allow one to two days for clearance',
+    );
+    await page.keyboard.press('Escape');
+    await answers.first().getByRole('button', { name: 'Yes, it helped' }).click();
+    await expect(answers.first().getByRole('button', { name: 'Yes, it helped' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(m.getByRole('region', { name: "Questions we couldn't answer" })).toContainText(
+      'Do we offer rail to Almaty?',
+    );
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('Settings › Knowledge lists the sources and adds one', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'settings are edited on a computer');
+    const c = await knowledgeCompany();
+    await signedIn(page, c.owner, '/app/settings/knowledge', password);
+    const m = main(page);
+    const table = m.getByRole('table', { name: 'Knowledge sources' });
+    await expect(table.getByRole('row')).toHaveCount(3);
+    await m.getByRole('textbox', { name: 'Title' }).fill('Reefer pre-trip inspection');
+    await m.getByRole('textbox', { name: 'Text' }).fill('# Reefer PTI\nCheck the set point before loading.');
+    await m.getByRole('button', { name: 'Add source' }).click();
+    await expect(m.getByRole('status')).toContainText('The Knowledge Officer is reading it');
+    await expect(table.getByRole('row')).toHaveCount(4);
+    await expect(table.getByRole('row').filter({ hasText: 'Reefer pre-trip inspection' })).toContainText(
+      'Reading',
+    );
+    await axe(page);
+  });
+});

@@ -10,6 +10,7 @@ import {
   FileSpreadsheet,
   LogOut,
   MessageCircle,
+  MessageCircleQuestion,
   SlidersHorizontal,
   Tag,
   Users,
@@ -60,6 +61,14 @@ export default async function MorePage() {
         <GroupedList>
           {isRoleInPackage('pricing_officer', tenant.package) ? (
             <Cell href="/app/quotes" icon={icon(Tag)} title="Quotes" desc="Drafts, sent and won" />
+          ) : null}
+          {isRoleInPackage('knowledge_officer', tenant.package) ? (
+            <Cell
+              href="/app/ask"
+              icon={icon(MessageCircleQuestion)}
+              title="Ask"
+              desc="Answers from your procedures"
+            />
           ) : null}
           {isRoleInPackage('tender_analyst', tenant.package) ? (
             <Cell

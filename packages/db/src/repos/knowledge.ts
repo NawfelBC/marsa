@@ -291,3 +291,12 @@ export async function unansweredQuestions(scope: TenantDb, limit = 20) {
     .orderBy(desc(knowledgeQuestions.createdAt))
     .limit(limit);
 }
+
+/** Chunks that cannot be searched (no embedding): seed:verify expects none. */
+export async function unembeddedChunks(scope: TenantDb): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(knowledgeChunks)
+    .where(tenantWhere(scope, knowledgeChunks.tenantId, sql`${knowledgeChunks.embedding} is null`));
+  return row?.n ?? 0;
+}

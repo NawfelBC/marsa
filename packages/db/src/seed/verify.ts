@@ -28,6 +28,7 @@ import {
   approvalsRepo,
   briefsRepo,
   conciergeRepo,
+  knowledgeRepo,
   messagesRepo,
   organizationsRepo,
   pipelineRepo,
@@ -482,6 +483,19 @@ export async function verifyDemoSeed(
       )
     ).percent,
   );
+
+  // The Knowledge Officer's sources (09 §1.6): 8 procedures, 12 customer rules, every chunk embedded.
+  const sources = await knowledgeRepo.listSources(scope);
+  check(
+    'knowledge sources: procedures / customer rules (tied to a customer)',
+    [8, 12, 12],
+    [
+      sources.filter((r) => r.source.kind === 'sop').length,
+      sources.filter((r) => r.source.kind === 'customer_rule').length,
+      sources.filter((r) => r.source.kind === 'customer_rule' && r.organizationName).length,
+    ],
+  );
+  check('knowledge chunks without an embedding', 0, await knowledgeRepo.unembeddedChunks(scope));
 
   check(
     'every pending approval has a valid payload for its kind',
