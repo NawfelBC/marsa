@@ -2,6 +2,7 @@ import type { Channel, ConnectionKind } from '@marsa/core/enums';
 import { and, desc, eq, inArray, or, sql, type SQL } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { approvals, connections, mailboxes, messages, outboundMessages } from '../schema';
+import { MANUAL_REQUEST_PREFIX } from './manual-request';
 
 // Messages written by the demo adapters (email/demo, whatsapp/simulator: 04 §8) and the demo outbox
 // (09 §4: what the customer "received"). Real adapters' sent mail returns through mail sync (M5).
@@ -105,7 +106,9 @@ export async function externalIdOf(scope: TenantDb, messageId: string | null): P
     .from(messages)
     .where(tenantWhere(scope, messages.tenantId, eq(messages.id, messageId)))
     .limit(1);
-  return row?.externalId ?? null;
+  // A request typed in by hand has no provider message: the reply goes out as a new email.
+  if (!row || row.externalId.startsWith(MANUAL_REQUEST_PREFIX)) return null;
+  return row.externalId;
 }
 
 export interface WhatsAppLine {

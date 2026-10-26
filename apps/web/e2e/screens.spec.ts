@@ -193,9 +193,39 @@ test('record the M9 screens', async ({ page }, info) => {
     ['settings-pricing', '/app/settings/pricing'],
     ['settings-rate-sheets', '/app/settings/rate-sheets'],
     ['settings-local-charges', '/app/settings/local-charges'],
+    ['quotes', '/app/quotes'],
+    ['quotes-all', '/app/quotes/all'],
+    ['quotes-new', '/app/quotes/new'],
   ] as const) {
     await page.goto(path);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `${DIR}m9-${name}-${width}.png`, fullPage: true });
   }
+});
+
+test('record the M9 quote detail', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  await signedIn(page, DEMO.khalid, '/app/quotes/all?q=Q-1194');
+  await page.locator('main:visible').getByRole('link', { name: 'Q-1194' }).first().click();
+  await page.waitForURL(/\/app\/quotes\/[0-9a-f-]{36}$/);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m9-quote-detail-${width}.png`, fullPage: true });
+});
+
+test('record the M9 approval of Q-1194', async ({ page }, info) => {
+  test.skip(!process.env.RECORD_SCREENSHOTS, 'set RECORD_SCREENSHOTS=1 to record');
+  const width = info.project.name;
+  await signedIn(page, DEMO.khalid, '/app/approvals');
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m9-approvals-${width}.png`, fullPage: true });
+  await page.goto('/app/quotes');
+  await page
+    .locator('main:visible')
+    .getByRole('link', { name: /Al Majid Trading/ })
+    .first()
+    .click();
+  await page.waitForURL(/\/app\/approvals\/[0-9a-f-]{36}$/);
+  await page.evaluate(() => document.fonts.ready);
+  await page.screenshot({ path: `${DIR}m9-approval-q1194-${width}.png`, fullPage: true });
 });

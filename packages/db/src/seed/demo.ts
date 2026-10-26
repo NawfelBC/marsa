@@ -222,6 +222,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
     await tx.insert(s.sequences).values([
       { tenantId, name: 'shipment', nextValue: 10400 },
       { tenantId, name: 'quote', nextValue: 1195 },
+      { tenantId, name: 'rate_request', nextValue: 1002 },
     ]);
 
     await tx.insert(s.auditLog).values({

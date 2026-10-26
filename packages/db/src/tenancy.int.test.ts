@@ -504,6 +504,86 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    quoteActivity: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QA-${crypto.randomUUID().slice(0, 6)}`, status: 'sent' })
+        .returning({ id: quotes.id });
+      await unwrap(db).insert(approvals).values({
+        tenantId: a.id,
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'A draft',
+        // Not pending, so it stays out of the pending-list cases.
+        status: 'rejected',
+        payload: {},
+        originalPayload: {},
+        subjectType: 'quote',
+        subjectId: q!.id,
+        idempotencyKey: crypto.randomUUID(),
+        traceId: newTraceId(),
+      });
+      expect((await repos.quotesRepo.quoteActivity(b.scope, q!.id, null)).decisions).toEqual([]);
+      expect((await repos.quotesRepo.quoteActivity(a.scope, q!.id, null)).decisions).toHaveLength(1);
+    },
+    recordOutcome: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QO-${crypto.randomUUID().slice(0, 6)}`, status: 'sent' })
+        .returning({ id: quotes.id });
+      const input = {
+        outcome: 'lost' as const,
+        reason: 'price',
+        selectedOptionIndex: null,
+        shipmentId: null,
+        now: new Date(),
+      };
+      expect(await repos.quotesRepo.recordOutcome(b.scope, q!.id, input)).toEqual({
+        ok: false,
+        reason: 'not_found',
+      });
+      const [row] = await unwrap(db)
+        .select({ status: quotes.status })
+        .from(quotes)
+        .where(eq(quotes.id, q!.id));
+      expect(row!.status).toBe('sent');
+    },
+    createManualRequest: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A manual' })
+        .returning({ id: connections.id });
+      await unwrap(db)
+        .insert(mailboxes)
+        .values({ tenantId: a.id, connectionId: conn!.id, address: 'quotes@a.example', purpose: 'quotes' });
+      const [bOrg] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: b.id, name: 'B buyer', nameNormalized: 'b buyer', kind: 'customer' })
+        .returning({ id: organizations.id });
+      const request = {
+        requestKey: crypto.randomUUID(),
+        organizationId: bOrg!.id,
+        contactId: null,
+        fromName: null,
+        fromAddress: null,
+        subject: 'Rate request',
+        bodyText: 'Air from Dubai to London',
+        now: new Date(),
+      };
+      // B never writes into A's mailbox: it sends from its own, or not at all.
+      const made = await repos.quotesRepo.createManualRequest(b.scope, request);
+      if (made) {
+        const [m] = await unwrap(db)
+          .select({ tenantId: messages.tenantId })
+          .from(messages)
+          .where(eq(messages.id, made.messageId));
+        expect(m!.tenantId).toBe(b.id);
+      }
+      // A cannot attach its request to B's customer.
+      expect(await dbErrorText(repos.quotesRepo.createManualRequest(a.scope, request))).toMatch(
+        /foreign key/,
+      );
+    },
     quoteForMessage: async () => {
       const [conn] = await unwrap(db)
         .insert(connections)
@@ -1795,6 +1875,52 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.rateRequestsRepo.requestByRef(a.scope, r.ref))?.status).toBe('drafted');
     },
   },
+  pipelineRepo: {
+    openQuotes: async () => {
+      const number = `QP-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'sent' });
+      expect((await repos.pipelineRepo.openQuotes(b.scope)).map((q) => q.number)).not.toContain(number);
+      expect((await repos.pipelineRepo.openQuotes(a.scope)).map((q) => q.number)).toContain(number);
+    },
+    wonIn: async () => {
+      const number = `QW-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number, status: 'won', outcomeAt: new Date() });
+      const period = { start: new Date(Date.now() - 86_400_000), end: new Date(Date.now() + 60_000) };
+      expect((await repos.pipelineRepo.wonIn(b.scope, period, 50)).latest.map((q) => q.number)).not.toContain(
+        number,
+      );
+      expect((await repos.pipelineRepo.wonIn(a.scope, period, 50)).latest.map((q) => q.number)).toContain(
+        number,
+      );
+    },
+    periodFigures: async () => {
+      await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `QF-${crypto.randomUUID().slice(0, 6)}`,
+          status: 'lost',
+          outcomeReason: 'a-only-reason',
+          outcomeAt: new Date(),
+        });
+      const period = { start: new Date(Date.now() - 86_400_000), end: new Date(Date.now() + 60_000) };
+      expect((await repos.pipelineRepo.periodFigures(b.scope, period)).lostReasons).not.toContain(
+        'a-only-reason',
+      );
+      expect((await repos.pipelineRepo.periodFigures(a.scope, period)).lostReasons).toContain(
+        'a-only-reason',
+      );
+    },
+    listQuotes: async () => {
+      const number = `QL-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'draft' });
+      const search = { filter: 'all' as const, search: number, limit: 10, offset: 0 };
+      expect((await repos.pipelineRepo.listQuotes(b.scope, search)).total).toBe(0);
+      expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
+    },
+  },
   pricingRepo: {
     ratesForLane: async () => {
       const [sheet] = await unwrap(db)
@@ -2498,6 +2624,7 @@ const TENANT_SCOPED = [
   'briefsRepo',
   'chasesRepo',
   'pricingRepo',
+  'pipelineRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',

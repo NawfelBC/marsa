@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { approvalRecipients, canDecide, requiredRoleFor } from './approvals';
-import { canEditSettings, canManageTeam, canUseOperatorConsole, hasAtLeast } from './roles';
+import {
+  canEditSettings,
+  canManageTeam,
+  canRecordQuoteOutcome,
+  canUseOperatorConsole,
+  hasAtLeast,
+} from './roles';
 import { DEFAULT_RULES, parseRules } from './rules';
 
 const rules = DEFAULT_RULES;
@@ -125,6 +131,17 @@ describe('roles', () => {
     expect(canEditSettings({ role: 'owner', department: null }, 'all')).toBe(true);
     expect(canUseOperatorConsole('operator')).toBe(true);
     expect(canUseOperatorConsole('owner')).toBe(false);
+  });
+
+  it.each([
+    [{ role: 'owner', department: null }, true],
+    [{ role: 'staff', department: 'sales' }, true],
+    [{ role: 'manager', department: 'management' }, true],
+    [{ role: 'manager', department: 'operations' }, false],
+    [{ role: 'staff', department: 'finance' }, false],
+    [{ role: 'operator', department: 'sales' }, false],
+  ] as const)('quote outcomes: %o → %s', (actor, allowed) => {
+    expect(canRecordQuoteOutcome(actor)).toBe(allowed);
   });
 });
 

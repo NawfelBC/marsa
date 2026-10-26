@@ -186,6 +186,8 @@ export interface SeedQuote {
   firstReplySeconds?: number;
   shipment?: string;
   request: SeedMessage;
+  /** The customer's messages in the quote's thread after it went out ("asked for a 2nd option"). */
+  replies?: SeedMessage[];
   options: Array<Record<string, unknown>>;
   chargeableWeightKg?: number;
   cargo: Record<string, unknown>;
@@ -207,6 +209,32 @@ export interface SeedQuote {
     field: string;
     message: string;
     details?: Record<string, unknown>;
+  }>;
+}
+
+/** A partner rate request (Procurement Officer) with the replies received so far. */
+export interface SeedRateRequest {
+  ref: string;
+  /** The pending quote of a customer it prices. */
+  quoteOf: string;
+  lane: Record<string, unknown>;
+  cargo: Record<string, unknown>;
+  status: 'sent' | 'partially_answered' | 'answered';
+  created: AnchorOffset;
+  deadline: AnchorOffset;
+  recipients: Array<{
+    partner: string;
+    status: 'pending' | 'replied';
+    reply?: {
+      message: SeedMessage;
+      lines: Array<{ description: string; amountMinor: number; currency: string; basis: string }>;
+      totalMinor: number;
+      currency: string;
+      transitDays: number;
+      validUntilDay: number;
+      conditions: string | null;
+      isBest: boolean;
+    };
   }>;
 }
 
@@ -275,6 +303,7 @@ export interface DemoDataset {
   shipments: SeedShipment[];
   approvals: SeedApproval[];
   quotes: SeedQuote[];
+  rateRequests: SeedRateRequest[];
   invoices: SeedInvoice[];
   checks: SeedCheck[];
   /** Crew task and activity audit rows. */

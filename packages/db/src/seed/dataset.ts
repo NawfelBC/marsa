@@ -101,6 +101,7 @@ export async function insertDataset(
     }
   }
   const org = (key: string | undefined) => (key ? (organizations[key] ?? null) : null);
+  const quoteThread = (number: string) => `demo-quote-${number}`;
 
   // ---- shipments ----
   const shipments: Record<string, string> = {};
@@ -117,7 +118,7 @@ export async function insertDataset(
 
   // ---- messages (shipment emails, then quote requests) ----
   let externalSeq = 0;
-  const messageValues = (m: SeedMessage, shipmentId: string | null) => ({
+  const messageValues = (m: SeedMessage, shipmentId: string | null, threadId: string | null = null) => ({
     tenantId,
     channel: 'email' as const,
     direction: 'inbound' as const,
@@ -128,6 +129,7 @@ export async function insertDataset(
     fromName: m.fromName,
     to: [`${m.mailbox === 'operations' ? 'ops' : m.mailbox}@khaleejcargo.ae`],
     subject: m.subject,
+    threadId,
     bodyText: m.bodyText ?? null,
     language: 'en' as const,
     receivedAt: t(m.received),
@@ -159,10 +161,23 @@ export async function insertDataset(
   await insertMany(data.quotes, async (chunk) => {
     const rows = await tx
       .insert(s.messages)
-      .values(chunk.map((q) => messageValues(q.request, q.shipment ? (shipments[q.shipment] ?? null) : null)))
+      .values(
+        chunk.map((q) =>
+          messageValues(
+            q.request,
+            q.shipment ? (shipments[q.shipment] ?? null) : null,
+            quoteThread(q.number),
+          ),
+        ),
+      )
       .returning({ id: s.messages.id });
     chunk.forEach((q, i) => quoteMessageIds.set(q.number, rows[i]!.id));
   });
+  // The customer's replies in a quote's thread (Gulf Steel's "second option", the Quotes pipeline).
+  const replies = data.quotes.flatMap((q) =>
+    (q.replies ?? []).map((m) => messageValues(m, null, quoteThread(q.number))),
+  );
+  if (replies.length) await tx.insert(s.messages).values(replies);
 
   // ---- files and documents ----
   const documentIds = new Map<SeedDocument, string>();
@@ -312,6 +327,54 @@ export async function insertDataset(
       .returning({ id: s.quotes.id, number: s.quotes.number });
     for (const r of rows) quoteIds.set(r.number, r.id);
   });
+  // ---- partner rate requests (Horizon Foods: 3 of 4 East Africa rates in) ----
+  for (const rr of data.rateRequests) {
+    const quote = data.quotes.find((q) => q.customer === rr.quoteOf && q.status === 'pending_approval');
+    const [request] = await tx
+      .insert(s.rateRequests)
+      .values({
+        tenantId,
+        ref: rr.ref,
+        quoteId: quote ? (quoteIds.get(quote.number) ?? null) : null,
+        lane: rr.lane,
+        cargo: rr.cargo,
+        status: rr.status,
+        deadlineAt: t(rr.deadline),
+        createdAt: t(rr.created),
+        updatedAt: t(rr.created),
+      })
+      .returning({ id: s.rateRequests.id });
+    for (const r of rr.recipients) {
+      const partnerId = org(r.partner)!;
+      await tx.insert(s.rateRequestRecipients).values({
+        tenantId,
+        rateRequestId: request!.id,
+        partnerId,
+        status: r.status,
+      });
+      if (!r.reply) continue;
+      const [message] = await tx
+        .insert(s.messages)
+        .values(messageValues(r.reply.message, null, `demo-rr-${rr.ref}-${r.partner}`))
+        .returning({ id: s.messages.id });
+      await tx.insert(s.rateResponses).values({
+        tenantId,
+        rateRequestId: request!.id,
+        partnerId,
+        messageId: message!.id,
+        priceLines: r.reply.lines,
+        totalMinor: r.reply.totalMinor,
+        currency: r.reply.currency,
+        validUntil: localDateString(t({ days: r.reply.validUntilDay }), ctx.timeZone),
+        transitDays: r.reply.transitDays,
+        conditions: r.reply.conditions,
+        confidence: 0.95,
+        isBest: r.reply.isBest,
+        createdAt: t(r.reply.message.received),
+      });
+    }
+  }
+
   // Checks run on quotes (Q-1194: rates valid, not hazardous, chargeable weight, margin floor).
   const quoteChecks = data.quotes.flatMap((q) =>
     (q.checks ?? []).map((c) => ({

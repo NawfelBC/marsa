@@ -1542,3 +1542,106 @@ a.m-row {
     margin-left: auto;
   }
 }
+
+/* Quotes pipeline (02 §2.9, Quotes mockup): stat cards, the reply-speed bars, columns of quote cards. */
+.qp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.qp-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.qp-col {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.qp-col > .m-head {
+  padding: 4px 4px 2px;
+}
+.qp-card {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+}
+a.qp-card:hover {
+  background: var(--surface-3);
+}
+.qp-card.is-on {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.qp-card .is-accent {
+  color: var(--accent-text);
+}
+.qp-card .is-ok {
+  color: var(--ok);
+}
+.qp-card .is-warn {
+  color: var(--warn);
+}
+.qp-name {
+  font-size: 14px;
+  font-weight: 700;
+}
+.qp-line {
+  font-size: 13px;
+  color: var(--text-2);
+}
+.qp-amount {
+  font-size: 13px;
+  font-weight: 700;
+}
+.qp-more {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 4px;
+}
+.qp-speed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.qp-speed-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.qp-speed-row > span:first-child {
+  width: 92px;
+  flex: none;
+  color: var(--text-2);
+}
+.qp-speed-row > .m-track {
+  flex: 1;
+}
+.qp-speed-row > .m-num {
+  width: 34px;
+  flex: none;
+  text-align: right;
+  font-weight: 700;
+}
+.qp-speed-row > .qp-nodata {
+  width: auto;
+  font-weight: 600;
+  color: var(--faint);
+}
+.qp-fill-2 {
+  background: rgba(242, 107, 58, 0.6);
+}
+.qp-fill-3 {
+  background: rgba(242, 107, 58, 0.35);
+}
+/* The phone top bar's primary action ("+" New quote, Quotes mockup). */
+.mm-ib.mm-ib--accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}

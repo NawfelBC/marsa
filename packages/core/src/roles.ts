@@ -30,6 +30,12 @@ export function canEditSettings(actor: Actor, sectionDepartment: Department | 'a
   return sectionDepartment !== 'all' && actor.department === sectionDepartment;
 }
 
+/** Mark a quote won or lost (02 §2.9): the owner, management and the sales team. */
+export function canRecordQuoteOutcome(actor: Actor): boolean {
+  if (!isClientRole(actor.role)) return false;
+  return actor.role === 'owner' || actor.department === 'sales' || actor.department === 'management';
+}
+
 /** The operator console (/ops) exists only for operators; everyone else gets a 404. */
 export function canUseOperatorConsole(role: Role): boolean {
   return role === 'operator';
