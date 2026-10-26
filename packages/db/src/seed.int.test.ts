@@ -166,4 +166,14 @@ describe('seed:verify (09 §1.6)', () => {
     const { differences } = await verifyDemoSeed(handle);
     expect(differences).toEqual([]);
   });
+
+  it('on another day every value matches except those tied to a calendar period (09 §1.3, §5)', async () => {
+    const anchor = { ...CANONICAL_ANCHOR, date: '2026-11-26' };
+    await seedDemo(handle.db, { anchor, password: 'demo-password-123' });
+    const { differences, dateDependent } = await verifyDemoSeed(handle);
+    expect(differences).toEqual([]);
+    expect(dateDependent.map((d) => d.item)).toContain('invoices checked this month');
+    // The canonical anchor again, for the suites after this one.
+    await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+  });
 });

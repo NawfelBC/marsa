@@ -1,0 +1,162 @@
+// The authorization matrix (10-testing §6.4): every server action and route handler with who may call
+// it. It is the one file reviewed at each milestone. `authz-matrix.test.ts` fails when an action or
+// route is missing here or does not reach its guard; `e2e/authz.spec.ts` calls every route as each role.
+//
+// Guards:
+// - public: no session (sign-in, password reset, health): `why` says why that is safe.
+// - app: a signed-in client user (or an operator viewing as one) through `requireAppUser`; `check` names
+//   the role rule the action applies on top (from @marsa/core/roles or the approvals engine).
+// - operator: Marsa staff only, through `requireOperator`.
+// - addin: the Outlook add-in's bearer token (D24), through `requireAddinUser`.
+// - kiosk: the WhatsApp kiosk link (09 §3.8), through `kioskScope`: one demo tenant only.
+// - webhook: a provider's call, authenticated by its signature or client state.
+
+export type Guard =
+  | { guard: 'public'; why: string }
+  | { guard: 'app'; check?: string }
+  | { guard: 'operator' }
+  | { guard: 'addin' }
+  | { guard: 'kiosk' }
+  | { guard: 'webhook'; why: string };
+
+const app = (check?: string): Guard => (check ? { guard: 'app', check } : { guard: 'app' });
+const operator: Guard = { guard: 'operator' };
+
+export const ACTIONS: Record<string, Guard> = {
+  'app/app/_shell/actions.ts#markNotificationsReadAction': app(),
+  // Who decides what: the approvals engine (`canDecide` inside `approveApproval`, D5).
+  'app/app/approvals/actions.ts#approveAction': app('decider'),
+  'app/app/approvals/actions.ts#rejectAction': app('decider'),
+  'app/app/approvals/actions.ts#retryAction': app('decider'),
+  'app/app/ask/actions.ts#askAction': app(),
+  'app/app/ask/actions.ts#helpfulAction': app(),
+  'app/app/checks/[id]/actions.ts#acceptDifferenceAction': app(),
+  'app/app/checks/[id]/actions.ts#correctFieldAction': app(),
+  'app/app/crew/actions.ts#confirmRuleAction': app('decider'),
+  'app/app/crew/actions.ts#ignoreRuleAction': app('decider'),
+  'app/app/crew/actions.ts#switchRuleAction': app('decider'),
+  'app/app/crew/actions.ts#setCrewModeAction': app('canSwitchMode'),
+  'app/app/customers/actions.ts#updateCustomerAction': app('canRecordQuoteOutcome'),
+  'app/app/inbox/[id]/actions.ts#linkEmailAction': app(),
+  'app/app/inbox/[id]/actions.ts#dismissEmailAction': app(),
+  'app/app/inbox/[id]/actions.ts#retryEmailAction': app(),
+  'app/app/invoices/actions.ts#postAllAction': app('decider'),
+  'app/app/invoices/actions.ts#postCorrectedAction': app('decider'),
+  'app/app/invoices/actions.ts#askSupplierAction': app('decider'),
+  'app/app/invoices/actions.ts#uploadInvoiceAction': app(),
+  'app/app/quotes/actions.ts#markWonAction': app('canRecordQuoteOutcome'),
+  'app/app/quotes/actions.ts#markLostAction': app('canRecordQuoteOutcome'),
+  'app/app/quotes/actions.ts#newQuoteAction': app(),
+  'app/app/quotes/actions.ts#dismissSuggestionAction': app(),
+  'app/app/quotes/actions.ts#reviewCheckinAction': app(),
+  'app/app/quotes/actions.ts#dismissCheckinAction': app(),
+  'app/app/reports/actions.ts#sendReportAction': app('hasAtLeast'),
+  'app/app/reports/actions.ts#writeReportAction': app('hasAtLeast'),
+  // Settings sections go through `saveSection`, which applies `canEditSettings` per section.
+  'app/app/settings/approvals/actions.ts#saveApprovalsAction': app('saveSection'),
+  'app/app/settings/connections/actions.ts#addMailboxAction': app('requireOwner'),
+  'app/app/settings/connections/actions.ts#setMailboxActiveAction': app('requireOwner'),
+  'app/app/settings/crew/actions.ts#saveCoordinatorAction': app('canEditSettings'),
+  'app/app/settings/data/actions.ts#saveRetentionAction': app('saveSection'),
+  'app/app/settings/documents/actions.ts#saveDocumentsAction': app('saveSection'),
+  'app/app/settings/invoices/actions.ts#saveMappingsAction': app('canEditSettings'),
+  'app/app/settings/invoices/rules-actions.ts#saveInvoiceRulesAction': app('saveSection'),
+  'app/app/settings/knowledge/actions.ts#addSourceAction': app('editor'),
+  'app/app/settings/knowledge/actions.ts#deleteSourceAction': app('editor'),
+  'app/app/settings/knowledge/actions.ts#rereadSourceAction': app('editor'),
+  'app/app/settings/local-charges/actions.ts#saveLocalChargeAction': app('canEditSettings'),
+  'app/app/settings/local-charges/actions.ts#deleteLocalChargeAction': app('canEditSettings'),
+  'app/app/settings/pricing/actions.ts#savePricingAction': app('canEditSettings'),
+  'app/app/settings/pricing/actions.ts#saveMarginRuleAction': app('canEditSettings'),
+  'app/app/settings/pricing/actions.ts#deleteMarginRuleAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/actions.ts#uploadRateSheetAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/actions.ts#importRateSheetAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/actions.ts#deleteTemplateAction': app('canEditSettings'),
+  'app/app/settings/team/actions.ts#inviteUserAction': app('canManageTeam'),
+  'app/app/settings/team/actions.ts#resendInviteAction': app('canManageTeam'),
+  'app/app/settings/team/actions.ts#updateUserAction': app('canManageTeam'),
+  'app/app/settings/team/actions.ts#setUserActiveAction': app('canManageTeam'),
+  'app/app/shipments/[ref]/actions.ts#checkMoneyAction': app(),
+  'app/app/shipments/new/actions.ts#createShipmentAction': app(),
+  'app/app/tenders/actions.ts#uploadTenderAction': app('canWorkTenders'),
+  'app/app/tenders/actions.ts#confirmMappingAction': app('canWorkTenders'),
+  'app/app/tenders/actions.ts#editPriceAction': app('canWorkTenders'),
+  'app/app/tenders/actions.ts#sendGapsAction': app('canWorkTenders'),
+  'app/app/tenders/actions.ts#prepareSubmissionAction': app('canWorkTenders'),
+  'app/app/tenders/actions.ts#retryTenderAction': app('canWorkTenders'),
+  'app/app/tenders/actions.ts#startTenderFromEmailAction': app('canWorkTenders'),
+  'app/demo/whatsapp/actions.ts#kioskInboundAction': { guard: 'kiosk' },
+  'app/login/actions.ts#loginAction': { guard: 'public', why: 'Signing in: rate limited, generic errors.' },
+  'app/login/actions.ts#microsoftLoginAction': { guard: 'public', why: 'Starts the Microsoft sign-in.' },
+  'app/login/actions.ts#demoLoginAction': {
+    guard: 'public',
+    why: 'Demo sign-in: refused unless the server runs a demo and the account is a demo user.',
+  },
+  'app/login/actions.ts#signOutAction': {
+    guard: 'public',
+    why: 'Signing out ends only the caller’s session.',
+  },
+  'app/login/password-actions.ts#requestPasswordResetAction': {
+    guard: 'public',
+    why: 'Same answer whether the address exists or not; rate limited.',
+  },
+  'app/login/password-actions.ts#resetPasswordAction': {
+    guard: 'public',
+    why: 'Needs a valid one-time token.',
+  },
+  'app/login/password-actions.ts#acceptInviteAction': { guard: 'public', why: 'Needs a valid invite token.' },
+  'app/ops/actions.ts#startImpersonationAction': operator,
+  'app/ops/actions.ts#stopImpersonationAction': operator,
+  'app/ops/actions.ts#setOpsTenantAction': operator,
+  'app/ops/ai-calls/[id]/actions.ts#replayAction': operator,
+  'app/ops/ai-calls/[id]/actions.ts#addToGoldenSetAction': operator,
+  'app/ops/demo/actions.ts#showFullPackageAction': operator,
+  'app/ops/demo/actions.ts#backToGrowthAction': operator,
+  'app/ops/demo/actions.ts#resetDemoAction': operator,
+  'app/ops/demo/actions.ts#shiftDemoAction': operator,
+  'app/ops/demo/actions.ts#setAiModeAction': operator,
+  'app/ops/demo/actions.ts#setCrewPausedAction': operator,
+  'app/ops/demo/actions.ts#clearOutboxAction': operator,
+  'app/ops/demo/actions.ts#advanceTimeAction': operator,
+  'app/ops/demo/scenario-actions.ts#runScenarioAction': operator,
+  'app/ops/demo/whatsapp/actions.ts#simulateInboundAction': operator,
+  'app/ops/demo/whatsapp/actions.ts#createKioskLinkAction': operator,
+  'app/ops/demo/whatsapp/actions.ts#sendBriefNowAction': operator,
+  'app/ops/errors/actions.ts#setErrorGroupAction': operator,
+  'app/ops/jobs/actions.ts#retryJobsAction': operator,
+  'app/ops/jobs/actions.ts#cancelJobAction': operator,
+  'app/ops/traces/actions.ts#pinTraceAction': operator,
+  'app/ops/traces/actions.ts#rerunJobAction': operator,
+};
+
+/** Route handlers by `file#METHOD`, with the roles that get a 2xx in `e2e/authz.spec.ts`. */
+export const ROUTES: Record<string, Guard> = {
+  'app/addin/manifest.xml/route.ts#GET': { guard: 'public', why: 'The add-in manifest: no data.' },
+  'app/api/health/route.ts#GET': { guard: 'public', why: 'Liveness: version only.' },
+  'app/api/health/ready/route.ts#GET': { guard: 'public', why: 'Readiness: check names and states only.' },
+  'app/api/auth/[...nextauth]/route.ts#GET': {
+    guard: 'public',
+    why: 'Auth.js callbacks: CSRF and state checked.',
+  },
+  'app/api/auth/[...nextauth]/route.ts#POST': {
+    guard: 'public',
+    why: 'Auth.js callbacks: CSRF and state checked.',
+  },
+  'app/api/addin/message/route.ts#GET': { guard: 'addin' },
+  'app/api/addin/approve/route.ts#POST': { guard: 'addin' },
+  'app/api/addin/escalate/route.ts#POST': { guard: 'addin' },
+  'app/api/addin/insert/route.ts#POST': { guard: 'addin' },
+  'app/api/addin/process/route.ts#POST': { guard: 'addin' },
+  'app/api/connect/microsoft/start/route.ts#GET': app('canManageTeam'),
+  'app/api/connect/microsoft/callback/route.ts#GET': app('canManageTeam'),
+  'app/api/files/[id]/route.ts#GET': app(),
+  'app/api/webhooks/graph/route.ts#POST': { guard: 'webhook', why: 'Microsoft Graph: clientState checked.' },
+  'app/app/reports/[period]/pdf/route.ts#GET': app(),
+  'app/app/search/results/route.ts#GET': app(),
+  'app/app/settings/rate-sheets/[id]/errors/route.ts#GET': app(),
+  'app/app/settings/audit/export/route.ts#POST': app("user.role !== 'manager'"),
+  'app/app/settings/data/export/route.ts#POST': app("user.role !== 'owner'"),
+  'app/app/shipments/export/route.ts#GET': app(),
+  'app/app/tenders/[id]/output/route.ts#GET': app(),
+  'app/ops/audit/export/route.ts#GET': operator,
+};

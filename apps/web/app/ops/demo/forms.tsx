@@ -103,9 +103,17 @@ export function ResetDemo() {
       </div>
       {state.verify ? (
         state.verify.ok ? (
-          <Chip tone="ok" dot>
-            seed:verify passed
-          </Chip>
+          <span className="m-cluster" style={{ gap: 8 }}>
+            <Chip tone="ok" dot>
+              seed:verify passed
+            </Chip>
+            {state.verify.dateDependent > 0 ? (
+              <span className="m-meta">
+                {state.verify.dateDependent} values tied to this month or week change with the date and were
+                not compared.
+              </span>
+            ) : null}
+          </span>
         ) : (
           <div className="m-stack" style={{ gap: 6 }} role="alert">
             <Chip tone="crit" dot>

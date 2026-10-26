@@ -1,4 +1,4 @@
-import { anchorDate, anchorNow, type Anchor } from '@marsa/core/anchor';
+import { anchorDate, anchorNow, CANONICAL_ANCHOR, type Anchor } from '@marsa/core/anchor';
 import { buildOptions } from '@marsa/core/freight';
 import { parsePayload } from '@marsa/core/approval-kinds';
 import {
@@ -50,6 +50,10 @@ import type { DbHandle } from '../client';
 // seed:verify (09 §1.6): recomputes every canonical value the screens show from the database, through
 // the same query functions the UI uses, and reports each difference.
 
+/** Checks whose values depend on where the anchor falls in the calendar, not only on the data. */
+const CALENDAR_ITEM =
+  /this month|last month|this week|this year|week \d+|October|September|weekly report|07:30 brief|VAT at risk|flagged by category/;
+
 export interface VerifyDifference {
   item: string;
   expected: unknown;
@@ -71,7 +75,7 @@ export async function seededAnchor(db: Database, tenantId: string): Promise<Anch
 
 export async function verifyDemoSeed(
   handle: DbHandle,
-): Promise<{ anchor: Anchor; differences: VerifyDifference[] }> {
+): Promise<{ anchor: Anchor; differences: VerifyDifference[]; dateDependent: VerifyDifference[] }> {
   const database = handle.db;
   const [tenant] = await database.select().from(s.tenants).where(eq(s.tenants.slug, DEMO_TENANT.slug));
   if (!tenant) throw new Error('The demo tenant is not seeded (run pnpm db:seed)');
@@ -552,5 +556,14 @@ export async function verifyDemoSeed(
     [],
     pending.filter((a) => !parsePayload(a.kind, a.payload).ok).map((a) => a.title),
   );
-  return { anchor, differences };
+  // 09's values are those of the canonical anchor. Data moves by whole days with the anchor (09 §1.3),
+  // so on another day the values tied to a calendar period (this month, a named week or month, the
+  // weekly report) change with the day of the month: they are listed apart, not counted as wrong.
+  const canonical = anchor.date === CANONICAL_ANCHOR.date && anchor.time === CANONICAL_ANCHOR.time;
+  if (canonical) return { anchor, differences, dateDependent: [] };
+  return {
+    anchor,
+    differences: differences.filter((d) => !CALENDAR_ITEM.test(d.item)),
+    dateDependent: differences.filter((d) => CALENDAR_ITEM.test(d.item)),
+  };
 }

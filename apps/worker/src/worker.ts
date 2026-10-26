@@ -466,7 +466,8 @@ export function createWorker(options: WorkerOptions): Worker {
         await boss.createQueue(name, queueCreatePolicy(name));
         const handler = handlers[name];
         if (!handler) continue;
-        if (def.cron) await boss.schedule(name, def.cron, {}, { tz: 'UTC' });
+        if (def.cron && options.env?.WORKER_SCHEDULES !== false)
+          await boss.schedule(name, def.cron, {}, { tz: 'UTC' });
         await boss.work(name, { pollingIntervalSeconds: options.pollingIntervalSeconds ?? 2 }, handler);
       }
       state.queueStarted = true;

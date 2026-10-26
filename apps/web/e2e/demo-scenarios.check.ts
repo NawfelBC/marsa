@@ -1,6 +1,6 @@
 import { createDb, schema, verifyDemoSeed } from '@marsa/db/admin';
 import { DEMO_SCENARIOS, DEMO_TENANT } from '@marsa/fixtures';
-import { and, eq, gt, inArray } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DEMO, signedIn } from './helpers';
 import { RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
@@ -39,13 +39,14 @@ test('readiness: canonical values and demo-only adapters', async () => {
       .from(schema.tenants)
       .where(eq(schema.tenants.slug, DEMO_TENANT.slug));
     expect(tenant?.isDemo).toBe(true);
-    const kinds = (
-      await d
-        .select({ kind: schema.connections.kind })
-        .from(schema.connections)
-        .where(eq(schema.connections.tenantId, tenant!.id))
-    ).map((c) => c.kind);
-    expect(kinds.filter((k) => !['demo_email', 'whatsapp_simulator', 'tms_mock'].includes(k))).toEqual([]);
+    const connections = await d
+      .select({ kind: schema.connections.kind, secret: schema.connections.credentialsEncrypted })
+      .from(schema.connections)
+      .where(eq(schema.connections.tenantId, tenant!.id));
+    // No real mailbox or WhatsApp number, and no stored sign-in anywhere: the outbound factories give a
+    // demo tenant only the demo outbox, the simulator and the demo accounting adapter.
+    expect(connections.filter((c) => ['outlook', 'gmail', 'whatsapp'].includes(c.kind))).toEqual([]);
+    expect(connections.filter((c) => c.secret !== null).map((c) => c.kind)).toEqual([]);
   } finally {
     await handle.close();
   }
@@ -97,26 +98,20 @@ test('Advance time runs the follow-up, chase and reminder scans on the later clo
   const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
   try {
     const names = ['quotes.followup_scan', 'requirements.scan', 'ar.overdue_scan'];
+    // These scans are quiet (successes are not written to job_events): the queue says how they ended.
     await expect
       .poll(
         async () =>
           (
-            await handle.db
-              .select({ name: schema.jobEvents.jobName, status: schema.jobEvents.status })
-              .from(schema.jobEvents)
-              .where(
-                and(
-                  inArray(schema.jobEvents.jobName, names),
-                  inArray(schema.jobEvents.status, ['succeeded', 'failed', 'retrying']),
-                  gt(schema.jobEvents.createdAt, since),
-                ),
-              )
-          )
-            .map((e) => `${e.name}:${e.status}`)
+            await handle.db.execute<{ name: string; state: string }>(sql`
+              select name, state from pgboss.job
+              where name in ${names} and data->>'force' = 'true' and created_on > ${since.toISOString()}`)
+          ).rows
+            .map((r) => `${r.name}:${r.state}`)
             .sort(),
         { timeout: WAIT },
       )
-      .toEqual(names.map((n) => `${n}:succeeded`).sort());
+      .toEqual(names.map((n) => `${n}:completed`).sort());
   } finally {
     await handle.close();
   }

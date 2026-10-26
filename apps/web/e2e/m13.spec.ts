@@ -110,4 +110,51 @@ test.describe('Demo controls (M13)', () => {
       await cleanup.close();
     }
   });
+
+  test('pause and resume the crew, clear the outbox, advance time on a demo copy', async ({ page }) => {
+    const db = testDb();
+    let tenantId = '';
+    try {
+      tenantId = (await createTestTenant(db, { name: 'Demo Copy Controls', isDemo: true })).id;
+    } finally {
+      await db.close();
+    }
+    await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
+    const controls = main(page).getByRole('region', { name: 'Crew and time' });
+    await expect(controls).toContainText("The demo's clock reads");
+    await controls.getByRole('button', { name: 'Pause crew' }).click();
+    await expect(controls.getByRole('status')).toContainText('Crew paused');
+    await expect(controls.getByRole('button', { name: 'Resume crew' })).toBeVisible();
+    await expect(controls).toContainText('The crew is paused');
+    await controls.getByRole('button', { name: 'Resume crew' }).click();
+    await expect(controls.getByRole('button', { name: 'Pause crew' })).toBeVisible();
+    await controls.getByRole('button', { name: 'Clear demo outbox' }).click();
+    await expect(controls.getByText('Outbox cleared.')).toBeVisible();
+    await controls.getByLabel('Advance by').selectOption('24');
+    await controls.getByRole('button', { name: 'Advance time' }).click();
+    await expect(controls.getByText(/follow-ups, chases and reminders are being checked/)).toBeVisible();
+    await axe(page);
+  });
+
+  test('a kiosk link opens the simulator without signing in; a forged one does not', async ({
+    page,
+    browser,
+  }) => {
+    await signedIn(page, DEMO.operator, '/ops/demo/whatsapp');
+    await page.getByRole('button', { name: 'Kiosk link' }).click();
+    const link = page.getByRole('link', { name: 'Kiosk link (12 h)' });
+    await expect(link).toBeVisible();
+    const href = new URL((await link.getAttribute('href'))!);
+    const guest = await browser.newContext();
+    try {
+      const phone = await guest.newPage();
+      await phone.goto(`${href.pathname}${href.search}`);
+      await expect(phone.getByRole('navigation', { name: 'Conversations' })).toBeVisible();
+      await expect(phone.getByRole('log', { name: 'Messages' })).toBeVisible();
+      await phone.goto(`${href.pathname}?k=${encodeURIComponent('forged.token')}`);
+      await expect(phone.getByText('This link has expired')).toBeVisible();
+    } finally {
+      await guest.close();
+    }
+  });
 });

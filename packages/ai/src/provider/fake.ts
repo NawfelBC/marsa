@@ -30,6 +30,8 @@ export interface Recording {
   recordedAt: string;
   /** How long the real provider took (recordings made since M13): offline replay paces itself on it. */
   latencyMs?: number;
+  /** The input as hashed (since M13), so a replay that misses can be compared with what was recorded. */
+  input?: unknown;
 }
 
 export class FixtureMissingError extends Error {
@@ -137,6 +139,8 @@ export interface FakeOptions {
    * never sooner than minMs, so the crew still visibly works. Replaces `latencyMs` for found answers.
    */
   replayPacing?: { factor: number; minMs: number };
+  /** Where a replay that finds no recording writes the input it hashed (AI_FIXTURE_MISS_DIR), to compare. */
+  missDir?: string;
   now?: () => Date;
 }
 
@@ -227,6 +231,7 @@ export class FakeLlmProvider implements LlmProvider {
         model: result.model,
         recordedAt: (this.options.now?.() ?? new Date()).toISOString(),
         latencyMs: result.latencyMs,
+        input: normalizeForFixture(meta.input, meta.anchor ?? null),
       });
       return result;
     }
@@ -256,6 +261,14 @@ export class FakeLlmProvider implements LlmProvider {
         finishReason: 'STOP',
         latencyMs: Date.now() - started,
       };
+    }
+    if (this.options.missDir) {
+      const path = join(this.options.missDir, meta.promptKey.replace(/[^a-z0-9._-]/gi, '_'), `${key}.json`);
+      await mkdir(dirname(path), { recursive: true });
+      await writeFile(
+        path,
+        `${JSON.stringify({ promptKey: meta.promptKey, key, input: normalizeForFixture(meta.input, meta.anchor ?? null) }, null, 2)}\n`,
+      );
     }
     throw new FixtureMissingError(meta.promptKey, key, preview);
   }
