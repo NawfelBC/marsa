@@ -16,6 +16,9 @@ terraform {
 }
 
 provider "azurerm" {
+  # The deploy workflow's identity only has rights on the resource group, so Terraform must not try to
+  # register resource providers on the subscription; they are registered once by hand (docs/DEPLOY.md).
+  resource_provider_registrations = "none"
   features {
     key_vault {
       purge_soft_delete_on_destroy = false

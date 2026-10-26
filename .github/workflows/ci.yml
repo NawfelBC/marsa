@@ -23,7 +23,7 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  # Five independent jobs run side by side; each one installs what it needs. The wall-clock time is the
+  # Independent jobs run side by side; each one installs what it needs. The wall-clock time is the
   # slowest job (end to end, desktop) instead of the sum of every step.
 
   static:
@@ -216,6 +216,8 @@ jobs:
         run: |
           docker build -f infra/docker/Dockerfile --target web -t marsa-web:ci .
           docker build -f infra/docker/Dockerfile --target worker -t marsa-worker:ci .
+      - name: The web image as the demo runs it (hosts, health, worker inside, SIGTERM)
+        run: infra/docker/smoke-web.sh marsa-web:ci
       - name: The worker image reads a TIFF
         run: |
           docker run --rm --entrypoint node -w /app/packages/integrations marsa-worker:ci -e "
@@ -224,3 +226,19 @@ jobs:
               .then((tiff) => sharp(tiff).png().toBuffer())
               .then((png) => console.log('sharp converts TIFF to PNG:', png.length, 'bytes'));
           "
+
+  terraform:
+    name: Terraform format and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.1
+      - name: Format, then validate without a backend
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive -diff
+          terraform init -backend=false -input=false
+          terraform validate

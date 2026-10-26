@@ -1,15 +1,29 @@
 # Copy to demo.tfvars (not committed); the deploy workflow passes image_tag.
+# The demo costs close to nothing (docs/DEPLOY.md, "What the demo costs"): the web app scales to zero and
+# runs the worker itself, there is no worker app and no container registry.
 subscription_id = "00000000-0000-0000-0000-000000000000"
 environment     = "demo"
-app_url         = "https://demo.marsa.ae"
+app_url         = "https://app.usemarsa.com"
+marketing_url   = "https://usemarsa.com"
+
+web_min_replicas = 0
+web_max_replicas = 1
+worker_enabled   = false
+use_acr          = false
+ghcr_owner       = "your-github-user-or-org"
+
+budget_amount       = 5
+budget_alert_emails = ["nawfel@usemarsa.com"]
+
 plain_settings = {
-  AI_PROVIDER     = "gemini"
-  AI_MODEL_FAST   = "gemini-3.5-flash-lite"
-  AI_MODEL_SMART  = "gemini-3.8-flash"
-  AI_MODEL_EMBED  = "gemini-embedding-2"
-  SMTP_HOST       = "smtp.azurecomm.net"
-  SMTP_PORT       = "587"
-  SMTP_USER       = "marsa-demo"
-  MAIL_FROM       = "Marsa <no-reply@marsa.ae>"
+  AI_PROVIDER    = "gemini"
+  AI_MODEL_FAST  = "gemini-3.5-flash-lite"
+  AI_MODEL_SMART = "gemini-3.8-flash"
+  AI_MODEL_EMBED = "gemini-embedding-2"
+  # The demo sends no real email: the fake mailer keeps everything in the outbox (MAILER_DRIVER=fake).
+  MAILER_DRIVER = "fake"
+  MAIL_FROM     = "Marsa <no-reply@usemarsa.com>"
+  # To run the AI from recordings instead of Gemini: AI_PROVIDER = "fake" and AI_OFFLINE_MODE = "true".
 }
-secret_names = ["GEMINI_API_KEY", "SMTP_PASSWORD", "DEMO_PASSWORD"]
+# GHCR-TOKEN is set by hand too (see docs/DEPLOY.md) but is not listed here: only the registry reads it.
+secret_names = ["GEMINI_API_KEY", "DEMO_PASSWORD"]

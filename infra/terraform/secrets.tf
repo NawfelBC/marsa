@@ -12,11 +12,13 @@ resource "azurerm_key_vault" "main" {
   tags                       = local.tags
 }
 
-# Whoever runs Terraform writes secrets; the apps only read them.
+# Whoever runs Terraform writes secrets, and so do the listed officers (the person and the deploy
+# workflow's identity, so an apply by either keeps both); the apps only read them.
 resource "azurerm_role_assignment" "kv_admin" {
+  for_each             = toset(concat([data.azurerm_client_config.current.object_id], var.key_vault_secret_officers))
   scope                = azurerm_key_vault.main.id
   role_definition_name = "Key Vault Secrets Officer"
-  principal_id         = data.azurerm_client_config.current.object_id
+  principal_id         = each.value
 }
 
 resource "azurerm_role_assignment" "kv_apps" {
