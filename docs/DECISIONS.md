@@ -446,3 +446,18 @@ Format: date · decision · reason · how to reverse.
     - Two concurrent "Show Full package" clicks could make two demo tenders: it is an operator-only demo control.
     - Editing a billing proposal's cost list does not recompute its amount: the amount is what the person edits.
     - A payment reply's retry may notify finance twice, and invoice numbers beyond a customer's first 30 open invoices are not matched.
+- **B77 (2026-10-26, M12 Crew page).**
+  - **Groups follow the packages**, as in the mockup: Operations is Core, Sales is Growth, and "Finance and extras" is Full (the Knowledge Officer included). This differs from the departments in `@marsa/core/crew`. To reverse, group by `department` in `apps/web/app/app/crew/_lib/view.ts`.
+  - **Operator name:** a new optional `operator.name` setting, seeded from `DEMO_OPERATOR`, gives "Nawfel · your Marsa operator". Without it the card says "Your Marsa operator". Operators have no tenant, so no user row could supply it.
+  - **Status chips:** a hired member in Drafts only mode still shows "Working". Paused means mode `off`. "Needs attention" means a failed job in the last 30 minutes, the same test as Mission Control.
+  - **Glow:** the one glowing card (and the phone's highlighted row with the only chevron) is the first crew member with learned rules to confirm, plus a "1 learned rule to confirm" line. This is the Pricing Officer in the demo, as in the mockup.
+  - **Figure windows:**
+    - Pricing's "Approved without edits" counts this month (84%, as in 09), not 30 days.
+    - The median partner reply covers 30 days.
+    - Knowledge questions cover 7 days.
+    - The monthly figures count the calendar month in the tenant's time zone.
+  - **Other wording:**
+    - The Chief of Staff's weekly report label comes from `brief.weeklyReportDay` ("Mondays").
+    - The phone summary's big number counts hired crew members not paused.
+    - Not-hired cards show a short pitch (`CREW[role].pitch`), matching the mockup's lowercase lines.
+    - "Talk to your operator" opens WhatsApp to `operator.whatsappSupportNumber`, with a short message. It is hidden when there is no number or when every member is hired.

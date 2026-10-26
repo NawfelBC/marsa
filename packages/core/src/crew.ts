@@ -49,6 +49,8 @@ export interface CrewRole {
   /** Always "assists …": crew members never replace people (D31). */
   assists: string;
   job: string;
+  /** A short phrase for the Crew page's cards ("finds costs never billed to customers"). */
+  pitch: string;
 }
 
 export const CREW: Record<CrewRoleKey, CrewRole> = {
@@ -60,6 +62,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Inbox',
     assists: 'assists your operations team',
     job: 'Links every email and attachment to the right shipment and sorts it',
+    pitch: 'links every email to the right shipment',
   },
   documentation_officer: {
     key: 'documentation_officer',
@@ -69,6 +72,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'FileText',
     assists: 'assists your documentation team',
     job: 'Reads shipping documents and catches mismatches before filing',
+    pitch: 'checks shipping documents before filing',
   },
   shipment_controller: {
     key: 'shipment_controller',
@@ -78,6 +82,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Send',
     assists: 'assists your operations team',
     job: 'Knows which documents each shipment still needs and drafts the chasers',
+    pitch: 'chases the documents each shipment still needs',
   },
   accounts_payable_officer: {
     key: 'accounts_payable_officer',
@@ -87,6 +92,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Receipt',
     assists: 'assists your accounts team',
     job: 'Reads and checks supplier invoices, then posts them after approval',
+    pitch: 'checks every supplier invoice line by line',
   },
   chief_of_staff: {
     key: 'chief_of_staff',
@@ -96,6 +102,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Briefcase',
     assists: 'assists the owner with a daily brief',
     job: 'Morning WhatsApp brief for the owner and the weekly results report',
+    pitch: 'briefs the owner every morning',
   },
   pricing_officer: {
     key: 'pricing_officer',
@@ -105,6 +112,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Tag',
     assists: 'assists your pricing team',
     job: 'Turns quote requests into priced draft replies from your own rates',
+    pitch: 'drafts priced quotes from your own rates',
   },
   procurement_officer: {
     key: 'procurement_officer',
@@ -114,6 +122,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'ArrowLeftRight',
     assists: 'assists your pricing team',
     job: 'Requests and compares prices from overseas partners when no rate exists',
+    pitch: 'gets partner rates when you have none',
   },
   sales_coordinator: {
     key: 'sales_coordinator',
@@ -123,6 +132,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Repeat',
     assists: 'assists your sales team',
     job: 'Follows up open quotes and quiet customers',
+    pitch: 'follows up open quotes and quiet customers',
   },
   customer_service_officer: {
     key: 'customer_service_officer',
@@ -132,6 +142,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'MessageCircle',
     assists: 'assists your customer service team on WhatsApp',
     job: 'WhatsApp assistant for your customers, within strict limits',
+    pitch: 'answers your customers on WhatsApp',
   },
   cost_controller: {
     key: 'cost_controller',
@@ -141,6 +152,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'DollarSign',
     assists: 'assists your accounts team with costs never billed',
     job: 'Finds costs never billed to customers and shipments below the margin floor',
+    pitch: 'finds costs never billed to customers',
   },
   credit_controller: {
     key: 'credit_controller',
@@ -150,6 +162,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'CalendarClock',
     assists: 'assists your accounts team with overdue invoices',
     job: 'Polite reminders for overdue customer invoices',
+    pitch: 'reminds customers about overdue invoices',
   },
   tender_analyst: {
     key: 'tender_analyst',
@@ -159,6 +172,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'Table',
     assists: 'assists your pricing team with large tenders',
     job: 'Prices large Excel tenders with hundreds of routes and flags gaps',
+    pitch: 'prices big Excel tenders in hours',
   },
   knowledge_officer: {
     key: 'knowledge_officer',
@@ -168,6 +182,7 @@ export const CREW: Record<CrewRoleKey, CrewRole> = {
     icon: 'BookOpen',
     assists: 'assists your team with process questions',
     job: 'Answers staff process questions from company know-how, with sources',
+    pitch: 'answers staff process questions',
   },
 };
 

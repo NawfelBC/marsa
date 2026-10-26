@@ -194,12 +194,17 @@ export function fullDate(date: string): string {
   return `${d} ${MONTHS_LONG[(m ?? 1) - 1]} ${y}`;
 }
 
-/** Local "HH:mm". */
 /** "October": the month's name in the tenant's time zone (the Invoices screen's period control). */
 export function monthName(instant: Date, timeZone: string): string {
   return MONTHS_LONG[localParts(instant, timeZone).month - 1]!;
 }
 
+/** "Oct": the month's short name in the tenant's time zone. */
+export function shortMonthName(instant: Date, timeZone: string): string {
+  return MONTHS[localParts(instant, timeZone).month - 1]!;
+}
+
+/** Local "HH:mm". */
 export function clockTime(instant: Date, timeZone: string): string {
   return hhmm(instant, timeZone);
 }
@@ -207,6 +212,11 @@ export function clockTime(instant: Date, timeZone: string): string {
 /** The weekday name of an instant ("Tuesday"), for "vs last Tuesday". */
 export function weekdayName(instant: Date, timeZone: string): string {
   return DAY_NAMES[weekdayOf(localDateString(instant, timeZone))]!;
+}
+
+/** A recurring weekday ("Thursdays"): the weekly report and the operator's quality review. */
+export function weekdaysLabel(day: string): string {
+  return `${DAY_NAMES[day]!}s`;
 }
 
 /** Whether two instants fall on the same local day. */
