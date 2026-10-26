@@ -244,7 +244,11 @@ test('record the M10 screens', async ({ page }, info) => {
     await page.screenshot({ path: `${DIR}m10-${name}-${width}.png`, fullPage: true });
   }
   await page.goto('/app/customers?q=horizon');
-  await page.locator('main:visible').getByRole('link', { name: /Horizon Foods/ }).first().click();
+  await page
+    .locator('main:visible')
+    .getByRole('link', { name: /Horizon Foods/ })
+    .first()
+    .click();
   await page.waitForURL(/\/app\/customers\/[0-9a-f-]{36}$/);
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `${DIR}m10-customer-${width}.png`, fullPage: true });
