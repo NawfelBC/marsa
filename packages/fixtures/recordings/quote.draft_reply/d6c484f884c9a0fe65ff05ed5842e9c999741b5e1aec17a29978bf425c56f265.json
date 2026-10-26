@@ -1,0 +1,27 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "d6c484f884c9a0fe65ff05ed5842e9c999741b5e1aec17a29978bf425c56f265",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Dr. Martin\",\"name\":\"Oasis Medical Supplies\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · direct, 1 day\",\"routing\":\"direct\",\"sellTotal",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request",
+      "body": "Dear Dr. Martin,\n\nThank you for reaching out. Please find our quote options for your shipment (Air Dubai → New York, 2 crates, 600 lb) below:\n\nOption A · direct, 1 day\nRouting: direct\nTransit time: 1 day\nTotal: AED 4,890\n\nOption B · via Frankfurt, 2 days\nRouting: via Frankfurt\nTransit time: 2 days\nTotal: AED 4,310\n\nOption C · via Istanbul, 3 days\nRouting: via Istanbul\nTransit time: 3 days\nTotal: AED 3,990\n\nRates are valid until Sat 31 Oct.\nRates subject to space and final dimensions.\n\nPlease let us know which option you prefer so we may proceed accordingly.\n\nBest regards,\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · direct, 1 day",
+        "Option B · via Frankfurt, 2 days",
+        "Option C · via Istanbul, 3 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Rate request\",\n  \"body\": \"Dear Dr. Martin,\\n\\nThank you for reaching out. Please find our quote options for your shipment (Air Dubai → New York, 2 crates, 600 lb) below:\\n\\nOption A · direct, 1 day\\nRouting: direct\\nTransit time: 1 day\\nTotal: AED 4,890\\n\\nOption B · via Frankfurt, 2 days\\nRouting: via Frankfurt\\nTransit time: 2 days\\nTotal: AED 4,310\\n\\nOption C · via Istanbul, 3 days\\nRouting: via Istanbul\\nTransit time: 3 days\\nTotal: AED 3,990\\n\\nRates are valid until Sat 31 Oct.\\nRates subject to space and final dimensions.\\n\\nPlease let us know which option you prefer so we may proceed accordingly.\\n\\nBest regards,\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Frankfurt, 2 days\",\n    \"Option C · via Istanbul, 3 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1024,
+    "outputTokens": 297,
+    "thinkingTokens": 438
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:40:13.078Z"
+}

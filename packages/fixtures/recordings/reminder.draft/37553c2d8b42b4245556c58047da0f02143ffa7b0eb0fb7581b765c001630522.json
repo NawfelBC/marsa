@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "37553c2d8b42b4245556c58047da0f02143ffa7b0eb0fb7581b765c001630522",
+  "inputPreview": "{\"contact\":{\"name\":\"السيد طارق\"},\"customer\":{\"name\":\"Arabian Building Supplies\"},\"invoices\":[{\"balance\":\"AED 9,800.00\",\"currency\":\"AED\",\"daysOverdue\":12,\"dueDate\":\"15 أكتوبر 2026\",\"issueDate\":\"20 أغسطس 2026\",\"number\":\"KCS-INV-26099\"},{\"balance\":\"AED 6,200.00\",\"currency\":\"AED\",\"daysOverdue\":7,\"dueDat",
+  "response": {
+    "data": {
+      "subject": "Arabian Building Supplies - الفواتير المتأخرة",
+      "body": "السيد طارق المحترم،\n\nنود تذكيركم بأن الفواتير التالية أصبحت متأخرة السداد بشكل واضح:\n\n- الفاتورة رقم: KCS-INV-26099، تاريخ الاستحقاق: 15 أكتوبر 2026، عدد أيام التأخير: 12، الرصيد: AED 9,800.00\n- الفاتورة رقم: KCS-INV-26121، تاريخ الاستحقاق: 20 أكتوبر 2026، عدد أيام التأخير: 7، الرصيد: AED 6,200.00\n\nإجمالي المبلغ المتأخر: AED 16,000.00\n\nكشف الحساب مرفق.\n\nيرجى ترتيب السداد أو إفادتنا بتاريخ الدفع خلال هذا الأسبوع.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Arabian Building Supplies - الفواتير المتأخرة\",\n  \"body\": \"السيد طارق المحترم،\\n\\nنود تذكيركم بأن الفواتير التالية أصبحت متأخرة السداد بشكل واضح:\\n\\n- الفاتورة رقم: KCS-INV-26099، تاريخ الاستحقاق: 15 أكتوبر 2026، عدد أيام التأخير: 12، الرصيد: AED 9,800.00\\n- الفاتورة رقم: KCS-INV-26121، تاريخ الاستحقاق: 20 أكتوبر 2026، عدد أيام التأخير: 7، الرصيد: AED 6,200.00\\n\\nإجمالي المبلغ المتأخر: AED 16,000.00\\n\\nكشف الحساب مرفق.\\n\\nيرجى ترتيب السداد أو إفادتنا بتاريخ الدفع خلال هذا الأسبوع.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 890,
+    "outputTokens": 253
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:34.505Z"
+}

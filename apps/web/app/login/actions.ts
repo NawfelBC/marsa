@@ -67,7 +67,7 @@ export const demoLoginAction = tracedAction(async () => {
   if (e.APP_ENV !== 'demo' || !e.DEMO_PASSWORD)
     throw new Error('Demo sign-in is only available in the demo environment');
   await signIn('credentials', {
-    email: 'faisal@khaleejcargo.ae',
+    email: 'faisal@kanzaracargo.ae',
     password: e.DEMO_PASSWORD,
     redirectTo: '/app',
   });

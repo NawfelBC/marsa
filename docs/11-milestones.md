@@ -37,7 +37,7 @@ Every milestone's gate includes these standing requirements, which are not repea
 - Audit log writer and `withAudit` helper; operator impersonation (audit + banner).
 - `internalNotify` + `SystemMailer` (Mailpit in dev, fake in tests) (D4, D5); team invites and password reset emails; Settings › Team (basic).
 - RulesSchema (from `02-features.md`) with defaults, stored in `tenants.settings`.
-- Seed v1: operator user, Khaleej Cargo Services tenant, users, organizations, a handful of shipments (full seed comes in M10).
+- Seed v1: operator user, Kanzara Cargo Services tenant, users, organizations, a handful of shipments (full seed comes in M10).
 
 **Gate:** login, invite and password reset work for each role; tenant isolation integration suite passes (two tenants, every repo function); audit entries written for login, settings change, impersonation.
 

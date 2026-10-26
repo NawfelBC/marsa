@@ -2,12 +2,12 @@ import { expect, type Page } from '@playwright/test';
 import { E2E_PASSWORD, MAILPIT_URL } from './env';
 
 export const DEMO = {
-  faisal: 'faisal@khaleejcargo.ae',
-  khalid: 'khalid@khaleejcargo.ae',
-  reema: 'reema@khaleejcargo.ae',
-  sara: 'sara@khaleejcargo.ae',
-  imran: 'imran@khaleejcargo.ae',
-  joseph: 'joseph@khaleejcargo.ae',
+  faisal: 'faisal@kanzaracargo.ae',
+  khalid: 'khalid@kanzaracargo.ae',
+  reema: 'reema@kanzaracargo.ae',
+  sara: 'sara@kanzaracargo.ae',
+  imran: 'imran@kanzaracargo.ae',
+  joseph: 'joseph@kanzaracargo.ae',
   operator: 'nawfel@marsa.local',
 } as const;
 
@@ -61,7 +61,7 @@ export async function linkFromEmail(to: string, subject: RegExp, pathPrefix: str
 }
 
 export function uniqueEmail(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@e2e.khaleejcargo.ae`;
+  return `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@e2e.kanzaracargo.ae`;
 }
 
 /** Answers the confirmation a ConfirmButton opens, with its confirming button. */

@@ -161,15 +161,15 @@ describe('WhatsApp manners', () => {
 describe('after the 24-hour window', () => {
   it('a reply goes out in the approved template, on one line', () => {
     expect(
-      customerUpdateTemplate('Khaleej Cargo Services', 'Hello Daniel,\n\nKCS-10301 arrives Monday.\n', 'en'),
+      customerUpdateTemplate('Kanzara Cargo Services', 'Hello Daniel,\n\nKCS-10301 arrives Monday.\n', 'en'),
     ).toEqual({
       name: 'marsa_customer_update',
       language: 'en',
-      params: ['Khaleej Cargo Services', 'Hello Daniel, · KCS-10301 arrives Monday.'],
+      params: ['Kanzara Cargo Services', 'Hello Daniel, · KCS-10301 arrives Monday.'],
       rendered:
-        'Hello, this is Khaleej Cargo Services with an update: Hello Daniel, · KCS-10301 arrives Monday.',
+        'Hello, this is Kanzara Cargo Services with an update: Hello Daniel, · KCS-10301 arrives Monday.',
     });
-    expect(customerUpdateTemplate('Khaleej', 'x'.repeat(1500), 'ar').params[1]).toHaveLength(1000);
+    expect(customerUpdateTemplate('Kanzara', 'x'.repeat(1500), 'ar').params[1]).toHaveLength(1000);
   });
 });
 

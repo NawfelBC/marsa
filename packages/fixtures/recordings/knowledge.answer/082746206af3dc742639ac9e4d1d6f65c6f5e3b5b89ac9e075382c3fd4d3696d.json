@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "082746206af3dc742639ac9e4d1d6f65c6f5e3b5b89ac9e075382c3fd4d3696d",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-reefer-pti#0\",\"sourceTitle\":\"Reefer pre-trip inspection\",\"text\":\"Reefer pre-trip inspection Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Before a reefer container is loaded, the carrier's pre-trip inspection (PTI) ",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "يتم نقل الأغذية المجمدة عند درجة حرارة -18 درجة مئوية (-18 °C).",
+      "citations": ["sop-reefer-pti#1"],
+      "followUpQuestion": "ما هي درجة الحرارة المحددة لنقل الفواكه والخضروات المبردة؟"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"يتم نقل الأغذية المجمدة عند درجة حرارة -18 درجة مئوية (-18 °C).\",\n  \"citations\": [\n    \"sop-reefer-pti#1\"\n  ],\n  \"followUpQuestion\": \"ما هي درجة الحرارة المحددة لنقل الفواكه والخضروات المبردة؟\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1091,
+    "outputTokens": 94,
+    "thinkingTokens": 229
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:37.550Z"
+}

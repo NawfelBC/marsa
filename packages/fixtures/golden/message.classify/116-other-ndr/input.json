@@ -2,7 +2,7 @@
   "channel": "email",
   "mailboxPurpose": "general",
   "from": {
-    "address": "mailer-daemon@khaleejcargo.ae",
+    "address": "mailer-daemon@kanzaracargo.ae",
     "name": "Mail Delivery System"
   },
   "subject": "Undeliverable: Your quote Q-1190",

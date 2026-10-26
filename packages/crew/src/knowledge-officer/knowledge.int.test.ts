@@ -75,7 +75,7 @@ const deps = (): AskDeps & { userId: string; userRole: string } => ({
 });
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'knowledge_officer'));
   staff = (await createTestUser(db, t.id, { role: 'staff', department: 'operations', name: 'Sara Ali' })).id;
   const ops = (

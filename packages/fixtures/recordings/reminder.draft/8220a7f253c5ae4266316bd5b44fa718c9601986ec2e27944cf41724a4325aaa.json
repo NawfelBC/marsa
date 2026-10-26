@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "8220a7f253c5ae4266316bd5b44fa718c9601986ec2e27944cf41724a4325aaa",
+  "inputPreview": "{\"contact\":{\"name\":\"السيد سعيد\"},\"customer\":{\"name\":\"Al Fajr Building Materials\"},\"invoices\":[{\"balance\":\"AED 15,300.00\",\"currency\":\"AED\",\"daysOverdue\":5,\"dueDate\":\"22 أكتوبر 2026\",\"issueDate\":\"7 سبتمبر 2026\",\"number\":\"KCS-INV-26170\"}],\"language\":\"ar\",\"level\":1,\"staffSignature\":\"Reema Haddad\\nFinanc",
+  "response": {
+    "data": {
+      "subject": "Al Fajr Building Materials - فواتير متأخرة",
+      "body": "السيد سعيد المحترم، نود تذكيركم بأن الفواتير التالية تبدو وكأنها قد تأخرت قليلاً عن موعدها. نرجو ترتيب سدادها أو إعلامنا في حال وجود أي استفسار.\n\nرقم الفاتورة: KCS-INV-26170\nتاريخ الاستحقاق: 22 أكتوبر 2026\nأيام التأخير: 5\nالمبلغ: AED 15,300.00\n\nإجمالي المبلغ المتأخر: AED 15,300.00\n\nكشف الحساب مرفق.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Al Fajr Building Materials - فواتير متأخرة\",\n  \"body\": \"السيد سعيد المحترم، نود تذكيركم بأن الفواتير التالية تبدو وكأنها قد تأخرت قليلاً عن موعدها. نرجو ترتيب سدادها أو إعلامنا في حال وجود أي استفسار.\\n\\nرقم الفاتورة: KCS-INV-26170\\nتاريخ الاستحقاق: 22 أكتوبر 2026\\nأيام التأخير: 5\\nالمبلغ: AED 15,300.00\\n\\nإجمالي المبلغ المتأخر: AED 15,300.00\\n\\nكشف الحساب مرفق.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 800,
+    "outputTokens": 198
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:32.980Z"
+}

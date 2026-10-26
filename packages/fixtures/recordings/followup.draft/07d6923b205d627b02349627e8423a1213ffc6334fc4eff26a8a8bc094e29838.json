@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "07d6923b205d627b02349627e8423a1213ffc6334fc4eff26a8a8bc094e29838",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Saeed Al Hammadi\",\"language\":\"ar\",\"name\":\"Al Fajr Building Materials\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 823\",\"number\":\"Q-1098\",\"route\":\"Air freight Dubai → London\",\"sent\":\"on {{weekday}}\",\"val",
+  "response": {
+    "data": {
+      "subject": "متابعة عرض السعر Q-1098",
+      "body": "عزيزي السيد سعيد الحمادي،\n\nنود متابعة عرض السعر رقم Q-1098 الخاص بالشحن الجوي من دبي إلى لندن. الخيار المتاح هو Option A: AED 823 وهو صالح حتى Monday 2 November.\n\nهل ترغب في تأكيد الحجز؟\n\nمع خالص التحيات،\nSara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"متابعة عرض السعر Q-1098\",\n  \"body\": \"عزيزي السيد سعيد الحمادي،\\n\\nنود متابعة عرض السعر رقم Q-1098 الخاص بالشحن الجوي من دبي إلى لندن. الخيار المتاح هو Option A: AED 823 وهو صالح حتى Monday 2 November.\\n\\nهل ترغب في تأكيد الحجز؟\\n\\nمع خالص التحيات،\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 923,
+    "outputTokens": 125
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:34.564Z",
+  "latencyMs": 2141,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Saeed Al Hammadi",
+      "language": "ar",
+      "name": "Al Fajr Building Materials"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 823",
+      "number": "Q-1098",
+      "route": "Air freight Dubai → London",
+      "sent": "on {{weekday}}",
+      "validUntil": "{{day+6}}"
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

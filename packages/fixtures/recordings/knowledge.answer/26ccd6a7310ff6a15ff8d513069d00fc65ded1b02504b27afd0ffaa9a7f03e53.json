@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "26ccd6a7310ff6a15ff8d513069d00fc65ded1b02504b27afd0ffaa9a7f03e53",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-air-export-dxb#0\",\"sourceTitle\":\"Air export documents from DXB\",\"text\":\"Air export documents from DXB Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. An air export from Dubai needs the commercial invoice, the packing ",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information in the company's documents regarding whether rail service to Almaty is offered. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": "What documents are required for deliveries to Almaty for Desert Rose Cosmetics?"
+    },
+    "rawText": "{\n  \"grounded\": false,\n  \"answer\": \"I could not find information in the company's documents regarding whether rail service to Almaty is offered. Faisal Rahman usually knows.\",\n  \"citations\": [],\n  \"followUpQuestion\": \"What documents are required for deliveries to Almaty for Desert Rose Cosmetics?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 895,
+    "outputTokens": 71,
+    "thinkingTokens": 304
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:41:18.711Z"
+}

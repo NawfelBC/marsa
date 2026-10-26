@@ -1,0 +1,45 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "43a1b5631af97e5dd462d2311734ed0a39e7a3d45b815a047e29ce56b5872e76",
+  "inputPreview": "{\"contact\":{\"name\":\"Omar Siddiqui\"},\"customer\":{\"name\":\"Al Noor Trading\"},\"invoices\":[{\"balance\":\"AED 9,910.00\",\"currency\":\"AED\",\"daysOverdue\":23,\"dueDate\":\"{{day-21}}\",\"issueDate\":\"{{day-66}}\",\"number\":\"KCS-INV-26215\"}],\"language\":\"en\",\"level\":3,\"staffSignature\":\"Reema Haddad\\nFinance, Kanzara Carg",
+  "response": {
+    "data": {
+      "subject": "Al Noor Trading - Overdue invoices",
+      "body": "Dear Omar Siddiqui,\n\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager. The statement of account is attached.\n\nInvoice: KCS-INV-26215\nDue Date: 6 October 2026\nDays Overdue: 23\nBalance: AED 9,910.00\n\nTotal Overdue: AED 9,910.00\n\nPlease arrange payment or call us.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Al Noor Trading - Overdue invoices\",\n  \"body\": \"Dear Omar Siddiqui,\\n\\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager. The statement of account is attached.\\n\\nInvoice: KCS-INV-26215\\nDue Date: 6 October 2026\\nDays Overdue: 23\\nBalance: AED 9,910.00\\n\\nTotal Overdue: AED 9,910.00\\n\\nPlease arrange payment or call us.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 797,
+    "outputTokens": 158
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:52.383Z",
+  "latencyMs": 1312,
+  "input": {
+    "contact": {
+      "name": "Omar Siddiqui"
+    },
+    "customer": {
+      "name": "Al Noor Trading"
+    },
+    "invoices": [
+      {
+        "balance": "AED 9,910.00",
+        "currency": "AED",
+        "daysOverdue": 23,
+        "dueDate": "{{day-21}}",
+        "issueDate": "{{day-66}}",
+        "number": "KCS-INV-26215"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 9,910.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "8644adfc1247ce19f8cdd0a5400d2706eaf8f6ee53836ce82a54e4752fcb03ee",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Shanghai Brightway Manufacturing\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+4}}\",\"keyRefs\":[\"container MAEU7324009\",\"B/L MAEU4461206\"],\"missingDocs\":[\"commercial invoice\"],\"reaso",
+  "response": {
+    "data": {
+      "subject": "KCS-10251: commercial invoice needed",
+      "body": "Dear Shanghai Brightway Manufacturing Team,\n\nWe are writing regarding shipment KCS-10251, which arrives in Jebel Ali on Saturday 31 October under container MAEU7324009 and B/L MAEU4461206.\n\nWe are still missing the commercial invoice to clear customs. Could you please send this document at your earliest convenience?\n\nThank you for your help.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10251: commercial invoice needed\",\n  \"body\": \"Dear Shanghai Brightway Manufacturing Team,\\n\\nWe are writing regarding shipment KCS-10251, which arrives in Jebel Ali on Saturday 31 October under container MAEU7324009 and B/L MAEU4461206.\\n\\nWe are still missing the commercial invoice to clear customs. Could you please send this document at your earliest convenience?\\n\\nThank you for your help.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 952,
+    "outputTokens": 147
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:35.696Z",
+  "latencyMs": 1121,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "Shanghai Brightway Manufacturing",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+4}}",
+        "keyRefs": ["container MAEU7324009", "B/L MAEU4461206"],
+        "missingDocs": ["commercial invoice"],
+        "reason": "to clear customs",
+        "ref": "KCS-10251",
+        "route": "Karachi → Jebel Ali"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

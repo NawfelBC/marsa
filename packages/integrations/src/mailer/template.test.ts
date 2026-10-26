@@ -5,7 +5,7 @@ describe('renderSystemEmail', () => {
   it('renders the same content as text and escaped HTML', () => {
     const mail = renderSystemEmail({
       subject: 'You are invited to Marsa',
-      heading: 'Join Khaleej Cargo Services on Marsa',
+      heading: 'Join Kanzara Cargo Services on Marsa',
       paragraphs: ['Faisal <script>alert(1)</script> invited you.'],
       action: { label: 'Set your password', url: 'https://app.example/invite/abc?x=1&y=2' },
     });

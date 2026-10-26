@@ -1,0 +1,45 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "85ad1c4aa13f1dcbbada9fa3792af74ee292e1f1d9b42d130bcbaf09325a2b74",
+  "inputPreview": "{\"contact\":{\"name\":\"Nadia Karimi\"},\"customer\":{\"name\":\"Desert Rose Cosmetics\"},\"invoices\":[{\"balance\":\"AED 7,650.00\",\"currency\":\"AED\",\"daysOverdue\":50,\"dueDate\":\"{{day-48}}\",\"issueDate\":\"{{day-78}}\",\"number\":\"KCS-INV-26170\"}],\"language\":\"en\",\"level\":3,\"staffSignature\":\"Reema Haddad\\nFinance, Kanzara",
+  "response": {
+    "data": {
+      "subject": "Desert Rose Cosmetics - overdue invoices",
+      "body": "Dear Nadia Karimi, This is the final reminder before the matter goes to the account manager regarding your overdue invoices. Invoice number KCS-INV-26170, due date 9 September 2026, days overdue 50, balance AED 7,650.00. Total overdue: AED 7,650.00. The statement of account is attached. Please arrange for payment or a call. Reema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Desert Rose Cosmetics - overdue invoices\",\n  \"body\": \"Dear Nadia Karimi, This is the final reminder before the matter goes to the account manager regarding your overdue invoices. Invoice number KCS-INV-26170, due date 9 September 2026, days overdue 50, balance AED 7,650.00. Total overdue: AED 7,650.00. The statement of account is attached. Please arrange for payment or a call. Reema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 798,
+    "outputTokens": 136
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:47.297Z",
+  "latencyMs": 1081,
+  "input": {
+    "contact": {
+      "name": "Nadia Karimi"
+    },
+    "customer": {
+      "name": "Desert Rose Cosmetics"
+    },
+    "invoices": [
+      {
+        "balance": "AED 7,650.00",
+        "currency": "AED",
+        "daysOverdue": 50,
+        "dueDate": "{{day-48}}",
+        "issueDate": "{{day-78}}",
+        "number": "KCS-INV-26170"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 7,650.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

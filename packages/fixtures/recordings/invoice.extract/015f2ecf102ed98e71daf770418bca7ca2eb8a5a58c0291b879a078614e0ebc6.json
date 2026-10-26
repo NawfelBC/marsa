@@ -1,0 +1,331 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "015f2ecf102ed98e71daf770418bca7ca2eb8a5a58c0291b879a078614e0ebc6",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Blue Wave Container Services",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Blue Wave Container Services",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100778899000003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100778899000003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Plot 9, Mina Rashid, Dubai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Plot 9, Mina Rashid, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "TI-68235",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. TI-68235",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-09-23",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 23/09/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-10-23",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 23/10/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Container inspection handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Container inspection handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 300,
+            "confidence": 0.99,
+            "source": {
+              "quote": "300.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 300,
+            "confidence": 0.99,
+            "source": {
+              "quote": "300.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 15,
+            "confidence": 0.99,
+            "source": {
+              "quote": "15.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Terminal handling charge 20ft",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charge 20ft",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 650,
+            "confidence": 0.99,
+            "source": {
+              "quote": "650.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1300,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,300.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Airport handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Airport handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 854,
+            "confidence": 0.98,
+            "source": {
+              "quote": "854 kg",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 0.35,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.35",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 298.9,
+            "confidence": 0.99,
+            "source": {
+              "quote": "298.90",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Container inspection handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Container inspection handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 4,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 300,
+            "confidence": 0.99,
+            "source": {
+              "quote": "300.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1200,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,200.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 60,
+            "confidence": 0.99,
+            "source": {
+              "quote": "60.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 3098.9,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 3,098.90",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 75,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 75.00",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 3173.9,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 3,173.90",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Blue Wave Container Services",
+          "page": 1
+        }
+      },
+      "notes": "Description 'Container inspection handling' is listed twice (line 1 for qty 1 and line 4 for qty 4)."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Blue Wave Container Services\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Blue Wave Container Services\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100778899000003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100778899000003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Plot 9, Mina Rashid, Dubai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Plot 9, Mina Rashid, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"TI-68235\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. TI-68235\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-09-23\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 23/09/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-10-23\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 23/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Container inspection handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Container inspection handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 300,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"300.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 300,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"300.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 15,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"15.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charge 20ft\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charge 20ft\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 650,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"650.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1300,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,300.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Airport handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Airport handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 854,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"854 kg\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 0.35,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.35\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 298.9,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"298.90\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Container inspection handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Container inspection handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 4,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 300,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"300.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1200,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,200.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 60,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"60.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 3098.9,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 3,098.90\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 75,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 75.00\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 3173.9,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 3,173.90\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Blue Wave Container Services\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Description 'Container inspection handling' is listed twice (line 1 for qty 1 and line 4 for qty 4).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 2362,
+    "thinkingTokens": 1628
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:03:47.323Z"
+}

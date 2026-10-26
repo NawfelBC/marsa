@@ -70,7 +70,7 @@ async function correction(org: string, before: unknown, after: unknown, daysAgo:
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId()));
   const orgs = await rawDb(db)
     .insert(schema.organizations)

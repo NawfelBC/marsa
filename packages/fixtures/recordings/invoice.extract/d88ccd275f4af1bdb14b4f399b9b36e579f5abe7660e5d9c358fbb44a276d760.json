@@ -1,0 +1,292 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "d88ccd275f4af1bdb14b4f399b9b36e579f5abe7660e5d9c358fbb44a276d760",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Mumbai Cargo Movers Pvt Ltd",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mumbai Cargo Movers Pvt Ltd",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "supplierAddress": {
+        "value": "Andheri East, Mumbai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Andheri East, Mumbai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "MU/2026/5625",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. MU/2026/5625",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-03",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 2026-10-03",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-03",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 2026-11-03",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency USD",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Origin handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Origin handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 420,
+            "confidence": 0.99,
+            "source": {
+              "quote": "420.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1260,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,260.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Origin handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Origin handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 420,
+            "confidence": 0.99,
+            "source": {
+              "quote": "420.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 840,
+            "confidence": 0.99,
+            "source": {
+              "quote": "840.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Export customs clearance",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Export customs clearance",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 180,
+            "confidence": 0.99,
+            "source": {
+              "quote": "180.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 540,
+            "confidence": 0.99,
+            "source": {
+              "quote": "540.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 2640,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 2,640.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 2640,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 2,640.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10292",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Your ref: KCS-10292",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Mumbai Cargo Movers Pvt Ltd",
+          "page": 1
+        }
+      },
+      "notes": "Origin handling is listed on two separate lines with quantities 3 and 2."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Mumbai Cargo Movers Pvt Ltd\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mumbai Cargo Movers Pvt Ltd\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Andheri East, Mumbai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Andheri East, Mumbai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"MU/2026/5625\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. MU/2026/5625\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-03\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 2026-10-03\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-03\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 2026-11-03\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency USD\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Origin handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Origin handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 420.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"420.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1260.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,260.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Origin handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Origin handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 420.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"420.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 840.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"840.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Export customs clearance\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Export customs clearance\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 180.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"180.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 540.0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"540.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 2640.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 2,640.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 2640.0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 2,640.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10292\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10292\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Mumbai Cargo Movers Pvt Ltd\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Origin handling is listed on two separate lines with quantities 3 and 2.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 2010,
+    "thinkingTokens": 1672
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:07:35.317Z"
+}

@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "598e3d33b7f678180529ff895fec0328e71b1d7fb40dfc82ba27b4def80c1278",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"الزملاء الأعزاء، سيعقد اجتماع الإدارة يوم الأحد الساعة العاشرة صباحاً في مكتبي. يرجى تجهيز تقارير الأداء الشهرية. خالد\",\"channel\":\"email\",\"from\":{\"address\":\"khalid@kanzaracargo.ae\",\"name\":\"خالد السويدي\"},\"mailboxPurpose\":\"general\",\"regexReferences\":[],\"subject\":\"اجتماع ",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 1,
+      "language": "ar",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Management meeting scheduled for Sunday at 10:00 AM in the office; monthly performance reports required.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1.0,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Management meeting scheduled for Sunday at 10:00 AM in the office; monthly performance reports required.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1011,
+    "outputTokens": 87
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:08:17.114Z"
+}

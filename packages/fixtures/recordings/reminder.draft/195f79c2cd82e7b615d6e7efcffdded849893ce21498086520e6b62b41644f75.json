@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "195f79c2cd82e7b615d6e7efcffdded849893ce21498086520e6b62b41644f75",
+  "inputPreview": "{\"contact\":{\"name\":\"Dr. Huda Khalil\"},\"customer\":{\"name\":\"Emirates Medical Devices\"},\"invoices\":[{\"balance\":\"AED 14,180.00\",\"currency\":\"AED\",\"daysOverdue\":36,\"dueDate\":\"{{day-34}}\",\"issueDate\":\"{{day-79}}\",\"number\":\"KCS-INV-26166\"},{\"balance\":\"AED 4,270.00\",\"currency\":\"AED\",\"daysOverdue\":9,\"dueDate\"",
+  "response": {
+    "data": {
+      "subject": "Emirates Medical Devices - overdue invoices",
+      "body": "Dear Dr. Huda Khalil,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. As stated in the attached statement of account, your invoices are as follows:\n\n- Invoice KCS-INV-26166, due 23 September 2026, 36 days overdue, balance AED 14,180.00\n- Invoice KCS-INV-26266, due 20 October 2026, 9 days overdue, balance AED 4,270.00\n\nTotal overdue is AED 18,450.00. Please arrange payment or give us a call.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Emirates Medical Devices - overdue invoices\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. As stated in the attached statement of account, your invoices are as follows:\\n\\n- Invoice KCS-INV-26166, due 23 September 2026, 36 days overdue, balance AED 14,180.00\\n- Invoice KCS-INV-26266, due 20 October 2026, 9 days overdue, balance AED 4,270.00\\n\\nTotal overdue is AED 18,450.00. Please arrange payment or give us a call.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 891,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:50.726Z",
+  "latencyMs": 1172,
+  "input": {
+    "contact": {
+      "name": "Dr. Huda Khalil"
+    },
+    "customer": {
+      "name": "Emirates Medical Devices"
+    },
+    "invoices": [
+      {
+        "balance": "AED 14,180.00",
+        "currency": "AED",
+        "daysOverdue": 36,
+        "dueDate": "{{day-34}}",
+        "issueDate": "{{day-79}}",
+        "number": "KCS-INV-26166"
+      },
+      {
+        "balance": "AED 4,270.00",
+        "currency": "AED",
+        "daysOverdue": 9,
+        "dueDate": "{{day-7}}",
+        "issueDate": "{{day-52}}",
+        "number": "KCS-INV-26266"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 18,450.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "80e1a87973fbfc0ec911ff9d7d5ed05d9510f767ad00aaa3b8b1799b623e6951",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Al Majid Trading: how they like quotes\",\"text\":\"Al Majid Trading Address the purchasing contact as \\\"Mr. Hassan\\\". Quotes are signed by Faisal Rahman. Al Majid usually picks the cheapest option, so list it first. Their margin floor is 10%: anything lower nee",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Quotes for Al Majid Trading are signed by Faisal Rahman.",
+      "citations": ["p1"],
+      "followUpQuestion": "What is the margin floor for quotes to Al Majid Trading?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"Quotes for Al Majid Trading are signed by Faisal Rahman.\",\"citations\":[\"p1\"],\"followUpQuestion\":\"What is the margin floor for quotes to Al Majid Trading?\"}"
+  },
+  "usage": {
+    "inputTokens": 1191,
+    "outputTokens": 42,
+    "thinkingTokens": 128
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:34.958Z"
+}

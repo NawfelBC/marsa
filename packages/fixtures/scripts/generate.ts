@@ -255,8 +255,8 @@ function chief() {
 
 // Pricing and Procurement (10-testing §4.1, §4.3): quote requests' critical fields exact (origin and
 // destination, pieces, dimensions, weight, ready date, hazardous); drafts by facts and language.
-const QUOTE_SIGNATURE = 'Faisal Rahman\nOperations Manager, Khaleej Cargo Services';
-const PROCUREMENT_SIGNATURE = 'Reema Haddad\nProcurement, Khaleej Cargo Services';
+const QUOTE_SIGNATURE = 'Faisal Rahman\nOperations Manager, Kanzara Cargo Services';
+const PROCUREMENT_SIGNATURE = 'Reema Haddad\nProcurement, Kanzara Cargo Services';
 function quotes() {
   const requests = suite(
     'quote.extract_request',

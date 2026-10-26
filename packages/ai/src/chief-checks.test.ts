@@ -22,7 +22,7 @@ const chaseInput = {
   ],
   chaseNumber: 1,
   channel: 'email' as const,
-  signature: 'Khaleej Cargo Services',
+  signature: 'Kanzara Cargo Services',
 };
 
 describe('checkChaseDraft', () => {

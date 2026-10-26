@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "b05bd661e92ea59d68e57b4cd296864baa14bb45e4acfb953f6f9fd48a577a61",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-legalised-co#0\",\"sourceTitle\":\"Legalised certificate of origin: which customers need it\",\"text\":\"Legalised certificate of origin Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-legalised-co#1\",\"sourc",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information about the CEO's salary in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": "Which customers require a legalised certificate of origin?"
+    },
+    "rawText": "{\"grounded\":false,\"answer\":\"I could not find information about the CEO's salary in the company's documents. Faisal Rahman usually knows.\",\"citations\":[],\"followUpQuestion\":\"Which customers require a legalised certificate of origin?\"}"
+  },
+  "usage": {
+    "inputTokens": 967,
+    "outputTokens": 50,
+    "thinkingTokens": 188
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:41:03.556Z"
+}

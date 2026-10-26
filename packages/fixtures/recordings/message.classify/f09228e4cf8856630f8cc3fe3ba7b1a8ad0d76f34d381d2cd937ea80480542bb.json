@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f09228e4cf8856630f8cc3fe3ba7b1a8ad0d76f34d381d2cd937ea80480542bb",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"remittance.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":42000}],\"bodyText\":\"Dear Kanzara Cargo, We have transferred AED 12,400.00 today against your invoice KC-INV-2214. Please find the bank advice attached. Regards, Finance\",\"channel\":\"email\",\"from\":{\"address\":\"finance",
+  "response": {
+    "data": {
+      "classification": "payment",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [
+        {
+          "kind": "invoice_number",
+          "value": "KC-INV-2214",
+          "quote": "KC-INV-2214"
+        }
+      ],
+      "summary": "Customer sent remittance advice for invoice KC-INV-2214 confirming a transfer of AED 12,400.00.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"payment\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"invoice_number\",\n      \"value\": \"KC-INV-2214\",\n      \"quote\": \"KC-INV-2214\"\n    }\n  ],\n  \"summary\": \"Customer sent remittance advice for invoice KC-INV-2214 confirming a transfer of AED 12,400.00.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1100,
+    "outputTokens": 144
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:06:07.071Z"
+}

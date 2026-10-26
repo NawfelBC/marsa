@@ -1,0 +1,83 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "32a756cbfba14ba07a5a4120de97169315bc946061c0456c032464f838644e42",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"name\":\"Horizon Foods\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Delivery by Rift Valley Forwarders\",\"Bill of lading fe",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request: Sea Jebel Ali to Nairobi",
+      "body": "Dear Mr. Costa,\n\nThank you for your request for Jebel Ali → Nairobi, ready Tue 27 Oct. Our offer is below.\n\nOption A · Rift Valley Forwarders, 23 days\nRouting: Rift Valley Forwarders\nTransit time: 23 days\nPrice: AED 14,292 all-in\nIncludes: Delivery by Rift Valley Forwarders, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nExcludes: Duties and taxes\n\nOption B · Nairobi Freight Partners, 22 days\nRouting: Nairobi Freight Partners\nTransit time: 22 days\nPrice: AED 14,633 all-in\nIncludes: Delivery by Nairobi Freight Partners, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nExcludes: Duties and taxes\n\nRates are valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease confirm the option you prefer.\n\nSara Thomas\nKanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": [
+        "Option A · Rift Valley Forwarders, 23 days",
+        "Option B · Nairobi Freight Partners, 22 days"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Rate request: Sea Jebel Ali to Nairobi\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for your request for Jebel Ali → Nairobi, ready Tue 27 Oct. Our offer is below.\\n\\nOption A · Rift Valley Forwarders, 23 days\\nRouting: Rift Valley Forwarders\\nTransit time: 23 days\\nPrice: AED 14,292 all-in\\nIncludes: Delivery by Rift Valley Forwarders, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nExcludes: Duties and taxes\\n\\nOption B · Nairobi Freight Partners, 22 days\\nRouting: Nairobi Freight Partners\\nTransit time: 22 days\\nPrice: AED 14,633 all-in\\nIncludes: Delivery by Nairobi Freight Partners, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nExcludes: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease confirm the option you prefer.\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Rift Valley Forwarders, 23 days\",\n    \"Option B · Nairobi Freight Partners, 22 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1303,
+    "outputTokens": 349,
+    "thinkingTokens": 1246
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T16:46:56.949Z",
+  "latencyMs": 12591,
+  "input": {
+    "assumptions": ["Rates subject to space and final dimensions"],
+    "channel": "email",
+    "customer": {
+      "contactName": "Daniel Costa",
+      "name": "Horizon Foods"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": [
+          "Delivery by Rift Valley Forwarders",
+          "Bill of lading fee",
+          "Certificate of origin (chamber)",
+          "Export documentation",
+          "Export declaration",
+          "Pickup from Dubai warehouse",
+          "Seal fee",
+          "Terminal handling",
+          "VGM declaration"
+        ],
+        "label": "Option A · Rift Valley Forwarders, 23 days",
+        "routing": "Rift Valley Forwarders",
+        "sellTotal": "AED 14,292",
+        "transitDays": "23 days"
+      },
+      {
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": [
+          "Delivery by Nairobi Freight Partners",
+          "Bill of lading fee",
+          "Certificate of origin (chamber)",
+          "Export documentation",
+          "Export declaration",
+          "Pickup from Dubai warehouse",
+          "Seal fee",
+          "Terminal handling",
+          "VGM declaration"
+        ],
+        "label": "Option B · Nairobi Freight Partners, 22 days",
+        "routing": "Nairobi Freight Partners",
+        "sellTotal": "AED 14,633",
+        "transitDays": "22 days"
+      }
+    ],
+    "originalMessageExcerpt": "",
+    "originalSubject": "Rate request: Sea Jebel Ali to Nairobi",
+    "request": "Jebel Ali → Nairobi, ready {{day+0}}",
+    "signature": "Sara Thomas\nKanzara Cargo Services",
+    "styleRules": ["Write \"all-in\" next to every price"],
+    "tone": "formal",
+    "validUntil": "{{day+7}}"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,77 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "ee29ce26a1d96a1420bbc735548e7fdd9c2b3d081544681d9b2a332fefd61285",
+  "inputPreview": "{\"contact\":{\"name\":\"Zainab Qureshi\"},\"customer\":{\"name\":\"Al Barsha Spices\"},\"invoices\":[{\"balance\":\"AED 14,210.00\",\"currency\":\"AED\",\"daysOverdue\":91,\"dueDate\":\"{{day-89}}\",\"issueDate\":\"{{day-119}}\",\"number\":\"KCS-INV-26008\"},{\"balance\":\"AED 38,020.00\",\"currency\":\"AED\",\"daysOverdue\":51,\"dueDate\":\"{{da",
+  "response": {
+    "data": {
+      "subject": "Al Barsha Spices - Overdue invoices",
+      "body": "Dear Zainab Qureshi,\n\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please arrange payment or a call.\n\nInvoices:\n- KCS-INV-26008, Due: 30 July 2026, Days overdue: 91, Balance: AED 14,210.00\n- KCS-INV-26169, Due: 8 September 2026, Days overdue: 51, Balance: AED 38,020.00\n- KCS-INV-26249, Due: 1 October 2026, Days overdue: 28, Balance: AED 17,880.00\n- KCS-INV-26343, Due: 26 October 2026, Days overdue: 3, Balance: AED 22,890.00\n- KCS-INV-26357, Due: 28 October 2026, Days overdue: 1, Balance: AED 15,620.00\n\nTotal overdue: AED 108,620.00\n\nThe statement of account is attached.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Al Barsha Spices - Overdue invoices\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please arrange payment or a call.\\n\\nInvoices:\\n- KCS-INV-26008, Due: 30 July 2026, Days overdue: 91, Balance: AED 14,210.00\\n- KCS-INV-26169, Due: 8 September 2026, Days overdue: 51, Balance: AED 38,020.00\\n- KCS-INV-26249, Due: 1 October 2026, Days overdue: 28, Balance: AED 17,880.00\\n- KCS-INV-26343, Due: 26 October 2026, Days overdue: 3, Balance: AED 22,890.00\\n- KCS-INV-26357, Due: 28 October 2026, Days overdue: 1, Balance: AED 15,620.00\\n\\nTotal overdue: AED 108,620.00\\n\\nThe statement of account is attached.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1163,
+    "outputTokens": 342
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:24.957Z",
+  "latencyMs": 1827,
+  "input": {
+    "contact": {
+      "name": "Zainab Qureshi"
+    },
+    "customer": {
+      "name": "Al Barsha Spices"
+    },
+    "invoices": [
+      {
+        "balance": "AED 14,210.00",
+        "currency": "AED",
+        "daysOverdue": 91,
+        "dueDate": "{{day-89}}",
+        "issueDate": "{{day-119}}",
+        "number": "KCS-INV-26008"
+      },
+      {
+        "balance": "AED 38,020.00",
+        "currency": "AED",
+        "daysOverdue": 51,
+        "dueDate": "{{day-49}}",
+        "issueDate": "{{day-79}}",
+        "number": "KCS-INV-26169"
+      },
+      {
+        "balance": "AED 17,880.00",
+        "currency": "AED",
+        "daysOverdue": 28,
+        "dueDate": "{{day-26}}",
+        "issueDate": "{{day-56}}",
+        "number": "KCS-INV-26249"
+      },
+      {
+        "balance": "AED 22,890.00",
+        "currency": "AED",
+        "daysOverdue": 3,
+        "dueDate": "{{day-1}}",
+        "issueDate": "{{day-31}}",
+        "number": "KCS-INV-26343"
+      },
+      {
+        "balance": "AED 15,620.00",
+        "currency": "AED",
+        "daysOverdue": 1,
+        "dueDate": "{{day+1}}",
+        "issueDate": "{{day-29}}",
+        "number": "KCS-INV-26357"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 108,620.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

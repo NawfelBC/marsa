@@ -6,7 +6,7 @@
     "name": "Gulf Homeware Finance"
   },
   "subject": "Remittance advice - KC-INV-2214",
-  "bodyText": "Dear Khaleej Cargo,\n\nWe have transferred AED 12,400.00 today against your invoice KC-INV-2214. Please find the bank advice attached.\n\nRegards,\nFinance",
+  "bodyText": "Dear Kanzara Cargo,\n\nWe have transferred AED 12,400.00 today against your invoice KC-INV-2214. Please find the bank advice attached.\n\nRegards,\nFinance",
   "attachments": [
     {
       "filename": "remittance.pdf",

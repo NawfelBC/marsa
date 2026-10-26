@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "518acef55aa13350bba5fc634c3f25d559378cf14f85f0c0305204585b41279d",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-hazardous-ksa#0\",\"sourceTitle\":\"Hazardous cargo to Saudi Arabia\",\"text\":\"Hazardous cargo to Saudi Arabia Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-hazardous-ksa#1\",\"sourceTitle\":\"Hazardous carg",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "For hazardous cargo shipments to Saudi Arabia by sea, the DG declaration must be sent to the carrier at least 72 hours before the vessel cut-off. For air export shipments from DXB, dangerous goods require 24 hours before the flight's cut-off along with a signed shipper's DG declaration.",
+      "citations": ["sop-hazardous-ksa#2", "sop-air-export-dxb#1"],
+      "followUpQuestion": "What documents are required for a dangerous goods shipment to Saudi Arabia?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"For hazardous cargo shipments to Saudi Arabia by sea, the DG declaration must be sent to the carrier at least 72 hours before the vessel cut-off. For air export shipments from DXB, dangerous goods require 24 hours before the flight's cut-off along with a signed shipper's DG declaration.\",\"citations\":[\"sop-hazardous-ksa#2\",\"sop-air-export-dxb#1\"],\"followUpQuestion\":\"What documents are required for a dangerous goods shipment to Saudi Arabia?\"}"
+  },
+  "usage": {
+    "inputTokens": 1158,
+    "outputTokens": 113,
+    "thinkingTokens": 449
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:23.040Z"
+}

@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "302b6f9635189bc06b4cd4a8eea164b831a0a003342aacdf9f05d958c62ed495",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-hazardous-ksa#0\",\"sourceTitle\":\"Hazardous cargo to Saudi Arabia\",\"text\":\"Hazardous cargo to Saudi Arabia Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-hazardous-ksa#1\",\"sourceTitle\":\"Hazardous carg",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information regarding the required documents for dangerous goods (DG) cargo to Kuwait in the company's documents. Faisal Rahman usually knows this information.",
+      "citations": [],
+      "followUpQuestion": "What documents are required for dangerous goods (DG) shipments to Saudi Arabia?"
+    },
+    "rawText": "{\n  \"grounded\": false,\n  \"answer\": \"I could not find information regarding the required documents for dangerous goods (DG) cargo to Kuwait in the company's documents. Faisal Rahman usually knows this information.\",\n  \"citations\": [],\n  \"followUpQuestion\": \"What documents are required for dangerous goods (DG) shipments to Saudi Arabia?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1154,
+    "outputTokens": 78,
+    "thinkingTokens": 210
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:55.567Z"
+}

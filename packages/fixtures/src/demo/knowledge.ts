@@ -1,5 +1,5 @@
 // The demo's knowledge sources (09 §1.6: 8 SOPs + 12 customer rules). Written for the demo: fictional
-// procedures of Khaleej Cargo Services, clearly not legal or regulatory advice. The Knowledge Officer
+// procedures of Kanzara Cargo Services, clearly not legal or regulatory advice. The Knowledge Officer
 // answers from these; the golden set for `knowledge.answer` uses their chunks.
 
 export interface KnowledgeSourceSeed {
@@ -12,7 +12,7 @@ export interface KnowledgeSourceSeed {
 }
 
 const NOTE =
-  'Internal procedure of Khaleej Cargo Services. Not legal advice: check current rules with the authority.';
+  'Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.';
 
 export const KNOWLEDGE_SOURCES: KnowledgeSourceSeed[] = [
   {

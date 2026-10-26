@@ -147,7 +147,7 @@ export async function verifyDemoSeed(
   const [faisal] = await database
     .select({ role: s.users.role, approvalLimitMinor: s.users.approvalLimitMinor })
     .from(s.users)
-    .where(and(eq(s.users.tenantId, tenant.id), eq(s.users.email, 'faisal@khaleejcargo.ae')));
+    .where(and(eq(s.users.tenantId, tenant.id), eq(s.users.email, 'faisal@kanzaracargo.ae')));
   const pending = await approvalsRepo.pendingForUser(scope, faisal!, rules);
   check('approvals Faisal can decide', c.missionControl.pendingForFaisal, pending.length);
   check(
@@ -259,7 +259,7 @@ export async function verifyDemoSeed(
     );
     check(
       'Q-1194 draft sends from quotes@',
-      'quotes@khaleejcargo.ae',
+      'quotes@kanzaracargo.ae',
       await messagesRepo.mailboxAddress(
         scope,
         payload.payload.message.channel === 'email' ? payload.payload.message.fromMailboxId : null,

@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "9d3a87b830ffad437ef4321a683dec3a5328f5c1f493f1fbb9b0eb44562352a3",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"customer\":{\"contactName\":\"Layla\",\"language\":\"en\",\"name\":\"Desert Rose Cosmetics\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 1 day: AED 3,140\",\"number\":\"Q-1098\",\"route\":\"Air freight DXB → Almaty\",\"sent\":\"yesterday\",\"valid",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Hi Layla, Following up on quote Q-1098 for Air freight DXB → Almaty. Option A is valid until Monday 2 November. Would you like to book?",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Hi Layla, Following up on quote Q-1098 for Air freight DXB → Almaty. Option A is valid until Monday 2 November. Would you like to book?\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 826,
+    "outputTokens": 61
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:26.302Z"
+}

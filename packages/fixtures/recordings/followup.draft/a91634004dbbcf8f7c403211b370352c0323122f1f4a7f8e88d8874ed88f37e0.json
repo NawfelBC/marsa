@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "a91634004dbbcf8f7c403211b370352c0323122f1f4a7f8e88d8874ed88f37e0",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Pradeep Shetty\",\"language\":\"en\",\"name\":\"Dune Pharma Distribution\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,489\",\"number\":\"Q-1188\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"va",
+  "response": {
+    "data": {
+      "subject": "Quote Follow-up: Q-1188 Air freight Shenzhen → Dubai",
+      "body": "Dear Mr. Shetty,\n\nI am following up on quote Q-1188 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is priced at AED 11,489. Would you like to book this?\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Validity date was not provided in the input, so it could not be mentioned."
+    },
+    "rawText": "{\n  \"subject\": \"Quote Follow-up: Q-1188 Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Mr. Shetty,\\n\\nI am following up on quote Q-1188 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is priced at AED 11,489. Would you like to book this?\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Validity date was not provided in the input, so it could not be mentioned.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 918,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:38.457Z",
+  "latencyMs": 1039,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Pradeep Shetty",
+      "language": "en",
+      "name": "Dune Pharma Distribution"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 11,489",
+      "number": "Q-1188",
+      "route": "Air freight Shenzhen → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

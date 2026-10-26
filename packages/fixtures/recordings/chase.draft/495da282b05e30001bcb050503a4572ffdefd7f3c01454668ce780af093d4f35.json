@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "495da282b05e30001bcb050503a4572ffdefd7f3c01454668ce780af093d4f35",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Mr. Rao\",\"language\":\"en\",\"name\":\"Western Ghats Logistics\",\"role\":\"partner_agent\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on Sunday 1 November\",\"keyRefs\":[\"container MRKU2290815\"],\"missingDocs\":[\"house bill of lading copy\",\"packing",
+  "response": {
+    "data": {
+      "subject": "KCS-10322: house bill of lading copy and packing list needed",
+      "body": "Dear Mr. Rao,\n\nWe hope this email finds you well.\n\nFor shipment KCS-10322, container MRKU2290815 which arrives in Jebel Ali on Sunday 1 November, we still need a house bill of lading copy and a packing list.\n\nCould you please send these documents over at your earliest convenience?\n\nBest regards,\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10322: house bill of lading copy and packing list needed\",\n  \"body\": \"Dear Mr. Rao,\\n\\nWe hope this email finds you well.\\n\\nFor shipment KCS-10322, container MRKU2290815 which arrives in Jebel Ali on Sunday 1 November, we still need a house bill of lading copy and a packing list.\\n\\nCould you please send these documents over at your earliest convenience?\\n\\nBest regards,\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 825,
+    "outputTokens": 143
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:54.366Z"
+}

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "ed2d6403754975c0c0d208038d13dffa25be354617a22ee4b78b1f5dc76bd890",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Nadia Karimi\",\"language\":\"en\",\"name\":\"Desert Rose Cosmetics\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 8,191\",\"number\":\"Q-1190\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUntil\":n",
+  "response": {
+    "data": {
+      "subject": "Quote Q-1190 - Jebel Ali to Mombasa",
+      "body": "Dear Nadia Karimi,\n\nFollowing up on quote Q-1190 for LCL Jebel Ali → Mombasa sent on Tuesday. We offered Option A: AED 8,191. The validity is unknown or please ask for it.\n\nWould you like to book?\n\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Validity date is missing in the input, so it could not be included as requested."
+    },
+    "rawText": "{\n  \"subject\": \"Quote Q-1190 - Jebel Ali to Mombasa\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nFollowing up on quote Q-1190 for LCL Jebel Ali → Mombasa sent on Tuesday. We offered Option A: AED 8,191. The validity is unknown or please ask for it.\\n\\nWould you like to book?\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Validity date is missing in the input, so it could not be included as requested.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 919,
+    "outputTokens": 127
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:41.696Z",
+  "latencyMs": 1314,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Nadia Karimi",
+      "language": "en",
+      "name": "Desert Rose Cosmetics"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 8,191",
+      "number": "Q-1190",
+      "route": "LCL Jebel Ali → Mombasa",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

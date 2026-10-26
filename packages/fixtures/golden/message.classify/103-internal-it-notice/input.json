@@ -2,8 +2,8 @@
   "channel": "email",
   "mailboxPurpose": "general",
   "from": {
-    "address": "it@khaleejcargo.ae",
-    "name": "Khaleej Cargo IT"
+    "address": "it@kanzaracargo.ae",
+    "name": "Kanzara Cargo IT"
   },
   "subject": "Office internet maintenance Saturday",
   "bodyText": "Dear colleagues, the office internet will be down on Saturday from 8 to 10 am for router maintenance. Please save your work before leaving on Friday.",

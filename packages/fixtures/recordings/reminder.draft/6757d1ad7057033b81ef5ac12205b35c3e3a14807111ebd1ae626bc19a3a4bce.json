@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "6757d1ad7057033b81ef5ac12205b35c3e3a14807111ebd1ae626bc19a3a4bce",
+  "inputPreview": "{\"contact\":{\"name\":\"السيد حمد\"},\"customer\":{\"name\":\"Falcon Tyres Trading\"},\"invoices\":[{\"balance\":\"AED 2,050.00\",\"currency\":\"AED\",\"daysOverdue\":28,\"dueDate\":\"29 سبتمبر 2026\",\"issueDate\":\"15 أغسطس 2026\",\"number\":\"KCS-INV-26077\"}],\"language\":\"ar\",\"level\":2,\"staffSignature\":\"Reema Haddad\\nFinance, Kanz",
+  "response": {
+    "data": {
+      "subject": "Falcon Tyres Trading - الفواتير المتأخرة",
+      "body": "السيد حمد،\n\nنود التذكير بأن الفواتير التالية أصبحت متأخرة السداد:\n\n- رقم الفاتورة: KCS-INV-26077\n  - تاريخ الاستحقاق: 29 سبتمبر 2026\n  - أيام التأخير: 28\n  - الرصيد: AED 2,050.00\n\nإجمالي المبلغ المتأخر: AED 2,050.00\n\nنرجو ترتيب السداد أو تزويدنا بموعد للدفع خلال هذا الأسبوع. شكراً لتفهمكم.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Falcon Tyres Trading - الفواتير المتأخرة\",\n  \"body\": \"السيد حمد،\\n\\nنود التذكير بأن الفواتير التالية أصبحت متأخرة السداد:\\n\\n- رقم الفاتورة: KCS-INV-26077\\n  - تاريخ الاستحقاق: 29 سبتمبر 2026\\n  - أيام التأخير: 28\\n  - الرصيد: AED 2,050.00\\n\\nإجمالي المبلغ المتأخر: AED 2,050.00\\n\\nنرجو ترتيب السداد أو تزويدنا بموعد للدفع خلال هذا الأسبوع. شكراً لتفهمكم.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 799,
+    "outputTokens": 197
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:43.418Z"
+}

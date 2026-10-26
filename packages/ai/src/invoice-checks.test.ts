@@ -106,7 +106,7 @@ describe('checkSupplierQuery (number guard)', () => {
         actual: 'AED 5,478.50',
       },
     ],
-    signature: 'Khaleej Cargo Services',
+    signature: 'Kanzara Cargo Services',
   };
   it('accepts numbers from the input and refuses invented ones', () => {
     expect(

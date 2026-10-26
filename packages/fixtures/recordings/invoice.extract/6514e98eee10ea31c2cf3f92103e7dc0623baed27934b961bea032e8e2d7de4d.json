@@ -1,0 +1,229 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "6514e98eee10ea31c2cf3f92103e7dc0623baed27934b961bea032e8e2d7de4d",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Sino Bridge Logistics",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Sino Bridge Logistics",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "supplierAddress": {
+        "value": "18F Ocean Tower, 550 Yan An East Road, Shanghai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "18F Ocean Tower, 550 Yan An East Road, Shanghai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "INV-77318",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INV-77318",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-15",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 2026-10-15",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-14",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 2026-11-14",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency USD",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Origin handling and export customs, Shanghai",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Origin handling and export customs, Shanghai",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 860,
+            "confidence": 0.99,
+            "source": {
+              "quote": "860.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 860,
+            "confidence": 0.99,
+            "source": {
+              "quote": "860.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Documentation and telex release",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Documentation and telex release",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 380,
+            "confidence": 0.99,
+            "source": {
+              "quote": "380.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 380,
+            "confidence": 0.99,
+            "source": {
+              "quote": "380.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 1240,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,240.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 1240,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1,240.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Sino Bridge Logistics",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Sino Bridge Logistics\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Sino Bridge Logistics\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"18F Ocean Tower, 550 Yan An East Road, Shanghai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"18F Ocean Tower, 550 Yan An East Road, Shanghai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"INV-77318\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INV-77318\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-15\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 2026-10-15\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-14\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 2026-11-14\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency USD\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Origin handling and export customs, Shanghai\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Origin handling and export customs, Shanghai\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 860,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"860.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 860,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"860.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Documentation and telex release\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Documentation and telex release\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 380,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"380.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 380,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"380.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 1240,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,240.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 1240,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1,240.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Sino Bridge Logistics\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 1558,
+    "thinkingTokens": 1198
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:01:37.511Z"
+}

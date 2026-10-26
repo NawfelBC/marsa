@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "5c5237b43d2dcdb326b8525672b50405aa42d7b5632fafeadca8dc770f99d094",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Samir\",\"name\":\"Al Noor Trading LLC\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · direct, 12 days\",\"routing\":\"direct\",\"sellTotal\":",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request",
+      "body": "Dear Mr. Samir,\n\nThank you for reaching out. Please find below our quotation for your shipment of Sea LCL Jebel Ali → Mombasa, 6 cartons, 4.2 cbm, 1,850 kg.\n\nOption A · direct, 12 days\nRouting: direct\nTransit time: 12 days\nTotal Price: AED 2,480\n\nThis quote is valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease confirm if you would like to proceed with this option.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 12 days"],
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"Re: Rate request\",\"body\":\"Dear Mr. Samir,\\n\\nThank you for reaching out. Please find below our quotation for your shipment of Sea LCL Jebel Ali → Mombasa, 6 cartons, 4.2 cbm, 1,850 kg.\\n\\nOption A · direct, 12 days\\nRouting: direct\\nTransit time: 12 days\\nTotal Price: AED 2,480\\n\\nThis quote is valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease confirm if you would like to proceed with this option.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\"language\":\"en\",\"usedOptionLabels\":[\"Option A · direct, 12 days\"],\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 905,
+    "outputTokens": 175,
+    "thinkingTokens": 663
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:39:16.908Z"
+}

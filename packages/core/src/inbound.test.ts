@@ -25,7 +25,7 @@ describe('sender domains (02 §3.1 step 3)', () => {
     ['gmail.com', true],
     ['yahoo.co.uk', true],
     ['outlook.sa', true],
-    ['khaleejcargo.ae', false],
+    ['kanzaracargo.ae', false],
     ['mycompanymail.ae', false],
   ])('isFreeMailDomain(%s)', (domain, free) => expect(isFreeMailDomain(domain)).toBe(free));
 
@@ -133,10 +133,10 @@ describe('bounceDetails (02 §3.3 edge case: a chase bounced)', () => {
       'Action: failed',
       'Diagnostic-Code: smtp;550 5.1.1 RESOLVER.ADR.RecipNotFound; not found',
       '',
-      'Message-ID: <marsa-approval-123@khaleejcargo.ae>',
+      'Message-ID: <marsa-approval-123@kanzaracargo.ae>',
     ].join('\n');
-    const d = bounceDetails(body, { 'in-reply-to': '<marsa-approval-123@khaleejcargo.ae>' });
-    expect(d.messageIds).toEqual(['<marsa-approval-123@khaleejcargo.ae>']);
+    const d = bounceDetails(body, { 'in-reply-to': '<marsa-approval-123@kanzaracargo.ae>' });
+    expect(d.messageIds).toEqual(['<marsa-approval-123@kanzaracargo.ae>']);
     expect(d.recipients).toEqual(['chen@ningbohengda.example']);
     expect(d.reason).toBe('550 5.1.1 RESOLVER.ADR.RecipNotFound; not found');
   });

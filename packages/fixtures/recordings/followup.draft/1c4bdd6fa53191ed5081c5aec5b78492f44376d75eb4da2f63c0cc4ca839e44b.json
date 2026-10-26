@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "1c4bdd6fa53191ed5081c5aec5b78492f44376d75eb4da2f63c0cc4ca839e44b",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Grant\",\"language\":\"en\",\"name\":\"Oryx Industrial Equipment\"},\"followupNumber\":3,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":null,\"number\":\"Q-1091\",\"route\":\"LCL Jebel Ali → Mombasa, 4.2 cbm\",\"sent\":\"a week ago\",\"validUntil\":\"Saturday 31",
+  "response": {
+    "data": {
+      "subject": "Quote Q-1091 Follow-up",
+      "body": "Dear Ms. Grant,\n\nI am writing to check in regarding quote Q-1091 for LCL Jebel Ali → Mombasa, 4.2 cbm. Please let us know if you would like to explore another option or have a short call, and if anything is holding you back.\n\nBest regards,\nReema Haddad\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Quote Q-1091 Follow-up\",\n  \"body\": \"Dear Ms. Grant,\\n\\nI am writing to check in regarding quote Q-1091 for LCL Jebel Ali → Mombasa, 4.2 cbm. Please let us know if you would like to explore another option or have a short call, and if anything is holding you back.\\n\\nBest regards,\\nReema Haddad\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 822,
+    "outputTokens": 115
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:34.028Z"
+}

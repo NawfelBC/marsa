@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "797d2783e8ac2ab7874cf4e321219f289f839f229f77e8c9edd337f2cef8c2a6",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hamad Al Suwaidi\",\"language\":\"en\",\"name\":\"Falcon Tyres Trading\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,599\",\"number\":\"Q-1174\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on {{weekday}}\",\"v",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1174: Jebel Ali to Riyadh",
+      "body": "Dear Mr. Hamad Al Suwaidi,\n\nI am following up on quote Q-1174 for Road freight Jebel Ali → Riyadh sent on Tuesday. Option A is available at AED 11,599. Would you like to book this?\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Valid until date is unknown as it was null in the source data."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1174: Jebel Ali to Riyadh\",\n  \"body\": \"Dear Mr. Hamad Al Suwaidi,\\n\\nI am following up on quote Q-1174 for Road freight Jebel Ali → Riyadh sent on Tuesday. Option A is available at AED 11,599. Would you like to book this?\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Valid until date is unknown as it was null in the source data.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 923,
+    "outputTokens": 128
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:40.057Z",
+  "latencyMs": 1426,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Hamad Al Suwaidi",
+      "language": "en",
+      "name": "Falcon Tyres Trading"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 11,599",
+      "number": "Q-1174",
+      "route": "Road freight Jebel Ali → Riyadh",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

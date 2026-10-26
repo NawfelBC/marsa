@@ -16,7 +16,7 @@ const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
 
 const quiet: TenantAlertSnapshot = {
   id: 't-1',
-  name: 'Khaleej Cargo',
+  name: 'Kanzara Cargo',
   failedJobsInWindow: 0,
   trailingFailures: [],
   activeMailboxes: 2,
@@ -105,7 +105,7 @@ describe('evaluateAlerts (07 §5 defaults)', () => {
     const [c] = evaluateAlerts(snapshot({ spendMonthUsd: 85 }), DEFAULT_OPS_THRESHOLDS);
     expect(c).toMatchObject({
       tenantId: 't-1',
-      message: "Khaleej Cargo: 85% of this month's AI budget spent",
+      message: "Kanzara Cargo: 85% of this month's AI budget spent",
       value: '$85.00 of $100.00',
       threshold: '80%',
       link: '/ops/ai-calls?tenant=t-1',

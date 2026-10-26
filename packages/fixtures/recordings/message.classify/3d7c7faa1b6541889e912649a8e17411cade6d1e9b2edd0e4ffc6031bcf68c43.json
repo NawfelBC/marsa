@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "3d7c7faa1b6541889e912649a8e17411cade6d1e9b2edd0e4ffc6031bcf68c43",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Team, customer request below, please price today. Dear Faisal, please quote 3 x 40HC from Qingdao to Jebel Ali, furniture, ready 8 November, CIF terms. Thank you.\",\"channel\":\"email\",\"from\":{\"address\":\"faisal@kanzaracargo.ae\",\"name\":\"Faisal Rahman\"},\"mailboxPurpose\":\"quo",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Forwarded customer request for pricing 3x40HC from Qingdao to Jebel Ali for furniture, ready 8 November on CIF terms.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Forwarded customer request for pricing 3x40HC from Qingdao to Jebel Ali for furniture, ready 8 November on CIF terms.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1023,
+    "outputTokens": 98
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:06:28.312Z"
+}

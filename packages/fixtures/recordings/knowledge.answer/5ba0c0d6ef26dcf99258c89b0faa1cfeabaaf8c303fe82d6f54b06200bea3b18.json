@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "5ba0c0d6ef26dcf99258c89b0faa1cfeabaaf8c303fe82d6f54b06200bea3b18",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Batha border crossing checklist\",\"text\":\"Batha border crossing checklist Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Road shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Plan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier.",
+      "citations": ["p2"],
+      "followUpQuestion": "What documents are required before the truck leaves for Batha?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Plan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier.\",\n  \"citations\": [\n    \"p2\"\n  ],\n  \"followUpQuestion\": \"What documents are required before the truck leaves for Batha?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1224,
+    "outputTokens": 82,
+    "thinkingTokens": 288
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:25.120Z"
+}

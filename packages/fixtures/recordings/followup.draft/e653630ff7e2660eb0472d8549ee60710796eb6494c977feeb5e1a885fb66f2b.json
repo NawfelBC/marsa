@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "e653630ff7e2660eb0472d8549ee60710796eb6494c977feeb5e1a885fb66f2b",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 3 days: AED 6,100\",\"number\":\"Q-5001\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on Saturday\",",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-5001",
+      "body": "Dear Ms. Nair,\n\nI am following up on quote Q-5001 for Road freight Jebel Ali → Riyadh sent on Saturday.\n\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book?\n\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-5001\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on quote Q-5001 for Road freight Jebel Ali → Riyadh sent on Saturday.\\n\\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book?\\n\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 823,
+    "outputTokens": 108
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:12:09.954Z"
+}

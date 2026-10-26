@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "f48aae97f86ea76fb344196941508746c7971a2b5bb2abe96899eea8e42eda1b",
+  "inputPreview": "{\"contact\":{\"name\":\"Priya Nair\"},\"customer\":{\"name\":\"Bluewave Textiles\"},\"invoices\":[{\"balance\":\"AED 31,870.00\",\"currency\":\"AED\",\"daysOverdue\":73,\"dueDate\":\"{{day-71}}\",\"issueDate\":\"{{day-101}}\",\"number\":\"KCS-INV-26092\"},{\"balance\":\"AED 6,590.00\",\"currency\":\"AED\",\"daysOverdue\":42,\"dueDate\":\"{{day-40",
+  "response": {
+    "data": {
+      "subject": "Bluewave Textiles - overdue invoices",
+      "body": "Dear Priya Nair, This is the final reminder regarding your overdue invoices. The following invoices are now well overdue: Invoice KCS-INV-26092, due 17 August 2026, 73 days overdue, balance AED 31,870.00; Invoice KCS-INV-26198, due 17 September 2026, 42 days overdue, balance AED 6,590.00. The total overdue is AED 38,460.00. The statement of account is attached. Please arrange payment or call us as this is the final reminder before the matter goes to the account manager. Reema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Bluewave Textiles - overdue invoices\",\n  \"body\": \"Dear Priya Nair, This is the final reminder regarding your overdue invoices. The following invoices are now well overdue: Invoice KCS-INV-26092, due 17 August 2026, 73 days overdue, balance AED 31,870.00; Invoice KCS-INV-26198, due 17 September 2026, 42 days overdue, balance AED 6,590.00. The total overdue is AED 38,460.00. The statement of account is attached. Please arrange payment or call us as this is the final reminder before the matter goes to the account manager. Reema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 891,
+    "outputTokens": 192
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:33.595Z",
+  "latencyMs": 1305,
+  "input": {
+    "contact": {
+      "name": "Priya Nair"
+    },
+    "customer": {
+      "name": "Bluewave Textiles"
+    },
+    "invoices": [
+      {
+        "balance": "AED 31,870.00",
+        "currency": "AED",
+        "daysOverdue": 73,
+        "dueDate": "{{day-71}}",
+        "issueDate": "{{day-101}}",
+        "number": "KCS-INV-26092"
+      },
+      {
+        "balance": "AED 6,590.00",
+        "currency": "AED",
+        "daysOverdue": 42,
+        "dueDate": "{{day-40}}",
+        "issueDate": "{{day-70}}",
+        "number": "KCS-INV-26198"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 38,460.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

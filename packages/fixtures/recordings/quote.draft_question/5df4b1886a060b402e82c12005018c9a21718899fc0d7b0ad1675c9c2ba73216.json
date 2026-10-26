@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "5df4b1886a060b402e82c12005018c9a21718899fc0d7b0ad1675c9c2ba73216",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"السيد أحمد\",\"name\":\"شركة الخليج\"},\"language\":\"ar\",\"missingInfo\":[{\"field\":\"origin\",\"why\":\"where the cargo is collected\"}],\"originalMessageExcerpt\":\"نرجو تسعيرة شحن جوي إلى عمان، 30 كغ\",\"originalSubject\":\"طلب سعر\",\"requestSummary\":\"شحن جوي إلى عمّان، 30 ك",
+  "response": {
+    "data": {
+      "subject": "Re: طلب سعر",
+      "body": "السيد أحمد المحترم،\n\nشكراً لطلبكم. لقد فهمنا أنكم بحاجة إلى شحن جوي إلى عمّان، 30 كغ.\n\nنرجو تزويدنا بالمعلومات التالية:\n- مكان الاستلام\n\nسنقوم بإرسال السعر فور تلقي هذه التفاصيل.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: طلب سعر\",\n  \"body\": \"السيد أحمد المحترم،\\n\\nشكراً لطلبكم. لقد فهمنا أنكم بحاجة إلى شحن جوي إلى عمّان، 30 كغ.\\n\\nنرجو تزويدنا بالمعلومات التالية:\\n- مكان الاستلام\\n\\nسنقوم بإرسال السعر فور تلقي هذه التفاصيل.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 660,
+    "outputTokens": 120
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:31.030Z"
+}

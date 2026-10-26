@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "8f3cad7725a628f1573045aa3119cd53579039556fa268564e0778814869f58b",
+  "inputPreview": "{\"contact\":{\"name\":\"Accounts\"},\"customer\":{\"name\":\"Al Noor Trading\"},\"invoices\":[{\"balance\":\"AED 12,400.00\",\"currency\":\"AED\",\"daysOverdue\":8,\"dueDate\":\"19 October 2026\",\"issueDate\":\"19 September 2026\",\"number\":\"KCS-INV-27101\"},{\"balance\":\"AED 3,150.00\",\"currency\":\"AED\",\"daysOverdue\":5,\"dueDate\":\"22 ",
+  "response": {
+    "data": {
+      "subject": "Al Noor Trading - Overdue Invoices",
+      "body": "Dear Accounts, I hope this email finds you well. It seems these invoices have slipped through, so we are writing to share a polite reminder regarding your account. Here are the overdue invoices: Invoice KCS-INV-27101, due date 19 October 2026, 8 days overdue, balance AED 12,400.00; Invoice KCS-INV-27118, due date 22 October 2026, 5 days overdue, balance AED 3,150.00. The total overdue is AED 15,550.00. The statement of account is attached. Please arrange payment or let us know if something is unclear. Reema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": "The specific contact person name is missing, addressed to Accounts."
+    },
+    "rawText": "{\n  \"subject\": \"Al Noor Trading - Overdue Invoices\",\n  \"body\": \"Dear Accounts, I hope this email finds you well. It seems these invoices have slipped through, so we are writing to share a polite reminder regarding your account. Here are the overdue invoices: Invoice KCS-INV-27101, due date 19 October 2026, 8 days overdue, balance AED 12,400.00; Invoice KCS-INV-27118, due date 22 October 2026, 5 days overdue, balance AED 3,150.00. The total overdue is AED 15,550.00. The statement of account is attached. Please arrange payment or let us know if something is unclear. Reema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": \"The specific contact person name is missing, addressed to Accounts.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 886,
+    "outputTokens": 213
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T04:32:33.962Z"
+}

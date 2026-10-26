@@ -128,7 +128,7 @@ async function sentQuote(number: string, sentDaysAgo: number, validUntil: string
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'sales_coordinator'));
   await createTestUser(db, t.id, { role: 'manager', department: 'sales' });
   const [conn] = await rawDb(db)
@@ -138,7 +138,7 @@ beforeAll(async () => {
   connectionId = conn!.id;
   const [box] = await rawDb(db)
     .insert(schema.mailboxes)
-    .values({ tenantId: t.id, connectionId, address: 'quotes@khaleej.example', purpose: 'quotes' })
+    .values({ tenantId: t.id, connectionId, address: 'quotes@kanzara.example', purpose: 'quotes' })
     .returning({ id: schema.mailboxes.id });
   mailboxId = box!.id;
   const [org] = await rawDb(db)

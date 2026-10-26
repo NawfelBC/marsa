@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "5fb64b73449c1ba2c4e1f9097adfacd22a4528419e1588cb9ec0a130afe8199c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Karim Haddad\",\"language\":\"en\",\"name\":\"Crescent Auto Parts\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 10,191\",\"number\":\"Q-1185\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva\",\"sent\":\"on {{weekday}}\",\"va",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1185",
+      "body": "Dear Mr. Karim Haddad,\n\nWe sent you quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva on Tuesday. Just checking whether you had a chance to look at our quote. Would you like to book Option A: AED 10,191?\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1185\",\n  \"body\": \"Dear Mr. Karim Haddad,\\n\\nWe sent you quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva on Tuesday. Just checking whether you had a chance to look at our quote. Would you like to book Option A: AED 10,191?\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 114
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:56.352Z",
+  "latencyMs": 963,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Karim Haddad",
+      "language": "en",
+      "name": "Crescent Auto Parts"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 10,191",
+      "number": "Q-1185",
+      "route": "Sea freight Jebel Ali → Nhava Sheva",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

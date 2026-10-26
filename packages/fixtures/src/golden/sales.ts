@@ -5,7 +5,7 @@
 
 type Lang = 'en' | 'ar';
 
-export const SALES_SIGNATURE = 'Reema Haddad\nKhaleej Cargo Services';
+export const SALES_SIGNATURE = 'Reema Haddad\nKanzara Cargo Services';
 
 export interface FollowupCase {
   slug: string;

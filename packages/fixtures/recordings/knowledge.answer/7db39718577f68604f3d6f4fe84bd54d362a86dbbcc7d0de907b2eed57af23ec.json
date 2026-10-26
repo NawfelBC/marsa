@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "7db39718577f68604f3d6f4fe84bd54d362a86dbbcc7d0de907b2eed57af23ec",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-hazardous-ksa#0\",\"sourceTitle\":\"Hazardous cargo to Saudi Arabia\",\"text\":\"Hazardous cargo to Saudi Arabia Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-hazardous-ksa#1\",\"sourceTitle\":\"Hazardous carg",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Frozen food is carried at -18 °C in a reefer container.",
+      "citations": ["sop-reefer-pti#1"],
+      "followUpQuestion": "What is the temperature set point for chilled fruit and vegetables?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Frozen food is carried at -18 °C in a reefer container.\",\n  \"citations\": [\n    \"sop-reefer-pti#1\"\n  ],\n  \"followUpQuestion\": \"What is the temperature set point for chilled fruit and vegetables?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1168,
+    "outputTokens": 75,
+    "thinkingTokens": 161
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:36.223Z"
+}

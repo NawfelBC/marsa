@@ -125,7 +125,7 @@ test.describe('Settings › Connections (M5)', () => {
     await expect(cards).toContainText('Zoho Books');
     await expect(cards).toContainText('needs the eAdaptor module');
     const boxes = m.getByRole('region', { name: 'Mailboxes' });
-    await expect(boxes).toContainText('quotes@khaleejcargo.ae');
+    await expect(boxes).toContainText('quotes@kanzaracargo.ae');
     await expect(boxes).toContainText('Demo mailboxes');
     // Demo mailboxes are never reconnected or paused.
     await expect(boxes.getByRole('button', { name: /Connect Microsoft 365|Pause/ })).toHaveCount(0);

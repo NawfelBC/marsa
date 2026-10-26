@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "7dab338fb8363e23e2ad4a6e13325db5f7cba411ff4a4c72897a4c49bea8f44c",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-hazardous-ksa#0\",\"sourceTitle\":\"Hazardous cargo to Saudi Arabia\",\"text\":\"Hazardous cargo to Saudi Arabia Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-hazardous-ksa#1\",\"sourceTitle\":\"Hazardous carg",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "For every dangerous goods (DG) shipment to Saudi Arabia, you need:\n- The shipper's DG declaration\n- The safety data sheet (MSDS) not older than 3 years\n- The UN number and class on the commercial invoice and packing list\n\nAdditionally, road shipments through Batha require the DG approval number on the truck manifest.",
+      "citations": ["sop-hazardous-ksa#1", "sop-hazardous-ksa#2"],
+      "followUpQuestion": "What dangerous goods classes are not accepted by Kanzara Cargo Services?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"For every dangerous goods (DG) shipment to Saudi Arabia, you need:\\n- The shipper's DG declaration\\n- The safety data sheet (MSDS) not older than 3 years\\n- The UN number and class on the commercial invoice and packing list\\n\\nAdditionally, road shipments through Batha require the DG approval number on the truck manifest.\",\n  \"citations\": [\n    \"sop-hazardous-ksa#1\",\n    \"sop-hazardous-ksa#2\"\n  ],\n  \"followUpQuestion\": \"What dangerous goods classes are not accepted by Kanzara Cargo Services?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1156,
+    "outputTokens": 146,
+    "thinkingTokens": 272
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:17.460Z"
+}

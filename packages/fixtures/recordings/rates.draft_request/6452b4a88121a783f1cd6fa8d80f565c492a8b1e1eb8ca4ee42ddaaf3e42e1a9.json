@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "6452b4a88121a783f1cd6fa8d80f565c492a8b1e1eb8ca4ee42ddaaf3e42e1a9",
+  "inputPreview": "{\"cargo\":\"18 طبلية، 9,600 كغ\",\"deadline\":\"16:00 بتوقيت دبي اليوم\",\"lane\":{\"destination\":\"الرياض\",\"origin\":\"البطحاء\",\"scope\":\"حدود إلى باب\"},\"partner\":{\"contactName\":null,\"language\":\"ar\",\"name\":\"نجد إكسبريس\"},\"requestRef\":\"[RR-1053]\",\"service\":\"تخليص سعودي وتوصيل\",\"signature\":\"Reema Haddad\\nProcureme",
+  "response": {
+    "data": {
+      "subject": "[RR-1053] Rate request: البطحاء to الرياض",
+      "body": "السلام عليكم،\n\nنرجو تزويدنا بسعركم على الخط من البطحاء إلى الرياض (حدود إلى باب).\nالبضاعة: 18 طبلية، 9,600 كغ.\nالخدمة المطلوبة: تخخليص سعودي وتوصيل.\n\nالرجاء إفادتنا بسعر شامل أو مفصل، العملة، الصلاحية، وقت العبور، ونرجو الرد قبل الساعة 16:00 بتوقيت دبي اليوم.\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1053] Rate request: البطحاء to الرياض\",\n  \"body\": \"السلام عليكم،\\n\\nنرجو تزويدنا بسعركم على الخط من البطحاء إلى الرياض (حدود إلى باب).\\nالبضاعة: 18 طبلية، 9,600 كغ.\\nالخدمة المطلوبة: تخخليص سعودي وتوصيل.\\n\\nالرجاء إفادتنا بسعر شامل أو مفصل، العملة، الصلاحية، وقت العبور، ونرجو الرد قبل الساعة 16:00 بتوقيت دبي اليوم.\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 654,
+    "outputTokens": 169
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:53.979Z"
+}

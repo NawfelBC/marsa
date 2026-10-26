@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "d8a8caad9eb834afb3d2d2a2e6252510b048f2f134ae01c91d46056046f21fd4",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Ahmedabad Cotton Mills\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+8}}\",\"keyRefs\":[\"container HLXU1588570\",\"container HLXU1765275\",\"B/L HLXU6060410\"],\"missingDocs\":[\"packing list\"",
+  "response": {
+    "data": {
+      "subject": "KCS-10312: packing list needed",
+      "body": "Dear Ahmedabad Cotton Mills team,\n\nWe are preparing the upcoming delivery for shipment KCS-10312, which arrives in Jebel Ali on Wednesday 4 November (container HLXU1588570, container HLXU1765275, B/L HLXU6060410).\n\nPlease send us the packing list so we can clear customs.\n\nThank you for your assistance.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10312: packing list needed\",\n  \"body\": \"Dear Ahmedabad Cotton Mills team,\\n\\nWe are preparing the upcoming delivery for shipment KCS-10312, which arrives in Jebel Ali on Wednesday 4 November (container HLXU1588570, container HLXU1765275, B/L HLXU6060410).\\n\\nPlease send us the packing list so we can clear customs.\\n\\nThank you for your assistance.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 967,
+    "outputTokens": 151
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:21.801Z",
+  "latencyMs": 1471,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "Ahmedabad Cotton Mills",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+8}}",
+        "keyRefs": ["container HLXU1588570", "container HLXU1765275", "B/L HLXU6060410"],
+        "missingDocs": ["packing list"],
+        "reason": "to clear customs",
+        "ref": "KCS-10312",
+        "route": "Shanghai → Jebel Ali"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

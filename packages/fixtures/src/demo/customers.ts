@@ -165,7 +165,7 @@ function checkinDraft(customer: string, usualLane: string | null) {
           '',
           'مع أطيب التحيات،',
           'فيصل رحمن',
-          'Khaleej Cargo Services',
+          'Kanzara Cargo Services',
         ]
       : [
           FIRST_LINE.en(name),
@@ -174,10 +174,10 @@ function checkinDraft(customer: string, usualLane: string | null) {
           '',
           'Best regards,',
           'Faisal Rahman',
-          'Khaleej Cargo Services',
+          'Kanzara Cargo Services',
         ];
   return {
-    subject: language === 'ar' ? 'تحية من Khaleej Cargo Services' : 'Checking in from Khaleej Cargo Services',
+    subject: language === 'ar' ? 'تحية من Kanzara Cargo Services' : 'Checking in from Kanzara Cargo Services',
     body: body.join('\n'),
     language: language as 'en' | 'ar',
     to: contact?.email ?? null,

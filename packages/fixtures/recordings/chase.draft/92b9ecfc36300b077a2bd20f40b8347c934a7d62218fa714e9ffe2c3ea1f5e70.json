@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "92b9ecfc36300b077a2bd20f40b8347c934a7d62218fa714e9ffe2c3ea1f5e70",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Ahmedabad Cotton Mills\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+5}}\",\"keyRefs\":[\"B/L CMAU1681393\"],\"missingDocs\":[\"packing list\"],\"reason\":\"to clear customs\",\"ref\":\"KCS-10364\",",
+  "response": {
+    "data": {
+      "subject": "KCS-10364: packing list needed",
+      "body": "Dear Ahmedabad Cotton Mills team,\n\nWe are preparing the upcoming shipment KCS-10364 (B/L CMAU1681393), which arrives in Jebel Ali on Sunday 1 November. We are still missing the packing list to clear customs.\n\nCould you please send it to us soon?\n\nBest regards,\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10364: packing list needed\",\n  \"body\": \"Dear Ahmedabad Cotton Mills team,\\n\\nWe are preparing the upcoming shipment KCS-10364 (B/L CMAU1681393), which arrives in Jebel Ali on Sunday 1 November. We are still missing the packing list to clear customs.\\n\\nCould you please send it to us soon?\\n\\nBest regards,\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 936,
+    "outputTokens": 128
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:38.957Z",
+  "latencyMs": 1285,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "Ahmedabad Cotton Mills",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+5}}",
+        "keyRefs": ["B/L CMAU1681393"],
+        "missingDocs": ["packing list"],
+        "reason": "to clear customs",
+        "ref": "KCS-10364",
+        "route": "Shanghai → Jebel Ali"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

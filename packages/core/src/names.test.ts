@@ -17,7 +17,7 @@ describe('normalizeOrganizationName (03 §3.2)', () => {
     ['Al Noor Trading L.L.C', 'al noor trading'],
     ['Sino Bridge Logistics FZE', 'sino bridge logistics'],
     ['Desert Rose Cosmetics FZCO', 'desert rose cosmetics'],
-    ['  Khaleej   Cargo  Services ', 'khaleej cargo services'],
+    ['  Kanzara   Cargo  Services ', 'kanzara cargo services'],
     ['Zenith Electronics & Co', 'zenith electronics'],
     ['', ''],
   ])('%s → %s', (input, expected) => {
@@ -32,7 +32,7 @@ describe('normalizeOrganizationName (03 §3.2)', () => {
 
 describe('email helpers', () => {
   it('normalises case and whitespace and extracts the domain', () => {
-    expect(normalizeEmail('  Faisal@KhaleejCargo.AE ')).toBe('faisal@khaleejcargo.ae');
+    expect(normalizeEmail('  Faisal@KanzaraCargo.AE ')).toBe('faisal@kanzaracargo.ae');
     expect(emailDomain('Hassan@AlMajid.com')).toBe('almajid.com');
     expect(emailDomain('not-an-email')).toBeNull();
   });

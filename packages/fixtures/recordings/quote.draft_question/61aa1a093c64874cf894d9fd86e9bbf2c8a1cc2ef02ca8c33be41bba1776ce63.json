@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "61aa1a093c64874cf894d9fd86e9bbf2c8a1cc2ef02ca8c33be41bba1776ce63",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":null,\"name\":\"Gulf Steel Works LLC\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"dimensions\",\"why\":\"air price depends on volume\"},{\"field\":\"ready date\",\"why\":\"rates depend on the date\"}],\"originalMessageExcerpt\":\"Air DXB-London please, 250 kg, machine part.\",",
+  "response": {
+    "data": {
+      "subject": "Re: DXB-London air",
+      "body": "Dear Gulf Steel Works LLC team,\n\nThank you for your request. We understand you need an air shipment from DXB to London for a 250 kg machine part.\n\nTo provide you with a quote, please share the following missing details:\n- dimensions\n- ready date\n\nWe will send the price as soon as we receive these details.\n\nBest regards,\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: DXB-London air\",\n  \"body\": \"Dear Gulf Steel Works LLC team,\\n\\nThank you for your request. We understand you need an air shipment from DXB to London for a 250 kg machine part.\\n\\nTo provide you with a quote, please share the following missing details:\\n- dimensions\\n- ready date\\n\\nWe will send the price as soon as we receive these details.\\n\\nBest regards,\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 683,
+    "outputTokens": 130
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:27.443Z"
+}

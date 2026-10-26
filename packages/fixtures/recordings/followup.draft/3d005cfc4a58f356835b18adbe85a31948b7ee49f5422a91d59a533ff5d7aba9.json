@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "3d005cfc4a58f356835b18adbe85a31948b7ee49f5422a91d59a533ff5d7aba9",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Noura Al Ali\",\"language\":\"en\",\"name\":\"Oryx Industrial Equipment\"},\"followupNumber\":2,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 893\",\"number\":\"Q-1091\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUntil\"",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1091",
+      "body": "Dear Noura Al Ali,\n\nI am following up on our quote Q-1091 for LCL Jebel Ali → Mombasa sent on Friday.\n\nSince it has been a few days, would you like us to look at another option or arrange a short call? Please let us know if anything is holding you back, and if the shipment moved to a later date, let us know and we will keep the rate for you.\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1091\",\n  \"body\": \"Dear Noura Al Ali,\\n\\nI am following up on our quote Q-1091 for LCL Jebel Ali → Mombasa sent on Friday.\\n\\nSince it has been a few days, would you like us to look at another option or arrange a short call? Please let us know if anything is holding you back, and if the shipment moved to a later date, let us know and we will keep the rate for you.\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 143
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:27.251Z",
+  "latencyMs": 1908,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Noura Al Ali",
+      "language": "en",
+      "name": "Oryx Industrial Equipment"
+    },
+    "followupNumber": 2,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 893",
+      "number": "Q-1091",
+      "route": "LCL Jebel Ali → Mombasa",
+      "sent": "on {{weekday}}",
+      "validUntil": "{{day+3}}"
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

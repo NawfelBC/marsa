@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "a917c46cd43025840e7822580aa80493ad31d85f4e9bfbc960e6b706e797cf4e",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and equipment availability\"],\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKanzara Cargo Services\",\"tender\":{\"currency\":\"USD\",\"gapCount\":3,\"laneCount\":",
+  "response": {
+    "data": {
+      "subject": "Horizon reefer tender - Our Offer",
+      "body": "Dear Daniel Costa,\n\nThank you for the invitation to participate in the Horizon reefer tender.\n\nPlease find attached our completed tender file. We have priced 22 out of 25 lanes. The remaining 3 lanes are currently being checked with our partners and will follow shortly.\n\nPlease note the following conditions:\n\nAssumptions:\n- Rates subject to space and equipment availability\n\nExclusions:\n- Duties and taxes\n- Insurance\n\nWe remain available for a call to go through the file together at your convenience.\n\nBest regards,\nFaisal Rahman\nKanzara Cargo Services",
+      "notes": "Validity date was not specified in the input."
+    },
+    "rawText": "{\n  \"subject\": \"Horizon reefer tender - Our Offer\",\n  \"body\": \"Dear Daniel Costa,\\n\\nThank you for the invitation to participate in the Horizon reefer tender.\\n\\nPlease find attached our completed tender file. We have priced 22 out of 25 lanes. The remaining 3 lanes are currently being checked with our partners and will follow shortly.\\n\\nPlease note the following conditions:\\n\\nAssumptions:\\n- Rates subject to space and equipment availability\\n\\nExclusions:\\n- Duties and taxes\\n- Insurance\\n\\nWe remain available for a call to go through the file together at your convenience.\\n\\nBest regards,\\nFaisal Rahman\\nKanzara Cargo Services\",\n  \"notes\": \"Validity date was not specified in the input.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 633,
+    "outputTokens": 178,
+    "thinkingTokens": 704
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:36:39.638Z"
+}

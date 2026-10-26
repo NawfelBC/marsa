@@ -132,7 +132,7 @@ test('record the M6 screens', async ({ page }, info) => {
       .select({ id: schema.approvals.id })
       .from(schema.approvals)
       .innerJoin(schema.tenants, eq(schema.tenants.id, schema.approvals.tenantId))
-      .where(and(eq(schema.tenants.slug, 'khaleej-cargo'), eq(schema.approvals.kind, 'resolve_mismatch')))
+      .where(and(eq(schema.tenants.slug, 'kanzara-cargo'), eq(schema.approvals.kind, 'resolve_mismatch')))
       .limit(1);
     approvalId = row!.id;
   } finally {

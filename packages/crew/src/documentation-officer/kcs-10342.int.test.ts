@@ -93,7 +93,7 @@ async function emailWith(name: string, subject: string): Promise<{ messageId: st
     threadExternalId: null,
     fromAddress: 'documentation.jea@msc.example',
     fromName: 'MSC Documentation',
-    to: ['ops@khaleej.example'],
+    to: ['ops@kanzara.example'],
     cc: [],
     subject,
     bodyText: 'Please find the documents attached.',

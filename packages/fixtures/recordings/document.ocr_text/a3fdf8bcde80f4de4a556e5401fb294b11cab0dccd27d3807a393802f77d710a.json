@@ -1,0 +1,30 @@
+{
+  "promptKey": "document.ocr_text",
+  "promptVersion": 1,
+  "key": "a3fdf8bcde80f4de4a556e5401fb294b11cab0dccd27d3807a393802f77d710a",
+  "inputPreview": "{\"filename\":\"two-pages.pdf\",\"fromPage\":1,\"toPage\":2}",
+  "response": {
+    "data": {
+      "pages": [
+        {
+          "page": 1,
+          "text": "Kanzara Cargo Services · Operations manual\n\nBatha border crossing checklist\n\nInternal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\n\nRoad shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the UAE side).\n\nBefore the truck leaves\n\n• Commercial invoice and packing list in Arabic or bilingual, stamped by the shipper.\n• Certificate of origin (GCC origin for duty exemption).\n• Saudi customs broker appointed and the FASAH declaration filed.\n\nTiming\n\nPlan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier; bill it to the customer as WAITING.",
+          "language": "en"
+        },
+        {
+          "page": 2,
+          "text": "Kanzara Cargo Services · Operations manual\n\nDelivery order release at Jebel Ali\n\nInternal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\n\nThe carrier releases the delivery order (DO) when the original bill of lading is surrendered (or a telex release or seaway bill is confirmed) and the carrier’s local charges are paid.\n\nFree time\n\nStandard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise. A DO extension is charged by the carrier per day after free time; bill it to the customer as DO.\n\nWho does it\n\nOperations asks for the DO as soon as the arrival notice comes in, and books the truck only once the DO is in hand.",
+          "language": "en"
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"pages\": [\n    {\n      \"page\": 1,\n      \"text\": \"Kanzara Cargo Services · Operations manual\\n\\nBatha border crossing checklist\\n\\nInternal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\\n\\nRoad shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the UAE side).\\n\\nBefore the truck leaves\\n\\n• Commercial invoice and packing list in Arabic or bilingual, stamped by the shipper.\\n• Certificate of origin (GCC origin for duty exemption).\\n• Saudi customs broker appointed and the FASAH declaration filed.\\n\\nTiming\\n\\nPlan 1 to 2 days for clearance at Batha. Trucks waiting longer than 24 hours are charged waiting time by the haulier; bill it to the customer as WAITING.\",\n      \"language\": \"en\"\n    },\n    {\n      \"page\": 2,\n      \"text\": \"Kanzara Cargo Services · Operations manual\\n\\nDelivery order release at Jebel Ali\\n\\nInternal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\\n\\nThe carrier releases the delivery order (DO) when the original bill of lading is surrendered (or a telex release or seaway bill is confirmed) and the carrier’s local charges are paid.\\n\\nFree time\\n\\nStandard free time at Jebel Ali is 4 days for storage and 10 days for container detention, unless the booking says otherwise. A DO extension is charged by the carrier per day after free time; bill it to the customer as DO.\\n\\nWho does it\\n\\nOperations asks for the DO as soon as the arrival notice comes in, and books the truck only once the DO is in hand.\",\n      \"language\": \"en\"\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1518,
+    "outputTokens": 420
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:51:38.394Z"
+}

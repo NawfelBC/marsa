@@ -32,7 +32,7 @@ Marsa for Outlook is a task pane that opens next to an email in Outlook. It show
 4. Open an email that one of the company's connected mailboxes received, and click **Marsa** in the message toolbar.
 5. The first time, a window asks you to sign in to Marsa. Sign in as a user of that company.
 
-For the demo company (Khaleej Cargo), only emails stored in the demo database are known. The add-in looks emails up by their Internet message id, and the seeded emails have ids such as `<demo-1673@mail.khaleejcargo.ae>`. A real email in your own mailbox shows "Marsa hasn't processed this email yet", unless that mailbox is connected to the company in Settings › Connections.
+For the demo company (Kanzara Cargo), only emails stored in the demo database are known. The add-in looks emails up by their Internet message id, and the seeded emails have ids such as `<demo-1673@mail.kanzaracargo.ae>`. A real email in your own mailbox shows "Marsa hasn't processed this email yet", unless that mailbox is connected to the company in Settings › Connections.
 
 ## For a company's IT team (central deployment)
 

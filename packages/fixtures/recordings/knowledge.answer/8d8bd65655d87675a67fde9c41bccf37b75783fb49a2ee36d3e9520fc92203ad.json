@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "8d8bd65655d87675a67fde9c41bccf37b75783fb49a2ee36d3e9520fc92203ad",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-reefer-pti#0\",\"sourceTitle\":\"Reefer pre-trip inspection\",\"text\":\"Reefer pre-trip inspection Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Before a reefer container is loaded, the carrier's pre-trip inspection (PTI) ",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find the required temperature for Pearl Home Furnishings in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": "What temperature does Horizon Foods require for frozen meat shipments?"
+    },
+    "rawText": "{\n  \"grounded\": false,\n  \"answer\": \"I could not find the required temperature for Pearl Home Furnishings in the company's documents. Faisal Rahman usually knows.\",\n  \"citations\": [],\n  \"followUpQuestion\": \"What temperature does Horizon Foods require for frozen meat shipments?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 920,
+    "outputTokens": 67,
+    "thinkingTokens": 197
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:41:07.348Z"
+}

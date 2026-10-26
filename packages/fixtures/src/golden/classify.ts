@@ -44,7 +44,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
     purpose: 'quotes',
     from: ['khaled@nilestar-eg.com', 'Khaled Mostafa'],
     subject: 'Quotation please - شحن جوي إلى القاهرة',
-    body: 'Dear Khaleej team,\nنحتاج عرض سعر لشحن جوي from Dubai to Cairo, 5 cartons, 85 kg total, mobile accessories. Please advise transit time and the price per kg.\nThanks / شكراً',
+    body: 'Dear Kanzara team,\nنحتاج عرض سعر لشحن جوي from Dubai to Cairo, 5 cartons, 85 kg total, mobile accessories. Please advise transit time and the price per kg.\nThanks / شكراً',
     expect: { classification: 'quote_request', language: 'mixed', references: [] },
   },
   {
@@ -91,7 +91,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'quote-forwarded',
     purpose: 'quotes',
-    from: ['faisal@khaleejcargo.ae', 'Faisal Rahman'],
+    from: ['faisal@kanzaracargo.ae', 'Faisal Rahman'],
     subject: 'Fwd: Rates for 3x40HC Qingdao - Jebel Ali',
     body: 'Team, customer request below, please price today.\n\n---------- Forwarded message ----------\nFrom: Li Wei <liwei@orientfurniture.ae>\nSubject: Rates for 3x40HC Qingdao - Jebel Ali\n\nDear Faisal, please quote 3 x 40HC from Qingdao to Jebel Ali, furniture, ready 8 November, CIF terms. Thank you.',
     expect: { classification: 'quote_request', language: 'en', references: [] },
@@ -768,7 +768,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-meeting',
     purpose: 'general',
-    from: ['khalid@khaleejcargo.ae', 'Khalid Al Suwaidi'],
+    from: ['khalid@kanzaracargo.ae', 'Khalid Al Suwaidi'],
     subject: 'Team meeting Thursday',
     body: 'Hi all, reminder that our monthly team meeting is on Thursday at 4 pm in the meeting room. Please bring your open issues. Khalid',
     expect: { classification: 'internal', language: 'en', references: [] },
@@ -776,7 +776,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-handover',
     purpose: 'operations',
-    from: ['reema@khaleejcargo.ae', 'Reema Nasser'],
+    from: ['reema@kanzaracargo.ae', 'Reema Nasser'],
     subject: 'Handover while I am on leave',
     body: 'Hi Sara, I am on leave from Sunday. Please take over my open shipments: KCS-10342 (waiting for the final B/L) and KCS-10356 (feeder Friday). Notes are in the file. Thanks!',
     expect: { classification: 'internal', language: 'en', references: ['KCS-10342', 'KCS-10356'] },
@@ -784,7 +784,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-sales-targets',
     purpose: 'general',
-    from: ['faisal@khaleejcargo.ae', 'Faisal Rahman'],
+    from: ['faisal@kanzaracargo.ae', 'Faisal Rahman'],
     subject: 'November sales targets',
     body: 'Team, attached are the November targets per salesperson. Let us review them in our Sunday huddle before I share them with Khalid.',
     attachments: [
@@ -795,7 +795,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-it-notice',
     purpose: 'general',
-    from: ['it@khaleejcargo.ae', 'Khaleej Cargo IT'],
+    from: ['it@kanzaracargo.ae', 'Kanzara Cargo IT'],
     subject: 'Office internet maintenance Saturday',
     body: 'Dear colleagues, the office internet will be down on Saturday from 8 to 10 am for router maintenance. Please save your work before leaving on Friday.',
     expect: { classification: 'internal', language: 'en', references: [] },
@@ -803,7 +803,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-arabic',
     purpose: 'general',
-    from: ['khalid@khaleejcargo.ae', 'خالد السويدي'],
+    from: ['khalid@kanzaracargo.ae', 'خالد السويدي'],
     subject: 'اجتماع الإدارة',
     body: 'الزملاء الأعزاء،\nسيعقد اجتماع الإدارة يوم الأحد الساعة العاشرة صباحاً في مكتبي. يرجى تجهيز تقارير الأداء الشهرية.\nخالد',
     expect: { classification: 'internal', language: 'ar', references: [] },
@@ -811,7 +811,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-leave',
     purpose: 'general',
-    from: ['imran@khaleejcargo.ae', 'Imran Qureshi'],
+    from: ['imran@kanzaracargo.ae', 'Imran Qureshi'],
     subject: 'Leave request 3-6 November',
     body: 'Dear Khalid, I would like to request annual leave from 3 to 6 November for a family event. Joseph has agreed to cover my invoices.\nThank you, Imran',
     expect: { classification: 'internal', language: 'en', references: [] },
@@ -819,7 +819,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-customer-note',
     purpose: 'general',
-    from: ['joseph@khaleejcargo.ae', 'Joseph Mathew'],
+    from: ['joseph@kanzaracargo.ae', 'Joseph Mathew'],
     subject: 'Al Noor credit limit',
     body: 'Faisal, FYI Al Noor Trading is close to its credit limit again. Please check with me before accepting new bookings from them this month.',
     expect: { classification: 'internal', language: 'en', references: [] },
@@ -827,7 +827,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'internal-mixed',
     purpose: 'general',
-    from: ['sara@khaleejcargo.ae', 'Sara Ahmed'],
+    from: ['sara@kanzaracargo.ae', 'Sara Ahmed'],
     subject: 'Lunch / غداء الفريق',
     body: 'Hi team, we are ordering lunch for everyone tomorrow to celebrate the record month. أرسلوا لي طلباتكم قبل الساعة 11. Sara',
     expect: { classification: 'internal', language: 'mixed', references: [] },
@@ -855,7 +855,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
     purpose: 'general',
     from: ['john@tmsvendor.test', 'John Miller'],
     subject: 'Quick question about your TMS',
-    body: 'Hi there, I noticed Khaleej Cargo is growing fast. Our transport management system helps forwarders like you save 20% on admin time. Do you have 15 minutes next week for a demo?',
+    body: 'Hi there, I noticed Kanzara Cargo is growing fast. Our transport management system helps forwarders like you save 20% on admin time. Do you have 15 minutes next week for a demo?',
     expect: { classification: 'marketing', language: 'en', references: [] },
   },
   {
@@ -903,7 +903,7 @@ export const CLASSIFY_EMAILS: GoldenEmail[] = [
   {
     slug: 'other-ndr',
     purpose: 'general',
-    from: ['mailer-daemon@khaleejcargo.ae', 'Mail Delivery System'],
+    from: ['mailer-daemon@kanzaracargo.ae', 'Mail Delivery System'],
     subject: 'Undeliverable: Your quote Q-1190',
     body: 'Delivery has failed to these recipients or groups: buyer@closedcompany.test. The email address you entered could not be found.',
     expect: { classification: 'other', language: 'en', isAutoReply: true, references: ['Q-1190'] },

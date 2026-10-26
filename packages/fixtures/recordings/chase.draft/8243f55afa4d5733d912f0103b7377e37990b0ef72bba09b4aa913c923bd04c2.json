@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "8243f55afa4d5733d912f0103b7377e37990b0ef72bba09b4aa913c923bd04c2",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Mr. Saeed\",\"language\":\"en\",\"name\":\"Al Noor Trading\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"sails from Jebel Ali on Thursday 29 October\",\"keyRefs\":[\"booking ONEYJEA8834977\"],\"missingDocs\":[\"commercial invoice\",\"packing list\"],\"reas",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Dear Mr. Saeed, regarding shipment KCS-10377 under booking ONEYJEA8834977, which sails from Jebel Ali on Thursday 29 October, we still need the commercial invoice and the packing list for the export declaration. Could you please send them over?",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Dear Mr. Saeed, regarding shipment KCS-10377 under booking ONEYJEA8834977, which sails from Jebel Ali on Thursday 29 October, we still need the commercial invoice and the packing list for the export declaration. Could you please send them over?\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 825,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:56.980Z"
+}
