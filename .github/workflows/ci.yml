@@ -62,6 +62,21 @@ jobs:
       - name: Install
         run: pnpm install --frozen-lockfile
 
+      # Turbo replays lint, typecheck, unit tests and builds of packages whose inputs did not change.
+      - name: Restore the Turbo cache
+        uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-
+
+      - name: Restore the Next.js build cache
+        uses: actions/cache@v6
+        with:
+          path: apps/web/.next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
       - name: Format check
         run: pnpm format:check
 
@@ -98,8 +113,24 @@ jobs:
             fi
           done
 
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore the Playwright browser
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-shell
+
       - name: Install Playwright browser
-        run: pnpm --filter @marsa/web exec playwright install --with-deps chromium
+        # The headless shell is all the suites use. The runner image already has Chrome's system libraries,
+        # so the slow apt step (--with-deps) only runs if the browser cannot start without it.
+        working-directory: apps/web
+        run: |
+          pnpm exec playwright install --only-shell chromium
+          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" \
+            || pnpm exec playwright install-deps chromium
 
       - name: End-to-end tests (desktop 1440 and mobile 390)
         run: pnpm e2e
