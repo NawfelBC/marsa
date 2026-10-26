@@ -27,6 +27,7 @@ import {
   jobEvents,
   mailboxes,
   memoryItems,
+  evalRuns,
   messages,
   notifications,
   organizations,
@@ -209,6 +210,38 @@ type Case = () => Promise<void>;
 
 const CASES: Record<string, Record<string, Case>> = {
   tenantsRepo: {
+    setCrewMode: async () => {
+      const summary = 'B paused its Operations Coordinator';
+      expect(
+        await repos.tenantsRepo.setCrewMode(b.scope, {
+          roleKey: 'operations_coordinator',
+          mode: 'off',
+          summary,
+          now: new Date(),
+        }),
+      ).not.toBeNull();
+      expect(await repos.tenantsRepo.crewMode(a.scope, 'operations_coordinator')).toBe('normal');
+      await repos.tenantsRepo.setCrewMode(b.scope, {
+        roleKey: 'operations_coordinator',
+        mode: 'normal',
+        summary,
+        now: new Date(),
+      });
+    },
+    goldenTestPassed: async () => {
+      await unwrap(db)
+        .insert(evalRuns)
+        .values({
+          tenantId: a.id,
+          suite: 'brief.write',
+          provider: 'fake',
+          finishedAt: new Date(),
+          summary: { thresholdsPassed: true },
+        });
+      const args = { suites: ['brief.write'], since: new Date(Date.now() - 60_000) };
+      expect(await repos.tenantsRepo.goldenTestPassed(b.scope, args)).toBe(false);
+      expect(await repos.tenantsRepo.goldenTestPassed(a.scope, args)).toBe(true);
+    },
     switchDemoPackage: async () => {
       const before = (await repos.tenantsRepo.getTenant(a.scope)).package;
       // B switches its own tenant only (and B is not a demo tenant: nothing changes at all).
@@ -569,6 +602,39 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   memoryRepo: {
+    rulesOf: async () => {
+      const id = await aConfirmedRule();
+      expect((await repos.memoryRepo.rulesOf(b.scope, 'pricing_officer')).some((r) => r.id === id)).toBe(
+        false,
+      );
+      expect((await repos.memoryRepo.rulesOf(a.scope, 'pricing_officer')).some((r) => r.id === id)).toBe(
+        true,
+      );
+    },
+    exampleCount: async () => {
+      await unwrap(db).insert(memoryItems).values({
+        tenantId: a.id,
+        crewRoleKey: 'chief_of_staff',
+        promptKey: 'brief.write',
+        kind: 'example',
+        title: 'A example',
+      });
+      expect(await repos.memoryRepo.exampleCount(b.scope, 'chief_of_staff')).toBe(0);
+      expect(await repos.memoryRepo.exampleCount(a.scope, 'chief_of_staff')).toBeGreaterThan(0);
+    },
+    setRuleActive: async () => {
+      const id = await aConfirmedRule();
+      expect(
+        await repos.memoryRepo.setRuleActive(b.scope, { id, active: false, now: new Date() }),
+      ).toBeNull();
+      expect((await repos.memoryRepo.getMemoryItem(a.scope, id))?.active).toBe(true);
+    },
+    codeRulesFor: async () => {
+      const id = await aConfirmedRule();
+      const args = { crewRoleKey: 'pricing_officer' as const, organizationId: null };
+      expect((await repos.memoryRepo.codeRulesFor(b.scope, args)).some((r) => r.id === id)).toBe(false);
+      expect((await repos.memoryRepo.codeRulesFor(a.scope, args)).some((r) => r.id === id)).toBe(true);
+    },
     memoryForPrompt: async () => {
       const args = {
         promptKey: 'message.classify',
@@ -3510,6 +3576,17 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   approvalsRepo: {
+    replacePendingDraft: async () => {
+      expect(
+        await repos.approvalsRepo.replacePendingDraft(b.scope, {
+          id: aApprovalId,
+          payload: { b: true },
+          evidence: {},
+          now: new Date(),
+        }),
+      ).toBe(false);
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.payload).toEqual({});
+    },
     pendingQueue: async () => {
       expect((await repos.approvalsRepo.pendingQueue(b.scope)).some((p) => p.id === aApprovalId)).toBe(false);
       expect((await repos.approvalsRepo.pendingQueue(a.scope)).map((p) => p.title)).toContain('A only');
@@ -4009,6 +4086,25 @@ async function aProposal() {
       title: 'A proposal',
       instruction: 'A proposal',
       active: false,
+    })
+    .returning({ id: memoryItems.id });
+  return row!.id;
+}
+
+/** A confirmed Pricing Officer rule of A's that code applies (cheapest first, for everyone). */
+async function aConfirmedRule() {
+  const [row] = await unwrap(db)
+    .insert(memoryItems)
+    .values({
+      tenantId: a.id,
+      crewRoleKey: 'pricing_officer',
+      promptKey: 'quote.draft_reply',
+      kind: 'rule',
+      title: 'A rule',
+      instruction: 'Put the cheapest option first',
+      action: { optionOrder: 'cheapest_first' },
+      active: true,
+      confirmedAt: new Date(),
     })
     .returning({ id: memoryItems.id });
   return row!.id;

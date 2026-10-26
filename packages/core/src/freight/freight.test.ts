@@ -18,6 +18,7 @@ import {
   marginFloor,
   marginRuleFor,
   markupPercent,
+  presentOptions,
   quoteChecks,
   quoteValidUntil,
   type LocalCharge,
@@ -943,5 +944,16 @@ describe('can you do better (02 §3.6 edge case 11)', () => {
   it('nothing to offer when the option is already at the floor', () => {
     expect(reviseToFloor(option, 14, 1)).toBeNull();
     expect(reviseToFloor(option, 20, 1)).toBeNull();
+  });
+});
+
+describe('a customer option order applied by code', () => {
+  const a = { id: 'A', totalMinor: 669_200, transitDays: 1 };
+  const b = { id: 'B', totalMinor: 581_600, transitDays: 2 };
+  const c = { id: 'C', totalMinor: 581_600, transitDays: null };
+  it('moves the options and keeps their letters', () => {
+    expect(presentOptions([a, b], 'cheapest_first').map((o) => o.id)).toEqual(['B', 'A']);
+    expect(presentOptions([b, a], 'fastest_first').map((o) => o.id)).toEqual(['A', 'B']);
+    expect(presentOptions([c, b, a], 'fastest_first').map((o) => o.id)).toEqual(['A', 'B', 'C']);
   });
 });

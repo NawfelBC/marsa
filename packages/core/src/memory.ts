@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { payloadDiff } from './approval-kinds';
 
 // What the crew learns (02 §4.1, D20): the nightly job finds groups of similar corrections (same crew
@@ -93,4 +94,45 @@ export function ruleAllowed(instruction: string): boolean {
     MONEY_ACTION.test(instruction) &&
     (MONEY_THING.test(instruction) || (!aboutTime && /\d/.test(instruction)))
   );
+}
+
+/**
+ * A rule applied by code rather than worded into a prompt (02 §4.1): the order of a customer's quote
+ * options and the currency they are quoted in. Never a price, a charge or a margin (D3).
+ */
+export const codeRuleAction = z.strictObject({
+  optionOrder: z.enum(['cheapest_first', 'fastest_first']).optional(),
+  quoteCurrency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
+});
+export type CodeRuleAction = z.infer<typeof codeRuleAction>;
+
+const CURRENCY = /\b(AED|USD|EUR|GBP|SAR|QAR|OMR|KWD|BHD|CNY|INR)\b/;
+
+/**
+ * The action a confirmed rule's sentence names, when code can apply it: "cheapest option first",
+ * "fastest first", "quote … in USD". Anything else stays a worded rule (null).
+ */
+export function actionFromInstruction(instruction: string): CodeRuleAction | null {
+  const text = instruction.toLowerCase();
+  const action: CodeRuleAction = {};
+  if (/\b(cheapest|lowest[- ]priced?)\b.*\bfirst\b/.test(text)) action.optionOrder = 'cheapest_first';
+  else if (/\b(fastest|quickest)\b.*\bfirst\b/.test(text)) action.optionOrder = 'fastest_first';
+  const currency = /\bquotes?\b.*\bin\b/i.test(instruction) ? CURRENCY.exec(instruction)?.[1] : undefined;
+  if (currency) action.quoteCurrency = currency;
+  return action.optionOrder || action.quoteCurrency ? action : null;
+}
+
+/** What a customer's confirmed code rules say together, the first (newest) rule winning per field. */
+export function quotePreferences(actions: unknown[]): CodeRuleAction {
+  const out: CodeRuleAction = {};
+  for (const raw of actions) {
+    const parsed = codeRuleAction.safeParse(raw);
+    if (!parsed.success) continue;
+    if (!out.optionOrder && parsed.data.optionOrder) out.optionOrder = parsed.data.optionOrder;
+    if (!out.quoteCurrency && parsed.data.quoteCurrency) out.quoteCurrency = parsed.data.quoteCurrency;
+  }
+  return out;
 }

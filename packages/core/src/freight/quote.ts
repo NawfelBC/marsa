@@ -427,6 +427,19 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
   });
 }
 
+/**
+ * A customer's option order (a rule applied by code, 02 §4.1): the options move, their letters stay, so
+ * "Option B · via Doha" is still Option B when it is listed first.
+ */
+export function presentOptions<T extends Pick<QuoteOption, 'totalMinor' | 'transitDays'>>(
+  options: T[],
+  order: OptionOrder,
+): T[] {
+  const byPrice = (a: T, b: T) => a.totalMinor - b.totalMinor;
+  const bySpeed = (a: T, b: T) => (a.transitDays ?? 99) - (b.transitDays ?? 99) || byPrice(a, b);
+  return [...options].sort(order === 'cheapest_first' ? byPrice : bySpeed);
+}
+
 /** Valid until the earlier of today + validity days and the earliest rate's end (02 §3.6 step 11). */
 export function quoteValidUntil(
   today: string,

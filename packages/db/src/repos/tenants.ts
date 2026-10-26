@@ -9,10 +9,10 @@ import {
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
 import type { CrewRoleKey, Package } from '@marsa/core/crew';
 import type { CrewMode, MailboxPurpose } from '@marsa/core/enums';
-import { and, asc, desc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import { withAudit, writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
-import { auditLog, connections, mailboxes, tenantCrew, tenants, users } from '../schema';
+import { auditLog, connections, evalRuns, mailboxes, tenantCrew, tenants, users } from '../schema';
 
 export type Tenant = typeof tenants.$inferSelect;
 
@@ -229,6 +229,71 @@ export async function crewMode(scope: TenantDb, roleKey: CrewRoleKey): Promise<C
     .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.roleKey, roleKey)))
     .limit(1);
   return row && row.enabled ? row.mode : null;
+}
+
+/**
+ * A hired crew member's mode changes (D9: who may is decided by `canSwitchMode`), audited with the person
+ * and both modes. Returns the mode before, or null when the crew member is not hired.
+ */
+export async function setCrewMode(
+  scope: TenantDb,
+  input: { roleKey: CrewRoleKey; mode: CrewMode; summary: string; now: Date },
+): Promise<CrewMode | null> {
+  return inTransaction(scope, async (tx) => {
+    const [before] = await unwrap(tx)
+      .select({ mode: tenantCrew.mode })
+      .from(tenantCrew)
+      .where(
+        tenantWhere(
+          tx,
+          tenantCrew.tenantId,
+          eq(tenantCrew.roleKey, input.roleKey),
+          eq(tenantCrew.enabled, true),
+        ),
+      )
+      .for('update')
+      .limit(1);
+    if (!before) return null;
+    await unwrap(tx)
+      .update(tenantCrew)
+      .set({ mode: input.mode, updatedAt: input.now })
+      .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, input.roleKey)));
+    await writeAudit(tx, {
+      action: 'crew.mode_changed',
+      summary: input.summary,
+      subjectType: 'crew',
+      details: { roleKey: input.roleKey, from: before.mode, to: input.mode },
+    });
+    return before.mode;
+  });
+}
+
+/**
+ * The company's golden test (D9, 06 §14): every suite named ran for this tenant since `since` and the
+ * latest run of each passed its thresholds.
+ */
+export async function goldenTestPassed(
+  scope: TenantDb,
+  input: { suites: readonly string[]; since: Date },
+): Promise<boolean> {
+  if (input.suites.length === 0) return false;
+  const rows = await unwrap(scope)
+    .selectDistinctOn([evalRuns.suite], {
+      suite: evalRuns.suite,
+      passed: sql<boolean>`coalesce((${evalRuns.summary} ->> 'thresholdsPassed')::boolean, false)`,
+    })
+    .from(evalRuns)
+    .where(
+      tenantWhere(
+        scope,
+        evalRuns.tenantId,
+        inArray(evalRuns.suite, [...input.suites]),
+        isNotNull(evalRuns.finishedAt),
+        gte(evalRuns.finishedAt, input.since),
+      ),
+    )
+    .orderBy(evalRuns.suite, desc(evalRuns.finishedAt));
+  return rows.length === input.suites.length && rows.every((r) => r.passed);
 }
 
 /** A crew member's role-specific settings (`tenant_crew.settings`), or {} when it is not hired. */

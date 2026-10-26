@@ -722,6 +722,35 @@ export async function cancelApproval(scope: TenantDb, id: string, note: string, 
   });
 }
 
+/**
+ * The crew drafts a pending approval again (a rule confirmed after it was drafted): payload and evidence
+ * replaced, only while nobody has decided or edited it, so a person's words are never overwritten.
+ */
+export async function replacePendingDraft(
+  scope: TenantDb,
+  input: { id: string; payload: Record<string, unknown>; evidence: Record<string, unknown>; now: Date },
+): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(approvals)
+    .set({
+      payload: input.payload,
+      originalPayload: input.payload,
+      evidence: input.evidence,
+      updatedAt: input.now,
+    })
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.id, input.id),
+        eq(approvals.status, 'pending'),
+        sql`${approvals.payload} = ${approvals.originalPayload}`,
+      ),
+    )
+    .returning({ id: approvals.id });
+  return rows.length > 0;
+}
+
 // ---------- Execution (the approval executor job, 04 §5) ----------
 
 /**

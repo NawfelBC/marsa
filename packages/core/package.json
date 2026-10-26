@@ -10,6 +10,7 @@
     "./format": "./src/format/index.ts",
     "./trace": "./src/trace.ts",
     "./crew": "./src/crew.ts",
+    "./crew-modes": "./src/crew-modes.ts",
     "./copy": "./src/copy.ts",
     "./clock": "./src/clock.ts",
     "./result": "./src/result.ts",
