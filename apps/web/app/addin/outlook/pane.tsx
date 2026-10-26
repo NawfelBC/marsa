@@ -351,6 +351,15 @@ export function Pane() {
             ))}
           </>
         ) : null}
+        {!quote && panel!.checks.length ? (
+          <div className="m-stack" style={{ gap: 8 }}>
+            {panel!.checks.map((c) => (
+              <CheckLine key={c.message} status={c.result}>
+                {c.message}
+              </CheckLine>
+            ))}
+          </div>
+        ) : null}
         {!quote && !panel!.shipment && panel!.documents.length === 0 ? (
           <EmptyState>Marsa read this email; there is nothing to decide here.</EmptyState>
         ) : null}
