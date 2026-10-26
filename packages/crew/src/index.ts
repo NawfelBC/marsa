@@ -57,3 +57,6 @@ export {
 } from './procurement-officer/request-rates';
 export { parseRateReply, rateRequestRefOf, type ParseReplyOutcome } from './procurement-officer/parse-reply';
 export { chaseSlowPartners, noRepliesClosed, noRepliesYet } from './procurement-officer/deadlines';
+export { draftFollowups, longDay, sentWords, type SalesDeps } from './sales-coordinator/followups';
+export { handleQuoteReply, quoteNumbersIn, type QuoteReplyOutcome } from './sales-coordinator/replies';
+export { reviewCheckin, scanQuietCustomers, type ReviewCheckinResult } from './sales-coordinator/dormant';

@@ -27,6 +27,7 @@ import {
   inboxRepo,
   organizationsRepo,
   rateRequestsRepo,
+  salesRepo,
   tenantsRepo,
   writeAudit,
   type TenantDb,
@@ -34,6 +35,7 @@ import {
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { rateRequestRefOf } from '../procurement-officer/parse-reply';
+import { quoteNumbersIn } from '../sales-coordinator/replies';
 import { proposeApproval } from '../shared/propose';
 import { coordinatorSettings, isIgnoredSender } from './settings';
 
@@ -61,6 +63,7 @@ export interface CoordinatorDeps {
 export type Downstream =
   | { job: 'document.extract'; payload: { messageId: string; fileId: string } }
   | { job: 'quote.price'; payload: { messageId: string } }
+  | { job: 'quotes.reply_received'; payload: { messageId: string } }
   | { job: 'rates.parse_reply'; payload: { messageId: string } };
 
 export type ProcessOutcome =
@@ -315,7 +318,18 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
     approvalId = proposed.id;
   }
 
-  const downstream = followUps(m.id, classification, m.attachments);
+  // A customer answering a quote we sent (its thread, or its number) goes to the Sales Coordinator, never
+  // back to pricing as a new request (02 §3.8 replies).
+  const answersQuote =
+    sender.organizationId !== null &&
+    classification !== 'rate_reply' &&
+    classification !== 'supplier_invoice' &&
+    (await salesRepo.quoteForReply(scope, {
+      threadId: m.threadId,
+      organizationId: sender.organizationId,
+      numbers: quoteNumbersIn(`${m.subject ?? ''}\n${m.bodyText ?? ''}`),
+    })) !== null;
+  const downstream = followUps(m.id, classification, m.attachments, answersQuote);
   const linkedRef = link ? (await approvalContextRepo.shipmentRefs(scope, [link.shipmentId]))[0]?.ref : null;
   await writeAudit(scope, {
     action: 'message.processed',
@@ -457,6 +471,7 @@ export function followUps(
   messageId: string,
   classification: MessageClassification,
   attachments: Array<{ id: string; filename: string; mimeType: string; sizeBytes: number }>,
+  answersQuote = false,
 ): Downstream[] {
   // Every file is identified first, a supplier invoice's too: the invoice goes on to the Accounts Payable
   // Officer (document.extract queues invoice.process for it) and a POD or B/L sent with it still reaches
@@ -472,7 +487,8 @@ export function followUps(
         }),
     )
     .map((a) => ({ job: 'document.extract' as const, payload: { messageId, fileId: a.id } }));
-  if (classification === 'quote_request') out.push({ job: 'quote.price', payload: { messageId } });
+  if (answersQuote) out.push({ job: 'quotes.reply_received', payload: { messageId } });
+  else if (classification === 'quote_request') out.push({ job: 'quote.price', payload: { messageId } });
   if (classification === 'rate_reply') out.push({ job: 'rates.parse_reply', payload: { messageId } });
   return out;
 }

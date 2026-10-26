@@ -54,6 +54,14 @@ import {
   ratesReplyJob,
   ratesRequestJob,
 } from './jobs/rates';
+import {
+  DORMANT_SCAN_JOB,
+  dormantScanJob,
+  FOLLOWUP_SCAN_JOB,
+  followupScanJob,
+  QUOTE_REPLY_JOB,
+  quoteReplyJob,
+} from './jobs/sales';
 import { BRIEF_JOB, briefJob, OWNER_REPLY_JOB, ownerReplyJob } from './jobs/brief';
 
 export interface WorkerOptions {
@@ -308,6 +316,24 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[RATES_DEADLINE_JOB].retryLimit, recordSuccess: false },
           ratesDeadlineJob(invoices),
+        );
+        handlers[FOLLOWUP_SCAN_JOB] = wrapHandler(
+          FOLLOWUP_SCAN_JOB,
+          { log, system },
+          { retryLimit: JOBS[FOLLOWUP_SCAN_JOB].retryLimit, recordSuccess: false },
+          followupScanJob(invoices),
+        );
+        handlers[QUOTE_REPLY_JOB] = wrapHandler(
+          QUOTE_REPLY_JOB,
+          { log, system },
+          { retryLimit: JOBS[QUOTE_REPLY_JOB].retryLimit },
+          quoteReplyJob(invoices),
+        );
+        handlers[DORMANT_SCAN_JOB] = wrapHandler(
+          DORMANT_SCAN_JOB,
+          { log, system },
+          { retryLimit: JOBS[DORMANT_SCAN_JOB].retryLimit, recordSuccess: false },
+          dormantScanJob(invoices),
         );
         handlers[REPORTS_JOB] = wrapHandler(
           REPORTS_JOB,

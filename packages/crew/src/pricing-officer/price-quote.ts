@@ -653,7 +653,7 @@ async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, pr
 }
 
 /** The approval's sign-off: the sales lead named in the settings, else the company (memory rules may say whom). */
-async function signatureOf(scope: TenantDb, rules: Rules, company: string): Promise<string> {
+export async function signatureOf(scope: TenantDb, rules: Rules, company: string): Promise<string> {
   const id = rules.escalation.salesUserId ?? rules.escalation.operationsUserId;
   const user = id ? (await usersRepo.listUsers(scope)).find((u) => u.id === id) : null;
   return user ? `${user.name}\n${company}` : company;

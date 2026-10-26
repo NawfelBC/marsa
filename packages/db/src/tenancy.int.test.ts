@@ -2030,6 +2030,191 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  salesRepo: {
+    followupCandidates: async () => {
+      const number = `QS-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'sent', sentAt: new Date() });
+      expect((await repos.salesRepo.followupCandidates(b.scope)).map((q) => q.number)).not.toContain(number);
+      expect((await repos.salesRepo.followupCandidates(a.scope)).map((q) => q.number)).toContain(number);
+    },
+    expireSentQuotes: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `QE-${crypto.randomUUID().slice(0, 6)}`,
+          status: 'sent',
+          validUntil: '2020-01-01',
+        })
+        .returning({ id: quotes.id });
+      await repos.salesRepo.expireSentQuotes(b.scope, '2030-01-01', new Date());
+      const [row] = await unwrap(db)
+        .select({ status: quotes.status })
+        .from(quotes)
+        .where(eq(quotes.id, q!.id));
+      expect(row!.status).toBe('sent');
+    },
+    quoteForReply: async () => {
+      const number = `QR-${crypto.randomUUID().slice(0, 6)}`;
+      await unwrap(db).insert(quotes).values({ tenantId: a.id, number, status: 'sent' });
+      expect(
+        await repos.salesRepo.quoteForReply(b.scope, {
+          threadId: null,
+          organizationId: null,
+          numbers: [number],
+        }),
+      ).toBeNull();
+      expect(
+        (
+          await repos.salesRepo.quoteForReply(a.scope, {
+            threadId: null,
+            organizationId: null,
+            numbers: [number],
+          })
+        )?.number,
+      ).toBe(number);
+    },
+    setSuggestedOutcome: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QG-${crypto.randomUUID().slice(0, 6)}`, status: 'sent' })
+        .returning({ id: quotes.id });
+      await repos.salesRepo.setSuggestedOutcome(
+        b.scope,
+        q!.id,
+        {
+          outcome: 'won',
+          optionIndex: 0,
+          reason: null,
+          quote: null,
+          messageId: crypto.randomUUID(),
+          at: new Date().toISOString(),
+        },
+        new Date(),
+      );
+      const [row] = await unwrap(db)
+        .select({ s: quotes.suggestedOutcome })
+        .from(quotes)
+        .where(eq(quotes.id, q!.id));
+      expect(row!.s).toBeNull();
+    },
+    snoozeFollowups: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QZ-${crypto.randomUUID().slice(0, 6)}`, status: 'sent' })
+        .returning({ id: quotes.id });
+      await repos.salesRepo.snoozeFollowups(b.scope, q!.id, new Date(Date.now() + 86_400_000), new Date());
+      const [row] = await unwrap(db)
+        .select({ s: quotes.followupSnoozedUntil })
+        .from(quotes)
+        .where(eq(quotes.id, q!.id));
+      expect(row!.s).toBeNull();
+    },
+    cancelPendingFollowups: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QF-${crypto.randomUUID().slice(0, 6)}`, status: 'sent' })
+        .returning({ id: quotes.id });
+      expect(await repos.salesRepo.cancelPendingFollowups(b.scope, q!.id, 'x', new Date())).toBe(0);
+    },
+    customerShipments: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({
+          tenantId: a.id,
+          name: 'A shipper customer',
+          nameNormalized: 'a shipper customer',
+          kind: 'customer',
+        })
+        .returning({ id: organizations.id });
+      await unwrap(db)
+        .insert(shipments)
+        .values({
+          tenantId: a.id,
+          ref: `TA-${crypto.randomUUID().slice(0, 6)}`,
+          mode: 'air',
+          direction: 'export',
+          customerId: org!.id,
+          bookedAt: new Date(),
+        });
+      const since = new Date(Date.now() - 86_400_000);
+      expect(
+        (await repos.salesRepo.customerShipments(b.scope, since)).some((x) => x.organizationId === org!.id),
+      ).toBe(false);
+      expect(
+        (await repos.salesRepo.customerShipments(a.scope, since)).some((x) => x.organizationId === org!.id),
+      ).toBe(true);
+    },
+    latestCheckins: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A quiet one', nameNormalized: 'a quiet one', kind: 'customer' })
+        .returning({ id: organizations.id });
+      await repos.salesRepo.createCheckin(a.scope, checkinInput(org!.id));
+      expect((await repos.salesRepo.latestCheckins(b.scope)).has(org!.id)).toBe(false);
+      expect((await repos.salesRepo.latestCheckins(a.scope)).has(org!.id)).toBe(true);
+    },
+    createCheckin: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A quiet two', nameNormalized: 'a quiet two', kind: 'customer' })
+        .returning({ id: organizations.id });
+      // B cannot suggest a check-in for A's customer.
+      expect(await dbErrorText(repos.salesRepo.createCheckin(b.scope, checkinInput(org!.id)))).toMatch(
+        /foreign key/,
+      );
+    },
+    openCheckins: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A quiet three', nameNormalized: 'a quiet three', kind: 'customer' })
+        .returning({ id: organizations.id });
+      await repos.salesRepo.createCheckin(a.scope, checkinInput(org!.id));
+      expect((await repos.salesRepo.openCheckins(b.scope)).some((c) => c.organizationId === org!.id)).toBe(
+        false,
+      );
+      expect((await repos.salesRepo.openCheckins(a.scope)).some((c) => c.organizationId === org!.id)).toBe(
+        true,
+      );
+    },
+    getCheckin: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A quiet four', nameNormalized: 'a quiet four', kind: 'customer' })
+        .returning({ id: organizations.id });
+      const id = await repos.salesRepo.createCheckin(a.scope, checkinInput(org!.id));
+      expect(await repos.salesRepo.getCheckin(b.scope, id!)).toBeNull();
+      expect((await repos.salesRepo.getCheckin(a.scope, id!))?.organizationId).toBe(org!.id);
+    },
+    closeCheckin: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A quiet five', nameNormalized: 'a quiet five', kind: 'customer' })
+        .returning({ id: organizations.id });
+      const id = await repos.salesRepo.createCheckin(a.scope, checkinInput(org!.id));
+      expect(await repos.salesRepo.closeCheckin(b.scope, id!, { status: 'dismissed', now: new Date() })).toBe(
+        false,
+      );
+      expect((await repos.salesRepo.getCheckin(a.scope, id!))?.status).toBe('suggested');
+    },
+    followupsDrafted: async () => {
+      const since = new Date(Date.now() - 60_000);
+      await unwrap(db).insert(approvals).values({
+        tenantId: a.id,
+        crewRoleKey: 'sales_coordinator',
+        kind: 'send_followup',
+        title: 'A follow-up',
+        status: 'rejected',
+        payload: {},
+        originalPayload: {},
+        idempotencyKey: crypto.randomUUID(),
+        traceId: newTraceId(),
+      });
+      const before = await repos.salesRepo.followupsDrafted(b.scope, since);
+      expect(await repos.salesRepo.followupsDrafted(a.scope, since)).toBeGreaterThan(0);
+      expect(before).toBe(0);
+    },
+  },
   pricingRepo: {
     ratesForLane: async () => {
       const [sheet] = await unwrap(db)
@@ -2771,6 +2956,7 @@ const TENANT_SCOPED = [
   'chasesRepo',
   'pricingRepo',
   'pipelineRepo',
+  'salesRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
@@ -2792,6 +2978,20 @@ const TENANT_SCOPED = [
   'notificationsRepo',
   'auditRepo',
 ] as const;
+
+function checkinInput(organizationId: string) {
+  return {
+    organizationId,
+    perMonth: 6,
+    usually: '6 containers / month',
+    usualLane: null,
+    lastShipmentAt: new Date(Date.now() - 58 * 86_400_000),
+    daysSinceLast: 58,
+    lostVolume: 'high' as const,
+    draft: { subject: 'Checking in', body: 'Hello', language: 'en' as const, to: null },
+    now: new Date(),
+  };
+}
 
 describe('tenant isolation', () => {
   it('covers every exported tenant-scoped repository function', () => {

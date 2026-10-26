@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "6fd707a4665488f25d88b38e3bb6a17da26131af76cdeb94248a37745172611c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Saeed\",\"language\":\"en\",\"name\":\"Al Fajr Building Materials\"},\"followupNumber\":1,\"history\":{\"lastShipment\":\"58 days ago\",\"usualLane\":\"Jebel Ali → Dar es Salaam\",\"usually\":\"6 containers / month\"},\"kind\":\"dormant_checkin\",\"quote\":null,\"signature\":\"Khalee",
+  "response": {
+    "data": {
+      "subject": "Checking in from Khaleej Cargo Services",
+      "body": "Dear Mr. Saeed,\n\nIt has been a while since your last shipment 58 days ago, and we wanted to check in. Usually, you ship 6 containers / month on the Jebel Ali → Dar es Salaam lane. Is there anything coming up you can help with?\n\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Checking in from Khaleej Cargo Services\",\n  \"body\": \"Dear Mr. Saeed,\\n\\nIt has been a while since your last shipment 58 days ago, and we wanted to check in. Usually, you ship 6 containers / month on the Jebel Ali → Dar es Salaam lane. Is there anything coming up you can help with?\\n\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 791,
+    "outputTokens": 99
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:38:00.856Z"
+}

@@ -16,5 +16,8 @@ describe('followUps', () => {
   });
   it('a quote request also goes to pricing', () => {
     expect(followUps('m1', 'quote_request', []).map((d) => d.job)).toEqual(['quote.price']);
+    // A customer answering a sent quote ("please go ahead") is never priced as a new request.
+    expect(followUps('m1', 'quote_request', [], true).map((d) => d.job)).toEqual(['quotes.reply_received']);
+    expect(followUps('m1', 'customer_query', [], true).map((d) => d.job)).toEqual(['quotes.reply_received']);
   });
 });
