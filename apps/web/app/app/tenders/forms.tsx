@@ -130,6 +130,8 @@ export interface ReviewSheet {
   headerRow: number;
   headers: string[];
   preview: string[][];
+  /** The first rows of the sheet: choosing another header row redraws the grid from them. */
+  top: string[][];
   rows: number;
   mapping: TenderMapping | null;
   confidence: Record<string, number>;
@@ -184,6 +186,10 @@ export function MappingReview({
       <input type="hidden" name="payload" value={payload} />
       {sheets.map((s, i) => {
         const choice = choices[i]!;
+        const headers = s.top[choice.headerRow] ?? s.headers;
+        const preview = s.top.length ? s.top.slice(choice.headerRow + 1, choice.headerRow + 11) : s.preview;
+        const width = Math.max(headers.length, ...preview.map((r) => r.length));
+        const columns = Array.from({ length: width }, (_, c) => headers[c] ?? '');
         return (
           <section key={s.name} aria-label={`Sheet ${s.name}`} className="m-stack" style={{ gap: 10 }}>
             <div className="m-cluster" style={{ gap: 12, justifyContent: 'space-between' }}>
@@ -194,10 +200,21 @@ export function MappingReview({
                   onChange={(e) => set(i, { include: e.target.checked })}
                 />
                 <strong>{s.name}</strong>
-                <span className="m-meta">
-                  {s.rows} rows · header on row {s.headerRow + 1}
-                </span>
+                <span className="m-meta">{s.rows} rows</span>
               </label>
+              {s.top.length > 1 ? (
+                <Label label="Header row" hideLabel>
+                  <Select
+                    aria-label={`Header row of ${s.name}`}
+                    value={String(choice.headerRow)}
+                    onChange={(e) => set(i, { headerRow: Number(e.target.value) })}
+                    options={s.top.map((row, r) => ({
+                      value: String(r),
+                      label: `Header on row ${r + 1}: ${row.filter(Boolean).slice(0, 3).join(', ').slice(0, 40)}`,
+                    }))}
+                  />
+                </Label>
+              ) : null}
               {Object.values(choice.fields).includes('mode') ? null : (
                 <Label label="Mode of this sheet" hideLabel>
                   <Select
@@ -216,7 +233,7 @@ export function MappingReview({
                 <caption className="m-sr">Columns of {s.name} and the first rows</caption>
                 <thead>
                   <tr>
-                    {s.headers.map((h, c) => {
+                    {columns.map((h, c) => {
                       const confidence = s.confidence[String(c)];
                       return (
                         <th key={c} scope="col" style={{ verticalAlign: 'top' }}>
@@ -240,9 +257,9 @@ export function MappingReview({
                   </tr>
                 </thead>
                 <tbody>
-                  {s.preview.map((row, r) => (
+                  {preview.map((row, r) => (
                     <tr key={r}>
-                      {s.headers.map((_h, c) => (
+                      {columns.map((_h, c) => (
                         <td key={c}>{row[c] ?? ''}</td>
                       ))}
                     </tr>

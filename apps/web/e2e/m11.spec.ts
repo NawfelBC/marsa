@@ -249,6 +249,13 @@ async function tenderCompany() {
           headers,
           rows: 154,
           preview: [['L001', 'Shanghai', 'China', 'Jebel Ali', "40'HC", '']],
+          top: [
+            ['Al Fajr Building Materials - Annual Sea Freight Tender 2027'],
+            ['Please quote all-in ocean freight per container.'],
+            ['Return by 15 November 2026'],
+            headers,
+            ['L001', 'Shanghai', 'China', 'Jebel Ali', "40'HC", ''],
+          ],
         },
       ],
       suggestions: [
@@ -391,6 +398,12 @@ test.describe('Tender Analyst (M11)', () => {
         m.getByRole('combobox', { name: 'Column Your rate USD of Sea Freight 2027 is' }),
       ).toHaveValue('price');
       await expect(m).toContainText('Suggested · 97% sure');
+      const headerRow = m.getByRole('combobox', { name: 'Header row of Sea Freight 2027' });
+      await expect(headerRow).toHaveValue('3');
+      // Another header row redraws the grid from that row; back to the right one before pricing.
+      await headerRow.selectOption('0');
+      await expect(m.getByRole('columnheader').first()).toContainText('Al Fajr Building Materials');
+      await headerRow.selectOption('3');
       await noSideScroll(page);
       await axe(page);
       await m.getByRole('button', { name: 'Price the lanes' }).click();

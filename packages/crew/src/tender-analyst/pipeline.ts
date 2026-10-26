@@ -169,6 +169,7 @@ export async function parseTender(deps: TenderDeps, tenderId: string): Promise<P
       rows: sheet.rows.length,
       // The first ten rows under the header, cut short: the review step's preview.
       preview: sheet.rows.slice(headerRow + 1, headerRow + 11).map((r) => r.map((c) => c.slice(0, 40))),
+      top: sheet.rows.slice(0, 25).map((r) => r.map((c) => c.slice(0, 40))),
     });
     suggestions.push({
       sheet: sheet.name,
@@ -329,7 +330,8 @@ export async function priceTender(deps: TenderDeps, tenderId: string): Promise<P
   for (const [i, d] of drafts.entries()) {
     const originCode = codeOf(d.originText, d.originCountry, d.mode);
     const destinationCode = codeOf(d.destinationText, d.destinationCountry, d.mode);
-    const key = `${d.sheet}|${laneKey(d)}|${d.prices.map((p) => p.column).join(',')}`;
+    const laneCurrency = d.currency && /^[A-Z]{3}$/.test(d.currency) ? d.currency : currency;
+    const key = `${d.sheet}|${laneKey(d)}|${d.prices.map((p) => p.column).join(',')}|${laneCurrency}`;
     const duplicateOf = firstRow.get(key) ?? null;
     if (duplicateOf === null) firstRow.set(key, d.row);
     // Duplicates are priced once and filled in every row (02 §3.12 edge case).
@@ -360,7 +362,8 @@ export async function priceTender(deps: TenderDeps, tenderId: string): Promise<P
         bands: d.prices,
         rates: d.mode ? (byMode.get(d.mode) ?? []) : [],
         today,
-        currency,
+        // A lane may ask for its own currency (a currency column): it is priced in it (02 §3.12).
+        currency: laneCurrency,
         fx: rules.invoices.fx,
         markupPercent: markup,
         roundSellTo: rules.pricing.roundSellTo,
@@ -395,7 +398,7 @@ export async function priceTender(deps: TenderDeps, tenderId: string): Promise<P
       volumeUnit: d.volumeUnit,
       sellPriceMinor: ok ? r.prices[0]!.sellMinor : null,
       costPriceMinor: ok ? r.prices[0]!.costMinor : null,
-      currency: ok ? currency : null,
+      currency: ok ? laneCurrency : null,
       source: ok ? 'rate_sheet' : 'gap',
       rateId: ok ? r.rateId : null,
       gapReason: ok ? null : r.reason,

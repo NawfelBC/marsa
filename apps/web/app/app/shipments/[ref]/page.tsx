@@ -176,10 +176,13 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
         const billing = pendingApprovals.find(
           (a) => a.kind === 'bill_unbilled_cost' && a.payload.chargeCode === details.chargeCode,
         );
+        const currency = String(details.currency ?? tenant.currency);
         const text =
           f.kind === 'unbilled_cost' && typeof details.amountMinor === 'number'
-            ? `${String(details.description ?? 'A cost')}: ${formatMoney(details.amountMinor, String(details.currency ?? tenant.currency))} never billed`
-            : f.message;
+            ? `${String(details.description ?? 'A cost')}: ${formatMoney(details.amountMinor, currency)} never billed`
+            : f.kind === 'invoice_vs_expected_cost' && typeof details.differenceMinor === 'number'
+              ? `${String(details.chargeCode)}: ${formatMoney(details.differenceMinor, currency)} above the quoted cost`
+              : f.message;
         return { id: f.id, text, href: billing ? approvalHref(billing) : null };
       })
     : [];

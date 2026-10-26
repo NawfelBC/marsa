@@ -18,7 +18,15 @@ export interface TenderStrategy {
 
 export interface TenderMappingState {
   /** The sheets read from the file, with their headers (for the review step's dropdowns). */
-  sheets: Array<{ name: string; headerRow: number; headers: string[]; rows: number; preview?: string[][] }>;
+  sheets: Array<{
+    name: string;
+    headerRow: number;
+    headers: string[];
+    rows: number;
+    preview?: string[][];
+    /** The first 25 rows, so a person can choose another header row. */
+    top?: string[][];
+  }>;
   /** The AI's suggestion per sheet, with a confidence per column. */
   suggestions: Array<{ sheet: string; confidence: Record<string, number>; notes: string | null }>;
   /** What will be priced: suggested first, then as a person confirmed it. */

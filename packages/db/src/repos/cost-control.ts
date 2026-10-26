@@ -1,5 +1,5 @@
 import type { MoneyReview } from '@marsa/core/cost-control';
-import { and, desc, eq, gte, inArray, isNotNull, notInArray, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, lt, notInArray, or, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
@@ -20,6 +20,13 @@ import {
 
 /** Costs counted: every supplier invoice for the shipment except rejected ones and duplicates. */
 const COUNTED_COSTS = ['rejected', 'duplicate'] as const;
+
+/** The findings a money review writes on a shipment (and replaces when it runs again). */
+const MONEY_CHECKS: Array<'unbilled_cost' | 'margin_floor' | 'invoice_vs_expected_cost'> = [
+  'unbilled_cost',
+  'margin_floor',
+  'invoice_vs_expected_cost',
+];
 
 /**
  * Shipments to look at (02 §3.10 trigger): delivered or closed in the last 30 days, and any shipment
@@ -219,7 +226,7 @@ export async function saveMoneyReview(
           checks.tenantId,
           eq(checks.subjectType, 'shipment'),
           eq(checks.subjectId, input.shipmentId),
-          inArray(checks.kind, ['unbilled_cost', 'margin_floor']),
+          inArray(checks.kind, MONEY_CHECKS),
           eq(checks.status, 'open'),
         ),
       );
@@ -234,6 +241,19 @@ export async function saveMoneyReview(
         severity: 'warn' as const,
         message: `${u.description} is a cost on this shipment and was never billed`,
         details: { ...u, currency: review.currency },
+        createdAt: now,
+      })),
+      // A charge above the quoted cost line (02 §3.10 step 3: "above quote").
+      ...review.aboveQuote.map((q) => ({
+        tenantId: tx.tenantId,
+        kind: 'invoice_vs_expected_cost' as const,
+        subjectType: 'shipment' as const,
+        subjectId: input.shipmentId,
+        field: q.chargeCode,
+        result: 'warn' as const,
+        severity: 'warn' as const,
+        message: `${q.chargeCode} cost more than quoted`,
+        details: { ...q, currency: review.currency },
         createdAt: now,
       })),
       ...(review.belowFloor
@@ -283,7 +303,7 @@ export async function shipmentMoney(scope: TenantDb, shipmentId: string) {
         checks.tenantId,
         eq(checks.subjectType, 'shipment'),
         eq(checks.subjectId, shipmentId),
-        inArray(checks.kind, ['unbilled_cost', 'margin_floor']),
+        inArray(checks.kind, MONEY_CHECKS),
         eq(checks.status, 'open'),
         isNotNull(checks.id),
       ),
@@ -291,8 +311,8 @@ export async function shipmentMoney(scope: TenantDb, shipmentId: string) {
   return { financials: financials ?? null, findings };
 }
 
-/** Billed since a date from unbilled-cost approvals: the report's "AED x unbilled costs recovered". */
-export async function unbilledRecovered(scope: TenantDb, since: Date): Promise<number> {
+/** Billed in a period from unbilled-cost approvals: the report's "AED x unbilled costs recovered". */
+export async function unbilledRecovered(scope: TenantDb, since: Date, until?: Date): Promise<number> {
   const [row] = await unwrap(scope)
     .select({ n: sql<number>`coalesce(sum(${approvals.amountMinor}), 0)::bigint` })
     .from(approvals)
@@ -303,6 +323,7 @@ export async function unbilledRecovered(scope: TenantDb, since: Date): Promise<n
         eq(approvals.kind, 'bill_unbilled_cost'),
         eq(approvals.status, 'executed'),
         gte(approvals.decidedAt, since),
+        until ? lt(approvals.decidedAt, until) : undefined,
       ),
     );
   return Number(row?.n ?? 0);

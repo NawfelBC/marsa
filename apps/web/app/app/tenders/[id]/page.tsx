@@ -170,6 +170,7 @@ export default async function TenderPage({
       headerRow: s.headerRow,
       headers: s.headers,
       preview: s.preview ?? [],
+      top: s.top ?? [],
       rows: s.rows,
       mapping: state?.mappings.find((m) => m.sheet === s.name) ?? null,
       confidence: suggestion?.confidence ?? {},

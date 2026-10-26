@@ -1,8 +1,10 @@
 import 'server-only';
 import { hasAtLeast } from '@marsa/core/roles';
-import { localDateString, addDays, isoWeek } from '@marsa/core/time';
+import { localDateString, addDays, isoWeek, zonedTime } from '@marsa/core/time';
 import { weekStartDate } from '@marsa/core/metrics';
-import { reportsRepo, tenantsRepo } from '@marsa/db';
+import { isRoleInPackage } from '@marsa/core/crew';
+import { formatMoney } from '@marsa/core/format';
+import { costControlRepo, reportsRepo, tenantsRepo } from '@marsa/db';
 import {
   Card,
   Cell,
@@ -242,6 +244,15 @@ export async function ReportPage({
   }
 
   const view = reportView(report, tenant.currency);
+  // The Cost Controller's month (02 §3.10 UI): the unbilled costs billed on after its proposals.
+  const recovered =
+    report.periodKind === 'month' && isRoleInPackage('cost_controller', tenant.package)
+      ? await costControlRepo.unbilledRecovered(
+          scope,
+          zonedTime(report.periodStart, '00:00', tenant.timezone),
+          zonedTime(addDays(report.periodEnd, 1), '00:00', tenant.timezone),
+        )
+      : null;
   const slug = slugOf(report.periodStart);
   const base = `/app/reports/${slug}`;
   const baselineFrom = typeof report.metrics.baselineFrom === 'string' ? report.metrics.baselineFrom : null;
@@ -339,6 +350,14 @@ export async function ReportPage({
               </span>
               <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>in errors caught before payment</span>
             </div>
+            {recovered !== null ? (
+              <div className="m-stat">
+                <span className="m-stat-value" style={{ fontSize: 52 }}>
+                  {formatMoney(recovered, tenant.currency)}
+                </span>
+                <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>unbilled costs recovered</span>
+              </div>
+            ) : null}
           </div>
           <Bars view={view} kind={kind} />
         </Card>
@@ -432,6 +451,13 @@ export async function ReportPage({
           </span>
           <span className="mm-stat-note">before payment</span>
         </div>
+        {recovered !== null ? (
+          <div className="mm-stat">
+            <span className="mm-stat-label">Unbilled costs</span>
+            <span className="mm-stat-value">{formatMoney(recovered, tenant.currency)}</span>
+            <span className="mm-stat-note">recovered</span>
+          </div>
+        ) : null}
       </div>
       {view.table.length ? (
         <MobileSection title="Before and after Marsa">
