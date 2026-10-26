@@ -462,4 +462,28 @@ describe('the Pricing Officer (02 §3.6)', () => {
       'This is the same as our quote Q-0999 of 25 Oct, still valid until 31 Oct.',
     );
   });
+
+  it('two routes in one email: the first is priced, the other becomes its own quote for a person (edge case 7)', async () => {
+    const id = await request(
+      'Air freight DXB to Frankfurt and DXB to Riyadh',
+      'Hi, pls quote air freight DXB to Frankfurt and DXB to Riyadh, 3 pallets 120x80x100 cm, total 420 kg each, spare parts, ready Thursday. Thanks',
+    );
+    const outcome = await priceQuoteRequest(deps(), { messageId: id });
+    const quotes = await quotesRepo.quotesForMessage(scope, id);
+    expect(quotes).toHaveLength(2);
+    const other = await quotesRepo.getQuoteDetail(scope, quotes[1]!.id);
+    expect(other).toMatchObject({
+      status: 'draft',
+      originCode: 'AEDXB',
+      destinationCode: 'SARUH',
+      handedToPersonReason: 'Another route in the same request: DXB → RUH',
+    });
+    if (outcome.kind === 'drafted') {
+      const approval = await approvalsRepo.getApproval(scope, outcome.approvalId);
+      expect(approval!.evidence.otherRoutes).toEqual([`DXB → RUH (${quotes[1]!.number})`]);
+    }
+    // A retried job makes no more quotes.
+    await priceQuoteRequest(deps(), { messageId: id });
+    expect(await quotesRepo.quotesForMessage(scope, id)).toHaveLength(2);
+  });
 });

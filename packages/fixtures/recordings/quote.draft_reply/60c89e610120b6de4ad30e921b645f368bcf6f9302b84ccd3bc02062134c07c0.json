@@ -1,0 +1,69 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "60c89e610120b6de4ad30e921b645f368bcf6f9302b84ccd3bc02062134c07c0",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"name\":\"Al Majid Trading\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[\"Duties and taxes\"],\"keyInclusions\":[\"Air freight\",\"Fuel surcharge\",\"Security surcharg",
+  "response": {
+    "data": {
+      "subject": "Re: Air freight DXB to Frankfurt and DXB to Riyadh",
+      "body": "Dear Mr. Hassan Al Majid,\n\nThank you for your inquiry regarding air freight DXB → Frankfurt and DXB to Riyadh, 3 × 120 × 80 × 100 cm, 1,260 kg, spare parts, ready Thu 29 Oct.\n\nPlease find our options below:\n\nOption A · direct, 1 day\nRouting: direct\nTransit time: 1 day\nPrice: AED 15,768 all-in\nKey inclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nKey exclusions: Duties and taxes\n\nOption B · via Doha, 2 days\nRouting: via Doha\nTransit time: 2 days\nPrice: AED 13,686 all-in\nKey inclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\nKey exclusions: Duties and taxes\n\nThese rates are valid until Sat 31 Oct.\nRates subject to space and final dimensions.\n\nPlease let us know which option you prefer.\n\nBahar Freight Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 1 day", "Option B · via Doha, 2 days"],
+      "notes": "The customer requested quotes for two destinations (DXB to Frankfurt and DXB to Riyadh), but the provided pricing options do not clarify which destination or combination they cover."
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air freight DXB to Frankfurt and DXB to Riyadh\",\n  \"body\": \"Dear Mr. Hassan Al Majid,\\n\\nThank you for your inquiry regarding air freight DXB → Frankfurt and DXB to Riyadh, 3 × 120 × 80 × 100 cm, 1,260 kg, spare parts, ready Thu 29 Oct.\\n\\nPlease find our options below:\\n\\nOption A · direct, 1 day\\nRouting: direct\\nTransit time: 1 day\\nPrice: AED 15,768 all-in\\nKey inclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nKey exclusions: Duties and taxes\\n\\nOption B · via Doha, 2 days\\nRouting: via Doha\\nTransit time: 2 days\\nPrice: AED 13,686 all-in\\nKey inclusions: Air freight, Fuel surcharge, Security surcharge, Origin handling and documents\\nKey exclusions: Duties and taxes\\n\\nThese rates are valid until Sat 31 Oct.\\nRates subject to space and final dimensions.\\n\\nPlease let us know which option you prefer.\\n\\nBahar Freight Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\",\n    \"Option B · via Doha, 2 days\"\n  ],\n  \"notes\": \"The customer requested quotes for two destinations (DXB to Frankfurt and DXB to Riyadh), but the provided pricing options do not clarify which destination or combination they cover.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1113,
+    "outputTokens": 360,
+    "thinkingTokens": 1164
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T15:03:44.564Z",
+  "latencyMs": 13621,
+  "input": {
+    "assumptions": ["Rates subject to space and final dimensions"],
+    "channel": "email",
+    "customer": {
+      "contactName": "Hassan Al Majid",
+      "name": "Al Majid Trading"
+    },
+    "language": "en",
+    "missingInfo": [],
+    "options": [
+      {
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": [
+          "Air freight",
+          "Fuel surcharge",
+          "Security surcharge",
+          "Origin handling and documents"
+        ],
+        "label": "Option A · direct, 1 day",
+        "routing": "direct",
+        "sellTotal": "AED 15,768",
+        "transitDays": "1 day"
+      },
+      {
+        "keyExclusions": ["Duties and taxes"],
+        "keyInclusions": [
+          "Air freight",
+          "Fuel surcharge",
+          "Security surcharge",
+          "Origin handling and documents"
+        ],
+        "label": "Option B · via Doha, 2 days",
+        "routing": "via Doha",
+        "sellTotal": "AED 13,686",
+        "transitDays": "2 days"
+      }
+    ],
+    "originalMessageExcerpt": "Hi, pls quote air freight DXB to Frankfurt and DXB to Riyadh, 3 pallets 120x80x100 cm, total 420 kg each, spare parts, ready Thursday. Thanks",
+    "originalSubject": "Air freight DXB to Frankfurt and DXB to Riyadh",
+    "request": "Air freight DXB → Frankfurt and DXB to Riyadh, 3 × 120 × 80 × 100 cm, 1,260 kg, spare parts, ready Thu 29 Oct",
+    "signature": "Bahar Freight Services",
+    "styleRules": ["Write \"all-in\" next to every price"],
+    "tone": "formal",
+    "validUntil": "Sat 31 Oct"
+  }
+}

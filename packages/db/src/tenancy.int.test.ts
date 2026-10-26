@@ -788,6 +788,8 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   quotesRepo: {
+    quotesForMessage: async () =>
+      expect(await repos.quotesRepo.quotesForMessage(b.scope, crypto.randomUUID())).toEqual([]),
     earlierSameLane: async () =>
       expect(
         await repos.quotesRepo.earlierSameLane(b.scope, {

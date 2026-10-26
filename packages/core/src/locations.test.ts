@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { laneDirection, resolveLocation } from './locations';
+import { laneDirection, resolveLocation, routesIn } from './locations';
 
 describe('resolveLocation (02 §3.6 step 2)', () => {
   it.each([
@@ -35,4 +35,38 @@ describe('resolveLocation (02 §3.6 step 2)', () => {
     expect(laneDirection('CNSHA', 'DEHAM')).toBe('cross_trade');
     expect(laneDirection(null, null)).toBe('cross_trade');
   });
+});
+
+describe('routesIn (02 §3.6 edge case 7: several routes in one email)', () => {
+  it.each([
+    ['Please quote air DXB to Frankfurt, 3 pallets', 'air', [['AEDXB', 'DEFRA']]],
+    [
+      'Air DXB to Frankfurt and DXB to Riyadh, 200 kg each',
+      'air',
+      [
+        ['AEDXB', 'DEFRA'],
+        ['AEDXB', 'SARUH'],
+      ],
+    ],
+    [
+      'Rates Dubai to Frankfurt and Riyadh please',
+      'air',
+      [
+        ['AEDXB', 'DEFRA'],
+        ['AEDXB', 'SARUH'],
+      ],
+    ],
+    [
+      'DXB → FRA, DXB → LHR',
+      'air',
+      [
+        ['AEDXB', 'DEFRA'],
+        ['AEDXB', 'GBLHR'],
+      ],
+    ],
+    // A city named without a route is no route.
+    ['DXB to Frankfurt. Our office in London will collect the documents.', 'air', [['AEDXB', 'DEFRA']]],
+  ] as const)('%s', (text, mode, routes) =>
+    expect(routesIn(text, mode).map((r) => [r.origin, r.destination])).toEqual(routes),
+  );
 });

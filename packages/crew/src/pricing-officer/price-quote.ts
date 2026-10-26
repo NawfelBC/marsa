@@ -25,7 +25,7 @@ import {
   type RequestFacts,
 } from '@marsa/core/freight';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { LOCATION_GROUPS } from '@marsa/core/locations';
+import { LOCATION_GROUPS, laneDirection, routesIn } from '@marsa/core/locations';
 import { quotePreferences } from '@marsa/core/memory';
 import type { Rules } from '@marsa/core/rules';
 import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
@@ -332,6 +332,7 @@ export async function priceQuoteRequest(
     });
 
   const req = prepared.request;
+  const otherRoutes = await quoteOtherRoutes(deps, { quote, message, customer, req, currency });
   if (req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1) {
     return handToPerson(deps, quote, message, 'Several container sizes in one request');
   }
@@ -459,7 +460,10 @@ export async function priceQuoteRequest(
     checks,
     chargeable,
     assumptions: prepared.assumptions,
-    evidence: { promptKey: 'quote.extract_request' },
+    evidence: {
+      promptKey: 'quote.extract_request',
+      ...(otherRoutes.length ? { otherRoutes } : {}),
+    },
     confidence: extracted.confidence ?? null,
     fallbackAiCallId: extracted.aiCallId,
   });
@@ -786,6 +790,64 @@ export async function signatureOf(scope: TenantDb, rules: Rules, company: string
   const id = rules.escalation.salesUserId ?? rules.escalation.operationsUserId;
   const user = id ? (await usersRepo.listUsers(scope)).find((u) => u.id === id) : null;
   return user ? `${user.name}\n${company}` : company;
+}
+
+/**
+ * Several routes in one request (02 §3.6 edge case 7): the first is priced here; each other route becomes
+ * its own quote for the same email, waiting for a person, so none is silently dropped. Made once: a
+ * retried job finds them. Returns the other routes' quotes ("DXB → RUH (Q-1196)") for the approver.
+ */
+async function quoteOtherRoutes(
+  deps: PricingDeps,
+  input: {
+    quote: QuoteRef;
+    message: Message;
+    customer: { id: string; kind: string } | null;
+    req: PricingRequest;
+    currency: string;
+  },
+): Promise<string[]> {
+  const { scope, now } = deps;
+  const { message, req } = input;
+  const text = `${message.subject ?? ''}\n${message.bodyText ?? ''}`;
+  const others = routesIn(text, req.mode).filter(
+    (r) => !(r.origin === req.originCode && r.destination === req.destinationCode),
+  );
+  if (others.length === 0) return [];
+  const made = await quotesRepo.quotesForMessage(scope, message.id);
+  const label = (r: { origin: string; destination: string }) =>
+    `${r.origin.slice(2)} → ${r.destination.slice(2)}`;
+  if (made.length > 1)
+    return made.slice(1).map((q, i) => `${others[i] ? label(others[i]) : 'another route'} (${q.number})`);
+  const out: string[] = [];
+  for (const [i, route] of others.entries()) {
+    const sibling = await quotesRepo.createQuote(scope, {
+      customerId: input.customer?.kind === 'customer' ? input.customer.id : null,
+      contactId: message.contactId,
+      requestMessageId: message.id,
+      requestReceivedAt: message.receivedAt ?? message.createdAt,
+      shipmentId: null,
+      sourceChannel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
+      currency: input.currency,
+      // After the first route's quote, so the email's own quote stays the first one found for it.
+      now: new Date(now.getTime() + i + 1),
+    });
+    await quotesRepo.saveQuoteRequest(scope, sibling.id, {
+      mode: req.mode,
+      direction: laneDirection(route.origin, route.destination),
+      originCode: route.origin,
+      originName: route.origin.slice(2),
+      destinationCode: route.destination,
+      destinationName: route.destination.slice(2),
+      cargo: { readyDate: req.readyDate },
+      extractedEvidence: {},
+      status: 'draft',
+      now,
+    });
+    await handToPerson(deps, sibling, message, `Another route in the same request: ${label(route)}`);
+    out.push(`${label(route)} (${sibling.number})`);
+  }
+  return out;
 }
 
 async function handToPerson(
