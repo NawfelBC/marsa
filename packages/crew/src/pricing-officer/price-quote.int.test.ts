@@ -5,6 +5,7 @@ import {
   approvalsRepo,
   forTenant,
   inboxRepo,
+  memoryRepo,
   organizationsRepo,
   quotesRepo,
   systemContext,
@@ -17,6 +18,7 @@ import type { Notifier } from '@marsa/integrations';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { priceQuoteRequest, type PricingDeps } from './price-quote';
+import { redraftForRule } from './redraft';
 
 // The Pricing Officer end to end (02 §3.6, 09 §1.5, 10-testing #24–26): Hassan Al Majid's request becomes
 // Q-1194's draft with the mockup's numbers (AED 6,692 / 5,816 from the seeded rates, D1–D3) and a
@@ -63,6 +65,7 @@ let scope: TenantDb;
 let connectionId: string;
 let mailboxId: string;
 let almajid: string;
+let q1194: { quoteId: string; approvalId: string } | null = null;
 const deps = (): PricingDeps => ({
   scope,
   ai: runtime,
@@ -226,6 +229,77 @@ describe('the Pricing Officer (02 §3.6)', () => {
     expect(message.fromMailboxId).toBe(mailboxId);
     // A retried job does not draft it twice.
     expect((await priceQuoteRequest(deps(), { messageId: id })).kind).toBe('exists');
+    q1194 = { quoteId: outcome.quoteId, approvalId: outcome.approvalId };
+  });
+
+  it('"Put the cheapest option first for Al Majid" confirmed: Q-1194 is drafted again with Option B first', async () => {
+    expect(q1194).not.toBeNull();
+    const [rule] = await rawDb(db)
+      .insert(schema.memoryItems)
+      .values({
+        tenantId: t.id,
+        crewRoleKey: 'pricing_officer',
+        promptKey: 'quote.draft_reply',
+        kind: 'rule',
+        title: 'Put the cheapest option first for Al Majid Trading',
+        instruction: 'Put the cheapest option first for Al Majid Trading',
+        scope: { organizationId: almajid },
+        action: { optionOrder: 'cheapest_first' },
+        active: true,
+        confirmedAt: now,
+      })
+      .returning({ id: schema.memoryItems.id });
+    const before = await approvalsRepo.getApproval(scope, q1194!.approvalId);
+    const out = await redraftForRule(deps(), { memoryId: rule!.id });
+    expect(out.redrafted).toEqual([q1194!.approvalId]);
+    const quote = await quotesRepo.getQuoteDetail(scope, q1194!.quoteId);
+    // The options move, their letters and prices stay (D3): B (AED 5,816) first, then A (AED 6,692).
+    expect(quote!.options.map((o) => [o.id, o.totalMinor, o.recommended])).toEqual([
+      ['B', 581_600, true],
+      ['A', 669_200, false],
+    ]);
+    const after = await approvalsRepo.getApproval(scope, q1194!.approvalId);
+    const body = (after!.payload.message as { body: string }).body;
+    expect(body).not.toBe((before!.payload.message as { body: string }).body);
+    expect(body.indexOf('5,816')).toBeLessThan(body.indexOf('6,692'));
+    expect(after).toMatchObject({ status: 'pending', amountMinor: 581_600 });
+    expect(after!.evidence.redraftedForRule).toBe('Put the cheapest option first for Al Majid Trading');
+    // Already in order: nothing to draft again. A rule switched off is not applied.
+    expect((await redraftForRule(deps(), { memoryId: rule!.id })).redrafted).toEqual([]);
+    await memoryRepo.setRuleActive(scope, { id: rule!.id, active: false, now });
+    expect((await redraftForRule(deps(), { memoryId: rule!.id })).redrafted).toEqual([]);
+  });
+
+  it('a draft a person edited is never drafted again', async () => {
+    const [rule] = await rawDb(db)
+      .insert(schema.memoryItems)
+      .values({
+        tenantId: t.id,
+        crewRoleKey: 'pricing_officer',
+        promptKey: 'quote.draft_reply',
+        kind: 'rule',
+        title: 'Show the fastest option first for Al Majid Trading',
+        instruction: 'Show the fastest option first for Al Majid Trading',
+        scope: { organizationId: almajid },
+        action: { optionOrder: 'fastest_first' },
+        active: true,
+        confirmedAt: now,
+      })
+      .returning({ id: schema.memoryItems.id });
+    const approval = await approvalsRepo.getApproval(scope, q1194!.approvalId);
+    await rawDb(db)
+      .update(schema.approvals)
+      .set({
+        payload: {
+          ...approval!.payload,
+          message: { ...(approval!.payload.message as object), body: 'Edited by Faisal' },
+        },
+      })
+      .where(eq(schema.approvals.id, q1194!.approvalId));
+    expect((await redraftForRule(deps(), { memoryId: rule!.id })).redrafted).toEqual([]);
+    const after = await approvalsRepo.getApproval(scope, q1194!.approvalId);
+    expect((after!.payload.message as { body: string }).body).toBe('Edited by Faisal');
+    await memoryRepo.setRuleActive(scope, { id: rule!.id, active: false, now });
   });
 
   it('missing sizes: the customer is asked, no price is invented', async () => {

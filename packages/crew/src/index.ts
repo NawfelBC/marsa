@@ -49,6 +49,7 @@ export {
   type PricingOutcome,
 } from './pricing-officer/price-quote';
 export { priceFromPartnerRates } from './pricing-officer/partner-rates';
+export { redraftForRule, type RedraftOutcome } from './pricing-officer/redraft';
 export {
   requestRates,
   deadlineText,

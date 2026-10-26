@@ -1,6 +1,6 @@
 import type { AiRuntime } from '@marsa/ai';
 import type { Clock } from '@marsa/core/clock';
-import { priceQuoteRequest } from '@marsa/crew';
+import { priceQuoteRequest, redraftForRule } from '@marsa/crew';
 import { forTenant, systemContext, tenantsRepo, type Db } from '@marsa/db';
 import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
@@ -12,6 +12,7 @@ import { z } from 'zod';
 // classified into a priced draft reply waiting for a person. An AI outage retries; the quote is made once.
 
 export const PRICE_JOB = 'quote.price' satisfies JobName;
+export const REDRAFT_JOB = 'quote.redraft_for_rule' satisfies JobName;
 
 const Payload = z.object({ tenantId: z.uuid(), traceId: z.string(), messageId: z.uuid() });
 
@@ -68,5 +69,36 @@ export function priceQuoteJob(deps: QuoteJobDeps) {
       { messageId: data.messageId },
     );
     deps.log.info({ event: 'quote.priced', messageId: data.messageId, ...outcome });
+  };
+}
+
+const RedraftPayload = z.object({ tenantId: z.uuid(), traceId: z.string(), memoryId: z.uuid() });
+
+/** A rule a person confirmed: the customer's quotes still waiting are drafted again in its order. */
+export function redraftForRuleJob(deps: QuoteJobDeps) {
+  return async (job: Job<unknown>): Promise<void> => {
+    const data = RedraftPayload.parse(job.data);
+    const scope = forTenant(deps.db, systemContext(data.tenantId, data.traceId, 'pricing_officer'));
+    const [mode, rules, tenant, now] = await Promise.all([
+      tenantsRepo.crewMode(scope, 'pricing_officer'),
+      tenantsRepo.getRules(scope),
+      tenantsRepo.getTenant(scope),
+      tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow),
+    ]);
+    if (mode === 'off' || mode === null) return;
+    const outcome = await redraftForRule(
+      {
+        scope,
+        ai: deps.ai,
+        notifier: deps.notifier,
+        rules,
+        now,
+        timeZone: tenant.timezone,
+        jobId: job.id,
+        log: deps.log,
+      },
+      { memoryId: data.memoryId },
+    );
+    deps.log.info({ event: 'quote.redrafted', memoryId: data.memoryId, count: outcome.redrafted.length });
   };
 }

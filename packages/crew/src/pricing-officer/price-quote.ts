@@ -6,6 +6,7 @@ import {
   lclChargeable,
   laneRates,
   floorFor,
+  presentOptions,
   payloadWarning,
   prepareRequest,
   PricingError,
@@ -20,11 +21,13 @@ import {
 } from '@marsa/core/freight';
 import { formatMoney, formatNumber } from '@marsa/core/format';
 import { LOCATION_GROUPS } from '@marsa/core/locations';
+import { quotePreferences } from '@marsa/core/memory';
 import type { Rules } from '@marsa/core/rules';
 import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
 import { localDateString, weekdayOf } from '@marsa/core/time';
 import {
   inboxRepo,
+  memoryRepo,
   organizationsRepo,
   pricingRepo,
   quotesRepo,
@@ -237,6 +240,13 @@ export async function priceQuoteRequest(
   const customer = message.organizationId
     ? await organizationsRepo.getOrganization(scope, message.organizationId)
     : null;
+  // A customer's quote currency confirmed as a rule (02 §4.1): code converts with the tenant's rates.
+  const currency = await quoteCurrencyFor(
+    scope,
+    rules,
+    customer?.kind === 'customer' ? customer.id : null,
+    tenant.currency,
+  );
   const quote =
     existing ??
     (await quotesRepo.createQuote(scope, {
@@ -246,7 +256,7 @@ export async function priceQuoteRequest(
       requestReceivedAt: message.receivedAt ?? message.createdAt,
       shipmentId: message.shipmentId,
       sourceChannel: message.channel === 'whatsapp' ? 'whatsapp' : 'email',
-      currency: tenant.currency,
+      currency,
       now,
     }));
   const today = localDateString(now, deps.timeZone);
@@ -377,7 +387,7 @@ export async function priceQuoteRequest(
       containers: chargeable.containers,
       containerSizes: chargeable.containerSizes,
       volumeCbm: chargeable.volumeCbm,
-      currency: tenant.currency,
+      currency,
       fx: rules.invoices.fx,
       localCharges: charges,
       rates: lane.valid,
@@ -469,13 +479,9 @@ export interface QuoteProposal {
  */
 export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise<PricingOutcome> {
   const { scope, rules, now } = deps;
-  const { quote, message, customer, language, options, validUntil, checks, chargeable } = p;
-  const ctx = {
-    tenantId: scope.tenantId,
-    traceId: scope.ctx.traceId,
-    crewRoleKey: 'pricing_officer' as const,
-    anchor: deps.anchor ?? null,
-  };
+  const { quote, message, customer, language, validUntil, checks, chargeable } = p;
+  // A customer's option order confirmed as a rule is applied by code (02 §4.1); the letters stay.
+  const options = await orderedForCustomer(scope, p.options, customer?.id ?? null, now);
   await quotesRepo.replaceQuoteChecks(scope, quote.id, checks);
   await quotesRepo.saveQuotePricing(scope, quote.id, {
     options: options.map((o) => ({ ...o })),
@@ -485,8 +491,107 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
     now,
   });
 
-  // The reply, worded by the AI from what code priced; numbers checked against the input (§4.6).
   const recommended = options.find((o) => o.recommended) ?? options[0]!;
+  const { channel, contactName, subject, body, simplified, aiCallId } = await draftQuoteReply(deps, {
+    ...p,
+    options,
+  });
+  const belowFloor = checks.some((c) => c.kind === 'margin_floor' && c.result !== 'pass');
+  const result = await proposeApproval(
+    { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
+    {
+      crewRoleKey: 'pricing_officer',
+      kind: 'send_quote',
+      title: `Quote ready: ${MODE_TEXT[p.mode].replace(' freight', '').replace(' (FCL)', ' FCL').replace(' (LCL)', ' LCL')} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)}`,
+      summary: `${customer?.name ?? message.fromName ?? 'Customer'} · ${options.length === 1 ? formatMoney(recommended.totalMinor, recommended.currency) : `best ${formatMoney(Math.min(...options.map((o) => o.totalMinor)), recommended.currency)}`}`,
+      payload: {
+        quoteId: quote.id,
+        recommendedOptionId: recommended.id,
+        belowMarginFloor: belowFloor,
+        message:
+          channel === 'whatsapp'
+            ? {
+                channel: 'whatsapp',
+                to: message.fromAddress ?? '',
+                contactId: message.contactId,
+                body,
+                language,
+              }
+            : {
+                channel: 'email',
+                fromMailboxId: message.mailboxId,
+                to: [{ email: message.fromAddress ?? '', name: contactName, contactId: message.contactId }],
+                subject: subject ?? `Re: ${message.subject ?? 'Your quote request'}`,
+                body,
+                language,
+                inReplyToMessageId: message.id,
+              },
+      },
+      evidence: {
+        ...p.evidence,
+        requestSummary: p.summary,
+        quoteNumber: quote.number,
+        chargeable: chargeable.formula,
+        assumptions: p.assumptions,
+        draftSimplified: simplified,
+      },
+      subjectType: 'quote',
+      subjectId: quote.id,
+      shipmentId: message.shipmentId,
+      organizationId: customer?.id ?? null,
+      amountMinor: recommended.totalMinor,
+      currency: recommended.currency,
+      confidence: p.confidence,
+      idempotencyKey: `send_quote:${quote.id}`,
+      aiCallId: aiCallId ?? p.fallbackAiCallId,
+      auditSummary: `Pricing Officer drafted ${quote.number} (${MODE_TEXT[p.mode]} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)})`,
+    },
+  );
+  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'pending_approval', now });
+  await quotesRepo.recordQuoteDrafted(scope, {
+    shipmentId: message.shipmentId,
+    approvalId: result.id,
+    title: `Quote ${quote.number} drafted`,
+    now,
+  });
+  await writeAudit(scope, {
+    action: 'quote.drafted',
+    summary: `Pricing Officer drafted ${quote.number}`,
+    subjectType: 'quote',
+    subjectId: quote.id,
+    details: { approvalId: result.id, options: options.length, simplified },
+    feed: true,
+  });
+  return { kind: 'drafted', quoteId: quote.id, approvalId: result.id };
+}
+
+/**
+ * The reply, worded by the AI from what code priced, numbers checked against the input (§4.6); without a
+ * draft that passes the guard, the code's own plain wording. Shared with the re-draft after a new rule.
+ */
+export async function draftQuoteReply(
+  deps: PricingDeps,
+  p: Pick<
+    QuoteProposal,
+    | 'quote'
+    | 'message'
+    | 'customer'
+    | 'language'
+    | 'tenantName'
+    | 'summary'
+    | 'options'
+    | 'validUntil'
+    | 'assumptions'
+  >,
+) {
+  const { scope, rules } = deps;
+  const { quote, message, customer, language, options, validUntil } = p;
+  const ctx = {
+    tenantId: scope.tenantId,
+    traceId: scope.ctx.traceId,
+    crewRoleKey: 'pricing_officer' as const,
+    anchor: deps.anchor ?? null,
+  };
   const summary = p.summary;
   const contactName = message.fromName;
   const signature = await signatureOf(scope, rules, p.tenantName);
@@ -530,72 +635,35 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
       ? `Re: ${message.subject ?? 'Your quote request'}`
       : null;
   const body = drafted.ok ? drafted.data.body : plainReply(replyInput);
-  const belowFloor = checks.some((c) => c.kind === 'margin_floor' && c.result !== 'pass');
-  const result = await proposeApproval(
-    { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
-    {
-      crewRoleKey: 'pricing_officer',
-      kind: 'send_quote',
-      title: `Quote ready: ${MODE_TEXT[p.mode].replace(' freight', '').replace(' (FCL)', ' FCL').replace(' (LCL)', ' LCL')} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)}`,
-      summary: `${customer?.name ?? message.fromName ?? 'Customer'} · ${options.length === 1 ? formatMoney(recommended.totalMinor, recommended.currency) : `best ${formatMoney(Math.min(...options.map((o) => o.totalMinor)), recommended.currency)}`}`,
-      payload: {
-        quoteId: quote.id,
-        recommendedOptionId: recommended.id,
-        belowMarginFloor: belowFloor,
-        message:
-          channel === 'whatsapp'
-            ? {
-                channel: 'whatsapp',
-                to: message.fromAddress ?? '',
-                contactId: message.contactId,
-                body,
-                language,
-              }
-            : {
-                channel: 'email',
-                fromMailboxId: message.mailboxId,
-                to: [{ email: message.fromAddress ?? '', name: contactName, contactId: message.contactId }],
-                subject: subject ?? `Re: ${message.subject ?? 'Your quote request'}`,
-                body,
-                language,
-                inReplyToMessageId: message.id,
-              },
-      },
-      evidence: {
-        ...p.evidence,
-        quoteNumber: quote.number,
-        chargeable: chargeable.formula,
-        assumptions: p.assumptions,
-        draftSimplified: simplified,
-      },
-      subjectType: 'quote',
-      subjectId: quote.id,
-      shipmentId: message.shipmentId,
-      organizationId: customer?.id ?? null,
-      amountMinor: recommended.totalMinor,
-      currency: recommended.currency,
-      confidence: p.confidence,
-      idempotencyKey: `send_quote:${quote.id}`,
-      aiCallId: drafted.ok ? drafted.aiCallId : p.fallbackAiCallId,
-      auditSummary: `Pricing Officer drafted ${quote.number} (${MODE_TEXT[p.mode]} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)})`,
-    },
-  );
-  await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'pending_approval', now });
-  await quotesRepo.recordQuoteDrafted(scope, {
-    shipmentId: message.shipmentId,
-    approvalId: result.id,
-    title: `Quote ${quote.number} drafted`,
-    now,
-  });
-  await writeAudit(scope, {
-    action: 'quote.drafted',
-    summary: `Pricing Officer drafted ${quote.number}`,
-    subjectType: 'quote',
-    subjectId: quote.id,
-    details: { approvalId: result.id, options: options.length, simplified },
-    feed: true,
-  });
-  return { kind: 'drafted', quoteId: quote.id, approvalId: result.id };
+  return { channel, contactName, subject, body, simplified, aiCallId: drafted.ok ? drafted.aiCallId : null };
+}
+
+/** The currency a customer's confirmed rule names, when the tenant has an exchange rate for it. */
+async function quoteCurrencyFor(
+  scope: TenantDb,
+  rules: Rules,
+  organizationId: string | null,
+  fallback: string,
+): Promise<string> {
+  const codeRules = await memoryRepo.codeRulesFor(scope, { crewRoleKey: 'pricing_officer', organizationId });
+  const wanted = quotePreferences(codeRules.map((r) => r.action)).quoteCurrency;
+  const fx = rules.invoices.fx;
+  return wanted && (wanted === fx.base || fx.rates[wanted] !== undefined) ? wanted : fallback;
+}
+
+/** The options in the order a customer's confirmed rule asks for (cheapest or fastest first), else as priced. */
+export async function orderedForCustomer<T extends QuoteOption>(
+  scope: TenantDb,
+  options: T[],
+  organizationId: string | null,
+  now: Date,
+): Promise<T[]> {
+  const rules = await memoryRepo.codeRulesFor(scope, { crewRoleKey: 'pricing_officer', organizationId });
+  const ordering = rules.find((r) => quotePreferences([r.action]).optionOrder);
+  const order = ordering ? quotePreferences([ordering.action]).optionOrder : undefined;
+  if (!ordering || !order) return options;
+  await memoryRepo.markMemoryUsed(scope, [ordering.id], now);
+  return presentOptions(options, order);
 }
 
 const DAYS = {

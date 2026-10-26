@@ -135,6 +135,14 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'pricing_officer',
   },
+  // 02 §4.1: a confirmed rule (cheapest first for a customer) drafts that customer's waiting quotes again.
+  'quote.redraft_for_rule': {
+    retryLimit: 3,
+    retryDelay: 30,
+    retryBackoff: true,
+    expireInSeconds: 600,
+    crewRoleKey: 'pricing_officer',
+  },
   // 02 §3.7: partner rate requests for a quote, a partner's reply, and the deadlines every 15 minutes.
   'rates.request': {
     retryLimit: 3,
