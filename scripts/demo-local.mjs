@@ -24,7 +24,13 @@ if (!existsSync(envFile)) {
   process.stdout.write(`Wrote .demo-local.env. Demo users sign in with the password in that file.\n`);
 }
 const args = process.argv.slice(2);
-execFileSync('docker', ['compose', '-f', join(root, 'infra/docker/compose.demo.yml'), 'up', '--build', '-d', ...args], {
-  stdio: 'inherit',
-});
-process.stdout.write('Marsa demo: http://localhost:3000 (operator console at /ops). Stop with: docker compose -f infra/docker/compose.demo.yml down\n');
+execFileSync(
+  'docker',
+  ['compose', '-f', join(root, 'infra/docker/compose.demo.yml'), 'up', '--build', '-d', ...args],
+  {
+    stdio: 'inherit',
+  },
+);
+process.stdout.write(
+  'Marsa demo: http://localhost:3000 (operator console at /ops). Stop with: docker compose -f infra/docker/compose.demo.yml down\n',
+);
