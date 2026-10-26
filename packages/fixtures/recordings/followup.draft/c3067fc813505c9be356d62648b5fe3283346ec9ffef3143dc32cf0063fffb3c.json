@@ -6,15 +6,15 @@
   "response": {
     "data": {
       "subject": "Follow-up on quote Q-5101",
-      "body": "Dear Ms. Nair,\n\nI am following up on our quote Q-5101 for Road freight Jebel Ali → Riyadh sent on Saturday.\n\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book this?\n\nBest regards,\nKhaleej Cargo Services",
+      "body": "Dear Ms. Nair,\n\nI am following up on our quote Q-5101 for Road freight Jebel Ali → Riyadh sent on Saturday.\n\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book this option?\n\nBest regards,\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-5101\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on our quote Q-5101 for Road freight Jebel Ali → Riyadh sent on Saturday.\\n\\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book this?\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-5101\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on our quote Q-5101 for Road freight Jebel Ali → Riyadh sent on Saturday.\\n\\nOption A · direct, 3 days: AED 6,100 is valid until Friday 30 October. Would you like to book this option?\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 823,
-    "outputTokens": 114
+    "outputTokens": 115
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T01:37:57.962Z"
+  "recordedAt": "2026-10-26T03:12:10.917Z"
 }

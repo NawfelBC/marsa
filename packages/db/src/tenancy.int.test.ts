@@ -2072,6 +2072,7 @@ const CASES: Record<string, Record<string, Case>> = {
     },
     customerDetail: async () => {
       const { orgId } = await aWhatsAppContact();
+      await unwrap(db).update(organizations).set({ roles: ['customer'] }).where(eq(organizations.id, orgId));
       const today = new Date().toISOString().slice(0, 10);
       expect(await repos.customersRepo.customerDetail(b.scope, orgId, today)).toBeNull();
       expect((await repos.customersRepo.customerDetail(a.scope, orgId, today))?.contacts).toHaveLength(1);
@@ -2110,13 +2111,66 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.conciergeRepo.senderByPhone(a.scope, phone))?.organizationId).toBe(orgId);
     },
     optOut: async () => {
-      const { contactId } = await aWhatsAppContact();
-      await repos.conciergeRepo.optOut(b.scope, contactId, new Date());
+      const { phone, contactId } = await aWhatsAppContact();
+      await repos.conciergeRepo.optOut(b.scope, phone, new Date());
       const [row] = await unwrap(db)
         .select({ at: contacts.optedOutAt })
         .from(contacts)
         .where(eq(contacts.id, contactId));
       expect(row!.at).toBeNull();
+    },
+    optedOutAt: async () => {
+      const { phone } = await aWhatsAppContact();
+      await repos.conciergeRepo.optOut(a.scope, phone, new Date());
+      expect(await repos.conciergeRepo.optedOutAt(b.scope, phone)).toBeNull();
+      expect(await repos.conciergeRepo.optedOutAt(a.scope, phone)).not.toBeNull();
+    },
+    partyShipmentRefs: async () => {
+      const { orgId } = await aWhatsAppContact();
+      await unwrap(db)
+        .insert(shipments)
+        .values({
+          tenantId: a.id,
+          ref: `TR-${crypto.randomUUID().slice(0, 6)}`,
+          mode: 'air',
+          direction: 'import',
+          customerId: orgId,
+          stage: 'closed',
+        });
+      expect(await repos.conciergeRepo.partyShipmentRefs(b.scope, orgId)).toEqual([]);
+      expect(await repos.conciergeRepo.partyShipmentRefs(a.scope, orgId)).toHaveLength(1);
+    },
+    offTopicSince: async () => {
+      const { phone } = await aWhatsAppContact();
+      await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'customer_service_officer',
+          kind: 'send_whatsapp',
+          title: 'Off topic',
+          status: 'rejected',
+          payload: { message: { channel: 'whatsapp', to: phone, body: 'x' } },
+          originalPayload: {},
+          evidence: { intent: 'other' },
+          requiredRole: 'staff',
+          idempotencyKey: `t:${crypto.randomUUID()}`,
+          traceId: newTraceId(),
+        });
+      const since = new Date(Date.now() - 3_600_000);
+      expect(await repos.conciergeRepo.offTopicSince(b.scope, phone, since)).toBe(0);
+      expect(await repos.conciergeRepo.offTopicSince(a.scope, phone, since)).toBe(1);
+    },
+    markHandedOver: async () => {
+      const { phone } = await aWhatsAppContact();
+      const id = await aWhatsAppMessage(phone);
+      await repos.conciergeRepo.setConversationState(a.scope, [id], 'needs_review');
+      await repos.conciergeRepo.markHandedOver(b.scope, phone);
+      const [row] = await unwrap(db)
+        .select({ state: messages.conversationState })
+        .from(messages)
+        .where(eq(messages.id, id));
+      expect(row!.state).toBe('needs_review');
     },
     partyShipments: async () => {
       const { orgId } = await aWhatsAppContact();
@@ -2374,8 +2428,12 @@ const CASES: Record<string, Record<string, Case>> = {
           totalMinor: 500_000,
           balanceMinor: 500_000,
         });
-      expect((await repos.salesRepo.revenueByCustomer(b.scope, '2026-01-01')).has(org!.id)).toBe(false);
-      expect((await repos.salesRepo.revenueByCustomer(a.scope, '2026-01-01')).get(org!.id)).toBe(500_000);
+      expect((await repos.salesRepo.revenueByCustomer(b.scope, '2026-01-01', 'AED')).has(org!.id)).toBe(
+        false,
+      );
+      expect((await repos.salesRepo.revenueByCustomer(a.scope, '2026-01-01', 'AED')).get(org!.id)).toBe(
+        500_000,
+      );
     },
     latestCheckins: async () => {
       const [org] = await unwrap(db)

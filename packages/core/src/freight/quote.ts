@@ -308,6 +308,31 @@ export function applyMargin(
   };
 }
 
+/**
+ * "Can you do better?" (02 §3.6 edge case 11): the option again with its margin lowered to the floor,
+ * or null when it is already at (or within one rounding step of) the floor. Costs never change; the AI
+ * never decides a price.
+ */
+export function reviseToFloor(
+  option: QuoteOption,
+  floorPercent: number,
+  roundSellTo: number,
+): QuoteOption | null {
+  const revised = applyMargin(
+    option.lines.map(({ sellMinor: _sell, ...cost }) => cost),
+    { markupType: 'percent', markupValue: floorPercent, minMarginMinor: null },
+    roundSellTo,
+  );
+  if (revised.totalMinor >= option.totalMinor) return null;
+  return {
+    ...option,
+    lines: revised.lines,
+    totalMinor: revised.totalMinor,
+    marginMinor: revised.marginMinor,
+    markupPercent: markupPercent(revised.marginMinor, revised.costMinor),
+  };
+}
+
 /** Margin ÷ cost as a percentage with one decimal (D2: the quote's "14%"). */
 export function markupPercent(marginMinor: number, costMinor: number): number {
   return costMinor === 0 ? 0 : Math.round((marginMinor / costMinor) * 1000) / 10;

@@ -7,19 +7,19 @@
     "data": {
       "intent": "shipment_status",
       "confidence": 0.99,
-      "reply": "وعليكم السلام. بالنسبة لشحنتك الكنتير KCS-10301، هي في الطريق، والوصول المتوقع الاثنين، 2 نوفمبر. آخر حدث: Departed Santos (السبت، 17 أكتوبر).",
+      "reply": "وعليكم السلام. بالنسبة لشحنتك الكنتير KCS-10301، هي حالياً في الطريق، وموعد الوصول المتوقع الاثنين، 2 نوفمبر.",
       "language": "ar",
       "needsHandover": false,
       "handoverReason": null,
       "referencedShipmentRefs": ["KCS-10301"],
       "notes": null
     },
-    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"وعليكم السلام. بالنسبة لشحنتك الكنتير KCS-10301، هي في الطريق، والوصول المتوقع الاثنين، 2 نوفمبر. آخر حدث: Departed Santos (السبت، 17 أكتوبر).\",\n  \"language\": \"ar\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"وعليكم السلام. بالنسبة لشحنتك الكنتير KCS-10301، هي حالياً في الطريق، وموعد الوصول المتوقع الاثنين، 2 نوفمبر.\",\n  \"language\": \"ar\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1127,
-    "outputTokens": 141
+    "outputTokens": 127
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:51:21.063Z"
+  "recordedAt": "2026-10-26T03:12:45.497Z"
 }

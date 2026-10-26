@@ -101,7 +101,14 @@ export async function customerDetail(scope: TenantDb, id: string, today: string)
   const [org] = await db
     .select()
     .from(organizations)
-    .where(tenantWhere(scope, organizations.tenantId, eq(organizations.id, id)))
+    .where(
+      tenantWhere(
+        scope,
+        organizations.tenantId,
+        eq(organizations.id, id),
+        sql`'customer' = any(${organizations.roles})`,
+      ),
+    )
     .limit(1);
   if (!org) return null;
   const [contacts, active, recentQuotes, decided, invoices, rules, knowledge, memory, balances] =
@@ -144,7 +151,8 @@ export async function customerDetail(scope: TenantDb, id: string, today: string)
       db
         .select({
           won: sql<number>`count(*) filter (where ${quotes.status} = 'won')::int`,
-          lost: sql<number>`count(*) filter (where ${quotes.status} = 'lost')::int`,
+          // Expired quotes count as not won (02 §3.8 step 4; the Quotes pipeline's win rate, B64).
+          lost: sql<number>`count(*) filter (where ${quotes.status} in ('lost', 'expired'))::int`,
         })
         .from(quotes)
         .where(tenantWhere(scope, quotes.tenantId, eq(quotes.customerId, id))),

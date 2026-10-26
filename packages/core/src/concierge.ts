@@ -42,7 +42,12 @@ export type CopyType = 'customer_invoice' | 'bill_of_lading' | 'delivery_order';
 /** The copies a message names (the AI says a copy is wanted; code says which, in English or Arabic). */
 export function requestedCopies(text: string): CopyType[] {
   const out: CopyType[] = [];
-  if (/\binvoice\b|فاتور/i.test(text)) out.push('customer_invoice');
+  // Our invoice, not the shipper's commercial or proforma invoice (that is their document, a person sends it).
+  const ours = text.replace(
+    /\b(commercial|proforma|pro-forma)\s+invoices?\b|فاتور[ةه]\s+(ال)?(تجارية|مبدئية)/gi,
+    '',
+  );
+  if (/\binvoice\b|فاتور/i.test(ours)) out.push('customer_invoice');
   if (/\bb\s*\/\s*l\b|\bbl\b|bill of lading|بوليص/i.test(text)) out.push('bill_of_lading');
   // "DO" only in capitals: "do" is a verb.
   if (/delivery order|[إا]ذن\s+(ال)?تسليم/i.test(text) || /\bD\.?O\b/.test(text)) out.push('delivery_order');
@@ -69,8 +74,14 @@ export type CopyDecision =
  * is attached; the delivery order is answered by its status; a copy shared with other papers in one
  * file, or one we do not hold, goes to a person.
  */
-export function decideCopies(wanted: CopyType[], docs: ShipmentDocument[]): CopyDecision[] {
+export function decideCopies(
+  wanted: CopyType[],
+  docs: ShipmentDocument[],
+  sender: { isCustomer: boolean },
+): CopyDecision[] {
   return wanted.map((docType) => {
+    // Our invoice goes to the customer we billed, never to the shipper or consignee on the other side.
+    if (docType === 'customer_invoice' && !sender.isCustomer) return { docType, outcome: 'person' };
     const current = docs
       .filter((d) => d.docType === docType && !d.superseded)
       .sort((x, y) => y.createdAt.getTime() - x.createdAt.getTime());
@@ -83,6 +94,27 @@ export function decideCopies(wanted: CopyType[], docs: ShipmentDocument[]): Copy
     if (final.length === 0 && current.length > 0) return { docType, outcome: 'not_yet' };
     return { docType, outcome: 'person' };
   });
+}
+
+/** Country calling codes of the Gulf tenants (local numbers are written without them). */
+export const CALLING_CODES: Record<string, string> = {
+  AE: '971',
+  SA: '966',
+  OM: '968',
+  QA: '974',
+  KW: '965',
+  BH: '973',
+};
+
+/**
+ * One key per phone number however it is written: "+971 50 123 4567", "00971501234567" and the local
+ * "050 123 4567" (with the tenant's country code) are the same; null when it is too short to be one.
+ */
+export function phoneKey(raw: string | null | undefined, callingCode: string): string | null {
+  if (!raw) return null;
+  let d = raw.replace(/\D/g, '').replace(/^00/, '');
+  if (!raw.trim().startsWith('+') && d.startsWith('0')) d = `${callingCode}${d.replace(/^0+/, '')}`;
+  return d.length >= 8 ? d : null;
 }
 
 /** Below this, the assistant is not sure what was asked and a person answers (06 §8.3 "accepted"). */

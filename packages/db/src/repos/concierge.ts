@@ -1,9 +1,10 @@
 import { responsibleParty } from '@marsa/core/chases';
-import type { ShipmentDocument } from '@marsa/core/concierge';
+import { phoneKey, type ShipmentDocument } from '@marsa/core/concierge';
 import type { DocType, ShipmentDirection } from '@marsa/core/enums';
-import { and, desc, eq, gt, inArray, isNull, notInArray, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, inArray, isNotNull, isNull, notInArray, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
+  approvals,
   contacts,
   documentRequirements,
   documents,
@@ -18,17 +19,25 @@ import {
 // may see (customer, shipper or consignee) with what they still have to send, the conversation not yet
 // answered, opt-outs, and the 24-hour window the executor checks.
 
-const digits = (phone: string) => phone.replace(/\D/g, '');
+/** The last 7 digits, to narrow the contacts a number could be before comparing them properly. */
+const tail = (phone: string) => phone.replace(/\D/g, '').slice(-7);
 
-/** The contact behind a WhatsApp number (its WhatsApp or phone number, compared by digits), if known. */
-export async function senderByPhone(scope: TenantDb, phone: string) {
-  const d = digits(phone);
-  if (d.length < 7) return null;
-  const [row] = await unwrap(scope)
+/**
+ * The contact behind a WhatsApp number (its WhatsApp or phone number, however written: local "050…",
+ * "00971…", "+971 …"; core `phoneKey`). A number shared by contacts of two organisations is nobody's:
+ * the sender is treated as unknown, so no shipment data reaches the wrong company.
+ */
+export async function senderByPhone(scope: TenantDb, phone: string, callingCode = '971') {
+  const key = phoneKey(phone, callingCode);
+  if (!key) return null;
+  const rows = await unwrap(scope)
     .select({
       contactId: contacts.id,
       contactName: contacts.name,
       optedOutAt: contacts.optedOutAt,
+      isPrimary: contacts.isPrimary,
+      whatsappPhone: contacts.whatsappPhone,
+      phone: contacts.phone,
       organizationId: organizations.id,
       organizationName: organizations.name,
       preferredLanguage: organizations.preferredLanguage,
@@ -44,22 +53,126 @@ export async function senderByPhone(scope: TenantDb, phone: string) {
         contacts.tenantId,
         isNull(organizations.archivedAt),
         or(
-          sql`regexp_replace(coalesce(${contacts.whatsappPhone}, ''), '\\D', '', 'g') = ${d}`,
-          sql`regexp_replace(coalesce(${contacts.phone}, ''), '\\D', '', 'g') = ${d}`,
+          sql`right(regexp_replace(coalesce(${contacts.whatsappPhone}, ''), '\\D', '', 'g'), 7) = ${tail(phone)}`,
+          sql`right(regexp_replace(coalesce(${contacts.phone}, ''), '\\D', '', 'g'), 7) = ${tail(phone)}`,
         ),
       ),
     )
-    .orderBy(desc(contacts.isPrimary))
-    .limit(1);
-  return row ?? null;
+    .limit(50);
+  const matches = rows.filter(
+    (r) => phoneKey(r.whatsappPhone, callingCode) === key || phoneKey(r.phone, callingCode) === key,
+  );
+  if (new Set(matches.map((m) => m.organizationId)).size !== 1) return null;
+  // The contact whose WhatsApp number it is, then the main contact.
+  const best = [...matches].sort(
+    (a, b) =>
+      Number(phoneKey(b.whatsappPhone, callingCode) === key) -
+        Number(phoneKey(a.whatsappPhone, callingCode) === key) || Number(b.isPrimary) - Number(a.isPrimary),
+  )[0]!;
+  const { isPrimary: _p, whatsappPhone: _w, phone: _ph, ...sender } = best;
+  return sender;
 }
 
-/** "Stop": the contact is never messaged proactively again (02 §3.9 edge case). */
-export async function optOut(scope: TenantDb, contactId: string, now: Date): Promise<void> {
-  await unwrap(scope)
-    .update(contacts)
-    .set({ optedOutAt: now })
-    .where(tenantWhere(scope, contacts.tenantId, eq(contacts.id, contactId)));
+/**
+ * "Stop" (02 §3.9 edge case): every contact with that number is opted out (never messaged proactively
+ * again, on any channel), and replies still waiting for approval to that number are withdrawn.
+ */
+export async function optOut(
+  scope: TenantDb,
+  phone: string,
+  now: Date,
+  callingCode = '971',
+): Promise<number> {
+  const key = phoneKey(phone, callingCode);
+  if (!key) return 0;
+  const db = unwrap(scope);
+  const candidates = await db
+    .select({ id: contacts.id, whatsappPhone: contacts.whatsappPhone, phone: contacts.phone })
+    .from(contacts)
+    .where(
+      tenantWhere(
+        scope,
+        contacts.tenantId,
+        or(
+          sql`right(regexp_replace(coalesce(${contacts.whatsappPhone}, ''), '\\D', '', 'g'), 7) = ${tail(phone)}`,
+          sql`right(regexp_replace(coalesce(${contacts.phone}, ''), '\\D', '', 'g'), 7) = ${tail(phone)}`,
+        ),
+      ),
+    );
+  const ids = candidates
+    .filter((c) => phoneKey(c.whatsappPhone, callingCode) === key || phoneKey(c.phone, callingCode) === key)
+    .map((c) => c.id);
+  if (ids.length) {
+    await db
+      .update(contacts)
+      .set({ optedOutAt: now })
+      .where(tenantWhere(scope, contacts.tenantId, inArray(contacts.id, ids)));
+  }
+  const withdrawn = await db
+    .update(approvals)
+    .set({ status: 'cancelled', decisionNote: 'The customer asked not to be messaged', updatedAt: now })
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'send_whatsapp'),
+        eq(approvals.status, 'pending'),
+        sql`regexp_replace(${approvals.payload}->'message'->>'to', '\\D', '', 'g') = ${key}`,
+      ),
+    )
+    .returning({ id: approvals.id });
+  return withdrawn.length;
+}
+
+/** When the person behind a number opted out, if they did (the executor refuses proactive sends after). */
+export async function optedOutAt(scope: TenantDb, phone: string, callingCode = '971'): Promise<Date | null> {
+  const key = phoneKey(phone, callingCode);
+  if (!key) return null;
+  const rows = await unwrap(scope)
+    .select({ at: contacts.optedOutAt, whatsappPhone: contacts.whatsappPhone, phone: contacts.phone })
+    .from(contacts)
+    .where(
+      tenantWhere(
+        scope,
+        contacts.tenantId,
+        isNotNull(contacts.optedOutAt),
+        or(
+          sql`right(regexp_replace(coalesce(${contacts.whatsappPhone}, ''), '\\D', '', 'g'), 7) = ${tail(phone)}`,
+          sql`right(regexp_replace(coalesce(${contacts.phone}, ''), '\\D', '', 'g'), 7) = ${tail(phone)}`,
+        ),
+      ),
+    );
+  const times = rows
+    .filter((c) => phoneKey(c.whatsappPhone, callingCode) === key || phoneKey(c.phone, callingCode) === key)
+    .map((c) => c.at!);
+  return times.length ? new Date(Math.max(...times.map((t) => t.getTime()))) : null;
+}
+
+/**
+ * Every shipment an organisation may hear about (customer, shipper or consignee; open or closed), for
+ * the authorisation check: a ref in a message is theirs or it is not, whatever its stage (02 §3.9 step 3).
+ */
+export async function partyShipmentRefs(scope: TenantDb, organizationId: string) {
+  return unwrap(scope)
+    .select({
+      id: shipments.id,
+      ref: shipments.ref,
+      customerId: shipments.customerId,
+      stage: shipments.stage,
+      assignedUserId: shipments.assignedUserId,
+    })
+    .from(shipments)
+    .where(
+      tenantWhere(
+        scope,
+        shipments.tenantId,
+        or(
+          eq(shipments.customerId, organizationId),
+          eq(shipments.shipperId, organizationId),
+          eq(shipments.consigneeId, organizationId),
+        ),
+      ),
+    );
 }
 
 export interface PartyShipment {
@@ -191,6 +304,7 @@ export async function unanswered(scope: TenantDb, phone: string) {
       id: messages.id,
       text: messages.bodyText,
       at: messages.receivedAt,
+      createdAt: messages.createdAt,
       state: messages.conversationState,
     })
     .from(messages)
@@ -337,4 +451,45 @@ export async function customerContacts(scope: TenantDb, limit = 12) {
     )
     .orderBy(desc(contacts.isPrimary), organizations.name)
     .limit(limit);
+}
+
+/**
+ * Off-topic chats from a number since a time (drafts the assistant marked "other"): after 3 the
+ * assistant stops answering and staff are told once (02 §3.9 edge case: spam or abuse).
+ */
+export async function offTopicSince(scope: TenantDb, phone: string, since: Date, callingCode = '971') {
+  const key = phoneKey(phone, callingCode);
+  if (!key) return 0;
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'send_whatsapp'),
+        eq(approvals.crewRoleKey, 'customer_service_officer'),
+        sql`${approvals.evidence}->>'intent' = 'other'`,
+        sql`regexp_replace(${approvals.payload}->'message'->>'to', '\\D', '', 'g') = ${key}`,
+        sql`${approvals.createdAt} >= ${since}`,
+      ),
+    );
+  return row?.n ?? 0;
+}
+
+/** Once a person has answered a conversation that needed one, it is handed over (02 §3.9 step 6). */
+export async function markHandedOver(scope: TenantDb, phone: string): Promise<void> {
+  await unwrap(scope)
+    .update(messages)
+    .set({ conversationState: 'handed_over' })
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.channel, 'whatsapp'),
+        eq(messages.direction, 'inbound'),
+        eq(messages.fromAddress, phone),
+        eq(messages.conversationState, 'needs_review'),
+      ),
+    );
 }

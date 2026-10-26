@@ -238,7 +238,15 @@ describe('the customer answers (02 §3.8 replies)', () => {
       receivedAt: now,
     });
     expect(await handleQuoteReply(deps(), { messageId: reply })).toEqual({ kind: 'revision', quoteId: q.id });
-    expect(notified).toContain('Bluewave Textiles asks for a better price or another option on Q-5102');
+    // No cost lines to lower: a polite hold in code's words, in the thread, for a person to send.
+    expect(notified).toContain(
+      'Bluewave Textiles asked for a better price on Q-5102: already at the floor, a reply is drafted',
+    );
+    const [hold] = await rawDb(db)
+      .select()
+      .from(schema.approvals)
+      .where(and(eq(schema.approvals.subjectId, q.id), eq(schema.approvals.kind, 'send_email')));
+    expect((hold!.payload as { message: { body: string } }).message.body).toContain('already our best price');
     const unrelated = await message({
       threadId: 'thread-other',
       subject: 'Invoice',
@@ -314,5 +322,71 @@ describe('customers gone quiet (02 §3.8, D8)', () => {
       ok: true,
       approvalId: reviewed.approvalId,
     });
+  });
+
+  it('"can you do better?" with margin above the floor: a revision at the floor, drafted for approval', async () => {
+    const q = await sentQuote('Q-5103', 2, '2026-10-30', 'thread-5103');
+    // A 14% markup on AED 5,350 of cost; the tenant's floor is 10%.
+    await rawDb(db)
+      .update(schema.quotes)
+      .set({
+        options: [
+          {
+            id: 'A',
+            label: 'Option A · direct, 3 days',
+            routing: 'direct',
+            transitDays: 3,
+            carrier: 'Gulf Line Haulage',
+            currency: 'AED',
+            costMinor: 535_000,
+            totalMinor: 610_000,
+            marginMinor: 75_000,
+            markupPercent: 14,
+            lines: [
+              {
+                code: 'TRK',
+                label: 'Truck Jebel Ali to Riyadh',
+                basis: 'per truck',
+                costMinor: 480_000,
+                vatCategory: 'zero',
+                sellMinor: 547_200,
+              },
+              {
+                code: 'BTH',
+                label: 'Batha border clearance',
+                basis: 'per truck',
+                costMinor: 55_000,
+                vatCategory: 'zero',
+                sellMinor: 62_800,
+              },
+            ],
+            rateRefs: [],
+            rateValidTo: '2026-10-31',
+            pivot: false,
+            recommended: true,
+          },
+        ],
+      })
+      .where(eq(schema.quotes.id, q.id));
+    const reply = await message({
+      threadId: 'thread-5103',
+      subject: 'RE: Q-5103',
+      bodyText: 'Thanks. Can you do a better price? Another forwarder offered less.',
+      receivedAt: now,
+    });
+    expect(await handleQuoteReply(deps(), { messageId: reply })).toEqual({ kind: 'revision', quoteId: q.id });
+    const [child] = await rawDb(db).select().from(schema.quotes).where(eq(schema.quotes.parentQuoteId, q.id));
+    expect(child).toMatchObject({ status: 'pending_approval' });
+    const options = child!.options as Array<{ totalMinor: number; costMinor: number; markupPercent: number }>;
+    expect(options[0]).toMatchObject({ totalMinor: 588_500, costMinor: 535_000, markupPercent: 10 });
+    const [draft] = await rawDb(db)
+      .select()
+      .from(schema.approvals)
+      .where(and(eq(schema.approvals.subjectId, child!.id), eq(schema.approvals.kind, 'send_quote')));
+    expect(draft).toMatchObject({ status: 'pending', amountMinor: 588_500 });
+    expect(notified.some((n) => n.includes('a revised quote at the margin floor is ready'))).toBe(true);
+    // The parent gets no more follow-ups (it is superseded).
+    const candidate = (await salesRepo.followupCandidates(scope)).find((c) => c.id === q.id);
+    expect(candidate?.superseded).toBe(true);
   });
 });

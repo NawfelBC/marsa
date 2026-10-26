@@ -5,7 +5,7 @@ import {
   type MessageDraft,
 } from '@marsa/core/approval-kinds';
 import type { Clock } from '@marsa/core/clock';
-import { customerUpdateTemplate, withinSessionWindow } from '@marsa/core/concierge';
+import { CALLING_CODES, customerUpdateTemplate, withinSessionWindow } from '@marsa/core/concierge';
 import { clockTime } from '@marsa/core/metrics';
 import {
   approvalsRepo,
@@ -28,7 +28,6 @@ import {
   type OutboundAdapters,
   type OutboundEmail,
   type OutboundEnv,
-  type WhatsAppOutbound,
 } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
 import type { Logger } from '@marsa/observability';
@@ -75,6 +74,7 @@ async function sendOne(
   deps: ExecuteDeps,
   adapters: OutboundAdapters,
   draft: MessageDraft,
+  piece: Piece,
   context: {
     approvalId: string;
     seq: number;
@@ -111,27 +111,38 @@ async function sendOne(
   // Free text only within 24 hours of the customer's last message; after that the approved template
   // carries the reply (02 §3.9 step 7), so an approval that waited overnight still goes out.
   const lastInbound = await conciergeRepo.lastInboundAt(scope, draft.to);
+  // "Stop" means stop (02 §3.9): nothing goes to that number unless they have written again since.
+  const tenant = await tenantsRepo.getTenant(scope);
+  const optedOut = await conciergeRepo.optedOutAt(scope, draft.to, CALLING_CODES[tenant.country] ?? '971');
+  if (optedOut && (!lastInbound || lastInbound <= optedOut))
+    throw new PermanentFailure('The customer asked not to be messaged on WhatsApp');
   const open = withinSessionWindow(lastInbound, context.now);
-  if (draft.attachments.length > 0) {
+  if (piece.kind !== 'whole') {
     // A template carries no file: documents wait until the customer writes again.
     if (!open)
       throw new PermanentFailure(
         'The 24-hour WhatsApp window has closed: documents can be sent once the customer writes again',
       );
+    if (piece.kind === 'text')
+      return {
+        adapter: adapters.whatsapp.adapter,
+        channel: 'whatsapp' as const,
+        result: await adapters.whatsapp.sendText(draft.to, draft.body, key),
+      };
+    const attachment = draft.attachments[piece.index]!;
+    const [document] = await attachmentsOf(scope, deps.storage, { ...draft, attachments: [attachment] });
     return {
       adapter: adapters.whatsapp.adapter,
       channel: 'whatsapp' as const,
-      result: await sendDocuments(
-        adapters.whatsapp,
+      result: await adapters.whatsapp.sendDocument(
         draft.to,
-        draft.body,
-        await attachmentsOf(scope, deps.storage, draft),
+        document!,
+        piece.caption ? draft.body : null,
         key,
       ),
     };
   }
   if (!open) {
-    const tenant = await tenantsRepo.getTenant(scope);
     const template = customerUpdateTemplate(tenant.name, draft.body, draft.language);
     return {
       adapter: adapters.whatsapp.adapter,
@@ -153,31 +164,25 @@ async function sendOne(
 
 const CAPTION_MAX = 1024;
 
+/** One send to the provider: a whole message, or one part of a WhatsApp message with documents. */
+type Piece = { kind: 'whole' } | { kind: 'text' } | { kind: 'document'; index: number; caption: boolean };
+
 /**
- * The text as the first document's caption (or on its own when too long for one), then each further
- * document; the first send stands for the message in the outbound record.
+ * A WhatsApp draft with documents goes as one WhatsApp message per document, the text as the first
+ * caption (or on its own when too long for one). Each part is its own outbound record, so a retry after
+ * a failure sends only the parts that did not leave (the Cloud API cannot tell what it already has).
  */
-async function sendDocuments(
-  sender: WhatsAppOutbound,
-  to: string,
-  body: string,
-  documents: OutboundEmail['attachments'],
-  key: string,
-) {
-  const separate = body.length > CAPTION_MAX;
-  const first = separate ? await sender.sendText(to, body, key) : null;
-  if (first && !first.ok) return first;
-  let result = first;
-  for (const [i, doc] of documents.entries()) {
-    const caption = i === 0 && !separate ? body : null;
-    const sent = await sender.sendDocument(to, doc, caption, i === 0 && !separate ? key : `${key}:doc${i}`);
-    if (!sent.ok) {
-      if (result === null) return sent;
-      throw new PermanentFailure(`WhatsApp took the message but not ${doc.filename}: ${sent.error.message}`);
-    }
-    result ??= sent;
-  }
-  return result!;
+function piecesOf(draft: MessageDraft): Piece[] {
+  if (draft.channel !== 'whatsapp' || draft.attachments.length === 0) return [{ kind: 'whole' }];
+  const separate = draft.body.length > CAPTION_MAX;
+  return [
+    ...(separate ? [{ kind: 'text' as const }] : []),
+    ...draft.attachments.map((_, index) => ({
+      kind: 'document' as const,
+      index,
+      caption: index === 0 && !separate,
+    })),
+  ];
 }
 
 export function approvalExecuteJob(deps: ExecuteDeps) {
@@ -283,9 +288,10 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         });
         const done = new Set((await approvalsRepo.sentMessages(scope, approval.id)).map((m) => m.seq));
         let sent = 0;
-        for (const [seq, draft] of drafts.entries()) {
+        const parts = drafts.flatMap((draft) => piecesOf(draft).map((piece) => ({ draft, piece })));
+        for (const [seq, { draft, piece }] of parts.entries()) {
           if (done.has(seq)) continue;
-          const outcome = await sendOne(scope, deps, adapters, draft, {
+          const outcome = await sendOne(scope, deps, adapters, draft, piece, {
             approvalId: approval.id,
             seq,
             shipmentId: approval.shipmentId,
@@ -319,7 +325,11 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
           });
           sent++;
         }
-        result = { sent: drafts.length, sentThisAttempt: sent };
+        result = { sent: drafts.length, parts: parts.length, sentThisAttempt: sent };
+        // A conversation a person had to answer is now in their hands (02 §3.9 step 6).
+        for (const draft of drafts)
+          if (draft.channel === 'whatsapp' && approval.crewRoleKey === 'customer_service_officer')
+            await conciergeRepo.markHandedOver(scope, draft.to);
         summary = `Sent “${approval.title}”`;
       }
       await approvalsRepo.markExecuted(scope, approval.id, result, await businessNow(), summary);

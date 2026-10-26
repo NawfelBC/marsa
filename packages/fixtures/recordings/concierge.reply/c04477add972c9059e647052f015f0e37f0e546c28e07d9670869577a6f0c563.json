@@ -7,19 +7,19 @@
     "data": {
       "intent": "shipment_status",
       "confidence": 0.9,
-      "reply": "Regarding shipment KCS-10342 to Mundra, I cannot find this reference in your active shipments. Let me have a colleague look into this for you right away.",
+      "reply": "A colleague will get back to you shortly regarding the Gulf Steel shipment KCS-10342.",
       "language": "en",
       "needsHandover": true,
-      "handoverReason": "Customer is asking about shipment KCS-10342 which is not in customerShipments.",
+      "handoverReason": "The shipment KCS-10342 is not in customerShipments, so we cannot provide a status.",
       "referencedShipmentRefs": [],
-      "notes": null
+      "notes": "Customer is asking about a shipment reference that is not listed in their current shipments."
     },
-    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Regarding shipment KCS-10342 to Mundra, I cannot find this reference in your active shipments. Let me have a colleague look into this for you right away.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is asking about shipment KCS-10342 which is not in customerShipments.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"A colleague will get back to you shortly regarding the Gulf Steel shipment KCS-10342.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"The shipment KCS-10342 is not in customerShipments, so we cannot provide a status.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer is asking about a shipment reference that is not listed in their current shipments.\"\n}"
   },
   "usage": {
     "inputTokens": 1157,
-    "outputTokens": 128
+    "outputTokens": 132
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:51:23.404Z"
+  "recordedAt": "2026-10-26T03:12:47.810Z"
 }

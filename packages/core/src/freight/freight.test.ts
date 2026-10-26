@@ -23,6 +23,7 @@ import {
   type LocalCharge,
   type MarginRule,
   type PricingInput,
+  reviseToFloor,
 } from './quote';
 import { freightCharge, laneRates, surchargeCharges, type RateRow } from './rates';
 
@@ -892,5 +893,55 @@ describe('M9 review fixes (pricing engine)', () => {
       customerName: null,
     });
     expect(checks.find((c) => c.field === 'margin')!.result).toBe('warn');
+  });
+});
+
+describe('can you do better (02 §3.6 edge case 11)', () => {
+  const option = {
+    id: 'A',
+    label: 'Option A · direct',
+    routing: 'direct',
+    transitDays: 1,
+    carrier: 'Lufthansa Cargo',
+    currency: 'AED',
+    costMinor: 510_200,
+    totalMinor: 581_600,
+    marginMinor: 71_400,
+    markupPercent: 14,
+    lines: [
+      {
+        code: 'AFR',
+        label: 'Air freight',
+        basis: '480 kg',
+        costMinor: 475_200,
+        vatCategory: 'zero' as const,
+        sellMinor: 541_700,
+      },
+      {
+        code: 'ORH',
+        label: 'Origin handling',
+        basis: 'per shipment',
+        costMinor: 35_000,
+        vatCategory: 'standard' as const,
+        sellMinor: 39_900,
+      },
+    ],
+    rateRefs: [],
+    rateValidTo: '2026-10-31',
+    pivot: false,
+    recommended: true,
+  };
+
+  it('lowers the margin to the floor, costs unchanged, total in whole dirhams', () => {
+    const revised = reviseToFloor(option, 10, 1)!;
+    expect(revised.totalMinor).toBe(561_200);
+    expect(revised.costMinor).toBe(510_200);
+    expect(revised.markupPercent).toBe(10);
+    expect(revised.lines.reduce((n, l) => n + l.sellMinor, 0)).toBe(revised.totalMinor);
+  });
+
+  it('nothing to offer when the option is already at the floor', () => {
+    expect(reviseToFloor(option, 14, 1)).toBeNull();
+    expect(reviseToFloor(option, 20, 1)).toBeNull();
   });
 });

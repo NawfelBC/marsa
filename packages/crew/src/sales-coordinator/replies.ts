@@ -3,6 +3,7 @@ import { formatMoney } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
 import { outcomeAction } from '@marsa/core/sales';
 import { inboxRepo, organizationsRepo, quotesRepo, salesRepo, writeAudit } from '@marsa/db';
+import { reviseQuote } from '../pricing-officer/revise';
 import { tellSales } from '../shared/tell-sales';
 import { longDay, type SalesDeps } from './followups';
 
@@ -34,6 +35,8 @@ export async function handleQuoteReply(
     threadId: message.threadId,
     organizationId: message.organizationId,
     numbers: quoteNumbersIn(`${message.subject ?? ''}\n${message.bodyText ?? ''}`),
+    // On WhatsApp there is no thread: the customer's one quote of the last 14 days (02 §3.8).
+    ...(message.channel === 'whatsapp' ? { recentSince: new Date(now.getTime() - 14 * 86_400_000) } : {}),
   });
   if (!quote) return { kind: 'not_a_reply' };
   await salesRepo.cancelPendingFollowups(scope, quote.id, 'The customer answered', now);
@@ -160,11 +163,18 @@ export async function handleQuoteReply(
     await audit(`${name} is still deciding on ${quote.number}: follow-ups wait a week`);
     return { kind: 'open', quoteId: quote.id };
   }
+  // "Can you do better?": the Pricing Officer revises at the margin floor, or drafts a polite hold.
+  const revision =
+    action.kind === 'revision' ? await reviseQuote(deps, { quoteId: quote.id, messageId: message.id }) : null;
   await tellSales(deps, quote.id, {
     title:
-      action.kind === 'revision'
-        ? `${name} asks for a better price or another option on ${quote.number}`
-        : `${name} replied to ${quote.number}`,
+      revision?.kind === 'revised'
+        ? `${name} asked for a better price on ${quote.number}: a revised quote at the margin floor is ready`
+        : revision?.kind === 'hold'
+          ? `${name} asked for a better price on ${quote.number}: already at the floor, a reply is drafted`
+          : action.kind === 'revision'
+            ? `${name} asks for a better price or another option on ${quote.number}`
+            : `${name} replied to ${quote.number}`,
     body: read.data.reasonQuote ?? message.subject ?? null,
   });
   await audit(

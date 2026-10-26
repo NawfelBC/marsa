@@ -9,15 +9,15 @@
       "chosenOptionLabel": "Option B · via Dammam, 4 days",
       "lostReason": null,
       "reasonQuote": "Please go ahead with option B via Dammam.",
-      "confidence": 0.99,
+      "confidence": 0.98,
       "notes": "Customer requested pickup on Thursday."
     },
-    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option B · via Dammam, 4 days\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"Please go ahead with option B via Dammam.\",\n  \"confidence\": 0.99,\n  \"notes\": \"Customer requested pickup on Thursday.\"\n}"
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option B · via Dammam, 4 days\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"Please go ahead with option B via Dammam.\",\n  \"confidence\": 0.98,\n  \"notes\": \"Customer requested pickup on Thursday.\"\n}"
   },
   "usage": {
     "inputTokens": 903,
     "outputTokens": 78
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T01:37:58.875Z"
+  "recordedAt": "2026-10-26T03:12:11.842Z"
 }

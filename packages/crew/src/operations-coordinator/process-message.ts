@@ -325,7 +325,9 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
     classification !== 'rate_reply' &&
     classification !== 'supplier_invoice' &&
     (await salesRepo.quoteForReply(scope, {
-      threadId: m.threadId,
+      // A new request written in an old quote's thread ("also quote Jebel Ali → Mombasa") is priced;
+      // it answers the old quote only when it names it.
+      threadId: classification === 'quote_request' ? null : m.threadId,
       organizationId: sender.organizationId,
       numbers: quoteNumbersIn(`${m.subject ?? ''}\n${m.bodyText ?? ''}`),
     })) !== null;

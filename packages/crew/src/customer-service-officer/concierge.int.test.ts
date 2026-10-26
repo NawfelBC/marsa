@@ -1,11 +1,11 @@
 import { DirectoryFixtureStore, ProviderSet, promptRegistry, SpendCache, type AiRuntime } from '@marsa/ai';
 import { DEFAULT_RULES, type Rules } from '@marsa/core/rules';
 import { newTraceId } from '@marsa/core/trace';
-import { approvalsRepo, forTenant, inboxRepo, systemContext, type TenantDb } from '@marsa/db';
+import { approvalsRepo, conciergeRepo, forTenant, inboxRepo, systemContext, type TenantDb } from '@marsa/db';
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '@marsa/db/testing';
 import type { Notifier } from '@marsa/integrations';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { answerWhatsApp, type ConciergeDeps } from './answer';
 
@@ -266,6 +266,7 @@ describe('the Customer Service Officer (02 §3.9)', () => {
     });
     expect(await answerWhatsApp(deps(new Date(at.getTime() + 10_000)), { messageId: second })).toEqual({
       kind: 'too_soon',
+      waitSeconds: 15,
     });
     const outcome = await answerWhatsApp(deps(new Date(at.getTime() + 30_000)), { messageId: second });
     expect(outcome.kind).toBe('drafted');
@@ -358,5 +359,75 @@ describe('the Customer Service Officer (02 §3.9)', () => {
     if (outcome.kind !== 'handover') return;
     const { message } = await approvalOf(outcome.approvalId);
     expect(message.body).not.toMatch(/lawyer/i);
+  });
+
+  it('a number shared by contacts of two companies is nobody: no shipment data (review fix)', async () => {
+    const [other] = await rawDb(db)
+      .insert(schema.organizations)
+      .values({
+        tenantId: t.id,
+        name: 'Twin Traders',
+        nameNormalized: 'twin traders',
+        kind: 'customer',
+        roles: ['customer'],
+      })
+      .returning({ id: schema.organizations.id });
+    const horizon = await rawDb(db)
+      .select({ id: schema.organizations.id })
+      .from(schema.organizations)
+      .where(and(eq(schema.organizations.name, 'Horizon Foods'), eq(schema.organizations.tenantId, t.id)));
+    await rawDb(db)
+      .insert(schema.contacts)
+      .values([
+        { tenantId: t.id, organizationId: horizon[0]!.id, name: 'Shared Desk', phone: '04 222 3333' },
+        { tenantId: t.id, organizationId: other!.id, name: 'Shared Desk', whatsappPhone: '+97142223333' },
+      ]);
+    expect(await conciergeRepo.senderByPhone(scope, '+97142223333')).toBeNull();
+    // A local number on file matches the international one WhatsApp sends.
+    expect((await conciergeRepo.senderByPhone(scope, '+971 50 111 2233'))?.contactName).toBe('Daniel Costa');
+  });
+
+  it('"stop" withdraws replies still waiting, and the executor would refuse that number', async () => {
+    const at = new Date(received.getTime() + 9 * 3_600_000);
+    const asked = await whatsapp('+971501112233', 'Is KCS-10301 still on time?', at);
+    const drafted = await answerWhatsApp(deps(new Date(at.getTime() + 30_000)), { messageId: asked });
+    expect(drafted.kind).toBe('drafted');
+    if (drafted.kind !== 'drafted') return;
+    const stop = await whatsapp('+971501112233', 'stop', new Date(at.getTime() + 60_000));
+    expect(await answerWhatsApp(deps(new Date(at.getTime() + 90_000)), { messageId: stop })).toEqual({
+      kind: 'opted_out',
+    });
+    expect((await approvalsRepo.getApproval(scope, drafted.approvalId))?.status).toBe('cancelled');
+    expect(await conciergeRepo.optedOutAt(scope, '+971501112233')).not.toBeNull();
+  });
+
+  it('an answer to a quote on WhatsApp also reaches the Sales Coordinator (02 §3.8 edge case)', async () => {
+    const horizon = await rawDb(db)
+      .select({ id: schema.organizations.id })
+      .from(schema.organizations)
+      .where(and(eq(schema.organizations.name, 'Horizon Foods'), eq(schema.organizations.tenantId, t.id)));
+    await rawDb(db)
+      .insert(schema.quotes)
+      .values({
+        tenantId: t.id,
+        number: 'Q-6001',
+        customerId: horizon[0]!.id,
+        status: 'sent',
+        sentAt: new Date(received.getTime() - 2 * 86_400_000),
+      });
+    await rawDb(db)
+      .update(schema.contacts)
+      .set({ optedOutAt: null })
+      .where(eq(schema.contacts.tenantId, t.id));
+    const at = new Date(received.getTime() + 10 * 3_600_000);
+    queued.length = 0;
+    const id = await whatsapp(
+      '+971501114455',
+      'Go ahead with the quote Q-6001 please, book it for next week.',
+      at,
+    );
+    const outcome = await answerWhatsApp(deps(new Date(at.getTime() + 30_000)), { messageId: id });
+    expect(outcome.kind).toBe('handover');
+    expect(queued).toContain('quotes.reply_received');
   });
 });

@@ -136,6 +136,8 @@ export async function createQuote(
     shipmentId: string | null;
     sourceChannel: 'email' | 'whatsapp' | 'manual' | 'tender';
     currency: string;
+    /** A revision of a sent quote ("can you do better?"): the parent then gets no more follow-ups. */
+    parentQuoteId?: string | null;
     now: Date;
   },
 ): Promise<{ id: string; number: string }> {
@@ -152,6 +154,7 @@ export async function createQuote(
       shipmentId: input.shipmentId,
       sourceChannel: input.sourceChannel,
       currency: input.currency,
+      parentQuoteId: input.parentQuoteId ?? null,
       status: 'extracting',
       createdAt: input.now,
       updatedAt: input.now,
