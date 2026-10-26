@@ -90,3 +90,4 @@ export { fillGapFromReply, sendGapsToPartners, type GapsOutcome } from './tender
 export { prepareSubmission, type SubmitOutcome } from './tender-analyst/submit';
 export { ingestSource, type IngestOutcome, type KnowledgeDeps } from './knowledge-officer/ingest';
 export { askQuestion, type AskOutcome, type Citation } from './knowledge-officer/ask';
+export { proposeRules, type MemoryDeps } from './memory/propose';

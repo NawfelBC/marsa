@@ -98,3 +98,211 @@ export async function markMemoryUsed(scope: TenantDb, ids: string[], at: Date): 
     .set({ useCount: sql`${memoryItems.useCount} + 1`, lastUsedAt: at })
     .where(tenantWhere(scope, memoryItems.tenantId, and(inArray(memoryItems.id, ids))));
 }
+
+// ---------- Rule proposals (02 §4.1, D20) ----------
+
+const DAY = 86_400_000;
+
+/** The corrections people made to drafts (the examples), for the nightly pattern search. */
+export async function correctionsSince(scope: TenantDb, since: Date) {
+  const rows = await unwrap(scope)
+    .select({
+      id: memoryItems.id,
+      crewRoleKey: memoryItems.crewRoleKey,
+      promptKey: memoryItems.promptKey,
+      scope: memoryItems.scope,
+      before: memoryItems.before,
+      after: memoryItems.after,
+      createdAt: memoryItems.createdAt,
+    })
+    .from(memoryItems)
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.kind, 'example'),
+        sql`${memoryItems.before} is not null and ${memoryItems.after} is not null`,
+        sql`${memoryItems.createdAt} >= ${since}`,
+      ),
+    )
+    .orderBy(desc(memoryItems.createdAt))
+    .limit(2000);
+  return rows.map((r) => ({
+    id: r.id,
+    crewRoleKey: r.crewRoleKey,
+    promptKey: r.promptKey,
+    organizationId: r.scope.organizationId ?? null,
+    before: r.before,
+    after: r.after,
+    createdAt: r.createdAt,
+  }));
+}
+
+/**
+ * Groups (`crew|prompt|organization`) not to propose for: a rule exists (confirmed or waiting), or a
+ * proposal was dismissed (or found no rule) in the last 30 days.
+ */
+export async function quietGroups(scope: TenantDb, now: Date): Promise<Set<string>> {
+  const rows = await unwrap(scope)
+    .select({
+      crewRoleKey: memoryItems.crewRoleKey,
+      promptKey: memoryItems.promptKey,
+      scope: memoryItems.scope,
+      dismissedAt: memoryItems.dismissedAt,
+    })
+    .from(memoryItems)
+    .where(tenantWhere(scope, memoryItems.tenantId, eq(memoryItems.kind, 'rule')));
+  const cutoff = now.getTime() - 30 * DAY;
+  return new Set(
+    rows
+      .filter((r) => !r.dismissedAt || r.dismissedAt.getTime() > cutoff)
+      .map((r) => `${r.crewRoleKey}|${r.promptKey}|${r.scope.organizationId ?? ''}`),
+  );
+}
+
+/** A rule the crew proposes: inactive until a manager or the operator confirms it (D20). */
+export async function proposeRule(
+  scope: TenantDb,
+  input: {
+    crewRoleKey: CrewRoleKey;
+    promptKey: string;
+    organizationId: string | null;
+    instruction: string;
+    evidence: string;
+    correctionIds: string[];
+    signature: string[];
+    now: Date;
+  },
+): Promise<string> {
+  const [row] = await unwrap(scope)
+    .insert(memoryItems)
+    .values({
+      tenantId: scope.tenantId,
+      crewRoleKey: input.crewRoleKey,
+      promptKey: input.promptKey,
+      kind: 'rule',
+      title: input.instruction.slice(0, 160),
+      instruction: input.instruction,
+      evidence: input.evidence,
+      context: { correctionIds: input.correctionIds, signature: input.signature, proposed: true },
+      scope: input.organizationId ? { organizationId: input.organizationId } : {},
+      active: false,
+      createdAt: input.now,
+      updatedAt: input.now,
+    })
+    .returning({ id: memoryItems.id });
+  return row!.id;
+}
+
+/** A pattern the AI found no rule in: kept quiet for 30 days like a dismissal. */
+export async function markNoRule(
+  scope: TenantDb,
+  input: {
+    crewRoleKey: CrewRoleKey;
+    promptKey: string;
+    organizationId: string | null;
+    reason: string;
+    now: Date;
+  },
+): Promise<void> {
+  await unwrap(scope)
+    .insert(memoryItems)
+    .values({
+      tenantId: scope.tenantId,
+      crewRoleKey: input.crewRoleKey,
+      promptKey: input.promptKey,
+      kind: 'rule',
+      title: 'No rule',
+      evidence: input.reason,
+      context: { proposed: true, noRule: true },
+      scope: input.organizationId ? { organizationId: input.organizationId } : {},
+      active: false,
+      dismissedAt: input.now,
+      createdAt: input.now,
+      updatedAt: input.now,
+    });
+}
+
+/** Rules waiting for a person ("What it learned · n to confirm"), per crew member when given. */
+export async function proposals(scope: TenantDb, crewRoleKey?: CrewRoleKey) {
+  return unwrap(scope)
+    .select({
+      id: memoryItems.id,
+      crewRoleKey: memoryItems.crewRoleKey,
+      promptKey: memoryItems.promptKey,
+      instruction: memoryItems.instruction,
+      evidence: memoryItems.evidence,
+      scope: memoryItems.scope,
+      createdAt: memoryItems.createdAt,
+    })
+    .from(memoryItems)
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.kind, 'rule'),
+        eq(memoryItems.active, false),
+        isNull(memoryItems.confirmedAt),
+        isNull(memoryItems.dismissedAt),
+        crewRoleKey ? eq(memoryItems.crewRoleKey, crewRoleKey) : undefined,
+      ),
+    )
+    .orderBy(desc(memoryItems.createdAt));
+}
+
+/** "Make it a rule": the proposal becomes an active rule, worded as the person left it. */
+export async function confirmProposal(
+  scope: TenantDb,
+  input: { id: string; userId: string; instruction: string; now: Date },
+): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(memoryItems)
+    .set({
+      active: true,
+      instruction: input.instruction,
+      title: input.instruction.slice(0, 160),
+      confirmedBy: input.userId,
+      confirmedAt: input.now,
+      updatedAt: input.now,
+    })
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.id, input.id),
+        eq(memoryItems.kind, 'rule'),
+        isNull(memoryItems.confirmedAt),
+        isNull(memoryItems.dismissedAt),
+      ),
+    )
+    .returning({ id: memoryItems.id });
+  return rows.length > 0;
+}
+
+/** "Ignore": the proposal is dismissed; the same pattern is not proposed again for 30 days. */
+export async function dismissProposal(scope: TenantDb, input: { id: string; now: Date }): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(memoryItems)
+    .set({ dismissedAt: input.now, updatedAt: input.now })
+    .where(
+      tenantWhere(
+        scope,
+        memoryItems.tenantId,
+        eq(memoryItems.id, input.id),
+        eq(memoryItems.kind, 'rule'),
+        isNull(memoryItems.confirmedAt),
+        isNull(memoryItems.dismissedAt),
+      ),
+    )
+    .returning({ id: memoryItems.id });
+  return rows.length > 0;
+}
+
+export async function getMemoryItem(scope: TenantDb, id: string) {
+  const [row] = await unwrap(scope)
+    .select()
+    .from(memoryItems)
+    .where(tenantWhere(scope, memoryItems.tenantId, eq(memoryItems.id, id)))
+    .limit(1);
+  return row ?? null;
+}

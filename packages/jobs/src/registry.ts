@@ -251,6 +251,14 @@ export const JOBS = {
     expireInSeconds: 1800,
     crewRoleKey: 'knowledge_officer',
   },
+  // 02 §4.1: nightly at 02:00 local (the hourly run acts in that hour), rules proposed for confirmation.
+  'memory.detect_patterns': {
+    retryLimit: 2,
+    retryDelay: 300,
+    expireInSeconds: 1800,
+    cron: '50 * * * *',
+    quiet: true,
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;
