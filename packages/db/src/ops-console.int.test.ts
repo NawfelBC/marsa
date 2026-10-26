@@ -314,4 +314,68 @@ describe('errors, audit and requests', () => {
     });
     expect(rows).toEqual([]);
   });
+
+  it('the quality signals: needs review, links, latency to first draft, per tenant (07 §4.6)', async () => {
+    const t = await createTestTenant(db);
+    const [conn] = await unwrap(db)
+      .insert(connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+      .returning({ id: connections.id });
+    const received = ago(60);
+    const msgs = await unwrap(db)
+      .insert(messages)
+      .values(
+        (['processed', 'processed', 'needs_review'] as const).map((status, i) => ({
+          tenantId: t.id,
+          connectionId: conn!.id,
+          channel: 'email' as const,
+          direction: 'inbound' as const,
+          externalId: newTraceId(),
+          classification: 'quote_request' as const,
+          status,
+          linkMethod: i === 0 ? ('manual' as const) : ('reference_match' as const),
+          receivedAt: received,
+        })),
+      )
+      .returning({ id: messages.id });
+    const [q] = await unwrap(db)
+      .insert(quotes)
+      .values({
+        tenantId: t.id,
+        number: 'Q-7001',
+        requestMessageId: msgs[0]!.id,
+        requestReceivedAt: received,
+        sourceChannel: 'email',
+      })
+      .returning({ id: quotes.id });
+    await unwrap(db)
+      .insert(approvals)
+      .values({
+        tenantId: t.id,
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Quote ready',
+        payload: { quoteId: q!.id },
+        originalPayload: {},
+        idempotencyKey: newTraceId(),
+        traceId: newTraceId(),
+        // Drafted 4 minutes after the request arrived.
+        createdAt: new Date(received.getTime() + 240_000),
+      });
+    const s = await ops.qualitySignals(op, {
+      from: ago(60 * 24),
+      to: new Date(now.getTime() + 60_000),
+      tenantId: t.id,
+    });
+    expect(s.needsReview).toEqual([{ classification: 'quote_request', processed: 3, needs_review: 1 }]);
+    expect(s.linking.find((l) => l.link_method === 'manual')?.linked).toBe(1);
+    expect(s.latency).toEqual([{ crew_role_key: 'pricing_officer', drafts: 1, median_seconds: 240 }]);
+    // Another tenant's figures are not in this tenant's view.
+    const other = await ops.qualitySignals(op, {
+      from: ago(60 * 24),
+      to: new Date(now.getTime() + 60_000),
+      tenantId: a.id,
+    });
+    expect(other.latency.find((l) => l.drafts === 1 && l.median_seconds === 240)).toBeUndefined();
+  });
 });

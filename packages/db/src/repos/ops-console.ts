@@ -1089,3 +1089,104 @@ export async function approvalQuality(
     .groupBy(approvals.tenantId, tenants.name, approvals.crewRoleKey, approvals.kind)
     .orderBy(asc(tenants.name), asc(approvals.crewRoleKey), asc(approvals.kind));
 }
+
+/**
+ * The quality page's other signals (07 §4.6) for a date range, across tenants or for one: how often
+ * things need a person, what people corrected, how checks and links turned out, eval history, memory and
+ * how fast drafts come. Each a small table; the approval outcomes are `approvalQuality`.
+ */
+export async function qualitySignals(
+  op: OperatorDb,
+  options: { from: Date; to: Date; tenantId?: string | null },
+) {
+  const db = unwrap(op);
+  const t = (column: string) =>
+    options.tenantId ? sql`and ${sql.raw(column)} = ${options.tenantId}` : sql``;
+  const range = (column: string) =>
+    sql`${sql.raw(column)} >= ${options.from} and ${sql.raw(column)} < ${options.to}`;
+  const [needsReview, documentsReview, corrections, checkOutcomes, linking, evalHistory, memory, latency] =
+    await Promise.all([
+      // cross-tenant: the operator's quality page covers every tenant unless one is chosen.
+      db.execute<{ classification: string | null; processed: number; needs_review: number }>(
+        sql`select classification, count(*)::int as processed,
+              count(*) filter (where status = 'needs_review')::int as needs_review
+            from messages where direction = 'inbound' and status in ('processed', 'needs_review')
+              and ${range('received_at')} ${t('tenant_id')}
+            group by 1 order by 2 desc`,
+      ),
+      db.execute<{ doc_type: string; processed: number; needs_review: number }>(
+        sql`select d.doc_type, count(*)::int as processed,
+              count(*) filter (where d.status = 'needs_review')::int as needs_review
+            from documents d join files f on f.id = d.file_id and f.tenant_id = d.tenant_id
+            where d.status in ('extracted', 'needs_review', 'verified') and ${range('f.created_at')}
+              ${t('d.tenant_id')}
+            group by 1 order by 2 desc`,
+      ),
+      db.execute<{ doc_type: string | null; field: string | null; corrections: number }>(
+        sql`select d.doc_type, a.details->>'path' as field, count(*)::int as corrections
+            from audit_log a left join documents d on d.id::text = a.subject_id::text and d.tenant_id = a.tenant_id
+            where a.action = 'document.corrected' and ${range('a.created_at')} ${t('a.tenant_id')}
+            group by 1, 2 order by 3 desc limit 20`,
+      ),
+      db.execute<{ kind: string; resolved: number; false_positive: number }>(
+        sql`select kind, count(*)::int as resolved,
+              count(*) filter (where resolution = 'false_positive' or status = 'dismissed')::int as false_positive
+            from checks where status in ('resolved', 'dismissed') and resolved_at is not null
+              and ${range('resolved_at')} ${t('tenant_id')}
+            group by 1 order by 2 desc`,
+      ),
+      db.execute<{ link_method: string; linked: number }>(
+        sql`select link_method, count(*)::int as linked from messages
+            where link_method is not null and ${range('received_at')} ${t('tenant_id')}
+            group by 1 order by 2 desc`,
+      ),
+      db.execute<{
+        suite: string;
+        started_at: Date;
+        versions: Record<string, number>;
+        pass_rate: number | null;
+        provider: string;
+      }>(
+        sql`select suite, started_at, prompt_versions as versions, provider,
+              (summary->>'passRate')::float as pass_rate
+            from eval_runs where finished_at is not null and ${range('started_at')}
+              ${options.tenantId ? sql`and (tenant_id is null or tenant_id = ${options.tenantId})` : sql``}
+            order by suite, started_at desc limit 60`,
+      ),
+      db.execute<{
+        crew_role_key: string;
+        created: number;
+        rules_confirmed: number;
+        rules_dismissed: number;
+        top_used: string | null;
+      }>(
+        sql`select crew_role_key, count(*)::int as created,
+              count(*) filter (where kind = 'rule' and confirmed_at is not null)::int as rules_confirmed,
+              count(*) filter (where kind = 'rule' and dismissed_at is not null)::int as rules_dismissed,
+              (array_agg(title order by use_count desc) filter (where use_count > 0))[1] as top_used
+            from memory_items where ${range('created_at')} ${t('tenant_id')}
+            group by 1 order by 2 desc`,
+      ),
+      // From the message a draft answers (a quote's request, a WhatsApp message) to the approval.
+      db.execute<{ crew_role_key: string; drafts: number; median_seconds: number | null }>(
+        sql`select a.crew_role_key, count(*)::int as drafts,
+              percentile_cont(0.5) within group (order by extract(epoch from a.created_at - coalesce(q.request_received_at, m.received_at)))::float as median_seconds
+            from approvals a
+            left join quotes q on a.kind = 'send_quote' and q.tenant_id = a.tenant_id and q.id::text = a.payload->>'quoteId'
+            left join messages m on a.subject_type = 'message' and m.tenant_id = a.tenant_id and m.id::text = a.subject_id::text
+            where coalesce(q.request_received_at, m.received_at) is not null and ${range('a.created_at')}
+              ${t('a.tenant_id')}
+            group by 1 order by 2 desc`,
+      ),
+    ]);
+  return {
+    needsReview: needsReview.rows,
+    documentsReview: documentsReview.rows,
+    corrections: corrections.rows,
+    checkOutcomes: checkOutcomes.rows,
+    linking: linking.rows,
+    evalHistory: evalHistory.rows.map((r) => ({ ...r, started_at: new Date(r.started_at) })),
+    memory: memory.rows,
+    latency: latency.rows,
+  };
+}
