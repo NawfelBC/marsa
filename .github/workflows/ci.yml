@@ -149,6 +149,11 @@ jobs:
 
       - uses: ./.github/actions/playwright
 
+      # Playwright starts the web and worker servers before its global setup resets the database, and the
+      # worker needs the schema to boot.
+      - name: Migrate test database
+        run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
+
       - name: End-to-end tests (${{ matrix.project }})
         run: pnpm e2e --project ${{ matrix.project }}
 
