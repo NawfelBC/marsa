@@ -1,7 +1,7 @@
 name: Deploy
 
 # Manual only (04-architecture §12, docs/DEPLOY.md): builds the three images, pushes them to the
-# environment's registry, runs the migrations with the new tools image, then applies Terraform with the
+# environment's registry (its ACR, or ghcr.io with this run's GITHUB_TOKEN when use_acr = false), runs the migrations with the new tools image, then applies Terraform with the
 # new tag so the container apps roll to the new revision, and checks readiness. Migrations must stay
 # backward compatible for one release (the old revision serves while they run). Needs the Azure OIDC
 # secrets listed in docs/DEPLOY.md; the first deploy is made by hand (docs/DEPLOY.md, "First time").
@@ -19,6 +19,7 @@ permissions:
   id-token: write
   contents: read
   actions: read
+  packages: write
 
 concurrency:
   group: deploy-${{ inputs.environment }}
@@ -73,11 +74,23 @@ jobs:
       - name: Registry
         id: registry
         working-directory: infra/terraform
-        run: echo "server=$(terraform output -raw registry)" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "server=$(terraform output -raw registry)" >> "$GITHUB_OUTPUT"
+          echo "use_acr=$(terraform output -raw use_acr)" >> "$GITHUB_OUTPUT"
+
+      - name: Sign in to the registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ steps.registry.outputs.use_acr }}" = "true" ]; then
+            az acr login --name "${{ steps.registry.outputs.server }}"
+          else
+            # ghcr.io/<owner>: this run's token pushes; the apps pull with GHCR-TOKEN from Key Vault.
+            printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "${{ github.actor }}" --password-stdin
+          fi
 
       - name: Build and push images
         run: |
-          az acr login --name "${{ steps.registry.outputs.server }}"
           for target in web worker tools; do
             docker build --file infra/docker/Dockerfile --target "$target" \
               --build-arg MARSA_VERSION="$TAG" --build-arg MARSA_COMMIT="$TAG" \
