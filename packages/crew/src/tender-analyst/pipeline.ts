@@ -484,9 +484,12 @@ export async function buildOutput(deps: TenderDeps, tenderId: string): Promise<{
     const sheet = read.ok ? read.value.find((s) => s.name === m.sheet) : undefined;
     const fills: Array<{ row: number; column: number; value: number }> = [];
     for (const l of sheetLanes) {
-      for (const p of l.prices as Array<{ column: number; sellMinor: number }>)
-        if (p.column >= 0)
-          fills.push({ row: l.rowIndex, column: p.column, value: major(p.sellMinor, l.currency) });
+      // A price typed on a gap or filled by a partner carries column -1: the mapping's column for it.
+      (l.prices as Array<{ column: number; sellMinor: number } | null>).forEach((p, i) => {
+        const column = p && p.column >= 0 ? p.column : m.prices[i]?.column;
+        if (p && column !== undefined)
+          fills.push({ row: l.rowIndex, column, value: major(p.sellMinor, l.currency) });
+      });
       if (m.columns.transitTime !== undefined && l.transitDays !== null)
         fills.push({ row: l.rowIndex, column: m.columns.transitTime, value: l.transitDays });
     }

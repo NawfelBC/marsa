@@ -2349,6 +2349,8 @@ const CASES: Record<string, Record<string, Case>> = {
       const [lane] = await repos.tendersRepo.allLanes(a.scope, tenderId);
       expect(
         await repos.tendersRepo.editLanePrice(b.scope, {
+          tenderId,
+          currency: 'USD',
           laneId: lane!.id,
           band: 0,
           sellMinor: 1,
@@ -2378,6 +2380,34 @@ const CASES: Record<string, Record<string, Case>> = {
       const [lane] = await repos.tendersRepo.allLanes(a.scope, tenderId);
       await repos.tendersRepo.markAsked(b.scope, [lane!.id], 'B asked');
       expect((await repos.tendersRepo.allLanes(a.scope, tenderId))[0]?.notes).toBeNull();
+    },
+    pendingSubmission: async () => {
+      const { tenderId } = await aTender();
+      await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'tender_analyst',
+          kind: 'submit_tender',
+          title: 'A submission',
+          payload: { tenderId, fileId: aFileId },
+          originalPayload: {},
+          requiredRole: 'manager',
+          idempotencyKey: `submit_tender:${tenderId}`,
+          traceId: newTraceId(),
+        });
+      expect(await repos.tendersRepo.pendingSubmission(b.scope, tenderId)).toBeNull();
+      expect((await repos.tendersRepo.pendingSubmission(a.scope, tenderId))?.fileId).toBe(aFileId);
+      await unwrap(db)
+        .update(approvals)
+        .set({ status: 'cancelled' })
+        .where(eq(approvals.idempotencyKey, `submit_tender:${tenderId}`));
+    },
+    claimForAsking: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      const [lane] = await repos.tendersRepo.allLanes(a.scope, tenderId);
+      expect(await repos.tendersRepo.claimForAsking(b.scope, [lane!.id])).toEqual([]);
+      expect(await repos.tendersRepo.claimForAsking(a.scope, [lane!.id])).toEqual([lane!.id]);
     },
     setOutput: async () => {
       const { tenderId } = await aTender();
@@ -2515,6 +2545,27 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect((await repos.costControlRepo.shipmentMoney(b.scope, id)).financials).toBeNull();
       expect((await repos.costControlRepo.shipmentMoney(a.scope, id)).financials?.costTotalMinor).toBe(1);
+    },
+    billingDecisions: async () => {
+      const id = await aDeliveredShipment();
+      await unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: a.id,
+          crewRoleKey: 'cost_controller',
+          kind: 'bill_unbilled_cost',
+          title: 'A billing',
+          status: 'rejected',
+          payload: {},
+          originalPayload: {},
+          requiredRole: 'staff',
+          idempotencyKey: `bill_unbilled_cost:${id}:WAITING`,
+          traceId: newTraceId(),
+        });
+      expect((await repos.costControlRepo.billingDecisions(b.scope, id)).size).toBe(0);
+      expect((await repos.costControlRepo.billingDecisions(a.scope, id)).get('WAITING')?.status).toBe(
+        'rejected',
+      );
     },
     unbilledRecovered: async () => {
       expect(await repos.costControlRepo.unbilledRecovered(b.scope, new Date(0))).toBe(0);

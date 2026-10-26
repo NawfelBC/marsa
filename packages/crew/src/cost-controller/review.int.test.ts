@@ -283,7 +283,25 @@ describe('the Cost Controller (02 §3.10)', () => {
       .update(schema.approvals)
       .set({ status: 'rejected' })
       .where(eq(schema.approvals.id, first.proposed[0]!));
-    expect(await reviewShipment(deps(), id)).toMatchObject({ kind: 'reviewed', unbilled: 1, proposed: [] });
+    // A person chose not to bill it: no second proposal, and no finding coming back every day.
+    expect(await reviewShipment(deps(), id)).toMatchObject({ kind: 'reviewed', unbilled: 0, proposed: [] });
+    expect((await costControlRepo.shipmentMoney(scope, id)).findings).toEqual([]);
+  });
+
+  it('a billing that went out counts as billed: the finding does not come back', async () => {
+    const id = await shipment('KCS-20006', { stage: 'closed', closedAt: new Date(now.getTime() - DAY) });
+    await supplierInvoice(id, 'INV-3006', [['Storage', 'STORAGE', 80_000]]);
+    await customerInvoice(id, 'KCS-INV-30006', [['Freight', 'FREIGHT', 200_000]]);
+    const first = await reviewShipment(deps(), id);
+    if (first.kind !== 'reviewed') throw new Error('expected a review');
+    await rawDb(db)
+      .update(schema.approvals)
+      .set({ status: 'executed' })
+      .where(eq(schema.approvals.id, first.proposed[0]!));
+    expect(await reviewShipment(deps(), id)).toMatchObject({ kind: 'reviewed', unbilled: 0, proposed: [] });
+    const money = await costControlRepo.shipmentMoney(scope, id);
+    expect(money.findings).toEqual([]);
+    expect(money.financials).toMatchObject({ billedTotalMinor: 280_000 });
   });
 
   it('a carrier charge above the quoted cost line is a finding', async () => {

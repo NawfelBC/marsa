@@ -115,6 +115,7 @@ export async function lastReminder(
       id: approvals.id,
       payload: approvals.payload,
       createdAt: approvals.createdAt,
+      executedAt: approvals.executedAt,
       status: approvals.status,
     })
     .from(approvals)
@@ -131,12 +132,13 @@ export async function lastReminder(
         )}]::text[]`,
       ),
     )
-    .orderBy(desc(approvals.createdAt))
+    .orderBy(desc(sql`coalesce(${approvals.executedAt}, ${approvals.createdAt})`))
     .limit(1);
   if (!row) return null;
   const level = Number(row.payload.cadenceStep);
   const step = REMINDER_STEPS[Math.min(Math.max(level, 1), 3) - 1]!;
-  return { id: row.id, step, at: row.createdAt, status: row.status };
+  // The rest between reminders runs from when one went out, not from when it was drafted.
+  return { id: row.id, step, at: row.executedAt ?? row.createdAt, status: row.status };
 }
 
 /** Reminders still waiting for a person, for this customer (withdrawn on a dispute, a promise or payment). */
@@ -206,13 +208,17 @@ export async function applyBalances(
   for (const b of balances) {
     const rows = await unwrap(scope)
       .update(customerInvoices)
-      .set({ balanceMinor: b.balanceMinor, status: b.status, updatedAt: now })
+      // A dispute recorded here stands until a person clears it: only a full payment ends it.
+      .set({
+        balanceMinor: b.balanceMinor,
+        status: sql`case when ${customerInvoices.status} = 'disputed' and ${b.status} <> 'paid' then 'disputed' else ${b.status} end`,
+        updatedAt: now,
+      })
       .where(
         tenantWhere(
           scope,
           customerInvoices.tenantId,
           eq(customerInvoices.number, b.number),
-          // A dispute recorded here stands until a person clears it; the balance still updates.
           sql`(${customerInvoices.balanceMinor} <> ${b.balanceMinor} or (${customerInvoices.status} <> ${b.status} and ${customerInvoices.status} <> 'disputed'))`,
         ),
       )

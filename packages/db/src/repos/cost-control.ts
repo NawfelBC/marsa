@@ -1,4 +1,4 @@
-import type { MoneyReview } from '@marsa/core/cost-control';
+import { DEMO_WITHDRAWN_NOTE, type MoneyReview } from '@marsa/core/cost-control';
 import { and, desc, eq, gte, inArray, isNotNull, lt, notInArray, or, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -358,4 +358,39 @@ export async function billingContext(
     customerName: row.customerName,
     customerInvoiceNumber: invoice?.number ?? null,
   };
+}
+
+/**
+ * What became of each charge's billing proposal on a shipment (the latest per charge code): executed
+ * means billed; rejected means a person chose not to bill it; waiting means not again. A proposal the
+ * demo's "Back to Growth" withdrew counts as never made.
+ */
+export async function billingDecisions(scope: TenantDb, shipmentId: string) {
+  const rows = await unwrap(scope)
+    .select({
+      key: approvals.idempotencyKey,
+      status: approvals.status,
+      amountMinor: approvals.amountMinor,
+      currency: approvals.currency,
+      decisionNote: approvals.decisionNote,
+      createdAt: approvals.createdAt,
+    })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'bill_unbilled_cost'),
+        sql`${approvals.idempotencyKey} like ${`bill_unbilled_cost:${shipmentId}:%`}`,
+      ),
+    )
+    .orderBy(desc(approvals.createdAt));
+  const out = new Map<string, { status: string; amountMinor: number; currency: string | null }>();
+  for (const r of rows) {
+    if (r.status === 'cancelled' && r.decisionNote === DEMO_WITHDRAWN_NOTE) continue;
+    const code = r.key.slice(`bill_unbilled_cost:${shipmentId}:`.length);
+    if (!out.has(code))
+      out.set(code, { status: r.status, amountMinor: Number(r.amountMinor ?? 0), currency: r.currency });
+  }
+  return out;
 }

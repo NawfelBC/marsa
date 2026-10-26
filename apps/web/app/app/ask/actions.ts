@@ -1,5 +1,6 @@
 'use server';
 
+import { isRoleInPackage } from '@marsa/core/crew';
 import { askQuestion } from '@marsa/crew';
 import { knowledgeRepo, tenantsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
@@ -28,11 +29,15 @@ export const askAction = tracedAction(async (prev: AskState, formData: FormData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Type a question' };
   const { user, scope } = await requireAppUser('/app/ask');
   if (user.operator) return { error: 'Operators read questions on /ops; asking is for the team.' };
-  const [tenant, rules, now] = await Promise.all([
+  const [tenant, rules, now, mode] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.getRules(scope),
     businessNow(scope),
+    tenantsRepo.crewMode(scope, 'knowledge_officer'),
   ]);
+  // Only a hired, working Knowledge Officer answers (and spends AI on it).
+  if (!isRoleInPackage('knowledge_officer', tenant.package) || mode === null || mode === 'off')
+    return { error: 'The Knowledge Officer is not working for your company.' };
   await askQuestion(
     {
       scope,

@@ -35,6 +35,7 @@ import {
   quotes,
   rateRequestRecipients,
   rateRequests,
+  tenderLanes,
   shipmentEvents,
   shipments,
   supplierInvoices,
@@ -666,7 +667,22 @@ async function rateRequestsTurnedDown(tx: TenantDb, payload: Record<string, unkn
     .update(rateRequests)
     .set({ status: 'closed', updatedAt: now })
     .where(tenantWhere(tx, rateRequests.tenantId, eq(rateRequests.id, requestId)))
-    .returning({ quoteId: rateRequests.quoteId });
+    .returning({ quoteId: rateRequests.quoteId, lane: rateRequests.lane });
+  // A tender's gap lanes asked in it can be asked again (02 §3.12 step 5).
+  const laneIds = Array.isArray(request?.lane.tenderLaneIds) ? (request.lane.tenderLaneIds as string[]) : [];
+  if (laneIds.length)
+    await unwrap(tx)
+      .update(tenderLanes)
+      .set({ notes: null })
+      .where(
+        tenantWhere(
+          tx,
+          tenderLanes.tenantId,
+          inArray(tenderLanes.id, laneIds),
+          eq(tenderLanes.source, 'gap'),
+          sql`${tenderLanes.notes} like 'Asked partners%'`,
+        ),
+      );
   if (!request?.quoteId) return;
   await unwrap(tx)
     .update(quotes)
@@ -695,6 +711,7 @@ export async function cancelApproval(scope: TenantDb, id: string, note: string, 
       .returning({ title: approvals.title, kind: approvals.kind, payload: approvals.payload });
     if (rows.length === 0) return false;
     await releaseInvoices(tx, rows[0]!.kind, invoiceIdsOf(rows[0]!.payload), now);
+    if (rows[0]!.kind === 'send_rate_requests') await rateRequestsTurnedDown(tx, rows[0]!.payload, now);
     await writeAudit(tx, {
       action: 'approval.cancelled',
       summary: `“${rows[0]!.title}” was withdrawn: ${note}`,

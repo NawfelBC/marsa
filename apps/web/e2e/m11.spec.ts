@@ -211,6 +211,9 @@ async function tenderCompany() {
     const raw = rawDb(db);
     const t = await createTestTenant(db, { name: 'Dhow Logistics', package: 'full' });
     const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    await raw
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'tender_analyst', enabled: true, mode: 'normal' });
     const [org] = await raw
       .insert(schema.organizations)
       .values({
@@ -448,6 +451,9 @@ async function knowledgeCompany() {
     const raw = rawDb(db);
     const t = await createTestTenant(db, { name: 'Dhow Logistics', package: 'full' });
     const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    await raw
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'knowledge_officer', enabled: true, mode: 'normal' });
     const [sop] = await raw
       .insert(schema.knowledgeSources)
       .values({

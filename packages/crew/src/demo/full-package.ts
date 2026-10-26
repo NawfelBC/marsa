@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { AiRuntime } from '@marsa/ai';
+import { DEMO_WITHDRAWN_NOTE } from '@marsa/core/cost-control';
 import type { CrewRoleKey } from '@marsa/core/crew';
 import type { Rules } from '@marsa/core/rules';
 import {
@@ -126,7 +127,7 @@ export async function backToGrowth(
   for (const a of await approvalsRepo.pendingQueue(scope))
     if (
       FULL_CREW.includes(a.crewRoleKey) &&
-      (await approvalsRepo.cancelApproval(scope, a.id, 'Back to the Growth package', now))
+      (await approvalsRepo.cancelApproval(scope, a.id, DEMO_WITHDRAWN_NOTE, now))
     )
       withdrawn++;
   return { withdrawn };

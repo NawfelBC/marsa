@@ -314,6 +314,8 @@ describe('the Tender Analyst (02 §3.12)', () => {
   it('pricing again changes nothing, and keeps a price a person typed', async () => {
     const before = await tendersRepo.allLanes(scope, tenderId);
     const edited = await tendersRepo.editLanePrice(scope, {
+      tenderId,
+      currency: 'USD',
       laneId: before[1]!.id,
       band: 0,
       sellMinor: 199_900,
@@ -338,6 +340,13 @@ describe('the Tender Analyst (02 §3.12)', () => {
     const approval = await approvalsRepo.getApproval(scope, outcome.requests[0]!.approvalId);
     expect(approval).toMatchObject({ kind: 'send_rate_requests', status: 'pending' });
     expect(await sendGapsToPartners(deps(), tenderId)).toEqual({ kind: 'nothing_to_ask' });
+    // A request turned down frees its lanes: they can be asked again.
+    const rejected = outcome.requests.find((r) => r.lanes === 2)!;
+    expect(await approvalsRepo.cancelApproval(scope, rejected.approvalId, 'Not this week', now)).toBe(true);
+    const freed = (await tendersRepo.allLanes(scope, tenderId)).filter(
+      (l) => l.source === 'gap' && l.notes === null,
+    );
+    expect(freed).toHaveLength(2);
 
     const [vn] = await rawDb(db)
       .select()

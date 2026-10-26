@@ -1,7 +1,7 @@
 import { callAi } from '@marsa/ai';
 import { fullDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
-import { organizationsRepo, tenantsRepo, tendersRepo, usersRepo } from '@marsa/db';
+import { approvalsRepo, organizationsRepo, tenantsRepo, tendersRepo, usersRepo } from '@marsa/db';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 import { proposeApproval } from '../shared/propose';
 import { buildOutput, type TenderDeps } from './pipeline';
@@ -33,6 +33,19 @@ export async function prepareSubmission(
   // The file as the grid shows it now.
   const output = await buildOutput(deps, tenderId);
   if (!output || !tender.customerId) return { kind: output ? 'no_contact' : 'not_ready' };
+  // A submission still waiting with another file (prices changed since): withdrawn, drafted again.
+  const waiting = await tendersRepo.pendingSubmission(scope, tenderId);
+  if (waiting && waiting.fileId === output.fileId) return { kind: 'drafted', approvalId: waiting.id };
+  if (
+    waiting &&
+    !(await approvalsRepo.cancelApproval(
+      scope,
+      waiting.id,
+      'The prices changed: a new submission is drafted',
+      now,
+    ))
+  )
+    return { kind: 'drafted', approvalId: waiting.id };
   const contacts = await organizationsRepo.listContacts(scope, tender.customerId);
   const contact =
     contacts.find((c) => c.isPrimary && c.email && !c.optedOutAt) ??

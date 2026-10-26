@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M11 — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer** (task 9 next: gate and review ritual). M0–M10 complete.
-- **Last verified state:** M10 complete (see the M10 log, B66–B69): every check green; `seed:verify` matches 09 §1.5 including the quiet customers, 38 chats / 4 handed over and Pricing October 84%.
-- **Next concrete step:** M11 task 9, the gate and the review ritual: all checks, the spec re-read for 02 §3.10–3.13 and §4.1 item by item, an independent reviewer subagent on the M11 diff (from commit 379abbe), screenshots at 1440 and 390 of every M11 screen, then the M11 log.
+- **Current milestone:** **M12** (plan next). M0–M11 complete.
+- **Last verified state:** M11 complete (see the M11 log, B70–B76): every check green, 176 e2e tests at both widths, `seed:verify` passes with the knowledge sources.
+- **Next concrete step:** M12: read its section in docs/11-milestones.md, write the M12 plan at the top of this file, and start with its first task.
 
 ## M11 plan — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer
 
@@ -22,7 +22,7 @@ Gate (11-milestones.md): the 150-lane demo tender is priced with gaps flagged, a
 | 6 | Knowledge Officer: `knowledge.ingest` (PDF text layer, OCR for scans, DOCX, text), chunks and embeddings (HNSW with iterative scan, D32), `/app/ask` with cited answers, "I don't know", helpful thumbs, question log and "Questions we couldn't answer"; seed 8 SOPs + 12 customer rules (B68) | `packages/crew`, `apps/worker`, `apps/web`, `packages/fixtures` | integration + e2e 1440/390 | done (B73): `crew/knowledge-officer/{ingest,ask}.ts` (14 recorded integration tests over the 20 demo sources: cited answers from the right source, 4 out-of-scope questions → "I couldn't find this" and logged, Arabic, shipment ref, thumbs, source removal), `knowledgeRepo` (HNSW iterative scan, tenancy cases), `knowledge.ingest` job, `/app/ask` (?q= pre-fill) and Settings › Knowledge (`e2e/m11.spec.ts` 1440/390), demo seed with recorded embeddings and seed:verify checks; Gemini batch-embedding fix |
 | 7 | Memory rule proposals: nightly `memory.detect_patterns` → `memory.propose_rule` → rules waiting for confirmation (D20), dismissals silencing similar patterns for 30 days; confirm/ignore actions (the crew page that shows them is M12) | `packages/crew`, `apps/worker`, `packages/db` | integration | done (B74): `crew/memory/propose.ts` (2 recorded integration tests: a wording rule proposed and kept inactive, a price pattern never proposed, quiet the next night, confirm → used in prompts, dismissed → back after 30 days), `memoryRepo` proposal functions (tenancy cases), `memory.detect_patterns` job, confirm/ignore actions for the crew page (M12) |
 | 8 | Full-package screens and the demo package switch (09 §3.6): the four crew members visible when the package is Full | `apps/web` | e2e | done (B75): `crew/demo/full-package.ts` (3 integration tests offline: the switch prices the tender 138/12 and finds the AED 600, twice adds nothing, Back to Growth withdraws, a client tenant refused), /ops/demo package control (`e2e/m11.spec.ts`), dense top bar for nine pills (screenshots at 1440 and 390 checked) |
-| 9 | Gate verification and review ritual | | | todo |
+| 9 | Gate verification and review ritual | | | done (see the M11 log) |
 
 ## M10 plan — Sales Coordinator, Customer Service Officer, full demo seed
 
@@ -218,6 +218,39 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm build 
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log
+
+### M11 — Cost Controller, Credit Controller, Tender Analyst, Knowledge Officer · completed 2026-10-26
+
+- **Gate:**
+  - The 150-lane demo tender is priced with its gaps flagged: Al Fajr's file gives 138 priced lanes and 12 gaps, each with its reason. This is shown by `tender.int.test.ts` (recorded live) and offline by the Full package switch (`full-package.int.test.ts`, and the demo itself). The 300-lane two-sheet tender has every lane priced with a rate reference or a gap with a reason, and pricing again is idempotent.
+  - The output file keeps the customer's layout: formats, merged cells, the hidden column, the formulas (never overwritten), a "Marsa notes" column and a summary sheet, all verified by re-reading it with exceljs. Opening it in Microsoft Excel is under "Needs Nawfel": there is no Excel or LibreOffice on this machine.
+  - Knowledge answers cite their sources and refuse when not grounded. The `knowledge.answer` eval has 25 cases, 8 of them unanswerable, at 100%. `knowledge.int.test.ts` covers the 20 demo sources: six questions are cited from the right source, and four out-of-scope questions get "I couldn't find this" and are logged.
+  - Reminders never go to customers marked as disputed. Disputed invoices are skipped by the cadence (core and integration tests); the executor withdraws a reminder whose invoice became disputed; a sync from accounting keeps a recorded dispute (B76).
+- **Built:**
+  - Core: `cost-control`, `collections`, `knowledge`, `tender` (pricing per unit and band, mapping review rules) and `memory` helpers. A LOCODE table of about 190 places.
+  - AI: nine prompts with golden sets and live evals at 100%: `reminder.draft`, `payment.read_reply` (new, B71), `tender.map_columns`, `tender.normalize_locations`, `tender.draft_cover`, `knowledge.rewrite_query` v2, `knowledge.answer`, `memory.propose_rule` v3, `document.ocr_text`. `embedTexts` is recorded and replayed. The Gemini batch-embedding bug is fixed (B73).
+  - Crew and jobs:
+    - Cost Controller: `margin.scan_closing`.
+    - Credit Controller: `ar.overdue_scan`, `ar.read_reply`, statement PDFs, the executor's balance re-check.
+    - Tender Analyst: `tender.parse`, `tender.price`, the output workbook, gaps to partners, submission.
+    - Knowledge Officer: `knowledge.ingest`, `/app/ask`.
+    - Rule proposals: `memory.detect_patterns`.
+    - The Full package switch on `/ops/demo`.
+  - Screens:
+    - the shipment page's money findings and "Check money now";
+    - the billing and reminder approval facts;
+    - `/app/tenders` and `/app/tenders/[id]` (columns with the header row, progress, review grid, download);
+    - "Start tender" on emails;
+    - `/app/ask` and Settings › Knowledge;
+    - "unbilled costs recovered" in monthly reports;
+    - a dense top bar for the Full package's nine pills.
+  - Data: migration 0019 (tender lanes per sheet, prices per column). The demo seed holds the knowledge sources with recorded embeddings and KCS-INV-26453. Fixture tenders: Al Fajr with 150 lanes, and a 300-lane tender.
+- **Review ritual:**
+  - Every check is green: format, lint, typecheck, unit tests (core branch coverage 95.5%), integration tests (db 476 including 351 tenancy cases, crew 140, worker 66), build, all 176 e2e tests at 1440 and 390, and `seed:verify`.
+  - Re-reading 02 §3.10–3.13 and §4.1 found five gaps, all fixed: above-quote findings, the recovered figure, lane currencies, the header row choice, and package checks.
+  - An independent reviewer found 8 issues and 13 smaller ones on the M11 diff. Resolutions are in B76; option order and currency rules applied by code are deferred to M12 with the crew page.
+  - Screenshots at 1440 and 390 of the tender list, review, column mapping, Ask, the shipment money card, and Mission Control on Full were compared with the kit. The top bar wrapping on Full was fixed.
+- **Not done here:** rules applied by code and the crew page's "What it learned" (M12). Excluded customers in the weekly report (M12). Zip codes mapped to the nearest port, and XLS conversion (B72).
 
 ### M10 — Sales Coordinator, Customer Service Officer, full demo seed · completed 2026-10-26
 
