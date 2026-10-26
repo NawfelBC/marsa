@@ -45,7 +45,7 @@ import {
 import { MESSAGE_JOB, messageReceivedJob } from './jobs/message-received';
 import { REQUIREMENTS_JOB, requirementsScanJob } from './jobs/requirements';
 import { REPORTS_JOB, reportsJob } from './jobs/reports';
-import { PRICE_JOB, priceQuoteJob } from './jobs/quotes';
+import { PRICE_JOB, priceQuoteJob, REDRAFT_JOB, redraftForRuleJob } from './jobs/quotes';
 import {
   RATES_DEADLINE_JOB,
   RATES_REPLY_JOB,
@@ -304,6 +304,12 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[PRICE_JOB].retryLimit },
           priceQuoteJob(invoices),
+        );
+        handlers[REDRAFT_JOB] = wrapHandler(
+          REDRAFT_JOB,
+          { log, system },
+          { retryLimit: JOBS[REDRAFT_JOB].retryLimit },
+          redraftForRuleJob(invoices),
         );
         handlers[RATES_REQUEST_JOB] = wrapHandler(
           RATES_REQUEST_JOB,

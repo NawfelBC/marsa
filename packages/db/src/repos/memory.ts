@@ -258,7 +258,7 @@ export async function confirmProposal(
     id: string;
     userId: string;
     instruction: string;
-    /** What code applies (option order, quote currency); null keeps the proposal's own action. */
+    /** What code applies (option order, quote currency), from the person's words; undefined keeps it. */
     action?: Record<string, unknown> | null;
     now: Date;
   },
@@ -266,7 +266,7 @@ export async function confirmProposal(
   const rows = await unwrap(scope)
     .update(memoryItems)
     .set({
-      ...(input.action ? { action: input.action } : {}),
+      ...(input.action !== undefined ? { action: input.action } : {}),
       active: true,
       instruction: input.instruction,
       title: input.instruction.slice(0, 160),
