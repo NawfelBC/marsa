@@ -569,7 +569,11 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
                 channel: 'email',
                 fromMailboxId: message.mailboxId,
                 to: [{ email: message.fromAddress ?? '', name: contactName, contactId: message.contactId }],
-                subject: subject ?? `Re: ${message.subject ?? 'Your quote request'}`,
+                // The quote's number in the subject, by code: the customer's reply is matched by it.
+                subject: withQuoteNumber(
+                  subject ?? `Re: ${message.subject ?? 'Your quote request'}`,
+                  quote.number,
+                ),
                 body,
                 language,
                 inReplyToMessageId: message.id,
@@ -1073,4 +1077,9 @@ export async function askCustomerAboutQuote(
     byPerson: { key: createHash('sha256').update(question.toLowerCase()).digest('hex').slice(0, 16) },
   });
   return outcome.kind === 'asked_customer' ? { approvalId: outcome.approvalId } : null;
+}
+
+/** "Re: Air freight DXB to Frankfurt · Q-1195", unless the subject names the quote already. */
+export function withQuoteNumber(subject: string, number: string): string {
+  return subject.includes(number) ? subject : `${subject} · ${number}`;
 }
