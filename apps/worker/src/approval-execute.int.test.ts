@@ -612,6 +612,48 @@ describe('approval.execute', () => {
     expect(await outbound(off)).toEqual([]);
   });
 
+  it('the hourly email rate holds the 61st email and queues it again, without failing it (02 §4.7)', async () => {
+    const t = await tenant({ isDemo: true, demoEmail: true });
+    const [conn] = await rawDb(db)
+      .select({ id: schema.connections.id })
+      .from(schema.connections)
+      .where(eq(schema.connections.tenantId, t.id));
+    await rawDb(db)
+      .insert(schema.messages)
+      .values(
+        Array.from({ length: 60 }, (_, i) => ({
+          tenantId: t.id,
+          connectionId: conn!.id,
+          channel: 'email' as const,
+          direction: 'outbound' as const,
+          externalId: `rate-${i}-${newTraceId()}`,
+          sentAt: new Date(),
+        })),
+      );
+    const requeued: Array<{ id: string; after: number }> = [];
+    const limited = approvalExecuteJob({
+      db,
+      env,
+      storage,
+      notifier,
+      clock,
+      log,
+      retryLimit: 3,
+      requeue: async (id, _tenant, after) => {
+        requeued.push({ id, after });
+      },
+    });
+    const id = await approved(t);
+    await limited(job(t, id));
+    expect(await approvalsRepo.getApproval(t.scope, id)).toMatchObject({
+      status: 'approved',
+      attempts: 0,
+      executionError: expect.stringContaining('60 emails went out in the last hour'),
+    });
+    expect(requeued).toEqual([{ id, after: 300 }]);
+    expect(await outbound(id)).toEqual([]);
+  });
+
   it("the operator's kill switch stops every external send (02 §2.2)", async () => {
     const t = await tenant({ isDemo: true, demoEmail: true });
     const id = await approved(t);

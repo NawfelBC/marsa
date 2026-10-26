@@ -9,7 +9,7 @@ import { CALLING_CODES, customerUpdateTemplate, withinSessionWindow } from '@mar
 import { formatMoney } from '@marsa/core/format';
 import { stillOwed } from '@marsa/core/collections';
 import { clockTime, shortDate } from '@marsa/core/metrics';
-import { localDateString } from '@marsa/core/time';
+import { localDateString, localParts } from '@marsa/core/time';
 import {
   approvalsRepo,
   conciergeRepo,
@@ -63,6 +63,21 @@ export interface ExecuteDeps {
   clock: Clock;
   log: Logger;
   retryLimit: number;
+  /** Queues the approval's execution again later (an outbound limit held it, 02 §4.7). */
+  requeue?: (approvalId: string, tenantId: string, startAfterSeconds: number) => Promise<void>;
+}
+
+/** 02 §4.7: the tenant's send rate (emails an hour) and WhatsApp's hours for messages nobody asked for. */
+export const EMAILS_PER_HOUR = 60;
+const PROACTIVE_KINDS = ['send_chase', 'send_followup', 'send_payment_reminder'];
+
+/** Seconds until 08:00 local when `now` is outside 08:00–20:00 there, else 0. */
+export function secondsUntilWhatsAppHours(now: Date, timeZone: string): number {
+  const p = localParts(now, timeZone);
+  if (p.hour >= 8 && p.hour < 20) return 0;
+  const minutesNow = p.hour * 60 + p.minute;
+  const until = minutesNow < 8 * 60 ? 8 * 60 - minutesNow : 24 * 60 - minutesNow + 8 * 60;
+  return until * 60;
 }
 
 async function attachmentsOf(scope: TenantDb, storage: FileStorage, draft: MessageDraft) {
@@ -234,6 +249,36 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         (await tenantsRepo.getRules(scope)).operator.outboundKillSwitch
       )
         throw new PermanentFailure('Outbound sending is stopped by the operator: nothing was sent');
+      // Outbound limits (02 §4.7): held and queued again, never failed and never sent early.
+      if (EXTERNAL_KINDS.includes(approval.kind) && deps.requeue) {
+        const draft = approval.payload.message as { channel?: unknown } | undefined;
+        let wait = 0;
+        let reason = '';
+        if (draft?.channel === 'email') {
+          const sent = await messagesRepo.outboundEmailsSince(
+            scope,
+            new Date(deps.clock.now().getTime() - 3_600_000),
+          );
+          if (sent >= EMAILS_PER_HOUR) {
+            wait = 300;
+            reason = `Waiting: ${EMAILS_PER_HOUR} emails went out in the last hour (the send rate protects your mailbox)`;
+          }
+        }
+        if (draft?.channel === 'whatsapp' && PROACTIVE_KINDS.includes(approval.kind)) {
+          const tenant = await tenantsRepo.getTenant(scope);
+          const until = secondsUntilWhatsAppHours(await businessNow(), tenant.timezone);
+          if (until > 0) {
+            wait = until;
+            reason = 'Waiting for 08:00: WhatsApp messages nobody asked for go out between 08:00 and 20:00';
+          }
+        }
+        if (wait > 0) {
+          await approvalsRepo.holdExecution(scope, approval.id, reason, deps.clock.now());
+          await deps.requeue(approval.id, data.tenantId, wait);
+          deps.log.info({ event: 'approval.execute.held', approvalId: approval.id, wait });
+          return;
+        }
+      }
       if (approval.kind === 'send_payment_reminder') {
         const note = await reminderObsolete(scope, deps, approval.payload, approval.evidence);
         if (note) {

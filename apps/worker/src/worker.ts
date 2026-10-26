@@ -484,6 +484,17 @@ export function createWorker(options: WorkerOptions): Worker {
             clock,
             log,
             retryLimit: JOBS[EXECUTE_JOB].retryLimit,
+            requeue: async (approvalId, tenantId, startAfterSeconds) => {
+              await boss.send(
+                EXECUTE_JOB,
+                { approvalId, tenantId, traceId: newTraceId() },
+                {
+                  ...queuePolicy(EXECUTE_JOB),
+                  startAfter: startAfterSeconds,
+                  singletonKey: `held:${approvalId}:${Date.now()}`,
+                },
+              );
+            },
           }),
         );
       }

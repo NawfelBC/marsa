@@ -243,6 +243,28 @@ describe('once a day, whatever happens (02 §4.5)', () => {
     expect(got[0]!.whatsapp?.key).toBe(`brief:${tt.id}:2026-10-27:daily`);
   });
 
+  it('a brief that falls back to email tells the operator (02 §3.5 step 3)', async () => {
+    current = new Date('2026-10-27T03:31:00Z');
+    const tt = await tenantWith(true);
+    const got: InternalMessage[] = [];
+    const n: Notifier = {
+      notify: async (m) => {
+        got.push(m);
+        return {
+          emailed: [],
+          notified: [],
+          fallbacks: [{ userId: 'u', reason: 'Template not approved yet' }],
+        };
+      },
+    };
+    await runFor(tt.id, n);
+    expect(got).toHaveLength(2);
+    expect(got[1]).toMatchObject({
+      recipients: [{ operatorAlert: true }],
+      body: expect.stringContaining('Template not approved yet'),
+    });
+  });
+
   it('a send that fails is tried again by the next run, then not again', async () => {
     current = new Date('2026-10-27T03:31:00Z');
     const tt = await tenantWith(true);
