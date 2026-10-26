@@ -1,7 +1,7 @@
 {
   "promptKey": "document.identify_type",
   "promptVersion": 1,
-  "key": "2c7b0b466cbbef073167a0cb8452157290821039cfc4843eac5a0b47f1392eac",
+  "key": "bf86d8c05b7107f0bef9147b834ea4d17dd8dbe20b5882383e9ecf3bf8355404",
   "inputPreview": "{\"emailSubject\":\"RE: [RR-1001] Rate request: 1 × 40HC Jebel Ali to Nairobi, door delivery\",\"filename\":\"Rate RR-1001 Rift Valley.pdf\",\"pageCount\":1}",
   "response": {
     "data": {

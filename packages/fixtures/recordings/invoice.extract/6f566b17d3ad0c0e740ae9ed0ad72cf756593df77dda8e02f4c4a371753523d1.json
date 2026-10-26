@@ -1,7 +1,7 @@
 {
   "promptKey": "invoice.extract",
   "promptVersion": 1,
-  "key": "3cd5c5782331575985bc3632b58b27681efa99cea5dd48f6e7e62f7294a9de89",
+  "key": "6f566b17d3ad0c0e740ae9ed0ad72cf756593df77dda8e02f4c4a371753523d1",
   "inputPreview": "{\"emailContext\":{\"sender\":\"billing@gulflinehaulage.ae\",\"subject\":\"Invoice INV-20977 - KCS-10291\"},\"knownSuppliers\":[{\"name\":\"Gulf Line Haulage\",\"trn\":\"100234567800003\"},{\"name\":\"Ajman Heavy Lift\",\"trn\":\"100514471154803\"},{\"name\":\"Al Ain Express Cargo\",\"trn\":\"100518471209603\"},{\"name\":\"Al Mina Empty ",
   "response": {
     "data": {
