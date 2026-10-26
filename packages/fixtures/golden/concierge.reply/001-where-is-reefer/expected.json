@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "intent": {
+      "value": "shipment_status",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "reply#facts": {
+      "value": ["KCS-10301", "2 November"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["shipment_status", "verified", "en"]
+}

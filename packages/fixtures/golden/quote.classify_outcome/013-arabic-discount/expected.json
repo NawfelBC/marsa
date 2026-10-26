@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "outcome": {
+      "value": "needs_revision",
+      "scorer": "exact",
+      "critical": true
+    },
+    "chosenOptionLabel": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["needs_revision", "ar"]
+}

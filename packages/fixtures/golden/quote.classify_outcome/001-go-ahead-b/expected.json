@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "outcome": {
+      "value": "won",
+      "scorer": "exact",
+      "critical": true
+    },
+    "chosenOptionLabel": {
+      "value": "Option B · via Doha, 2 days",
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["won", "en"]
+}

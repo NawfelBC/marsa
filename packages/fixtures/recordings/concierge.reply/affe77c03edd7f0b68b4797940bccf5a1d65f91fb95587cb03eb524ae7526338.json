@@ -1,0 +1,28 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "affe77c03edd7f0b68b4797940bccf5a1d65f91fb95587cb03eb524ae7526338",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.9,
+      "reply": "You have two active shipments. KCS-10301 is in transit (ETA Monday 2 November), and KCS-10288 is in customs clearance (arrived Mombasa on Friday 23 October). Please note we are still missing the import permit for KCS-10288.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [
+        "KCS-10301",
+        "KCS-10288"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"You have two active shipments. KCS-10301 is in transit (ETA Monday 2 November), and KCS-10288 is in customs clearance (arrived Mombasa on Friday 23 October). Please note we are still missing the import permit for KCS-10288.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\",\n    \"KCS-10288\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1260,
+    "outputTokens": 165
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:15.224Z"
+}

@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "complaint",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["complaint", "verified", "en"]
+}

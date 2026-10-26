@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "d75f822c6de3133995fc0a3c9d7bab5685022918d83f0c91e13f900eadfcaf9b",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "faq",
+      "confidence": 1,
+      "reply": "Our office is located at Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"faq\",\n  \"confidence\": 1,\n  \"reply\": \"Our office is located at Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1260,
+    "outputTokens": 94
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:30.576Z"
+}

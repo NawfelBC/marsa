@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "مؤسسة النخبة للتجارة",
+    "contactName": "السيد فهد",
+    "language": "ar"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1160",
+    "route": "شحن بري من جبل علي إلى الدمام",
+    "bestOption": "الخيار أ · مباشر، يومان: AED 4,200",
+    "validUntil": "الخميس 29 أكتوبر",
+    "sent": "يوم الأحد"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

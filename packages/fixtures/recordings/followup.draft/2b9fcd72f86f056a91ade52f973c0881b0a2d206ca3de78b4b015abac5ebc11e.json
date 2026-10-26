@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "2b9fcd72f86f056a91ade52f973c0881b0a2d206ca3de78b4b015abac5ebc11e",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Rahim\",\"language\":\"en\",\"name\":\"Al Barsha Spices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option B · via Colombo, 24 days: AED 9,350\",\"number\":\"Q-1099\",\"route\":\"Sea freight Shanghai → Jebel Ali, 1 × 40HC\",\"sen",
+  "response": {
+    "data": {
+      "subject": "Follow-up on Quote Q-1099",
+      "body": "Dear Mr. Rahim,\n\nI hope you are well. I am following up on our quote Q-1099 for Sea freight Shanghai → Jebel Ali, 1 × 40HC sent on Monday. The best option is valid until Tuesday 3 November. Would you like to book this?\n\nBest regards,\nReema Haddad\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on Quote Q-1099\",\n  \"body\": \"Dear Mr. Rahim,\\n\\nI hope you are well. I am following up on our quote Q-1099 for Sea freight Shanghai → Jebel Ali, 1 × 40HC sent on Monday. The best option is valid until Tuesday 3 November. Would you like to book this?\\n\\nBest regards,\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 839,
+    "outputTokens": 117
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:31.432Z"
+}

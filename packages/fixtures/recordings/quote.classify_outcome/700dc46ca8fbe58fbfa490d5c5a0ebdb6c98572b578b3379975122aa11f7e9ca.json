@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "700dc46ca8fbe58fbfa490d5c5a0ebdb6c98572b578b3379975122aa11f7e9ca",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"Confirmed for the cheaper option via Doha. Pickup address foll",
+  "response": {
+    "data": {
+      "outcome": "won",
+      "chosenOptionLabel": "Option B · via Doha, 2 days",
+      "lostReason": null,
+      "reasonQuote": "Confirmed for the cheaper option via Doha",
+      "confidence": 0.98,
+      "notes": "Customer also mentioned that the pickup address follows."
+    },
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option B · via Doha, 2 days\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"Confirmed for the cheaper option via Doha\",\n  \"confidence\": 0.98,\n  \"notes\": \"Customer also mentioned that the pickup address follows.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 893,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:26:48.976Z"
+}

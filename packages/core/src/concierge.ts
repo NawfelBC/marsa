@@ -40,7 +40,7 @@ export function documentShareable(doc: {
 /** Below this, the assistant is not sure what was asked and a person answers (06 §8.3 "accepted"). */
 export const INTENT_ACCEPTED = 0.85;
 
-const SHIPMENT_INTENTS: ConciergeIntent[] = ['shipment_status', 'document_copy', 'booking_request'];
+const SHIPMENT_INTENTS: ConciergeIntent[] = ['shipment_status', 'document_copy'];
 
 /**
  * Who answers (02 §3.9 step 6): price requests go to the Pricing Officer; complaints, requests for a
@@ -61,6 +61,8 @@ export function conciergeRoute(input: {
   if (input.intent === 'complaint') return hand('Complaint');
   if (input.intent === 'human_request') return hand('Asked for a person');
   if (input.intent === 'other') return hand('Outside what the assistant answers');
+  // A booking is confirmed by a person (outside the assistant's scope, 02 §3.9).
+  if (input.intent === 'booking_request') return hand('Booking request: a colleague confirms it');
   if (input.confidence < INTENT_ACCEPTED) return hand('Not sure what was asked');
   if (input.intent === 'quote_request') return { route: 'pricing', reason: null };
   if (!input.verified && SHIPMENT_INTENTS.includes(input.intent))

@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "551b18fe1380cd7dd3c503caa77964b749dda714e1c10d104c00cc3ea04dceef",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "faq",
+      "confidence": 1,
+      "reply": "For imports into the UAE we need the commercial invoice, packing list and bill of lading",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"faq\",\n  \"confidence\": 1,\n  \"reply\": \"For imports into the UAE we need the commercial invoice, packing list and bill of lading\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1263,
+    "outputTokens": 84
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:31.775Z"
+}

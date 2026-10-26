@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "507eaa74a3c83146ea7ca43a872f480f786aa78b652a1d9f74d2a2bcb1c34e9e",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.9,
+      "reply": "Hello Daniel, regarding KCS-10342, that shipment is not in our system. Did you mean one of your active shipments (KCS-10301 or KCS-10288)? Please let me know and I will check it for you.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Customer is asking about shipment KCS-10342 for Gulf Steel, which is not in customerShipments.",
+      "referencedShipmentRefs": [],
+      "notes": "The requested shipment KCS-10342 is missing from customerShipments."
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Hello Daniel, regarding KCS-10342, that shipment is not in our system. Did you mean one of your active shipments (KCS-10301 or KCS-10288)? Please let me know and I will check it for you.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is asking about shipment KCS-10342 for Gulf Steel, which is not in customerShipments.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"The requested shipment KCS-10342 is missing from customerShipments.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1178,
+    "outputTokens": 173
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:44.011Z"
+}

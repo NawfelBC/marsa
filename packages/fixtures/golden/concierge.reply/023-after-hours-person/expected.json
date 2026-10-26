@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "intent": {
+      "value": "human_request",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "reply#facts": {
+      "value": ["morning"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["human_request", "verified", "en"]
+}

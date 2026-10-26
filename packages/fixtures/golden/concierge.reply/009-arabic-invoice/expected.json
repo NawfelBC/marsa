@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "document_copy",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["document_copy", "verified", "ar"]
+}

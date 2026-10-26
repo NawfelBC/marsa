@@ -1,0 +1,17 @@
+{
+  "kind": "dormant_checkin",
+  "channel": "email",
+  "customer": {
+    "name": "Oasis Medical Supplies",
+    "contactName": "Dr. Hana",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": null,
+  "history": {
+    "lastShipment": "41 days ago",
+    "usually": "4 air shipments / month",
+    "usualLane": "Frankfurt → DXB"
+  },
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

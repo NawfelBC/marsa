@@ -1,0 +1,19 @@
+{
+  "customer": {
+    "name": null,
+    "contactName": null,
+    "language": null,
+    "verified": false
+  },
+  "message": "مرحبا",
+  "recentConversation": [],
+  "customerShipments": [],
+  "faq": [
+    "Office hours: Monday to Friday, 08:00 to 18:00 Dubai time",
+    "Address: Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai",
+    "For imports into the UAE we need the commercial invoice, packing list and bill of lading"
+  ],
+  "instantPriceLanes": [],
+  "outsideOfficeHours": false,
+  "handoverContact": "Sara Ahmed"
+}

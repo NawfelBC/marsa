@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "2b23d4ce054dcfac144187b17c8d4638bcb6d72c446b8dc2d3ff186edeedcc86",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"I am out of the office until Monday with limited access to ema",
+  "response": {
+    "data": {
+      "outcome": "still_open",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": "I am out of the office until Monday with limited access to email.",
+      "confidence": 0.95,
+      "notes": "Customer is out of the office until Monday with limited access to email."
+    },
+    "rawText": "{\n  \"outcome\": \"still_open\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": \"I am out of the office until Monday with limited access to email.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer is out of the office until Monday with limited access to email.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 842,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:07.844Z"
+}

@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "f7a73b6f53f8ccec12d37fecb9881da3c8526d4143b7ef1b852bc116791092dc",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"Please send the invoice for last month's shipment.\",\"from\":\"ha",
+  "response": {
+    "data": {
+      "outcome": "unclear",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": null,
+      "confidence": 1,
+      "notes": "The customer is asking for the invoice for a previous shipment rather than commenting on quote Q-1194."
+    },
+    "rawText": "{\n  \"outcome\": \"unclear\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": null,\n  \"confidence\": 1.0,\n  \"notes\": \"The customer is asking for the invoice for a previous shipment rather than commenting on quote Q-1194.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 839,
+    "outputTokens": 76
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:09.061Z"
+}

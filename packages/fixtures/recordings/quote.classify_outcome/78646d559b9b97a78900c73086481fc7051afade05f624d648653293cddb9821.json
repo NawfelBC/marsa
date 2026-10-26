@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "78646d559b9b97a78900c73086481fc7051afade05f624d648653293cddb9821",
+  "inputPreview": "{\"language\":\"ar\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"السعر مرتفع، لن نستمر هذه المرة.\",\"from\":\"hassan@almajidtradin",
+  "response": {
+    "data": {
+      "outcome": "lost",
+      "chosenOptionLabel": null,
+      "lostReason": "price",
+      "reasonQuote": "السعر مرتفع",
+      "confidence": 0.95,
+      "notes": "العميل اعتذر عن المتابعة بسبب ارتفاع السعر."
+    },
+    "rawText": "{\n  \"outcome\": \"lost\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": \"price\",\n  \"reasonQuote\": \"السعر مرتفع\",\n  \"confidence\": 0.95,\n  \"notes\": \"العميل اعتذر عن المتابعة بسبب ارتفاع السعر.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 840,
+    "outputTokens": 72
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:58.122Z"
+}

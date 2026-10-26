@@ -1,0 +1,27 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "034ecbf79d48d6f863e6ea546d70d2900bfdf0c932e19ae699908e3c681198a1",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "document_copy",
+      "confidence": 1,
+      "reply": "Hello Daniel, a colleague will send the copy shortly.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [
+        "KCS-10301"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"document_copy\",\n  \"confidence\": 1,\n  \"reply\": \"Hello Daniel, a colleague will send the copy shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1173,
+    "outputTokens": 94
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:22.429Z"
+}

@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "greeting",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["greeting", "verified", "ar"]
+}

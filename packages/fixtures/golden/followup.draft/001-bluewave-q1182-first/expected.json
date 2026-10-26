@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["Q-1182", "30 October"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["quote_followup", "email", "en"]
+}

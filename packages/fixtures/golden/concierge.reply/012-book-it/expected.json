@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "booking_request",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["booking_request", "verified", "en"]
+}

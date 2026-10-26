@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "738089eb468b6a1a91d581fe0e9258f8bb9d8fa4ec3077c28ee545490df2455f",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Tan\",\"language\":\"en\",\"name\":\"Zenith Electronics\"},\"followupNumber\":2,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 2 days: USD 4,960\",\"number\":\"Q-1178\",\"route\":\"Air freight Shenzhen → DXB, 1.2 t\",\"sent\":\"5 days ago\"",
+  "response": {
+    "data": {
+      "subject": "Following up on quote Q-1178",
+      "body": "Dear Mr. Tan,\n\nI am following up on our quote Q-1178 for Air freight Shenzhen → DXB, 1.2 t. Since it has been a few days, I wanted to check if you would like to look at another option or schedule a short call to discuss. Please let us know if anything is holding you back.\n\nBest regards,\nReema Haddad\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1178\",\n  \"body\": \"Dear Mr. Tan,\\n\\nI am following up on our quote Q-1178 for Air freight Shenzhen → DXB, 1.2 t. Since it has been a few days, I wanted to check if you would like to look at another option or schedule a short call to discuss. Please let us know if anything is holding you back.\\n\\nBest regards,\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 834,
+    "outputTokens": 126
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:25.156Z"
+}

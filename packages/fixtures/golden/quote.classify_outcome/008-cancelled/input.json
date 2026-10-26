@@ -1,0 +1,21 @@
+{
+  "quote": {
+    "number": "Q-1194",
+    "options": [
+      {
+        "label": "Option A · direct, 1 day",
+        "sellTotal": "AED 6,692"
+      },
+      {
+        "label": "Option B · via Doha, 2 days",
+        "sellTotal": "AED 5,816"
+      }
+    ],
+    "validUntil": "Saturday 31 October"
+  },
+  "reply": {
+    "from": "hassan@almajidtrading.ae",
+    "bodyText": "The order was cancelled by our buyer, so no shipment for now. Thanks anyway."
+  },
+  "language": "en"
+}

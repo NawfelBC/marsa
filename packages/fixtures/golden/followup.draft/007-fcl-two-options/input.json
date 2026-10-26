@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "Al Barsha Spices",
+    "contactName": "Mr. Rahim",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1099",
+    "route": "Sea freight Shanghai → Jebel Ali, 1 × 40HC",
+    "bestOption": "Option B · via Colombo, 24 days: AED 9,350",
+    "validUntil": "Tuesday 3 November",
+    "sent": "on Monday"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "bda72d593edb0e4ea2ef47c9875cb58c0c5e0007ab42ed8c88091c3fa9373842",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "human_request",
+      "confidence": 1,
+      "reply": "A colleague will get back to you shortly.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Customer asked to speak to a person.",
+      "referencedShipmentRefs": [],
+      "notes": "Customer requested human assistance."
+    },
+    "rawText": "{\n  \"intent\": \"human_request\",\n  \"confidence\": 1,\n  \"reply\": \"A colleague will get back to you shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer asked to speak to a person.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer requested human assistance.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1174,
+    "outputTokens": 89
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:41.150Z"
+}

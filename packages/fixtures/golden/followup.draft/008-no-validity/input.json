@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "Crescent Auto Parts",
+    "contactName": "Mr. Joseph",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1185",
+    "route": "Sea freight Jebel Ali → Nhava Sheva, 2 × 20GP",
+    "bestOption": "Option A · direct, 6 days: AED 5,780",
+    "validUntil": null,
+    "sent": "2 days ago"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

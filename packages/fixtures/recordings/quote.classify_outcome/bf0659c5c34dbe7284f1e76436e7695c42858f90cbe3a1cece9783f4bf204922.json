@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "bf0659c5c34dbe7284f1e76436e7695c42858f90cbe3a1cece9783f4bf204922",
+  "inputPreview": "{\"language\":\"ar\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"تمام، نمشي مع الشحن المباشر.\",\"from\":\"hassan@almajidtrading.ae",
+  "response": {
+    "data": {
+      "outcome": "won",
+      "chosenOptionLabel": "Option A · direct, 1 day",
+      "lostReason": null,
+      "reasonQuote": "تمام، نمشي مع الشحن المباشر.",
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option A · direct, 1 day\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"تمام، نمشي مع الشحن المباشر.\",\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 839,
+    "outputTokens": 71
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:51.917Z"
+}

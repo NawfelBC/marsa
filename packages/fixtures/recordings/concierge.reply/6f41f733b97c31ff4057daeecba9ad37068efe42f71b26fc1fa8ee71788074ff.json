@@ -1,0 +1,27 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "6f41f733b97c31ff4057daeecba9ad37068efe42f71b26fc1fa8ee71788074ff",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.99,
+      "reply": "Hi Daniel, KCS-10301 is currently in transit. Last event: Departed Santos on Saturday 17 October. ETA Monday 2 November.",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [
+        "KCS-10301"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.99,\n  \"reply\": \"Hi Daniel, KCS-10301 is currently in transit. Last event: Departed Santos on Saturday 17 October. ETA Monday 2 November.\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1182,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:51.724Z"
+}

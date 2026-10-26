@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "outcome": {
+      "value": "still_open",
+      "scorer": "exact",
+      "critical": true
+    },
+    "chosenOptionLabel": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["still_open", "ar"]
+}

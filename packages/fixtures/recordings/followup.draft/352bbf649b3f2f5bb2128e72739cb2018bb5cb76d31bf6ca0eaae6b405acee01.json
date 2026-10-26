@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "352bbf649b3f2f5bb2128e72739cb2018bb5cb76d31bf6ca0eaae6b405acee01",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Golden Sands Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 1 day: AED 8,420\",\"number\":\"Q-1186\",\"route\":\"Air freight Frankfurt → DXB\",\"sent\":\"on Friday\",\"validUnt",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1186",
+      "body": "Dear Golden Sands Textiles team,\n\nI am following up on quote Q-1186 for Air freight Frankfurt → DXB sent on Friday. We offered Option A · direct, 1 day: AED 8,420, valid until Wednesday 28 October. Would you like to book this?\n\nBest regards,\nReema Haddad\nKhaleej Cargo Services",
+      "notes": "The contact name is missing from the input."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1186\",\n  \"body\": \"Dear Golden Sands Textiles team,\\n\\nI am following up on quote Q-1186 for Air freight Frankfurt → DXB sent on Friday. We offered Option A · direct, 1 day: AED 8,420, valid until Wednesday 28 October. Would you like to book this?\\n\\nBest regards,\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": \"The contact name is missing from the input.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 824,
+    "outputTokens": 127
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:30.233Z"
+}

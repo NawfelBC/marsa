@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "a9a605791d7d5e11557a0c2bc05db1852f3958b120d6413c87bf3033a733451d",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"Ok thanks\",\"from\":\"hassan@almajidtrading.ae\"}}",
+  "response": {
+    "data": {
+      "outcome": "unclear",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": null,
+      "confidence": 0.5,
+      "notes": "Customer replied with 'Ok thanks' which does not clearly accept, decline, or request a revision."
+    },
+    "rawText": "{\n  \"outcome\": \"unclear\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": null,\n  \"confidence\": 0.5,\n  \"notes\": \"Customer replied with 'Ok thanks' which does not clearly accept, decline, or request a revision.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 884,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:10.224Z"
+}

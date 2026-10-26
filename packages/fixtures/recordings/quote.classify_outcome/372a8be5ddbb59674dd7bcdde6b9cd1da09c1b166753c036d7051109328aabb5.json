@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "372a8be5ddbb59674dd7bcdde6b9cd1da09c1b166753c036d7051109328aabb5",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"Thanks, please go ahead with option B.\",\"from\":\"hassan@almajid",
+  "response": {
+    "data": {
+      "outcome": "won",
+      "chosenOptionLabel": "Option B · via Doha, 2 days",
+      "lostReason": null,
+      "reasonQuote": "please go ahead with option B.",
+      "confidence": 1,
+      "notes": null
+    },
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option B · via Doha, 2 days\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"please go ahead with option B.\",\n  \"confidence\": 1.0,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 837,
+    "outputTokens": 67
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:47.265Z"
+}

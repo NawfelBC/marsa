@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "e84040b406d945fcd7acf56650f11dbccff0f5064fae025c0d9c0fe7e02a07cf",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"We will take the direct one, please book for Thursday.\",\"from\"",
+  "response": {
+    "data": {
+      "outcome": "won",
+      "chosenOptionLabel": "Option A · direct, 1 day",
+      "lostReason": null,
+      "reasonQuote": "We will take the direct one, please book for Thursday.",
+      "confidence": 0.95,
+      "notes": "Customer requested to book for Thursday."
+    },
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option A · direct, 1 day\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"We will take the direct one, please book for Thursday.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer requested to book for Thursday.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 893,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:26:47.830Z"
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "dormant_checkin",
+  "channel": "email",
+  "customer": {
+    "name": "Marina Foodstuff Trading",
+    "contactName": null,
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": null,
+  "history": {
+    "lastShipment": "33 days ago",
+    "usually": "5 trucks / month",
+    "usualLane": null
+  },
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

@@ -1,0 +1,17 @@
+{
+  "kind": "dormant_checkin",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "Pearl Home Furnishings",
+    "contactName": "Aisha",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": null,
+  "history": {
+    "lastShipment": "37 days ago",
+    "usually": "2 containers / month",
+    "usualLane": null
+  },
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}
