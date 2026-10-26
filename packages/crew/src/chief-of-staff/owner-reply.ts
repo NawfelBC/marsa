@@ -71,8 +71,10 @@ export async function handleOwnerReply(
     : [];
   // What came in after the brief can be named too ("approve the Al Majid quote" for a quote drafted at
   // 09:41, 09 §3.3 scenario 5): numbered after the brief's own decisions, a few at most.
+  // Quotes only: the scheduled scans' chases and follow-ups wait for the next brief, so what the owner
+  // can name does not change with the hour.
   const later = decidable
-    .filter((a) => !fromBrief.some((d) => d.approvalId === a.id))
+    .filter((a) => a.kind === 'send_quote' && !fromBrief.some((d) => d.approvalId === a.id))
     .slice(0, Math.max(0, MAX_LISTED - fromBrief.length));
   const listed = [
     ...fromBrief,

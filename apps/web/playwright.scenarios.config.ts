@@ -18,6 +18,8 @@ const ai: Record<string, string> = RECORD
       // The check proves coverage, not pacing: answers come quickly.
       AI_OFFLINE_LATENCY_FACTOR: '0',
       AI_OFFLINE_MIN_LATENCY_MS: '100',
+      // A call with no recording leaves its input here, to compare with the recordings.
+      AI_FIXTURE_MISS_DIR: new URL('./test-results/fixture-misses', import.meta.url).pathname,
     };
 const common = {
   APP_ENV: 'test',
@@ -63,7 +65,8 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120_000,
       stdout: process.env.E2E_SERVER_LOGS ? 'pipe' : 'ignore',
-      env: { ...common, WORKER_HEALTH_PORT: String(WORKER_PORT) },
+      // No hourly scans mid-run: they would add work and change what later scenarios send the AI.
+      env: { ...common, WORKER_HEALTH_PORT: String(WORKER_PORT), WORKER_SCHEDULES: 'false' },
     },
   ],
 });

@@ -42,6 +42,7 @@ export function createAiRuntime(options: {
       fixturesDir: options.fixturesDir ?? findRecordingsDir(),
       fakeLatencyMs: env.AI_FAKE_LATENCY_MS,
       offlinePacing: { factor: env.AI_OFFLINE_LATENCY_FACTOR, minMs: env.AI_OFFLINE_MIN_LATENCY_MS },
+      ...(env.AI_FIXTURE_MISS_DIR ? { missDir: env.AI_FIXTURE_MISS_DIR } : {}),
     },
   );
   return {

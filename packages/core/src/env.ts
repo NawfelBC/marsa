@@ -77,6 +77,8 @@ const EnvSchema = z.object({
   AI_OFFLINE_LATENCY_FACTOR: z.coerce.number().min(0).max(5).default(0.6),
   /** …and never sooner than this. */
   AI_OFFLINE_MIN_LATENCY_MS: int(0).default(1500),
+  /** Debugging offline misses: the hashed input of every call with no recording is written here. */
+  AI_FIXTURE_MISS_DIR: z.string().optional(),
   GEMINI_PAID_TIER_CONFIRMED: bool.default(false),
   GEMINI_INLINE_MAX_BYTES: int(1).default(15 * 1024 * 1024),
   AI_MAX_PDF_PAGES_PER_CALL: int(1).default(30),
@@ -146,6 +148,8 @@ const EnvSchema = z.object({
 
   LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   WORKER_HEALTH_PORT: port.default(3001),
+  /** false: no scheduled runs (the scenario check, where an hourly scan mid-run would change AI inputs). */
+  WORKER_SCHEDULES: bool.default(true),
 
   // Injected at build time; optional everywhere.
   MARSA_VERSION: z.string().default('0.0.0'),

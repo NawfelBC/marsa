@@ -252,30 +252,19 @@ describe('demo controls in the audit trail (09 §3.4)', () => {
     expect((await demoAdminRepo.demoControlState(op, t.id)).outboxClearedAt).toBeInstanceOf(Date);
 
     const realNow = new Date();
-    const before = await tenantsRepo.businessNow(t.scope, realNow);
-    const out = await demoAdminRepo.advanceDemoClock(op, {
-      tenantId: t.id,
-      hours: 48,
-      businessNow: before,
-      realNow,
-    });
-    expect(out?.anchor.date).toBe('2026-10-29');
+    const out = await demoAdminRepo.advanceDemoClock(op, { tenantId: t.id, hours: 48, realNow });
+    // From the anchor, whatever minutes passed since the seed: the same "now" on every run.
+    expect(out?.anchor).toEqual({ date: '2026-10-29', time: '09:46', timeZone: 'Asia/Dubai' });
     const after = await tenantsRepo.businessNow(t.scope, realNow);
-    expect(Math.abs(after.getTime() - before.getTime() - 48 * 3_600_000)).toBeLessThan(60_000);
+    expect(Math.abs(after.getTime() - (anchorNow(anchor).getTime() + 48 * 3_600_000))).toBeLessThan(60_000);
+    // A second jump goes on from the first.
+    const again = await demoAdminRepo.advanceDemoClock(op, { tenantId: t.id, hours: 6, realNow: new Date() });
+    expect(again?.anchor).toEqual({ date: '2026-10-29', time: '15:46', timeZone: 'Asia/Dubai' });
     // Recordings stay keyed on the seed's anchor (D21).
     expect((await tenantsRepo.demoAnchorInstant(t.scope))?.toISOString()).toBe(
       anchorNow(anchor).toISOString(),
     );
-    expect(
-      await demoAdminRepo.advanceDemoClock(op, {
-        tenantId: real.id,
-        hours: 2,
-        businessNow: realNow,
-        realNow,
-      }),
-    ).toBeNull();
-    expect(
-      await demoAdminRepo.advanceDemoClock(op, { tenantId: t.id, hours: 0, businessNow: realNow, realNow }),
-    ).toBeNull();
+    expect(await demoAdminRepo.advanceDemoClock(op, { tenantId: real.id, hours: 2, realNow })).toBeNull();
+    expect(await demoAdminRepo.advanceDemoClock(op, { tenantId: t.id, hours: 0, realNow })).toBeNull();
   });
 });

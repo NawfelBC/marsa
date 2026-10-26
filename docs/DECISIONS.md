@@ -604,3 +604,10 @@ Format: date · decision · reason · how to reverse.
   - **Live vs offline switch:**
     - `/ops/demo` › AI mode sets `tenants.ai_config.offline` on demo tenants only, audited as `demo.ai_mode`. Live needs `GEMINI_API_KEY`. `AI_OFFLINE_MODE=true` forces offline and hides the switch.
     - The operator sees "Offline demo mode" in the `/ops` header, and a 4 px dot on the app avatar while viewing a demo tenant as one of its users.
+  - **Determinism for offline replay (found by the shifted and offline runs):**
+    - Rates are ordered down to carrier, service and routing, and local charges by their natural key. Seeded rows share a `created_at` and have random ids, so the order reached AI inputs differently on each seed.
+    - "Advance time" jumps to N hours after the data's anchor (or after the last jump), not after the current business time. The minutes a demo has run no longer change what the scans see.
+    - Outside the brief, the owner can name pending quotes only. Chases and follow-ups from the hourly scans wait for the next brief, so scenario 5's input does not depend on the hour.
+    - `WORKER_SCHEDULES=false` (used by `demo:check`) runs no scheduled jobs.
+    - Recordings store the input as hashed. `AI_FIXTURE_MISS_DIR` writes the input of any call with no recording, to compare with the nearest recording.
+  - **seed:verify on another day:** data moves by whole days with the anchor (09 §1.3), so values tied to a calendar period ("this month", "week 43", "October", the weekly report, the weekday-dependent brief) differ with the day of the month. On a non-canonical anchor they are listed as date-dependent, not differences. Every other value must still match, which is tested at canonical + 30 days. The Reset result says how many values were not compared.

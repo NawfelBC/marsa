@@ -259,12 +259,14 @@ export async function clearOutbox(op: OperatorDb, tenantId: string): Promise<boo
 }
 
 /**
- * "Advance time" (09 §3.4): the demo clock jumps forward by whole hours, so the scheduled scans that run
- * next see that later "now". The data and the anchor recordings are keyed on do not move.
+ * "Advance time" (09 §3.4): the demo clock jumps to N hours after the data's anchor (or after the last
+ * jump), whatever minutes have passed since, so the scans that run next see the same "now" every time and
+ * their AI calls match the offline recordings (D21). The data and the anchor recordings are keyed on do
+ * not move.
  */
 export async function advanceDemoClock(
   op: OperatorDb,
-  input: { tenantId: string; hours: number; businessNow: Date; realNow: Date },
+  input: { tenantId: string; hours: number; realNow: Date },
 ) {
   // cross-tenant: the operator advances one demo tenant's clock.
   const [tenant] = await unwrap(op)
@@ -274,7 +276,21 @@ export async function advanceDemoClock(
     .limit(1);
   if (!tenant?.isDemo || !Number.isInteger(input.hours) || input.hours < 1 || input.hours > 24 * 14)
     return null;
-  const target = new Date(input.businessNow.getTime() + input.hours * 3_600_000);
+  // cross-tenant: the same tenant's latest clock row (seed, "Make it today" or an earlier jump).
+  const [last] = await unwrap(op)
+    .select({ details: auditLog.details })
+    .from(auditLog)
+    .where(
+      and(
+        eq(auditLog.tenantId, input.tenantId),
+        inArray(auditLog.action, ['demo.seeded', 'demo.shifted', 'demo.advanced']),
+      ),
+    )
+    .orderBy(desc(auditLog.createdAt))
+    .limit(1);
+  const from = last?.details.anchor as Anchor | undefined;
+  if (!from) return null;
+  const target = new Date(anchorNow(from).getTime() + input.hours * 3_600_000);
   const p = localParts(target, tenant.timezone);
   const anchor: Anchor = {
     date: localDateString(target, tenant.timezone),

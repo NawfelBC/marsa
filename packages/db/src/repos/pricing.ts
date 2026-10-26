@@ -57,7 +57,17 @@ export async function ratesForLane(
         inArray(rates.destinationCode, input.destinations),
       ),
     )
-    .orderBy(asc(rates.originCode), asc(rates.destinationCode), asc(rates.id));
+    // A stable order down to the carrier and routing: seeded rows have random ids, and the order reaches
+    // AI inputs, whose offline recordings must match from one seed to the next (D21).
+    .orderBy(
+      asc(rates.originCode),
+      asc(rates.destinationCode),
+      asc(organizations.name),
+      asc(rates.service),
+      asc(rates.routing),
+      asc(rates.transitDays),
+      asc(rates.id),
+    );
   return rows.map((r) => ({
     ...r,
     minChargeMinor: r.minChargeMinor === null ? null : Number(r.minChargeMinor),
@@ -83,7 +93,14 @@ export async function localChargesAt(
         inArray(localCharges.locationCode, input.locations),
       ),
     )
-    .orderBy(asc(localCharges.createdAt), asc(localCharges.id));
+    // Seeded charges share one created_at: their natural key breaks the tie, not a random id (D21).
+    .orderBy(
+      asc(localCharges.createdAt),
+      asc(localCharges.locationCode),
+      asc(localCharges.direction),
+      asc(localCharges.code),
+      asc(localCharges.id),
+    );
   return rows.map((c) => ({
     locationCode: c.locationCode,
     mode: c.mode,

@@ -20,7 +20,12 @@ const url = process.argv.includes('--test')
   : env.DATABASE_URL;
 const handle = createDb(url, { max: 2, applicationName: 'marsa-seed-verify' });
 try {
-  const { anchor, differences } = await verifyDemoSeed(handle);
+  const { anchor, differences, dateDependent } = await verifyDemoSeed(handle);
+  if (dateDependent.length > 0)
+    log.info(
+      { event: 'seed.verify.date_dependent', items: dateDependent.map((d) => d.item) },
+      `${dateDependent.length} values tied to a calendar period differ on this anchor and were not compared`,
+    );
   if (weekdayOf(anchor.date) !== weekdayOf(CANONICAL_ANCHOR.date)) {
     log.warn(
       { event: 'seed.verify.anchor', anchor },

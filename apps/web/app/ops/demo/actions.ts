@@ -90,7 +90,7 @@ export const backToGrowthAction = tracedAction(
 
 export interface ResetState extends DemoState {
   /** seed:verify after the reset (09 §3.1): the canonical values that differ, if any. */
-  verify?: { ok: boolean; differences: string[] };
+  verify?: { ok: boolean; differences: string[]; dateDependent: number };
 }
 
 const ResetInput = z.object({
@@ -136,6 +136,7 @@ export const resetDemoAction = tracedAction(
       differences: [
         { item: error instanceof Error ? error.message : 'verify failed', expected: null, actual: null },
       ],
+      dateDependent: [],
     }));
     revalidatePath('/ops/demo');
     return {
@@ -144,6 +145,7 @@ export const resetDemoAction = tracedAction(
       verify: {
         ok: verified.differences.length === 0,
         differences: verified.differences.slice(0, 8).map((d) => d.item),
+        dateDependent: verified.dateDependent.length,
       },
     };
   },
@@ -241,11 +243,9 @@ export const advanceTimeAction = tracedAction(
     if (!input.success) return { error: 'Choose how far to go.' };
     const scope = await demoScope(input.data.tenantId);
     if (!scope) return { error: 'Only a demo tenant’s time can be advanced.' };
-    const businessNow = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
     const moved = await demoAdminRepo.advanceDemoClock(op, {
       tenantId: input.data.tenantId,
       hours: input.data.hours,
-      businessNow,
       realNow: clock.now(),
     });
     if (!moved) return { error: 'Only a demo tenant’s time can be advanced.' };

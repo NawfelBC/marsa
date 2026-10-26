@@ -63,6 +63,8 @@ export class ProviderSet {
       fakeLatencyMs?: number;
       /** Offline demo pacing (09 §3.5); without it offline answers come at `fakeLatencyMs`. */
       offlinePacing?: { factor: number; minMs: number };
+      /** AI_FIXTURE_MISS_DIR: inputs that found no recording are written here. */
+      missDir?: string;
     } = {},
   ) {
     this.store =
@@ -74,7 +76,10 @@ export class ProviderSet {
       );
     this.fakeLatencyMs = options.fakeLatencyMs ?? 0;
     this.offlinePacing = options.offlinePacing;
+    this.missDir = options.missDir;
   }
+
+  private readonly missDir: string | undefined;
 
   private readonly fakeLatencyMs: number;
   private readonly offlinePacing: { factor: number; minMs: number } | undefined;
@@ -87,6 +92,7 @@ export class ProviderSet {
       mode: 'replay',
       store: this.store,
       replayPacing: this.offlinePacing,
+      ...(this.missDir ? { missDir: this.missDir } : {}),
     });
     return this.offlineFake;
   }
@@ -108,6 +114,7 @@ export class ProviderSet {
         store: this.store,
         delegate: mode === 'record' ? this.geminiProvider() : undefined,
         latencyMs: this.fakeLatencyMs,
+        ...(this.missDir ? { missDir: this.missDir } : {}),
       });
       this.fakes.set(mode, fake);
     }
