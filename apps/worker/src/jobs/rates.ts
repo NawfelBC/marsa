@@ -24,6 +24,7 @@ import type { Logger } from '@marsa/observability';
 import type { Job } from 'pg-boss';
 import { z } from 'zod';
 import { eachTenant } from './each-tenant';
+import { policyExecute, type SendJob } from './policy-execute';
 
 // The Procurement Officer's queues (02 §3.7): `rates.request` drafts the partner requests for a quote
 // without a rate, `rates.parse_reply` reads a partner's answer, and `rates.deadline_check` (every 15
@@ -43,6 +44,8 @@ export interface RatesJobDeps {
   appNow?: string | undefined;
   /** Attachments of partner replies are read from here. */
   storage?: FileStorage;
+  /** Queues the executor for a reminder a policy approved. */
+  send?: SendJob;
 }
 
 async function setup(
@@ -130,6 +133,7 @@ export function ratesDeadlineJob(deps: RatesJobDeps) {
         timeZone: s.timeZone,
         jobId: job.id,
         log: deps.log,
+        ...policyExecute(deps.send, s.scope),
       };
       await chaseSlowPartners(procurement);
       for (const due of await rateRequestsRepo.pastDeadline(s.scope, s.now)) {

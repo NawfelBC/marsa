@@ -1,6 +1,6 @@
 import { CREW_ROLE_KEYS, isRoleInPackage, type Package } from '@marsa/core/crew';
 import type { ConnectionKind } from '@marsa/core/enums';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 import { unwrap, type OperatorDb } from '../scope';
 import { connections, tenantCrew, tenants } from '../schema';
 import { writeOperatorAudit } from './ops';
@@ -137,7 +137,24 @@ export async function saveConnection(
     config: Record<string, unknown>;
     credentialsEncrypted: Buffer;
   },
-): Promise<void> {
+): Promise<{ ok: true } | { ok: false; reason: 'number_in_use' }> {
+  // One WhatsApp business number belongs to one company: the webhook finds the company by it.
+  const phoneNumberId = input.kind === 'whatsapp' ? input.config.phoneNumberId : undefined;
+  if (typeof phoneNumberId === 'string') {
+    // cross-tenant: a number connected to another company is refused.
+    const [taken] = await unwrap(op)
+      .select({ id: connections.id })
+      .from(connections)
+      .where(
+        and(
+          eq(connections.kind, 'whatsapp'),
+          ne(connections.tenantId, tenantId),
+          sql`${connections.config} ->> 'phoneNumberId' = ${phoneNumberId}`,
+        ),
+      )
+      .limit(1);
+    if (taken) return { ok: false, reason: 'number_in_use' };
+  }
   // cross-tenant: the operator sets up one tenant's connection.
   const [existing] = await unwrap(op)
     .select({ id: connections.id })
@@ -164,6 +181,7 @@ export async function saveConnection(
     summary: `${input.displayName} connected by the operator`,
     details: { kind: input.kind, config: input.config },
   });
+  return { ok: true };
 }
 
 /** Disconnects one connection of the tenant and forgets its credentials. */

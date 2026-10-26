@@ -25,7 +25,7 @@ import {
   type RequestFacts,
 } from '@marsa/core/freight';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { LOCATION_GROUPS, laneDirection, routesIn } from '@marsa/core/locations';
+import { LOCATION_GROUPS, laneDirection, resolveLocation, routesIn } from '@marsa/core/locations';
 import { quotePreferences } from '@marsa/core/memory';
 import type { Rules } from '@marsa/core/rules';
 import { DEFAULT_AI_THRESHOLDS } from '@marsa/core/thresholds';
@@ -320,6 +320,24 @@ export async function priceQuoteRequest(
     rules,
     e.language === 'ar' || customer?.preferredLanguage === 'ar' ? 'ar' : 'en',
   );
+  // Other routes in the same email get their quotes even when this one goes to a person or back to the
+  // customer (02 §3.6 edge case 7): never dropped.
+  const firstMode =
+    prepared.request?.mode ?? (e.mode.value && e.mode.value !== 'unknown' ? e.mode.value : null);
+  const firstRoute = firstMode
+    ? {
+        mode: firstMode,
+        originCode: prepared.request?.originCode ?? resolveLocation(e.origin.value, firstMode) ?? '',
+        destinationCode:
+          prepared.request?.destinationCode ?? resolveLocation(e.destination.value, firstMode) ?? '',
+        readyDate: prepared.request?.readyDate ?? null,
+      }
+    : null;
+  // Without both places known, the first route cannot be told apart from the others: leave it to a person.
+  const otherRoutes =
+    firstRoute && firstRoute.originCode && firstRoute.destinationCode
+      ? await quoteOtherRoutes(deps, { quote, message, customer, req: firstRoute, currency })
+      : [];
   if (prepared.handToPerson) return handToPerson(deps, quote, message, prepared.handToPerson);
   if (!prepared.request)
     return askCustomer(deps, {
@@ -332,7 +350,6 @@ export async function priceQuoteRequest(
     });
 
   const req = prepared.request;
-  const otherRoutes = await quoteOtherRoutes(deps, { quote, message, customer, req, currency });
   if (req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1) {
     return handToPerson(deps, quote, message, 'Several container sizes in one request');
   }
@@ -807,7 +824,8 @@ async function quoteOtherRoutes(
     quote: QuoteRef;
     message: Message;
     customer: { id: string; kind: string } | null;
-    req: PricingRequest;
+    /** The first route as read; the other routes are found in the request's words. */
+    req: Pick<PricingRequest, 'mode' | 'originCode' | 'destinationCode'> & { readyDate: string | null };
     currency: string;
   },
 ): Promise<string[]> {

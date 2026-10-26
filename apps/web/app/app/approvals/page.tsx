@@ -1,3 +1,4 @@
+import { tenantsRepo } from '@marsa/db';
 import { EmptyState, MobileHello, PageHead } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -21,9 +22,12 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const detail = first ? await loadDetail(queue, first.id) : null;
   if (first && !detail) notFound();
   // Routine chases approved together when the tenant allows it (02 §2.5.3); two or more make it worth it.
-  const chases = queue.rules.approvals.bulkApproveKinds.includes('send_chase')
-    ? queue.visible.filter((a) => a.kind === 'send_chase' && a.status === 'pending' && a.decidable)
-    : [];
+  // Not for a draft-only Shipment Controller: its chases are copied by hand, one by one.
+  const chases =
+    queue.rules.approvals.bulkApproveKinds.includes('send_chase') &&
+    (await tenantsRepo.crewMode(queue.scope, 'shipment_controller')) === 'normal'
+      ? queue.visible.filter((a) => a.kind === 'send_chase' && a.status === 'pending' && a.decidable)
+      : [];
   const bulk =
     chases.length >= 2 ? (
       <BulkChases

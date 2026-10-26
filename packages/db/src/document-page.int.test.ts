@@ -67,7 +67,7 @@ beforeAll(async () => {
 const who = () => ({ userId: t.owner.id, userName: 'Sara Ahmed', now });
 
 describe('waiving a missing document', () => {
-  it('needs it missing; withdraws a chase waiting only for it; keeps a combined chase still asking for another', async () => {
+  it('needs it missing; withdraws every chase asking for it (a combined one is drafted again for the rest)', async () => {
     const list = await requirement('packing_list', 'missing');
     const invoice = await requirement('commercial_invoice', 'missing');
     const alone = await chaseFor([list]);
@@ -81,7 +81,7 @@ describe('waiving a missing document', () => {
       }),
     ).toBe(true);
     expect(await statusOf(alone)).toEqual({ s: 'cancelled', n: 'not needed' });
-    expect((await statusOf(combined))?.s).toBe('pending');
+    expect(await statusOf(combined)).toEqual({ s: 'cancelled', n: 'not needed' });
     const [req] = await unwrap(db)
       .select()
       .from(documentRequirements)

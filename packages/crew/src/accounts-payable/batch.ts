@@ -24,7 +24,11 @@ export async function prepareBatch(
   const totalMinor = ready.reduce((s, i) => s + toBase(Number(i.totalMinor ?? 0), i.currency, fx), 0);
   const day = localDateString(deps.now, input.timeZone);
   const ids = ready.map((i) => i.id);
+  // Only a total that is known in the base currency: an invoice in a currency without a rate is never
+  // posted by policy, whatever its converted total looks like.
+  const convertible = ready.every((i) => i.currency === fx.base || fx.rates[i.currency] !== undefined);
   const withinStaffLimit =
+    convertible &&
     requiredRoleFor({ kind: 'post_supplier_invoice', amountMinor: totalMinor }, deps.rules) === 'staff';
   try {
     const result = await proposeApproval(

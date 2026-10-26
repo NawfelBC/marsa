@@ -14,6 +14,7 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString, localParts } from '@marsa/core/time';
 import {
   approvalsRepo,
+  chasesRepo,
   conciergeRepo,
   costControlRepo,
   creditRepo,
@@ -278,6 +279,19 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
           await approvalsRepo.holdExecution(scope, approval.id, reason, deps.clock.now());
           await deps.requeue(approval.id, data.tenantId, wait);
           deps.log.info({ event: 'approval.execute.held', approvalId: approval.id, wait });
+          return;
+        }
+      }
+      if (approval.kind === 'send_chase') {
+        // Approved earlier and held, or approved by policy: the documents may have come meanwhile.
+        const ids = [
+          approval.payload.requirementId,
+          ...(Array.isArray(approval.payload.alsoRequirementIds) ? approval.payload.alsoRequirementIds : []),
+        ].filter((i): i is string => typeof i === 'string');
+        if (ids.length > 0 && (await chasesRepo.stillMissing(scope, ids)) === 0) {
+          const note = 'documents received or not needed';
+          await approvalsRepo.cancelAtExecution(scope, approval.id, note, await businessNow());
+          deps.log.info({ event: 'approval.execute.cancelled', approvalId: approval.id, note });
           return;
         }
       }

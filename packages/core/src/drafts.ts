@@ -39,13 +39,15 @@ const indic = (_m: string, before: string, n: string) =>
  */
 export function signAs(
   body: string,
-  input: { signers: string[]; approver: string; company: string },
+  /** `approver` null: signed by the company alone (a policy sent it, no person did, 02 §2.5.3). */
+  input: { signers: string[]; approver: string | null; company: string },
 ): string {
   for (const name of input.signers) {
     const block = `\n${name}\n${input.company}`;
     if (name !== input.approver && body.trimEnd().endsWith(block)) {
       const end = body.trimEnd();
-      return `${end.slice(0, end.length - block.length)}\n${input.approver}\n${input.company}${body.slice(end.length)}`;
+      const signer = input.approver ? `\n${input.approver}` : '';
+      return `${end.slice(0, end.length - block.length)}${signer}\n${input.company}${body.slice(end.length)}`;
     }
   }
   return body;

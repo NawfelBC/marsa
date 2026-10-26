@@ -40,7 +40,8 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
   const p = await params;
   const ref = decodeURIComponent(p.ref);
   if (!z.uuid().safeParse(p.id).success) notFound();
-  const { scope, tenant } = await shellData();
+  const { scope, tenant, user } = await shellData();
+  const actingAs = user.operator ? user.name : null;
   const shipment = await shipmentsRepo.getShipmentByRef(scope, ref);
   if (!shipment) notFound();
   const page = await documentsRepo.documentPage(scope, shipment.id, p.id);
@@ -128,7 +129,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
               }.`
             : 'Not chased yet.'}
         </p>
-        <WaiveForm shipmentRef={shipment.ref} id={requirement.id} />
+        <WaiveForm shipmentRef={shipment.ref} id={requirement.id} actingAs={actingAs} />
       </>
     ) : requirement?.status === 'waived' ? (
       <p className="m-desc" style={{ margin: 0 }}>
@@ -182,7 +183,11 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
             eyebrow={`${shipment.ref} · Documentation Officer`}
             title={title}
             sub={sub}
-            actions={canVerify ? <VerifyButton shipmentRef={shipment.ref} id={p.id} /> : undefined}
+            actions={
+              canVerify ? (
+                <VerifyButton shipmentRef={shipment.ref} id={p.id} actingAs={actingAs} />
+              ) : undefined
+            }
           />
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
             {preview ? (
@@ -244,7 +249,9 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
             )}
           </>
         ),
-        actionBar: canVerify ? <VerifyButton shipmentRef={shipment.ref} id={p.id} /> : undefined,
+        actionBar: canVerify ? (
+          <VerifyButton shipmentRef={shipment.ref} id={p.id} actingAs={actingAs} />
+        ) : undefined,
       }}
     />
   );

@@ -120,12 +120,14 @@ export const bulkApproveAction = tracedAction(
         skipped.push(approval?.title ?? 'An approval');
         continue;
       }
+      // `quick`: a chase that could only be copied (draft-only mode) is refused, never counted as sent.
       const result = await approvalsRepo.approveApproval(d.scope, {
         id,
         user: d.approving,
         rules: d.rules,
         now: d.now,
         timeZone: d.timeZone,
+        quick: true,
       });
       if (!result.ok) {
         skipped.push(approval.title);

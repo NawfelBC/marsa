@@ -15,12 +15,29 @@ function Problem({ state }: { state: DocumentActionState }) {
 }
 
 /** "Mark verified": a person confirms what the Documentation Officer read. */
-export function VerifyButton({ shipmentRef, id }: { shipmentRef: string; id: string }) {
+function OperatorConfirm({ actingAs }: { actingAs: string | null }) {
+  return actingAs ? (
+    <label className="m-cluster" style={{ gap: 8, fontSize: 13 }}>
+      <input type="checkbox" name="operatorConfirmed" value="true" required />I am deciding as {actingAs}
+    </label>
+  ) : null;
+}
+
+export function VerifyButton({
+  shipmentRef,
+  id,
+  actingAs,
+}: {
+  shipmentRef: string;
+  id: string;
+  actingAs: string | null;
+}) {
   const [state, action, pending] = useActionState(verifyDocumentAction, initial);
   return (
     <form action={action} className="m-cluster" style={{ gap: 8 }}>
       <input type="hidden" name="ref" value={shipmentRef} />
       <input type="hidden" name="id" value={id} />
+      <OperatorConfirm actingAs={actingAs} />
       <Button type="submit" variant="primary" loading={pending}>
         Mark verified
       </Button>
@@ -30,7 +47,15 @@ export function VerifyButton({ shipmentRef, id }: { shipmentRef: string; id: str
 }
 
 /** "Not needed": waives a missing document with a reason; it is never chased again. */
-export function WaiveForm({ shipmentRef, id }: { shipmentRef: string; id: string }) {
+export function WaiveForm({
+  shipmentRef,
+  id,
+  actingAs,
+}: {
+  shipmentRef: string;
+  id: string;
+  actingAs: string | null;
+}) {
   const [state, action, pending] = useActionState(waiveRequirementAction, initial);
   return (
     <form action={action} className="m-stack" style={{ gap: 8 }}>
@@ -46,6 +71,7 @@ export function WaiveForm({ shipmentRef, id }: { shipmentRef: string; id: string
         />
       </Label>
       <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+        <OperatorConfirm actingAs={actingAs} />
         <Problem state={state} />
         <Button type="submit" variant="secondary" loading={pending}>
           Mark not needed

@@ -368,6 +368,8 @@ async function withdrawChases(
   requirementId: string,
   now: Date,
   note = 'document received',
+  /** Withdraw a combined chase too (a waived document): the next scan drafts it again for the rest. */
+  whole = false,
 ): Promise<void> {
   const pending = await unwrap(tx)
     .select({ id: approvals.id, title: approvals.title, payload: approvals.payload })
@@ -401,7 +403,7 @@ async function withdrawChases(
         ),
       )
       .limit(1);
-    if (stillMissing) continue;
+    if (stillMissing && !whole) continue;
     await unwrap(tx)
       .update(approvals)
       .set({ status: 'cancelled', decisionNote: note, updatedAt: now })
@@ -1120,7 +1122,7 @@ export async function waiveRequirement(
       )
       .returning({ id: documentRequirements.id, label: documentRequirements.label });
     if (!req) return false;
-    await withdrawChases(tx, req.id, input.now, 'not needed');
+    await withdrawChases(tx, req.id, input.now, 'not needed', true);
     await unwrap(tx)
       .insert(shipmentEvents)
       .values({

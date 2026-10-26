@@ -7,7 +7,7 @@ import { connections } from '../schema';
 
 export async function connectionByPhoneNumberId(system: SystemDb, phoneNumberId: string) {
   // cross-tenant: the webhook finds the tenant from the number the customer wrote to.
-  const [row] = await unwrap(system)
+  const rows = await unwrap(system)
     .select({
       id: connections.id,
       tenantId: connections.tenantId,
@@ -22,6 +22,7 @@ export async function connectionByPhoneNumberId(system: SystemDb, phoneNumberId:
         sql`${connections.config} ->> 'phoneNumberId' = ${phoneNumberId}`,
       ),
     )
-    .limit(1);
-  return row ?? null;
+    .limit(2);
+  // Two companies on one number (set up before numbers were checked): route to neither, never guess.
+  return rows.length === 1 ? rows[0]! : null;
 }

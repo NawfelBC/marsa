@@ -239,6 +239,8 @@ export async function createApproval(
           .limit(1)
       : [];
     const policy = crew?.mode === 'normal' ? (input.policy ?? null) : null;
+    // Nobody approved what a policy sends: no colleague's name signs it, only the company.
+    const sent = policy && EXTERNAL_KINDS.includes(input.kind) ? await signedBy(tx, payload, null) : payload;
     const [row] = await unwrap(tx)
       .insert(approvals)
       .values({
@@ -248,8 +250,8 @@ export async function createApproval(
         title: input.title,
         summary: input.summary ?? null,
         priority: input.priority ?? priorityFor(input.kind, input.priorityContext),
-        payload,
-        originalPayload: payload,
+        payload: sent,
+        originalPayload: sent,
         evidence: { ...(input.evidence ?? {}), ...(version ? { subjectVersion: version } : {}) },
         subjectType: input.subjectType ?? null,
         subjectId: input.subjectId ?? null,
@@ -631,7 +633,7 @@ export async function approveApproval(
 }
 
 /** Each message of the payload signed by `approver` instead of the colleague the draft named. */
-async function signedBy(tx: TenantDb, payload: Record<string, unknown>, approver: string) {
+async function signedBy(tx: TenantDb, payload: Record<string, unknown>, approver: string | null) {
   const [tenant, team] = await Promise.all([
     getTenant(tx),
     unwrap(tx)

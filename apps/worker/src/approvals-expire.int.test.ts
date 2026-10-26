@@ -25,7 +25,7 @@ const sent: InternalMessage[] = [];
 const notifier: Notifier = { notify: async (m) => (sent.push(m), { emailed: [], notified: [] }) };
 
 describe('approvals.expire', () => {
-  it('an expired quote draft tells the sales team, with a link to re-price it', async () => {
+  it('an expired quote draft tells the sales team when its lane still has valid rates', async () => {
     const suffix = newTraceId().slice(-8).toLowerCase();
     const [t] = await rawDb(db)
       .insert(schema.tenants)
@@ -50,10 +50,52 @@ describe('approvals.expire', () => {
         role: 'staff',
         department: 'operations',
       });
-    const [quote] = await rawDb(db)
+    // DXB → FRA has a rate valid today; DXB → LHR has none.
+    const [sheet] = await rawDb(db)
+      .insert(schema.rateSheets)
+      .values({ tenantId: t!.id, name: 'Air Oct', mode: 'air', currency: 'AED', status: 'active' })
+      .returning({ id: schema.rateSheets.id });
+    await rawDb(db)
+      .insert(schema.rates)
+      .values({
+        tenantId: t!.id,
+        rateSheetId: sheet!.id,
+        mode: 'air',
+        originCode: 'AEDXB',
+        destinationCode: 'DEFRA',
+        unit: 'per_kg',
+        breaks: [{ minQty: 0, priceMinor: 1000 }],
+        currency: 'AED',
+        validFrom: '2000-01-01',
+        validTo: '2999-12-31',
+      });
+    const lane = (number: string, destinationCode: string) => ({
+      tenantId: t!.id,
+      number,
+      status: 'pending_approval' as const,
+      sourceChannel: 'email' as const,
+      mode: 'air' as const,
+      originCode: 'AEDXB',
+      destinationCode,
+    });
+    const [quote, noRates] = await rawDb(db)
       .insert(schema.quotes)
-      .values({ tenantId: t!.id, number: 'Q-3001', status: 'pending_approval', sourceChannel: 'email' })
+      .values([lane('Q-3001', 'DEFRA'), lane('Q-3002', 'GBLHR')])
       .returning({ id: schema.quotes.id });
+    const payload2 = { quoteId: noRates!.id };
+    await rawDb(db)
+      .insert(schema.approvals)
+      .values({
+        tenantId: t!.id,
+        crewRoleKey: 'pricing_officer',
+        kind: 'send_quote',
+        title: 'Quote ready: Air DXB → LHR',
+        payload: payload2,
+        originalPayload: payload2,
+        idempotencyKey: newTraceId(),
+        traceId: newTraceId(),
+        expiresAt: new Date('2000-01-01T00:00:00Z'),
+      });
     const payload = { quoteId: quote!.id };
     await rawDb(db)
       .insert(schema.approvals)
@@ -80,6 +122,8 @@ describe('approvals.expire', () => {
       .from(schema.quotes)
       .where(eq(schema.quotes.id, quote!.id));
     expect(q!.status).toBe('expired');
+    // Only the lane with valid rates is suggested for re-pricing.
+    expect(sent.filter((m) => m.tenantId === t!.id)).toHaveLength(1);
     const notice = sent.find((m) => m.tenantId === t!.id);
     expect(notice).toMatchObject({
       title: '“Quote ready: Air DXB → FRA” expired before anyone sent it',

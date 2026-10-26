@@ -267,12 +267,13 @@ export const saveConnectionAction = tracedAction(
     } else if (kind === 'whatsapp') {
       const w = WhatsApp.safeParse(values);
       if (!w.success) return { error: w.error.issues[0]?.message ?? 'Fill every WhatsApp field.' };
-      await tenantAdminRepo.saveConnection(ctx.op, ctx.tenant.id, {
+      const saved = await tenantAdminRepo.saveConnection(ctx.op, ctx.tenant.id, {
         kind: 'whatsapp',
         displayName: 'WhatsApp Business',
         config: { adapter: 'cloud', phoneNumberId: w.data.phoneNumberId, phoneNumber: w.data.phoneNumber },
         credentialsEncrypted: encryptCredentials(env().ENCRYPTION_KEY, { accessToken: w.data.accessToken }),
       });
+      if (!saved.ok) return { error: 'This WhatsApp number is already connected to another company.' };
     } else return { error: 'Pick a connection.' };
     revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
     return { error: null, done: 'Connected. The credentials are stored encrypted.' };

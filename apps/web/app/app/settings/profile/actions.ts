@@ -26,6 +26,12 @@ const Profile = z.object({
     .refine((v) => v === '' || /^\+\d{8,15}$/.test(v), 'An international number like +971501234567.'),
 });
 
+/** A number already someone else's would route their WhatsApp messages and the brief wrongly. */
+const PHONE_TAKEN = {
+  colleague: 'This WhatsApp number belongs to a colleague.',
+  contact: 'This WhatsApp number belongs to a customer or partner contact.',
+} as const;
+
 export const updateProfileAction = tracedAction(
   async (_prev: ProfileState, formData: FormData): Promise<ProfileState> => {
     const { user, scope } = await requireAppUser('/app/settings/profile');
@@ -37,6 +43,9 @@ export const updateProfileAction = tracedAction(
         fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])),
       };
     const p = parsed.data;
+    const taken = p.whatsappPhone ? await usersRepo.whatsappInUse(scope, p.whatsappPhone, user.id) : null;
+    if (taken)
+      return { error: 'Some values need a look.', fieldErrors: { whatsappPhone: PHONE_TAKEN[taken] } };
     const result = await usersRepo.updateUser(scope, user.id, {
       name: p.name,
       title: p.title || null,

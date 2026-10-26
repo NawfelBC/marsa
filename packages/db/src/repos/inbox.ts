@@ -647,7 +647,8 @@ export async function bouncedOriginal(
   scope: TenantDb,
   input: { messageIds: string[]; recipients: string[]; since: Date },
 ): Promise<{ messageId: string; approvalId: string } | null> {
-  if (input.messageIds.length) {
+  // The ids in the order given (most telling first), each an exact match sent since `since`.
+  for (const id of input.messageIds.slice(0, 10)) {
     const [byId] = await unwrap(scope)
       .select({ messageId: messages.id, approvalId: outboundMessages.approvalId })
       .from(messages)
@@ -660,9 +661,11 @@ export async function bouncedOriginal(
           scope,
           messages.tenantId,
           eq(messages.direction, 'outbound'),
-          inArray(messages.internetMessageId, input.messageIds),
+          eq(messages.internetMessageId, id),
+          gt(messages.createdAt, input.since),
         ),
       )
+      .orderBy(desc(messages.createdAt))
       .limit(1);
     if (byId) return byId;
   }
@@ -681,10 +684,12 @@ export async function bouncedOriginal(
         eq(messages.direction, 'outbound'),
         eq(messages.channel, 'email'),
         gt(messages.createdAt, input.since),
-        sql`exists (select 1 from unnest(${messages.to}) r where lower(r) like any (array[${sql.join(
-          input.recipients.map((r) => sql`${`%${r.toLowerCase()}%`}`),
-          sql`, `,
-        )}]))`,
+        // The address itself, with or without a name ("Ms. Chen <chen@x.com>"), compared exactly.
+        sql`exists (select 1 from unnest(${messages.to}) r
+          where lower(trim(regexp_replace(r, '^.*<([^>]+)>.*$', '\\1'))) = any (array[${sql.join(
+            input.recipients.map((r) => sql`${r.toLowerCase()}`),
+            sql`, `,
+          )}]))`,
       ),
     )
     .orderBy(desc(messages.createdAt))

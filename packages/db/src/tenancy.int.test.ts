@@ -377,6 +377,16 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   usersRepo: {
+    whatsappInUse: async () => {
+      await unwrap(db).insert(contacts).values({
+        tenantId: a.id,
+        organizationId: aOrgId,
+        name: 'A contact',
+        whatsappPhone: '+971 58 888 0001',
+      });
+      expect(await repos.usersRepo.whatsappInUse(a.scope, '+971588880001', aStaffId)).toBe('contact');
+      expect(await repos.usersRepo.whatsappInUse(b.scope, '+971588880001', b.owner.id)).toBeNull();
+    },
     listUsers: async () => {
       const ids = (await repos.usersRepo.listUsers(b.scope)).map((u) => u.id);
       expect(ids).not.toContain(aStaffId);
@@ -1471,6 +1481,21 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   chasesRepo: {
+    stillMissing: async () => {
+      const [req] = await unwrap(db)
+        .insert(documentRequirements)
+        .values({
+          tenantId: a.id,
+          shipmentId: aShipmentId,
+          docType: 'certificate_of_origin',
+          label: 'Certificate of origin',
+          requiredForStage: 'customs',
+          status: 'missing',
+        })
+        .returning({ id: documentRequirements.id });
+      expect(await repos.chasesRepo.stillMissing(a.scope, [req!.id])).toBe(1);
+      expect(await repos.chasesRepo.stillMissing(b.scope, [req!.id])).toBe(0);
+    },
     chaseCandidates: async () => {
       await unwrap(db).insert(documentRequirements).values({
         tenantId: a.id,
