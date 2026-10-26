@@ -2,7 +2,7 @@ import { createDb, schema } from '@marsa/db/admin';
 import { DEMO_TENANT } from '@marsa/fixtures';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import type { ApprovalKind } from '@marsa/core/enums';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { DEMO, signedIn } from './helpers';
 import { RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
 
@@ -24,6 +24,34 @@ async function as(browser: Browser, email: string, next: string, phone = false):
   const page = await ctx.newPage();
   await signedIn(page, email, next);
   return page;
+}
+
+/** The send_quote approval of a quote, by the quote's number. */
+async function approvalForQuote(number: string): Promise<{ id: string }> {
+  const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
+  try {
+    const rows = await handle.db.execute<{ id: string }>(sql`
+      select a.id from approvals a join quotes q on q.id::text = a.payload->>'quoteId'
+      where q.number = ${number} and a.kind = 'send_quote' and a.status = 'pending'
+      order by a.created_at desc limit 1`);
+    if (!rows.rows[0]) throw new Error(`No pending approval for ${number}`);
+    return rows.rows[0];
+  } finally {
+    await handle.close();
+  }
+}
+
+async function statusOf(approvalId: string): Promise<string | undefined> {
+  const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
+  try {
+    const [row] = await handle.db
+      .select({ status: schema.approvals.status })
+      .from(schema.approvals)
+      .where(eq(schema.approvals.id, approvalId));
+    return row?.status;
+  } finally {
+    await handle.close();
+  }
 }
 
 /** An approval's status, read from the database, for the waits the screens do not show. */
@@ -74,19 +102,11 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   await expect(s1.getByText(/^Done/)).toBeVisible({ timeout: WAIT });
 
   // 7:00 Approvals → the new quote → Approve & send; the outbox shows it.
-  const [q1195] = await approvalStatus('Q-1195', 'send_quote').then((rows) =>
-    rows.length
-      ? rows
-      : approvalStatus(/Al Majid/, 'send_quote').then((r) =>
-          r.filter((x) => x.status === 'pending').slice(-1),
-        ),
-  );
-  await laptop.goto(`/app/approvals/${q1195!.id}`);
-  await laptop
-    .getByRole('group', { name: 'Decision' })
-    .getByRole('button', { name: 'Approve & send' })
-    .click();
-  await expect(main.getByText(/^Sent/).first()).toBeVisible({ timeout: 30_000 });
+  const q1195 = await approvalForQuote('Q-1195');
+  await laptop.goto(`/app/approvals/${q1195.id}`);
+  await main.getByRole('button', { name: 'Approve & send' }).first().click();
+  // The screen moves on to the next decision; the send itself is the worker's.
+  await expect.poll(() => statusOf(q1195.id), { timeout: 60_000 }).toBe('executed');
   await ops.goto('/ops/demo/outbox');
   await expect(ops.locator('main')).toContainText('Q-1195');
 

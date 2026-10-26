@@ -1,0 +1,39 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "e55c218421b4d329c072454238dfcb11245e2c2b1b5b5a7949c6af42e8d3d001",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi, pls quote air DXB to Frankfurt, 2 pallets 100x120x110, 310 kg, auto parts, ready tomorrow\",\"channel\":\"email\",\"from\":{\"address\":\"hassan@almajidtrading.ae\",\"name\":\"Hassan Al Majid\"},\"mailboxPurpose\":null,\"regexReferences\":[],\"subject\":\"Air freight DXB to Frankfurt\"}",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.99,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer requests an air freight quote from DXB to Frankfurt for two pallets of auto parts weighing 310 kg, ready tomorrow.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests an air freight quote from DXB to Frankfurt for two pallets of auto parts weighing 310 kg, ready tomorrow.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1027,
+    "outputTokens": 95
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T13:25:10.855Z",
+  "latencyMs": 1460,
+  "input": {
+    "attachments": [],
+    "bodyText": "Hi, pls quote air DXB to Frankfurt, 2 pallets 100x120x110, 310 kg, auto parts, ready tomorrow",
+    "channel": "email",
+    "from": {
+      "address": "hassan@almajidtrading.ae",
+      "name": "Hassan Al Majid"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Air freight DXB to Frankfurt"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

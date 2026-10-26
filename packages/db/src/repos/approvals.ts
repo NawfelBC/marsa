@@ -37,7 +37,6 @@ import {
   rateRequests,
   tenderLanes,
   shipmentEvents,
-  shipments,
   supplierInvoices,
   tenantCrew,
   tenders,
@@ -141,9 +140,11 @@ export interface CreateApprovalInput {
 }
 
 /** The subject's version when it was drafted, so an approval of something that changed is stopped. */
+// Not shipments: a shipment changes all day for reasons that do not touch a draft about it (a flag the
+// same scan raised, a document read, a status). A chase is withdrawn when its document arrives and a
+// billing finding is reviewed again, so neither needs the shipment frozen (final review, B90).
 const SUBJECT_TABLES = {
   quote: quotes,
-  shipment: shipments,
   supplier_invoice: supplierInvoices,
   customer_invoice: customerInvoices,
   rate_request: rateRequests,
@@ -609,6 +610,19 @@ async function releaseInvoices(tx: TenantDb, kind: string, ids: string[], now: D
     );
 }
 
+/**
+ * A quote whose send approval was turned down goes back to a person as a draft (final review, B90): it
+ * no longer waits for an approval that will never come, and can be edited, re-priced or marked lost.
+ */
+async function releaseQuote(tx: TenantDb, kind: string, payload: Record<string, unknown>, now: Date) {
+  const quoteId = typeof payload.quoteId === 'string' ? payload.quoteId : null;
+  if (kind !== 'send_quote' || !quoteId) return;
+  await unwrap(tx)
+    .update(quotes)
+    .set({ status: 'draft', updatedAt: now })
+    .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, quoteId), eq(quotes.status, 'pending_approval')));
+}
+
 /** Reject with a reason (02 §2.5.3); "Other" needs a note. */
 export async function rejectApproval(
   scope: TenantDb,
@@ -653,6 +667,7 @@ export async function rejectApproval(
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
     await releaseInvoices(tx, a.kind, invoiceIdsOf(a.payload), input.now);
+    await releaseQuote(tx, a.kind, a.payload, input.now);
     if (a.kind === 'send_rate_requests') await rateRequestsTurnedDown(tx, a.payload, input.now);
     if (REJECT_REASONS.find((r) => r.key === input.reason)?.wrong) {
       await recordMemoryCandidate(tx, a, {

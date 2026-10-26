@@ -1,6 +1,6 @@
 import { and, asc, eq, inArray, isNotNull, lte, notInArray } from 'drizzle-orm';
 import { unwrap, type SystemDb } from '../scope';
-import { approvals, auditLog, tenants } from '../schema';
+import { approvals, auditLog, quotes, supplierInvoices, tenants } from '../schema';
 
 // Cross-tenant approval housekeeping: the hourly expiry (02 §2.5.3) and the recovery of approvals whose
 // execution never happened or never finished (a worker killed mid-send, a queue send that failed after
@@ -58,8 +58,45 @@ export async function expireDueApprovals(
         scope.excludeTenantIds?.length ? notInArray(approvals.tenantId, scope.excludeTenantIds) : undefined,
       ),
     )
-    .returning({ id: approvals.id, tenantId: approvals.tenantId, title: approvals.title });
+    .returning({
+      id: approvals.id,
+      tenantId: approvals.tenantId,
+      title: approvals.title,
+      kind: approvals.kind,
+      payload: approvals.payload,
+    });
   await audit(system, rows, 'approval.expired', (t) => `“${t}” expired before anyone decided`);
+  // What an expired approval held is let go (final review, B90): a batch's invoices go back to "ready to
+  // post" for the next batch, and the quote becomes expired (02 §2.5.3) instead of waiting for ever.
+  for (const r of rows) {
+    if (r.kind === 'post_supplier_invoice' && Array.isArray(r.payload.invoiceIds)) {
+      const ids = r.payload.invoiceIds.filter((i): i is string => typeof i === 'string');
+      if (ids.length)
+        // cross-tenant: the expired approval's own tenant.
+        await unwrap(system)
+          .update(supplierInvoices)
+          .set({ status: 'ready_to_post', updatedAt: now })
+          .where(
+            and(
+              eq(supplierInvoices.tenantId, r.tenantId),
+              inArray(supplierInvoices.id, ids),
+              eq(supplierInvoices.status, 'pending_approval'),
+            ),
+          );
+    }
+    if (r.kind === 'send_quote' && typeof r.payload.quoteId === 'string')
+      // cross-tenant: the expired approval's own tenant.
+      await unwrap(system)
+        .update(quotes)
+        .set({ status: 'expired', updatedAt: now })
+        .where(
+          and(
+            eq(quotes.tenantId, r.tenantId),
+            eq(quotes.id, r.payload.quoteId),
+            eq(quotes.status, 'pending_approval'),
+          ),
+        );
+  }
   return rows.length;
 }
 

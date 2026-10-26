@@ -1,6 +1,7 @@
 import { clockTime } from '@marsa/core/metrics';
+import { AskCustomer } from './ask-customer';
 import { formatMoney } from '@marsa/core/format';
-import { Button, Chip } from '@marsa/ui';
+import { Chip } from '@marsa/ui';
 import { AutoRefresh } from '../../../_components/auto-refresh';
 import { queueHref, type Detail, type Queue } from '../_lib/load';
 import {
@@ -141,18 +142,7 @@ export function ApprovalDetail({
             ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`
             : null
         }
-        extraActions={
-          isQuote ? (
-            <Button
-              variant="ghost"
-              size="lg"
-              disabled
-              disabledReason="Asking the customer a question arrives with the Pricing Officer."
-            >
-              Ask customer
-            </Button>
-          ) : null
-        }
+        extraActions={isQuote ? <AskCustomer approvalId={detail.approval.id} size="lg" /> : null}
         headerChips={
           variant === 'mobile' && isQuote ? (
             <>
@@ -212,15 +202,7 @@ export function ApprovalDetail({
         }
         mobileAfter={isQuote ? <CustomerCard detail={detail} /> : null}
         mobileExtraActions={
-          isQuote ? (
-            <Button
-              variant="ghost"
-              disabled
-              disabledReason="Asking the customer a question arrives with the Pricing Officer."
-            >
-              Ask customer a question
-            </Button>
-          ) : null
+          isQuote ? <AskCustomer approvalId={detail.approval.id} label="Ask customer a question" /> : null
         }
       />
     </>
