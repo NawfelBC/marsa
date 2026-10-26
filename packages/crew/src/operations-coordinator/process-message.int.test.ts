@@ -486,17 +486,15 @@ describe('review fixes (B52)', () => {
         sentAt: now,
       })
       .returning({ id: schema.messages.id });
-    await rawDb(db)
-      .insert(schema.outboundMessages)
-      .values({
-        tenantId: t.id,
-        approvalId,
-        messageId: sent!.id,
-        channel: 'email',
-        adapter: 'email/demo',
-        status: 'sent',
-        sentAt: now,
-      });
+    await rawDb(db).insert(schema.outboundMessages).values({
+      tenantId: t.id,
+      approvalId,
+      messageId: sent!.id,
+      channel: 'email',
+      adapter: 'email/demo',
+      status: 'sent',
+      sentAt: now,
+    });
     const ndr = await receive({
       fromAddress: 'postmaster@kcs.test',
       subject: 'Undeliverable: KCS-10318',
