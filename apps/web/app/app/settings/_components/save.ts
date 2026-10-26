@@ -4,7 +4,10 @@ import { canEditSettings } from '@marsa/core/roles';
 import { tenantsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { requireAppUser } from '@/lib/session';
+import { numberOf } from './numbers';
 import type { SectionState } from './section-state';
+
+export { numberOf };
 
 // One settings section saved as one audited change (02 §2.2): who may, the operator's confirmation when
 // acting as a client user, field errors back at the field, and the person's own values kept on refusal.
@@ -48,14 +51,6 @@ export async function saveSection(
   }
   revalidatePath(opts.path);
   return { error: null, done: result.changes.length ? opts.done : 'Nothing changed.' };
-}
-
-/** A typed number ("1,5" or "1.5"), or null when it is not one. */
-export function numberOf(raw: string | undefined): number | null {
-  const text = (raw ?? '').trim().replace(/\s/g, '').replace(',', '.');
-  if (text === '') return null;
-  const n = Number(text);
-  return Number.isFinite(n) ? n : null;
 }
 
 /**

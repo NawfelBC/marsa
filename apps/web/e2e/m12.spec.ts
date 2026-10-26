@@ -179,3 +179,110 @@ test.describe('Crew member page (M12)', () => {
     await axe(page);
   });
 });
+
+/** A fresh company of its own with an owner (settings changes never touch the demo). */
+async function ownCompany() {
+  const db = testDb();
+  try {
+    const t = await createTestTenant(db, { name: 'Sambuk Logistics' });
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'operations_coordinator', enabled: true, mode: 'normal' })
+      .onConflictDoNothing();
+    return { owner: owner.email };
+  } finally {
+    await db.close();
+  }
+}
+
+test.describe('Settings (M12)', () => {
+  test('every section is listed, on a phone too', async ({ page }) => {
+    await signedIn(page, DEMO.khalid, '/app/settings');
+    const nav = main(page).getByRole('navigation', { name: 'Settings sections' });
+    for (const name of ['Setup', 'Approvals', 'Documents', 'Crew', 'Data and security'])
+      await expect(nav.getByRole('link', { name: new RegExp(`^${name}`) }).first()).toBeVisible();
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('the demo company: approvals, invoices, documents, crew, data and setup read as in 02 §2.11', async ({
+    page,
+  }) => {
+    await signedIn(page, DEMO.khalid, '/app/settings/approvals');
+    const m = main(page);
+    await expect(m).toContainText('Every quote to a customer');
+    await expect(m).toContainText('Available after your go-live review with your operator');
+    await expect(m.getByRole('group', { name: 'Approval limits per role' })).toContainText(
+      'Quotes to customers',
+    );
+    await noSideScroll(page);
+    await axe(page);
+    await page.goto('/app/settings/invoices');
+    await expect(m).toContainText('Require supplier tax number (TRN) on UAE invoices');
+    await expect(m).toContainText('set by your operator');
+    await axe(page);
+    await page.goto('/app/settings/documents');
+    await expect(m.getByRole('table', { name: 'Documents each kind of shipment needs' })).toContainText(
+      'Commercial invoice',
+    );
+    await axe(page);
+    await page.goto('/app/settings/crew');
+    await expect(m.getByRole('table', { name: 'Crew members and their modes' }).getByRole('row')).toHaveCount(
+      14,
+    );
+    await axe(page);
+    await page.goto('/app/settings/data');
+    await expect(m).toContainText('Your data is stored in the UAE.');
+    await expect(m).toContainText('Every action is logged.');
+    await axe(page);
+    await page.goto('/app/settings/setup');
+    await expect(m.getByRole('list', { name: 'Onboarding steps' })).toContainText(
+      'Not needed for the demo company',
+    );
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('an owner changes approval limits and the ignored senders, sees it in the audit log, and exports', async ({
+    page,
+  }, info) => {
+    test.skip(
+      info.project.name !== 'desktop',
+      'one company per flow; settings forms are shared by both widths',
+    );
+    const c = await ownCompany();
+    await signedIn(page, c.owner, '/app/settings/approvals', password);
+    const m = main(page);
+    const quotesStaff = m.getByRole('textbox', { name: 'Quotes to customers: staff up to' });
+    await quotesStaff.fill('lots');
+    await m.getByRole('button', { name: 'Save changes' }).click();
+    await expect(m.getByRole('alert').filter({ hasText: 'Some values need a look.' })).toBeVisible();
+    await expect(m.getByRole('alert').filter({ hasText: 'Enter a number' })).toBeVisible();
+    await expect(quotesStaff).toHaveValue('lots');
+    await quotesStaff.fill('40000');
+    await m.getByRole('button', { name: 'Save changes' }).click();
+    await expect(m.getByRole('status')).toContainText('Saved.');
+
+    await page.goto('/app/settings/crew');
+    await m
+      .getByRole('textbox', { name: 'Senders it ignores' })
+      .fill('@noreply.example.com\nnewsletter@carrier.example');
+    await m.getByRole('button', { name: 'Save changes' }).click();
+    await expect(m.getByRole('status')).toContainText('Saved.');
+
+    await page.goto('/app/settings/setup');
+    await expect(m.getByRole('list', { name: 'Onboarding steps' })).toContainText('Connect a mailbox');
+
+    await page.goto('/app/settings/audit');
+    const log = m.getByRole('table', { name: 'Audit log entries' });
+    await expect(log).toContainText('Changed approvals.limits.send_quote.staffMaxMinor');
+    await expect(log).toContainText("changed the Operations Coordinator's ignored senders (2)");
+    await axe(page);
+
+    await page.goto('/app/settings/data');
+    const download = page.waitForEvent('download');
+    await m.getByRole('button', { name: 'Export all data' }).click();
+    expect((await download).suggestedFilename()).toMatch(/^marsa-export-\d{4}-\d{2}-\d{2}\.zip$/);
+  });
+});

@@ -296,6 +296,28 @@ export async function goldenTestPassed(
   return rows.length === input.suites.length && rows.every((r) => r.passed);
 }
 
+/** A crew member's role-specific settings saved (Settings › Crew), audited with what changed. */
+export async function setCrewSettings(
+  scope: TenantDb,
+  input: { roleKey: CrewRoleKey; settings: Record<string, unknown>; summary: string; now: Date },
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const rows = await unwrap(tx)
+      .update(tenantCrew)
+      .set({ settings: input.settings, updatedAt: input.now })
+      .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, input.roleKey)))
+      .returning({ id: tenantCrew.id });
+    if (rows.length === 0) return false;
+    await writeAudit(tx, {
+      action: 'crew.settings_changed',
+      summary: input.summary,
+      subjectType: 'crew',
+      details: { roleKey: input.roleKey, settings: input.settings },
+    });
+    return true;
+  });
+}
+
 /** A crew member's role-specific settings (`tenant_crew.settings`), or {} when it is not hired. */
 export async function crewSettings(scope: TenantDb, roleKey: CrewRoleKey): Promise<Record<string, unknown>> {
   const [row] = await unwrap(scope)

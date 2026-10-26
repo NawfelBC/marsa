@@ -486,3 +486,22 @@ Format: date · decision · reason · how to reverse.
   - **Learned rules:**
     - The shown title is the short rule ("Put the cheapest option first for Al Majid Trading"). The prompt wording is editable under "Change the wording", and the title follows it only when the person changes it.
     - Decisions are reported in a toast, because the decided row leaves the list.
+- **B79 (2026-10-26, M12 Settings).**
+  - **Saving:** each section keeps its own Save changes and Discard, which sit at the bottom of the section and stick to the bottom of the screen on phones. The mockup's single page-level Save would mix sections that different managers own (02 §2.2).
+  - **The settings home:** `/app/settings` is now "How your crew works", a list of every section. The phone reaches it from More, because the section nav is hidden on phones; before this, only Pricing could be reached on a phone.
+  - **Approvals:**
+    - "Every quote to a customer" is locked on.
+    - The below-floor approver is a choice between a manager and the owner, with their names shown under it.
+    - The four policies stay off and disabled for clients, with the note "Available after your go-live review with your operator". The operator switches "Allow policy approvals" first, then each policy.
+    - "Document chases …" on means a person reviews chases (the policy `autoSendRoutineChases` is its opposite).
+    - Limits are typed in AED and stored in minor units.
+  - **Invoices and VAT:** the "or above %" field is `expectedCostThreshold.percent`. Exchange rates are editable by the operator only (`invoices.fx` is operator-only) and shown read-only to clients.
+  - **Documents:** the requirement templates (checklists) are shown read-only and changed with the operator. Editing the template structure in the UI is not built in v1.
+  - **Crew:** the section lists every crew member with its mode and links to its page for the mode switch (D9). The Operations Coordinator's ignored senders and free-mail domains are editable (audited as `crew.settings_changed`).
+  - **Data and security:**
+    - The data location statement (D29), then "Every action is logged."
+    - Retention is read-only for clients and editable by the operator.
+    - The "View audit log" page is `/app/settings/audit`, for owners, managers and the operator.
+    - "Export all data" is for the owner and the operator acting as the owner. It is a same-origin POST that streams a zip: every company table as CSV and JSON, without password hashes or connection credentials, plus files up to 250 MB. It is audited as `data.exported`. CSV cells that start with = + - @ are prefixed with `'`.
+  - **Setup:** the onboarding checklist (08) has these steps: mail connected, rate sheets, margin rules (02 §3.6 edge case 16 flags "no margin rule"), golden test per hired crew member (not needed for the demo), team signed in, crew Active. Each step's state is computed from data.
+  - **Numbers:** typed numbers accept thousands commas ("50,000") and a decimal comma ("1,5").

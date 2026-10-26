@@ -164,54 +164,39 @@ export function ApprovalsForm({
             Up to the staff limit anyone in the team approves; up to the manager limit a manager; above it the
             owner.
           </p>
-          <div className="m-tablewrap" tabIndex={0}>
-            <table className="m-table st-rows">
-              <caption className="m-sr">Approval limits per role</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Approval</th>
-                  <th scope="col">Staff up to</th>
-                  <th scope="col">Manager up to</th>
-                </tr>
-              </thead>
-              <tbody>
-                {values.limits.map((l) => (
-                  <tr key={l.kind}>
-                    <td>{l.label}</td>
-                    <td data-label="Staff up to">
-                      <Label
-                        label={`${l.label}: staff up to`}
-                        hideLabel
-                        error={err(`limits.${l.kind}.staffMaxMinor`)}
-                      >
-                        <InputWithSuffix
-                          name={`limits.${l.kind}.staffMaxMinor`}
-                          suffix={values.currency}
-                          inputMode="decimal"
-                          defaultValue={v(`limits.${l.kind}.staffMaxMinor`, l.staffMax)}
-                          disabled={!canEdit}
-                        />
-                      </Label>
-                    </td>
-                    <td data-label="Manager up to">
-                      <Label
-                        label={`${l.label}: manager up to`}
-                        hideLabel
-                        error={err(`limits.${l.kind}.managerMaxMinor`)}
-                      >
-                        <InputWithSuffix
-                          name={`limits.${l.kind}.managerMaxMinor`}
-                          suffix={values.currency}
-                          inputMode="decimal"
-                          defaultValue={v(`limits.${l.kind}.managerMaxMinor`, l.managerMax)}
-                          disabled={!canEdit}
-                        />
-                      </Label>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="m-stack" style={{ gap: 10 }} role="group" aria-label="Approval limits per role">
+            {values.limits.map((l) => (
+              <fieldset key={l.kind} className="m-inset" style={{ padding: 14, border: 0, margin: 0 }}>
+                <legend
+                  className="m-title"
+                  style={{ fontSize: 14, float: 'left', width: '100%', marginBottom: 10 }}
+                >
+                  {l.label}
+                </legend>
+                <div className="st-fields" style={{ clear: 'both' }}>
+                  <Label label="Staff up to" error={err(`limits.${l.kind}.staffMaxMinor`)}>
+                    <InputWithSuffix
+                      name={`limits.${l.kind}.staffMaxMinor`}
+                      suffix={values.currency}
+                      inputMode="decimal"
+                      aria-label={`${l.label}: staff up to`}
+                      defaultValue={v(`limits.${l.kind}.staffMaxMinor`, l.staffMax)}
+                      disabled={!canEdit}
+                    />
+                  </Label>
+                  <Label label="Manager up to" error={err(`limits.${l.kind}.managerMaxMinor`)}>
+                    <InputWithSuffix
+                      name={`limits.${l.kind}.managerMaxMinor`}
+                      suffix={values.currency}
+                      inputMode="decimal"
+                      aria-label={`${l.label}: manager up to`}
+                      defaultValue={v(`limits.${l.kind}.managerMaxMinor`, l.managerMax)}
+                      disabled={!canEdit}
+                    />
+                  </Label>
+                </div>
+              </fieldset>
+            ))}
           </div>
           <div className="st-fields">
             <Label label="Tender submissions approved by" error={err('limits.submit_tender.requiredRole')}>
