@@ -56,6 +56,11 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/reports/actions.ts#writeReportAction': app('hasAtLeast'),
   // Settings sections go through `saveSection`, which applies `canEditSettings` per section.
   'app/app/settings/approvals/actions.ts#saveApprovalsAction': app('saveSection'),
+  'app/app/settings/brief/actions.ts#saveBriefAction': app('saveSection'),
+  // Composes today's brief for the person asking only.
+  'app/app/settings/brief/actions.ts#sendTestBriefAction': app(),
+  // A person's own profile: the action only ever updates the signed-in user.
+  'app/app/settings/profile/actions.ts#updateProfileAction': app(),
   'app/app/settings/connections/actions.ts#addMailboxAction': app('requireOwner'),
   'app/app/settings/connections/actions.ts#setMailboxActiveAction': app('requireOwner'),
   'app/app/settings/crew/actions.ts#saveCoordinatorAction': app('canEditSettings'),
