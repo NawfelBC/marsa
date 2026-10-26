@@ -148,7 +148,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
     .click();
   await expect(main).toContainText('Put the cheapest option first for Al Majid Trading');
   await laptop.goto('/app/reports');
-  await expect(main).toContainText(/hours freed/i);
+  await expect(main).toContainText(/staff time freed/i);
 });
 
 test('the phone (09 §5 #6): Mission Control, approvals, a decision, the tab bar', async ({ browser }) => {
@@ -167,6 +167,8 @@ test('the phone (09 §5 #6): Mission Control, approvals, a decision, the tab bar
     .click();
   const decision = phone.getByRole('group', { name: 'Decision' });
   await expect(decision).toBeVisible();
+  // An approval's own screen has the decision bar instead of the tab bar: back to the list first.
+  await phone.getByRole('link', { name: 'Back to approvals' }).first().click();
   for (const tab of ['Shipments', 'Invoices', 'More', 'Home'])
     await phone.getByRole('navigation').getByRole('link', { name: tab }).last().click();
   await expect(phone).toHaveURL(/\/app$/);
