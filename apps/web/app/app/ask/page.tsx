@@ -36,13 +36,23 @@ export default async function AskPage({
     history.flatMap((q) => q.citedChunkIds),
   );
   const ready = sources.filter((s) => s.source.status === 'ready');
-  const suggestions = ready
-    .slice(0, 4)
-    .map(({ source, organizationName }) =>
-      source.kind === 'customer_rule' && organizationName
-        ? `What are ${displayOrganizationName(organizationName)}'s rules?`
-        : `What is our procedure for ${source.title.charAt(0).toLowerCase()}${source.title.slice(1)}?`,
-    );
+  // Two procedures and two customer rules from the company's own sources.
+  const possessive = (name: string) => (name.endsWith('s') ? `${name}'` : `${name}'s`);
+  const suggestions = [
+    ...ready
+      .filter((r) => r.source.kind !== 'customer_rule')
+      .slice(0, 2)
+      .map(
+        ({ source }) =>
+          `What is our procedure for ${source.title.charAt(0).toLowerCase()}${source.title.slice(1)}?`,
+      ),
+    ...ready
+      .filter((r) => r.source.kind === 'customer_rule' && r.organizationName)
+      .slice(0, 2)
+      .map(
+        ({ organizationName }) => `What are ${possessive(displayOrganizationName(organizationName!))} rules?`,
+      ),
+  ];
   const enabled = isRoleInPackage('knowledge_officer', tenant.package);
   const conversation = [...history].reverse();
 

@@ -12,6 +12,7 @@ const SECTIONS = [
   { href: '/ops/requests', label: 'Requests' },
   { href: '/ops/quality', label: 'Quality' },
   { href: '/ops/tenants', label: 'Tenants' },
+  { href: '/ops/demo', label: 'Demo', exact: true },
   { href: '/ops/demo/outbox', label: 'Demo outbox' },
   { href: '/ops/demo/whatsapp', label: 'WhatsApp' },
 ];
