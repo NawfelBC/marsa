@@ -4,9 +4,9 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 ## Current state
 
-- **Current milestone:** **M13** (plan next). M0–M12 complete.
+- **Current milestone:** **M13** (task 2 next). M0–M12 complete.
 - **Last verified state:** M12 complete (see the M12 log, B77–B85). Every check is green: 200 e2e tests at 1440, 390 and 360, Lighthouse on the landing page at 96/100/100/100, and Chrome reporting no installability errors.
-- **Next concrete step:** M13 task 1: demo reset and date shift on `/ops/demo` (09 §3.1–3.2).
+- **Next concrete step:** M13 task 2: the scenario framework (09 §3.3).
 
 ## M13 plan — Demo hardening, security, deployment, final QA
 
@@ -14,7 +14,7 @@ Gate (11-milestones.md, final): everything below passes; this file ends with a f
 
 | # | Task | Where | Tests | Status |
 |---|---|---|---|---|
-| 1 | Demo reset and date shift (09 §3.1–3.2): "Reset to canonical state" with the anchor choice, seed:verify after, `pnpm demo:reset`, a `demo.reset` job; "Make it today" shifts every timestamp of the demo tenant without re-seeding | `packages/db`, `apps/web` ops, `apps/worker` | integration + e2e | todo |
+| 1 | Demo reset and date shift (09 §3.1–3.2): "Reset to canonical state" with the anchor choice, seed:verify after, `pnpm demo:reset`, a `demo.reset` job; "Make it today" shifts every timestamp of the demo tenant without re-seeding | `packages/db`, `apps/web` ops, `apps/worker` | integration + e2e | done (B86): `demoAdminRepo` (reset, verify, `shiftDemoToToday`), migration 0020, `/ops/demo` "Reset and dates", `pnpm demo:reset`; `demo-admin.int.test.ts` (moves, unique dates, audit, clock, real company refused), `e2e/m13.spec.ts` |
 | 2 | Scenario framework (09 §3.3): definitions in `packages/fixtures/src/demo/scenarios/`, injection through the demo email inbox and the WhatsApp simulator webhook, status / elapsed / trace on `/ops/demo`, unique external ids per run | `packages/fixtures`, `packages/crew`, `apps/web`, `apps/worker` | integration | todo |
 | 3 | Scenarios 1–9 working live and recorded for offline mode (`pnpm fixtures:record`), with the ±30-day shifted replay test (D21) | `packages/fixtures`, recordings | integration (replay) | todo |
 | 4 | Live vs offline toggle (`tenants.ai_config.offline`, AI_OFFLINE_MODE), the operator's badge, offline latency | `packages/ai`, `apps/web` | integration + e2e | todo |

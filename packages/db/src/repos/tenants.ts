@@ -218,7 +218,8 @@ export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null>
   const [row] = await unwrap(scope)
     .select({ details: auditLog.details, at: auditLog.createdAt })
     .from(auditLog)
-    .where(tenantWhere(scope, auditLog.tenantId, eq(auditLog.action, 'demo.seeded')))
+    // The last seed or "Make it today" (09 §3.2) sets the demo clock.
+    .where(tenantWhere(scope, auditLog.tenantId, inArray(auditLog.action, ['demo.seeded', 'demo.shifted'])))
     .orderBy(desc(auditLog.createdAt))
     .limit(1);
   const anchor = row?.details.anchor as Anchor | undefined;

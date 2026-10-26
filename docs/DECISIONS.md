@@ -567,3 +567,13 @@ Format: date · decision · reason · how to reverse.
     - Audit and activity pages page by (time, id).
     - The offline page uses 02's wording.
     - The audit view has 02 §2.13's filters (dates, who, crew role, person, action, subject) and a CSV export (audited, at most 10,000 rows).
+- **B86 (2026-10-26, M13 demo reset and dates).**
+  - **Reset:**
+    - "Reset to canonical state" re-seeds the canonical demo company at the chosen anchor: today as a working day (default), now, the mockups' Tuesday 27 Oct 09:46, or a custom moment. It then runs `seed:verify` and shows green or red with the differing values.
+    - It takes about 5 s, so it runs inside the action and needs no job. `pnpm demo:reset` does the same from a terminal.
+    - Through the console the operator's account keeps its own password (`keepOperatorPassword`). The command-line seed still sets it from `DEMO_PASSWORD`.
+  - **Make it today:**
+    - Moves the demo company's data from its anchor to now: every timestamp column by the exact gap, every date column by the days between (in two steps, so dates in unique keys never collide), and a quote's ready date inside its JSON.
+    - The audit trail moves too, through migration 0020's narrow exception: demo companies only, `created_at` only, behind a session flag. Real companies stay append-only, which is tested.
+    - A `demo.shifted` row records the new anchor, which puts the demo clock back on real time.
+    - Other dates kept inside JSON (an approval's evidence) do not move.

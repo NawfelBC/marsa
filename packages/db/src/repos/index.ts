@@ -41,3 +41,4 @@ export * as crewStatsRepo from './crew-stats';
 export * as exportsRepo from './exports';
 export * as searchRepo from './search';
 export * as addinRepo from './addin';
+export * as demoAdminRepo from './demo-admin';
