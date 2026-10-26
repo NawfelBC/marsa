@@ -1,0 +1,17 @@
+{
+  "kind": "dormant_checkin",
+  "channel": "email",
+  "customer": {
+    "name": "Al Fajr Building Materials",
+    "contactName": "Mr. Saeed",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": null,
+  "history": {
+    "lastShipment": "58 days ago",
+    "usually": "6 containers / month",
+    "usualLane": "Jebel Ali → Dar es Salaam"
+  },
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "01b4d02b883970d118c3c00474872f0a82d9710b2c407dd82ff8ca7f69050080",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "human_request",
+      "confidence": 1,
+      "reply": "Hello Daniel, a colleague will get back to you shortly in the morning.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Customer is asking to talk to a specific person (Sara) urgently outside office hours.",
+      "referencedShipmentRefs": [],
+      "notes": "Customer asked for Sara urgently while outside office hours."
+    },
+    "rawText": "{\n  \"intent\": \"human_request\",\n  \"confidence\": 1.0,\n  \"reply\": \"Hello Daniel, a colleague will get back to you shortly in the morning.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is asking to talk to a specific person (Sara) urgently outside office hours.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer asked for Sara urgently while outside office hours.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1172,
+    "outputTokens": 111
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:42.511Z"
+}

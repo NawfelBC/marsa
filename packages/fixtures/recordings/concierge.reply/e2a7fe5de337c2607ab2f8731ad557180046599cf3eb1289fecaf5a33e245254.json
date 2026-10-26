@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "e2a7fe5de337c2607ab2f8731ad557180046599cf3eb1289fecaf5a33e245254",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "booking_request",
+      "confidence": 1,
+      "reply": "Thanks for your booking request. Our team will process your booking for another reefer from Santos shortly.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Booking requests require manual processing by staff.",
+      "referencedShipmentRefs": [],
+      "notes": "Customer wants to book a new reefer shipment."
+    },
+    "rawText": "{\n  \"intent\": \"booking_request\",\n  \"confidence\": 1,\n  \"reply\": \"Thanks for your booking request. Our team will process your booking for another reefer from Santos shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Booking requests require manual processing by staff.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer wants to book a new reefer shipment.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1176,
+    "outputTokens": 107
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:27.978Z"
+}

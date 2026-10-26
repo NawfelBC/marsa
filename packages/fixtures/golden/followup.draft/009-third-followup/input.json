@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "Oryx Industrial Equipment",
+    "contactName": "Ms. Grant",
+    "language": "en"
+  },
+  "followupNumber": 3,
+  "quote": {
+    "number": "Q-1091",
+    "route": "LCL Jebel Ali → Mombasa, 4.2 cbm",
+    "bestOption": null,
+    "validUntil": "Saturday 31 October",
+    "sent": "a week ago"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

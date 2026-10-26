@@ -47,6 +47,11 @@ describe('who answers (02 §3.9 step 6)', () => {
     ['a status question from the customer: drafted', {}, { route: 'draft', reason: null }],
     ['a greeting: drafted', { intent: 'greeting', referencedRefs: [] }, { route: 'draft', reason: null }],
     [
+      'a booking: a person confirms it',
+      { intent: 'booking_request', referencedRefs: [] },
+      { route: 'handover', reason: 'Booking request: a colleague confirms it' },
+    ],
+    [
       'a price request: the Pricing Officer',
       { intent: 'quote_request', referencedRefs: [] },
       { route: 'pricing', reason: null },

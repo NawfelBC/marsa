@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "Al Majid Trading",
+    "contactName": "Mr. Hassan",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1183",
+    "route": "Road freight Jebel Ali → Riyadh",
+    "bestOption": "Option A · direct, 3 days: AED 5,950",
+    "validUntil": "Friday 30 October",
+    "sent": "on Monday"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

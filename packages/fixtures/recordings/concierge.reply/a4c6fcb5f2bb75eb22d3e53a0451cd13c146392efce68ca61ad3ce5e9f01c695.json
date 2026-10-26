@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "a4c6fcb5f2bb75eb22d3e53a0451cd13c146392efce68ca61ad3ce5e9f01c695",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "faq",
+      "confidence": 1,
+      "reply": "Office hours: Monday to Friday, 08:00 to 18:00 Dubai time",
+      "language": "en",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"faq\",\n  \"confidence\": 1,\n  \"reply\": \"Office hours: Monday to Friday, 08:00 to 18:00 Dubai time\",\n  \"language\": \"en\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1172,
+    "outputTokens": 89
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:29.140Z"
+}

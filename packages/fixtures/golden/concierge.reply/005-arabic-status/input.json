@@ -1,0 +1,36 @@
+{
+  "customer": {
+    "name": "Horizon Foods",
+    "contactName": "Daniel Costa",
+    "language": "ar",
+    "verified": true
+  },
+  "message": "السلام عليكم، وين وصلت حاوية سانتوس؟",
+  "recentConversation": [],
+  "customerShipments": [
+    {
+      "ref": "KCS-10301",
+      "route": "سانتوس ← جبل علي (حاوية مبردة)",
+      "stage": "في الطريق",
+      "eta": "الوصول المتوقع الاثنين، 2 نوفمبر",
+      "lastEvent": "غادرت سانتوس يوم السبت، 17 أكتوبر",
+      "missingFromCustomer": []
+    },
+    {
+      "ref": "KCS-10288",
+      "route": "جبل علي ← نيروبي",
+      "stage": "التخليص الجمركي",
+      "eta": "وصلت مومباسا يوم الجمعة، 23 أكتوبر",
+      "lastEvent": "تم تقديم البيان الجمركي يوم الاثنين، 26 أكتوبر",
+      "missingFromCustomer": ["تصريح الاستيراد"]
+    }
+  ],
+  "faq": [
+    "Office hours: Monday to Friday, 08:00 to 18:00 Dubai time",
+    "Address: Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai",
+    "For imports into the UAE we need the commercial invoice, packing list and bill of lading"
+  ],
+  "instantPriceLanes": [],
+  "outsideOfficeHours": false,
+  "handoverContact": "Sara Ahmed"
+}

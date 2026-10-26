@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "a93d119d9f515b4eb7871b2bbb9b4f867e2f30db87fe85f3b8a792029b7f3fb3",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"Thanks, waiting for our supplier, will confirm next week.\",\"fr",
+  "response": {
+    "data": {
+      "outcome": "still_open",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": "waiting for our supplier, will confirm next week.",
+      "confidence": 0.95,
+      "notes": "Customer is waiting for the supplier and will confirm next week."
+    },
+    "rawText": "{\n  \"outcome\": \"still_open\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": \"waiting for our supplier, will confirm next week.\",\n  \"confidence\": 0.95,\n  \"notes\": \"Customer is waiting for the supplier and will confirm next week.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 840,
+    "outputTokens": 76
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:02.922Z"
+}

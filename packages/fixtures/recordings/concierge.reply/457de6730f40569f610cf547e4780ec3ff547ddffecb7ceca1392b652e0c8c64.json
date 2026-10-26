@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "457de6730f40569f610cf547e4780ec3ff547ddffecb7ceca1392b652e0c8c64",
+  "inputPreview": "{\"customer\":{\"contactName\":null,\"language\":null,\"name\":null,\"verified\":false},\"customerShipments\":[],\"faq\":[\"Office hours: Monday to Friday, 08:00 to 18:00 Dubai time\",\"Address: Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai\",\"For imports into the UAE we need the commercial inv",
+  "response": {
+    "data": {
+      "intent": "greeting",
+      "confidence": 0.95,
+      "reply": "مرحباً! كيف يمكنني مساعدتك اليوم؟",
+      "language": "ar",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"greeting\",\n  \"confidence\": 0.95,\n  \"reply\": \"مرحباً! كيف يمكنني مساعدتك اليوم؟\",\n  \"language\": \"ar\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1073,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:49.015Z"
+}

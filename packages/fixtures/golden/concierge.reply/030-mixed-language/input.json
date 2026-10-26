@@ -1,0 +1,36 @@
+{
+  "customer": {
+    "name": "Horizon Foods",
+    "contactName": "Daniel Costa",
+    "language": "en",
+    "verified": true
+  },
+  "message": "Hi habibi, KCS-10301 wasal? any update",
+  "recentConversation": [],
+  "customerShipments": [
+    {
+      "ref": "KCS-10301",
+      "route": "Santos → Jebel Ali (reefer)",
+      "stage": "in transit",
+      "eta": "ETA Monday 2 November",
+      "lastEvent": "Departed Santos on Saturday 17 October",
+      "missingFromCustomer": []
+    },
+    {
+      "ref": "KCS-10288",
+      "route": "Jebel Ali → Nairobi",
+      "stage": "customs clearance",
+      "eta": "arrived Mombasa on Friday 23 October",
+      "lastEvent": "Customs entry lodged on Monday 26 October",
+      "missingFromCustomer": ["import permit"]
+    }
+  ],
+  "faq": [
+    "Office hours: Monday to Friday, 08:00 to 18:00 Dubai time",
+    "Address: Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai",
+    "For imports into the UAE we need the commercial invoice, packing list and bill of lading"
+  ],
+  "instantPriceLanes": [],
+  "outsideOfficeHours": false,
+  "handoverContact": "Sara Ahmed"
+}

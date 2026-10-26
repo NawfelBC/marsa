@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 2,
+  "key": "735aea768bd87ed9add04c346cdabfb956c08515ef26a13a08a482e46f34cc8e",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"Can you do better on the price? Our budget is lower.\",\"from\":\"",
+  "response": {
+    "data": {
+      "outcome": "needs_revision",
+      "chosenOptionLabel": null,
+      "lostReason": null,
+      "reasonQuote": "Can you do better on the price? Our budget is lower.",
+      "confidence": 0.95,
+      "notes": "The customer is asking for a better price because their budget is lower."
+    },
+    "rawText": "{\n  \"outcome\": \"needs_revision\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": null,\n  \"reasonQuote\": \"Can you do better on the price? Our budget is lower.\",\n  \"confidence\": 0.95,\n  \"notes\": \"The customer is asking for a better price because their budget is lower.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 894,
+    "outputTokens": 81
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:26:59.437Z"
+}

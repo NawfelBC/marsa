@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "Bluewave Textiles",
+    "contactName": "Ms. Nair",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1182",
+    "route": "Road freight Jebel Ali → Riyadh",
+    "bestOption": "Option A · direct, 3 days: AED 6,100",
+    "validUntil": "Friday 30 October",
+    "sent": "on Sunday"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

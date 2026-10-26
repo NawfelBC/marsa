@@ -1,0 +1,20 @@
+{
+  "fields": {
+    "intent": {
+      "value": "quote_request",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    }
+  },
+  "tags": ["quote_request", "verified", "ar"]
+}

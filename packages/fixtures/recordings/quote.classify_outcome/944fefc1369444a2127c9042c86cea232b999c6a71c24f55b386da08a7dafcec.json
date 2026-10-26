@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "944fefc1369444a2127c9042c86cea232b999c6a71c24f55b386da08a7dafcec",
+  "inputPreview": "{\"language\":\"en\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"The order was cancelled by our buyer, so no shipment for now. ",
+  "response": {
+    "data": {
+      "outcome": "lost",
+      "chosenOptionLabel": null,
+      "lostReason": "shipment_cancelled",
+      "reasonQuote": "The order was cancelled by our buyer, so no shipment for now.",
+      "confidence": 1,
+      "notes": "Customer stated that the buyer cancelled the order."
+    },
+    "rawText": "{\n  \"outcome\": \"lost\",\n  \"chosenOptionLabel\": null,\n  \"lostReason\": \"shipment_cancelled\",\n  \"reasonQuote\": \"The order was cancelled by our buyer, so no shipment for now.\",\n  \"confidence\": 1.0,\n  \"notes\": \"Customer stated that the buyer cancelled the order.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 845,
+    "outputTokens": 78
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:55.460Z"
+}

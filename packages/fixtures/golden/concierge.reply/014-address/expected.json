@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "intent": {
+      "value": "faq",
+      "scorer": "exact",
+      "critical": true
+    },
+    "needsHandover": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    },
+    "reply#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "reply#facts": {
+      "value": ["Jumeirah"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["faq", "verified", "en"]
+}

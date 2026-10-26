@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.classify_outcome",
+  "promptVersion": 1,
+  "key": "9b5770fa56d3bfe9524f9ea8640bfa86f30242de875b5f41e6f8cc0d0f15a2a8",
+  "inputPreview": "{\"language\":\"ar\",\"quote\":{\"number\":\"Q-1194\",\"options\":[{\"label\":\"Option A · direct, 1 day\",\"sellTotal\":\"AED 6,692\"},{\"label\":\"Option B · via Doha, 2 days\",\"sellTotal\":\"AED 5,816\"}],\"validUntil\":\"Saturday 31 October\"},\"reply\":{\"bodyText\":\"شكراً، نعتمد الخيار الثاني عبر الدوحة. يرجى الحجز.\",\"from\":\"ha",
+  "response": {
+    "data": {
+      "outcome": "won",
+      "chosenOptionLabel": "Option B · via Doha, 2 days",
+      "lostReason": null,
+      "reasonQuote": "نعتمد الخيار الثاني عبر الدوحة. يرجى الحجز.",
+      "confidence": 0.95,
+      "notes": null
+    },
+    "rawText": "{\n  \"outcome\": \"won\",\n  \"chosenOptionLabel\": \"Option B · via Doha, 2 days\",\n  \"lostReason\": null,\n  \"reasonQuote\": \"نعتمد الخيار الثاني عبر الدوحة. يرجى الحجز.\",\n  \"confidence\": 0.95,\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 847,
+    "outputTokens": 77
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:50.783Z"
+}

@@ -32,6 +32,14 @@ import {
   SupplierQueryInput,
 } from '../schemas/invoices';
 import {
+  ConciergeReply,
+  ConciergeReplyInput,
+  FollowupDraft,
+  FollowupDraftInput,
+  QuoteOutcome,
+  QuoteOutcomeInput,
+} from '../schemas/sales';
+import {
   QuestionDraft,
   QuestionInput,
   QuoteExtractInput,
@@ -191,6 +199,24 @@ export const PROMPTS = {
     inputName: 'RateReplyInput',
     output: RateReplyParse,
     outputName: 'RateReplyParse',
+  },
+  'followup.draft': {
+    input: FollowupDraftInput,
+    inputName: 'FollowupDraftInput',
+    output: FollowupDraft,
+    outputName: 'FollowupDraft',
+  },
+  'quote.classify_outcome': {
+    input: QuoteOutcomeInput,
+    inputName: 'QuoteOutcomeInput',
+    output: QuoteOutcome,
+    outputName: 'QuoteOutcome',
+  },
+  'concierge.reply': {
+    input: ConciergeReplyInput,
+    inputName: 'ConciergeReplyInput',
+    output: ConciergeReply,
+    outputName: 'ConciergeReply',
   },
 } as const satisfies Record<
   string,

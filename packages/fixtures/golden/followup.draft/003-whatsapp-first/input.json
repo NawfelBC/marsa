@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "Desert Rose Cosmetics",
+    "contactName": "Layla",
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1098",
+    "route": "Air freight DXB → Almaty",
+    "bestOption": "Option A · direct, 1 day: AED 3,140",
+    "validUntil": "Monday 2 November",
+    "sent": "yesterday"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

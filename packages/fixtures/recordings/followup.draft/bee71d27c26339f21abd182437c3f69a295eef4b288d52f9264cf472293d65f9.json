@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "bee71d27c26339f21abd182437c3f69a295eef4b288d52f9264cf472293d65f9",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 3 days: AED 6,100\",\"number\":\"Q-1182\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on Sunday\",\"v",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1182",
+      "body": "Dear Ms. Nair,\n\nI am following up on quote Q-1182 for Road freight Jebel Ali → Riyadh sent on Sunday. The quote offers Option A · direct, 3 days: AED 6,100 and is valid until Friday 30 October. Would you like to book this?\n\nBest regards,\nReema Haddad\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1182\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on quote Q-1182 for Road freight Jebel Ali → Riyadh sent on Sunday. The quote offers Option A · direct, 3 days: AED 6,100 and is valid until Friday 30 October. Would you like to book this?\\n\\nBest regards,\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 829,
+    "outputTokens": 120
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:23.879Z"
+}

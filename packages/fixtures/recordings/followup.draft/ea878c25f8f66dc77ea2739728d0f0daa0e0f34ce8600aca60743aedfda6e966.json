@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "ea878c25f8f66dc77ea2739728d0f0daa0e0f34ce8600aca60743aedfda6e966",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Joseph\",\"language\":\"en\",\"name\":\"Crescent Auto Parts\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 6 days: AED 5,780\",\"number\":\"Q-1185\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva, 2 × 20GP\",\"se",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1185",
+      "body": "Dear Mr. Joseph,\n\nI am following up on quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva, 2 × 20GP.\n\nWould you like to book Option A · direct, 6 days: AED 5,780? Please note the validity of this quote is unknown. \n\nBest regards,\nReema Haddad\nKhaleej Cargo Services",
+      "notes": "Validity date is missing in the input, so it was noted as unknown."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1185\",\n  \"body\": \"Dear Mr. Joseph,\\n\\nI am following up on quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva, 2 × 20GP.\\n\\nWould you like to book Option A · direct, 6 days: AED 5,780? Please note the validity of this quote is unknown. \\n\\nBest regards,\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is missing in the input, so it was noted as unknown.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 836,
+    "outputTokens": 143
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:32.699Z"
+}

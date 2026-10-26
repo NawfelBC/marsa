@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "outcome": {
+      "value": "unclear",
+      "scorer": "exact",
+      "critical": true
+    },
+    "chosenOptionLabel": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["unclear", "en"]
+}

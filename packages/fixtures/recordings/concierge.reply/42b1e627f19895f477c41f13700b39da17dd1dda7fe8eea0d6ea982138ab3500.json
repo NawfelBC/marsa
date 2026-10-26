@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "42b1e627f19895f477c41f13700b39da17dd1dda7fe8eea0d6ea982138ab3500",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"ar\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"الوصول المتوقع الاثنين، 2 نوفمبر\",\"lastEvent\":\"غادرت سانتوس يوم السبت، 17 أكتوبر\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"سانتوس ← جبل علي (حاوية مبردة)\",\"stage\"",
+  "response": {
+    "data": {
+      "intent": "complaint",
+      "confidence": 1,
+      "reply": "أهلاً بك يا دانيال. نأسف جداً لسماع ذلك. سيتواصل معك أحد الزملاء في أقرب وقت لمتابعة مشكلة تلف البضائع.",
+      "language": "ar",
+      "needsHandover": true,
+      "handoverReason": "العميل يشتكي من سوء الخدمة وتلف البضاعة",
+      "referencedShipmentRefs": [],
+      "notes": "العميل يشتكي من تلف البضاعة وسوء الخدمة، تم تحويل المحادثة للموظف المسؤول."
+    },
+    "rawText": "{\n  \"intent\": \"complaint\",\n  \"confidence\": 1.0,\n  \"reply\": \"أهلاً بك يا دانيال. نأسف جداً لسماع ذلك. سيتواصل معك أحد الزملاء في أقرب وقت لمتابعة مشكلة تلف البضائع.\",\n  \"language\": \"ar\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"العميل يشتكي من سوء الخدمة وتلف البضاعة\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"العميل يشتكي من تلف البضاعة وسوء الخدمة، تم تحويل المحادثة للموظف المسؤول.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1299,
+    "outputTokens": 152
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:39.934Z"
+}

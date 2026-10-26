@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "6cce8e4b214881f91dec1347d996faf0a40bd0a1572b7c920c08c737d776e7ee",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"ar\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "complaint",
+      "confidence": 1,
+      "reply": "أهلاً بك. نعتذر جداً لسماع ذلك، وسيقوم أحد الزملاء بالتواصل معك قريباً لمساعدتك.",
+      "language": "ar",
+      "needsHandover": true,
+      "handoverReason": "العميل يشتكي من سوء الخدمة وتلف البضاعة",
+      "referencedShipmentRefs": [],
+      "notes": "العميل يشتكي من تلف البضاعة، يرجى المتابعة العاجلة."
+    },
+    "rawText": "{\n  \"intent\": \"complaint\",\n  \"confidence\": 1,\n  \"reply\": \"أهلاً بك. نعتذر جداً لسماع ذلك، وسيقوم أحد الزملاء بالتواصل معك قريباً لمساعدتك.\",\n  \"language\": \"ar\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"العميل يشتكي من سوء الخدمة وتلف البضاعة\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"العميل يشتكي من تلف البضاعة، يرجى المتابعة العاجلة.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1269,
+    "outputTokens": 136
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:25:56.537Z"
+}

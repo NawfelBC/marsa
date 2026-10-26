@@ -1,0 +1,15 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "en",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["Dar es Salaam"],
+      "scorer": "contains",
+      "critical": true
+    }
+  },
+  "tags": ["dormant_checkin", "email", "en"]
+}

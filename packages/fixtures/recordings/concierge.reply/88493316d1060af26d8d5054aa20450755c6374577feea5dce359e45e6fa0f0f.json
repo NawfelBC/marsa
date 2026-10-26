@@ -1,0 +1,27 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 2,
+  "key": "88493316d1060af26d8d5054aa20450755c6374577feea5dce359e45e6fa0f0f",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"ar\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"الوصول المتوقع الاثنين، 2 نوفمبر\",\"lastEvent\":\"غادرت سانتوس يوم السبت، 17 أكتوبر\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"سانتوس ← جبل علي (حاوية مبردة)\",\"stage\"",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 1,
+      "reply": "شحنتك KCS-10301 في الطريق. ETA: الوصول المتوقع الاثنين، 2 نوفمبر. آخر حدث: غادرت سانتوس يوم السبت، 17 أكتوبر.",
+      "language": "ar",
+      "needsHandover": false,
+      "handoverReason": null,
+      "referencedShipmentRefs": [
+        "KCS-10301"
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 1.0,\n  \"reply\": \"شحنتك KCS-10301 في الطريق. ETA: الوصول المتوقع الاثنين، 2 نوفمبر. آخر حدث: غادرت سانتوس يوم السبت، 17 أكتوبر.\",\n  \"language\": \"ar\",\n  \"needsHandover\": false,\n  \"handoverReason\": null,\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1300,
+    "outputTokens": 129
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:27:20.094Z"
+}

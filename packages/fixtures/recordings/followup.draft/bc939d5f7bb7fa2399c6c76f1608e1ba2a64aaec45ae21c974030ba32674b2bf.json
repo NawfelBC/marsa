@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "bc939d5f7bb7fa2399c6c76f1608e1ba2a64aaec45ae21c974030ba32674b2bf",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Dr. Hana\",\"language\":\"en\",\"name\":\"Oasis Medical Supplies\"},\"followupNumber\":1,\"history\":{\"lastShipment\":\"41 days ago\",\"usualLane\":\"Frankfurt → DXB\",\"usually\":\"4 air shipments / month\"},\"kind\":\"dormant_checkin\",\"quote\":null,\"signature\":\"Reema Haddad\\nKhal",
+  "response": {
+    "data": {
+      "subject": "Checking in from Khaleej Cargo Services",
+      "body": "Dear Dr. Hana,\n\nIt has been a while since your last shipment 41 days ago on your usual lane Frankfurt → DXB (4 air shipments / month). We wanted to check in and see whether there is anything coming up you can help with.\n\nBest regards,\nReema Haddad\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Checking in from Khaleej Cargo Services\",\n  \"body\": \"Dear Dr. Hana,\\n\\nIt has been a while since your last shipment 41 days ago on your usual lane Frankfurt → DXB (4 air shipments / month). We wanted to check in and see whether there is anything coming up you can help with.\\n\\nBest regards,\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 795,
+    "outputTokens": 104
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:36.481Z"
+}

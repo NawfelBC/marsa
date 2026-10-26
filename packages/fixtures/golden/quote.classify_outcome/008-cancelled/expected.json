@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "outcome": {
+      "value": "lost",
+      "scorer": "exact",
+      "critical": true
+    },
+    "chosenOptionLabel": {
+      "value": null,
+      "scorer": "exact",
+      "critical": true
+    },
+    "lostReason": {
+      "value": "shipment_cancelled",
+      "scorer": "exact"
+    }
+  },
+  "tags": ["lost", "en"]
+}

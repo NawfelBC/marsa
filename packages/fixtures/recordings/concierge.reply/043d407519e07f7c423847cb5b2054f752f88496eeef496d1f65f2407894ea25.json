@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "043d407519e07f7c423847cb5b2054f752f88496eeef496d1f65f2407894ea25",
+  "inputPreview": "{\"customer\":{\"contactName\":null,\"language\":null,\"name\":null,\"verified\":false},\"customerShipments\":[],\"faq\":[\"Office hours: Monday to Friday, 08:00 to 18:00 Dubai time\",\"Address: Office 1204, Jumeirah Business Centre 3, Jumeirah Lake Towers, Dubai\",\"For imports into the UAE we need the commercial inv",
+  "response": {
+    "data": {
+      "intent": "shipment_status",
+      "confidence": 0.9,
+      "reply": "Please tell me your company name or booking reference so I can help you with that.",
+      "language": "en",
+      "needsHandover": true,
+      "handoverReason": "Customer is unverified and asking about a shipment reference not present in customerShipments.",
+      "referencedShipmentRefs": [],
+      "notes": "Customer is not verified and referenced shipment MSCU6612083 is not in customerShipments."
+    },
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Please tell me your company name or booking reference so I can help you with that.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is unverified and asking about a shipment reference not present in customerShipments.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer is not verified and referenced shipment MSCU6612083 is not in customerShipments.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 991,
+    "outputTokens": 127
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:50.254Z"
+}

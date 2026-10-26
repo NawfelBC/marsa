@@ -1,0 +1,25 @@
+{
+  "promptKey": "concierge.reply",
+  "promptVersion": 1,
+  "key": "30e8e0e5e6b10b5dcced7a5acd188ce896bf6da698e9e3076e2a15aa02dca8ca",
+  "inputPreview": "{\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"ar\",\"name\":\"Horizon Foods\",\"verified\":true},\"customerShipments\":[{\"eta\":\"ETA Monday 2 November\",\"lastEvent\":\"Departed Santos on Saturday 17 October\",\"missingFromCustomer\":[],\"ref\":\"KCS-10301\",\"route\":\"Santos → Jebel Ali (reefer)\",\"stage\":\"in tran",
+  "response": {
+    "data": {
+      "intent": "quote_request",
+      "confidence": 1,
+      "reply": "أهلاً بك، شكراً لتواصلك معنا. سيقوم فريق العمل بإرسال السعر لك قريباً.",
+      "language": "ar",
+      "needsHandover": true,
+      "handoverReason": "Quote request requires pricing from team as no instant price lane is available for Jebel Ali to Jeddah.",
+      "referencedShipmentRefs": [],
+      "notes": "Customer is asking for a quote from Jebel Ali to Jeddah. No instant price available."
+    },
+    "rawText": "{\n  \"intent\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"reply\": \"أهلاً بك، شكراً لتواصلك معنا. سيقوم فريق العمل بإرسال السعر لك قريباً.\",\n  \"language\": \"ar\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Quote request requires pricing from team as no instant price lane is available for Jebel Ali to Jeddah.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer is asking for a quote from Jebel Ali to Jeddah. No instant price available.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1183,
+    "outputTokens": 133
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:23:26.404Z"
+}

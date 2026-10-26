@@ -10,6 +10,7 @@ import {
   checkRateReply,
   checkRateRequest,
 } from './quote-checks';
+import { checkConciergeReply, checkFollowupDraft, checkQuoteOutcome } from './sales-checks';
 
 // Prompt-specific post-validation (06-ai-layer §6 step 10). A hook may clean the output (drop what is
 // not grounded), compute the combined confidence, or reject the answer (which triggers one repair).
@@ -112,6 +113,15 @@ const HOOKS: { [K in PromptKey]: Hook<K> } = {
     return guard.ok ? { ok: true, data, confidence: 1 } : guard;
   },
   'rates.parse_reply': (data, input, now) => ({ ok: true, ...checkRateReply(data, input, now) }),
+  'followup.draft': (data, input) => {
+    const checked = checkFollowupDraft(data, input);
+    return checked.ok ? { ok: true, data: checked.data, confidence: 1 } : checked;
+  },
+  'quote.classify_outcome': (data, input) => ({ ok: true, ...checkQuoteOutcome(data, input) }),
+  'concierge.reply': (data, input) => {
+    const checked = checkConciergeReply(data, input);
+    return checked.ok ? { ok: true, data: checked.data, confidence: checked.data.confidence } : checked;
+  },
 };
 
 export function postValidate<K extends PromptKey>(

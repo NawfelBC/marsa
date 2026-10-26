@@ -1,0 +1,17 @@
+{
+  "kind": "dormant_checkin",
+  "channel": "email",
+  "customer": {
+    "name": "مصنع الريان للأثاث",
+    "contactName": "السيد ماجد",
+    "language": "ar"
+  },
+  "followupNumber": 1,
+  "quote": null,
+  "history": {
+    "lastShipment": "قبل 45 يوماً",
+    "usually": "3 containers / month",
+    "usualLane": "جبل علي → جدة"
+  },
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

@@ -1,0 +1,19 @@
+{
+  "fields": {
+    "body#language": {
+      "value": "ar",
+      "scorer": "language",
+      "critical": true
+    },
+    "body#facts": {
+      "value": ["Q-1150"],
+      "scorer": "contains",
+      "critical": true
+    },
+    "subject": {
+      "value": null,
+      "scorer": "exact"
+    }
+  },
+  "tags": ["quote_followup", "whatsapp", "ar"]
+}

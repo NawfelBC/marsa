@@ -15,6 +15,17 @@ import {
 } from '../src/golden/chief';
 import { LINK_CASES, LINK_SHIPMENTS } from '../src/golden/link';
 import {
+  CONCIERGE_CASES,
+  CONCIERGE_CUSTOMER,
+  CONCIERGE_FAQ,
+  CONCIERGE_SHIPMENTS,
+  CONCIERGE_SHIPMENTS_AR,
+  FOLLOWUP_CASES,
+  OUTCOME_CASES,
+  OUTCOME_QUOTE,
+  SALES_SIGNATURE,
+} from '../src/golden/sales';
+import {
   QUESTION_CASES,
   QUOTE_MESSAGE_DATE,
   QUOTE_REPLY_CASES,
@@ -423,14 +434,95 @@ function quotes() {
   return { requests, replies, questions, rateRequests, rateReplies };
 }
 
+// The Sales Coordinator and the Customer Service Officer (10-testing §4.3): drafts by facts and language,
+// outcomes and intents by exact label, handovers exactly.
+function sales() {
+  const followups = suite(
+    'followup.draft',
+    FOLLOWUP_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        kind: c.kind,
+        channel: c.channel,
+        customer: c.customer,
+        followupNumber: c.followupNumber,
+        quote: c.quote,
+        history: c.history,
+        signature: SALES_SIGNATURE,
+      },
+      fields: {
+        'body#language': { value: c.customer.language, scorer: 'language', critical: true },
+        ...(c.mustContain.length
+          ? { 'body#facts': { value: c.mustContain, scorer: 'contains', critical: true } }
+          : {}),
+        ...(c.channel === 'whatsapp' ? { subject: { value: null, scorer: 'exact' } } : {}),
+      },
+      tags: [c.kind, c.channel, c.customer.language],
+    })),
+  );
+  const letter = (x: 'A' | 'B' | null) =>
+    x === null ? null : OUTCOME_QUOTE.options.find((o) => o.label.startsWith(`Option ${x}`))!.label;
+  const outcomes = suite(
+    'quote.classify_outcome',
+    OUTCOME_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        quote: OUTCOME_QUOTE,
+        reply: { from: 'hassan@almajidtrading.ae', bodyText: c.reply },
+        language: c.language,
+      },
+      fields: {
+        outcome: { value: c.outcome, scorer: 'exact', critical: true },
+        chosenOptionLabel: { value: letter(c.chosen), scorer: 'exact', critical: true },
+        ...(c.outcome === 'lost' ? { lostReason: { value: c.lostReason, scorer: 'exact' } } : {}),
+      },
+      tags: [c.outcome, c.language],
+    })),
+  );
+  const concierge = suite(
+    'concierge.reply',
+    CONCIERGE_CASES.map((c) => ({
+      slug: c.slug,
+      input: {
+        customer: c.verified
+          ? { ...CONCIERGE_CUSTOMER, language: c.language, verified: true }
+          : { name: null, contactName: null, language: c.language, verified: false },
+        message: c.message,
+        recentConversation: c.recent ?? [],
+        customerShipments: c.verified
+          ? c.language === 'ar'
+            ? CONCIERGE_SHIPMENTS_AR
+            : CONCIERGE_SHIPMENTS
+          : [],
+        faq: CONCIERGE_FAQ,
+        instantPriceLanes: [],
+        outsideOfficeHours: c.outsideOfficeHours ?? false,
+        handoverContact: 'Sara Ahmed',
+      },
+      fields: {
+        intent: { value: c.intent, scorer: 'exact', critical: true },
+        needsHandover: { value: c.handover, scorer: 'exact', critical: true },
+        'reply#language': { value: c.replyLanguage, scorer: 'language', critical: true },
+        ...(c.mustContain.length
+          ? { 'reply#facts': { value: c.mustContain, scorer: 'contains', critical: true } }
+          : {}),
+      },
+      tags: [c.intent, c.verified ? 'verified' : 'unknown', c.replyLanguage],
+    })),
+  );
+  return { followups, outcomes, concierge };
+}
+
 const c = classify();
 const l = link();
 const m = chief();
 const q = quotes();
+const sl = sales();
 const share = Math.round((c.arabicOrMixed / c.total) * 1000) / 10;
 process.stdout.write(
   `message.classify: ${c.total} cases, ${c.arabicOrMixed} Arabic or mixed (${share}%, at least 15% required)\n` +
     `message.link_shipment: ${l} cases\n` +
     `chase.draft ${m.chases}, brief.write ${m.briefs}, brief.parse_owner_reply ${m.replies}, report.write_narrative ${m.narratives} cases\n` +
-    `quote.extract_request ${q.requests}, quote.draft_reply ${q.replies}, quote.draft_question ${q.questions}, rates.draft_request ${q.rateRequests}, rates.parse_reply ${q.rateReplies} cases\n`,
+    `quote.extract_request ${q.requests}, quote.draft_reply ${q.replies}, quote.draft_question ${q.questions}, rates.draft_request ${q.rateRequests}, rates.parse_reply ${q.rateReplies} cases\n` +
+    `followup.draft ${sl.followups}, quote.classify_outcome ${sl.outcomes}, concierge.reply ${sl.concierge} cases\n`,
 );

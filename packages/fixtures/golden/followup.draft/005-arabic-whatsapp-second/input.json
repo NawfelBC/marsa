@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "whatsapp",
+  "customer": {
+    "name": "شركة الواحة للأجهزة",
+    "contactName": null,
+    "language": "ar"
+  },
+  "followupNumber": 2,
+  "quote": {
+    "number": "Q-1150",
+    "route": "شحن بحري من شنغهاي إلى جبل علي",
+    "bestOption": null,
+    "validUntil": "الجمعة 30 أكتوبر",
+    "sent": "قبل أسبوع"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "Golden Sands Textiles",
+    "contactName": null,
+    "language": "en"
+  },
+  "followupNumber": 1,
+  "quote": {
+    "number": "Q-1186",
+    "route": "Air freight Frankfurt → DXB",
+    "bestOption": "Option A · direct, 1 day: AED 8,420",
+    "validUntil": "Wednesday 28 October",
+    "sent": "on Friday"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

@@ -1,0 +1,19 @@
+{
+  "kind": "quote_followup",
+  "channel": "email",
+  "customer": {
+    "name": "Zenith Electronics",
+    "contactName": "Mr. Tan",
+    "language": "en"
+  },
+  "followupNumber": 2,
+  "quote": {
+    "number": "Q-1178",
+    "route": "Air freight Shenzhen → DXB, 1.2 t",
+    "bestOption": "Option A · direct, 2 days: USD 4,960",
+    "validUntil": "Saturday 31 October",
+    "sent": "5 days ago"
+  },
+  "history": null,
+  "signature": "Reema Haddad\nKhaleej Cargo Services"
+}

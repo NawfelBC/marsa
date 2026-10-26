@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "35e8c0797ba4bbc5d1bf6634350a4621c7f109ec39a81ab4e92538a19bd7bcf8",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"السيد فهد\",\"language\":\"ar\",\"name\":\"مؤسسة النخبة للتجارة\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"الخيار أ · مباشر، يومان: AED 4,200\",\"number\":\"Q-1160\",\"route\":\"شحن بري من جبل علي إلى الدمام\",\"sent\":\"يوم الأحد\",\"v",
+  "response": {
+    "data": {
+      "subject": "متابعة عرض السعر Q-1160",
+      "body": "السيد فهد،\n\nنود متابعة عرض السعر رقم Q-1160 الخاص بـ شحن بري من جبل علي إلى الدمام.\n\nالخيار المتوفر: الخيار أ · مباشر، يومان: AED 4,200\nوهو صالح حتى الخميس 29 أكتوبر.\n\nهل ترغبون في تأكيد الحجز؟\n\nReema Haddad\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"متابعة عرض السعر Q-1160\",\n  \"body\": \"السيد فهد،\\n\\nنود متابعة عرض السعر رقم Q-1160 الخاص بـ شحن بري من جبل علي إلى الدمام.\\n\\nالخيار المتوفر: الخيار أ · مباشر، يومان: AED 4,200\\nوهو صالح حتى الخميس 29 أكتوبر.\\n\\nهل ترغبون في تأكيد الحجز؟\\n\\nReema Haddad\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 844,
+    "outputTokens": 138
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:27.668Z"
+}
