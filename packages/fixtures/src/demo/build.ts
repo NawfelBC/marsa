@@ -1,3 +1,4 @@
+import { backgroundRateRequests, markManualRelinks, markRecoveredAfterChase } from './crew-facts';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { ShipmentStage } from '@marsa/core/enums';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
@@ -342,6 +343,9 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     linkedTarget: 312 - linkedQuotes,
     history: 700,
   });
+  // The Crew page's figures the rest does not make (09 §1.5 Crew), each on its own stream.
+  markManualRelinks(createRng(seed + 606), shipments);
+  markRecoveredAfterChase(createRng(seed + 707), shipments, backgroundSet);
   const story = [...recent, ...customerHistory(recent)];
   // September and October requests behind the Quotes screen and the weekly report, on their own stream.
   const quotes = [...story, ...quoteHistory(createRng(seed + 202), story)];
@@ -388,7 +392,7 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     shipments: withHistory,
     approvals: [...approvals, ...history],
     quotes,
-    rateRequests: [horizonRateRequest()],
+    rateRequests: [horizonRateRequest(), ...backgroundRateRequests()],
     invoices,
     checks,
     tasks,

@@ -143,7 +143,7 @@ export async function insertDataset(
     summary: m.summary ?? null,
     organizationId: org(m.organization),
     shipmentId,
-    linkMethod: shipmentId ? ('reference_match' as const) : null,
+    linkMethod: shipmentId ? (m.linkMethod ?? ('reference_match' as const)) : null,
     linkConfidence: shipmentId ? 1 : null,
     status: 'processed' as const,
     createdAt: t(m.received),

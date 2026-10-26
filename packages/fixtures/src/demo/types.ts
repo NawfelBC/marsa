@@ -41,6 +41,8 @@ export interface SeedMessage {
   summary?: string;
   bodyText?: string;
   organization?: string;
+  /** Linked by a person (a relink after the crew's link); the crew's reference match otherwise. */
+  linkMethod?: 'manual';
 }
 
 export interface SeedDocument {

@@ -28,6 +28,7 @@ import {
   approvalsRepo,
   briefsRepo,
   conciergeRepo,
+  crewStatsRepo,
   knowledgeRepo,
   messagesRepo,
   organizationsRepo,
@@ -482,6 +483,45 @@ export async function verifyDemoSeed(
         'pricing_officer',
       )
     ).percent,
+  );
+
+  // The Crew page's cards (09 §1.5 Crew).
+  const weekAgo = new Date(now.getTime() - 7 * 86_400_000);
+  const monthStart = zonedTime(`${localDateString(now, tz).slice(0, 8)}01`, '00:00', tz);
+  const link = await crewStatsRepo.linking(scope, { today: midnight, weekAgo });
+  check(
+    'Operations Coordinator: emails linked today / accuracy 7 days',
+    [312, 99.1],
+    [link.linkedToday, link.accuracyPercent],
+  );
+  check(
+    'Shipment Controller: chases today / documents recovered 7 days',
+    [9, 31],
+    [
+      await crewStatsRepo.actionCount(scope, 'chase.drafted', midnight),
+      await crewStatsRepo.documentsRecovered(scope, weekAgo),
+    ],
+  );
+  check(
+    'Pricing Officer: quotes drafted today',
+    23,
+    await crewStatsRepo.actionCount(scope, 'quote.drafted', midnight),
+  );
+  const partners = await crewStatsRepo.partnerRequests(scope, new Date(now.getTime() - 30 * 86_400_000));
+  check(
+    'Procurement Officer: open requests / partners / median reply (min)',
+    [6, 19, 160],
+    [partners.openRequests, partners.partnersAsked, partners.medianReplyMinutes],
+  );
+  check(
+    'Sales Coordinator: won after follow-up this month',
+    17,
+    await crewStatsRepo.wonAfterFollowup(scope, monthStart),
+  );
+  check(
+    'Cost Controller teaser: unbilled spotted this week',
+    60_000,
+    await crewStatsRepo.unbilledHints(scope, weekAgo),
   );
 
   // The Knowledge Officer's sources (09 §1.6): 8 procedures, 12 customer rules, every chunk embedded.
