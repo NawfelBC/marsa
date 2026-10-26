@@ -162,7 +162,14 @@ export async function parseTender(deps: TenderDeps, tenderId: string): Promise<P
       headers,
       sheet.rows,
     );
-    sheets.push({ name: sheet.name, headerRow, headers, rows: sheet.rows.length });
+    sheets.push({
+      name: sheet.name,
+      headerRow,
+      headers,
+      rows: sheet.rows.length,
+      // The first ten rows under the header, cut short: the review step's preview.
+      preview: sheet.rows.slice(headerRow + 1, headerRow + 11).map((r) => r.map((c) => c.slice(0, 40))),
+    });
     suggestions.push({
       sheet: sheet.name,
       confidence: Object.fromEntries(suggestion.columns.map((c) => [String(c.index), c.confidence])),

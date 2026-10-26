@@ -203,3 +203,227 @@ test.describe('Cost Controller (M11)', () => {
     await axe(page);
   });
 });
+
+/** A Full-package company with Al Fajr's tender: one in review with lanes, one waiting for its columns. */
+async function tenderCompany() {
+  const db = testDb();
+  try {
+    const raw = rawDb(db);
+    const t = await createTestTenant(db, { name: 'Dhow Logistics', package: 'full' });
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    const [org] = await raw
+      .insert(schema.organizations)
+      .values({
+        tenantId: t.id,
+        name: 'Al Fajr Building Materials LLC',
+        nameNormalized: 'al fajr',
+        kind: 'customer',
+        roles: ['customer'],
+      })
+      .returning({ id: schema.organizations.id });
+    const [file] = await raw
+      .insert(schema.files)
+      .values({
+        tenantId: t.id,
+        storageKey: `e2e/${t.id}/${crypto.randomUUID()}.xlsx`,
+        filename: 'Al Fajr tender 2027.xlsx',
+        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        sizeBytes: 1000,
+        sha256: crypto.randomUUID(),
+        source: 'upload',
+      })
+      .returning({ id: schema.files.id });
+    const headers = ['Lane ID', 'Origin City', 'Origin Country', 'Destination', 'Equipment', 'Your rate USD'];
+    const mapping = {
+      sheet: 'Sea Freight 2027',
+      headerRow: 3,
+      columns: { origin: 1, originCountry: 2, destination: 3, equipment: 4 },
+      prices: [{ column: 5, band: null }],
+      defaultMode: 'sea_fcl',
+    };
+    const state = {
+      sheets: [
+        {
+          name: 'Sea Freight 2027',
+          headerRow: 3,
+          headers,
+          rows: 154,
+          preview: [['L001', 'Shanghai', 'China', 'Jebel Ali', "40'HC", '']],
+        },
+      ],
+      suggestions: [
+        { sheet: 'Sea Freight 2027', confidence: { '1': 0.97, '3': 0.95, '5': 0.93 }, notes: null },
+      ],
+      mappings: [mapping],
+      confirmed: false,
+    };
+    const [review] = await raw
+      .insert(schema.tenders)
+      .values({
+        tenantId: t.id,
+        customerId: org!.id,
+        name: 'Annual sea freight tender 2027',
+        fileId: file!.id,
+        outputFileId: file!.id,
+        status: 'review',
+        sheetMapping: { ...state, confirmed: true },
+        currency: 'USD',
+        laneCount: 3,
+        pricedCount: 2,
+        gapCount: 1,
+      })
+      .returning({ id: schema.tenders.id });
+    const lane = (row: number, over: Record<string, unknown>) => ({
+      tenantId: t.id,
+      tenderId: review!.id,
+      sheet: 'Sea Freight 2027',
+      rowIndex: row,
+      originText: 'Shanghai',
+      destinationText: 'Jebel Ali',
+      originCode: 'CNSHA',
+      destinationCode: 'AEJEA',
+      mode: 'sea_fcl' as const,
+      equipment: "40'HC",
+      currency: 'USD',
+      ...over,
+    });
+    await raw.insert(schema.tenderLanes).values([
+      lane(5, {
+        source: 'rate_sheet',
+        sellPriceMinor: 230_300,
+        costPriceMinor: 202_000,
+        prices: [{ column: 5, band: null, sellMinor: 230_300, costMinor: 202_000 }],
+        notes: 'MSC · valid to 2 November 2026',
+        rateValidTo: '2026-11-02',
+        transitDays: 18,
+      }),
+      lane(6, {
+        originText: 'Ningbo',
+        originCode: 'CNNGB',
+        equipment: "20'GP",
+        source: 'rate_sheet',
+        sellPriceMinor: 139_100,
+        costPriceMinor: 122_000,
+        prices: [{ column: 5, band: null, sellMinor: 139_100, costMinor: 122_000 }],
+        notes: 'MSC · valid to 2 November 2026',
+        rateValidTo: '2026-11-02',
+        transitDays: 19,
+      }),
+      lane(7, {
+        destinationText: 'Khalifa Port',
+        destinationCode: 'AEKHL',
+        source: 'gap',
+        gapReason: 'no_rate',
+        currency: null,
+        notes: 'No rate for this lane',
+      }),
+    ]);
+    const [mappingReview] = await raw
+      .insert(schema.tenders)
+      .values({
+        tenantId: t.id,
+        customerId: org!.id,
+        name: 'Second tender',
+        fileId: file!.id,
+        status: 'mapping_review',
+        sheetMapping: state,
+        currency: 'USD',
+        laneCount: 150,
+      })
+      .returning({ id: schema.tenders.id });
+    return { owner: owner.email, review: review!.id, mapping: mappingReview!.id };
+  } finally {
+    await db.close();
+  }
+}
+
+test.describe('Tender Analyst (M11)', () => {
+  test('the tenders list and the review grid: gaps filter, a price edited in place', async ({ page }) => {
+    const c = await tenderCompany();
+    await signedIn(page, c.owner, '/app/tenders', password);
+    const m = main(page);
+    if (test.info().project.name === 'desktop') {
+      const rows = m.getByRole('table', { name: 'Tenders' }).getByRole('row');
+      await expect(rows.filter({ hasText: 'Annual sea freight tender 2027' })).toContainText(
+        'Ready to review',
+      );
+      await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Tenders' }),
+      ).toBeVisible();
+    } else await expect(m.getByRole('link', { name: /Annual sea freight tender 2027/ })).toBeVisible();
+    await noSideScroll(page);
+    await axe(page);
+
+    await page.goto(`/app/tenders/${c.review}`);
+    await expect(main(page)).toContainText(
+      test.info().project.name === 'desktop' ? '2 of 3 lanes priced' : '2 of 3 priced',
+    );
+    if (test.info().project.name !== 'desktop') {
+      await expect(main(page).getByRole('group', { name: 'Gaps' })).toContainText('No rate for this lane');
+      await noSideScroll(page);
+      await axe(page);
+      return;
+    }
+    const table = main(page).getByRole('table', { name: 'Lanes' });
+    await expect(table.getByRole('row')).toHaveCount(4);
+    await main(page).getByRole('link', { name: 'Gaps' }).click();
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await expect(table).toContainText('Khalifa Port');
+    await main(page).getByRole('link', { name: 'All lanes' }).click();
+    await table.getByRole('button', { name: 'Edit the price of row 5, Shanghai to Jebel Ali' }).click();
+    await table.getByRole('textbox', { name: 'New price for row 5, Shanghai to Jebel Ali' }).fill('2250');
+    await table.getByRole('button', { name: 'Save' }).click();
+    await expect(table.getByRole('row').nth(1)).toContainText('USD 2,250');
+    await main(page).getByRole('link', { name: 'Edited' }).click();
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await axe(page);
+  });
+
+  test('the columns to confirm, with the suggestions, then pricing starts', async ({ page }) => {
+    const c = await tenderCompany();
+    await signedIn(page, c.owner, `/app/tenders/${c.mapping}`, password);
+    const m = main(page);
+    if (test.info().project.name === 'desktop') {
+      await expect(
+        m.getByRole('combobox', { name: 'Column Origin City of Sea Freight 2027 is' }),
+      ).toHaveValue('origin');
+      await expect(
+        m.getByRole('combobox', { name: 'Column Your rate USD of Sea Freight 2027 is' }),
+      ).toHaveValue('price');
+      await expect(m).toContainText('Suggested · 97% sure');
+      await noSideScroll(page);
+      await axe(page);
+      await m.getByRole('button', { name: 'Price the lanes' }).click();
+    } else {
+      await expect(m).toContainText('origin Origin City, destination Destination, prices in Your rate USD');
+      await noSideScroll(page);
+      await axe(page);
+      await m.getByRole('button', { name: 'Price with these columns' }).click();
+    }
+    await expect(main(page).getByRole('heading', { name: 'Pricing the lanes' })).toBeVisible();
+  });
+
+  test('uploading a tender file starts reading it', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one upload is enough');
+    const c = await tenderCompany();
+    await signedIn(page, c.owner, '/app/tenders', password);
+    await main(page).getByRole('button', { name: 'Upload a tender' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Upload a tender' });
+    await dialog
+      .locator('input[type=file]')
+      .setInputFiles(
+        decodeURIComponent(
+          new URL(
+            '../../../packages/fixtures/committed/tenders/Al Fajr Building Materials - Sea Freight Tender 2027.xlsx',
+            import.meta.url,
+          ).pathname,
+        ),
+      );
+    await dialog
+      .getByRole('combobox', { name: 'Customer' })
+      .selectOption({ label: 'Al Fajr Building Materials' });
+    await dialog.getByRole('button', { name: 'Read the file' }).click();
+    await expect(page).toHaveURL(/\/app\/tenders\/[0-9a-f-]{36}$/);
+    await expect(main(page).getByRole('heading', { name: 'Reading the file' })).toBeVisible();
+  });
+});

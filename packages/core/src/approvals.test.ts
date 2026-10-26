@@ -4,6 +4,7 @@ import {
   canEditSettings,
   canManageTeam,
   canRecordQuoteOutcome,
+  canWorkTenders,
   canUseOperatorConsole,
   hasAtLeast,
 } from './roles';
@@ -142,6 +143,16 @@ describe('roles', () => {
     [{ role: 'operator', department: 'sales' }, false],
   ] as const)('quote outcomes: %o → %s', (actor, allowed) => {
     expect(canRecordQuoteOutcome(actor)).toBe(allowed);
+  });
+  it.each([
+    [{ role: 'owner', department: null }, true],
+    [{ role: 'manager', department: 'operations' }, true],
+    [{ role: 'staff', department: 'sales' }, true],
+    [{ role: 'staff', department: 'management' }, true],
+    [{ role: 'staff', department: 'finance' }, false],
+    [{ role: 'operator', department: 'sales' }, false],
+  ] as const)('tenders: %o → %s', (actor, allowed) => {
+    expect(canWorkTenders(actor)).toBe(allowed);
   });
 });
 
