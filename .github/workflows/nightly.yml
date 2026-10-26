@@ -56,21 +56,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - name: Playwright version
-        id: playwright
-        run: echo "version=$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
-      - name: Restore the Playwright browser
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-shell
-      - name: Install Playwright browser
-        # Same as CI: the headless shell, and apt only if the browser cannot start without it.
-        working-directory: apps/web
-        run: |
-          pnpm exec playwright install --only-shell chromium
-          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" \
-            || pnpm exec playwright install-deps chromium
+      - uses: ./.github/actions/playwright
 
       - name: Performance budgets (10-testing §6.1)
         run: PERF=1 pnpm --filter @marsa/web exec playwright test perf

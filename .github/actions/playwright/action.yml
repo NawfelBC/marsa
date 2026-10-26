@@ -1,0 +1,26 @@
+name: Playwright browser
+description: Chromium's headless shell, cached per Playwright version (runs after the setup action).
+
+runs:
+  using: composite
+  steps:
+    - name: Playwright version
+      id: playwright
+      shell: bash
+      run: echo "version=$(node -p "require('./apps/web/node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the Playwright browser
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-shell
+
+    - name: Install Playwright browser
+      # The headless shell is all the suites use. The runner image already has Chrome's system libraries,
+      # so the slow apt step (install-deps) only runs if the browser cannot start without it.
+      shell: bash
+      working-directory: apps/web
+      run: |
+        pnpm exec playwright install --only-shell chromium
+        node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" \
+          || pnpm exec playwright install-deps chromium
