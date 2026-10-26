@@ -7,7 +7,6 @@ import {
   type ReactElement,
   type ReactNode,
   type Ref,
-  type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
 import { cx } from './cx';
@@ -101,30 +100,6 @@ export function SearchInput({ label, size = 'md', shortcut, className, ...props 
         </span>
       ) : null}
     </label>
-  );
-}
-
-export interface SelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
-
-export function Select({
-  options,
-  placeholder,
-  className,
-  ...props
-}: SelectHTMLAttributes<HTMLSelectElement> & { options: SelectOption[]; placeholder?: string }) {
-  return (
-    <select className={cx('m-select', className)} {...props}>
-      {placeholder ? <option value="">{placeholder}</option> : null}
-      {options.map((option) => (
-        <option key={option.value} value={option.value} disabled={option.disabled}>
-          {option.label}
-        </option>
-      ))}
-    </select>
   );
 }
 
