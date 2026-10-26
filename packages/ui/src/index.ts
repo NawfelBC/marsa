@@ -13,6 +13,7 @@ export * from './menu';
 export * from './mobile';
 export * from './responsive';
 export * from './segmented';
+export * from './select';
 export * from './states';
 export * from './status';
 export * from './surfaces';
