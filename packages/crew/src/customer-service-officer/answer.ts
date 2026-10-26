@@ -106,9 +106,14 @@ export async function answerWhatsApp(
   );
   const papers = media.filter((f) => !f.mimeType.startsWith('audio/')).length;
   // Photos and documents went to the Documentation Officer on arrival; a message of files alone is
-  // acknowledged in code's words (02 §3.9 edge cases), with no AI call.
+  // answered in code's words (02 §3.9 edge cases), with no AI call.
   if (!text.trim() && media.length > 0) {
-    const route = { route: 'draft' as const, reason: null, aiWords: false };
+    // A voice note is not listened to in v1 (09 §1.7: unsupported → a person), with the "please type"
+    // draft ready for them.
+    const route =
+      papers > 0
+        ? { route: 'draft' as const, reason: null, aiWords: false }
+        : { route: 'handover' as const, reason: 'A voice note: not listened to yet', aiWords: false };
     return draftReply(deps, {
       message,
       pending,

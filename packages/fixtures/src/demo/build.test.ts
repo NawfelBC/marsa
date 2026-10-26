@@ -9,6 +9,7 @@ import {
   allDocuments,
   arrivalsAndDepartures,
   buildDemoDataset,
+  closedWithin90,
   DEMO_CANONICAL,
   documentsComplete,
 } from './build';
@@ -29,7 +30,7 @@ describe('demo dataset (09 §1.5–1.6)', () => {
   it('has 142 active and 60 closed shipments with unique refs and valid container numbers', () => {
     const active = data.shipments.filter((s) => s.stage !== 'closed' && s.stage !== 'cancelled');
     expect(active).toHaveLength(142);
-    expect(data.shipments.filter((s) => s.stage === 'closed')).toHaveLength(60);
+    expect(data.shipments.filter(closedWithin90)).toHaveLength(60);
     expect(new Set(data.shipments.map((s) => s.ref)).size).toBe(data.shipments.length);
     for (const c of data.shipments.flatMap((s) => s.containers)) {
       expect(Number(c.number[10]), c.number).toBe(containerCheckDigit(c.number.slice(0, 10)));

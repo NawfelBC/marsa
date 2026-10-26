@@ -1,4 +1,5 @@
-import { at, type Anchor } from '@marsa/core/anchor';
+import { anchorDate, at, type Anchor } from '@marsa/core/anchor';
+import { addDays } from '@marsa/core/time';
 import { parseRules } from '@marsa/core/rules';
 import { CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
 import { newTraceId } from '@marsa/core/trace';
@@ -15,11 +16,22 @@ import {
 import { eq, sql } from 'drizzle-orm';
 import type { Database } from '../client';
 import { hashPassword } from '../passwords';
+import * as metrics from '../metrics';
+import { saveSnapshot } from '../repos/reports';
 import * as s from '../schema';
+import { systemContext, tenantScopeOn } from '../scope';
 import { insertDataset } from './dataset';
+
 import { insertPricing } from './pricing';
 import { seedReporting } from './reporting';
 import { deleteTenantData } from './reset';
+/** What the Customer Service Officer may tell anyone (02 §3.9 FAQ; fictional demo facts). */
+const DEMO_FAQ = [
+  'Office hours: Monday to Friday, 08:00 to 18:00 Dubai time; closed on UAE public holidays',
+  'Address: Office 1204, JAFZA One, Jebel Ali Free Zone, Dubai',
+  'Documents for an import: commercial invoice, packing list, bill of lading or air waybill, and a certificate of origin when the goods need one',
+  'Quotes are sent the same working day; send origin, destination, weight, dimensions and the cargo ready date',
+];
 
 // Demo seed (09-demo): the operator, Khaleej Cargo Services, its users, crew and connections, and the
 // generated dataset (seed v2: the fixed points of the M2 screens plus the background volume). Later
@@ -115,7 +127,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
         settings: {
           brief: { recipients: [users.khalid] },
           escalation: { operationsUserId: users.faisal, financeUserId: users.reema, salesUserId: users.sara },
-          concierge: { handoverUserIds: [users.faisal] },
+          concierge: { handoverUserIds: [users.faisal], faq: DEMO_FAQ },
           operator: { qualityReviewDay: 'thu', whatsappSupportNumber: '+971500000000' },
           timeSaved: { minutesPerTask: DEMO_TIME_SAVED },
           baseline: DEMO_BASELINE,
@@ -150,14 +162,17 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
         lastSyncAt: at(options.anchor, { minutes: -1 }),
       })
       .returning({ id: s.connections.id });
-    await tx.insert(s.connections).values([
-      {
+    const [whatsapp] = await tx
+      .insert(s.connections)
+      .values({
         tenantId,
         kind: 'whatsapp_simulator',
         status: 'connected',
         displayName: 'WhatsApp Business',
         config: { adapter: 'simulator', phoneNumber: DEMO_TENANT.whatsappNumber },
-      },
+      })
+      .returning({ id: s.connections.id });
+    await tx.insert(s.connections).values([
       {
         tenantId,
         kind: 'zoho_books',
@@ -194,6 +209,8 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
         users,
         mailboxes: Object.fromEntries(mailboxRows.map((m) => [m.purpose, m.id])),
         emailConnectionId: email!.id,
+        whatsappConnectionId: whatsapp!.id,
+        whatsappNumber: DEMO_TENANT.whatsappNumber,
       },
       ALL_DEMO_ORGANIZATIONS,
       buildDemoDataset(options.seed ?? 43),
@@ -217,6 +234,17 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
       rules: parsed.rules,
       owner: { id: users.khalid!, salutation: khalid.salutation ?? khalid.name },
     });
+
+    // 120 days of daily figures (09 §1.6 metric snapshots), rolled up from the rows like metrics.rollup.
+    const snapshotScope = tenantScopeOn(tx as unknown as Database, systemContext(tenantId, traceId));
+    const today = anchorDate(options.anchor, 0);
+    for (let d = 1; d <= 120; d++) {
+      const date = addDays(today, -d);
+      await saveSnapshot(snapshotScope, {
+        date,
+        metrics: await metrics.dailySnapshot(snapshotScope, date, DEMO_TENANT.timezone),
+      });
+    }
 
     // Reference counters continue after the seeded history.
     await tx.insert(s.sequences).values([

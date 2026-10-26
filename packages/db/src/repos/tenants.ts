@@ -8,7 +8,7 @@ import {
 } from '@marsa/core/rules';
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
 import type { CrewRoleKey } from '@marsa/core/crew';
-import type { CrewMode } from '@marsa/core/enums';
+import type { CrewMode, MailboxPurpose } from '@marsa/core/enums';
 import { and, asc, desc, eq } from 'drizzle-orm';
 import { withAudit } from '../audit';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -190,6 +190,19 @@ export async function crewSettings(scope: TenantDb, roleKey: CrewRoleKey): Promi
     .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.roleKey, roleKey)))
     .limit(1);
   return row?.settings ?? {};
+}
+
+/** The tenant's active mailbox for a purpose (a check-in goes from quotes@), or null. */
+export async function mailboxFor(scope: TenantDb, purpose: MailboxPurpose): Promise<string | null> {
+  const [row] = await unwrap(scope)
+    .select({ id: mailboxes.id })
+    .from(mailboxes)
+    .where(
+      tenantWhere(scope, mailboxes.tenantId, eq(mailboxes.purpose, purpose), eq(mailboxes.isActive, true)),
+    )
+    .orderBy(mailboxes.createdAt)
+    .limit(1);
+  return row?.id ?? null;
 }
 
 /** The purpose of a tenant mailbox (quotes@, accounts@), which biases classification (02 §3.1). */

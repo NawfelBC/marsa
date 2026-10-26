@@ -126,6 +126,7 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
         name: 'Hassan Al Majid',
         salutation: 'Mr. Hassan',
         email: 'hassan@almajidtrading.ae',
+        whatsappPhone: '+971504410221',
         roleTitle: 'Purchasing',
       },
     ],
@@ -140,7 +141,14 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     emails: ['imports@alnoortrading.ae'],
     paymentTermsDays: 45,
     flags: { requiresCertificateOfOrigin: true },
-    contacts: [{ name: 'Omar Siddiqui', email: 'imports@alnoortrading.ae', roleTitle: 'Import manager' }],
+    contacts: [
+      {
+        name: 'Omar Siddiqui',
+        email: 'imports@alnoortrading.ae',
+        whatsappPhone: '+971504410222',
+        roleTitle: 'Import manager',
+      },
+    ],
   },
   {
     key: 'gulf_steel',
@@ -151,7 +159,9 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     city: 'Jebel Ali Free Zone',
     emails: ['logistics@gulfsteelworks.ae'],
     paymentTermsDays: 60,
-    contacts: [{ name: 'Rajesh Menon', email: 'logistics@gulfsteelworks.ae' }],
+    contacts: [
+      { name: 'Rajesh Menon', email: 'logistics@gulfsteelworks.ae', whatsappPhone: '+971504410223' },
+    ],
   },
   {
     key: 'bluewave',
@@ -162,7 +172,7 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     city: 'Sharjah',
     emails: ['shipping@bluewavetextiles.ae'],
     paymentTermsDays: 30,
-    contacts: [{ name: 'Priya Nair', email: 'shipping@bluewavetextiles.ae' }],
+    contacts: [{ name: 'Priya Nair', email: 'shipping@bluewavetextiles.ae', whatsappPhone: '+971504410224' }],
   },
   {
     key: 'horizon',
@@ -184,7 +194,7 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     city: 'Dubai',
     emails: ['ops@zenithelectronics.ae'],
     paymentTermsDays: 45,
-    contacts: [{ name: 'Li Wei', email: 'ops@zenithelectronics.ae' }],
+    contacts: [{ name: 'Li Wei', email: 'ops@zenithelectronics.ae', whatsappPhone: '+971504410225' }],
   },
   {
     key: 'desert_rose',
@@ -195,6 +205,9 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     city: 'Dubai',
     emails: ['export@desertrosecosmetics.ae'],
     paymentTermsDays: 30,
+    contacts: [
+      { name: 'Nadia Karimi', email: 'export@desertrosecosmetics.ae', whatsappPhone: '+971504410226' },
+    ],
   },
   {
     key: 'al_fajr',
@@ -205,6 +218,15 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     emails: ['procurement@alfajrbm.ae'],
     paymentTermsDays: 60,
     preferredLanguage: 'ar',
+    contacts: [
+      {
+        name: 'Saeed Al Hammadi',
+        salutation: 'السيد سعيد',
+        email: 'procurement@alfajrbm.ae',
+        whatsappPhone: '+971504410227',
+        roleTitle: 'Procurement manager',
+      },
+    ],
   },
   {
     key: 'oasis',
@@ -215,6 +237,7 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     emails: ['orders@oasismedical.ae'],
     paymentTermsDays: 45,
     flags: { requiresLegalisedDocs: true },
+    contacts: [{ name: 'Leila Mansour', email: 'orders@oasismedical.ae', whatsappPhone: '+971504410228' }],
   },
   {
     key: 'pearl',
@@ -224,6 +247,7 @@ export const DEMO_ORGANIZATIONS: DemoOrganization[] = [
     city: 'Dubai',
     emails: ['logistics@pearlhome.ae'],
     paymentTermsDays: 30,
+    contacts: [{ name: 'Thomas Mathew', email: 'logistics@pearlhome.ae', whatsappPhone: '+971504410229' }],
   },
   // Overseas shippers and consignees
   {

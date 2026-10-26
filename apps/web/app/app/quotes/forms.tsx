@@ -4,7 +4,10 @@ import { Button, Chip, Input, Label, Select } from '@marsa/ui';
 import { useActionState } from 'react';
 import { LOST_REASON_LABEL, LOST_REASONS } from './_lib/outcome';
 import {
+  dismissCheckinAction,
+  dismissSuggestionAction,
   markLostAction,
+  reviewCheckinAction,
   markWonAction,
   newQuoteAction,
   type NewQuoteState,
@@ -42,17 +45,41 @@ export function OutcomeForms({
   options,
   shipmentRef,
   actingAs,
+  suggestion = null,
 }: {
   quoteId: string;
   options: Array<{ index: number; label: string }>;
   /** The quote's job, if it has one already (it is linked, not created). */
   shipmentRef: string | null;
   actingAs: string | null;
+  /** What the Sales Coordinator read in the customer's reply, to confirm (02 §3.8): prefills the forms. */
+  suggestion?: {
+    outcome: 'won' | 'lost';
+    text: string;
+    optionIndex: number | null;
+    reason: (typeof LOST_REASONS)[number] | null;
+  } | null;
 }) {
   const [won, wonAction, winning] = useActionState(markWonAction, initial);
   const [lost, lostAction, losing] = useActionState(markLostAction, initial);
+  const [notRight, notRightAction, dismissing] = useActionState(dismissSuggestionAction, initial);
   return (
     <div className="m-stack" style={{ gap: 18 }}>
+      {suggestion ? (
+        <div className="m-inset m-stack" style={{ gap: 8 }} role="note" aria-label="Suggested outcome">
+          <span className="m-meta is-accent">Sales Coordinator suggests: {suggestion.outcome}</span>
+          <span className="qp-line">{suggestion.text}</span>
+          <form action={notRightAction} className="m-cluster" style={{ gap: 8 }}>
+            <input type="hidden" name="quoteId" value={quoteId} />
+            <span className="m-desc">Confirm with Mark {suggestion.outcome} below, or</span>
+            <Confirm actingAs={actingAs} />
+            <Button type="submit" variant="ghost" size="sm" loading={dismissing}>
+              Not right
+            </Button>
+            <Result state={notRight} />
+          </form>
+        </div>
+      ) : null}
       <form action={wonAction} className="m-stack" style={{ gap: 10 }} aria-label="Mark won">
         <input type="hidden" name="quoteId" value={quoteId} />
         {options.length > 1 ? (
@@ -61,6 +88,11 @@ export function OutcomeForms({
               name="optionIndex"
               required
               placeholder="Choose…"
+              defaultValue={
+                suggestion?.outcome === 'won' && suggestion.optionIndex !== null
+                  ? String(suggestion.optionIndex)
+                  : undefined
+              }
               options={options.map((o) => ({ value: String(o.index), label: o.label }))}
             />
           </Label>
@@ -89,6 +121,7 @@ export function OutcomeForms({
             name="reason"
             required
             placeholder="Choose…"
+            defaultValue={suggestion?.outcome === 'lost' ? (suggestion.reason ?? undefined) : undefined}
             options={LOST_REASONS.map((r) => ({ value: r, label: LOST_REASON_LABEL[r] }))}
           />
         </Label>
@@ -177,5 +210,70 @@ export function NewQuoteForm({
         </Button>
       </div>
     </form>
+  );
+}
+
+/** A check-in suggestion's two decisions: put it up for approval, or dismiss it (02 §3.8). */
+export function CheckinActions({
+  checkinId,
+  ready,
+  name,
+  actingAs,
+}: {
+  checkinId: string;
+  ready: boolean;
+  name: string;
+  actingAs: string | null;
+}) {
+  const [review, reviewAction, reviewing] = useActionState(reviewCheckinAction, initial);
+  const [dismiss, dismissAction, dismissing] = useActionState(dismissCheckinAction, initial);
+  return (
+    <div className="m-stack" style={{ gap: 10 }}>
+      <div className="m-cluster" style={{ gap: 10, alignItems: 'flex-end' }}>
+        <form
+          action={reviewAction}
+          className="m-cluster"
+          style={{ gap: 8 }}
+          aria-label={`Check-in for ${name}`}
+        >
+          <input type="hidden" name="checkinId" value={checkinId} />
+          <Confirm actingAs={actingAs} />
+          <Button
+            type="submit"
+            variant="primary"
+            loading={reviewing}
+            disabled={!ready}
+            disabledReason={
+              ready ? undefined : 'Add an email address to one of this customer’s contacts first.'
+            }
+          >
+            Put up for approval
+          </Button>
+        </form>
+        <form
+          action={dismissAction}
+          className="m-cluster"
+          style={{ gap: 8, alignItems: 'flex-end' }}
+          aria-label={`Dismiss the check-in for ${name}`}
+        >
+          <input type="hidden" name="checkinId" value={checkinId} />
+          <Label label="Dismiss">
+            <Select
+              name="reason"
+              defaultValue="not_now"
+              options={[
+                { value: 'not_now', label: 'Not now' },
+                { value: 'seasonal', label: 'Seasonal (snooze 60 days)' },
+              ]}
+            />
+          </Label>
+          <Confirm actingAs={actingAs} />
+          <Button type="submit" variant="ghost" loading={dismissing}>
+            Dismiss
+          </Button>
+        </form>
+      </div>
+      <Result state={review.error ? review : dismiss} />
+    </div>
   );
 }

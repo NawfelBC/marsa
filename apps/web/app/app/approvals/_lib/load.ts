@@ -20,6 +20,8 @@ export const DEPARTMENTS = [
   { key: 'sales', label: 'Sales' },
   { key: 'operations', label: 'Operations' },
   { key: 'finance', label: 'Finance' },
+  // The Customer Service Officer's drafts (02 §3.9 step 5); the tab shows only while there are some.
+  { key: 'whatsapp', label: 'WhatsApp replies' },
 ] as const;
 export type DeptFilter = (typeof DEPARTMENTS)[number]['key'];
 
@@ -30,6 +32,13 @@ export interface QueueItem extends ApprovalsRepo.PendingApproval {
   /** "Needs a manager" when the user cannot decide it. */
   needs: string | null;
 }
+
+const isWhatsAppReply = (a: { kind: string; crewRoleKey: string }) =>
+  a.kind === 'send_whatsapp' && a.crewRoleKey === 'customer_service_officer';
+
+/** The filters shown: the departments always, "WhatsApp replies" while any wait (or it is chosen). */
+export const shownFilters = (queue: { counts: Record<DeptFilter, number>; dept: DeptFilter }) =>
+  DEPARTMENTS.filter((d) => d.key !== 'whatsapp' || queue.counts.whatsapp > 0 || queue.dept === 'whatsapp');
 
 export async function loadQueue(deptParam: string | undefined) {
   const { user, scope, tenant, rules, now } = await shellData();
@@ -50,7 +59,13 @@ export async function loadQueue(deptParam: string | undefined) {
           : `Needs ${ROLE_WORD[check.needs]}`,
     };
   });
-  const counts: Record<DeptFilter, number> = { all: items.length, sales: 0, operations: 0, finance: 0 };
+  const counts: Record<DeptFilter, number> = {
+    all: items.length,
+    sales: 0,
+    operations: 0,
+    finance: 0,
+    whatsapp: items.filter(isWhatsAppReply).length,
+  };
   for (const a of items)
     if (a.assignedDepartment && a.assignedDepartment in counts) counts[a.assignedDepartment as DeptFilter]++;
   // Staff see their own department first (02 §2.5.1); everyone else sees all.
@@ -59,7 +74,12 @@ export async function loadQueue(deptParam: string | undefined) {
       ? (user.department as DeptFilter)
       : 'all';
   const dept: DeptFilter = DEPARTMENTS.some((d) => d.key === deptParam) ? (deptParam as DeptFilter) : own;
-  const visible = dept === 'all' ? items : items.filter((a) => a.assignedDepartment === (dept as Department));
+  const visible =
+    dept === 'all'
+      ? items
+      : dept === 'whatsapp'
+        ? items.filter(isWhatsAppReply)
+        : items.filter((a) => a.assignedDepartment === (dept as Department));
   return {
     user,
     scope,

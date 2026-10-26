@@ -299,6 +299,65 @@ export interface SeedTask {
   subjectRef?: string;
 }
 
+/** A WhatsApp conversation today (09 §1.5 Customer Service Officer: 38 chats, 4 handed to staff). */
+export interface SeedChat {
+  /** The executed `send_whatsapp` approval that carried the reply. */
+  approvalKey: string;
+  organization: string;
+  contactName: string;
+  phone: string;
+  language: 'en' | 'ar';
+  received: AnchorOffset;
+  question: string;
+  reply: string;
+  sent: AnchorOffset;
+  handedOver: boolean;
+}
+
+/** A customer gone quiet with the check-in the Sales Coordinator drafted (09 §1.5 Quotes). */
+export interface SeedCheckin {
+  organization: string;
+  perMonth: number;
+  usually: string;
+  usualLane: string | null;
+  lastShipment: AnchorOffset;
+  daysSinceLast: number;
+  lostVolume: 'high' | 'medium' | 'low';
+  draft: { subject: string; body: string; language: 'en' | 'ar'; to: string | null };
+  created: AnchorOffset;
+}
+
+/** An invoice to a customer (accounts receivable, 09 §1.6: ~450, ~40 overdue). */
+export interface SeedCustomerInvoice {
+  number: string;
+  customer: string;
+  shipment?: string;
+  issued: AnchorOffset;
+  dueDays: number;
+  currency: string;
+  totalMinor: number;
+  balanceMinor: number;
+  status: 'open' | 'partially_paid' | 'paid' | 'overdue' | 'disputed';
+}
+
+/** What the crew learnt (09 §1.6 memory items): examples from edits, rules confirmed by a manager. */
+export interface SeedMemory {
+  crewRoleKey: CrewRoleKey;
+  promptKey: string;
+  kind: 'example' | 'rule';
+  title: string;
+  instruction?: string;
+  before?: unknown;
+  after?: unknown;
+  organization?: string;
+  action?: Record<string, unknown>;
+  evidence?: string;
+  created: AnchorOffset;
+  /** Rules: who confirmed it (null while it waits for confirmation). */
+  confirmedBy?: UserKey | null;
+  useCount: number;
+}
+
 export interface DemoDataset {
   shipments: SeedShipment[];
   approvals: SeedApproval[];
@@ -308,4 +367,8 @@ export interface DemoDataset {
   checks: SeedCheck[];
   /** Crew task and activity audit rows. */
   tasks: SeedTask[];
+  chats: SeedChat[];
+  checkins: SeedCheckin[];
+  customerInvoices: SeedCustomerInvoice[];
+  memory: SeedMemory[];
 }

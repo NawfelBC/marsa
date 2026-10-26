@@ -312,3 +312,29 @@ export async function filesOfMessages(scope: TenantDb, messageIds: string[]) {
     .from(files)
     .where(tenantWhere(scope, files.tenantId, inArray(files.messageId, messageIds)));
 }
+
+/** Customers' contacts with a WhatsApp number, for the demo simulator's contact picker (09 §3.8). */
+export async function customerContacts(scope: TenantDb, limit = 12) {
+  return unwrap(scope)
+    .select({
+      name: contacts.name,
+      whatsappPhone: contacts.whatsappPhone,
+      organizationName: organizations.name,
+    })
+    .from(contacts)
+    .innerJoin(
+      organizations,
+      and(eq(organizations.id, contacts.organizationId), eq(organizations.tenantId, contacts.tenantId)),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        contacts.tenantId,
+        isNull(organizations.archivedAt),
+        sql`${contacts.whatsappPhone} is not null`,
+        sql`'customer' = any(${organizations.roles})`,
+      ),
+    )
+    .orderBy(desc(contacts.isPrimary), organizations.name)
+    .limit(limit);
+}

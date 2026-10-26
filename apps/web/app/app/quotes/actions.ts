@@ -2,13 +2,15 @@
 
 import { MODES } from '@marsa/core/enums';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
-import { organizationsRepo, quotesRepo, shipmentsRepo, tenantsRepo } from '@marsa/db';
+import { reviewCheckin } from '@marsa/crew';
+import { organizationsRepo, quotesRepo, salesRepo, shipmentsRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
-import { businessNow } from '@/lib/server';
+import { aiRuntime } from '@/lib/ai';
+import { businessNow, logger, notifier } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { LOST_REASONS } from './_lib/outcome';
 
@@ -237,5 +239,103 @@ export const newQuoteAction = tracedAction(
     await queue().send('quote.price', { messageId: request.messageId });
     revalidatePath('/app/quotes');
     redirect(`/app/quotes/${quote.id}`);
+  },
+);
+
+export const dismissSuggestionAction = tracedAction(
+  async (_prev: OutcomeState, formData: FormData): Promise<OutcomeState> => {
+    const parsed = z.object({ quoteId: z.uuid() }).safeParse({ quoteId: formData.get('quoteId') });
+    if (!parsed.success) return { error: FAILED.not_found };
+    const r = await recorder(parsed.data.quoteId, formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    await salesRepo.setSuggestedOutcome(r.scope, parsed.data.quoteId, null, r.now);
+    await writeAudit(r.scope, {
+      action: 'quote.suggestion_dismissed',
+      summary: `${r.user.name} said the Sales Coordinator's reading of the reply was not right`,
+      subjectType: 'quote',
+      subjectId: parsed.data.quoteId,
+    });
+    revalidatePath(`/app/quotes/${parsed.data.quoteId}`);
+    return { error: null, done: 'Dismissed.' };
+  },
+);
+
+// Check-ins for customers gone quiet (02 §3.8, D8): the Sales Coordinator drafts them on Mondays as
+// suggestions; a salesperson puts one up for approval (it then sends from quotes@ like any follow-up)
+// or dismisses it, "seasonal" snoozing that customer for 60 days.
+
+const Checkin = z.object({ checkinId: z.uuid() });
+const Dismiss = Checkin.extend({ reason: z.enum(['not_now', 'seasonal']) });
+
+const REVIEW_FAILED = {
+  not_found: 'This check-in no longer exists.',
+  no_contact: 'Add an email address to one of this customer’s contacts first.',
+  closed: 'Someone dismissed this check-in already.',
+} as const;
+
+async function salesperson(formData: FormData) {
+  const { user, scope } = await requireAppUser('/app/quotes/checkins');
+  if (!canRecordQuoteOutcome(user)) return { denied: 'Only the owner, management or sales can do this.' };
+  if (user.operator && formData.get('operatorConfirmed') !== 'true')
+    return { denied: `Confirm that you are deciding this as ${user.name}.` };
+  return { user, scope, now: await businessNow(scope) };
+}
+
+export const reviewCheckinAction = tracedAction(
+  async (_prev: OutcomeState, formData: FormData): Promise<OutcomeState> => {
+    const parsed = Checkin.safeParse({ checkinId: formData.get('checkinId') });
+    if (!parsed.success) return { error: REVIEW_FAILED.not_found };
+    const r = await salesperson(formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    const [tenant, rules, mailboxId] = await Promise.all([
+      tenantsRepo.getTenant(r.scope),
+      tenantsRepo.getRules(r.scope),
+      tenantsRepo.mailboxFor(r.scope, 'quotes'),
+    ]);
+    const result = await reviewCheckin(
+      {
+        scope: r.scope,
+        ai: aiRuntime(),
+        notifier: notifier(),
+        rules,
+        now: r.now,
+        timeZone: tenant.timezone,
+        log: logger(),
+        mailboxId,
+      },
+      parsed.data.checkinId,
+    );
+    if (!result.ok) return { error: REVIEW_FAILED[result.reason] };
+    revalidatePath('/app/quotes');
+    redirect(`/app/approvals/${result.approvalId}`);
+  },
+);
+
+export const dismissCheckinAction = tracedAction(
+  async (_prev: OutcomeState, formData: FormData): Promise<OutcomeState> => {
+    const parsed = Dismiss.safeParse({
+      checkinId: formData.get('checkinId'),
+      reason: formData.get('reason'),
+    });
+    if (!parsed.success) return { error: 'Choose why.' };
+    const r = await salesperson(formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    const seasonal = parsed.data.reason === 'seasonal';
+    const closed = await salesRepo.closeCheckin(r.scope, parsed.data.checkinId, {
+      status: 'dismissed',
+      snoozedUntil: seasonal ? new Date(r.now.getTime() + 60 * 86_400_000) : null,
+      now: r.now,
+    });
+    if (!closed) return { error: 'This check-in was already handled.' };
+    await writeAudit(r.scope, {
+      action: 'checkin.dismissed',
+      summary: seasonal
+        ? `${r.user.name} dismissed a check-in as seasonal (snoozed 60 days)`
+        : `${r.user.name} dismissed a check-in for now`,
+      subjectType: 'checkin',
+      subjectId: parsed.data.checkinId,
+    });
+    revalidatePath('/app/quotes');
+    redirect('/app/quotes/checkins?dismissed=1');
   },
 );

@@ -10,7 +10,8 @@ import {
   type CardState,
   type PipelineColumn,
 } from '@marsa/core/pipeline';
-import type { pipelineRepo } from '@marsa/db';
+import { localDateString } from '@marsa/core/time';
+import type { pipelineRepo, salesRepo } from '@marsa/db';
 
 // Quote cards as the Quotes pipeline shows them (02 §2.9, Quotes mockup): state line, customer, lane with
 // weight, then the amount or the extra line ("3 of 4 rates in", "No reply in 2 days").
@@ -212,4 +213,47 @@ export function quoteTimeline(q: TimelineQuote, decisions: Decision[], timeZone:
     ...s,
     state: done ? 'done' : i === firstOpen ? 'now' : 'todo',
   }));
+}
+
+export interface QuietRow {
+  id: string;
+  organizationId: string;
+  name: string;
+  usually: string;
+  /** "58 days ago", counted in the tenant's calendar days. */
+  lastShipment: string;
+  lostVolume: { label: string; tone: 'crit' | 'warn' | 'muted' };
+  /** A check-in without a contact email cannot be put up for approval until one is added. */
+  ready: boolean;
+  draft: { subject: string | null; body: string; to: string | null };
+}
+
+const LOST: Record<'high' | 'medium' | 'low', QuietRow['lostVolume']> = {
+  high: { label: 'High', tone: 'crit' },
+  medium: { label: 'Medium', tone: 'warn' },
+  low: { label: 'Low', tone: 'muted' },
+};
+
+/** Whole local days between two instants (a shipment last Tuesday is "7 days ago" all day). */
+export function localDaysBetween(from: Date, to: Date, timeZone: string): number {
+  const day = (d: Date) => Date.parse(`${localDateString(d, timeZone)}T00:00:00Z`);
+  return Math.round((day(to) - day(from)) / 86_400_000);
+}
+
+export function quietRow(
+  c: Awaited<ReturnType<typeof salesRepo.openCheckins>>[number],
+  now: Date,
+  timeZone: string,
+): QuietRow {
+  const days = localDaysBetween(c.lastShipmentAt, now, timeZone);
+  return {
+    id: c.id,
+    organizationId: c.organizationId,
+    name: displayOrganizationName(c.name),
+    usually: c.usually,
+    lastShipment: days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`,
+    lostVolume: LOST[c.lostVolume],
+    ready: c.draft.to !== null,
+    draft: { subject: c.draft.subject, body: c.draft.body, to: c.draft.to },
+  };
 }

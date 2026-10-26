@@ -3,7 +3,16 @@ import { calendarWeek } from '@marsa/core/metrics';
 import { isoWeek, localDateString } from '@marsa/core/time';
 import { metrics } from '@marsa/db';
 import { Card, Cell, Chip, GroupedList, IconTile, MobileCard, PageHead, Stack } from '@marsa/ui';
-import { ChartColumn, CircleHelp, LogOut, MessageCircle, SlidersHorizontal, Tag, Users } from 'lucide-react';
+import {
+  Building2,
+  ChartColumn,
+  CircleHelp,
+  LogOut,
+  MessageCircle,
+  SlidersHorizontal,
+  Tag,
+  Users,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import { signOutAction } from '../../login/actions';
 import { shellData } from '../_shell/data';
@@ -51,6 +60,12 @@ export default async function MorePage() {
           {isRoleInPackage('pricing_officer', tenant.package) ? (
             <Cell href="/app/quotes" icon={icon(Tag)} title="Quotes" desc="Drafts, sent and won" />
           ) : null}
+          <Cell
+            href="/app/customers"
+            icon={icon(Building2)}
+            title="Customers"
+            desc="Shipments, quotes and balances"
+          />
           <Cell
             href="/app/crew"
             icon={icon(Users)}

@@ -407,6 +407,8 @@ export async function recordOutcome(
       .set({
         status: input.outcome,
         outcomeAt: input.now,
+        // A suggestion waiting for confirmation is answered by any recorded outcome.
+        suggestedOutcome: null,
         outcomeReason: input.outcome === 'lost' ? input.reason : null,
         ...(input.outcome === 'won'
           ? {

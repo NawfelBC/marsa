@@ -3,7 +3,7 @@ import { ageLabel } from '@marsa/core/metrics';
 import { Card, EmptyState, FilterChips, ListRow, MobileList, MobileListItem, Segmented } from '@marsa/ui';
 import { Lock } from 'lucide-react';
 import { tile } from '../../_components/approvals';
-import { DEPARTMENTS, queueHref, type Queue, type QueueItem } from '../_lib/load';
+import { queueHref, shownFilters, type Queue, type QueueItem } from '../_lib/load';
 
 // The queue (02 §2.5.1): department filter with counts, one row per approval, the selected one
 // highlighted, and the ones the user cannot decide shown locked with who can.
@@ -24,7 +24,8 @@ function meta(a: QueueItem, now: Date, selected: boolean) {
 }
 
 export function DepartmentFilter({ queue, variant }: { queue: Queue; variant: 'desktop' | 'mobile' }) {
-  const options = DEPARTMENTS.map((d) => ({
+  const filters = shownFilters(queue);
+  const options = filters.map((d) => ({
     value: d.key,
     label: `${d.label} ${queue.counts[d.key]}`,
     href: queueHref(d.key),
@@ -33,7 +34,7 @@ export function DepartmentFilter({ queue, variant }: { queue: Queue; variant: 'd
     return (
       <FilterChips
         label="Department"
-        items={DEPARTMENTS.map((d) => ({
+        items={filters.map((d) => ({
           label: d.label,
           count: queue.counts[d.key],
           href: queueHref(d.key),

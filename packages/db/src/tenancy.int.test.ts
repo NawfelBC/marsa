@@ -22,6 +22,7 @@ import {
   documentRequirements,
   connections,
   contacts,
+  customerInvoices,
   files,
   jobEvents,
   mailboxes,
@@ -238,6 +239,30 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.tenantsRepo.crewSettings(a.scope, 'operations_coordinator')).toEqual({
         ignoreSenders: ['a-only@x.test'],
       });
+    },
+    mailboxFor: async () => {
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A sales' })
+        .returning({ id: connections.id });
+      await unwrap(db)
+        .insert(mailboxes)
+        .values({
+          tenantId: a.id,
+          connectionId: conn!.id,
+          address: `quotes-${newTraceId()}@a.test`,
+          purpose: 'quotes',
+        });
+      expect(await repos.tenantsRepo.mailboxFor(a.scope, 'quotes')).not.toBeNull();
+      // B's own quotes mailbox (if the fixture has one) is never A's.
+      const ofB = await repos.tenantsRepo.mailboxFor(b.scope, 'quotes');
+      if (ofB) {
+        const [row] = await unwrap(db)
+          .select({ t: mailboxes.tenantId })
+          .from(mailboxes)
+          .where(eq(mailboxes.id, ofB));
+        expect(row!.t).toBe(b.id);
+      }
     },
     mailboxPurpose: async () => {
       const [conn] = await unwrap(db)
@@ -2030,6 +2055,54 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  customersRepo: {
+    listCustomers: async () => {
+      const { orgId } = await aWhatsAppContact();
+      await unwrap(db)
+        .update(organizations)
+        .set({ roles: ['customer'] })
+        .where(eq(organizations.id, orgId));
+      const today = new Date().toISOString().slice(0, 10);
+      expect((await repos.customersRepo.listCustomers(b.scope, today)).some((c) => c.id === orgId)).toBe(
+        false,
+      );
+      expect((await repos.customersRepo.listCustomers(a.scope, today)).some((c) => c.id === orgId)).toBe(
+        true,
+      );
+    },
+    customerDetail: async () => {
+      const { orgId } = await aWhatsAppContact();
+      const today = new Date().toISOString().slice(0, 10);
+      expect(await repos.customersRepo.customerDetail(b.scope, orgId, today)).toBeNull();
+      expect((await repos.customersRepo.customerDetail(a.scope, orgId, today))?.contacts).toHaveLength(1);
+    },
+    customerConversation: async () => {
+      const { orgId, phone } = await aWhatsAppContact();
+      await aWhatsAppMessage(phone);
+      expect(await repos.customersRepo.customerConversation(b.scope, orgId)).toEqual([]);
+      expect(await repos.customersRepo.customerConversation(a.scope, orgId)).toHaveLength(1);
+    },
+    updateCustomer: async () => {
+      const { orgId } = await aWhatsAppContact();
+      await unwrap(db)
+        .update(organizations)
+        .set({ roles: ['customer'] })
+        .where(eq(organizations.id, orgId));
+      const edit = {
+        name: 'Renamed by B',
+        emails: [],
+        phones: [],
+        preferredLanguage: 'en' as const,
+        paymentTermsDays: 30,
+      };
+      expect(await repos.customersRepo.updateCustomer(b.scope, orgId, edit, new Date())).toBe(false);
+      const [row] = await unwrap(db)
+        .select({ name: organizations.name })
+        .from(organizations)
+        .where(eq(organizations.id, orgId));
+      expect(row!.name).not.toBe('Renamed by B');
+    },
+  },
   conciergeRepo: {
     senderByPhone: async () => {
       const { phone, orgId } = await aWhatsAppContact();
@@ -2136,6 +2209,19 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.conciergeRepo.shipmentDocuments(a.scope, s!.id)).toMatchObject([
         { soleOnFile: true },
       ]);
+    },
+    customerContacts: async () => {
+      const { orgId, phone } = await aWhatsAppContact();
+      await unwrap(db)
+        .update(organizations)
+        .set({ roles: ['customer'] })
+        .where(eq(organizations.id, orgId));
+      expect(
+        (await repos.conciergeRepo.customerContacts(b.scope, 500)).some((c) => c.whatsappPhone === phone),
+      ).toBe(false);
+      expect(
+        (await repos.conciergeRepo.customerContacts(a.scope, 500)).some((c) => c.whatsappPhone === phone),
+      ).toBe(true);
     },
     filesOfMessages: async () => {
       const { phone } = await aWhatsAppContact();
@@ -2270,6 +2356,26 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(
         (await repos.salesRepo.customerShipments(a.scope, since)).some((x) => x.organizationId === org!.id),
       ).toBe(true);
+    },
+    revenueByCustomer: async () => {
+      const [org] = await unwrap(db)
+        .insert(organizations)
+        .values({ tenantId: a.id, name: 'A paying one', nameNormalized: 'a paying one', kind: 'customer' })
+        .returning({ id: organizations.id });
+      await unwrap(db)
+        .insert(customerInvoices)
+        .values({
+          tenantId: a.id,
+          number: `AR-${crypto.randomUUID().slice(0, 6)}`,
+          customerId: org!.id,
+          issueDate: '2026-10-01',
+          dueDate: '2026-10-31',
+          currency: 'AED',
+          totalMinor: 500_000,
+          balanceMinor: 500_000,
+        });
+      expect((await repos.salesRepo.revenueByCustomer(b.scope, '2026-01-01')).has(org!.id)).toBe(false);
+      expect((await repos.salesRepo.revenueByCustomer(a.scope, '2026-01-01')).get(org!.id)).toBe(500_000);
     },
     latestCheckins: async () => {
       const [org] = await unwrap(db)
@@ -2776,6 +2882,10 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   metrics: {
+    dailySnapshot: async () => {
+      const today = new Date().toISOString().slice(0, 10);
+      expect((await metricsModule.dailySnapshot(b.scope, today, 'UTC')).tasks).toBe(0);
+    },
     tasksHandled: async () => {
       const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
       expect(await metricsModule.tasksHandled(b.scope, day)).toBe(0);
@@ -3084,6 +3194,7 @@ const TENANT_SCOPED = [
   'pipelineRepo',
   'salesRepo',
   'conciergeRepo',
+  'customersRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',

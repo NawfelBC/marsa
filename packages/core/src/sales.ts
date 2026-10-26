@@ -194,6 +194,23 @@ export function lostVolume(perMonth: number, topByRevenue: boolean): 'high' | 'm
   return perMonth >= 2 ? 'medium' : 'low';
 }
 
+/**
+ * The top 20% of customers (02 §3.8 lost volume): by invoiced revenue when the tenant has receivables,
+ * else by shipments a month among the regular customers (no invoices yet, e.g. before accounting is
+ * connected).
+ */
+export function topCustomers(
+  revenue: Map<string, number>,
+  regulars: Array<{ id: string; perMonth: number }>,
+): Set<string> {
+  const byRevenue = [...revenue.entries()].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  const ranked =
+    byRevenue.length > 0
+      ? byRevenue.map(([id]) => id)
+      : [...regulars].sort((a, b) => b.perMonth - a.perMonth).map((r) => r.id);
+  return new Set(ranked.slice(0, Math.max(1, Math.ceil(ranked.length * 0.2))));
+}
+
 /** "6 containers / month", "4 air shipments / month". */
 export function usuallyShipsText(perMonth: number, unit: string): string {
   const n = Math.max(1, Math.round(perMonth));

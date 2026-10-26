@@ -1,6 +1,13 @@
 import { callAi } from '@marsa/ai';
 import { displayOrganizationName } from '@marsa/core/names';
-import { checkinAllowed, dormantCustomer, lostVolume, usuallyShipsText } from '@marsa/core/sales';
+import {
+  checkinAllowed,
+  dormantCustomer,
+  lostVolume,
+  topCustomers,
+  usuallyShipsText,
+} from '@marsa/core/sales';
+import { localDateString } from '@marsa/core/time';
 import { organizationsRepo, salesRepo, tenantsRepo, writeAudit } from '@marsa/db';
 import { signatureOf } from '../pricing-officer/price-quote';
 import { proposeApproval } from '../shared/propose';
@@ -34,9 +41,15 @@ export async function scanQuietCustomers(deps: SalesDeps): Promise<{ suggested: 
       rules.sales.dormantCustomer,
     ),
   }));
-  // "Top 20% by revenue" without invoices: the customers who ship the most.
-  const ranked = verdicts.filter((x) => x.v.regular).sort((a, b) => b.v.perMonth - a.v.perMonth);
-  const top = new Set(ranked.slice(0, Math.max(1, Math.ceil(ranked.length * 0.2))).map((x) => x.id));
+  // "Top 20% by revenue": the last 12 months of invoices, or shipments when there are none.
+  const revenue = await salesRepo.revenueByCustomer(
+    scope,
+    localDateString(new Date(now.getTime() - 365 * DAY), deps.timeZone),
+  );
+  const top = topCustomers(
+    revenue,
+    verdicts.filter((x) => x.v.regular).map((x) => ({ id: x.id, perMonth: x.v.perMonth })),
+  );
   const tenant = await tenantsRepo.getTenant(scope);
   const signature = await signatureOf(scope, rules, tenant.name);
   let suggested = 0;

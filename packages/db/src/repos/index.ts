@@ -19,6 +19,7 @@ export * as quotesRepo from './quotes';
 export * as pipelineRepo from './pipeline';
 export * as salesRepo from './sales';
 export * as conciergeRepo from './concierge';
+export * as customersRepo from './customers';
 export * as shipmentsRepo from './shipments';
 export * as shipmentViewsRepo from './shipment-views';
 export * as tenantsRepo from './tenants';

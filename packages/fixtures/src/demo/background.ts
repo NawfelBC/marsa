@@ -5,7 +5,7 @@ import { containerCheckDigit } from '@marsa/core/refs';
 import {
   ALL_DEMO_ORGANIZATIONS,
   BACKGROUND_CONSIGNEE_KEYS,
-  BACKGROUND_CUSTOMER_KEYS,
+  SHIPPING_CUSTOMER_KEYS,
   BACKGROUND_SHIPPER_KEYS,
 } from './organizations';
 import { doc, requirements, type RequirementPlan } from './requirements';
@@ -471,7 +471,7 @@ export function backgroundShipments(o: BackgroundOptions): Array<Omit<SeedShipme
   const { rng } = o;
   return drafts(o).map((d) => {
     const mode = modeFor(rng, d.lane.family);
-    const customer = rng.pick(BACKGROUND_CUSTOMER_KEYS);
+    const customer = rng.pick(SHIPPING_CUSTOMER_KEYS);
     const customerOrg = ALL_DEMO_ORGANIZATIONS.find((x) => x.key === customer)!;
     const overseas =
       d.lane.direction === 'import' ? rng.pick(BACKGROUND_SHIPPER_KEYS) : rng.pick(BACKGROUND_CONSIGNEE_KEYS);

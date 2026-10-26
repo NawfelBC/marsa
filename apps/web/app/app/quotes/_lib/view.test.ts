@@ -1,6 +1,15 @@
 import type { pipelineRepo } from '@marsa/db';
 import { describe, expect, it } from 'vitest';
-import { cardView, deltaText, openColumns, quoteTimeline, recentlyMoved, speedBarWidth } from './view';
+import {
+  cardView,
+  deltaText,
+  openColumns,
+  quoteTimeline,
+  recentlyMoved,
+  speedBarWidth,
+  quietRow,
+  localDaysBetween,
+} from './view';
 
 const now = new Date('2026-10-27T05:46:00Z');
 const card = (over: Partial<pipelineRepo.PipelineCard>): pipelineRepo.PipelineCard => ({
@@ -235,5 +244,47 @@ describe('the quote timeline (02 §2.9)', () => {
     expect(
       quoteTimeline({ ...sent, status: 'expired', outcomeAt: new Date('2026-11-01T05:10:00Z') }, [], tz)[5],
     ).toMatchObject({ title: 'Expired without an answer', state: 'done' });
+  });
+});
+
+describe('customers gone quiet rows (02 §3.8)', () => {
+  const checkin = {
+    id: 'c1',
+    tenantId: 't',
+    organizationId: 'o1',
+    name: 'Al Fajr Building Materials LLC',
+    perMonth: 6,
+    usually: '6 containers / month',
+    usualLane: 'Shanghai → Jebel Ali',
+    lastShipmentAt: new Date('2026-08-30T04:30:00Z'),
+    daysSinceLast: 58,
+    lostVolume: 'high' as const,
+    draft: { subject: 'Checking in', body: 'Dear Mr. Saeed', language: 'ar' as const, to: 'p@alfajr.ae' },
+    status: 'suggested' as const,
+    snoozedUntil: null,
+    approvalId: null,
+    createdAt: new Date('2026-10-26T01:35:00Z'),
+    updatedAt: new Date('2026-10-26T01:35:00Z'),
+  };
+  const now = new Date('2026-10-27T05:46:00Z');
+
+  it('counts local calendar days and shows the mockup chips', () => {
+    expect(quietRow(checkin, now, 'Asia/Dubai')).toMatchObject({
+      name: 'Al Fajr Building Materials',
+      lastShipment: '58 days ago',
+      lostVolume: { label: 'High', tone: 'crit' },
+      ready: true,
+    });
+  });
+
+  it('a check-in without a contact email is not ready', () => {
+    expect(quietRow({ ...checkin, draft: { ...checkin.draft, to: null } }, now, 'Asia/Dubai').ready).toBe(
+      false,
+    );
+  });
+
+  it('a shipment late last night is yesterday, not today', () => {
+    expect(localDaysBetween(new Date('2026-10-26T19:30:00Z'), now, 'Asia/Dubai')).toBe(1);
+    expect(localDaysBetween(new Date('2026-10-26T20:30:00Z'), now, 'Asia/Dubai')).toBe(0);
   });
 });
