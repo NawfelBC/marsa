@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "836a539f9af04be5b80d9046d673f6adbc9e2dd32d5e56073c00e542d7d8dc7e",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Sami Nasser\",\"language\":\"en\",\"name\":\"Jumeirah Interiors\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"sails from Jebel Ali on {{day+4}}\",\"keyRefs\":[\"B/L ONEU5742086\"],\"missingDocs\":[\"packing list\"],\"reason\":\"for the export declaration\",\"re",
+  "response": {
+    "data": {
+      "subject": "KCS-10264: packing list needed",
+      "body": "Dear Sami Nasser,\n\nWe hope you are well. For shipment KCS-10264 (B/L ONEU5742086) which sails from Jebel Ali on Saturday 31 October, we are still missing the packing list for the export declaration. Could you please send it to us?\n\nThank you for your help.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10264: packing list needed\",\n  \"body\": \"Dear Sami Nasser,\\n\\nWe hope you are well. For shipment KCS-10264 (B/L ONEU5742086) which sails from Jebel Ali on Saturday 31 October, we are still missing the packing list for the export declaration. Could you please send it to us?\\n\\nThank you for your help.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 944,
+    "outputTokens": 131
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:37.308Z",
+  "latencyMs": 1280,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": "Sami Nasser",
+      "language": "en",
+      "name": "Jumeirah Interiors",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "sails from Jebel Ali on {{day+4}}",
+        "keyRefs": ["B/L ONEU5742086"],
+        "missingDocs": ["packing list"],
+        "reason": "for the export declaration",
+        "ref": "KCS-10264",
+        "route": "Jebel Ali → Nhava Sheva"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

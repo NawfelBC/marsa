@@ -1,0 +1,229 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "6c92bd24f7061a2e4d43b02f586261a734717c02f8959a9568bdb39b7622d50e",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Falcon Air Handling FZE",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Falcon Air Handling FZE",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100665544300003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100665544300003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Dubai World Central, Logistics District",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Dubai World Central, Logistics District",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "SI-67213",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. SI-67213",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-09-01",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Date 01/09/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-10-01",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Due 01/10/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Airport handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Airport handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 239,
+            "confidence": 0.98,
+            "source": {
+              "quote": "239 kg",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 0.35,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0.35",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 83.65,
+            "confidence": 0.99,
+            "source": {
+              "quote": "83.65",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Customs declaration fee",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Customs declaration fee",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 120,
+            "confidence": 0.99,
+            "source": {
+              "quote": "120.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 600,
+            "confidence": 0.99,
+            "source": {
+              "quote": "600.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 683.65,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 683.65",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 5% 0.00",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 683.65,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 683.65",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Falcon Air Handling FZE",
+          "page": 1
+        }
+      },
+      "notes": "Invoice specifies 'VAT 5%' but states an amount of 0.00 on a taxable subtotal of 683.65 AED."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Falcon Air Handling FZE\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Falcon Air Handling FZE\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100665544300003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100665544300003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Dubai World Central, Logistics District\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai World Central, Logistics District\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"SI-67213\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. SI-67213\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-09-01\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Date 01/09/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-10-01\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Due 01/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Airport handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Airport handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 239,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"239 kg\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 0.35,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0.35\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 83.65,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"83.65\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Customs declaration fee\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Customs declaration fee\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 120,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"120.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 600,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"600.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 683.65,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 683.65\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 5% 0.00\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 683.65,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 683.65\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Falcon Air Handling FZE\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Invoice specifies 'VAT 5%' but states an amount of 0.00 on a taxable subtotal of 683.65 AED.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 1626,
+    "thinkingTokens": 1024
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:04:06.358Z"
+}

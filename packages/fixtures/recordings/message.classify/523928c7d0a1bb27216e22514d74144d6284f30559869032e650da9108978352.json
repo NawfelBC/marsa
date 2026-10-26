@@ -1,0 +1,31 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "523928c7d0a1bb27216e22514d74144d6284f30559869032e650da9108978352",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Delivery has failed to these recipients or groups: buyer@closedcompany.test. The email address you entered could not be found.\",\"channel\":\"email\",\"from\":{\"address\":\"mailer-daemon@kanzaracargo.ae\",\"name\":\"Mail Delivery System\"},\"mailboxPurpose\":\"general\",\"regexReferences",
+  "response": {
+    "data": {
+      "classification": "other",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": true,
+      "urgency": "low",
+      "references": [
+        {
+          "kind": "quote_number",
+          "value": "Q-1190",
+          "quote": "Your quote Q-1190"
+        }
+      ],
+      "summary": "Undeliverable mail notification regarding quote Q-1190.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"other\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": true,\n  \"urgency\": \"low\",\n  \"references\": [\n    {\n      \"kind\": \"quote_number\",\n      \"value\": \"Q-1190\",\n      \"quote\": \"Your quote Q-1190\"\n    }\n  ],\n  \"summary\": \"Undeliverable mail notification regarding quote Q-1190.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1031,
+    "outputTokens": 127
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:08:32.931Z"
+}

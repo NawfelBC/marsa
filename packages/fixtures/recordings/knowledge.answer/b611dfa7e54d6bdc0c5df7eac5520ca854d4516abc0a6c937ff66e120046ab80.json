@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "b611dfa7e54d6bdc0c5df7eac5520ca854d4516abc0a6c937ff66e120046ab80",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Demurrage and detention: free time and how to bill\",\"text\":\"Demurrage and detention Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Demurrage is charged by the port or carrier while the full container s",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Demurrage must be billed to the customer at cost plus 10% under the STORAGE charge code, unless the quote was all-in and stated so.",
+      "citations": ["p4"],
+      "followUpQuestion": "What is the procedure if a customer disputes a demurrage charge?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Demurrage must be billed to the customer at cost plus 10% under the STORAGE charge code, unless the quote was all-in and stated so.\",\n  \"citations\": [\n    \"p4\"\n  ],\n  \"followUpQuestion\": \"What is the procedure if a customer disputes a demurrage charge?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1290,
+    "outputTokens": 86,
+    "thinkingTokens": 348
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:30.969Z"
+}

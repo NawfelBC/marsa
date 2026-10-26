@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "2a7accc494e6227537eec1e5f7edafc04fde62ca35891ca9a4274353293539ad",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Leila Mansour\",\"language\":\"en\",\"name\":\"Oasis Medical Supplies\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,884\",\"number\":\"Q-1172\",\"route\":\"Sea freight Shanghai → Jebel Ali\",\"sent\":\"on {{weekday}}\",\"v",
+  "response": {
+    "data": {
+      "subject": "Following up on quote Q-1172",
+      "body": "Dear Ms. Mansour,\n\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali, which we sent on Tuesday.\n\nOption A: AED 11,884. The validity is unknown, please confirm if you would like to book or if you need any further details.\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Validity date is unknown in the input data."
+    },
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1172\",\n  \"body\": \"Dear Ms. Mansour,\\n\\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali, which we sent on Tuesday.\\n\\nOption A: AED 11,884. The validity is unknown, please confirm if you would like to book or if you need any further details.\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Validity date is unknown in the input data.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 921,
+    "outputTokens": 130
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:38.310Z",
+  "latencyMs": 1285,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Leila Mansour",
+      "language": "en",
+      "name": "Oasis Medical Supplies"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 11,884",
+      "number": "Q-1172",
+      "route": "Sea freight Shanghai → Jebel Ali",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

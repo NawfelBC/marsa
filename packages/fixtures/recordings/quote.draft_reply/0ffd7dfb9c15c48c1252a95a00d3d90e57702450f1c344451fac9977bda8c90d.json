@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "0ffd7dfb9c15c48c1252a95a00d3d90e57702450f1c344451fac9977bda8c90d",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Hassan\",\"name\":\"Al Majid Trading\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · direct, 1 day\",\"routing\":\"direct\",\"sellTotal\":\"AED",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request",
+      "body": "Dear Mr. Hassan,\n\nThank you for contacting us regarding your request for Air DXB → Frankfurt, 2 pallets, 310 kg.\n\nOption A · direct, 1 day\nRouting: direct\nTransit time: 1 day\nPrice: AED 4,402\n\nThis rate is valid until Sat 31 Oct.\nRates subject to space and final dimensions\n\nPlease let us know if you would like to confirm this option.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 1 day"],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Rate request\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nThank you for contacting us regarding your request for Air DXB → Frankfurt, 2 pallets, 310 kg.\\n\\nOption A · direct, 1 day\\nRouting: direct\\nTransit time: 1 day\\nPrice: AED 4,402\\n\\nThis rate is valid until Sat 31 Oct.\\nRates subject to space and final dimensions\\n\\nPlease let us know if you would like to confirm this option.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 1 day\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 879,
+    "outputTokens": 181,
+    "thinkingTokens": 1131
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:40:30.010Z"
+}

@@ -1,0 +1,178 @@
+{
+  "promptKey": "rates.parse_reply",
+  "promptVersion": 3,
+  "key": "7c44ffe900c363777faace8d69ffccde1cda0b3e9fe0bbc92f24d68e90ecf29e",
+  "inputPreview": "{\"attachmentsText\":\"--- Rate RR-1001 Rift Valley.pdf --- RATE QUOTATION Rift Valley Forwarders Ltd Kenyatta Avenue 14, Nakuru, Kenya rates@riftvalleyforwarders.example Quotation no. RVF-Q-26-1187 Date 27 October 2026 Your ref RR-1001 Valid until 31 January 2027 To: Kanzara Cargo Services LLC, Dubai ",
+  "response": {
+    "data": {
+      "quoted": true,
+      "declinedReason": null,
+      "questions": [],
+      "lines": [
+        {
+          "description": {
+            "value": "Ocean freight Jebel Ali → Mombasa",
+            "confidence": 1,
+            "source": {
+              "quote": "Ocean freight Jebel Ali → Mombasa",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 1480,
+            "confidence": 1,
+            "source": {
+              "quote": "1,480.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per container",
+              "page": null
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Mombasa port charges and customs clearance",
+            "confidence": 1,
+            "source": {
+              "quote": "Mombasa port charges and customs clearance",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 420,
+            "confidence": 1,
+            "source": {
+              "quote": "420.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per container",
+              "page": null
+            }
+          }
+        },
+        {
+          "description": {
+            "value": "Trucking Mombasa → Nairobi door",
+            "confidence": 1,
+            "source": {
+              "quote": "Trucking Mombasa → Nairobi door",
+              "page": null
+            }
+          },
+          "amount": {
+            "value": 860,
+            "confidence": 1,
+            "source": {
+              "quote": "860.00",
+              "page": null
+            }
+          },
+          "currency": {
+            "value": "USD",
+            "confidence": 1,
+            "source": {
+              "quote": "USD",
+              "page": null
+            }
+          },
+          "basis": {
+            "value": "per_container",
+            "confidence": 1,
+            "source": {
+              "quote": "per container",
+              "page": null
+            }
+          }
+        }
+      ],
+      "total": {
+        "value": 2760,
+        "confidence": 1,
+        "source": {
+          "quote": "TOTAL ALL-IN USD 2,760.00",
+          "page": null
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 1,
+        "source": {
+          "quote": "USD 2,760 all-in",
+          "page": null
+        }
+      },
+      "validUntil": {
+        "value": "2027-01-31",
+        "confidence": 1,
+        "source": {
+          "quote": "Valid until 31 January 2027",
+          "page": null
+        }
+      },
+      "transitDays": {
+        "value": 23,
+        "confidence": 1,
+        "source": {
+          "quote": "23 days transit",
+          "page": null
+        }
+      },
+      "conditions": [
+        "Subject to equipment and space availability at the time of booking.",
+        "14 days free time at destination; demurrage as per line tariff thereafter."
+      ],
+      "exclusions": ["Duties, taxes and inspection fees excluded."],
+      "isOutOfOffice": false,
+      "confidence": 1
+    },
+    "rawText": "{\n  \"quoted\": true,\n  \"declinedReason\": null,\n  \"questions\": [],\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Ocean freight Jebel Ali → Mombasa\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Ocean freight Jebel Ali → Mombasa\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 1480.00,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"1,480.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per container\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Mombasa port charges and customs clearance\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Mombasa port charges and customs clearance\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 420.00,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"420.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per container\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"description\": {\n        \"value\": \"Trucking Mombasa → Nairobi door\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Trucking Mombasa → Nairobi door\",\n          \"page\": null\n        }\n      },\n      \"amount\": {\n        \"value\": 860.00,\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"860.00\",\n          \"page\": null\n        }\n      },\n      \"currency\": {\n        \"value\": \"USD\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"USD\",\n          \"page\": null\n        }\n      },\n      \"basis\": {\n        \"value\": \"per_container\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"per container\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"total\": {\n    \"value\": 2760.00,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"TOTAL ALL-IN USD 2,760.00\",\n      \"page\": null\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"USD 2,760 all-in\",\n      \"page\": null\n    }\n  },\n  \"validUntil\": {\n    \"value\": \"2027-01-31\",\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"Valid until 31 January 2027\",\n      \"page\": null\n    }\n  },\n  \"transitDays\": {\n    \"value\": 23,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": \"23 days transit\",\n      \"page\": null\n    }\n  },\n  \"conditions\": [\n    \"Subject to equipment and space availability at the time of booking.\",\n    \"14 days free time at destination; demurrage as per line tariff thereafter.\"\n  ],\n  \"exclusions\": [\n    \"Duties, taxes and inspection fees excluded.\"\n  ],\n  \"isOutOfOffice\": false,\n  \"confidence\": 1\n}"
+  },
+  "usage": {
+    "inputTokens": 1178,
+    "outputTokens": 1028
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:46:43.951Z",
+  "latencyMs": 2888,
+  "input": {
+    "attachmentsText": "--- Rate RR-1001 Rift Valley.pdf --- RATE QUOTATION Rift Valley Forwarders Ltd Kenyatta Avenue 14, Nakuru, Kenya rates@riftvalleyforwarders.example Quotation no. RVF-Q-26-1187 Date 27 October 2026 Your ref RR-1001 Valid until 31 January 2027 To: Kanzara Cargo Services LLC, Dubai Routing: Jebel Ali, UAE → Nairobi, Kenya (door delivery) Equipment: 1 × 40HC, foodstuff (non-hazardous) Transit time: 23 days door to door Description Basis Amount USD Ocean freight Jebel Ali → Mombasa per container 1,480.00 Mombasa port charges and customs clearance per container 420.00 Trucking Mombasa → Nairobi door per container 860.00 TOTAL ALL-IN USD 2,760.00 Conditions Subject to equipment and space availability at the time of booking. Duties, taxes and inspection fees excluded. 14 days free time at destination; demurrage as per line tariff thereafter. Peter Mwangi · Pricing · Rift Valley Forwarders Ltd",
+    "originalRequest": {
+      "cargo": "{\"commodity\":\"Foodstuff\",\"containers\":[{\"type\":\"40HC\",\"count\":1}],\"doorDelivery\":true,\"deliveryPlace\":\"Nairobi\"}",
+      "lane": "Jebel Ali → Nairobi",
+      "ref": "[RR-1001]"
+    },
+    "reply": {
+      "bodyText": "Dear Kanzara Cargo team, Thank you for the request. Please find our door-to-door rate attached: USD 2,760 all-in, 23 days transit. Kind regards, Peter Mwangi Rift Valley Forwarders",
+      "from": "rates@riftvalleyforwarders.example",
+      "subject": "RE: [RR-1001] Rate request: 1 × 40HC Jebel Ali to Nairobi, door delivery"
+    }
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

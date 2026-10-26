@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "75af5868c83fba08d9eeacea9611a617db0a23e6188b6dbe011e3e6a7a499789",
+  "inputPreview": "{\"assumptions\":[\"Legalised documents arranged by the shipper\"],\"customer\":{\"contactName\":\"Dr. Huda Khalil\",\"language\":\"en\",\"name\":\"Emirates Medical Devices\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKanzara Cargo Services\",\"tender\":{\"currency\":\"USD\",\"gapCount\":6,\"lan",
+  "response": {
+    "data": {
+      "subject": "EMD 2027 freight tender - Our Offer",
+      "body": "Dear Dr. Huda Khalil,\n\nThank you for inviting us to participate in the EMD 2027 freight tender.\n\nPlease find attached our completed tender file, with 42 out of 48 lanes priced. The remaining 6 lanes are currently being checked with our partners and will follow.\n\nOur offer is valid until 31 December 2026 in USD, subject to the following:\n- Assumption: Legalised documents arranged by the shipper\n- Exclusions: Duties and taxes, Insurance\n\nWe would be pleased to schedule a call to walk you through our submission.\n\nFaisal Rahman\nKanzara Cargo Services",
+      "notes": "42 of 48 lanes priced. Rates for the remaining 6 lanes are pending partner confirmation and will follow once received."
+    },
+    "rawText": "{\n  \"subject\": \"EMD 2027 freight tender - Our Offer\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nThank you for inviting us to participate in the EMD 2027 freight tender.\\n\\nPlease find attached our completed tender file, with 42 out of 48 lanes priced. The remaining 6 lanes are currently being checked with our partners and will follow.\\n\\nOur offer is valid until 31 December 2026 in USD, subject to the following:\\n- Assumption: Legalised documents arranged by the shipper\\n- Exclusions: Duties and taxes, Insurance\\n\\nWe would be pleased to schedule a call to walk you through our submission.\\n\\nFaisal Rahman\\nKanzara Cargo Services\",\n  \"notes\": \"42 of 48 lanes priced. Rates for the remaining 6 lanes are pending partner confirmation and will follow once received.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 651,
+    "outputTokens": 207,
+    "thinkingTokens": 578
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:38:22.598Z"
+}

@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "0cf507fef207ac6d4f6eb6891ed135d2edcd2578a27835c7e9d856f684ac230c",
+  "inputPreview": "{\"assumptions\":[\"Rates per truck, FTL\",\"Batha clearance 1 to 2 days\"],\"customer\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Arabian Building Supplies\"},\"exclusions\":[\"Duties and taxes\"],\"signature\":\"Faisal Rahman\\nKanzara Cargo Services\",\"tender\":{\"currency\":\"AED\",\"gapCount\":5,\"laneCount\":60,\"name\"",
+  "response": {
+    "data": {
+      "subject": "GCC road freight tender 2027 - our offer",
+      "body": "Dear Arabian Building Supplies team, Thank you for the invitation to participate in the GCC road freight tender 2027. We have priced 55 out of 60 lanes. The remaining 5 lanes are being checked with partners and will follow. Please find our completed tender file attached. Our offer is valid until 30 June 2027. Assumptions: Rates per truck, FTL; Batha clearance 1 to 2 days. Exclusions: Duties and taxes. We would be glad to arrange a call to go through the submission together. Faisal Rahman, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\"subject\":\"GCC road freight tender 2027 - our offer\",\"body\":\"Dear Arabian Building Supplies team, Thank you for the invitation to participate in the GCC road freight tender 2027. We have priced 55 out of 60 lanes. The remaining 5 lanes are being checked with partners and will follow. Please find our completed tender file attached. Our offer is valid until 30 June 2027. Assumptions: Rates per truck, FTL; Batha clearance 1 to 2 days. Exclusions: Duties and taxes. We would be glad to arrange a call to go through the submission together. Faisal Rahman, Kanzara Cargo Services\",\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 652,
+    "outputTokens": 147,
+    "thinkingTokens": 1259
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:36:53.759Z"
+}

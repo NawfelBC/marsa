@@ -17,7 +17,7 @@ describe('mentionedUsers (02 §2.13: a mention on a shipment note)', () => {
     // A first name two people share is nobody: a notification to the wrong person is worse than none.
     ['@Sara please check', []],
     ['@Omar Al Hashimi and @Omar again', ['u4']],
-    ['email me at ops@khaleej.ae', []],
+    ['email me at ops@kanzara.ae', []],
     ['no mentions here', []],
     ['@Reema, @Reema.', ['u3']],
   ])('%s', (text, ids) => expect(mentionedUsers(text, TEAM)).toEqual(ids));

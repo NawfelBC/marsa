@@ -21,7 +21,7 @@ All tenant-specific numbers (charges, tolerances, rates, VAT categories) are set
 | **Shipper** | Sends the goods (the exporter, often the seller) | `organizations.kind = 'shipper'`; often also the customer on exports |
 | **Consignee** | Receives the goods (the importer, often the buyer) | `organizations.kind = 'consignee'`; often the customer on imports |
 | **Notify party** | Told when goods arrive (often the consignee or its broker) | Field on B/L |
-| **Freight forwarder** | Organises the transport. Buys space from carriers and resells it with a margin; handles documents, customs, local delivery | Our client, the **tenant** (e.g. Khaleej Cargo Services) |
+| **Freight forwarder** | Organises the transport. Buys space from carriers and resells it with a margin; handles documents, customs, local delivery | Our client, the **tenant** (e.g. Kanzara Cargo Services) |
 | **Carrier** | Physically moves the cargo: shipping line (Maersk, MSC), airline (Emirates SkyCargo), trucking company | `organizations.kind = 'carrier'` |
 | **Overseas partner agent** | Another forwarder abroad who handles the other end (pickup in China, delivery in Kenya). In freight, "agent" means this company, never our software | `organizations.kind = 'partner_agent'` |
 | **Customs broker** | Licensed to file customs declarations. Many UAE forwarders hold this licence in-house | Marsa never files declarations (product rule) |

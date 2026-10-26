@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "09d895f13b123c310e97466b3d8ec99e67acc6747f054b7e4e9126f48831b663",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Anil\",\"name\":\"Bluewave Textiles\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"dimensions\",\"why\":\"air price depends on volume\"},{\"field\":\"pieces\",\"why\":\"to compute the volume\"}],\"originalMessageExcerpt\":\"Can you quote air freight Dubai to Mumbai for 350 ",
+  "response": {
+    "data": {
+      "subject": "Re: Garments to Mumbai",
+      "body": "Dear Mr. Anil,\n\nThank you for your request regarding air freight from Dubai to Mumbai for 350 kg of garments.\n\nTo provide you with an accurate quote, could you please provide the following missing details:\n- dimensions\n- pieces\n\nWe will send the price as soon as we receive these details.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Garments to Mumbai\",\n  \"body\": \"Dear Mr. Anil,\\n\\nThank you for your request regarding air freight from Dubai to Mumbai for 350 kg of garments.\\n\\nTo provide you with an accurate quote, could you please provide the following missing details:\\n- dimensions\\n- pieces\\n\\nWe will send the price as soon as we receive these details.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 683,
+    "outputTokens": 118
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:15.948Z"
+}

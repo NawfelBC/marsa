@@ -1,0 +1,28 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "b38bf90c608008ac8bb137108f0df189795de5a2f1b08853ea572a685c8e4b93",
+  "inputPreview": "{\"emailSubject\":null,\"filename\":\"bl-105.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "bill_of_lading",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": true,
+          "title": "BILL OF LADING - DRAFT",
+          "confidence": 0.95
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"bill_of_lading\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": true,\n      \"title\": \"BILL OF LADING - DRAFT\",\n      \"confidence\": 0.95\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1286,
+    "outputTokens": 88
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:54:12.158Z"
+}

@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "ead5c4540c39afadce563d63e7068bb7b36ae2eb9809a9bf3135ce87c4661384",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"email\",\"customer\":{\"contactName\":\"Kevin\",\"name\":\"Zenith Electronics\"},\"language\":\"en\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · direct, 2 days\",\"routing\":\"direct\",\"sellTotal\":\"USD 4",
+  "response": {
+    "data": {
+      "subject": "Re: Rate request",
+      "body": "Dear Kevin,\n\nThank you for contacting us. Please find our quote below for your request regarding Air Shenzhen → Dubai, 8 pallets, 1.2 t.\n\nOption A · direct, 2 days\n- Routing: direct\n- Transit time: 2 days\n- Price: USD 4,960\n\nThis quote is valid until Tue 3 Nov.\nNote:\n- Rates subject to space and final dimensions\n\nPlease let us know if you would like to proceed with this option or if you have any questions.\n\nBest regards,\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "language": "en",
+      "usedOptionLabels": ["Option A · direct, 2 days"],
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Rate request\",\n  \"body\": \"Dear Kevin,\\n\\nThank you for contacting us. Please find our quote below for your request regarding Air Shenzhen → Dubai, 8 pallets, 1.2 t.\\n\\nOption A · direct, 2 days\\n- Routing: direct\\n- Transit time: 2 days\\n- Price: USD 4,960\\n\\nThis quote is valid until Tue 3 Nov.\\nNote:\\n- Rates subject to space and final dimensions\\n\\nPlease let us know if you would like to proceed with this option or if you have any questions.\\n\\nBest regards,\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · direct, 2 days\"\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 874,
+    "outputTokens": 201,
+    "thinkingTokens": 719
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:39:32.041Z"
+}

@@ -26,7 +26,7 @@ const at = (o: AnchorOffset, extraSeconds = 0): AnchorOffset => ({
 // Approvals
 
 const CHASE_TEXT =
-  'Dear Ms. Chen,\n\nOur container MSCU 6612083 arrives in Jebel Ali on 29 October. We still need the signed commercial invoice to clear customs. Could you send it today?\n\nThank you,\nKhaleej Cargo Services';
+  'Dear Ms. Chen,\n\nOur container MSCU 6612083 arrives in Jebel Ali on 29 October. We still need the signed commercial invoice to clear customs. Could you send it today?\n\nThank you,\nKanzara Cargo Services';
 
 /** The Q-1194 draft reply, exactly as in the Approvals mockup (09 §1.5). */
 const Q1194_REPLY =
@@ -97,7 +97,7 @@ export function pendingApprovals(): SeedApproval[] {
           mailbox: 'operations',
           to: [{ name: 'MSC Documentation', email: 'documentation.jea@msc.example' }],
           subject: 'Draft B/L correction: MSKU 4821930 gross weight',
-          body: 'Dear MSC team,\n\nOn the draft B/L for container MSKU 4821930 the gross weight shows 18,400 kg. The packing list and the commercial invoice both state 18,040 kg. Please correct the draft B/L to 18,040 kg and send the amended draft.\n\nThank you,\nKhaleej Cargo Services',
+          body: 'Dear MSC team,\n\nOn the draft B/L for container MSKU 4821930 the gross weight shows 18,400 kg. The packing list and the commercial invoice both state 18,040 kg. Please correct the draft B/L to 18,040 kg and send the amended draft.\n\nThank you,\nKanzara Cargo Services',
         },
       },
     },

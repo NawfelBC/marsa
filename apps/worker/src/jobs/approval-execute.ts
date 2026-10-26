@@ -570,7 +570,7 @@ async function reminderObsolete(
 
 /**
  * D6: the owner who approved on WhatsApp hears the outcome there, once it really happened ("Done. Quote
- * Q-1194 was sent to Hassan Al Majid at 07:42, from quotes@khaleejcargo.ae."). Internal send (D4).
+ * Q-1194 was sent to Hassan Al Majid at 07:42, from quotes@kanzaracargo.ae."). Internal send (D4).
  */
 async function tellOwner(
   deps: ExecuteDeps,

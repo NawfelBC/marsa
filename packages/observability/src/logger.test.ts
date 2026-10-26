@@ -55,11 +55,11 @@ describe('logger', () => {
       event: 'test.redaction',
       password: 'hunter2',
       apiKey: 'AIza-secret',
-      email: 'faisal@khaleejcargo.ae',
+      email: 'faisal@kanzaracargo.ae',
       message: { bodyText: 'Hi, pls quote', token: 'abc' },
     });
     const text = JSON.stringify(lines[0]);
-    for (const secret of ['hunter2', 'AIza-secret', 'faisal@khaleejcargo.ae', 'Hi, pls quote', 'abc']) {
+    for (const secret of ['hunter2', 'AIza-secret', 'faisal@kanzaracargo.ae', 'Hi, pls quote', 'abc']) {
       expect(text).not.toContain(secret);
     }
   });
@@ -129,7 +129,7 @@ describe('context', () => {
 
 describe('hashIdentifier', () => {
   it('hashes case-insensitively into a short stable form', () => {
-    expect(hashIdentifier('Faisal@KhaleejCargo.ae')).toBe(hashIdentifier(' faisal@khaleejcargo.ae'));
+    expect(hashIdentifier('Faisal@KanzaraCargo.ae')).toBe(hashIdentifier(' faisal@kanzaracargo.ae'));
     expect(hashIdentifier('a@b.c')).toMatch(/^h:[0-9a-f]{10}$/);
   });
 

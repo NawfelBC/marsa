@@ -157,7 +157,7 @@ test.describe('invites, password reset and deactivation', () => {
     const inviteLink = await linkFromEmail(email, /invited you to Marsa/, '/invite/');
     await inviteePage.goto(inviteLink);
     await expect(
-      inviteePage.getByRole('heading', { level: 1, name: 'Join Khaleej Cargo Services' }),
+      inviteePage.getByRole('heading', { level: 1, name: 'Join Kanzara Cargo Services' }),
     ).toBeVisible();
     await inviteePage.getByLabel('New password').fill('short');
     await inviteePage.getByLabel('Confirm the password').fill('short');
@@ -228,7 +228,7 @@ test.describe('operator impersonation (02 §2.1)', () => {
   test('View as shows a banner on every page, is audited, and ends cleanly', async ({ page }) => {
     const started = new Date(Date.now() - 1000);
     await signIn(page, DEMO.operator);
-    await page.getByRole('link', { name: 'Khaleej Cargo Services' }).click();
+    await page.getByRole('link', { name: 'Kanzara Cargo Services' }).click();
     await page
       .getByRole('row')
       .filter({ hasText: 'Faisal Rahman' })
@@ -236,7 +236,7 @@ test.describe('operator impersonation (02 §2.1)', () => {
       .click();
     await expect(page).toHaveURL(/\/app$/);
     const banner = page.getByRole('region', { name: 'Operator view' });
-    await expect(banner).toContainText('Viewing as Faisal Rahman · Khaleej Cargo Services');
+    await expect(banner).toContainText('Viewing as Faisal Rahman · Kanzara Cargo Services');
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Good morning, Faisal');
     await banner.getByRole('button', { name: 'End' }).click();
     await expect(page).toHaveURL(/\/ops\/tenants\/[0-9a-f-]+$/);

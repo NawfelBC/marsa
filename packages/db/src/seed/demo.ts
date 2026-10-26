@@ -34,7 +34,7 @@ const DEMO_FAQ = [
   'Quotes are sent the same working day; send origin, destination, weight, dimensions and the cargo ready date',
 ];
 
-// Demo seed (09-demo): the operator, Khaleej Cargo Services, its users, crew and connections, and the
+// Demo seed (09-demo): the operator, Kanzara Cargo Services, its users, crew and connections, and the
 // generated dataset (seed v2: the fixed points of the M2 screens plus the background volume). Later
 // milestones add the rest of the canonical data. Deterministic: running it twice gives the same content
 // (ids are new, values identical).

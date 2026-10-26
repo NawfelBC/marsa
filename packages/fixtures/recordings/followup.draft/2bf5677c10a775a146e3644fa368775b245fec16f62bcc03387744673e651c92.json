@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "2bf5677c10a775a146e3644fa368775b245fec16f62bcc03387744673e651c92",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Saeed\",\"language\":\"en\",\"name\":\"Al Fajr Building Materials\"},\"followupNumber\":1,\"history\":{\"lastShipment\":\"58 days ago\",\"usualLane\":\"Jebel Ali → Dar es Salaam\",\"usually\":\"6 containers / month\"},\"kind\":\"dormant_checkin\",\"quote\":null,\"signature\":\"Kanzar",
+  "response": {
+    "data": {
+      "subject": "Checking in from Kanzara Cargo Services",
+      "body": "Dear Mr. Saeed,\n\nIt has been a while since your last shipment, which was 58 days ago. Since your usual lane is Jebel Ali → Dar es Salaam, we wanted to check in and ask whether there is anything coming up you can help with.\n\nBest regards,\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Checking in from Kanzara Cargo Services\",\n  \"body\": \"Dear Mr. Saeed,\\n\\nIt has been a while since your last shipment, which was 58 days ago. Since your usual lane is Jebel Ali → Dar es Salaam, we wanted to check in and ask whether there is anything coming up you can help with.\\n\\nBest regards,\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 791,
+    "outputTokens": 100
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:12:13.885Z"
+}

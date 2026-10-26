@@ -7,7 +7,7 @@ import { KNOWLEDGE_SOURCES } from '../demo/knowledge';
 
 type Lang = 'en' | 'ar';
 
-export const FINANCE_SIGNATURE = 'Reema Haddad\nFinance, Khaleej Cargo Services';
+export const FINANCE_SIGNATURE = 'Reema Haddad\nFinance, Kanzara Cargo Services';
 
 // ---------------------------------------------------------------------------------------------------
 // reminder.draft
@@ -346,7 +346,7 @@ export interface CoverCase {
   exclusions: string[];
 }
 
-const SALES_SIGNATURE = 'Faisal Rahman\nKhaleej Cargo Services';
+const SALES_SIGNATURE = 'Faisal Rahman\nKanzara Cargo Services';
 const cover = (
   slug: string,
   name: string,

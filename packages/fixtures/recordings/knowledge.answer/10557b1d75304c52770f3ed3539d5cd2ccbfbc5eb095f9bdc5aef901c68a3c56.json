@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "10557b1d75304c52770f3ed3539d5cd2ccbfbc5eb095f9bdc5aef901c68a3c56",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-do-release#0\",\"sourceTitle\":\"Delivery order release at Jebel Ali\",\"text\":\"Delivery order release at Jebel Ali Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. The carrier releases the delivery order (DO) when the origi",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Demurrage must be billed to the customer at cost plus 10%, under the STORAGE charge code, unless the quote was all-in and stated so. The Cost Controller flags any storage cost that is not billed.",
+      "citations": ["sop-demurrage-billing#1"],
+      "followUpQuestion": "What should be done if a customer disputes a demurrage charge?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"Demurrage must be billed to the customer at cost plus 10%, under the STORAGE charge code, unless the quote was all-in and stated so. The Cost Controller flags any storage cost that is not billed.\",\"citations\":[\"sop-demurrage-billing#1\"],\"followUpQuestion\":\"What should be done if a customer disputes a demurrage charge?\"}"
+  },
+  "usage": {
+    "inputTokens": 1128,
+    "outputTokens": 84,
+    "thinkingTokens": 1343
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:40:19.870Z"
+}

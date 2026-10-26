@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "9ea93914971f86f92c5b41d1fef8ea4a58b2b6a799cd74bcb7b5779a344132f4",
+  "inputPreview": "{\"cargo\":\"4 cartons, 60 kg\",\"deadline\":\"13:00 Dubai time today\",\"lane\":{\"destination\":\"Tashkent city\",\"origin\":\"Tashkent airport\",\"scope\":\"airport to door\"},\"partner\":{\"contactName\":\"Mr. Rustam\",\"language\":\"en\",\"name\":\"Silk Route Cargo Link\"},\"requestRef\":\"[RR-1054]\",\"service\":\"customs clearance and",
+  "response": {
+    "data": {
+      "subject": "[RR-1054] Rate request: Tashkent airport to Tashkent city",
+      "body": "Dear Mr. Rustam,\n\nPlease provide your rate for the following lane and scope: Tashkent airport to Tashkent city, airport to door. The cargo details are 4 cartons, 60 kg. The service needed is customs clearance and delivery. Please reply by 13:00 Dubai time today.\n\nKindly include an all-in price or a breakdown, the currency, the validity and the transit time.\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1054] Rate request: Tashkent airport to Tashkent city\",\n  \"body\": \"Dear Mr. Rustam,\\n\\nPlease provide your rate for the following lane and scope: Tashkent airport to Tashkent city, airport to door. The cargo details are 4 cartons, 60 kg. The service needed is customs clearance and delivery. Please reply by 13:00 Dubai time today.\\n\\nKindly include an all-in price or a breakdown, the currency, the validity and the transit time.\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 645,
+    "outputTokens": 147
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:55.667Z"
+}

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "1c30c405a376a7f6d9afbc61ffdf0aa15ef74ef05c9fde3df1e440e8bd061811",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Elena Petrova\",\"language\":\"en\",\"name\":\"Delta Home Appliances\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,970\",\"number\":\"Q-1187\",\"route\":\"Road freight Jebel Ali → Muscat\",\"sent\":\"on {{weekday}}\",\"vali",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1187",
+      "body": "Dear Elena Petrova,\n\nI am following up on quote Q-1187 for Road freight Jebel Ali → Muscat sent on Tuesday. Option A is available at AED 2,970. Validity is unknown as it was not provided.\n\nWould you like to book this?\n\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Validity date was not provided in the input and is unknown."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1187\",\n  \"body\": \"Dear Elena Petrova,\\n\\nI am following up on quote Q-1187 for Road freight Jebel Ali → Muscat sent on Tuesday. Option A is available at AED 2,970. Validity is unknown as it was not provided.\\n\\nWould you like to book this?\\n\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Validity date was not provided in the input and is unknown.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 918,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:59.178Z",
+  "latencyMs": 1117,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Elena Petrova",
+      "language": "en",
+      "name": "Delta Home Appliances"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 2,970",
+      "number": "Q-1187",
+      "route": "Road freight Jebel Ali → Muscat",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

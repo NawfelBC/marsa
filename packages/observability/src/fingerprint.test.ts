@@ -16,7 +16,7 @@ describe('normaliseErrorMessage', () => {
     ['Reference MR-7K2Q-9XH4', 'Reference <ref>'],
     ['Duplicate key "Q-1194" for tenant', 'Duplicate key <str> for tenant'],
     ['Timeout after 30000 ms (attempt 2)', 'Timeout after <n> ms (attempt <n>)'],
-    ['Bounce from faisal@khaleejcargo.ae', 'Bounce from <email>'],
+    ['Bounce from faisal@kanzaracargo.ae', 'Bounce from <email>'],
     ['  many   spaces\n here ', 'many spaces here'],
   ])('%s', (input, expected) => expect(normaliseErrorMessage(input)).toBe(expected));
 });

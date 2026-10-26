@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "d76d99959f88488a5e803bd6fa529f3603ad4d01423caecff2ec69f0d0639ac4",
+  "inputPreview": "{\"cargo\":\"6 cartons, 140 kg\",\"deadline\":\"12:00 Dubai time Thursday\",\"lane\":{\"destination\":\"Almaty city\",\"origin\":\"Almaty airport\",\"scope\":\"airport to door\"},\"partner\":{\"contactName\":\"Ms. Aigerim\",\"language\":\"en\",\"name\":\"Steppe Logistics\"},\"requestRef\":\"[RR-1046]\",\"service\":\"customs clearance and del",
+  "response": {
+    "data": {
+      "subject": "[RR-1046] Rate request: Almaty airport to Almaty city",
+      "body": "Dear Ms. Aigerim,\n\nPlease provide your rate for the following lane and scope: Almaty airport to Almaty city, airport to door. \nCargo: 6 cartons, 140 kg.\nService needed: customs clearance and delivery.\n\nPlease reply by 12:00 Dubai time Thursday.\n\nKindly provide an all-in price or a breakdown, the currency, the validity, and the transit time.\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1046] Rate request: Almaty airport to Almaty city\",\n  \"body\": \"Dear Ms. Aigerim,\\n\\nPlease provide your rate for the following lane and scope: Almaty airport to Almaty city, airport to door. \\nCargo: 6 cartons, 140 kg.\\nService needed: customs clearance and delivery.\\n\\nPlease reply by 12:00 Dubai time Thursday.\\n\\nKindly provide an all-in price or a breakdown, the currency, the validity, and the transit time.\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 644,
+    "outputTokens": 152
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:40.966Z"
+}

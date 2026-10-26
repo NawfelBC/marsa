@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "0016ed713a2e0a22cc215c7ad931db36790d7577c0bb41c93e488394dcc9a3ff",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"chaseNumber\":2,\"recipient\":{\"contactName\":\"Mr. Faris\",\"language\":\"en\",\"name\":\"Gulf Steel Works LLC\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"sails from Jebel Ali on Friday 30 October\",\"keyRefs\":[\"container MSKU4821930\"],\"missingDocs\":[\"certificate of origin\"],\"reason\":\"for t",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Dear Mr. Faris, As previously requested, we still need the certificate of origin for shipment KCS-10342 (container MSKU4821930) that sails from Jebel Ali on Friday 30 October. This document is required for the consignee in India. Please send it as soon as possible.",
+      "tone": "firm",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Dear Mr. Faris, As previously requested, we still need the certificate of origin for shipment KCS-10342 (container MSKU4821930) that sails from Jebel Ali on Friday 30 October. This document is required for the consignee in India. Please send it as soon as possible.\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 823,
+    "outputTokens": 102
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:58.245Z"
+}

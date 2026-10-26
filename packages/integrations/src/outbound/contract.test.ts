@@ -13,7 +13,7 @@ afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
 const email: OutboundEmail = {
-  fromAddress: 'quotes@khaleejcargo.ae',
+  fromAddress: 'quotes@kanzaracargo.ae',
   to: [{ email: 'hassan@almajidtrading.ae', name: 'Hassan Al Majid' }],
   cc: [],
   subject: 'Your quote Q-1194',
@@ -26,7 +26,7 @@ const email: OutboundEmail = {
 
 const graph = () =>
   new GraphEmailAdapter({
-    mailbox: 'quotes@khaleejcargo.ae',
+    mailbox: 'quotes@kanzaracargo.ae',
     getAccessToken: async () => 'tok',
     traceId: '01JBX4T7QK2Z9P8M7N6V5C4D3E',
   });
@@ -52,7 +52,7 @@ describe('Microsoft Graph email', () => {
     );
     const r = await graph().send(email, 'appr-1:0');
     expect(r).toEqual({ ok: true, value: { externalId: 'graph:appr-1:0', messageId: null } });
-    expect(seen!.url).toContain('/users/quotes%40khaleejcargo.ae/sendMail');
+    expect(seen!.url).toContain('/users/quotes%40kanzaracargo.ae/sendMail');
     expect(seen!.auth).toBe('Bearer tok');
     expect(seen!.trace).toBe('01JBX4T7QK2Z9P8M7N6V5C4D3E');
     const message = seen!.body.message as Record<string, unknown>;
@@ -73,8 +73,8 @@ describe('Microsoft Graph email', () => {
         return new HttpResponse(null, { status: 202 });
       }),
     );
-    await graph().send({ ...email, fromAddress: 'ops@khaleejcargo.ae' }, 'k');
-    expect(url).toContain('/users/ops%40khaleejcargo.ae/sendMail');
+    await graph().send({ ...email, fromAddress: 'ops@kanzaracargo.ae' }, 'k');
+    expect(url).toContain('/users/ops%40kanzaracargo.ae/sendMail');
   });
 
   it('on a retry, a message already in Sent Items is not sent again', async () => {

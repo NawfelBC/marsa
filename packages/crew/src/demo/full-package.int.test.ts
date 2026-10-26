@@ -68,7 +68,7 @@ const deps = (): DemoDeps => ({
 });
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services', isDemo: true });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services', isDemo: true });
   scope = forTenant(db, systemContext(t.id, newTraceId()));
   const orgs = await rawDb(db)
     .insert(schema.organizations)

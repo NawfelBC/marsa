@@ -37,7 +37,7 @@ if (providerArg !== undefined && providerArg !== 'gemini' && providerArg !== 'fa
 
 const db = connect(env.DATABASE_URL, { max: 2, applicationName: 'marsa-ai-smoke' });
 try {
-  const slug = arg('tenant') ?? 'khaleej-cargo';
+  const slug = arg('tenant') ?? 'kanzara-cargo';
   const tenantId = await opsRepo.tenantIdBySlug(asSystem(db), slug);
   if (!tenantId) throw new Error(`No tenant "${slug}" (run pnpm db:seed)`);
   const runtime = createAiRuntime({

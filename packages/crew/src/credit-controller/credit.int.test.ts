@@ -175,7 +175,7 @@ async function earlierReminder(customerId: string, invoiceIds: string[], step: 1
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'credit_controller'));
   const finance = await createTestUser(db, t.id, {
     role: 'staff',
@@ -190,7 +190,7 @@ beforeAll(async () => {
   connectionId = conn!.id;
   await rawDb(db)
     .insert(schema.mailboxes)
-    .values({ tenantId: t.id, connectionId, address: 'accounts@khaleej.example', purpose: 'accounts' });
+    .values({ tenantId: t.id, connectionId, address: 'accounts@kanzara.example', purpose: 'accounts' });
 });
 
 describe('the Credit Controller (02 §3.11)', () => {

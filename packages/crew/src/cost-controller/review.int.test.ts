@@ -122,7 +122,7 @@ async function customerInvoice(
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'cost_controller'));
   const [noor, gulf] = await rawDb(db)
     .insert(schema.organizations)

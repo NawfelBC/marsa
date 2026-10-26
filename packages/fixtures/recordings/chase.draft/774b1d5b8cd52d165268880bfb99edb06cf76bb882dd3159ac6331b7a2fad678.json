@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "774b1d5b8cd52d165268880bfb99edb06cf76bb882dd3159ac6331b7a2fad678",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Sao Paulo Meat Packers\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+5}}\",\"keyRefs\":[\"B/L ONEU5578324\"],\"missingDocs\":[\"commercial invoice\"],\"reason\":\"to clear customs\",\"ref\":\"KCS-1",
+  "response": {
+    "data": {
+      "subject": "KCS-10240: commercial invoice needed",
+      "body": "Dear Sao Paulo Meat Packers,\n\nWe hope this message finds you well. For shipment KCS-10240 (B/L ONEU5578324), which arrives in Jebel Ali on Sunday 1 November, we are still missing the commercial invoice to clear customs.\n\nCould you please send this document to us? Thank you for your assistance.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10240: commercial invoice needed\",\n  \"body\": \"Dear Sao Paulo Meat Packers,\\n\\nWe hope this message finds you well. For shipment KCS-10240 (B/L ONEU5578324), which arrives in Jebel Ali on Sunday 1 November, we are still missing the commercial invoice to clear customs.\\n\\nCould you please send this document to us? Thank you for your assistance.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 937,
+    "outputTokens": 134
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:16.422Z",
+  "latencyMs": 1144,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "Sao Paulo Meat Packers",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+5}}",
+        "keyRefs": ["B/L ONEU5578324"],
+        "missingDocs": ["commercial invoice"],
+        "reason": "to clear customs",
+        "ref": "KCS-10240",
+        "route": "Karachi → Jebel Ali"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

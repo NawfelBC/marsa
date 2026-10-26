@@ -174,7 +174,7 @@ async function confirm(tenderId: string) {
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'tender_analyst'));
   manager = (await createTestUser(db, t.id, { role: 'manager', name: 'Faisal Rahman' })).id;
   rules = { ...DEFAULT_RULES, escalation: { salesUserId: manager } };

@@ -1,0 +1,462 @@
+{
+  "promptKey": "document.extract.bill_of_lading",
+  "promptVersion": 1,
+  "key": "c1006c1e8c9636034d64a7b60d996a7daaf0743e3ba0c9087f08a2f4238587c4",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"emailContext\":null,\"expectedRefs\":[],\"pageRange\":[1,1]}",
+  "response": {
+    "data": {
+      "blNumber": {
+        "value": "MEDU7676301",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MEDU7676301",
+          "page": 1
+        }
+      },
+      "blKind": {
+        "value": "house",
+        "confidence": 0.95,
+        "source": {
+          "quote": "House bill issued by Kanzara Cargo Services LLC as agent",
+          "page": 1
+        }
+      },
+      "isDraft": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "BILL OF LADING — DRAFT",
+          "page": 1
+        }
+      },
+      "carrier": {
+        "value": "MSC Mediterranean Shipping Company",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC Mediterranean Shipping Company",
+          "page": 1
+        }
+      },
+      "shipper": {
+        "name": {
+          "value": "Gulf Steel Works LLC",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Gulf Steel Works LLC",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Plot S30219, JAFZA South, Dubai\nAE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Plot S30219, JAFZA South, Dubai\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "consignee": {
+        "name": {
+          "value": "Al Noor Trading Co.",
+          "confidence": 0.99,
+          "source": {
+            "quote": "Al Noor Trading Co.",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": "Industrial Area 2, Sharjah\nAE",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Industrial Area 2, Sharjah\nAE",
+            "page": 1
+          }
+        },
+        "country": {
+          "value": "AE",
+          "confidence": 0.99,
+          "source": {
+            "quote": "AE",
+            "page": 1
+          }
+        }
+      },
+      "notifyParty": {
+        "name": {
+          "value": "Same as consignee",
+          "confidence": 0.95,
+          "source": {
+            "quote": "Same as consignee",
+            "page": 1
+          }
+        },
+        "address": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        },
+        "country": {
+          "value": null,
+          "confidence": 1,
+          "source": {
+            "quote": null,
+            "page": null
+          }
+        }
+      },
+      "vessel": {
+        "value": "MSC ARINA",
+        "confidence": 0.99,
+        "source": {
+          "quote": "MSC ARINA",
+          "page": 1
+        }
+      },
+      "voyage": {
+        "value": "477W",
+        "confidence": 0.99,
+        "source": {
+          "quote": "477W",
+          "page": 1
+        }
+      },
+      "portOfLoading": {
+        "value": "Hamburg, Germany",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Hamburg, Germany",
+          "page": 1
+        }
+      },
+      "portOfDischarge": {
+        "value": "Mundra, India",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Mundra, India",
+          "page": 1
+        }
+      },
+      "placeOfReceipt": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "placeOfDelivery": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [
+        {
+          "number": {
+            "value": "MSKU3804116",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU3804116",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "8618375",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8618375",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 282,
+            "confidence": 0.99,
+            "source": {
+              "quote": "282",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18426.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "18.426,200 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 47.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "47.200 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "MSKU3437875",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU3437875",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "9051950",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9051950",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40GP",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40GP",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 282,
+            "confidence": 0.99,
+            "source": {
+              "quote": "282",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18426.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "18.426,200 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 42.1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "42.100 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "MSKU3894188",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU3894188",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "8978896",
+            "confidence": 0.99,
+            "source": {
+              "quote": "8978896",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 282,
+            "confidence": 0.99,
+            "source": {
+              "quote": "282",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18426.2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "18.426,200 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 63.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "63.300 CBM",
+              "page": 1
+            }
+          }
+        },
+        {
+          "number": {
+            "value": "MSKU9863800",
+            "confidence": 0.99,
+            "source": {
+              "quote": "MSKU9863800",
+              "page": 1
+            }
+          },
+          "seal": {
+            "value": "9269951",
+            "confidence": 0.99,
+            "source": {
+              "quote": "9269951",
+              "page": 1
+            }
+          },
+          "type": {
+            "value": "40HC",
+            "confidence": 0.99,
+            "source": {
+              "quote": "40HC",
+              "page": 1
+            }
+          },
+          "packages": {
+            "value": 285,
+            "confidence": 0.99,
+            "source": {
+              "quote": "285",
+              "page": 1
+            }
+          },
+          "grossWeightKg": {
+            "value": 18426,
+            "confidence": 0.99,
+            "source": {
+              "quote": "18.426,000 kg",
+              "page": 1
+            }
+          },
+          "volumeCbm": {
+            "value": 40.3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "40.300 CBM",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "packagesTotal": {
+        "value": 1131,
+        "confidence": 0.99,
+        "source": {
+          "quote": "1131",
+          "page": 1
+        }
+      },
+      "packageType": {
+        "value": "CARTONS",
+        "confidence": 0.98,
+        "source": {
+          "quote": "1131 CARTONS WOODEN DINING TABLES",
+          "page": 1
+        }
+      },
+      "grossWeightKgTotal": {
+        "value": 73704.6,
+        "confidence": 0.99,
+        "source": {
+          "quote": "73.704,600 kg",
+          "page": 1
+        }
+      },
+      "volumeCbmTotal": {
+        "value": 192.9,
+        "confidence": 0.99,
+        "source": {
+          "quote": "192.900 CBM",
+          "page": 1
+        }
+      },
+      "goodsDescription": {
+        "value": "1131 CARTONS WOODEN DINING TABLES\nHS CODE: 9403.60",
+        "confidence": 0.99,
+        "source": {
+          "quote": "1131 CARTONS WOODEN DINING TABLES\nHS CODE: 9403.60",
+          "page": 1
+        }
+      },
+      "hsCodes": [
+        {
+          "value": "9403.60",
+          "confidence": 0.99,
+          "source": {
+            "quote": "HS CODE: 9403.60",
+            "page": 1
+          }
+        }
+      ],
+      "freightTerms": {
+        "value": "collect",
+        "confidence": 0.99,
+        "source": {
+          "quote": "FREIGHT COLLECT",
+          "page": 1
+        }
+      },
+      "issueDate": {
+        "value": "2026-10-11",
+        "confidence": 0.95,
+        "source": {
+          "quote": "Dubai, 11/10/2026",
+          "page": 1
+        }
+      },
+      "onBoardDate": {
+        "value": "2026-10-11",
+        "confidence": 0.95,
+        "source": {
+          "quote": "11/10/2026",
+          "page": 1
+        }
+      },
+      "numberOfOriginals": {
+        "value": 0,
+        "confidence": 0.99,
+        "source": {
+          "quote": "ZERO (0) — SEA WAYBILL",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"MEDU7676301\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MEDU7676301\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"house\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"House bill issued by Kanzara Cargo Services LLC as agent\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING \\u2014 DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"MSC Mediterranean Shipping Company\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC Mediterranean Shipping Company\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Al Noor Trading Co.\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Al Noor Trading Co.\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Industrial Area 2, Sharjah\\nAE\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Industrial Area 2, Sharjah\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Same as consignee\",\n      \"confidence\": 0.95,\n      \"source\": {\n        \"quote\": \"Same as consignee\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    },\n    \"country\": {\n      \"value\": null,\n      \"confidence\": 1.0,\n      \"source\": {\n        \"quote\": null,\n        \"page\": null\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"MSC ARINA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"MSC ARINA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"477W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"477W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Hamburg, Germany\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hamburg, Germany\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Mundra, India\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Mundra, India\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"number\": {\n        \"value\": \"MSKU3804116\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU3804116\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"8618375\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8618375\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 282,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"282\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18426.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"18.426,200 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 47.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"47.200 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"MSKU3437875\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU3437875\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"9051950\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9051950\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40GP\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40GP\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 282,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"282\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18426.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"18.426,200 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 42.1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"42.100 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"MSKU3894188\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU3894188\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"8978896\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"8978896\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 282,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"282\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18426.2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"18.426,200 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 63.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"63.300 CBM\",\n          \"page\": 1\n        }\n      }\n    },\n    {\n      \"number\": {\n        \"value\": \"MSKU9863800\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"MSKU9863800\",\n          \"page\": 1\n        }\n      },\n      \"seal\": {\n        \"value\": \"9269951\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"9269951\",\n          \"page\": 1\n        }\n      },\n      \"type\": {\n        \"value\": \"40HC\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40HC\",\n          \"page\": 1\n        }\n      },\n      \"packages\": {\n        \"value\": 285,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"285\",\n          \"page\": 1\n        }\n      },\n      \"grossWeightKg\": {\n        \"value\": 18426,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"18.426,000 kg\",\n          \"page\": 1\n        }\n      },\n      \"volumeCbm\": {\n        \"value\": 40.3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"40.300 CBM\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"packagesTotal\": {\n    \"value\": 1131,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1131\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"CARTONS\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"1131 CARTONS WOODEN DINING TABLES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 73704.6,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"73.704,600 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 192.9,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"192.900 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"1131 CARTONS WOODEN DINING TABLES\\nHS CODE: 9403.60\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"1131 CARTONS WOODEN DINING TABLES\\nHS CODE: 9403.60\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"9403.60\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"HS CODE: 9403.60\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"collect\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT COLLECT\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-11\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"Dubai, 11/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-10-11\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"11/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 0,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"ZERO (0) \\u2014 SEA WAYBILL\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1571,
+    "outputTokens": 3401,
+    "thinkingTokens": 1423,
+    "cachedTokens": 1219
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T15:56:21.152Z"
+}

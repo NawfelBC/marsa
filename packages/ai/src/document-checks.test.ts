@@ -99,7 +99,7 @@ describe('checkCorrectionDraft (number guard)', () => {
         message: 'Digits swapped on B/L',
       },
     ],
-    signature: 'Khaleej Cargo Services',
+    signature: 'Kanzara Cargo Services',
   };
 
   it('accepts numbers from the input', () =>

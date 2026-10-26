@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "3d85c179253d16b8befd1777759da218bf47f4dbd3b8829d5bafd061fb5b424e",
+  "inputPreview": "{\"cargo\":\"1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov\",\"deadline\":\"14:00 Dubai time today\",\"lane\":{\"destination\":\"Nairobi\",\"origin\":\"Mombasa\",\"scope\":\"port to door\"},\"partner\":{\"contactName\":\"Mr. Otieno\",\"language\":\"en\",\"name\":\"Savanna Freight Kenya\"},\"requestRef\":\"[RR-1042]\",\"service\":\"c",
+  "response": {
+    "data": {
+      "subject": "[RR-1042] Rate request: Mombasa to Nairobi port to door",
+      "body": "Dear Mr. Otieno,\n\nCould you please provide your rate for the following lane and scope: Mombasa to Nairobi, port to door.\n\nCargo details: 1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov.\nService needed: customs clearance and door delivery.\n\nPlease reply by 14:00 Dubai time today.\n\nKindly provide an all-in price or breakdown, the currency, validity, and transit time.\n\nReema Haddad\nProcurement, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1042] Rate request: Mombasa to Nairobi port to door\",\n  \"body\": \"Dear Mr. Otieno,\\n\\nCould you please provide your rate for the following lane and scope: Mombasa to Nairobi, port to door.\\n\\nCargo details: 1 × 40HC, foodstuff, 18,000 kg, arriving Mombasa 9 Nov.\\nService needed: customs clearance and door delivery.\\n\\nPlease reply by 14:00 Dubai time today.\\n\\nKindly provide an all-in price or breakdown, the currency, validity, and transit time.\\n\\nReema Haddad\\nProcurement, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 659,
+    "outputTokens": 165
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:14:33.627Z"
+}

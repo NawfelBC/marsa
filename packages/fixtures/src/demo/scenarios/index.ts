@@ -150,7 +150,7 @@ export const DEMO_SCENARIOS: DemoScenario[] = [
       fromName: 'Rift Valley Forwarders',
       subject: 'RE: [RR-1001] Rate request: 1 × 40HC Jebel Ali to Nairobi, door delivery',
       bodyText:
-        'Dear Khaleej Cargo team,\n\nThank you for the request. Please find our door-to-door rate attached: USD 2,760 all-in, 23 days transit.\n\nKind regards,\nPeter Mwangi\nRift Valley Forwarders',
+        'Dear Kanzara Cargo team,\n\nThank you for the request. Please find our door-to-door rate attached: USD 2,760 all-in, 23 days transit.\n\nKind regards,\nPeter Mwangi\nRift Valley Forwarders',
       attachments: [
         {
           file: 'scenarios/rift-valley-rate.pdf',

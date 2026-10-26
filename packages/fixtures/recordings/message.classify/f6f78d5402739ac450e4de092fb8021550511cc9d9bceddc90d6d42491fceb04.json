@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "f6f78d5402739ac450e4de092fb8021550511cc9d9bceddc90d6d42491fceb04",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Dear colleagues, the office internet will be down on Saturday from 8 to 10 am for router maintenance. Please save your work before leaving on Friday.\",\"channel\":\"email\",\"from\":{\"address\":\"it@kanzaracargo.ae\",\"name\":\"Kanzara Cargo IT\"},\"mailboxPurpose\":\"general\",\"regexRe",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Internal notice about office internet downtime on Saturday from 8 to 10 am for router maintenance.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Internal notice about office internet downtime on Saturday from 8 to 10 am for router maintenance.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 997,
+    "outputTokens": 83
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:08:15.774Z"
+}

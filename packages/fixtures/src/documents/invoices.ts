@@ -49,7 +49,7 @@ export interface SupplierInvoiceDoc {
 }
 
 export const BILL_TO = {
-  name: 'Khaleej Cargo Services LLC',
+  name: 'Kanzara Cargo Services LLC',
   address: 'Office 1204, Al Quoz Business Centre, Dubai',
   trn: '100398765400003',
 };

@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "38d3d289b5079c9a3d10dfb682eb1259d4da37d3dd8b33a326cea88bd26d51e0",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Kevin\",\"name\":\"Zenith Electronics\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"ready date\",\"why\":\"rates depend on the shipping date\"}],\"originalMessageExcerpt\":\"Please quote air freight Shenzhen to Dubai, 8 pallets.\",\"originalSubject\":\"Import from Shenzhen",
+  "response": {
+    "data": {
+      "subject": "Re: Import from Shenzhen",
+      "body": "Dear Kevin,\n\nThank you for your request. We understand you would like a quote for air freight from Shenzhen to Dubai for 8 pallets weighing 1.2 t.\n\nCould you please provide the ready date?\n\nWe will send the price as soon as we receive these details.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Import from Shenzhen\",\n  \"body\": \"Dear Kevin,\\n\\nThank you for your request. We understand you would like a quote for air freight from Shenzhen to Dubai for 8 pallets weighing 1.2 t.\\n\\nCould you please provide the ready date?\\n\\nWe will send the price as soon as we receive these details.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 654,
+    "outputTokens": 108
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:23.345Z"
+}

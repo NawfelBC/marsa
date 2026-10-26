@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "c0a4f57d692fbc17397df3a0bdc2cee34d8b8f566b05f466a497974bac7e9c48",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"Noura Al Ali\",\"language\":\"en\",\"name\":\"Oryx Industrial Equipment\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"sails from Jebel Ali on {{day+5}}\",\"keyRefs\":[\"container MAEU6924478\",\"container MAEU9834995\",\"B/L MAEU9284998\"],\"missingDocs\":[\"",
+  "response": {
+    "data": {
+      "subject": "KCS-10307: shipper's B/L instructions needed",
+      "body": "Dear Noura Al Ali,\n\nWe hope this email finds you well.\n\nRegarding shipment KCS-10307 (route Jebel Ali → Nhava Sheva, container MAEU6924478, container MAEU9834995, B/L MAEU9284998) which sails from Jebel Ali on Sunday 1 November, we are still missing the shipper's B/L instructions.\n\nCould you please send these documents at your earliest convenience?\n\nThank you for your help.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10307: shipper's B/L instructions needed\",\n  \"body\": \"Dear Noura Al Ali,\\n\\nWe hope this email finds you well.\\n\\nRegarding shipment KCS-10307 (route Jebel Ali → Nhava Sheva, container MAEU6924478, container MAEU9834995, B/L MAEU9284998) which sails from Jebel Ali on Sunday 1 November, we are still missing the shipper's B/L instructions.\\n\\nCould you please send these documents at your earliest convenience?\\n\\nThank you for your help.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 974,
+    "outputTokens": 181
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:42.920Z",
+  "latencyMs": 1629,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": "Noura Al Ali",
+      "language": "en",
+      "name": "Oryx Industrial Equipment",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "sails from Jebel Ali on {{day+5}}",
+        "keyRefs": ["container MAEU6924478", "container MAEU9834995", "B/L MAEU9284998"],
+        "missingDocs": ["shipper's B/L instructions"],
+        "reason": null,
+        "ref": "KCS-10307",
+        "route": "Jebel Ali → Nhava Sheva"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

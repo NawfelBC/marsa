@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "f82476b02fc7eec1e3037561efe096bafcbf63083a82b91c9af7f343346d9546",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"p1\",\"sourceTitle\":\"Batha border crossing checklist\",\"text\":\"Batha border crossing checklist Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Road shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaifat on the",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "I could not find information on how to renew a residence visa in the company's documents. Faisal Rahman usually knows.",
+      "citations": [],
+      "followUpQuestion": null
+    },
+    "rawText": "{\n  \"grounded\": false,\n  \"answer\": \"I could not find information on how to renew a residence visa in the company's documents. Faisal Rahman usually knows.\",\n  \"citations\": [],\n  \"followUpQuestion\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1195,
+    "outputTokens": 55,
+    "thinkingTokens": 366
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:45:48.497Z"
+}

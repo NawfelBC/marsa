@@ -290,7 +290,7 @@ export default function KitPage() {
 
         <Section id="type" title="Typography">
           <Stack gap={10}>
-            <Eyebrow>Tuesday, 27 October · Khaleej Cargo Services</Eyebrow>
+            <Eyebrow>Tuesday, 27 October · Kanzara Cargo Services</Eyebrow>
             <H1>Good morning, Faisal</H1>
             <H2>Waiting for your decision</H2>
             <H3>Crew output today</H3>
@@ -717,7 +717,7 @@ export default function KitPage() {
               <MobileShell>
                 <MobileTopBar
                   title="Mission Control"
-                  subtitle="Khaleej Cargo Services"
+                  subtitle="Kanzara Cargo Services"
                   actions={
                     <>
                       <MobileIconButton label="Search" icon={<Icon icon={Search} />} />

@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "b5fe8e063936f4c36fd698056ab56fd81e8ed185e877aea570bd390f35917af7",
+  "inputPreview": "{\"channel\":\"whatsapp\",\"customer\":{\"contactName\":\"Aisha\",\"language\":\"en\",\"name\":\"Pearl Home Furnishings\"},\"followupNumber\":1,\"history\":{\"lastShipment\":\"37 days ago\",\"usualLane\":null,\"usually\":\"2 containers / month\"},\"kind\":\"dormant_checkin\",\"quote\":null,\"signature\":\"Reema Haddad\\nKanzara Cargo Servic",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "Hi Aisha, it has been a while since your last shipment 37 days ago. Is there anything coming up we can help with? Best regards, Reema Haddad Kanzara Cargo Services",
+      "notes": "Usual lane is missing from the input data."
+    },
+    "rawText": "{\n  \"subject\": null,\n  \"body\": \"Hi Aisha, it has been a while since your last shipment 37 days ago. Is there anything coming up we can help with? Best regards, Reema Haddad Kanzara Cargo Services\",\n  \"notes\": \"Usual lane is missing from the input data.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 788,
+    "outputTokens": 73
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:37.550Z"
+}

@@ -15,7 +15,7 @@ describe('follow-up drafts', () => {
       sent: 'on Saturday',
     },
     history: null,
-    signature: 'Reema\nKhaleej Cargo Services',
+    signature: 'Reema\nKanzara Cargo Services',
   };
   it('names the quote and uses only the numbers given', () => {
     const ok = checkFollowupDraft(

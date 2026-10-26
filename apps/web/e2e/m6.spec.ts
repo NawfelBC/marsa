@@ -35,7 +35,7 @@ const kcs = () =>
       // The pending one: October's decided history holds other mismatch approvals.
       .where(
         and(
-          eq(schema.tenants.slug, 'khaleej-cargo'),
+          eq(schema.tenants.slug, 'kanzara-cargo'),
           eq(schema.approvals.kind, 'resolve_mismatch'),
           eq(schema.approvals.status, 'pending'),
         ),

@@ -1,0 +1,20 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "57e077017c7373e18e85429793290f7ef78eeaa9d0734cc67be94dab035b860a",
+  "inputPreview": "{\"contact\":{\"name\":\"Zainab Qureshi\"},\"customer\":{\"name\":\"Delta Home Appliances\"},\"invoices\":[{\"balance\":\"AED 18,640.00\",\"currency\":\"AED\",\"daysOverdue\":38,\"dueDate\":\"19 September 2026\",\"issueDate\":\"5 August 2026\",\"number\":\"KCS-INV-26033\"}],\"language\":\"en\",\"level\":3,\"staffSignature\":\"Reema Haddad\\nFin",
+  "response": {
+    "data": {
+      "subject": "Delta Home Appliances - overdue invoices",
+      "body": "Dear Zainab Qureshi,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached.\n\nInvoice: KCS-INV-26033, Due Date: 19 September 2026, Days Overdue: 38, Balance: AED 18,640.00\nTotal Overdue: AED 18,640.00\n\nKindly ask for payment or a call.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Delta Home Appliances - overdue invoices\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached.\\n\\nInvoice: KCS-INV-26033, Due Date: 19 September 2026, Days Overdue: 38, Balance: AED 18,640.00\\nTotal Overdue: AED 18,640.00\\n\\nKindly ask for payment or a call.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 801,
+    "outputTokens": 160
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T03:35:30.124Z"
+}

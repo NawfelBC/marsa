@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "9d4abf5f6398692a8c7b9f3f6db278e39d017c1a345eaed31cfb13d95b215078",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-batha#0\",\"sourceTitle\":\"Batha border crossing checklist\",\"text\":\"Batha border crossing checklist Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Road shipments from the UAE into Saudi Arabia cross at Batha (Al Ghuwaif",
+  "response": {
+    "data": {
+      "grounded": false,
+      "answer": "لم أتمكن من العثور على تكلفة التأمين البحري في مستندات الشركة. عادةً ما يكون لدى فيصل رحمن (Faisal Rahman) علم بذلك.",
+      "citations": [],
+      "followUpQuestion": null
+    },
+    "rawText": "{\n  \"grounded\": false,\n  \"answer\": \"لم أتمكن من العثور على تكلفة التأمين البحري في مستندات الشركة. عادةً ما يكون لدى فيصل رحمن (Faisal Rahman) علم بذلك.\",\n  \"citations\": [],\n  \"followUpQuestion\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1076,
+    "outputTokens": 69,
+    "thinkingTokens": 490
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:41:13.723Z"
+}

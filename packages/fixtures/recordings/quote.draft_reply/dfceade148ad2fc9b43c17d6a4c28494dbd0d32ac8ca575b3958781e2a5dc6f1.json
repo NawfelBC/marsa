@@ -1,0 +1,23 @@
+{
+  "promptKey": "quote.draft_reply",
+  "promptVersion": 1,
+  "key": "dfceade148ad2fc9b43c17d6a4c28494dbd0d32ac8ca575b3958781e2a5dc6f1",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and final dimensions\"],\"channel\":\"whatsapp\",\"customer\":{\"contactName\":\"الأستاذ خالد\",\"name\":\"Khalid Trading\"},\"language\":\"ar\",\"missingInfo\":[],\"options\":[{\"keyExclusions\":[],\"keyInclusions\":[],\"label\":\"Option A · via Batha border, 3 days\",\"routing\":\"via Batha ",
+  "response": {
+    "data": {
+      "subject": null,
+      "body": "عزيزي الأستاذ خالد، شكراً لتواصلكم معنا بخصوص طلب شاحنة جبل علي ← الرياض، 12 طبلية، 7,200 كغ. خيار الشحن المتاح: Option A · via Batha border, 3 days، المسار: via Batha border، مدة العبور: 3 days، السعر: AED 5,880. الأسعار صالحة حتى Tue 3 Nov. الشروط: Rates subject to space and final dimensions. يرجى تأكيد الخيار المناسب لكم للمتابعة.",
+      "language": "ar",
+      "usedOptionLabels": ["Option A · via Batha border, 3 days"],
+      "notes": null
+    },
+    "rawText": "{\"subject\": null, \"body\": \"عزيزي الأستاذ خالد، شكراً لتواصلكم معنا بخصوص طلب شاحنة جبل علي ← الرياض، 12 طبلية، 7,200 كغ. خيار الشحن المتاح: Option A · via Batha border, 3 days، المسار: via Batha border، مدة العبور: 3 days، السعر: AED 5,880. الأسعار صالحة حتى Tue 3 Nov. الشروط: Rates subject to space and final dimensions. يرجى تأكيد الخيار المناسب لكم للمتابعة.\", \"language\": \"ar\", \"usedOptionLabels\": [\"Option A · via Batha border, 3 days\"], \"notes\": null}"
+  },
+  "usage": {
+    "inputTokens": 901,
+    "outputTokens": 163,
+    "thinkingTokens": 3390
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T22:40:06.411Z"
+}

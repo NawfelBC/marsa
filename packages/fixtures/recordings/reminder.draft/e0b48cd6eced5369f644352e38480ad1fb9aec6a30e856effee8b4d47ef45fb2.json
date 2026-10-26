@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "e0b48cd6eced5369f644352e38480ad1fb9aec6a30e856effee8b4d47ef45fb2",
+  "inputPreview": "{\"contact\":{\"name\":\"Mohammed Farouk\"},\"customer\":{\"name\":\"Marina Foodstuff Trading\"},\"invoices\":[{\"balance\":\"AED 4,790.00\",\"currency\":\"AED\",\"daysOverdue\":51,\"dueDate\":\"{{day-49}}\",\"issueDate\":\"{{day-79}}\",\"number\":\"KCS-INV-26165\"},{\"balance\":\"AED 45,870.00\",\"currency\":\"AED\",\"daysOverdue\":2,\"dueDate\"",
+  "response": {
+    "data": {
+      "subject": "Marina Foodstuff Trading - Overdue Invoices",
+      "body": "Dear Mohammed Farouk, this is the final reminder before the matter goes to the account manager. Please arrange payment or a call. The statement of account is attached. Invoices: KCS-INV-26165, due 8 September 2026, 51 days overdue, balance AED 4,790.00; KCS-INV-26350, due 27 October 2026, 2 days overdue, balance AED 45,870.00. Total overdue: AED 50,660.00. Reema Haddad, Finance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Marina Foodstuff Trading - Overdue Invoices\",\n  \"body\": \"Dear Mohammed Farouk, this is the final reminder before the matter goes to the account manager. Please arrange payment or a call. The statement of account is attached. Invoices: KCS-INV-26165, due 8 September 2026, 51 days overdue, balance AED 4,790.00; KCS-INV-26350, due 27 October 2026, 2 days overdue, balance AED 45,870.00. Total overdue: AED 50,660.00. Reema Haddad, Finance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 888,
+    "outputTokens": 174
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:45.863Z",
+  "latencyMs": 1258,
+  "input": {
+    "contact": {
+      "name": "Mohammed Farouk"
+    },
+    "customer": {
+      "name": "Marina Foodstuff Trading"
+    },
+    "invoices": [
+      {
+        "balance": "AED 4,790.00",
+        "currency": "AED",
+        "daysOverdue": 51,
+        "dueDate": "{{day-49}}",
+        "issueDate": "{{day-79}}",
+        "number": "KCS-INV-26165"
+      },
+      {
+        "balance": "AED 45,870.00",
+        "currency": "AED",
+        "daysOverdue": 2,
+        "dueDate": "{{day+0}}",
+        "issueDate": "{{day-30}}",
+        "number": "KCS-INV-26350"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 50,660.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -522,7 +522,7 @@ Format: date · decision · reason · how to reverse.
   - **Insert into reply:** marks the approval "copied" through `approveApproval(asCopy)`, which runs the same role, limit and check rules as approving. Nothing is sent by Marsa.
   - **Escalate:** sets `assigned_user_id` with a note, is audited as `approval.escalated`, and notifies the chosen manager or owner through `internalNotify` (in-app and email).
   - **Process now:** queues `mail.sync` for the company's own mailboxes. The adapters have no fetch-by-id, and a company's request no longer fans out to every company.
-  - **Demo data:** seeded emails now carry Internet message ids (`<demo-N@mail.khaleejcargo.ae>`) so the pane can find them. Q-1194's request is 41 s before its draft, matching the median time to draft, and the quote has its ready date (Thu 29 Oct).
+  - **Demo data:** seeded emails now carry Internet message ids (`<demo-N@mail.kanzaracargo.ae>`) so the pane can find them. Q-1194's request is 41 s before its draft, matching the median time to draft, and the quote has its ready date (Thu 29 Oct).
   - **Icons:** PNG icons for the add-in (and the PWA) are rendered from the logo mark by `pnpm --filter @marsa/web icons` into `apps/web/public/icons/`.
 - **B82 (2026-10-26, M12 landing page).**
   - **Layout:** one responsive page built from the desktop mockup's markup, with the mockup's `l-*` classes moved to `marsa-app.css` on kit tokens. Below 768 px it follows `landing-mobile`: smaller type, stacked hero buttons, and a `<details>` menu that works without JavaScript.
@@ -750,3 +750,8 @@ Format: date · decision · reason · how to reverse.
     - Bulk job retry, which already needs the count typed.
     - "Mark not needed", which already needs a typed reason.
   - Reverse: replace `ConfirmButton` with `Button type="submit"` at the call site.
+- **B92 (2026-10-27, demo company renamed).** The demo tenant "Khaleej Cargo Services" shared its name with a real company, so it is now **Kanzara Cargo Services** (slug `kanzara-cargo`, domain `kanzaracargo.ae`). "Kanzara" is an invented word; no company of that name turned up. The ref prefix stays `KCS`, so every shipment, quote and invoice number is unchanged. The two names are the same length.
+  - The name is in prompt inputs and in some generated PDFs, so recordings are keyed on it. The 44 PDFs that show the name were rendered again: house B/Ls, supplier invoices to the company, the two scenario PDFs and the four scanned OCR pages. The other PDFs keep their bytes, because Chromium output is not byte-stable and new bytes would change their recording keys.
+  - Every recording with the old name was re-keyed: its input and answer carry the new name, and its key is computed with the new PDF hashes and sizes. Nine stale recordings that no suite used were removed: eight of `quote.draft_question` v1 and one old B/L.
+  - The mockup PNGs in `design/png` still show the old name. They are reference images only; the HTML mockups use the new name.
+  - Reverse: rename back in `packages/fixtures/src/demo/identity.ts` and the text, then restore `packages/fixtures/recordings` and the PDFs from the commit before this one.

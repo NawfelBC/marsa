@@ -1,0 +1,25 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "6b7e96c3da968fc330c5064c67e8ebc331e2725386339d28ced114f6ae3903dd",
+  "inputPreview": "{\"attachments\":[],\"bodyText\":\"Hi all, reminder that our monthly team meeting is on Thursday at 4 pm in the meeting room. Please bring your open issues. Khalid\",\"channel\":\"email\",\"from\":{\"address\":\"khalid@kanzaracargo.ae\",\"name\":\"Khalid Al Suwaidi\"},\"mailboxPurpose\":\"general\",\"regexReferences\":[],\"su",
+  "response": {
+    "data": {
+      "classification": "internal",
+      "confidence": 1,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Reminder for the monthly team meeting on Thursday at 4 pm in the meeting room.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"internal\",\n  \"confidence\": 1,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Reminder for the monthly team meeting on Thursday at 4 pm in the meeting room.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 996,
+    "outputTokens": 80
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T15:08:11.816Z"
+}

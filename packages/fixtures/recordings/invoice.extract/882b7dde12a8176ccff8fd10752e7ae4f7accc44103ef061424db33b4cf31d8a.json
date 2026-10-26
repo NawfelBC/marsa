@@ -1,0 +1,292 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "882b7dde12a8176ccff8fd10752e7ae4f7accc44103ef061424db33b4cf31d8a",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Ningbo Ocean Link Co., Ltd.",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Ningbo Ocean Link Co., Ltd.",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "supplierAddress": {
+        "value": "66 Zhongshan West Road, Ningbo",
+        "confidence": 0.98,
+        "source": {
+          "quote": "66 Zhongshan West Road, Ningbo",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": false,
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "NI/2026/2165",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. NI/2026/2165",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-20",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 2026-10-20",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-20",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 2026-11-20",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "USD",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency USD",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Ocean freight Hamburg → Jebel Ali",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Ocean freight Hamburg → Jebel Ali",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 2,
+            "confidence": 0.99,
+            "source": {
+              "quote": "2",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 1850,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,850.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 3700,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3,700.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Origin handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Origin handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.99,
+            "source": {
+              "quote": "3",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 420,
+            "confidence": 0.99,
+            "source": {
+              "quote": "420.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1260,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,260.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Origin handling",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Origin handling",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 420,
+            "confidence": 0.99,
+            "source": {
+              "quote": "420.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 420,
+            "confidence": 0.99,
+            "source": {
+              "quote": "420.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vatAmount": {
+            "value": null,
+            "confidence": 1,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 5380,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 5,380.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": null,
+        "confidence": 1,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "total": {
+        "value": 5380,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL USD 5,380.00",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10351",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Your ref: KCS-10351",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Ningbo Ocean Link Co., Ltd.",
+          "page": 1
+        }
+      },
+      "notes": "Origin handling appears on two separate lines (quantity 3 and quantity 1)."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Ningbo Ocean Link Co., Ltd.\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Ningbo Ocean Link Co., Ltd.\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"66 Zhongshan West Road, Ningbo\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"66 Zhongshan West Road, Ningbo\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": false,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"NI/2026/2165\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. NI/2026/2165\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-20\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 2026-10-20\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-20\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 2026-11-20\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"USD\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency USD\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Ocean freight Hamburg → Jebel Ali\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Ocean freight Hamburg → Jebel Ali\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 2,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"2\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 1850,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,850.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 3700,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3,700.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Origin handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Origin handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"3\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 420,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"420.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1260,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,260.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Origin handling\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Origin handling\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 420,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"420.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 420,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"420.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vatAmount\": {\n        \"value\": null,\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 5380,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 5,380.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": null,\n    \"confidence\": 1.0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"total\": {\n    \"value\": 5380,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL USD 5,380.00\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10351\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10351\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Ningbo Ocean Link Co., Ltd.\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"Origin handling appears on two separate lines (quantity 3 and quantity 1).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 2016,
+    "thinkingTokens": 1295
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:06:23.290Z"
+}

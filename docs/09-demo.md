@@ -6,37 +6,37 @@ The finished product must be ready to show to Dubai freight forwarder owners in 
 
 The demo runs on the real product code with the **demo adapters** (`email/demo`, `whatsapp/simulator`, `accounting/export` shown as "Zoho Books", `tms/mock`) from `04-architecture.md` §8. Nothing in the demo tenant can ever send a real email or WhatsApp message: `approval.execute` for a tenant with `is_demo = true` must refuse any non-demo adapter (enforced and tested).
 
-## 1. The demo tenant: Khaleej Cargo Services
+## 1. The demo tenant: Kanzara Cargo Services
 
 ### 1.1 Identity
 
 | Field | Value |
 |---|---|
-| `tenants.name` | Khaleej Cargo Services |
-| `legal_name` | Khaleej Cargo Services LLC (fictional) |
-| `slug` | `khaleej-cargo` |
+| `tenants.name` | Kanzara Cargo Services |
+| `legal_name` | Kanzara Cargo Services LLC (fictional) |
+| `slug` | `kanzara-cargo` |
 | `country` / `timezone` / `currency` | `AE` / `Asia/Dubai` / `AED` |
 | `ref_prefix` | `KCS` |
 | `is_demo` | `true` |
 | `package` | `growth` (9 crew hired). The 4 Full-package crew are seeded with data but `enabled = false`, and appear as "Not hired" on the Crew page, as in the mockup. A demo control (§3.6) switches the tenant to `full` to demo Tender Analyst, Knowledge Officer, Cost Controller and Credit Controller. |
-| Mailboxes (demo email adapter, display as Microsoft 365) | `quotes@khaleejcargo.ae` (purpose `quotes`), `accounts@khaleejcargo.ae` (`accounts`), `ops@khaleejcargo.ae` (`operations`) |
+| Mailboxes (demo email adapter, display as Microsoft 365) | `quotes@kanzaracargo.ae` (purpose `quotes`), `accounts@kanzaracargo.ae` (`accounts`), `ops@kanzaracargo.ae` (`operations`) |
 | WhatsApp (simulator, display as WhatsApp Business) | `+971 4 ··· 2210` (store a full fictional number, display masked) |
 | Accounting connection | display "Zoho Books", `accounting/export` adapter in demo, status connected |
 | TMS | "CargoWise" shown as not connected ("needs the eAdaptor module"); `tms/mock` holds the shipment list |
 | Operator | Nawfel Bacha, "your Marsa operator", weekly quality review on Thursdays |
 
-The domain `khaleejcargo.ae` and all company names in the demo are fictional. Before going live with demos, Nawfel should check that no real company uses these exact names in the UAE and rename if needed (one config file: `packages/fixtures/src/demo/identity.ts`).
+The domain `kanzaracargo.ae` and all company names in the demo are fictional. The demo company was first called "Khaleej Cargo Services"; it was renamed because a real company uses that name (B92). Before going live with demos, Nawfel should check that no real company uses these exact names in the UAE. The names live in `packages/fixtures/src/demo/identity.ts`, but they are also in the prompt inputs, so a rename means regenerating the fixtures and re-keying the AI recordings (B92).
 
 ### 1.2 Users
 
 | Name | Email | Role | Department | Notes |
 |---|---|---|---|---|
-| Faisal Rahman | faisal@khaleejcargo.ae | `manager` | operations | Title "Operations Manager". Default demo login. Initials FR. Approver for below-minimum-margin quotes. |
-| Khalid Al Mansoori ("Mr. Khalid") | khalid@khaleejcargo.ae | `owner` | management | Receives the WhatsApp brief. Brief greets him as "Mr. Khalid". |
-| Reema Haddad | reema@khaleejcargo.ae | `manager` | finance | Approves invoice batches; second approver for margins. |
-| Sara Thomas | sara@khaleejcargo.ae | `staff` | sales | Pricing executive |
-| Imran Qureshi | imran@khaleejcargo.ae | `staff` | operations | Documentation |
-| Joseph D'Souza | joseph@khaleejcargo.ae | `staff` | finance | Accounts |
+| Faisal Rahman | faisal@kanzaracargo.ae | `manager` | operations | Title "Operations Manager". Default demo login. Initials FR. Approver for below-minimum-margin quotes. |
+| Khalid Al Mansoori ("Mr. Khalid") | khalid@kanzaracargo.ae | `owner` | management | Receives the WhatsApp brief. Brief greets him as "Mr. Khalid". |
+| Reema Haddad | reema@kanzaracargo.ae | `manager` | finance | Approves invoice batches; second approver for margins. |
+| Sara Thomas | sara@kanzaracargo.ae | `staff` | sales | Pricing executive |
+| Imran Qureshi | imran@kanzaracargo.ae | `staff` | operations | Documentation |
+| Joseph D'Souza | joseph@kanzaracargo.ae | `staff` | finance | Accounts |
 | Nawfel Bacha | (operator account) | `operator` | — | Sees `/ops` |
 
 Demo password for all demo users: set from env `DEMO_PASSWORD`, never hard-coded. The login page in the demo environment shows a "Sign in as Faisal (demo)" button when `APP_ENV=demo`.
@@ -65,7 +65,7 @@ These are the numbers on the designs. The seed must reproduce every one of them 
 
 | Item | Value |
 |---|---|
-| Greeting line | "Tuesday, 27 October · Khaleej Cargo Services", "Good morning, Faisal" |
+| Greeting line | "Tuesday, 27 October · Kanzara Cargo Services", "Good morning, Faisal" |
 | Tasks since 07:00 | 571, "+12% vs last Tuesday" (last Tuesday's snapshot: 510). Counts crew task audit rows since the tenant's `workdayStart` (07:00) — DECISIONS D11. |
 | Counting windows (D11) | Only the hero number counts from 07:00. "Quote requests today", "Checked today" and every Crew card "Today" figure count from 00:00 local, which is why the Crew card figures add up to more than 571 (overnight email linking, documents and WhatsApp chats). `seed:verify` checks each figure against its own window. |
 | Crew status chip | "All 8 crew members working". Definition (D12): hired crew (enabled, not `off`) with at least one task in the last 60 min. Chief of Staff (scheduled, last task 07:30) is hired but not "working" at 09:46, so 9 hired → 8 working. Mobile More screen also shows "8 working". |
@@ -130,7 +130,7 @@ Department filter counts are therefore **Sales 3, Operations 2, Finance 2**. (Th
 | Rounding (D1) | Sell lines are computed in fils; only the option total is rounded (nearest `roundSellTo` = AED 1, half up); the rounding difference (−0.28 / +0.20) is absorbed into the base freight sell line so lines sum to the total. Never round up. |
 | Checks passed | Rates still valid on the ready date; not hazardous, no special handling; 3 × 120×80×100 cm ÷ 6,000 = 480 kg chargeable; margin above this customer's 10% floor |
 | Customer context | Quotes this year 31; won 12 (39%); usually picks cheapest option |
-| Draft reply | Exactly the text in the Approvals mockup (English, from quotes@khaleejcargo.ae, signed "Faisal"). The Outlook panel shows a shorter variant; the panel renders the same draft truncated, not a different draft. |
+| Draft reply | Exactly the text in the Approvals mockup (English, from quotes@kanzaracargo.ae, signed "Faisal"). The Outlook panel shows a shorter variant; the panel renders the same draft truncated, not a different draft. |
 | Confidence | 96% (shown on the Outlook panel) |
 | Memory | A pending learned rule: "Put the cheapest option first for Al Majid Trading — your team reordered options on 3 of their last 4 quotes" (Crew member page). The draft in the seed lists A then B (rule not confirmed yet); the Outlook panel lists B first. Resolution: the Outlook panel mockup shows the state **after** the rule is confirmed. In the demo, confirming the rule on the Crew member page and re-drafting puts Option B first. |
 
@@ -176,7 +176,7 @@ First page (sorted by "needs attention" then key date), exactly these 10 rows:
 | Milestones | Booked 2 Oct; Loaded, Ningbo 12 Oct; At sea (MSC vessel, on time); Arrives Jebel Ali 29 Oct; Customs cleared (needs invoice); Delivered (Al Quoz warehouse) |
 | Documents 5 of 7 | The 7 requirements follow the sea FCL import template in `03-freight-domain.md` §8 (D26) plus two `○` items switched on for this shipment: B/L copy — received, checked, matches booking; Packing list — received, checked, 1,240 cartons, 18,900 kg; Certificate of origin — received, checked, China origin (required by Al Noor Trading's customer rule `requiresCertificateOfOrigin`); Insurance certificate (`insurance_certificate`, required because the shipment is on CIF terms) — received, checked; Arrival notice — received from MSC today 08:12; Commercial invoice — **missing**, needed by the `customs` stage, due 3 days before ETA (overdue → chase #4); Delivery order — pending, needed by `customs`, not yet due. Received = 5 of 7. The carrier's booking confirmation (2 Oct) is listed under "Other documents" on the shipment (it is not an import requirement); the mockup's list shows it in place of the arrival notice — use the list above. |
 | Linked emails | 23, linked by Operations Coordinator. Latest four: draft chase (pending approval, to Ningbo Hengda Export); "Packing list and certificate of origin received" (from shipper, 14 Oct, 2 attachments); "Bill of Lading issued" (from MSC, 13 Oct, checked against booking); "Booking confirmed" (from MSC, 2 Oct) |
-| Draft chase | To Ms. Chen, Ningbo Hengda Export Co.: "Dear Ms. Chen, Our container MSCU 6612083 arrives in Jebel Ali on 29 October. We still need the signed commercial invoice to clear customs. Could you send it today? Thank you, Khaleej Cargo Services" — drafted 31 min before anchor |
+| Draft chase | To Ms. Chen, Ningbo Hengda Export Co.: "Dear Ms. Chen, Our container MSCU 6612083 arrives in Jebel Ali on 29 October. We still need the signed commercial invoice to clear customs. Could you send it today? Thank you, Kanzara Cargo Services" — drafted 31 min before anchor |
 | Parties | Shipper Ningbo Hengda Export Co.; consignee Al Noor Trading LLC; carrier MSC; origin partner Sino Bridge Logistics |
 | Money | Billed to customer AED 14,250; costs so far AED 11,980; margin AED 2,270 · 15.9% |
 | "Open in CargoWise" | Disabled tooltip in demo ("CargoWise not connected") or opens the mock TMS record |
@@ -285,7 +285,7 @@ Buttons: "Open Mission Control", "Weekly report". Then the owner conversation wi
 07:41  Mr. Khalid: Approve the Al Majid quote
 07:41  Marsa:      Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading.
 07:42  Mr. Khalid: YES
-07:42  Marsa:      Done. Quote Q-1194 was sent to Hassan Al Majid at 07:42, from quotes@khaleejcargo.ae.
+07:42  Marsa:      Done. Quote Q-1194 was sent to Hassan Al Majid at 07:42, from quotes@kanzaracargo.ae.
 ```
 
 The mockup shows the conversation without the confirmation step; implement the version above (YES must arrive within 10 minutes and the amount must be within the owner's approval limit).
@@ -389,7 +389,7 @@ Each scenario inserts realistic input through the **same entry point real data u
 | 2 | Supplier invoice with wrong total | Email to accounts@ from Gulf Line Haulage with a PDF invoice whose printed total is above the line sum (fresh number, e.g. INV-20977) | Invoices: new item in Needs review "Total doesn't match lines" with the gap; approval card; money flagged today increases |
 | 3 | Shipper sends documents with a weight mismatch | Email to ops@ from a shipper with a multi-document PDF (B/L draft + packing list + invoice) for an existing active shipment, weights disagree | Email linked to the shipment; 3 documents extracted; cross-check created with 1 mismatch; approval with correction request draft |
 | 4 | Customer asks on WhatsApp where his shipment is | Simulator inbound from Horizon Foods' number: "Hi, where is my reefer container from Santos?" | Within seconds the Customer Service Officer drafts a reply with the status of KCS-10301 (ETA 2 Nov, on track) as an approval (D7); Nawfel approves it on the phone (mobile Approvals) and the reply appears in the simulator; the chat counts in "Chats today". Mention that automatic status replies can be unlocked after go-live (locked policy `concierge.autoReplyStatus`). |
-| 5 | Owner replies to the brief: approve the quote | Simulator inbound from Mr. Khalid's number: "Approve the Al Majid quote" (requires a brief to have been sent in this session, or uses the seeded one) | Marsa asks "Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading."; the owner (or the scenario) replies YES (D6); Chief of Staff confirms in the simulator ("Done. Quote Q-1194 was sent to Hassan Al Majid at HH:MM, from quotes@khaleejcargo.ae."); approval #1 disappears from the queue; the demo outbox shows the sent email; shipment KCS-10377 status changes to "Quote sent" |
+| 5 | Owner replies to the brief: approve the quote | Simulator inbound from Mr. Khalid's number: "Approve the Al Majid quote" (requires a brief to have been sent in this session, or uses the seeded one) | Marsa asks "Reply YES to send Q-1194 (AED 5,816) to Al Majid Trading."; the owner (or the scenario) replies YES (D6); Chief of Staff confirms in the simulator ("Done. Quote Q-1194 was sent to Hassan Al Majid at HH:MM, from quotes@kanzaracargo.ae."); approval #1 disappears from the queue; the demo outbox shows the sent email; shipment KCS-10377 status changes to "Quote sent" |
 | 6 | Partner rate replies arrive | The 4th East Africa partner replies with a PDF rate for Nairobi door delivery | Procurement Officer parses it, comparison updates to 4 of 4, best price highlighted, Pricing Officer completes the Horizon Foods quote draft |
 | 7 | Arabic quote request | Email in Arabic asking for sea freight Jebel Ali → Dammam | Classification and extraction work in Arabic; draft reply in Arabic (with English translation toggle for Nawfel) |
 | 8 | (Full) Tender received | Email from Al Fajr Building Materials with the tender XLSX | Tender Analyst maps columns, prices ~138 lanes, flags 12 gaps for Procurement; output Excel downloadable |
@@ -441,7 +441,7 @@ Setup before entering (see §5): demo reset with today's anchor, offline mode on
 | Time | Screen / action | What to say (gist) |
 |---|---|---|
 | 0:00–2:00 | No screen. Ask three questions. | "How many quote requests do you get a day? How long does a reply take today? Who checks supplier invoices before you pay them?" Note the answers; they become the diagnostic "before" numbers later. |
-| 2:00–4:00 | Mission Control (`/app`) | "This is a forwarder like you, Khaleej Cargo, 9 AM on a Tuesday. Since 7 o'clock their Marsa crew handled 571 tasks: linked 312 emails to the right shipment, checked 186 documents and 41 supplier invoices. Seven things need a person's decision. Nothing leaves without a person's OK." Point at the crew activity feed: "Each of these is a crew member with a job title you know: Pricing Officer, Documentation Officer, Accounts Payable Officer." |
+| 2:00–4:00 | Mission Control (`/app`) | "This is a forwarder like you, Kanzara Cargo, 9 AM on a Tuesday. Since 7 o'clock their Marsa crew handled 571 tasks: linked 312 emails to the right shipment, checked 186 documents and 41 supplier invoices. Seven things need a person's decision. Nothing leaves without a person's OK." Point at the crew activity feed: "Each of these is a crew member with a job title you know: Pricing Officer, Documentation Officer, Accounts Payable Officer." |
 | 4:00–7:00 | Inject scenario 1 (in the hidden ops window), go back to Mission Control | "Let's send them a quote request right now, the kind you get fifty times a day." Show the email arriving (activity feed: email linked). While it works (10–60 s), open the Shipments list briefly: "Every email and document already sits on its shipment." Back to Mission Control: "Done. The Pricing Officer drafted the quote." |
 | 7:00–10:00 | Approvals → the new quote | "Here's the customer's email, with the important words highlighted. Here's the price, line by line, from their own rate sheet and margin rules, and two options. The AI didn't invent any number: the rate comes from the sheet, the margin from their rule. These checks ran automatically: rates still valid, not dangerous goods, chargeable weight, margin above the customer's floor. And here's the reply, ready." Click **Approve & send**. Open the demo outbox: "This is what the customer received. Under a minute after he asked. Their median reply went from 3 hours 20 to 14 minutes." |
 | 10:00–12:30 | Mission Control → Weight mismatch → Document cross-check | "Second job: documents. The shipping line sent a draft Bill of Lading. The Documentation Officer compared it with the packing list and invoice: 11 fields match, but the weight says 18,400 instead of 18,040. Digits swapped. If this goes final, it's an amendment fee, maybe a customs hold. The correction email is drafted." Approve "Send correction request". |

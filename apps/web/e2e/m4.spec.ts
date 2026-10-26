@@ -163,7 +163,7 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
     await expect(customer).toContainText('12 (39%)');
     await expect(customer).toContainText('Cheapest option');
     const draft = m.getByRole('region', { name: 'Draft' });
-    await expect(draft).toContainText('English · sends from quotes@khaleejcargo.ae');
+    await expect(draft).toContainText('English · sends from quotes@kanzaracargo.ae');
     await expect(draft).toContainText('Option B, via Doha, 2 days transit: AED 5,816 all-in');
   });
 

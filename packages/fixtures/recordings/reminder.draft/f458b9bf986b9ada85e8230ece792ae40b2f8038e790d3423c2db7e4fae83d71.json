@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "f458b9bf986b9ada85e8230ece792ae40b2f8038e790d3423c2db7e4fae83d71",
+  "inputPreview": "{\"contact\":{\"name\":\"Layla Ibrahim\"},\"customer\":{\"name\":\"Corniche Cosmetics\"},\"invoices\":[{\"balance\":\"AED 34,160.00\",\"currency\":\"AED\",\"daysOverdue\":5,\"dueDate\":\"{{day-3}}\",\"issueDate\":\"{{day-33}}\",\"number\":\"KCS-INV-26336\"},{\"balance\":\"AED 14,750.00\",\"currency\":\"AED\",\"daysOverdue\":2,\"dueDate\":\"{{day+0",
+  "response": {
+    "data": {
+      "subject": "Corniche Cosmetics - Overdue Invoices",
+      "body": "Dear Layla Ibrahim,\n\nI hope this email finds you well. This is just a polite note that these invoices seem to have slipped through: Invoice KCS-INV-26336 (Due: 24 October 2026, Days Overdue: 5, Balance: AED 34,160.00) and Invoice KCS-INV-26349 (Due: 27 October 2026, Days Overdue: 2, Balance: AED 14,750.00). The total overdue is AED 48,910.00. \n\nThe statement of account is attached.\n\nPlease arrange payment or let us know if something is unclear.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Corniche Cosmetics - Overdue Invoices\",\n  \"body\": \"Dear Layla Ibrahim,\\n\\nI hope this email finds you well. This is just a polite note that these invoices seem to have slipped through: Invoice KCS-INV-26336 (Due: 24 October 2026, Days Overdue: 5, Balance: AED 34,160.00) and Invoice KCS-INV-26349 (Due: 27 October 2026, Days Overdue: 2, Balance: AED 14,750.00). The total overdue is AED 48,910.00. \\n\\nThe statement of account is attached.\\n\\nPlease arrange payment or let us know if something is unclear.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 889,
+    "outputTokens": 209
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:54.068Z",
+  "latencyMs": 1324,
+  "input": {
+    "contact": {
+      "name": "Layla Ibrahim"
+    },
+    "customer": {
+      "name": "Corniche Cosmetics"
+    },
+    "invoices": [
+      {
+        "balance": "AED 34,160.00",
+        "currency": "AED",
+        "daysOverdue": 5,
+        "dueDate": "{{day-3}}",
+        "issueDate": "{{day-33}}",
+        "number": "KCS-INV-26336"
+      },
+      {
+        "balance": "AED 14,750.00",
+        "currency": "AED",
+        "daysOverdue": 2,
+        "dueDate": "{{day+0}}",
+        "issueDate": "{{day-30}}",
+        "number": "KCS-INV-26349"
+      }
+    ],
+    "language": "en",
+    "level": 1,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 48,910.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

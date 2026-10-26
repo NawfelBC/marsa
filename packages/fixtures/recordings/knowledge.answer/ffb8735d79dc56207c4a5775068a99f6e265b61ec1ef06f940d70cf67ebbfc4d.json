@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "ffb8735d79dc56207c4a5775068a99f6e265b61ec1ef06f940d70cf67ebbfc4d",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-legalised-co#0\",\"sourceTitle\":\"Legalised certificate of origin: which customers need it\",\"text\":\"Legalised certificate of origin Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority.\"},{\"chunkId\":\"sop-legalised-co#1\",\"sourc",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "Legalisation takes 5 working days. The shipper obtains the certificate from its chamber of commerce, and the embassy of the destination country legalises it.",
+      "citations": ["sop-legalised-co#2"],
+      "followUpQuestion": "Which customers always require legalised documents?"
+    },
+    "rawText": "{\n  \"grounded\": true,\n  \"answer\": \"Legalisation takes 5 working days. The shipper obtains the certificate from its chamber of commerce, and the embassy of the destination country legalises it.\",\n  \"citations\": [\n    \"sop-legalised-co#2\"\n  ],\n  \"followUpQuestion\": \"Which customers always require legalised documents?\"\n}"
+  },
+  "usage": {
+    "inputTokens": 1162,
+    "outputTokens": 84,
+    "thinkingTokens": 186
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:31.757Z"
+}

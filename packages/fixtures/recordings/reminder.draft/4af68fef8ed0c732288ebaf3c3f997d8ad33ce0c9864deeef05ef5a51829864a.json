@@ -1,0 +1,61 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "4af68fef8ed0c732288ebaf3c3f997d8ad33ce0c9864deeef05ef5a51829864a",
+  "inputPreview": "{\"contact\":{\"name\":\"Rania Aziz\"},\"customer\":{\"name\":\"Palm Furniture Gallery\"},\"invoices\":[{\"balance\":\"AED 39,380.00\",\"currency\":\"AED\",\"daysOverdue\":61,\"dueDate\":\"{{day-59}}\",\"issueDate\":\"{{day-119}}\",\"number\":\"KCS-INV-26009\"},{\"balance\":\"AED 2,900.00\",\"currency\":\"AED\",\"daysOverdue\":13,\"dueDate\":\"{{d",
+  "response": {
+    "data": {
+      "subject": "Palm Furniture Gallery - overdue invoices",
+      "body": "Dear Rania Aziz,\n\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager.\n\n- KCS-INV-26009, Due: 29 August 2026, Days overdue: 61, Balance: AED 39,380.00\n- KCS-INV-26197, Due: 16 October 2026, Days overdue: 13, Balance: AED 2,900.00\n- KCS-INV-26195, Due: 16 October 2026, Days overdue: 13, Balance: AED 13,580.00\n\nTotal overdue: AED 55,860.00\n\nThe statement of account is attached.\n\nPlease arrange payment or call us.\n\nReema Haddad\nFinance, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Palm Furniture Gallery - overdue invoices\",\n  \"body\": \"Dear Rania Aziz,\\n\\nThis is the final reminder regarding your overdue invoices before this matter goes to the account manager.\\n\\n- KCS-INV-26009, Due: 29 August 2026, Days overdue: 61, Balance: AED 39,380.00\\n- KCS-INV-26197, Due: 16 October 2026, Days overdue: 13, Balance: AED 2,900.00\\n- KCS-INV-26195, Due: 16 October 2026, Days overdue: 13, Balance: AED 13,580.00\\n\\nTotal overdue: AED 55,860.00\\n\\nThe statement of account is attached.\\n\\nPlease arrange payment or call us.\\n\\nReema Haddad\\nFinance, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 981,
+    "outputTokens": 246
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:42.318Z",
+  "latencyMs": 1297,
+  "input": {
+    "contact": {
+      "name": "Rania Aziz"
+    },
+    "customer": {
+      "name": "Palm Furniture Gallery"
+    },
+    "invoices": [
+      {
+        "balance": "AED 39,380.00",
+        "currency": "AED",
+        "daysOverdue": 61,
+        "dueDate": "{{day-59}}",
+        "issueDate": "{{day-119}}",
+        "number": "KCS-INV-26009"
+      },
+      {
+        "balance": "AED 2,900.00",
+        "currency": "AED",
+        "daysOverdue": 13,
+        "dueDate": "{{day-11}}",
+        "issueDate": "{{day-71}}",
+        "number": "KCS-INV-26197"
+      },
+      {
+        "balance": "AED 13,580.00",
+        "currency": "AED",
+        "daysOverdue": 13,
+        "dueDate": "{{day-11}}",
+        "issueDate": "{{day-71}}",
+        "number": "KCS-INV-26195"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Kanzara Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 55,860.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

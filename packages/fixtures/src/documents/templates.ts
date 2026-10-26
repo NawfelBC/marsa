@@ -73,7 +73,7 @@ function billOfLading(d: BillOfLading): string {
     .join('');
   const draft = d.isDraft ? '<div class="draft">DRAFT</div>' : '';
   const header = `<h1>${d.title}${d.isDraft ? ' — DRAFT' : ''}</h1><div class="muted">${esc(d.carrier)}${
-    d.blKind === 'house' ? ' · House bill issued by Khaleej Cargo Services LLC as agent' : ''
+    d.blKind === 'house' ? ' · House bill issued by Kanzara Cargo Services LLC as agent' : ''
   }</div>`;
   const refs = `<table style="margin: 10px 0"><tr><th>B/L No.</th><th>Vessel</th><th>Voyage</th><th>Port of loading</th><th>Port of discharge</th></tr>
     <tr><td class="mono">${d.blNumber}</td><td>${d.vessel}</td><td>${d.voyage}</td><td>${esc(d.portOfLoading)}</td><td>${esc(d.portOfDischarge)}</td></tr></table>`;

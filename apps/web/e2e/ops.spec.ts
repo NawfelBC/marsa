@@ -148,7 +148,7 @@ test.describe('Operator console', () => {
   test('the overview shows each tenant’s health, problems and workers at both widths', async ({ page }) => {
     await operator(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
-    await expect(page.getByRole('region', { name: 'Khaleej Cargo Services' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Kanzara Cargo Services' })).toBeVisible();
     const problems = page.getByRole('region', { name: 'Recent problems' });
     await expect(problems).toContainText('e2e ops failure');
     await expect(problems).toContainText('rate_limited');
@@ -162,10 +162,10 @@ test.describe('Operator console', () => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
     await operator(page);
     await page.getByLabel('Tenant').selectOption({ label: seeded.tenantName });
-    await expect(page.getByRole('region', { name: 'Khaleej Cargo Services' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Kanzara Cargo Services' })).toHaveCount(0);
     await expect(page.getByRole('region', { name: seeded.tenantName })).toBeVisible();
     await page.getByLabel('Tenant').selectOption({ label: 'All tenants' });
-    await expect(page.getByRole('region', { name: 'Khaleej Cargo Services' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'Kanzara Cargo Services' })).toBeVisible();
   });
 
   test('AI calls: a Gemini call and a fake call with full detail, and a replay with its comparison', async ({

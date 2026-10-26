@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "ccc9c32beb6c0ae4d192425f8369f8deecf036c70f2f28d653a164e4e33e0a50",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Sami Nasser\",\"language\":\"en\",\"name\":\"Jumeirah Interiors\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,943\",\"number\":\"Q-1193\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva\",\"sent\":\"on {{weekday}}\",\"valid",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1193",
+      "body": "Dear Mr. Nasser,\n\nI am following up on quote Q-1193 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday. \n\nWould you like to book Option A: AED 2,943?\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Valid until date is not available in the input, so it was omitted."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1193\",\n  \"body\": \"Dear Mr. Nasser,\\n\\nI am following up on quote Q-1193 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday. \\n\\nWould you like to book Option A: AED 2,943?\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Valid until date is not available in the input, so it was omitted.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 120
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:46.512Z",
+  "latencyMs": 1086,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Sami Nasser",
+      "language": "en",
+      "name": "Jumeirah Interiors"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 2,943",
+      "number": "Q-1193",
+      "route": "Sea freight Jebel Ali → Nhava Sheva",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "12c20bfaefe68277a38e5a020baa3d203a18508ae419e12fd7ba5275c2af7b41",
+  "inputPreview": "{\"cargo\":\"a tender lane, price per container: Mersin to Khalifa Port: 40'GP, about 6 a year\",\"deadline\":\"14:00 Dubai time today\",\"lane\":{\"destination\":\"Khalifa Port\",\"origin\":\"Mersin\",\"scope\":\"port to port\"},\"partner\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Bosphorus Cargo\"},\"requestRef\":\"[RR-10",
+  "response": {
+    "data": {
+      "subject": "[RR-1003] Rate request: Mersin to Khalifa Port port to port",
+      "body": "Dear Bosphorus Cargo team, We kindly request your rate for a tender lane from Mersin to Khalifa Port, port to port. The cargo is a tender lane, price per container: Mersin to Khalifa Port: 40'GP, about 6 a year. The service needed is freight only, for Al Fajr Building Materials's annual tender. Please reply by 14:00 Dubai time today. Please provide an all-in price or a breakdown, the currency, the validity, and the transit time. Faisal Rahman Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1003] Rate request: Mersin to Khalifa Port port to port\",\n  \"body\": \"Dear Bosphorus Cargo team, We kindly request your rate for a tender lane from Mersin to Khalifa Port, port to port. The cargo is a tender lane, price per container: Mersin to Khalifa Port: 40'GP, about 6 a year. The service needed is freight only, for Al Fajr Building Materials's annual tender. Please reply by 14:00 Dubai time today. Please provide an all-in price or a breakdown, the currency, the validity, and the transit time. Faisal Rahman Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 662,
+    "outputTokens": 157
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:06:43.400Z"
+}

@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "9fa3bf3e602935bb5ad28b96be4506c7166fb4d4ae903f28fb0732111a8647b7",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":3,\"recipient\":{\"contactName\":\"Ms. Demir\",\"language\":\"en\",\"name\":\"Anatolia Textiles A.S.\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali tomorrow, Wednesday 28 October\",\"keyRefs\":[\"container TGHU8812340\"],\"missingDocs\":[\"commercial invoice\"],\"reason\":",
+  "response": {
+    "data": {
+      "subject": "KCS-10336: commercial invoice needed",
+      "body": "Dear Ms. Demir,\n\nWe urgently need the commercial invoice for shipment KCS-10336 (container TGHU8812340, which arrives in Jebel Ali tomorrow, Wednesday 28 October) to clear customs before the free days end. Without these documents, the shipment will be delayed.\n\nBest regards,\nKanzara Cargo Services",
+      "tone": "urgent",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10336: commercial invoice needed\",\n  \"body\": \"Dear Ms. Demir,\\n\\nWe urgently need the commercial invoice for shipment KCS-10336 (container TGHU8812340, which arrives in Jebel Ali tomorrow, Wednesday 28 October) to clear customs before the free days end. Without these documents, the shipment will be delayed.\\n\\nBest regards,\\nKanzara Cargo Services\",\n  \"tone\": \"urgent\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 829,
+    "outputTokens": 125
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:50.156Z"
+}

@@ -410,7 +410,7 @@ describe('controls (server render)', () => {
 
 describe('phone shell', () => {
   it('top bar shows the logo on top-level screens and a back button on details', () => {
-    expect(html(<MobileTopBar title="Mission Control" subtitle="Khaleej Cargo Services" />)).toContain(
+    expect(html(<MobileTopBar title="Mission Control" subtitle="Kanzara Cargo Services" />)).toContain(
       'm-logo',
     );
     const detail = html(

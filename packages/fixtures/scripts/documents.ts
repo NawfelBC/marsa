@@ -136,7 +136,7 @@ function procedureHtml(text: string, rtl = false): string {
               : '',
     )
     .join('');
-  return `<html dir="${rtl ? 'rtl' : 'ltr'}"><body style="font-family: Arial, sans-serif; font-size: 15px; padding: 48px 56px; line-height: 1.5"><div style="font-size: 11px; color: #555">Khaleej Cargo Services · Operations manual</div>${body}</body></html>`;
+  return `<html dir="${rtl ? 'rtl' : 'ltr'}"><body style="font-family: Arial, sans-serif; font-size: 15px; padding: 48px 56px; line-height: 1.5"><div style="font-size: 11px; color: #555">Kanzara Cargo Services · Operations manual</div>${body}</body></html>`;
 }
 
 const ARABIC_PROCEDURE = `# إجراءات استلام الشحنات المبردة

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "91e79cafa45996176a8778e9d8a7c0aecee5a9b305b556b705ea24ead593593b",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Zainab Qureshi\",\"language\":\"en\",\"name\":\"Al Barsha Spices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 1,481\",\"number\":\"Q-1099\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"validUntil\"",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai",
+      "body": "Dear Zainab Qureshi,\n\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481 and is valid until Monday 2 November. Would you like to book?\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1099 for Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Zainab Qureshi,\\n\\nI am following up on quote Q-1099 for Air freight Shenzhen → Dubai sent on Monday. Option A is AED 1,481 and is valid until Monday 2 November. Would you like to book?\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 924,
+    "outputTokens": 112
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:32.107Z",
+  "latencyMs": 1553,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Zainab Qureshi",
+      "language": "en",
+      "name": "Al Barsha Spices"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 1,481",
+      "number": "Q-1099",
+      "route": "Air freight Shenzhen → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": "{{day+6}}"
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

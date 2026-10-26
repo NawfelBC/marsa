@@ -27,7 +27,7 @@ export interface ChaseCase {
   mustContain: string[];
 }
 
-const SIG = 'Khaleej Cargo Services';
+const SIG = 'Kanzara Cargo Services';
 export const CHASE_SIGNATURE = SIG;
 
 export const CHASE_CASES: ChaseCase[] = [

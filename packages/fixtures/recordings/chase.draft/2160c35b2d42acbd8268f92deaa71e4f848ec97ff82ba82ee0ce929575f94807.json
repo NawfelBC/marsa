@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "2160c35b2d42acbd8268f92deaa71e4f848ec97ff82ba82ee0ce929575f94807",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":\"السيد خالد\",\"language\":\"ar\",\"name\":\"مؤسسة الفجر لمواد البناء\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"تصل إلى جبل علي يوم الخميس 29 أكتوبر\",\"keyRefs\":[\"الحاوية MSCU5502917\"],\"missingDocs\":[\"الفاتورة التجارية\"],\"reason\":\"للتخليص الجمرك",
+  "response": {
+    "data": {
+      "subject": "KCS-10310: الفاتورة التجارية مطلوبة",
+      "body": "عزيزي السيد خالد،\n\nنأمل أن تكونوا بخير.\n\nبخصوص الشحنة KCS-10310 (الحاوية MSCU5502917 والتي تصل إلى جبل علي يوم الخميس 29 أكتوبر)، نرجو التكرم بإرسال الفاتورة التجارية المطلوبة للتخليص الجمركي.\n\nشكراً لتعاونكم.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10310: الفاتورة التجارية مطلوبة\",\n  \"body\": \"عزيزي السيد خالد،\\n\\nنأمل أن تكونوا بخير.\\n\\nبخصوص الشحنة KCS-10310 (الحاوية MSCU5502917 والتي تصل إلى جبل علي يوم الخميس 29 أكتوبر)، نرجو التكرم بإرسال الفاتورة التجارية المطلوبة للتخليص الجمركي.\\n\\nشكراً لتعاونكم.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 831,
+    "outputTokens": 146
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:55:59.696Z"
+}

@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "fa67756478ed2fa5ed0720f7fd685f1412952ac8f57b4e207094703e13f05709",
+  "inputPreview": "{\"cargo\":\"a tender lane, price per container: Hai Phong to Jebel Ali: 40'HC, about 6 a year\",\"deadline\":\"14:00 Dubai time today\",\"lane\":{\"destination\":\"Jebel Ali\",\"origin\":\"Hai Phong\",\"scope\":\"port to port\"},\"partner\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Saigon Freight Partners\"},\"requestRef\"",
+  "response": {
+    "data": {
+      "subject": "[RR-1004] Rate request: Hai Phong to Jebel Ali port to port",
+      "body": "Dear Saigon Freight Partners team,\n\nPlease provide your rate for the following lane and scope: Hai Phong to Jebel Ali, port to port. The cargo details are a tender lane, price per container: Hai Phong to Jebel Ali: 40'HC, about 6 a year. The service needed is freight only, for Al Fajr Building Materials's annual tender.\n\nPlease reply by 14:00 Dubai time today.\n\nKindly provide an all-in price or a breakdown, the currency, the validity and the transit time.\n\nFaisal Rahman\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1004] Rate request: Hai Phong to Jebel Ali port to port\",\n  \"body\": \"Dear Saigon Freight Partners team,\\n\\nPlease provide your rate for the following lane and scope: Hai Phong to Jebel Ali, port to port. The cargo details are a tender lane, price per container: Hai Phong to Jebel Ali: 40'HC, about 6 a year. The service needed is freight only, for Al Fajr Building Materials's annual tender.\\n\\nPlease reply by 14:00 Dubai time today.\\n\\nKindly provide an all-in price or a breakdown, the currency, the validity and the transit time.\\n\\nFaisal Rahman\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 662,
+    "outputTokens": 173
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:06:45.729Z"
+}

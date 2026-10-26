@@ -1,0 +1,52 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "9f5db90b5701254e43362a48a902b352c811a82c5e37862e66b1cc0530e71073",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"MSC\",\"role\":\"carrier\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+3}}\",\"keyRefs\":[\"B/L MSCU2998712\"],\"missingDocs\":[\"b/L copy (or telex release / sea waybill)\",\"arrival notice\"],\"reason\":null,\"ref\"",
+  "response": {
+    "data": {
+      "subject": "KCS-10315 and KCS-10318: missing documents",
+      "body": "Dear MSC team,\n\nFor shipment KCS-10315, which arrives in Jebel Ali on Friday 30 October (B/L MSCU2998712), we still need the b/L copy (or telex release / sea waybill) and the arrival notice.\n\nFor shipment KCS-10318, which arrives in Jebel Ali on Thursday 29 October (container MSCU6612083, B/L MEDU7724519), we still need the delivery order to collect the cargo.\n\nThank you for your help.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10315 and KCS-10318: missing documents\",\n  \"body\": \"Dear MSC team,\\n\\nFor shipment KCS-10315, which arrives in Jebel Ali on Friday 30 October (B/L MSCU2998712), we still need the b/L copy (or telex release / sea waybill) and the arrival notice.\\n\\nFor shipment KCS-10318, which arrives in Jebel Ali on Thursday 29 October (container MSCU6612083, B/L MEDU7724519), we still need the delivery order to collect the cargo.\\n\\nThank you for your help.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1069,
+    "outputTokens": 198
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:48:29.470Z",
+  "latencyMs": 1840,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "MSC",
+      "role": "carrier"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+3}}",
+        "keyRefs": ["B/L MSCU2998712"],
+        "missingDocs": ["b/L copy (or telex release / sea waybill)", "arrival notice"],
+        "reason": null,
+        "ref": "KCS-10315",
+        "route": "Ambarli → Jebel Ali"
+      },
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+2}}",
+        "keyRefs": ["container MSCU6612083", "B/L MEDU7724519"],
+        "missingDocs": ["delivery order"],
+        "reason": "to collect the cargo",
+        "ref": "KCS-10318",
+        "route": "Ningbo → Jebel Ali"
+      }
+    ],
+    "signature": "Kanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

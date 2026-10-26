@@ -2,7 +2,7 @@
 
 This folder holds the approved designs for Marsa: every app screen on desktop and phone, plus the marketing landing page. They are **reference mockups**, not production code. Build the real UI as React components (in `packages/ui`) that reuse the same CSS kit and look the same.
 
-The names, numbers and companies in the mockups (Khaleej Cargo Services, Faisal Rahman, quote Q-1194, shipment KCS-10318, invoice INV-20931 and so on) are the **demo seed data**. The demo company must be seeded so the live app shows these same stories (see `docs/09-demo.md`). Everywhere else, live data replaces them.
+The names, numbers and companies in the mockups (Kanzara Cargo Services, Faisal Rahman, quote Q-1194, shipment KCS-10318, invoice INV-20931 and so on) are the **demo seed data**. The demo company must be seeded so the live app shows these same stories (see `docs/09-demo.md`). Everywhere else, live data replaces them.
 
 ## Folder layout
 

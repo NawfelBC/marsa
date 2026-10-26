@@ -27,7 +27,7 @@ describe('arabicIndicDigits (02 §3.6 edge case 8, display.digits)', () => {
     ['الوزن 1240.5 كجم', 'الوزن ١٢٤٠٫٥ كجم'],
     // References, containers, emails, links and times stay as written: they are typed and searched as such.
     ['الشحنة KCS-10318 والحاوية MSCU6612083', 'الشحنة KCS-10318 والحاوية MSCU6612083'],
-    ['راسلنا على ops2@khaleej.ae', 'راسلنا على ops2@khaleej.ae'],
+    ['راسلنا على ops2@kanzara.ae', 'راسلنا على ops2@kanzara.ae'],
     ['Q-1194 عرض', 'Q-1194 عرض'],
     ['https://marsa.ae/q/123', 'https://marsa.ae/q/123'],
     ['+971 50 111 2233', '+971 50 111 2233'],
@@ -36,20 +36,20 @@ describe('arabicIndicDigits (02 §3.6 edge case 8, display.digits)', () => {
 
 describe('signAs (general.signatureByUser)', () => {
   const body =
-    'Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nReema Nasser\nKhaleej Cargo Services';
+    'Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nReema Nasser\nKanzara Cargo Services';
   it('the approver signs instead of the colleague named on the draft', () => {
     expect(
       signAs(body, {
         signers: ['Reema Nasser', 'Omar Ali'],
         approver: 'Sara Ahmed',
-        company: 'Khaleej Cargo Services',
+        company: 'Kanzara Cargo Services',
       }),
-    ).toBe('Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nSara Ahmed\nKhaleej Cargo Services');
+    ).toBe('Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nSara Ahmed\nKanzara Cargo Services');
   });
   it('sent by a policy, signed by the company alone', () => {
     expect(
-      signAs(body, { signers: ['Reema Nasser'], approver: null, company: 'Khaleej Cargo Services' }),
-    ).toBe('Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nKhaleej Cargo Services');
+      signAs(body, { signers: ['Reema Nasser'], approver: null, company: 'Kanzara Cargo Services' }),
+    ).toBe('Dear Hassan,\n\nPlease find our offer.\n\nBest regards,\nKanzara Cargo Services');
   });
   it('a body signed otherwise (edited, or by the company) is left alone', () => {
     const edited = body.replace('Reema Nasser\n', 'Reema N.\n');
@@ -57,7 +57,7 @@ describe('signAs (general.signatureByUser)', () => {
       signAs(edited, {
         signers: ['Reema Nasser'],
         approver: 'Sara Ahmed',
-        company: 'Khaleej Cargo Services',
+        company: 'Kanzara Cargo Services',
       }),
     ).toBe(edited);
   });

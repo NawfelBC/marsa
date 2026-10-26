@@ -64,7 +64,7 @@ const deps = (at = now): ConciergeDeps => ({
   rules,
   now: at,
   timeZone: 'Asia/Dubai',
-  companyName: 'Khaleej Cargo Services',
+  companyName: 'Kanzara Cargo Services',
   send: async (job) => void queued.push(job),
 });
 
@@ -107,7 +107,7 @@ async function approvalOf(id: string) {
 }
 
 beforeAll(async () => {
-  t = await createTestTenant(db, { name: 'Khaleej Cargo Services' });
+  t = await createTestTenant(db, { name: 'Kanzara Cargo Services' });
   // The demo's prefix, so refs in a message (KCS-10342) are read by code too.
   await rawDb(db).update(schema.tenants).set({ refPrefix: 'KCS' }).where(eq(schema.tenants.id, t.id));
   scope = forTenant(db, systemContext(t.id, newTraceId(), 'customer_service_officer'));

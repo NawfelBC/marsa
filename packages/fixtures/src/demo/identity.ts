@@ -1,14 +1,15 @@
 import type { Department, OrganizationKind, Role } from '@marsa/core/enums';
 
 // The demo company and its people (09-demo §1.1–1.2). Every name and domain here is fictional. Before
-// walk-in demos, check that no real UAE company uses these names; this is the one file to edit.
+// walk-in demos, check that no real UAE company uses these names. A rename also changes the AI recording
+// keys (the names are in prompt inputs): regenerate the fixtures and re-key the recordings (B92).
 
 export const DEMO_TENANT = {
-  name: 'Khaleej Cargo Services',
-  legalName: 'Khaleej Cargo Services LLC (fictional)',
-  slug: 'khaleej-cargo',
+  name: 'Kanzara Cargo Services',
+  legalName: 'Kanzara Cargo Services LLC (fictional)',
+  slug: 'kanzara-cargo',
   refPrefix: 'KCS',
-  domain: 'khaleejcargo.ae',
+  domain: 'kanzaracargo.ae',
   whatsappNumber: '+97142342210',
   timezone: 'Asia/Dubai',
 } as const;
@@ -30,7 +31,7 @@ export const DEMO_USERS: DemoUser[] = [
   {
     key: 'faisal',
     name: 'Faisal Rahman',
-    email: 'faisal@khaleejcargo.ae',
+    email: 'faisal@kanzaracargo.ae',
     role: 'manager',
     department: 'operations',
     title: 'Operations Manager',
@@ -40,7 +41,7 @@ export const DEMO_USERS: DemoUser[] = [
   {
     key: 'khalid',
     name: 'Khalid Al Mansoori',
-    email: 'khalid@khaleejcargo.ae',
+    email: 'khalid@kanzaracargo.ae',
     role: 'owner',
     department: 'management',
     title: 'Owner',
@@ -50,7 +51,7 @@ export const DEMO_USERS: DemoUser[] = [
   {
     key: 'reema',
     name: 'Reema Haddad',
-    email: 'reema@khaleejcargo.ae',
+    email: 'reema@kanzaracargo.ae',
     role: 'manager',
     department: 'finance',
     title: 'Finance Manager',
@@ -59,7 +60,7 @@ export const DEMO_USERS: DemoUser[] = [
   {
     key: 'sara',
     name: 'Sara Thomas',
-    email: 'sara@khaleejcargo.ae',
+    email: 'sara@kanzaracargo.ae',
     role: 'staff',
     department: 'sales',
     title: 'Pricing Executive',
@@ -67,7 +68,7 @@ export const DEMO_USERS: DemoUser[] = [
   {
     key: 'imran',
     name: 'Imran Qureshi',
-    email: 'imran@khaleejcargo.ae',
+    email: 'imran@kanzaracargo.ae',
     role: 'staff',
     department: 'operations',
     title: 'Documentation Executive',
@@ -75,7 +76,7 @@ export const DEMO_USERS: DemoUser[] = [
   {
     key: 'joseph',
     name: "Joseph D'Souza",
-    email: 'joseph@khaleejcargo.ae',
+    email: 'joseph@kanzaracargo.ae',
     role: 'staff',
     department: 'finance',
     title: 'Accounts Executive',
@@ -83,9 +84,9 @@ export const DEMO_USERS: DemoUser[] = [
 ];
 
 export const DEMO_MAILBOXES = [
-  { address: 'quotes@khaleejcargo.ae', purpose: 'quotes' },
-  { address: 'accounts@khaleejcargo.ae', purpose: 'accounts' },
-  { address: 'ops@khaleejcargo.ae', purpose: 'operations' },
+  { address: 'quotes@kanzaracargo.ae', purpose: 'quotes' },
+  { address: 'accounts@kanzaracargo.ae', purpose: 'accounts' },
+  { address: 'ops@kanzaracargo.ae', purpose: 'operations' },
 ] as const;
 
 export interface DemoOrganization {

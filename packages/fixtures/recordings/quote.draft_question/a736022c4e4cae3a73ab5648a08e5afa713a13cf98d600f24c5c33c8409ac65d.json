@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "a736022c4e4cae3a73ab5648a08e5afa713a13cf98d600f24c5c33c8409ac65d",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Rania\",\"name\":\"Pearl Home Furnishings\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"total weight\",\"why\":\"needed for the chargeable weight\"}],\"originalMessageExcerpt\":\"We have 4 pallets 120x80x110 cm, air Dubai to Paris.\",\"originalSubject\":\"Air to Paris\"",
+  "response": {
+    "data": {
+      "subject": "Re: Air to Paris",
+      "body": "Dear Ms. Rania,\n\nThank you for your request. We understand you would like to ship 4 pallets measuring 120 x 80 x 110 cm by air from Dubai to Paris.\n\nTo proceed with your quote, please provide the following missing detail:\n- total weight\n\nWe will send the price as soon as we receive these details.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Air to Paris\",\n  \"body\": \"Dear Ms. Rania,\\n\\nThank you for your request. We understand you would like to ship 4 pallets measuring 120 x 80 x 110 cm by air from Dubai to Paris.\\n\\nTo proceed with your quote, please provide the following missing detail:\\n- total weight\\n\\nWe will send the price as soon as we receive these details.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 677,
+    "outputTokens": 128
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:19.628Z"
+}

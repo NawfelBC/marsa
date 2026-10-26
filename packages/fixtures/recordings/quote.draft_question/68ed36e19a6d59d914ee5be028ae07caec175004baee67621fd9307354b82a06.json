@@ -1,0 +1,20 @@
+{
+  "promptKey": "quote.draft_question",
+  "promptVersion": 2,
+  "key": "68ed36e19a6d59d914ee5be028ae07caec175004baee67621fd9307354b82a06",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Mr. Yousef\",\"name\":\"Al Fajr Building Materials\"},\"language\":\"en\",\"missingInfo\":[{\"field\":\"MSDS\",\"why\":\"paint may be dangerous goods\"}],\"originalMessageExcerpt\":\"Sea FCL 1x20GP Jebel Ali to Mombasa, paint.\",\"originalSubject\":\"Paint to Mombasa\",\"requestSum",
+  "response": {
+    "data": {
+      "subject": "Re: Paint to Mombasa",
+      "body": "Dear Mr. Yousef,\n\nThank you for your request. We understand you need Sea FCL Jebel Ali to Mombasa, 1 x 20GP paint.\n\nTo proceed, please provide the following detail:\n- MSDS\n\nWe will send the price as soon as we receive these details.\n\nFaisal Rahman\nOperations Manager, Kanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Re: Paint to Mombasa\",\n  \"body\": \"Dear Mr. Yousef,\\n\\nThank you for your request. We understand you need Sea FCL Jebel Ali to Mombasa, 1 x 20GP paint.\\n\\nTo proceed, please provide the following detail:\\n- MSDS\\n\\nWe will send the price as soon as we receive these details.\\n\\nFaisal Rahman\\nOperations Manager, Kanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 666,
+    "outputTokens": 114
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T23:15:25.896Z"
+}

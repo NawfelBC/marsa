@@ -1,0 +1,21 @@
+{
+  "promptKey": "tender.draft_cover",
+  "promptVersion": 1,
+  "key": "7e2c0c0a41276c20e08952c0ad6130a75da9b6fff0cf21a3de2c6b0f416e4816",
+  "inputPreview": "{\"assumptions\":[\"Rates subject to space and equipment availability\"],\"customer\":{\"contactName\":\"السيد سعيد\",\"language\":\"ar\",\"name\":\"Al Fajr Building Materials\"},\"exclusions\":[\"Duties and taxes\",\"Insurance\"],\"signature\":\"Faisal Rahman\\nKanzara Cargo Services\",\"tender\":{\"currency\":\"USD\",\"gapCount\":12,",
+  "response": {
+    "data": {
+      "subject": "مناقصة الفجر للشحن البحري 2027 - عرضنا",
+      "body": "السيد سعيد،\n\nنشكركم على دعوتنا للمشاركة في مناقصة الفجر للشحن البحري 2027.\n\nيسرنا تقديم عرض الأسعار، حيث تم تسعير 138 مساراً من إجمالي 150 مساراً. أما بخصوص 12 مساراً المتبقية، فيجري حالياً التحقق منها مع شركائنا وسنوافيكم بها قريباً.\n\nالعرض صالح حتى 31 ديسمبر 2026.\n\nالافتراضات:\n- الأسعار خاضعة لتوفر المساحة والمعدات (Rates subject to space and equipment availability).\n\nالاستثناءات:\n- الرسوم والضرائب (Duties and taxes).\n- التأمين (Insurance).\n\nالملف المكتمل مرفق طيه، ونرحب بترتيب مكالمة معكم لمراجعته والرد على أي استفسارات.\n\nFaisal Rahman\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\"subject\": \"مناقصة الفجر للشحن البحري 2027 - عرضنا\", \"body\": \"السيد سعيد،\\n\\nنشكركم على دعوتنا للمشاركة في مناقصة الفجر للشحن البحري 2027.\\n\\nيسرنا تقديم عرض الأسعار، حيث تم تسعير 138 مساراً من إجمالي 150 مساراً. أما بخصوص 12 مساراً المتبقية، فيجري حالياً التحقق منها مع شركائنا وسنوافيكم بها قريباً.\\n\\nالعرض صالح حتى 31 ديسمبر 2026.\\n\\nالافتراضات:\\n- الأسعار خاضعة لتوفر المساحة والمعدات (Rates subject to space and equipment availability).\\n\\nالاستثناءات:\\n- الرسوم والضرائب (Duties and taxes).\\n- التأمين (Insurance).\\n\\nالملف المكتمل مرفق طيه، ونرحب بترتيب مكالمة معكم لمراجعته والرد على أي استفسارات.\\n\\nFaisal Rahman\\nKanzara Cargo Services\", \"notes\": null}"
+  },
+  "usage": {
+    "inputTokens": 657,
+    "outputTokens": 254,
+    "thinkingTokens": 1278
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:36:15.473Z"
+}

@@ -46,7 +46,7 @@ export function renderPartnerRateHtml(r = RIFT_VALLEY_RATE): string {
   </style></head><body>
     <div class="head"><div><h1>RATE QUOTATION</h1><div class="muted">${r.partner}<br>${r.address}<br>${r.email}</div></div>
     <div class="r">Quotation no. <strong>${r.quotationNumber}</strong><br>Date ${r.date}<br>Your ref ${r.yourRef}<br>Valid until ${r.validUntil}</div></div>
-    <div class="box"><strong>To:</strong> Khaleej Cargo Services LLC, Dubai<br><strong>Routing:</strong> ${r.lane}<br><strong>Equipment:</strong> ${r.equipment}<br><strong>Transit time:</strong> ${r.transitDays} days door to door</div>
+    <div class="box"><strong>To:</strong> Kanzara Cargo Services LLC, Dubai<br><strong>Routing:</strong> ${r.lane}<br><strong>Equipment:</strong> ${r.equipment}<br><strong>Transit time:</strong> ${r.transitDays} days door to door</div>
     <table><tr><th>Description</th><th>Basis</th><th class="r">Amount ${r.currency}</th></tr>${rows}
     <tr><td colspan="2" class="r"><strong>TOTAL ALL-IN ${r.currency}</strong></td><td class="r"><strong>${usd(r.total)}</strong></td></tr></table>
     <p><strong>Conditions</strong></p><ul>${r.conditions.map((c) => `<li>${c}</li>`).join('')}</ul>

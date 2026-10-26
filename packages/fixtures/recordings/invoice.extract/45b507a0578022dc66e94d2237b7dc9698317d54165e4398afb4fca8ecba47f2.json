@@ -1,0 +1,343 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "45b507a0578022dc66e94d2237b7dc9698317d54165e4398afb4fca8ecba47f2",
+  "inputPreview": "{\"emailContext\":null,\"knownSuppliers\":[]}",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Al Sahraa Transport LLC",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Al Sahraa Transport LLC",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100345678900003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100345678900003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Ras Al Khor Industrial 2, Dubai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Ras Al Khor Industrial 2, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": null,
+      "isTaxInvoice": {
+        "value": false,
+        "confidence": 0.95,
+        "source": {
+          "quote": "CREDIT NOTE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "credit_note",
+        "confidence": 0.99,
+        "source": {
+          "quote": "CREDIT NOTE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "CN-777",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. CN-777",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-09-28",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 28/09/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-10-28",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 28/10/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Storage after free time",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Storage after free time",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "3 day",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 85,
+            "confidence": 0.99,
+            "source": {
+              "quote": "85.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": -255,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-255.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": -12.75,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-12.75",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Forklift and labour",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Forklift and labour",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 6,
+            "confidence": 0.98,
+            "source": {
+              "quote": "6 h",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 180,
+            "confidence": 0.99,
+            "source": {
+              "quote": "180.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": -1080,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-1,080.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": -54,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-54.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Terminal handling charge 20ft",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Terminal handling charge 20ft",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 6,
+            "confidence": 0.99,
+            "source": {
+              "quote": "6",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 650,
+            "confidence": 0.99,
+            "source": {
+              "quote": "650.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": -3900,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-3,900.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "0%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 0,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-0.00",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Storage after free time",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Storage after free time",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 6,
+            "confidence": 0.98,
+            "source": {
+              "quote": "6 day",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 85,
+            "confidence": 0.99,
+            "source": {
+              "quote": "85.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": -510,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-510.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": -25.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "-25.50",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": -5745,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal -5,745.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": -92.25,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT -92.25",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": -5837.25,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED -5,837.25",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10208",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Your ref: KCS-10208",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Al Sahraa Transport LLC",
+          "page": 1
+        }
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Al Sahraa Transport LLC\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Al Sahraa Transport LLC\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100345678900003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100345678900003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Ras Al Khor Industrial 2, Dubai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Ras Al Khor Industrial 2, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": null,\n  \"isTaxInvoice\": {\n    \"value\": false,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"CREDIT NOTE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"credit_note\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"CREDIT NOTE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"CN-777\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. CN-777\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-09-28\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 28/09/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-10-28\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 28/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Storage after free time\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Storage after free time\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"3 day\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 85,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"85.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": -255,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-255.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": -12.75,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-12.75\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Forklift and labour\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Forklift and labour\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 6,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6 h\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 180,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"180.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": -1080,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-1,080.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": -54,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-54.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Terminal handling charge 20ft\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Terminal handling charge 20ft\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 6,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"6\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 650,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"650.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": -3900,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-3,900.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"0%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 0,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-0.00\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Storage after free time\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Storage after free time\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 6,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"6 day\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 85,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"85.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": -510,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-510.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": -25.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"-25.50\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": -5745,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal -5,745.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": -92.25,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT -92.25\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": -5837.25,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED -5,837.25\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10208\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10208\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Al Sahraa Transport LLC\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 2433,
+    "thinkingTokens": 1215
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-25T18:09:00.661Z"
+}

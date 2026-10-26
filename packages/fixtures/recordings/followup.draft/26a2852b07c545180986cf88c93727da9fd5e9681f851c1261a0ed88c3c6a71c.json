@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "26a2852b07c545180986cf88c93727da9fd5e9681f851c1261a0ed88c3c6a71c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hassan Al Majid\",\"language\":\"en\",\"name\":\"Al Majid Trading\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 10,191\",\"number\":\"Q-1183\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on {{weekday}}\",\"validU",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1183",
+      "body": "Dear Mr. Hassan,\n\nI am following up on our quote Q-1183 for Road freight Jebel Ali → Riyadh sent on Tuesday. Would you like to book Option A: AED 10,191?\n\nBest regards,\nSara Thomas\nKanzara Cargo Services",
+      "notes": "Valid until date is unknown in the input, so it was omitted."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1183\",\n  \"body\": \"Dear Mr. Hassan,\\n\\nI am following up on our quote Q-1183 for Road freight Jebel Ali → Riyadh sent on Tuesday. Would you like to book Option A: AED 10,191?\\n\\nBest regards,\\nSara Thomas\\nKanzara Cargo Services\",\n  \"notes\": \"Valid until date is unknown in the input, so it was omitted.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 920,
+    "outputTokens": 114
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:29.238Z",
+  "latencyMs": 1122,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Hassan Al Majid",
+      "language": "en",
+      "name": "Al Majid Trading"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 10,191",
+      "number": "Q-1183",
+      "route": "Road freight Jebel Ali → Riyadh",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKanzara Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -113,7 +113,7 @@ test.describe('Navigation', () => {
     await signedIn(page, DEMO.faisal);
     await page.getByRole('button', { name: /Account menu, Faisal Rahman/ }).click();
     const menu = page.getByRole('region', { name: 'Account' });
-    await expect(menu).toContainText('Operations Manager · Khaleej Cargo Services');
+    await expect(menu).toContainText('Operations Manager · Kanzara Cargo Services');
     await menu.getByRole('button', { name: 'Sign out' }).click();
     await expect(page).toHaveURL(/\/login/);
   });
@@ -172,7 +172,7 @@ test.describe('Shipments list (09 §1.5)', () => {
         .from(schema.organizations)
         .innerJoin(schema.tenants, eq(schema.tenants.id, schema.organizations.tenantId))
         .where(
-          and(eq(schema.tenants.slug, 'khaleej-cargo'), eq(schema.organizations.name, 'Al Noor Trading LLC')),
+          and(eq(schema.tenants.slug, 'kanzara-cargo'), eq(schema.organizations.name, 'Al Noor Trading LLC')),
         );
       return row!.id;
     });

@@ -1,0 +1,22 @@
+{
+  "promptKey": "knowledge.answer",
+  "promptVersion": 1,
+  "key": "bfd32afb3f63517abfd1f88a1b613b73e8aa0125b6e02941c3f9217de51f6ce0",
+  "inputPreview": "{\"chunks\":[{\"chunkId\":\"sop-reefer-pti#0\",\"sourceTitle\":\"Reefer pre-trip inspection\",\"text\":\"Reefer pre-trip inspection Internal procedure of Kanzara Cargo Services. Not legal advice: check current rules with the authority. Before a reefer container is loaded, the carrier's pre-trip inspection (PTI) ",
+  "response": {
+    "data": {
+      "grounded": true,
+      "answer": "You must notify the carrier in writing within 3 days of delivery for sea cargo, even before the amount is known.",
+      "citations": ["sop-damage-claim#0"],
+      "followUpQuestion": "When is an independent surveyor required for a damage claim?"
+    },
+    "rawText": "{\"grounded\":true,\"answer\":\"You must notify the carrier in writing within 3 days of delivery for sea cargo, even before the amount is known.\",\"citations\":[\"sop-damage-claim#0\"],\"followUpQuestion\":\"When is an independent surveyor required for a damage claim?\"}"
+  },
+  "usage": {
+    "inputTokens": 1044,
+    "outputTokens": 59,
+    "thinkingTokens": 151
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T03:39:58.361Z"
+}

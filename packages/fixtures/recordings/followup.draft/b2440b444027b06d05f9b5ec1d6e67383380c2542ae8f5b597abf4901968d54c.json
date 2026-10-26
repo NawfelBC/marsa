@@ -1,0 +1,20 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "b2440b444027b06d05f9b5ec1d6e67383380c2542ae8f5b597abf4901968d54c",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Ms. Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A · direct, 3 days: AED 6,100\",\"number\":\"Q-1182\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on Sunday\",\"v",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1182",
+      "body": "Dear Ms. Nair,\n\nI am following up on quote Q-1182 for Road freight Jebel Ali → Riyadh sent on Sunday. The quote offers Option A · direct, 3 days: AED 6,100 and is valid until Friday 30 October. Would you like to book this?\n\nBest regards,\nReema Haddad\nKanzara Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1182\",\n  \"body\": \"Dear Ms. Nair,\\n\\nI am following up on quote Q-1182 for Road freight Jebel Ali → Riyadh sent on Sunday. The quote offers Option A · direct, 3 days: AED 6,100 and is valid until Friday 30 October. Would you like to book this?\\n\\nBest regards,\\nReema Haddad\\nKanzara Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 829,
+    "outputTokens": 120
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T01:22:23.879Z"
+}

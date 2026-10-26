@@ -1,0 +1,21 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "cd70868f10b57f16e290d6c3aaf2ceb74c9c162b4069697b7a10c084df0beb8a",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Emirates SkyCargo\",\"role\":\"carrier\"},\"shipments\":[{\"keyDate\":\"departs Dubai on Wednesday 28 October\",\"keyRefs\":[\"AWB 176-12345605\"],\"missingDocs\":[\"master air waybill\"],\"reason\":\"for the export declaration\",\"r",
+  "response": {
+    "data": {
+      "subject": "KCS-10356: master air waybill needed",
+      "body": "Dear Emirates SkyCargo Team,\n\nRegarding shipment KCS-10356 (AWB 176-12345605) which departs Dubai on Wednesday 28 October, we kindly request the master air waybill for the export declaration.\n\nThank you for your assistance.\n\nKanzara Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10356: master air waybill needed\",\n  \"body\": \"Dear Emirates SkyCargo Team,\\n\\nRegarding shipment KCS-10356 (AWB 176-12345605) which departs Dubai on Wednesday 28 October, we kindly request the master air waybill for the export declaration.\\n\\nThank you for your assistance.\\n\\nKanzara Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 817,
+    "outputTokens": 122
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-25T19:56:02.286Z"
+}

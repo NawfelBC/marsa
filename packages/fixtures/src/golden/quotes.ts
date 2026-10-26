@@ -374,7 +374,7 @@ export const QUOTE_REQUEST_CASES: GoldenQuoteRequest[] = [
   {
     slug: 'forwarded-almaty',
     channel: 'email',
-    from: C('omar@khaleejcargo.ae', 'Omar (Sales)'),
+    from: C('omar@kanzaracargo.ae', 'Omar (Sales)'),
     subject: 'Fwd: quote request',
     body: 'Omar here, customer asks below, can you price it?\n\n---------- Forwarded message ---------\nFrom: Aigerim <buy@steppe-trade.kz>\nHi, please quote air Dubai to Almaty, 6 cartons 50x50x50 cm, 140 kg, ready Friday.',
     expect: {
