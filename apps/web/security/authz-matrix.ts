@@ -84,6 +84,8 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/settings/team/actions.ts#updateUserAction': app('canManageTeam'),
   'app/app/settings/team/actions.ts#setUserActiveAction': app('canManageTeam'),
   'app/app/shipments/[ref]/actions.ts#checkMoneyAction': app(),
+  // A note on the timeline; anyone in the team who sees the shipment may write one.
+  'app/app/shipments/[ref]/actions.ts#addNoteAction': app(),
   'app/app/shipments/new/actions.ts#createShipmentAction': app(),
   'app/app/tenders/actions.ts#uploadTenderAction': app('canWorkTenders'),
   'app/app/tenders/actions.ts#confirmMappingAction': app('canWorkTenders'),

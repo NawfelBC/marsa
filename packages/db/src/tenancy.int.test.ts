@@ -200,6 +200,7 @@ beforeAll(async () => {
       userId: aStaffId,
       kind: 'system',
       title: 'Hello A',
+      link: '/app/hello-a',
     })
   ).id;
 });
@@ -471,10 +472,30 @@ const CASES: Record<string, Record<string, Case>> = {
     },
     listShipments: async () =>
       expect((await repos.shipmentsRepo.listShipments(b.scope)).map((s) => s.id)).not.toContain(aShipmentId),
+    activityPage: async () =>
+      expect(await repos.shipmentsRepo.activityPage(b.scope, aShipmentId, 1)).toEqual({
+        events: [],
+        total: 0,
+      }),
+    addNote: async () => {
+      // The shipment belongs to tenant A: tenant B's note never reaches its timeline.
+      await repos.shipmentsRepo
+        .addNote(b.scope, {
+          shipmentId: aShipmentId,
+          body: 'x',
+          userId: b.owner.id,
+          userName: 'B',
+          now: new Date(),
+        })
+        .catch(() => null);
+      const { events } = await repos.shipmentsRepo.activityPage(a.scope, aShipmentId, 1);
+      expect(events.some((e) => e.kind === 'note')).toBe(false);
+    },
     listShipmentEvents: async () =>
       expect(await repos.shipmentsRepo.listShipmentEvents(b.scope, aShipmentId)).toEqual([]),
     normalizeRef: async () => expect(repos.shipmentsRepo.normalizeRef('msku 482193-0')).toBe('MSKU4821930'),
     SHIPMENT_SEQUENCE_START: async () => expect(repos.shipmentsRepo.SHIPMENT_SEQUENCE_START).toBe(10001),
+    ACTIVITY_PAGE_SIZE: async () => expect(repos.shipmentsRepo.ACTIVITY_PAGE_SIZE).toBe(100),
   },
   notificationsRepo: {
     listNotifications: async () => {
@@ -482,6 +503,15 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.notificationsRepo.listNotifications(a.scope, aStaffId)).map((n) => n.id)).toContain(
         aNotificationId,
       );
+    },
+    sentSince: async () => {
+      const [mine] = await unwrap(db)
+        .select({ kind: notifications.kind, link: notifications.link })
+        .from(notifications)
+        .where(eq(notifications.id, aNotificationId));
+      const notice = { kind: mine!.kind, link: mine!.link ?? '', since: new Date(0) };
+      expect(await repos.notificationsRepo.sentSince(a.scope, notice)).toBe(true);
+      expect(await repos.notificationsRepo.sentSince(b.scope, notice)).toBe(false);
     },
     countUnreadNotifications: async () =>
       expect(await repos.notificationsRepo.countUnreadNotifications(b.scope, aStaffId)).toBe(0),

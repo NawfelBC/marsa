@@ -32,6 +32,8 @@ export interface RunnerDeps {
     paused: (tenantId: string) => Promise<boolean>;
     defer: (name: string, data: JobPayload, jobId: string) => Promise<void>;
   };
+  /** A tenant's job failed for good: its crew member needs attention (02 §2.13). */
+  attention?: (input: { tenantId: string; jobName: string; error: string }) => Promise<void>;
 }
 
 export interface JobOptions {
@@ -120,6 +122,12 @@ export function wrapHandler<T extends JobPayload>(
               error: describeError(err).message,
             });
             await recordError(err, attempt, final);
+            if (final && data.tenantId && deps.attention)
+              await deps.attention({
+                tenantId: data.tenantId,
+                jobName: name,
+                error: describeError(err).message,
+              });
             throw err;
           }
         },

@@ -545,7 +545,17 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
             aria-label="Timeline"
             style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
           >
-            <h2 className="m-h2">All activity</h2>
+            <CardHeader
+              title="All activity"
+              action={
+                <a
+                  href={`/app/shipments/${encodeURIComponent(shipment.ref)}/activity`}
+                  style={{ fontSize: 13 }}
+                >
+                  See all · add a note
+                </a>
+              }
+            />
             <Timeline
               label="Shipment timeline"
               items={events.slice(0, 8).map((e, i) => ({
@@ -697,7 +707,14 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           )}
         </MobileCard>
       </MobileSection>
-      <MobileSection title="All activity">
+      <MobileSection
+        title="All activity"
+        aside={
+          <a href={`/app/shipments/${encodeURIComponent(shipment.ref)}/activity`} className="mm-meta">
+            See all
+          </a>
+        }
+      >
         <MobileCard>
           {events.length === 0 ? (
             <EmptyState>No activity yet.</EmptyState>
