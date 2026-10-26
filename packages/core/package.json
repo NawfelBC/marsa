@@ -46,7 +46,12 @@
     "./locations": "./src/locations.ts",
     "./pipeline": "./src/pipeline.ts",
     "./sales": "./src/sales.ts",
-    "./concierge": "./src/concierge.ts"
+    "./concierge": "./src/concierge.ts",
+    "./cost-control": "./src/cost-control.ts",
+    "./collections": "./src/collections.ts",
+    "./knowledge": "./src/knowledge.ts",
+    "./tender": "./src/tender.ts",
+    "./memory": "./src/memory.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
