@@ -45,6 +45,8 @@ export interface SeedOptions {
   password: string;
   /** Generator seed (DEMO_SEED, default 43). */
   seed?: number;
+  /** A reset from /ops/demo: the operator's existing account keeps its own password. */
+  keepOperatorPassword?: boolean;
 }
 
 export interface SeedResult {
@@ -69,7 +71,11 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
     const [operator] = found[0]
       ? await tx
           .update(s.users)
-          .set({ name: DEMO_OPERATOR.name, passwordHash, isActive: true })
+          .set({
+            name: DEMO_OPERATOR.name,
+            isActive: true,
+            ...(options.keepOperatorPassword ? {} : { passwordHash }),
+          })
           .where(eq(s.users.id, found[0].id))
           .returning({ id: s.users.id })
       : await tx

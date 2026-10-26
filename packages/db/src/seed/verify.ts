@@ -21,7 +21,7 @@ import {
   winRateBySpeed,
 } from '@marsa/core/pipeline';
 import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
-import { and, desc, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import type { Database } from '../client';
 import * as metrics from '../metrics';
 import {
@@ -56,12 +56,14 @@ export interface VerifyDifference {
   actual: unknown;
 }
 
-/** The anchor the demo tenant was last seeded with (from its `demo.seeded` audit row). */
+/** The anchor the demo tenant was last seeded with or moved to (its `demo.seeded` / `demo.shifted` row). */
 export async function seededAnchor(db: Database, tenantId: string): Promise<Anchor | null> {
   const [row] = await db
     .select({ details: s.auditLog.details })
     .from(s.auditLog)
-    .where(and(eq(s.auditLog.tenantId, tenantId), eq(s.auditLog.action, 'demo.seeded')))
+    .where(
+      and(eq(s.auditLog.tenantId, tenantId), inArray(s.auditLog.action, ['demo.seeded', 'demo.shifted'])),
+    )
     .orderBy(desc(s.auditLog.createdAt))
     .limit(1);
   return (row?.details.anchor as Anchor | undefined) ?? null;

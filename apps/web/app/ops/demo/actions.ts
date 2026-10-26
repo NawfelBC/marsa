@@ -3,8 +3,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { backToGrowth, showFullPackage } from '@marsa/crew';
-import { asOperator, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
-import { AL_FAJR_TENDER } from '@marsa/fixtures';
+import { anchorFromInstant, CANONICAL_ANCHOR, parseAnchor } from '@marsa/core/anchor';
+import { asOperator, demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
+import { AL_FAJR_TENDER, DEMO_TENANT } from '@marsa/fixtures';
 import { currentTraceId } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -95,5 +96,87 @@ export const backToGrowthAction = tracedAction(
           done: `Back to Growth: ${outcome.withdrawn} waiting ${outcome.withdrawn === 1 ? 'item' : 'items'} withdrawn.`,
         }
       : { error: 'The package switch works for demo tenants only.' };
+  },
+);
+
+export interface ResetState extends DemoState {
+  /** seed:verify after the reset (09 §3.1): the canonical values that differ, if any. */
+  verify?: { ok: boolean; differences: string[] };
+}
+
+const ResetInput = z.object({
+  when: z.enum(['today', 'now', 'canonical', 'custom']),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  time: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
+});
+
+/**
+ * "Reset to canonical state" (09 §3.1): the demo tenant is wiped and re-seeded at the chosen anchor
+ * (today as a working day by default), then its canonical values are checked. Operator only.
+ */
+export const resetDemoAction = tracedAction(
+  async (_prev: ResetState, formData: FormData): Promise<ResetState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const parsed = ResetInput.safeParse({
+      when: formData.get('when'),
+      date: formData.get('date') || undefined,
+      time: formData.get('time') || undefined,
+    });
+    if (!parsed.success) return { error: 'Choose when "today" is.' };
+    const password = env().DEMO_PASSWORD;
+    if (!password) return { error: 'DEMO_PASSWORD is not set on this server: the demo users need it.' };
+    const tz = DEMO_TENANT.timezone;
+    const { when, date, time } = parsed.data;
+    if (when === 'custom' && (!date || !time)) return { error: 'Give the date and time "now" should be.' };
+    const anchor =
+      when === 'canonical'
+        ? CANONICAL_ANCHOR
+        : when === 'custom'
+          ? parseAnchor(`${date}T${time}`, tz)
+          : anchorFromInstant(clock.now(), tz, { workingDay: when === 'today' });
+    const started = Date.now();
+    await demoAdminRepo.resetDemo(op, { anchor, password });
+    const verified = await demoAdminRepo.verifyDemo(op).catch((error: unknown) => ({
+      differences: [
+        { item: error instanceof Error ? error.message : 'verify failed', expected: null, actual: null },
+      ],
+    }));
+    revalidatePath('/ops/demo');
+    return {
+      error: null,
+      done: `Reset to ${anchor.date} ${anchor.time} in ${Math.round((Date.now() - started) / 100) / 10} s.`,
+      verify: {
+        ok: verified.differences.length === 0,
+        differences: verified.differences.slice(0, 8).map((d) => d.item),
+      },
+    };
+  },
+);
+
+/** "Make it today" (09 §3.2): the demo tenant's dates move to now, keeping what was injected. */
+export const shiftDemoAction = tracedAction(
+  async (_prev: DemoState, formData: FormData): Promise<DemoState> => {
+    const operator = await requireOperator();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    const tenantId = z.uuid().safeParse(formData.get('tenantId'));
+    if (!tenantId.success) return { error: 'Choose a demo tenant.' };
+    const moved = await demoAdminRepo.shiftDemoToToday(op, { tenantId: tenantId.data, realNow: clock.now() });
+    if (!moved) return { error: 'Only a seeded demo tenant can be moved.' };
+    revalidatePath('/ops/demo');
+    const hours = Math.round(moved.deltaMs / 3_600_000);
+    return {
+      error: null,
+      done:
+        Math.abs(moved.deltaMs) < 60_000
+          ? 'Already today.'
+          : `Moved ${moved.deltaDays === 1 ? '1 day' : `${moved.deltaDays} days`} (${hours} h): today is ${moved.anchor.date} ${moved.anchor.time}.`,
+    };
   },
 );

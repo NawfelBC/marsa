@@ -1,0 +1,111 @@
+import { anchorNow } from '@marsa/core/anchor';
+import { newTraceId } from '@marsa/core/trace';
+import { and, eq } from 'drizzle-orm';
+import { afterAll, describe, expect, it } from 'vitest';
+import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
+import { demoAdminRepo, tenantsRepo } from './repos';
+import { asOperator, unwrap } from './scope';
+import { auditLog, briefs, quotes } from './schema';
+
+// "Make it today" (09 §3.2): the demo tenant's timestamps move by the exact gap and its dates by whole
+// days, its audit trail too, the demo clock returns to real time, and nothing else can be moved.
+
+const db = testDb();
+afterAll(() => db.close());
+
+describe('demo dates moved to today', () => {
+  it('moves timestamps, dates, JSON dates and the audit trail; the clock is real time again', async () => {
+    const t = await createTestTenant(db, { name: 'Shift Demo', isDemo: true });
+    const owner = (await createTestUser(db, t.id, { role: 'owner' })).id;
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    const d = unwrap(db);
+    const anchor = { date: '2026-10-27', time: '09:46', timeZone: 'Asia/Dubai' };
+    const seededAt = new Date('2026-10-27T05:46:00Z');
+    await d.insert(auditLog).values({
+      tenantId: t.id,
+      actorType: 'operator',
+      action: 'demo.seeded',
+      summary: 'Demo data loaded',
+      details: { anchor },
+      traceId: newTraceId(),
+      createdAt: seededAt,
+    });
+    await d.insert(auditLog).values({
+      tenantId: t.id,
+      actorType: 'crew',
+      action: 'quote.drafted',
+      summary: 'Pricing Officer drafted Q-SHIFT',
+      traceId: newTraceId(),
+      createdAt: seededAt,
+    });
+    // Two briefs on consecutive days: a naive one-day move would collide on the unique key.
+    for (const forDate of ['2026-10-26', '2026-10-27'])
+      await d.insert(briefs).values({
+        tenantId: t.id,
+        recipientUserId: owner,
+        forDate,
+        periodStart: new Date(`${forDate}T03:00:00Z`),
+        periodEnd: new Date(`${forDate}T03:30:00Z`),
+        content: {},
+        textRendered: 'Good morning',
+      });
+    const [q] = await d
+      .insert(quotes)
+      .values({
+        tenantId: t.id,
+        number: 'Q-SHIFT',
+        cargo: { readyDate: '2026-10-29' },
+        validUntil: '2026-10-31',
+        requestReceivedAt: new Date('2026-10-27T05:41:19Z'),
+      })
+      .returning({ id: quotes.id });
+
+    // Three days and two hours later, real time.
+    const realNow = new Date(seededAt.getTime() + (3 * 24 + 2) * 3_600_000);
+    const out = await demoAdminRepo.shiftDemoToToday(op, { tenantId: t.id, realNow });
+    expect(out).toMatchObject({
+      deltaDays: 3,
+      deltaMs: (3 * 24 + 2) * 3_600_000,
+      anchor: { date: '2026-10-30', time: '11:46' },
+    });
+
+    const [moved] = await d.select().from(quotes).where(eq(quotes.id, q!.id));
+    expect(moved!.validUntil).toBe('2026-11-03');
+    expect((moved!.cargo as { readyDate: string }).readyDate).toBe('2026-11-01');
+    expect(moved!.requestReceivedAt!.toISOString()).toBe('2026-10-30T07:41:19.000Z');
+    const days = (await d.select({ forDate: briefs.forDate }).from(briefs).where(eq(briefs.tenantId, t.id)))
+      .map((b) => b.forDate)
+      .sort();
+    expect(days).toEqual(['2026-10-29', '2026-10-30']);
+    const [seeded] = await d
+      .select({ at: auditLog.createdAt })
+      .from(auditLog)
+      .where(and(eq(auditLog.tenantId, t.id), eq(auditLog.action, 'quote.drafted')));
+    expect(seeded!.at.getTime()).toBe(seededAt.getTime() + out!.deltaMs);
+    // The demo clock now reads real time (to the minute of the new anchor).
+    const now = await tenantsRepo.businessNow(t.scope, realNow);
+    expect(Math.abs(now.getTime() - anchorNow(out!.anchor).getTime())).toBeLessThan(60_000);
+  });
+
+  it('a real company cannot be moved, and its audit trail stays append-only', async () => {
+    const t = await createTestTenant(db, { name: 'Real Forwarder' });
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    expect(await demoAdminRepo.shiftDemoToToday(op, { tenantId: t.id, realNow: new Date() })).toBeNull();
+    const [row] = await unwrap(db)
+      .insert(auditLog)
+      .values({ tenantId: t.id, actorType: 'system', action: 'x', summary: 'x', traceId: newTraceId() })
+      .returning({ id: auditLog.id });
+    const error = await dbErrorText(
+      unwrap(db).transaction(async (tx) => {
+        await tx.execute(`set local marsa.allow_audit_shift = 'on'`);
+        await tx
+          .update(auditLog)
+          .set({ createdAt: new Date(0) })
+          .where(eq(auditLog.id, row!.id));
+      }),
+    );
+    expect(error).toContain('append-only');
+  });
+});
