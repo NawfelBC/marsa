@@ -647,15 +647,14 @@ export async function bouncedOriginal(
   scope: TenantDb,
   input: { messageIds: string[]; recipients: string[]; since: Date },
 ): Promise<{ messageId: string; approvalId: string } | null> {
-  const base = unwrap(scope)
-    .select({ messageId: messages.id, approvalId: outboundMessages.approvalId })
-    .from(messages)
-    .innerJoin(
-      outboundMessages,
-      and(eq(outboundMessages.messageId, messages.id), eq(outboundMessages.tenantId, messages.tenantId)),
-    );
   if (input.messageIds.length) {
-    const [byId] = await base
+    const [byId] = await unwrap(scope)
+      .select({ messageId: messages.id, approvalId: outboundMessages.approvalId })
+      .from(messages)
+      .innerJoin(
+        outboundMessages,
+        and(eq(outboundMessages.messageId, messages.id), eq(outboundMessages.tenantId, messages.tenantId)),
+      )
       .where(
         tenantWhere(
           scope,

@@ -31,12 +31,14 @@ import {
   documentRequirements,
   files,
   memoryItems,
+  messages,
   outboundMessages,
   quotes,
   rateRequestRecipients,
   rateRequests,
   tenderLanes,
   shipmentEvents,
+  shipments,
   supplierInvoices,
   tenantCrew,
   tenders,
@@ -1288,4 +1290,118 @@ export async function recordOutbound(
     .insert(outboundMessages)
     .values({ ...input, tenantId: scope.tenantId, error: input.error ?? null })
     .onConflictDoNothing();
+}
+
+/**
+ * Pending quotes and chases that may have become urgent while waiting (02 §2.5.1, B90): each with when its
+ * quote request arrived, or what its chased documents are needed by.
+ */
+export async function agingCandidates(scope: TenantDb) {
+  const db = unwrap(scope);
+  const quoteRows = await db
+    .select({
+      id: approvals.id,
+      kind: approvals.kind,
+      priority: approvals.priority,
+      title: approvals.title,
+      createdAt: approvals.createdAt,
+      requestReceivedAt: messages.receivedAt,
+    })
+    .from(approvals)
+    .leftJoin(
+      quotes,
+      and(
+        eq(quotes.tenantId, approvals.tenantId),
+        sql`${quotes.id}::text = ${approvals.payload}->>'quoteId'`,
+      ),
+    )
+    .leftJoin(
+      messages,
+      and(eq(messages.tenantId, approvals.tenantId), eq(messages.id, quotes.requestMessageId)),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.status, 'pending'),
+        eq(approvals.kind, 'send_quote'),
+        ne(approvals.priority, 'urgent'),
+      ),
+    );
+  const chaseRows = await db
+    .select({
+      id: approvals.id,
+      kind: approvals.kind,
+      priority: approvals.priority,
+      title: approvals.title,
+      payload: approvals.payload,
+    })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.status, 'pending'),
+        eq(approvals.kind, 'send_chase'),
+        ne(approvals.priority, 'urgent'),
+      ),
+    );
+  const requirementIds = (payload: Record<string, unknown>) =>
+    [
+      payload.requirementId,
+      ...(Array.isArray(payload.alsoRequirementIds) ? payload.alsoRequirementIds : []),
+    ].filter((i): i is string => typeof i === 'string' && z.uuid().safeParse(i).success);
+  const ids = [...new Set(chaseRows.flatMap((r) => requirementIds(r.payload)))];
+  const needs = ids.length
+    ? await db
+        .select({
+          id: documentRequirements.id,
+          dueAt: documentRequirements.dueAt,
+          direction: shipments.direction,
+          etd: shipments.etd,
+          eta: shipments.eta,
+        })
+        .from(documentRequirements)
+        .innerJoin(
+          shipments,
+          and(
+            eq(shipments.tenantId, documentRequirements.tenantId),
+            eq(shipments.id, documentRequirements.shipmentId),
+          ),
+        )
+        .where(
+          tenantWhere(
+            scope,
+            documentRequirements.tenantId,
+            inArray(documentRequirements.id, ids),
+            eq(documentRequirements.status, 'missing'),
+            ne(shipments.stage, 'cancelled'),
+          ),
+        )
+    : [];
+  return {
+    quotes: quoteRows.map((r) => ({ ...r, requestedAt: r.requestReceivedAt ?? r.createdAt })),
+    chases: chaseRows.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      priority: r.priority,
+      title: r.title,
+      needs: needs.filter((n) => requirementIds(r.payload).includes(n.id)),
+    })),
+  };
+}
+
+/** Raises a still-pending approval's priority (never lowers it: the caller decides the rise). */
+export async function raisePriority(
+  scope: TenantDb,
+  id: string,
+  priority: ApprovalPriority,
+  now: Date,
+): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(approvals)
+    .set({ priority, updatedAt: now })
+    .where(tenantWhere(scope, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'pending')))
+    .returning({ id: approvals.id });
+  return rows.length > 0;
 }

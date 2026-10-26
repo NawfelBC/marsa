@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { ApprovalKind, ApprovalPriority } from './enums';
+import { APPROVAL_PRIORITIES, type ApprovalKind, type ApprovalPriority } from './enums';
 import type { Rules } from './rules';
 
 // What each approval kind carries (05 approvals.payload, 02 §2.5.2): one zod schema per kind, the
@@ -317,6 +317,20 @@ export function priorityFor(kind: ApprovalKind, ctx: PriorityContext = {}): Appr
   if (ctx.mismatchOrVatIssue || kind === 'resolve_mismatch' || kind === 'send_quote') return 'high';
   if (ctx.checkIn) return 'low';
   return 'normal';
+}
+
+/**
+ * A pending approval's priority as time passes (final review, B90): a quote request that has waited two
+ * business hours, or a chase whose document is now needed within 48 hours, becomes urgent. It only goes
+ * up, so a person's or an earlier rule's urgency is never taken back.
+ */
+export function agedPriority(
+  kind: ApprovalKind,
+  current: ApprovalPriority,
+  ctx: PriorityContext,
+): ApprovalPriority {
+  const next = priorityFor(kind, ctx);
+  return APPROVAL_PRIORITIES.indexOf(next) < APPROVAL_PRIORITIES.indexOf(current) ? next : current;
 }
 
 /** When a pending approval of this kind expires (rules `approvals.expiryHours`). */

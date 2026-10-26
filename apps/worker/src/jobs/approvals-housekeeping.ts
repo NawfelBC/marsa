@@ -1,16 +1,30 @@
+import { agedPriority } from '@marsa/core/approval-kinds';
+import { neededBy } from '@marsa/core/chases';
 import type { Clock } from '@marsa/core/clock';
-import { approvalExpiryRepo, forTenant, systemContext, tenantsRepo, type Db, type SystemDb } from '@marsa/db';
+import { businessMinutesBetween } from '@marsa/core/ops/health';
+import {
+  approvalExpiryRepo,
+  approvalsRepo,
+  crewSystemRepo,
+  forTenant,
+  systemContext,
+  tenantsRepo,
+  writeAudit,
+  type Db,
+  type SystemDb,
+} from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { JobName } from '@marsa/jobs';
 import { currentTraceId, type Logger } from '@marsa/observability';
 
-// approvals.expire (hourly) and approvals.recover (every 5 minutes), across tenants. Expiry judges each
-// demo tenant on its own business clock, like its decisions (09 §1.3). Recovery re-queues approved
-// approvals whose execution never ran, and fails executions a dead worker left half-done (a person then
-// checks the outbox and decides on Retry).
+// approvals.expire (hourly), approvals.recover (every 5 minutes) and approvals.reprioritise (every 15
+// minutes), across tenants. Expiry and aging judge each demo tenant on its own business clock, like its
+// decisions (09 §1.3). Recovery re-queues approved approvals whose execution never ran, and fails
+// executions a dead worker left half-done (a person then checks the outbox and decides on Retry).
 
 export const EXPIRE_JOB = 'approvals.expire' satisfies JobName;
 export const RECOVER_JOB = 'approvals.recover' satisfies JobName;
+export const REPRIORITISE_JOB = 'approvals.reprioritise' satisfies JobName;
 
 export interface HousekeepingDeps {
   db: Db;
@@ -66,6 +80,71 @@ export function approvalsRecoverJob(
       } catch (err) {
         deps.log.warn({ event: 'approvals.recover.notify_failed', err });
       }
+    }
+  };
+}
+
+const URGENT_WITHIN_MS = 48 * 3_600_000;
+
+/**
+ * Priorities set when an approval was drafted go stale as it waits (02 §2.5.1): a quote request older than
+ * two business hours, or a chase whose document is now needed within 48 hours, moves to the top.
+ */
+export function approvalsReprioritiseJob(deps: HousekeepingDeps) {
+  return async (): Promise<void> => {
+    const system = deps.system();
+    for (const { tenantId } of await crewSystemRepo.activeTenants(system)) {
+      const scope = forTenant(deps.db, systemContext(tenantId, currentTraceId() ?? system.traceId));
+      const now = await tenantsRepo.businessNow(scope, deps.clock.now(), deps.appNow);
+      const { general } = await tenantsRepo.getRules(scope);
+      const week = {
+        timeZone: general.timezone,
+        workingDays: general.workingDays,
+        workdayStart: general.workdayStart,
+        workdayEnd: general.workdayEnd,
+        publicHolidays: general.publicHolidays,
+      };
+      const { quotes, chases } = await approvalsRepo.agingCandidates(scope);
+      const raised = [
+        ...quotes.map((q) => ({
+          ...q,
+          next: agedPriority(q.kind, q.priority, {
+            quoteRequestAgeBusinessMinutes: businessMinutesBetween(q.requestedAt, now, week),
+          }),
+        })),
+        ...chases.map((c) => {
+          const times = c.needs
+            .map((n) =>
+              neededBy(n, {
+                id: n.id,
+                direction: n.direction,
+                etd: n.etd,
+                eta: n.eta,
+                cancelled: false,
+              })?.getTime(),
+            )
+            .filter((t): t is number => t !== undefined);
+          const soonest = times.length ? Math.min(...times) : null;
+          return {
+            ...c,
+            next: agedPriority(c.kind, c.priority, {
+              blockingDocumentWithin48h: soonest !== null && soonest - now.getTime() <= URGENT_WITHIN_MS,
+            }),
+          };
+        }),
+      ].filter((a) => a.next !== a.priority);
+      for (const a of raised) {
+        if (!(await approvalsRepo.raisePriority(scope, a.id, a.next, now))) continue;
+        await writeAudit(scope, {
+          action: 'approval.priority_raised',
+          summary: `“${a.title}” is now ${a.next}`,
+          subjectType: 'approval',
+          subjectId: a.id,
+          details: { from: a.priority, to: a.next },
+        });
+      }
+      if (raised.length > 0)
+        deps.log.info({ event: 'approvals.reprioritised', tenantId, count: raised.length });
     }
   };
 }
