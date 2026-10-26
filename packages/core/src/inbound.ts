@@ -162,3 +162,34 @@ export const CLASSIFICATION_LABEL: Record<string, string> = {
 
 /** Classifications the crew does nothing with ("Nothing for your crew here" in Outlook). */
 export const NOT_FOR_THE_CREW: readonly string[] = ['internal', 'marketing'];
+
+/**
+ * What a delivery failure says about the email it returns (02 §3.3 edge case "chase bounced"): the
+ * Message-IDs it quotes (the original's headers), the recipients that failed, and the reason in a line.
+ */
+export function bounceDetails(
+  bodyText: string | null,
+  headers: Record<string, string> = {},
+): { messageIds: string[]; recipients: string[]; reason: string | null } {
+  const text = (bodyText ?? '').slice(0, 50_000);
+  const ids = new Set<string>();
+  for (const source of [headers['in-reply-to'] ?? '', headers.references ?? '', text])
+    for (const m of source.matchAll(/<([^<>\s@]{1,200}@[^<>\s]{1,200})>/g)) ids.add(`<${m[1]}>`);
+  const recipients = new Set<string>();
+  for (const m of text.matchAll(/(?:Final|Original)-Recipient:\s*rfc822;\s*([^\s<>;]+@[^\s<>;]+)/gi))
+    recipients.add(m[1]!.toLowerCase());
+  for (const m of text.matchAll(
+    /(?:message (?:to|wasn't delivered to)|couldn't be delivered to|delivery to the following recipient[s]? failed[^\n]*\n\s*)\s*<?([^\s<>@]+@[^\s<>.]+(?:\.[^\s<>.,;]+)+)>?/gi,
+  ))
+    recipients.add(m[1]!.toLowerCase().replace(/[.,;]$/, ''));
+  const diagnostic = /Diagnostic-Code:\s*[^;]*;\s*([^\n]{3,200})/i.exec(text)?.[1];
+  const plain =
+    /(address couldn't be found|does not exist|user unknown|mailbox (?:is )?(?:full|unavailable)|no such user|recipient (?:address )?rejected)[^\n.]{0,120}/i.exec(
+      text,
+    )?.[0];
+  return {
+    messageIds: [...ids],
+    recipients: [...recipients],
+    reason: (diagnostic ?? plain ?? null)?.trim() ?? null,
+  };
+}

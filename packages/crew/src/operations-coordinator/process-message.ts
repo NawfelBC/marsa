@@ -3,6 +3,7 @@ import type { LinkMethod, MessageClassification, MessageStatus } from '@marsa/co
 import {
   emailDomain,
   isAutoReply,
+  bounceDetails,
   isDeliveryFailure,
   isFreeMailDomain,
   isSentByMarsa,
@@ -24,6 +25,7 @@ import type { Rules } from '@marsa/core/rules';
 import { aiThresholds, confidenceBand } from '@marsa/core/thresholds';
 import {
   approvalContextRepo,
+  approvalsRepo,
   inboxRepo,
   organizationsRepo,
   rateRequestsRepo,
@@ -129,6 +131,7 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
             : isNewsletter(m.headers, refs.length)
               ? 'newsletter'
               : null;
+  if (ignoredReason === 'delivery_failure') await handleBounce(deps, m);
   if (ignoredReason) return ignore(deps, m.id, ignoredReason, sender, code);
 
   // Step 6: classification.
@@ -496,4 +499,40 @@ export function followUps(
   // About money owed (a reply to a reminder): the Credit Controller reads it (02 §3.11 edge cases).
   if (classification === 'payment') out.push({ job: 'ar.read_reply', payload: { messageId } });
   return out;
+}
+
+/**
+ * A delivery failure (02 §3.3 edge case "chase bounced"): the email it returns, found by the Message-ID it
+ * quotes or the failed address, has its approval failed with the reason, and the person who approved it
+ * is told. The notice itself stays ignored (never a reply, never chased).
+ */
+async function handleBounce(
+  deps: CoordinatorDeps,
+  m: { id: string; bodyText: string | null; headers: Record<string, string> },
+): Promise<void> {
+  const { scope, now } = deps;
+  const details = bounceDetails(m.bodyText, m.headers);
+  const original = await inboxRepo.bouncedOriginal(scope, {
+    messageIds: details.messageIds,
+    recipients: details.recipients,
+    since: new Date(now.getTime() - 3 * 86_400_000),
+  });
+  if (!original) return;
+  const reason =
+    details.reason ??
+    (details.recipients[0] ? `${details.recipients[0]} did not receive it` : 'returned by the mail system');
+  const bounced = await approvalsRepo.markBounced(scope, original.approvalId, reason, now);
+  if (!bounced?.decidedBy) return;
+  await deps.notifier
+    .notify({
+      tenantId: scope.tenantId,
+      recipients: [{ userId: bounced.decidedBy }],
+      channels: ['in_app'],
+      kind: 'system',
+      title: `“${bounced.title}” bounced`,
+      body: reason,
+      link: `/app/approvals/${original.approvalId}`,
+      traceId: scope.ctx.traceId,
+    })
+    .catch((error: unknown) => deps.log?.warn({ event: 'bounce.notify_failed', err: error }));
 }

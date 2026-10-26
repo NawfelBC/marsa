@@ -1102,6 +1102,38 @@ export async function markCopiedAtExecution(scope: TenantDb, id: string, now: Da
 }
 
 /**
+ * A sent email came back (02 §3.3 edge case: a chase bounced): the approval is failed with the reason,
+ * visible with Retry like any failed send, and the person who approved it is returned to be told.
+ */
+export async function markBounced(
+  scope: TenantDb,
+  id: string,
+  reason: string,
+  now: Date,
+): Promise<{ title: string; decidedBy: string | null } | null> {
+  return inTransaction(scope, async (tx) => {
+    const [row] = await unwrap(tx)
+      .update(approvals)
+      .set({
+        status: 'failed',
+        executionError: `The email bounced: ${reason}`.slice(0, 2000),
+        updatedAt: now,
+      })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'executed')))
+      .returning({ title: approvals.title, decidedBy: approvals.decidedBy });
+    if (!row) return null;
+    await writeAudit(tx, {
+      action: 'approval.bounced',
+      summary: `“${row.title}” bounced: ${reason.slice(0, 160)}`,
+      subjectType: 'approval',
+      subjectId: id,
+      feed: true,
+    });
+    return row;
+  });
+}
+
+/**
  * Held by an outbound limit (02 §4.7: the tenant's hourly email rate, WhatsApp hours): back to `approved`
  * without counting the attempt; the executor queues it again for later.
  */

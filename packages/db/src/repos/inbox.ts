@@ -1,5 +1,18 @@
 import type { LinkMethod, MessageClassification, MessageLanguage, MessageStatus } from '@marsa/core/enums';
-import { and, arrayOverlaps, desc, eq, gte, inArray, isNotNull, ne, notInArray, or, sql } from 'drizzle-orm';
+import {
+  and,
+  arrayOverlaps,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  ne,
+  notInArray,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -9,6 +22,7 @@ import {
   memoryItems,
   messages,
   organizations,
+  outboundMessages,
   shipmentEvents,
   shipments,
 } from '../schema';
@@ -623,4 +637,58 @@ export async function batchOutcome(
       tenantWhere(scope, messages.tenantId, inArray(messages.id, messageIds), isNotNull(messages.shipmentId)),
     );
   return { linked: rows.length, shipments: new Set(rows.map((r) => r.shipmentId)).size };
+}
+
+/**
+ * The email a delivery failure returns (02 §3.3): by a Message-ID it quotes, else the latest email sent to
+ * the failed address since `since`. Only emails an approval sent count.
+ */
+export async function bouncedOriginal(
+  scope: TenantDb,
+  input: { messageIds: string[]; recipients: string[]; since: Date },
+): Promise<{ messageId: string; approvalId: string } | null> {
+  const base = unwrap(scope)
+    .select({ messageId: messages.id, approvalId: outboundMessages.approvalId })
+    .from(messages)
+    .innerJoin(
+      outboundMessages,
+      and(eq(outboundMessages.messageId, messages.id), eq(outboundMessages.tenantId, messages.tenantId)),
+    );
+  if (input.messageIds.length) {
+    const [byId] = await base
+      .where(
+        tenantWhere(
+          scope,
+          messages.tenantId,
+          eq(messages.direction, 'outbound'),
+          inArray(messages.internetMessageId, input.messageIds),
+        ),
+      )
+      .limit(1);
+    if (byId) return byId;
+  }
+  if (!input.recipients.length) return null;
+  const [byAddress] = await unwrap(scope)
+    .select({ messageId: messages.id, approvalId: outboundMessages.approvalId })
+    .from(messages)
+    .innerJoin(
+      outboundMessages,
+      and(eq(outboundMessages.messageId, messages.id), eq(outboundMessages.tenantId, messages.tenantId)),
+    )
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.direction, 'outbound'),
+        eq(messages.channel, 'email'),
+        gt(messages.createdAt, input.since),
+        sql`exists (select 1 from unnest(${messages.to}) r where lower(r) like any (array[${sql.join(
+          input.recipients.map((r) => sql`${`%${r.toLowerCase()}%`}`),
+          sql`, `,
+        )}]))`,
+      ),
+    )
+    .orderBy(desc(messages.createdAt))
+    .limit(1);
+  return byAddress ?? null;
 }
