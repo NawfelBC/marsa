@@ -231,6 +231,7 @@ export async function proposals(scope: TenantDb, crewRoleKey?: CrewRoleKey) {
       id: memoryItems.id,
       crewRoleKey: memoryItems.crewRoleKey,
       promptKey: memoryItems.promptKey,
+      title: memoryItems.title,
       instruction: memoryItems.instruction,
       evidence: memoryItems.evidence,
       scope: memoryItems.scope,
@@ -269,7 +270,8 @@ export async function confirmProposal(
       ...(input.action !== undefined ? { action: input.action } : {}),
       active: true,
       instruction: input.instruction,
-      title: input.instruction.slice(0, 160),
+      // The shown title follows the wording only when the person changed it.
+      title: sql`case when ${memoryItems.instruction} = ${input.instruction} then ${memoryItems.title} else ${input.instruction.slice(0, 160)} end`,
       confirmedBy: input.userId,
       confirmedAt: input.now,
       updatedAt: input.now,

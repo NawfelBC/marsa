@@ -1,8 +1,11 @@
 import AxeBuilder from '@axe-core/playwright';
+import { rawDb, schema } from '@marsa/db/admin';
+import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { expect, test, type Page } from '@playwright/test';
-import { DEMO, signedIn } from './helpers';
+import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M12: the Crew page and crew member pages on the demo company (09 §1.5 Crew), at 1440 and 390.
+// Changes run in a company of their own; the demo is only read.
 
 const main = (page: Page) => page.locator('main:visible');
 const noSideScroll = async (page: Page) =>
@@ -60,6 +63,119 @@ test.describe('Crew page (M12)', () => {
       );
     }
     await noSideScroll(page);
+    await axe(page);
+  });
+});
+
+const password = 'crew-password-123';
+
+/** A company of its own with a manager and a Pricing Officer rule waiting for confirmation. */
+async function learningCompany() {
+  const db = testDb();
+  try {
+    const t = await createTestTenant(db, { name: 'Dhow Freight' });
+    const manager = await createTestUser(db, t.id, {
+      role: 'manager',
+      email: uniqueEmail('manager'),
+      password,
+    });
+    await rawDb(db)
+      .insert(schema.tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'pricing_officer', enabled: true, mode: 'normal' })
+      .onConflictDoUpdate({
+        target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+        set: { enabled: true, mode: 'normal' },
+      });
+    await rawDb(db).insert(schema.memoryItems).values({
+      tenantId: t.id,
+      crewRoleKey: 'pricing_officer',
+      promptKey: 'quote.draft_reply',
+      kind: 'rule',
+      title: 'Put the cheapest option first for Oasis Foods',
+      instruction: 'Put the cheapest option first for Oasis Foods',
+      evidence: 'Your team reordered options on 3 of their last 4 quotes',
+      active: false,
+    });
+    return { manager: manager.email };
+  } finally {
+    await db.close();
+  }
+}
+
+test.describe('Crew member page (M12)', () => {
+  test('the Pricing Officer: October figures, what it learned, rate sheets and margin rules', async ({
+    page,
+  }, info) => {
+    await signedIn(page, DEMO.faisal, '/app/crew/pricing_officer');
+    const m = main(page);
+    await expect(m.getByRole('heading', { level: 1, name: 'Pricing Officer' })).toBeVisible();
+    await expect(m).toContainText('Human approval on every quote');
+    await expect(m).toContainText('352');
+    await expect(m).toContainText('of 386 requests');
+    await expect(m).toContainText('84%');
+    await expect(m).toContainText('41 s');
+    await expect(m).toContainText('8 hazardous · 6 oversize · 20 no rate');
+    await expect(m).toContainText('1 to confirm');
+    await expect(m).toContainText('Put the cheapest option first for Al Majid Trading');
+    await expect(m).toContainText("Write 'all-in' next to every price");
+    await expect(m).toContainText('Rule since 6 Oct · confirmed by Reema');
+    await expect(m).toContainText('Air rates, October v3');
+    await expect(m).toContainText('expires in 6 days · 88 routes');
+    await expect(m).toContainText('no expiry · 36 routes');
+    await expect(
+      m.getByRole('group', { name: 'Pricing Officer mode' }).getByRole('button', { name: 'Active' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    if (info.project.name === 'desktop') {
+      const margins = m.getByRole('region', { name: 'Margin rules' });
+      await expect(margins).toContainText('14%');
+      await expect(margins).toContainText('10%');
+      await expect(margins).toContainText('7');
+    }
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('rules it follows and the activity, filtered', async ({ page }) => {
+    await signedIn(page, DEMO.faisal, '/app/crew/documentation_officer?tab=rules');
+    const m = main(page);
+    await expect(m).toContainText('Weight tolerance');
+    await expect(m).toContainText('0.5% or 5 kg');
+    await page.goto('/app/crew/documentation_officer?tab=activity');
+    await expect(m.getByRole('navigation', { name: 'Filter activity' })).toBeVisible();
+    await expect(m.getByRole('link', { name: /weight mismatch|mismatch/i }).first()).toBeVisible();
+    await noSideScroll(page);
+    await axe(page);
+  });
+
+  test('a manager makes a learned rule a rule, switches it off, and pauses the crew member', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one company per flow; the phone shows the same forms');
+    const c = await learningCompany();
+    await signedIn(page, c.manager, '/app/crew/pricing_officer?tab=learned', password);
+    const m = main(page);
+    await expect(m).toContainText('1 to confirm');
+    await m.getByRole('button', { name: 'Make it a rule' }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'It is a rule now' })).toBeVisible();
+    await page.reload();
+    await expect(m).toContainText('confirmed by');
+    await expect(m).toContainText('Applied by code: cheapest option first');
+    await m.getByRole('button', { name: /^Switch off/ }).click();
+    await expect(page.getByRole('status').filter({ hasText: 'The rule is off.' })).toBeVisible();
+    await expect(m).toContainText('Switched off · rule since');
+
+    // Mode (D9): down to Drafts only with a confirmation; Active needs the operator.
+    const modes = m.getByRole('group', { name: 'Pricing Officer mode' });
+    await modes.getByRole('button', { name: 'Drafts only' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Set the Pricing Officer to Drafts only?' });
+    await dialog.getByRole('button', { name: 'Set to Drafts only' }).click();
+    await expect(m.getByRole('status').filter({ hasText: 'Pricing Officer: Drafts only.' })).toBeVisible();
+    await page.reload();
+    await expect(modes.getByRole('button', { name: 'Drafts only' })).toHaveAttribute('aria-pressed', 'true');
+    // Active stays focusable to explain why it cannot be chosen.
+    await modes.getByRole('button', { name: 'Active' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(m.getByRole('status').filter({ hasText: 'Ask your operator to activate.' })).toBeVisible();
     await axe(page);
   });
 });

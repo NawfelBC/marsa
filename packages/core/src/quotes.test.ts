@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { usuallyPicks, type WonQuote } from './quotes';
+import { handoverCategory, usuallyPicks, type WonQuote } from './quotes';
 
 const q = (selected: number): WonQuote => ({
   options: [
@@ -33,4 +33,13 @@ describe('usuallyPicks (02 §2.5.2)', () => {
     }));
     expect(usuallyPicks(won)).toBe('direct');
   });
+});
+
+describe('handover reasons', () => {
+  it.each([
+    ['Hazardous cargo', 'hazardous'],
+    ['Oversize piece (320 × 240 × 210 cm)', 'oversize'],
+    ['No rate for this lane: priced by a person', 'no_rate'],
+    ['Several container sizes in one request', 'other'],
+  ] as const)('%s', (reason, category) => expect(handoverCategory(reason)).toBe(category));
 });
