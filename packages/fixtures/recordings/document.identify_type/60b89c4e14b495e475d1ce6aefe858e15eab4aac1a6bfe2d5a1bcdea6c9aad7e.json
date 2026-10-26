@@ -1,7 +1,7 @@
 {
   "promptKey": "document.identify_type",
   "promptVersion": 1,
-  "key": "edded61b4dba929f2bf2079933346fa587bec2d625d038494bc71213d23d7438",
+  "key": "60b89c4e14b495e475d1ce6aefe858e15eab4aac1a6bfe2d5a1bcdea6c9aad7e",
   "inputPreview": "{\"emailSubject\":\"Invoice INV-20977 - KCS-10291\",\"filename\":\"INV-20977.pdf\",\"pageCount\":1}",
   "response": {
     "data": {

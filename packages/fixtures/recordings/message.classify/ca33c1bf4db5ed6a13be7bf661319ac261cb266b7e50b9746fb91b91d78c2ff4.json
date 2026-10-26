@@ -1,7 +1,7 @@
 {
   "promptKey": "message.classify",
   "promptVersion": 2,
-  "key": "99ef3b1fa81b2fc5c0f99420446b4ac018001b8d4be7fd905eb0d81f97d04bab",
+  "key": "ca33c1bf4db5ed6a13be7bf661319ac261cb266b7e50b9746fb91b91d78c2ff4",
   "inputPreview": "{\"attachments\":[{\"filename\":\"Rate RR-1001 Rift Valley.pdf\",\"mimeType\":\"application/pdf\",\"sizeBytes\":62464}],\"bodyText\":\"Dear Kanzara Cargo team, Thank you for the request. Please find our door-to-door rate attached: USD 2,760 all-in, 23 days transit. Kind regards, Peter Mwangi Rift Valley Forwarders",
   "response": {
     "data": {
@@ -34,7 +34,7 @@
       {
         "filename": "Rate RR-1001 Rift Valley.pdf",
         "mimeType": "application/pdf",
-        "sizeBytes": 62464
+        "sizeBytes": 62461
       }
     ],
     "bodyText": "Dear Kanzara Cargo team, Thank you for the request. Please find our door-to-door rate attached: USD 2,760 all-in, 23 days transit. Kind regards, Peter Mwangi Rift Valley Forwarders",
