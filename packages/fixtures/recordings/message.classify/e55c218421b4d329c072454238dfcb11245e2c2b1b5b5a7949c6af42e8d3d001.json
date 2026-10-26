@@ -6,23 +6,23 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Request for air freight quote from DXB to Frankfurt for 2 pallets of auto parts weighing 310 kg, ready tomorrow.",
+      "summary": "Customer requests an air freight quote from DXB to Frankfurt for 2 pallets of auto parts.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1.0,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Request for air freight quote from DXB to Frankfurt for 2 pallets of auto parts weighing 310 kg, ready tomorrow.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests an air freight quote from DXB to Frankfurt for 2 pallets of auto parts.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1027,
-    "outputTokens": 94
+    "outputTokens": 87
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:49:18.599Z",
-  "latencyMs": 1579,
+  "recordedAt": "2026-10-26T18:22:29.064Z",
+  "latencyMs": 1598,
   "input": {
     "attachments": [],
     "bodyText": "Hi, pls quote air DXB to Frankfurt, 2 pallets 100x120x110, 310 kg, auto parts, ready tomorrow",
