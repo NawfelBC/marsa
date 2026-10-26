@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import ExcelJS from 'exceljs';
 import { PDFDocument } from 'pdf-lib';
+import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { MAX_FILE_BYTES, preprocessFile, sniffMime } from './preprocess';
 
@@ -100,6 +101,41 @@ describe('preprocessFile', () => {
       ok: true,
       value: { kind: 'image', mimeType: 'image/png', pageCount: 1, pageTexts: null },
     });
+  });
+
+  it('a TIFF scan goes to the model as a PNG; a multi-page fax as a PDF of its pages (02 §3.2 step 1)', async () => {
+    const page = (background: string) =>
+      sharp({ create: { width: 40, height: 30, channels: 3, background } })
+        .png()
+        .toBuffer();
+    const single = new Uint8Array(
+      await sharp(await page('#fff'))
+        .tiff()
+        .toBuffer(),
+    );
+    const one = await preprocessFile(single);
+    expect(one).toMatchObject({
+      ok: true,
+      value: { kind: 'image', mimeType: 'image/tiff', pageCount: 1, ai: { mimeType: 'image/png' } },
+    });
+    if (one.ok) expect(sniffMime(one.value.ai.bytes)).toBe('image/png');
+
+    const fax = await sharp([await page('#fff'), await page('#000'), await page('#888')], {
+      join: { animated: true },
+    })
+      .tiff()
+      .toBuffer();
+    const three = await preprocessFile(new Uint8Array(fax));
+    expect(three).toMatchObject({
+      ok: true,
+      value: { kind: 'pdf', mimeType: 'image/tiff', pageCount: 3, ai: { mimeType: 'application/pdf' } },
+    });
+    if (three.ok) expect((await PDFDocument.load(three.value.ai.bytes)).getPageCount()).toBe(3);
+  });
+
+  it('a damaged TIFF fails as corrupt', async () => {
+    const broken = new Uint8Array([0x49, 0x49, 0x2a, 0x00, 1, 2, 3, 4, 5, 6]);
+    expect(await preprocessFile(broken)).toMatchObject({ ok: false, error: { reason: 'corrupt' } });
   });
 
   it('an Excel packing list becomes a table in text (edge case 15); hidden sheets are left out', async () => {
