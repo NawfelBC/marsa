@@ -139,6 +139,7 @@ export function ApprovalDetail({
             ? detail.candidates.map((c) => ({ id: c.id, label: c.ref }))
             : undefined
         }
+        signedByApprover={detail.signedByApprover}
         batch={
           approval.kind === 'post_supplier_invoice' && detail.invoices.length > 1
             ? detail.invoices.map((i) => ({

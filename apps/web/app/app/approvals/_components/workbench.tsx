@@ -57,6 +57,8 @@ export interface WorkbenchProps {
   linkChoices?: Array<{ id: string; label: string }>;
   /** A batch of invoices: any can be taken out before approving (02 §2.5.3); they wait for the next. */
   batch?: Array<{ id: string; label: string }>;
+  /** The draft goes out signed by whoever approves it (general.signatureByUser). */
+  signedByApprover?: boolean;
 }
 
 const LANGUAGE = { en: 'English', ar: 'Arabic' } as const;
@@ -380,6 +382,9 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         ) : null}
         {changed && !editing ? (
           <span className="m-desc">Edited · your changes are sent and remembered.</span>
+        ) : null}
+        {props.signedByApprover && pending ? (
+          <span className="m-desc">Signed with your name when you approve.</span>
         ) : null}
       </Stack>
     </Card>
