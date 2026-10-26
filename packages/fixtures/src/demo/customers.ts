@@ -154,7 +154,8 @@ function checkinDraft(customer: string, usualLane: string | null) {
   const contact = org.contacts?.[0];
   const language = org.preferredLanguage === 'ar' ? 'ar' : 'en';
   const name = contact?.salutation ?? contact?.name ?? `${org.name} team`;
-  const lane = usualLane ? ` (${usualLane})` : '';
+  // In Arabic the English place names are isolated (LRI … PDI) so the arrow and brackets keep their order.
+  const lane = usualLane ? (language === 'ar' ? ` (\u2066${usualLane}\u2069)` : ` (${usualLane})`) : '';
   const body =
     language === 'ar'
       ? [

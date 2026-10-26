@@ -257,7 +257,7 @@ export function CheckinActions({
           aria-label={`Dismiss the check-in for ${name}`}
         >
           <input type="hidden" name="checkinId" value={checkinId} />
-          <Label label="Dismiss">
+          <Label label="Why dismiss">
             <Select
               name="reason"
               defaultValue="not_now"
