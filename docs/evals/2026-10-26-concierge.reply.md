@@ -1,10 +1,10 @@
 # Eval: concierge.reply v2 (2026-10-26)
 
-- Provider: gemini (recorded)
+- Provider: gemini
 - Cases: 30, passed 30 (100%)
 - Thresholds: met
-- Cost: $0.0192 · latency p50 1335.5 ms, p95 1567 ms
-- Run: `c6aaf2d2-b749-45f1-9cbb-d7504f0d09ac` (eval_runs)
+- Cost: $0.0193 · latency p50 1174 ms, p95 1579 ms
+- Run: `dafca790-898e-4261-8459-d386ac6d6c86` (eval_runs)
 
 ## Fields
 
