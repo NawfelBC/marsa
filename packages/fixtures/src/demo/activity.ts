@@ -4,7 +4,15 @@ import { DEMO_INVOICES, type SupplierInvoiceDoc } from '../documents/invoices';
 import { ALL_DEMO_ORGANIZATIONS, BACKGROUND_CUSTOMER_KEYS } from './organizations';
 import type { Rng } from './rng';
 import { ago, minutesOf, when } from './time';
-import type { SeedApproval, SeedCheck, SeedInvoice, SeedInvoiceLine, SeedQuote, SeedTask } from './types';
+import type {
+  SeedApproval,
+  SeedCheck,
+  SeedInvoice,
+  SeedInvoiceLine,
+  SeedQuote,
+  SeedRateRequest,
+  SeedTask,
+} from './types';
 
 // Today's work and its history (09 §1.5): the 7 pending approvals and the 72 decided today, today's 23
 // quote requests, the invoices checked today, the document cross-checks, and the crew task rows behind
@@ -309,7 +317,12 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
         requestReceived: received,
         request: requestFor('horizon', received, lane),
         options: [],
-        cargo: { description: 'Foodstuff, door delivery Nairobi', containers: '1 × 40HC' },
+        cargo: {
+          commodity: 'Foodstuff',
+          containers: [{ type: '40HC', count: 1 }],
+          doorDelivery: true,
+          deliveryPlace: 'Nairobi',
+        },
       };
     }
     const zenith = r.index === 14;
@@ -317,6 +330,7 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
     const customer = zenith
       ? 'zenith'
       : BACKGROUND_CUSTOMER_KEYS[(i * 5 + 3) % BACKGROUND_CUSTOMER_KEYS.length]!;
+    const drawn = rng.int(1_500, 12_000) * 100;
     return {
       number,
       customer,
@@ -329,10 +343,12 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
       sent: at(received, r.seconds),
       firstReplySeconds: r.seconds,
       request: requestFor(customer, received, lane),
+      // Zenith's: "Air · Shenzhen → DXB · 1.2 t · USD 4,960" (09 §1.5).
       options: [
-        { label: 'Option A', totalMinor: rng.int(1_500, 12_000) * 100, currency: zenith ? 'USD' : 'AED' },
+        { label: 'Option A', totalMinor: zenith ? 496_000 : drawn, currency: zenith ? 'USD' : 'AED' },
       ],
-      cargo: {},
+      ...(zenith ? { chargeableWeightKg: 1200 } : {}),
+      cargo: zenith ? { grossWeightKg: 1150 } : {},
     };
   });
 
@@ -371,6 +387,7 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
         totalMinor: 669_200,
         marginMinor: 82_200,
         currency: 'AED',
+        recommended: false,
         lines: [
           { label: 'Air freight', basis: '480 kg', costMinor: 441_600, sellMinor: 503_444 },
           { label: 'Fuel surcharge', basis: 'AED 1.85/kg', costMinor: 88_800, sellMinor: 101_232 },
@@ -393,6 +410,8 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
         totalMinor: 581_600,
         marginMinor: 71_400,
         currency: 'AED',
+        // Al Majid usually takes the cheaper option (the engine recommends the customer's usual pick).
+        recommended: true,
         lines: [
           { label: 'Air freight', basis: '480 kg', costMinor: 364_800, sellMinor: 415_844 },
           { label: 'Fuel surcharge', basis: 'AED 1.85/kg', costMinor: 88_800, sellMinor: 101_232 },
@@ -434,6 +453,88 @@ export function todaysQuotes(rng: Rng): SeedQuote[] {
     },
   });
   return quotes;
+}
+
+/**
+ * The Horizon Foods rate request (09 §1.4 #5, scenario 6): four East Africa partners asked at 08:55 for
+ * the Nairobi door delivery, three have answered (best USD 2,840), Rift Valley Forwarders has not yet.
+ */
+export function horizonRateRequest(): SeedRateRequest {
+  const reply = (
+    partner: string,
+    name: string,
+    received: AnchorOffset,
+    totalMinor: number,
+    transitDays: number,
+    isBest: boolean,
+  ) => ({
+    partner,
+    status: 'replied' as const,
+    reply: {
+      message: {
+        subject: 'RE: [RR-1001] Rate request: 1 × 40HC Jebel Ali to Nairobi, door delivery',
+        fromName: name,
+        fromAddress: ALL_DEMO_ORGANIZATIONS.find((o) => o.key === partner)!.emails![0]!,
+        mailbox: 'quotes' as const,
+        received,
+        classification: 'rate_reply' as const,
+        summary: `Rate USD ${(totalMinor / 100).toLocaleString('en-US')} door to door, ${transitDays} days`,
+        organization: partner,
+      },
+      lines: [
+        {
+          description: 'Ocean freight Jebel Ali → Mombasa',
+          amountMinor: Math.round(totalMinor * 0.55),
+          currency: 'USD',
+          basis: 'per container',
+        },
+        {
+          description: 'Mombasa port and clearance',
+          amountMinor: Math.round(totalMinor * 0.15),
+          currency: 'USD',
+          basis: 'per container',
+        },
+        {
+          description: 'Trucking Mombasa → Nairobi door',
+          amountMinor: totalMinor - Math.round(totalMinor * 0.55) - Math.round(totalMinor * 0.15),
+          currency: 'USD',
+          basis: 'per container',
+        },
+      ],
+      totalMinor,
+      currency: 'USD',
+      transitDays,
+      validUntilDay: 30,
+      conditions: 'Subject to equipment availability; duties and taxes excluded',
+      isBest,
+    },
+  });
+  return {
+    ref: 'RR-1001',
+    quoteOf: 'horizon',
+    lane: {
+      mode: 'sea_fcl',
+      originCode: 'AEJEA',
+      destinationCode: 'KENBO',
+      origin: 'Jebel Ali',
+      destination: 'Nairobi',
+    },
+    cargo: {
+      commodity: 'Foodstuff',
+      containers: [{ type: '40HC', count: 1 }],
+      doorDelivery: true,
+      deliveryPlace: 'Nairobi',
+    },
+    status: 'partially_answered',
+    created: when(0, '08:50'),
+    deadline: when(0, '16:55'),
+    recipients: [
+      reply('ea_nairobi', 'Joseph Mwangi', when(0, '09:20'), 284_000, 22, true),
+      reply('ea_kilima', 'Grace Wanjiru', when(0, '09:31'), 305_000, 24, false),
+      reply('ea_mombasa', 'Ali Hassan', when(0, '09:38'), 298_000, 21, false),
+      { partner: 'ea_rift', status: 'pending' },
+    ],
+  };
 }
 
 /** Older quotes the fixed points refer to: Bluewave Q-1182 (follow-up pending) and Q-1101 (KCS-10305). */

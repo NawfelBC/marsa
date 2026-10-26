@@ -92,6 +92,13 @@ function spread(n: number, from: number, to: number): number[] {
   return Array.from({ length: n }, (_, i) => days[Math.floor((i * days.length) / Math.max(1, n))]!);
 }
 
+const GULF_STEEL_LANE: Pick<SeedQuote, 'mode' | 'direction' | 'origin' | 'destination'> = {
+  mode: 'sea_fcl',
+  direction: 'export',
+  origin: ['AEJEA', 'Jebel Ali'],
+  destination: ['SADMM', 'Dammam'],
+};
+
 export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
   const fromRequest = existing.filter((q) => q.request);
   const count = (pred: (q: SeedQuote) => boolean) => fromRequest.filter(pred).length;
@@ -271,12 +278,26 @@ export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
   plans.sort((a, b) => a.day - b.day);
   // Al Majid's own history is the story's (its customer context: 31 quotes this year, 12 won).
   const customers = BACKGROUND_CUSTOMER_KEYS.filter((k) => k !== 'al_majid');
-  const TODAY_TIMES = ['08:05', '08:20', '08:40', '09:00', '09:15', '09:35'];
+  // Al Noor's (the first) was booked last, so it leads the Won column.
+  const TODAY_TIMES = ['09:35', '08:05', '08:20', '08:40', '09:00', '09:15'];
+  // Two of the open quotes are the Quotes pipeline's story cards (09 §1.5): Desert Rose's air quote to
+  // Almaty sent yesterday, and Gulf Steel's breakbulk quote whose buyer asked for a second option.
+  const open = plans.filter((p) => p.outcome === 'open');
+  const desertRose = open[open.length - 1];
+  const gulfSteel = open.find((p) => p.day <= -3);
   return plans.map((p, i) => {
     const alNoor = p.wonToday === 0;
-    const lane = alNoor ? LANES[2]! : LANES[i % LANES.length]!;
+    const lane =
+      p === desertRose
+        ? LANES[4]!
+        : p === gulfSteel
+          ? GULF_STEEL_LANE
+          : alNoor
+            ? LANES[2]!
+            : LANES[i % LANES.length]!;
     const drawn = customers[rng.int(0, customers.length - 1)]!;
-    const customer = alNoor ? 'al_noor' : drawn;
+    const customer =
+      p === desertRose ? 'desert_rose' : p === gulfSteel ? 'gulf_steel' : alNoor ? 'al_noor' : drawn;
     const org = ALL_DEMO_ORGANIZATIONS.find((o) => o.key === customer)!;
     // Requests between 07:30 and 13:30 on working days, so replies land the same day (97% in week 43).
     const received: AnchorOffset = when(
@@ -299,8 +320,10 @@ export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
           : { minutes: minutesOf(sent) + lag };
     const followed =
       p.wonToday !== undefined ? false : p.outcome === 'open' ? minutesOf(sent) < -2 * DAY : lag > 2 * DAY;
-    const drawnTotal = (rng.int(12, 180) * 100 + rng.int(0, 99)) * 10;
-    const total = p.wonToday !== undefined ? H.wonToday[p.wonToday]! : drawnTotal;
+    // Sell totals are whole dirhams (D1).
+    const drawnTotal = Math.round((rng.int(12, 180) * 100 + rng.int(0, 99)) / 10) * 100;
+    const total =
+      p.wonToday !== undefined ? H.wonToday[p.wonToday]! : p === desertRose ? 314_000 : drawnTotal;
     const drawnOption = p.outcome === 'won' ? rng.int(0, 1) : 0;
     return {
       number: pool[i]!,
@@ -330,7 +353,25 @@ export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
           currency: 'AED',
         },
       ],
-      cargo: {},
+      cargo: p === gulfSteel ? { packageType: 'breakbulk', commodity: 'Steel beams' } : {},
+      ...(p === gulfSteel
+        ? {
+            replies: [
+              {
+                subject: `RE: Rate request: ${lane.origin[1]} to ${lane.destination[1]}`,
+                fromName: org.contacts?.[0]?.name ?? org.name,
+                fromAddress: org.contacts?.[0]?.email ?? org.emails?.[0] ?? `info@${customer}.example`,
+                mailbox: 'quotes' as const,
+                received: when(0, '08:12'),
+                classification: 'customer_query' as const,
+                summary: 'Customer asked for 2nd option',
+                bodyText:
+                  'Thanks for the quote. Can you also give us a second option with a later sailing? We are flexible by a week if the price is better.',
+                organization: customer,
+              },
+            ],
+          }
+        : {}),
       validUntil: { minutes: minutesOf(sent) + 7 * DAY },
       ...(outcomeAt ? { outcomeAt } : {}),
       ...(p.outcome === 'won' ? { selectedOptionIndex: p.wonToday !== undefined ? 0 : drawnOption } : {}),

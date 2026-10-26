@@ -1,0 +1,181 @@
+'use client';
+
+import { Button, Chip, Input, Label, Select } from '@marsa/ui';
+import { useActionState } from 'react';
+import { LOST_REASON_LABEL, LOST_REASONS } from './_lib/outcome';
+import {
+  markLostAction,
+  markWonAction,
+  newQuoteAction,
+  type NewQuoteState,
+  type OutcomeState,
+} from './actions';
+
+const initial: OutcomeState = { error: null };
+
+function Result({ state }: { state: OutcomeState }) {
+  if (state.error)
+    return (
+      <span className="m-field-error" role="alert">
+        {state.error}
+      </span>
+    );
+  return state.done ? (
+    <Chip tone="ok" role="status">
+      {state.done}
+    </Chip>
+  ) : null;
+}
+
+function Confirm({ actingAs }: { actingAs: string | null }) {
+  return actingAs ? (
+    <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
+      <input type="checkbox" name="operatorConfirmed" value="true" required />
+      As {actingAs}
+    </label>
+  ) : null;
+}
+
+/** "Mark won" and "Mark lost" (02 §2.9): the customer answered outside Marsa. */
+export function OutcomeForms({
+  quoteId,
+  options,
+  shipmentRef,
+  actingAs,
+}: {
+  quoteId: string;
+  options: Array<{ index: number; label: string }>;
+  /** The quote's job, if it has one already (it is linked, not created). */
+  shipmentRef: string | null;
+  actingAs: string | null;
+}) {
+  const [won, wonAction, winning] = useActionState(markWonAction, initial);
+  const [lost, lostAction, losing] = useActionState(markLostAction, initial);
+  return (
+    <div className="m-stack" style={{ gap: 18 }}>
+      <form action={wonAction} className="m-stack" style={{ gap: 10 }} aria-label="Mark won">
+        <input type="hidden" name="quoteId" value={quoteId} />
+        {options.length > 1 ? (
+          <Label label="Option the customer took">
+            <Select
+              name="optionIndex"
+              required
+              placeholder="Choose…"
+              options={options.map((o) => ({ value: String(o.index), label: o.label }))}
+            />
+          </Label>
+        ) : options.length === 1 ? (
+          <input type="hidden" name="optionIndex" value="0" />
+        ) : null}
+        {shipmentRef ? (
+          <span className="m-desc">Links shipment {shipmentRef}.</span>
+        ) : (
+          <Label label="Shipment" help="Leave empty to open a new booking">
+            <Input name="shipmentRef" placeholder="KCS-10412" maxLength={40} autoComplete="off" />
+          </Label>
+        )}
+        <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+          <Confirm actingAs={actingAs} />
+          <Result state={won} />
+          <Button type="submit" variant="primary" loading={winning} disabled={losing}>
+            Mark won
+          </Button>
+        </div>
+      </form>
+      <form action={lostAction} className="m-stack" style={{ gap: 10 }} aria-label="Mark lost">
+        <input type="hidden" name="quoteId" value={quoteId} />
+        <Label label="Why was it lost?">
+          <Select
+            name="reason"
+            required
+            placeholder="Choose…"
+            options={LOST_REASONS.map((r) => ({ value: r, label: LOST_REASON_LABEL[r] }))}
+          />
+        </Label>
+        <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+          <Confirm actingAs={actingAs} />
+          <Result state={lost} />
+          <Button type="submit" variant="secondary" loading={losing} disabled={winning}>
+            Mark lost
+          </Button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+/** "New quote" (02 §2.9): customer, route and cargo in plain words; the Pricing Officer does the rest. */
+export function NewQuoteForm({
+  requestKey,
+  customers,
+  actingAs,
+}: {
+  requestKey: string;
+  customers: Array<{ id: string; name: string }>;
+  actingAs: string | null;
+}) {
+  const [state, action, pending] = useActionState(newQuoteAction, { error: null } as NewQuoteState);
+  const err = (k: string) => state.fieldErrors?.[k];
+  return (
+    <form action={action} className="m-stack" style={{ gap: 16 }}>
+      <input type="hidden" name="requestKey" value={requestKey} />
+      <div className="st-fields">
+        <Label label="Customer" error={err('customerId')}>
+          <Select
+            name="customerId"
+            required
+            placeholder="Choose…"
+            options={customers.map((c) => ({ value: c.id, label: c.name }))}
+          />
+        </Label>
+        <Label label="Mode" error={err('mode')}>
+          <Select
+            name="mode"
+            required
+            placeholder="Choose…"
+            options={[
+              { value: 'air', label: 'Air' },
+              { value: 'sea_fcl', label: 'Sea FCL' },
+              { value: 'sea_lcl', label: 'Sea LCL' },
+              { value: 'road', label: 'Road' },
+            ]}
+          />
+        </Label>
+        <Label label="From" error={err('origin')}>
+          <Input name="origin" required maxLength={80} placeholder="Dubai (DXB)" />
+        </Label>
+        <Label label="To" error={err('destination')}>
+          <Input name="destination" required maxLength={80} placeholder="Frankfurt" />
+        </Label>
+        <Label label="Ready on" error={err('readyDate')} help="Optional">
+          <Input type="date" name="readyDate" />
+        </Label>
+      </div>
+      <Label
+        label="Cargo"
+        error={err('cargo')}
+        help="Pieces, size, weight and what it is, as the customer said it"
+      >
+        <textarea
+          className="m-input"
+          name="cargo"
+          required
+          rows={4}
+          maxLength={2000}
+          placeholder="3 pallets 120x80x100 cm, total 420 kg, machine spare parts"
+        />
+      </Label>
+      <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
+        <Confirm actingAs={actingAs} />
+        {state.error ? (
+          <span className="m-field-error" role="alert">
+            {state.error}
+          </span>
+        ) : null}
+        <Button type="submit" variant="primary" loading={pending}>
+          Price it
+        </Button>
+      </div>
+    </form>
+  );
+}

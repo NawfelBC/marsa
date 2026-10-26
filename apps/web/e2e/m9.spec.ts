@@ -3,6 +3,7 @@ import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
 import { expect, test, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
+import { E2E_NOW } from './env';
 import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M9: Settings › Pricing and margins, Rate sheets (import with the column mapping and the row report,
@@ -250,6 +251,240 @@ test.describe('Settings › Pricing (M9)', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(
       true,
     );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+});
+
+/** A company with two quotes sent last week (one to win, one to lose) and a quotes mailbox. */
+async function salesCompany() {
+  return withDb(async (db) => {
+    const t = await createTestTenant(db, { name: 'Falcon Freight' });
+    const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    const raw = rawDb(db);
+    const [customer] = await raw
+      .insert(schema.organizations)
+      .values({
+        tenantId: t.id,
+        name: 'Sands Electronics LLC',
+        nameNormalized: 'sands electronics',
+        kind: 'customer',
+        roles: ['customer'],
+      })
+      .returning({ id: schema.organizations.id });
+    await raw.insert(schema.contacts).values({
+      tenantId: t.id,
+      organizationId: customer!.id,
+      name: 'Omar Saeed',
+      email: 'omar@sands.example',
+      isPrimary: true,
+    });
+    const [connection] = await raw
+      .insert(schema.connections)
+      .values({ tenantId: t.id, kind: 'demo_email', status: 'connected', displayName: 'Demo mailbox' })
+      .returning({ id: schema.connections.id });
+    await raw.insert(schema.mailboxes).values({
+      tenantId: t.id,
+      connectionId: connection!.id,
+      address: 'quotes@falcon.example',
+      purpose: 'quotes',
+    });
+    const sent = new Date(Date.parse(E2E_NOW) - 3 * 86_400_000);
+    const quote = (number: string, total: number) => ({
+      tenantId: t.id,
+      number,
+      customerId: customer!.id,
+      mode: 'air' as const,
+      direction: 'export' as const,
+      originCode: 'AEDXB',
+      originName: 'Dubai',
+      destinationCode: 'GBLHR',
+      destinationName: 'London',
+      options: [
+        { id: 'A', label: 'Option A · direct', totalMinor: total, currency: 'AED', transitDays: 1 },
+        {
+          id: 'B',
+          label: 'Option B · via Doha',
+          totalMinor: total - 40_000,
+          currency: 'AED',
+          transitDays: 2,
+        },
+      ],
+      status: 'sent' as const,
+      sentAt: sent,
+      requestReceivedAt: new Date(sent.getTime() - 600_000),
+      firstReplySeconds: 600,
+      sourceChannel: 'email' as const,
+    });
+    const rows = await raw
+      .insert(schema.quotes)
+      .values([quote('Q-2001', 410_000), quote('Q-2002', 520_000)])
+      .returning({ id: schema.quotes.id, number: schema.quotes.number });
+    return {
+      owner: owner.email,
+      win: rows.find((r) => r.number === 'Q-2001')!.id,
+      lose: rows.find((r) => r.number === 'Q-2002')!.id,
+    };
+  });
+}
+
+test.describe('Quotes (M9)', () => {
+  test('the pipeline: October figures, the columns and their story cards', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    await signedIn(page, DEMO.khalid, '/app/quotes');
+    const m = main(page);
+    await expect(m.getByRole('heading', { name: 'Quote pipeline', level: 1 })).toBeVisible();
+    const figures = m.getByRole('region', { name: 'October' });
+    await expect(figures).toContainText('Requests received386+9% vs September');
+    await expect(figures).toContainText('Median first reply14 minwas 3 h 20 min before Marsa');
+    await expect(figures).toContainText('Win rate27%+6 points vs September');
+    await expect(figures.getByRole('img', { name: 'Under 30 min: 34% won' })).toBeVisible();
+    await expect(figures.getByRole('img', { name: '30 min–2 h: 22% won' })).toBeVisible();
+    await expect(figures.getByRole('img', { name: 'Over 2 h: 11% won' })).toBeVisible();
+
+    const drafted = m.getByRole('region', { name: 'Drafted' });
+    await expect(drafted.getByRole('heading')).toContainText('Drafted');
+    const alMajid = drafted.getByRole('link', { name: /^Waiting for approval Al Majid Trading .* Q-1194$/ });
+    await expect(alMajid).toContainText('Air · DXB → FRA · 480 kg');
+    await expect(alMajid).toContainText('AED 5,816');
+    await expect(drafted.getByRole('link', { name: /Horizon Foods/ })).toContainText(
+      'Sea · Jebel Ali → Nairobi door3 of 4 rates in',
+    );
+    const followed = m.getByRole('region', { name: 'Followed up' });
+    await expect(followed.getByRole('link', { name: /Bluewave Textiles .*Q-1182/ })).toContainText(
+      'Follow-up draftedBluewave TextilesRoad · Jebel Ali → Riyadh',
+    );
+    await expect(followed.getByRole('link', { name: /Gulf Steel Works/ })).toContainText(
+      'Customer asked for 2nd option',
+    );
+    await expect(followed.getByRole('link', { name: /Gulf Steel Works/ })).toContainText(
+      'Breakbulk · Jebel Ali → Dammam',
+    );
+    const won = m.getByRole('region', { name: 'Won' });
+    await expect(won.getByText('104', { exact: true })).toBeVisible();
+    await expect(won.getByRole('link', { name: /Al Noor Trading/ }).first()).toContainText(
+      'Booked todayAl Noor TradingLCL · Jebel Ali → MombasaAED 2,480',
+    );
+    await expect(won).toContainText('Lost · 41 this month');
+    await expect(won).toContainText('Top reason: price (24), then transit time (9)');
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    await alMajid.click();
+    await expect(page).toHaveURL(/\/app\/approvals\/[0-9a-f-]+$/);
+    await page.goto('/app/quotes?period=week');
+    await expect(
+      m.getByRole('group', { name: 'Period' }).getByRole('link', { name: 'Week' }),
+    ).toHaveAttribute('aria-current', 'true');
+    await expect(m.getByRole('region', { name: 'This week' })).toContainText('vs last week');
+  });
+
+  test('phone: the reply speed card, the stages and recently moved', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'phone layout');
+    await signedIn(page, DEMO.khalid, '/app/quotes');
+    const m = main(page);
+    await expect(m).toContainText('Median first reply, October');
+    await expect(
+      m.getByRole('navigation', { name: 'Pipeline stage' }).getByRole('link', { name: 'Drafted 2' }),
+    ).toHaveAttribute('aria-current', 'true');
+    await expect(m.getByRole('link', { name: /Al Majid Trading/ }).first()).toContainText('AED 5,816');
+    await expect(
+      m
+        .getByRole('region', { name: 'Recently moved' })
+        .or(m.locator('section', { hasText: 'Recently moved' }))
+        .first(),
+    ).toContainText('Booked today');
+    await expect(m).toContainText('Lost · 41 this month. Top reason: price (24), then transit time (9).');
+    await expect(page.getByRole('link', { name: 'New quote' })).toBeVisible();
+    await m.getByRole('link', { name: /^Won 104/ }).click();
+    await expect(page).toHaveURL(/stage=won/);
+    await expect(m.getByRole('link', { name: /Al Noor Trading/ }).first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(
+      true,
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test('all quotes and one quote: the list, its search, Q-1194 in detail', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
+    await signedIn(page, DEMO.khalid, '/app/quotes/all?q=Q-1194');
+    const m = main(page);
+    const table = m.getByRole('table', { name: 'Quotes' });
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await table.getByRole('link', { name: 'Q-1194' }).click();
+    await expect(m.getByRole('heading', { name: 'Al Majid Trading', level: 1 })).toBeVisible();
+    await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Waiting for approval');
+    const options = m.getByRole('table', { name: 'Options and breakdown' });
+    await expect(options.getByRole('row', { name: /Price to customer/ })).toContainText('AED 6,692');
+    await expect(options.getByRole('row', { name: /Price to customer/ })).toContainText('AED 5,816');
+    await expect(m.getByRole('region', { name: 'Conversation' })).toContainText(
+      'pls quote air freight DXB to Frankfurt',
+    );
+    await expect(m.getByRole('link', { name: 'Review the draft' })).toHaveAttribute(
+      'href',
+      /\/app\/approvals\//,
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // Horizon Foods: the partner rates so far.
+    await page.goto('/app/quotes/all?q=Horizon&filter=drafted');
+    await table.getByRole('link').first().click();
+    const rates = m.getByRole('region', { name: 'Partner rates' });
+    await expect(rates).toContainText('RR-1001 · 3 of 4 in');
+    await expect(rates.getByRole('row', { name: /Nairobi Freight Partners/ })).toContainText('USD 2,840');
+    await expect(rates.getByRole('row', { name: /Nairobi Freight Partners/ })).toContainText('Best');
+    await expect(rates.getByRole('row', { name: /Rift Valley Forwarders/ })).toContainText('Waiting');
+  });
+
+  test('mark won opens a booking; mark lost records the reason', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
+    const c = await salesCompany();
+    await signedIn(page, c.owner, `/app/quotes/${c.lose}`, password);
+    const m = main(page);
+    const lost = m.getByRole('form', { name: 'Mark lost' });
+    await lost.getByLabel('Why was it lost?').selectOption('price');
+    await lost.getByRole('button', { name: 'Mark lost' }).click();
+    await expect(m.getByRole('status')).toContainText('Marked lost.');
+    await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Lost on price');
+    await expect(m.getByRole('region', { name: 'Outcome' })).toHaveCount(0);
+
+    await page.goto(`/app/quotes/${c.win}`);
+    const won = m.getByRole('form', { name: 'Mark won' });
+    await won
+      .getByLabel('Option the customer took')
+      .selectOption({ label: 'Option B · via Doha · AED 3,700' });
+    await won.getByRole('button', { name: 'Mark won' }).click();
+    await expect(m.getByRole('status')).toContainText(/Marked won\. Shipment T[A-Z0-9]+-10001 is open\./);
+    await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Won');
+    await expect(
+      m
+        .getByRole('table', { name: 'Options and breakdown' })
+        .getByRole('columnheader', { name: /Option B · via Doha · taken/ }),
+    ).toBeVisible();
+    await expect(
+      m.getByRole('region', { name: 'Details' }).getByRole('link', { name: /-10001$/ }),
+    ).toBeVisible();
+  });
+
+  test('new quote: typed in, stored as the request, then priced by the pipeline', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
+    const c = await salesCompany();
+    await signedIn(page, c.owner, '/app/quotes/new', password);
+    const m = main(page);
+    await m.getByRole('button', { name: 'Price it' }).click();
+    // The browser's own required checks stop an empty form; the server's messages back them up.
+    await expect(page).toHaveURL(/\/app\/quotes\/new$/);
+    await m.getByLabel('Customer').selectOption({ label: 'Sands Electronics' });
+    await m.getByLabel('Mode').selectOption('air');
+    await m.getByLabel('From', { exact: true }).fill('Dubai');
+    await m.getByLabel('To', { exact: true }).fill('Frankfurt');
+    await m.getByLabel('Cargo').fill('2 pallets 120x80x110 cm, 380 kg, phone accessories');
+    await m.getByRole('button', { name: 'Price it' }).click();
+    await expect(page).toHaveURL(/\/app\/quotes\/[0-9a-f-]{36}$/);
+    await expect(m.getByRole('heading', { name: 'Sands Electronics', level: 1 })).toBeVisible();
+    await expect(m.getByRole('region', { name: 'Conversation' })).toContainText(
+      'Air freight from Dubai to Frankfurt.',
+    );
+    await expect(m.getByRole('region', { name: 'Details' })).toContainText('Entered by hand');
+    await expect(m.getByRole('list', { name: 'Quote status' })).toContainText('Being drafted');
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 });

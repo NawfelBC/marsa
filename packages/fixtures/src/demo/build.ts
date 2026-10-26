@@ -6,6 +6,7 @@ import {
   customerHistory,
   decidedApprovals,
   historyTasks,
+  horizonRateRequest,
   pendingApprovals,
   referencedQuotes,
   supplierInvoices,
@@ -341,5 +342,5 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes: recent, approvals }),
     ...historyTasks(rng),
   ];
-  return { shipments, approvals, quotes, invoices, checks, tasks };
+  return { shipments, approvals, quotes, rateRequests: [horizonRateRequest()], invoices, checks, tasks };
 }

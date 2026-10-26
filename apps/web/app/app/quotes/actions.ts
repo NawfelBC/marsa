@@ -1,0 +1,239 @@
+'use server';
+
+import { MODES } from '@marsa/core/enums';
+import { canRecordQuoteOutcome } from '@marsa/core/roles';
+import { organizationsRepo, quotesRepo, shipmentsRepo, tenantsRepo } from '@marsa/db';
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { z } from 'zod';
+import { queue } from '@/lib/queue';
+import { tracedAction } from '@/lib/request-context';
+import { businessNow } from '@/lib/server';
+import { requireAppUser } from '@/lib/session';
+import { LOST_REASONS } from './_lib/outcome';
+
+// Quote outcomes recorded by a person (02 §2.9 quote detail): the customer answered by phone or in a
+// meeting. "Mark won" links the shipment (the quote's own job, one typed in, or a new booked one);
+// "Mark lost" needs a reason, which feeds the Lost card's top reasons.
+
+export interface OutcomeState {
+  error: string | null;
+  done?: string;
+}
+
+const Won = z.object({
+  quoteId: z.uuid(),
+  optionIndex: z.coerce.number().int().min(0).max(9).nullable(),
+  shipmentRef: z
+    .string()
+    .trim()
+    .max(40)
+    .transform((v) => v.toUpperCase())
+    .nullable(),
+});
+
+const Lost = z.object({
+  quoteId: z.uuid(),
+  reason: z.enum(LOST_REASONS, { message: 'Choose why it was lost' }),
+});
+
+const blank = (v: FormDataEntryValue | null) => (v === null || String(v).trim() === '' ? null : String(v));
+
+async function recorder(quoteId: string, formData: FormData) {
+  const { user, scope } = await requireAppUser(`/app/quotes/${quoteId}`);
+  if (!canRecordQuoteOutcome(user))
+    return { denied: 'Only the owner, management or sales can record the outcome.' };
+  if (user.operator && formData.get('operatorConfirmed') !== 'true')
+    return { denied: `Confirm that you are recording this as ${user.name}.` };
+  return { user, scope, now: await businessNow(scope) };
+}
+
+const FAILED: Record<'not_found' | 'already_decided' | 'in_progress', string> = {
+  not_found: 'This quote no longer exists.',
+  already_decided: 'Someone recorded the outcome already. The page now shows it.',
+  in_progress: 'This quote is still waiting for approval or partner rates. Decide it there first.',
+};
+
+export const markWonAction = tracedAction(
+  async (_prev: OutcomeState, formData: FormData): Promise<OutcomeState> => {
+    const parsed = Won.safeParse({
+      quoteId: formData.get('quoteId'),
+      optionIndex: blank(formData.get('optionIndex')),
+      shipmentRef: blank(formData.get('shipmentRef')),
+    });
+    if (!parsed.success) return { error: 'Choose the option the customer took.' };
+    const r = await recorder(parsed.data.quoteId, formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    const { scope, now } = r;
+    const quote = await quotesRepo.getQuoteDetail(scope, parsed.data.quoteId);
+    if (!quote) return { error: FAILED.not_found };
+    if (parsed.data.optionIndex !== null && parsed.data.optionIndex >= quote.options.length)
+      return { error: 'Choose the option the customer took.' };
+
+    // The shipment: the quote's own job, else the one typed in, else a new booking from the quote.
+    let shipmentId = quote.shipmentId;
+    let created: string | null = null;
+    if (!shipmentId && parsed.data.shipmentRef) {
+      const found = await shipmentsRepo.getShipmentByRef(scope, parsed.data.shipmentRef);
+      if (!found)
+        return { error: `No shipment ${parsed.data.shipmentRef}. Leave it empty to open a new one.` };
+      shipmentId = found.id;
+    }
+    if (!shipmentId && quote.mode) {
+      const shipment = await shipmentsRepo.createShipment(
+        scope,
+        {
+          mode: quote.mode,
+          direction: quote.direction ?? 'export',
+          stage: 'booked',
+          customerId: quote.customerId,
+          originCode: quote.originCode,
+          originName: quote.originName,
+          destinationCode: quote.destinationCode,
+          destinationName: quote.destinationName,
+          quoteId: quote.id,
+          bookedAt: now,
+        },
+        { generateRequirements: true },
+      );
+      shipmentId = shipment.id;
+      created = shipment.ref;
+    }
+    const result = await quotesRepo.recordOutcome(scope, quote.id, {
+      outcome: 'won',
+      reason: null,
+      selectedOptionIndex: parsed.data.optionIndex,
+      shipmentId,
+      now,
+    });
+    revalidatePath('/app/quotes');
+    if (!result.ok) {
+      revalidatePath(`/app/quotes/${quote.id}`);
+      return { error: FAILED[result.reason] };
+    }
+    // The outcome card goes once the quote is decided: the page says what happened instead.
+    redirect(`/app/quotes/${quote.id}?marked=won${created ? `&opened=${encodeURIComponent(created)}` : ''}`);
+  },
+);
+
+export const markLostAction = tracedAction(
+  async (_prev: OutcomeState, formData: FormData): Promise<OutcomeState> => {
+    const parsed = Lost.safeParse({ quoteId: formData.get('quoteId'), reason: formData.get('reason') });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Choose why it was lost' };
+    const r = await recorder(parsed.data.quoteId, formData);
+    if ('denied' in r) return { error: r.denied ?? null };
+    const result = await quotesRepo.recordOutcome(r.scope, parsed.data.quoteId, {
+      outcome: 'lost',
+      reason: parsed.data.reason,
+      selectedOptionIndex: null,
+      shipmentId: null,
+      now: r.now,
+    });
+    revalidatePath('/app/quotes');
+    if (!result.ok) {
+      revalidatePath(`/app/quotes/${parsed.data.quoteId}`);
+      return { error: FAILED[result.reason] };
+    }
+    redirect(`/app/quotes/${parsed.data.quoteId}?marked=lost`);
+  },
+);
+
+export interface NewQuoteState {
+  error: string | null;
+  fieldErrors?: Record<string, string>;
+}
+
+const NewQuote = z.object({
+  requestKey: z.uuid(),
+  customerId: z.uuid({ message: 'Choose the customer' }),
+  mode: z.enum(MODES, { message: 'Choose the mode' }),
+  origin: z.string().trim().min(2, 'Where from?').max(80),
+  destination: z.string().trim().min(2, 'Where to?').max(80),
+  cargo: z.string().trim().min(3, 'Describe the cargo: pieces, size and weight').max(2000),
+  readyDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a date')
+    .nullable(),
+});
+
+const MODE_WORDS: Record<(typeof MODES)[number], string> = {
+  air: 'Air freight',
+  sea_fcl: 'Sea freight, full container',
+  sea_lcl: 'Sea freight, LCL',
+  road: 'Road freight',
+};
+
+/**
+ * "New quote" (02 §2.9): a request typed in by a salesperson goes through the same pipeline as an email,
+ * so the Pricing Officer reads it, prices it and drafts the reply for approval.
+ */
+export const newQuoteAction = tracedAction(
+  async (_prev: NewQuoteState, formData: FormData): Promise<NewQuoteState> => {
+    const { user, scope } = await requireAppUser('/app/quotes/new');
+    if (!canRecordQuoteOutcome(user))
+      return { error: 'Only the owner, management or sales can request a quote.' };
+    if (user.operator && formData.get('operatorConfirmed') !== 'true')
+      return { error: `Confirm that you are doing this as ${user.name}.` };
+    const parsed = NewQuote.safeParse({
+      requestKey: formData.get('requestKey'),
+      customerId: formData.get('customerId'),
+      mode: formData.get('mode'),
+      origin: formData.get('origin') ?? '',
+      destination: formData.get('destination') ?? '',
+      cargo: formData.get('cargo') ?? '',
+      readyDate: blank(formData.get('readyDate')),
+    });
+    if (!parsed.success) {
+      return {
+        error: 'Some details are missing.',
+        fieldErrors: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])),
+      };
+    }
+    const f = parsed.data;
+    const [customer, tenant, now] = await Promise.all([
+      organizationsRepo.getOrganization(scope, f.customerId),
+      tenantsRepo.getTenant(scope),
+      businessNow(scope),
+    ]);
+    if (!customer)
+      return { error: 'Choose the customer', fieldErrors: { customerId: 'Choose the customer' } };
+    const contacts = await organizationsRepo.listContacts(scope, customer.id);
+    const contact = contacts.find((c) => c.isPrimary && c.email) ?? contacts.find((c) => c.email) ?? null;
+    const body = [
+      `${MODE_WORDS[f.mode]} from ${f.origin} to ${f.destination}.`,
+      `Cargo: ${f.cargo}`,
+      f.readyDate ? `Ready: ${f.readyDate}.` : null,
+      `(Entered by ${user.name})`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+    const request = await quotesRepo.createManualRequest(scope, {
+      requestKey: f.requestKey,
+      organizationId: customer.id,
+      contactId: contact?.id ?? null,
+      fromName: contact?.name ?? customer.name,
+      fromAddress: contact?.email ?? customer.emails[0] ?? null,
+      subject: `Rate request: ${f.origin} to ${f.destination}`,
+      bodyText: body,
+      now,
+    });
+    if (!request)
+      return { error: 'Connect a mailbox first (Settings › Connections): the quote goes out from it.' };
+    const existing = await quotesRepo.quoteForMessage(scope, request.messageId);
+    const quote =
+      existing ??
+      (await quotesRepo.createQuote(scope, {
+        customerId: customer.id,
+        contactId: contact?.id ?? null,
+        requestMessageId: request.messageId,
+        requestReceivedAt: now,
+        shipmentId: null,
+        sourceChannel: 'manual',
+        currency: tenant.currency,
+        now,
+      }));
+    if (request.created) await queue().send('quote.price', { messageId: request.messageId });
+    revalidatePath('/app/quotes');
+    redirect(`/app/quotes/${quote.id}`);
+  },
+);

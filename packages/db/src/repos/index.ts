@@ -16,6 +16,7 @@ export * as opsAlertsRepo from './ops-alerts';
 export * as opsConsoleRepo from './ops-console';
 export * as organizationsRepo from './organizations';
 export * as quotesRepo from './quotes';
+export * as pipelineRepo from './pipeline';
 export * as shipmentsRepo from './shipments';
 export * as shipmentViewsRepo from './shipment-views';
 export * as tenantsRepo from './tenants';

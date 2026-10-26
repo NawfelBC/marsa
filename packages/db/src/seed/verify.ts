@@ -9,6 +9,17 @@ import {
   previousPeriod,
   workdaySoFar,
 } from '@marsa/core/metrics';
+import {
+  amountText,
+  cardState,
+  laneText,
+  lostSummary,
+  pipelineColumn,
+  pipelinePeriod,
+  weightText,
+  winRate,
+  winRateBySpeed,
+} from '@marsa/core/pipeline';
 import { DEMO_CANONICAL, DEMO_TENANT } from '@marsa/fixtures';
 import { and, desc, eq } from 'drizzle-orm';
 import type { Database } from '../client';
@@ -18,6 +29,7 @@ import {
   briefsRepo,
   messagesRepo,
   organizationsRepo,
+  pipelineRepo,
   pricingRepo,
   quotesRepo,
   reportsRepo,
@@ -281,6 +293,92 @@ export async function verifyDemoSeed(
       [510_200, 581_600],
     ],
     engine.map((o) => [o.costMinor, o.totalMinor]),
+  );
+
+  // Quotes pipeline (09 §1.5): October against September, reply speed, the story cards.
+  const qp = pipelinePeriod('month', now, tz);
+  const [octStats, sepStats, octFigures, sepFigures] = await Promise.all([
+    metrics.quoteRequestStats(scope, qp.current),
+    metrics.quoteRequestStats(scope, qp.previous),
+    pipelineRepo.periodFigures(scope, qp.current),
+    pipelineRepo.periodFigures(scope, qp.previous),
+  ]);
+  check(
+    'quotes: requests October / September, median first reply (s)',
+    [386, 354, 840],
+    [octStats.requests, sepStats.requests, octStats.medianFirstReplySeconds],
+  );
+  check(
+    'quotes: win rate October / September, by reply speed',
+    [27, 21, [34, 22, 11]],
+    [
+      winRate(octFigures.decided),
+      winRate(sepFigures.decided),
+      winRateBySpeed(octFigures.decided).map((b) => b.percent),
+    ],
+  );
+  check(
+    'quotes: lost this month and the top reasons',
+    [41, 'Top reason: price (24), then transit time (9)'],
+    [octFigures.lostReasons.length, lostSummary(octFigures.lostReasons)],
+  );
+  const wonOct = await pipelineRepo.wonIn(scope, qp.current, 1);
+  const open = await pipelineRepo.openQuotes(scope);
+  const card = (pick: (q: (typeof open)[number]) => boolean) => {
+    const q = [...open, ...wonOct.latest].find(pick);
+    if (!q) return null;
+    const st = cardState(q, now, tz);
+    return [
+      pipelineColumn(q),
+      st.label,
+      [laneText(q, tenant.country), weightText(q.chargeableWeightKg)].filter(Boolean).join(' · '),
+      amountText(q.options, q.selectedOptionIndex) ?? st.detail,
+    ];
+  };
+  check('quotes: won in October', 104, wonOct.total);
+  check('quotes: drafted', 2, open.filter((q) => pipelineColumn(q) === 'drafted').length);
+  check(
+    'quotes: Al Majid card',
+    ['drafted', 'Waiting for approval', 'Air · DXB → FRA · 480 kg', 'AED 5,816'],
+    card((q) => q.number === 'Q-1194'),
+  );
+  check(
+    'quotes: Horizon card',
+    ['drafted', 'Waiting for partner rates', 'Sea · Jebel Ali → Nairobi door', '3 of 4 rates in'],
+    card((q) => q.customerName === 'Horizon Foods' && q.status === 'pending_approval'),
+  );
+  check(
+    'quotes: Zenith card',
+    ['sent', 'Sent 2 h ago', 'Air · Shenzhen → DXB · 1.2 t', 'USD 4,960'],
+    card((q) => q.customerName === 'Zenith Electronics' && q.originCode === 'CNSZX' && q.status === 'sent'),
+  );
+  check(
+    'quotes: Desert Rose card',
+    ['sent', 'Sent yesterday', 'Air · DXB → Almaty', 'AED 3,140'],
+    card((q) => q.customerName === 'Desert Rose Cosmetics' && q.mode === 'air' && q.status === 'sent'),
+  );
+  check(
+    'quotes: Bluewave card',
+    ['followed_up', 'Follow-up drafted', 'Road · Jebel Ali → Riyadh', 'AED 6,100'],
+    card((q) => q.number === 'Q-1182'),
+  );
+  check(
+    'quotes: Gulf Steel card',
+    ['followed_up', 'Customer asked for 2nd option', 'Breakbulk · Jebel Ali → Dammam'],
+    card((q) => q.customerName === 'Gulf Steel Works LLC' && q.status === 'sent')?.slice(0, 3) ?? null,
+  );
+  const latestWon = (await pipelineRepo.wonIn(scope, qp.current, 1)).latest[0];
+  check(
+    'quotes: first Won card',
+    ['Al Noor Trading LLC', 'Booked today', 'LCL · Jebel Ali → Mombasa', 'AED 2,480'],
+    latestWon
+      ? [
+          latestWon.customerName,
+          cardState(latestWon, now, tz).label,
+          laneText(latestWon, tenant.country),
+          amountText(latestWon.options, latestWon.selectedOptionIndex),
+        ]
+      : null,
   );
 
   // Reports (09 §1.5 Reports): the last full week's results.

@@ -56,6 +56,8 @@ export interface ShipmentInput {
   isInsured?: boolean;
   weBookedMainFreight?: boolean;
   currentLocation?: string | null;
+  /** The won quote it was booked from. */
+  quoteId?: string | null;
 }
 
 /** First shipment number for a tenant without history (KCS-10001). */

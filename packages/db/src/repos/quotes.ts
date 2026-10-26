@@ -1,10 +1,22 @@
 import type { Mode, QuoteStatus, ShipmentDirection } from '@marsa/core/enums';
 import { usuallyPicks, type UsualPick } from '@marsa/core/quotes';
 import { startOfLocalDay, localParts } from '@marsa/core/time';
-import { and, asc, eq, gte } from 'drizzle-orm';
-import { tenantWhere, unwrap, type TenantDb } from '../scope';
+import { and, asc, eq, gte, inArray, or, sql } from 'drizzle-orm';
+import { writeAudit } from '../audit';
+import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
+import { MANUAL_REQUEST_PREFIX } from './manual-request';
 import { nextSequenceValue } from '../sequences';
-import { checks, mailboxes, messages, organizations, quotes, shipmentEvents, shipments } from '../schema';
+import {
+  approvals,
+  checks,
+  mailboxes,
+  messages,
+  organizations,
+  quotes,
+  shipmentEvents,
+  shipments,
+  users,
+} from '../schema';
 
 // Quotes as the approval screen shows them (02 §2.5.2): the quote with its original request, the
 // customer's history and the checks that ran.
@@ -272,4 +284,207 @@ export async function recordQuoteDrafted(
       occurredAt: input.now,
     })
     .onConflictDoNothing();
+}
+
+/**
+ * What happened to a quote (02 §2.9 quote detail): the decisions on it (the draft, follow-ups) and the
+ * conversation in the request's thread, oldest first.
+ */
+export async function quoteActivity(scope: TenantDb, quoteId: string, requestMessageId: string | null) {
+  const db = unwrap(scope);
+  const decisions = await db
+    .select({
+      id: approvals.id,
+      kind: approvals.kind,
+      status: approvals.status,
+      edited: approvals.edited,
+      createdAt: approvals.createdAt,
+      decidedAt: approvals.decidedAt,
+      executedAt: approvals.executedAt,
+      decidedByName: users.name,
+    })
+    .from(approvals)
+    .leftJoin(users, and(eq(users.id, approvals.decidedBy), eq(users.tenantId, approvals.tenantId)))
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.subjectType, 'quote'),
+        eq(approvals.subjectId, quoteId),
+      ),
+    )
+    .orderBy(asc(approvals.createdAt));
+  const [request] = requestMessageId
+    ? await db
+        .select({ threadId: messages.threadId })
+        .from(messages)
+        .where(tenantWhere(scope, messages.tenantId, eq(messages.id, requestMessageId)))
+    : [];
+  const thread = request?.threadId
+    ? or(eq(messages.threadId, request.threadId), eq(messages.id, requestMessageId!))
+    : requestMessageId
+      ? eq(messages.id, requestMessageId)
+      : undefined;
+  const conversation = thread
+    ? await db
+        .select({
+          id: messages.id,
+          direction: messages.direction,
+          channel: messages.channel,
+          fromName: messages.fromName,
+          fromAddress: messages.fromAddress,
+          subject: messages.subject,
+          bodyText: messages.bodyText,
+          summary: messages.summary,
+          at: sql<Date>`coalesce(${messages.receivedAt}, ${messages.sentAt}, ${messages.createdAt})`,
+        })
+        .from(messages)
+        .where(tenantWhere(scope, messages.tenantId, thread))
+        .orderBy(asc(sql`coalesce(${messages.receivedAt}, ${messages.sentAt}, ${messages.createdAt})`))
+    : [];
+  return {
+    decisions,
+    conversation: conversation.map((m) => ({ ...m, at: new Date(m.at) })),
+  };
+}
+
+export type OutcomeResult =
+  | { ok: true; shipmentId: string | null }
+  | { ok: false; reason: 'not_found' | 'already_decided' | 'in_progress' };
+
+// Not while a draft waits for approval or partners: that decision comes first.
+const DECIDABLE: QuoteStatus[] = ['draft', 'sent', 'expired'];
+
+/**
+ * A person records the outcome (02 §2.9 "Mark won" / "Mark lost"): the customer may have answered by
+ * phone. Follow-ups still waiting are withdrawn. A quote decided already is left as it is (two people
+ * marking it at once).
+ */
+export async function recordOutcome(
+  scope: TenantDb,
+  id: string,
+  input: {
+    outcome: 'won' | 'lost';
+    reason: string | null;
+    selectedOptionIndex: number | null;
+    shipmentId: string | null;
+    now: Date;
+  },
+): Promise<OutcomeResult> {
+  return inTransaction(scope, async (tx) => {
+    const [row] = await unwrap(tx)
+      .update(quotes)
+      .set({
+        status: input.outcome,
+        outcomeAt: input.now,
+        outcomeReason: input.outcome === 'lost' ? input.reason : null,
+        ...(input.outcome === 'won'
+          ? {
+              selectedOptionIndex: input.selectedOptionIndex,
+              ...(input.shipmentId ? { shipmentId: input.shipmentId } : {}),
+            }
+          : {}),
+        updatedAt: input.now,
+      })
+      .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, id), inArray(quotes.status, DECIDABLE)))
+      .returning({ id: quotes.id, number: quotes.number, shipmentId: quotes.shipmentId });
+    if (!row) {
+      const [exists] = await unwrap(tx)
+        .select({ status: quotes.status })
+        .from(quotes)
+        .where(tenantWhere(tx, quotes.tenantId, eq(quotes.id, id)));
+      if (!exists) return { ok: false, reason: 'not_found' };
+      return {
+        ok: false,
+        reason: ['won', 'lost', 'cancelled'].includes(exists.status) ? 'already_decided' : 'in_progress',
+      };
+    }
+    await unwrap(tx)
+      .update(approvals)
+      .set({ status: 'cancelled', decisionNote: `Quote marked ${input.outcome}`, updatedAt: input.now })
+      .where(
+        tenantWhere(
+          tx,
+          approvals.tenantId,
+          eq(approvals.subjectType, 'quote'),
+          eq(approvals.subjectId, id),
+          eq(approvals.kind, 'send_followup'),
+          eq(approvals.status, 'pending'),
+        ),
+      );
+    await writeAudit(tx, {
+      action: `quote.marked_${input.outcome}`,
+      summary: `Quote ${row.number} marked ${input.outcome}${input.reason && input.outcome === 'lost' ? ` (${input.reason})` : ''}`,
+      subjectType: 'quote',
+      subjectId: row.id,
+      details: { reason: input.reason, selectedOptionIndex: input.selectedOptionIndex },
+    });
+    return { ok: true, shipmentId: row.shipmentId };
+  });
+}
+
+/**
+ * A request typed in by a salesperson ("New quote", 02 §2.9): stored as the customer's request in the
+ * quotes mailbox, so the same pricing pipeline reads it and the reply goes out from that mailbox (as a
+ * new email: there is nothing to reply to). Null when the tenant has no mailbox to send from.
+ */
+export async function createManualRequest(
+  scope: TenantDb,
+  input: {
+    /** One per form: a second submit of the same form finds the first request. */
+    requestKey: string;
+    organizationId: string;
+    contactId: string | null;
+    fromName: string | null;
+    fromAddress: string | null;
+    subject: string;
+    bodyText: string;
+    now: Date;
+  },
+): Promise<{ messageId: string; created: boolean } | null> {
+  const db = unwrap(scope);
+  const boxes = await db
+    .select({ id: mailboxes.id, connectionId: mailboxes.connectionId, purpose: mailboxes.purpose })
+    .from(mailboxes)
+    .where(tenantWhere(scope, mailboxes.tenantId, eq(mailboxes.isActive, true)))
+    .orderBy(asc(mailboxes.createdAt));
+  const box = boxes.find((b) => b.purpose === 'quotes') ?? boxes[0];
+  if (!box) return null;
+  const [row] = await db
+    .insert(messages)
+    .values({
+      tenantId: scope.tenantId,
+      channel: 'email',
+      direction: 'inbound',
+      mailboxId: box.id,
+      connectionId: box.connectionId,
+      externalId: `${MANUAL_REQUEST_PREFIX}${input.requestKey}`,
+      fromName: input.fromName,
+      fromAddress: input.fromAddress,
+      subject: input.subject,
+      bodyText: input.bodyText,
+      receivedAt: input.now,
+      classification: 'quote_request',
+      classificationConfidence: 1,
+      organizationId: input.organizationId,
+      contactId: input.contactId,
+      linkMethod: 'manual',
+      status: 'processed',
+      createdAt: input.now,
+    })
+    .onConflictDoNothing({ target: [messages.tenantId, messages.connectionId, messages.externalId] })
+    .returning({ id: messages.id });
+  if (row) return { messageId: row.id, created: true };
+  const [first] = await db
+    .select({ id: messages.id })
+    .from(messages)
+    .where(
+      tenantWhere(
+        scope,
+        messages.tenantId,
+        eq(messages.connectionId, box.connectionId),
+        eq(messages.externalId, `${MANUAL_REQUEST_PREFIX}${input.requestKey}`),
+      ),
+    );
+  return first ? { messageId: first.id, created: false } : null;
 }
