@@ -114,6 +114,13 @@ const EnvSchema = z.object({
   EMAIL_DEMO_FORWARD: bool.default(false),
 
   OPERATOR_ALERT_EMAIL: z.email().optional(),
+  /** The landing page's contacts (02 §2.18): "Book a visit on WhatsApp", the email and the founder photo. */
+  SITE_WHATSAPP_NUMBER: z
+    .string()
+    .regex(/^\+\d{8,15}$/, 'must be an international number like +971501234567')
+    .optional(),
+  SITE_CONTACT_EMAIL: z.email().default('hello@marsa.ae'),
+  SITE_FOUNDER_PHOTO_URL: httpUrl.optional(),
   OPERATOR_ALERT_WHATSAPP: z.string().optional(),
 
   DEMO_PASSWORD: z.string().min(8, 'must be at least 8 characters').optional(),

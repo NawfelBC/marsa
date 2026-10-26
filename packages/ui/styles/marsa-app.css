@@ -1673,3 +1673,282 @@ a.qp-card:hover {
   border-color: var(--accent);
   color: var(--on-accent);
 }
+
+/* Landing page (02 §2.18, design/screens/site): the mockup's l-* classes on kit tokens, one page for
+   both widths; below 768px it follows landing-mobile (smaller type, a menu instead of the links). */
+.l-page {
+  background:
+    radial-gradient(
+        70% 900px at 85% 0,
+        rgba(242, 107, 58, 0.2) 0%,
+        rgba(242, 107, 58, 0.04) 45%,
+        transparent 70%
+      )
+      no-repeat,
+    radial-gradient(50% 600px at 0 300px, rgba(242, 107, 58, 0.08), transparent 70%) no-repeat,
+    var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 48px;
+  overflow: hidden;
+}
+.l-main {
+  display: flex;
+  flex-direction: column;
+  gap: 120px;
+  padding-bottom: 120px;
+}
+.l-sec {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 28px;
+  box-sizing: border-box;
+  width: 100%;
+}
+.l-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+.l-nav {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.l-menu,
+.l-m {
+  display: none;
+}
+.l-ctas {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.l-h1 {
+  margin: 0;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+.l-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+  background: var(--accent-tint);
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  padding: 6px 14px;
+  letter-spacing: 0.02em;
+}
+.l-h2 {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.l-lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-2);
+  max-width: 640px;
+}
+.l-navlink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-2);
+}
+.l-navlink:hover {
+  color: var(--text);
+}
+.l-crew {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.l-step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  position: relative;
+}
+.l-step--on {
+  border-color: var(--accent-line);
+  background: radial-gradient(130% 140% at 0 0, rgba(242, 107, 58, 0.18), var(--surface) 70%);
+}
+.l-stepnum {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  background: var(--accent-tint);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-line);
+}
+.l-faq {
+  padding: 20px 22px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.l-li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  color: var(--text-2);
+}
+.l-page .m-dot {
+  width: 6px;
+  height: 6px;
+}
+.l-float {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-radius: 24px;
+  box-shadow:
+    0 30px 80px -30px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px var(--line);
+}
+.l-pkg {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-radius: 24px;
+}
+.l-pkg--on {
+  border-color: var(--accent-line);
+  background: radial-gradient(120% 90% at 50% 0, rgba(242, 107, 58, 0.22), var(--surface) 65%);
+  box-shadow: 0 30px 70px -30px rgba(242, 107, 58, 0.35);
+}
+.l-photo {
+  flex: 0 0 280px;
+  height: 320px;
+  border-radius: 28px;
+  background: linear-gradient(160deg, var(--surface-3), var(--surface));
+  border: 1px solid var(--line-2);
+  object-fit: cover;
+}
+.l-cta {
+  padding: 56px 48px;
+  border-radius: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  border-color: var(--accent-line);
+  background: radial-gradient(
+    80% 140% at 100% 0,
+    rgba(242, 107, 58, 0.3),
+    rgba(242, 107, 58, 0.06) 50%,
+    var(--surface) 80%
+  );
+}
+@media (max-width: 767px) {
+  .l-main {
+    gap: 72px;
+    padding-bottom: 72px;
+  }
+  .l-sec {
+    padding: 0 20px;
+  }
+  .l-header {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding-top: 10px;
+    padding-bottom: 12px;
+  }
+  .l-header .m-brand {
+    flex: 1;
+    font-size: 19px;
+  }
+  .l-header-cta {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .l-nav,
+  .l-d {
+    display: none;
+  }
+  .l-m {
+    display: inline;
+  }
+  .l-menu {
+    display: block;
+    position: relative;
+  }
+  .l-menu summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .l-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .l-menu nav {
+    position: absolute;
+    right: 0;
+    top: 48px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 10px;
+    min-width: 200px;
+  }
+  .l-menu nav .l-navlink {
+    padding: 10px 12px;
+    border-radius: 10px;
+  }
+  .l-h1 {
+    font-size: 39px;
+    line-height: 1.05;
+  }
+  .l-h2 {
+    font-size: 30px;
+    line-height: 1.12;
+  }
+  .l-lead {
+    font-size: 15.5px;
+  }
+  .l-ctas > .m-btn {
+    flex: 1 1 100%;
+  }
+  .l-cta {
+    padding: 28px 22px;
+    border-radius: 24px;
+  }
+  .l-photo {
+    flex-basis: 100%;
+    height: 260px;
+  }
+}

@@ -49,6 +49,8 @@ export default defineConfig({
         APP_URL: `http://localhost:${PORT}`,
         DEMO_PASSWORD: E2E_PASSWORD,
         APP_NOW: E2E_NOW,
+        // A fictional number for the landing page's WhatsApp button (never a real person).
+        SITE_WHATSAPP_NUMBER: '+971500000000',
         MAILER_DRIVER: 'smtp',
         SMTP_HOST: process.env.SMTP_HOST ?? 'localhost',
         SMTP_PORT: process.env.SMTP_PORT ?? '1025',
