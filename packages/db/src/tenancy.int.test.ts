@@ -4146,6 +4146,8 @@ const NOT_TENANT_SCOPED = [
   'recordRequest',
   // The nightly retention job: every tenant, each on its own setting.
   'retentionRepo',
+  // The WhatsApp webhook finds the tenant from the business number.
+  'whatsappSystemRepo',
   'systemContext',
   'verifyPassword',
   'writeSystemAudit',
