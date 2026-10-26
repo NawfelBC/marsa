@@ -63,3 +63,10 @@ export type {
 } from './accounting/types';
 export { tmsDeepLink } from './tms/deep-link';
 export { csvCells, csvDelimiter, headerRowIndex, readTables, type Table } from './files/table';
+export {
+  mappingInput,
+  readTenderWorkbook,
+  writeTenderOutput,
+  type TenderOutput,
+  type TenderSheet,
+} from './files/tender-workbook';
