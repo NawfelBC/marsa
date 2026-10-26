@@ -1,0 +1,51 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "07ff476c3b4821857e4efba921368faf5b77d47b41947ae9732b19c3bc9220ae",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"KCS-10318 invoice still missing, ship arrives {{weekday}}\"},{\"index\":2,\"title\":\"Desert Logistics invoice has no tax number\"},{\"index\":3,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,365\"},{\"index\":4,\"title\":\"Quote ready: Air DXB → FRA · Al",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": 3,
+      "question": null,
+      "confidence": 0.85,
+      "notes": "Decision index 3 selected because the message specifies quote Q-1194 for Al Majid (matching decision 3's amount/route context though Q-1194 is not explicitly in the brief text, Al Majid is)."
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 3,\n  \"question\": null,\n  \"confidence\": 0.85,\n  \"notes\": \"Decision index 3 selected because the message specifies quote Q-1194 for Al Majid (matching decision 3's amount/route context though Q-1194 is not explicitly in the brief text, Al Majid is).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 834,
+    "outputTokens": 93
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:04:08.614Z",
+  "latencyMs": 1986,
+  "input": {
+    "briefDecisions": [
+      {
+        "index": 1,
+        "title": "KCS-10318 invoice still missing, ship arrives {{weekday}}"
+      },
+      {
+        "index": 2,
+        "title": "Desert Logistics invoice has no tax number"
+      },
+      {
+        "index": 3,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,365"
+      },
+      {
+        "index": 4,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816"
+      },
+      {
+        "index": 5,
+        "title": "Quote draft: Sea Jebel Ali → Nairobi door · Horizon Foods · best partner rate USD 2,840 so far"
+      }
+    ],
+    "language": "en",
+    "message": "Approve the Al Majid quote Q-1194",
+    "pendingConfirmation": null
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

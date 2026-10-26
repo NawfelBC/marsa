@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "5543ffeafc275a5f8a58e0ea77d33dd2641e62fc8da522927c7c1330d149c87a",
+  "inputPreview": "{\"contact\":{\"name\":\"Priya Nair\"},\"customer\":{\"name\":\"Bluewave Textiles\"},\"invoices\":[{\"balance\":\"AED 31,870.00\",\"currency\":\"AED\",\"daysOverdue\":73,\"dueDate\":\"{{day-71}}\",\"issueDate\":\"{{day-101}}\",\"number\":\"KCS-INV-26092\"},{\"balance\":\"AED 6,590.00\",\"currency\":\"AED\",\"daysOverdue\":42,\"dueDate\":\"{{day-40",
+  "response": {
+    "data": {
+      "subject": "Bluewave Textiles - overdue invoices",
+      "body": "Dear Priya Nair,\n\nThis is the final reminder regarding your overdue invoices. Please find the statement of account attached.\n\nHere are the overdue invoices:\n- Invoice KCS-INV-26092, Due: 17 August 2026, Days overdue: 73, Balance: AED 31,870.00\n- Invoice KCS-INV-26198, Due: 17 September 2026, Days overdue: 42, Balance: AED 6,590.00\nTotal overdue: AED 38,460.00\n\nThis is the final reminder before the matter goes to the account manager. Please arrange payment or call us.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Bluewave Textiles - overdue invoices\",\n  \"body\": \"Dear Priya Nair,\\n\\nThis is the final reminder regarding your overdue invoices. Please find the statement of account attached.\\n\\nHere are the overdue invoices:\\n- Invoice KCS-INV-26092, Due: 17 August 2026, Days overdue: 73, Balance: AED 31,870.00\\n- Invoice KCS-INV-26198, Due: 17 September 2026, Days overdue: 42, Balance: AED 6,590.00\\nTotal overdue: AED 38,460.00\\n\\nThis is the final reminder before the matter goes to the account manager. Please arrange payment or call us.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 891,
+    "outputTokens": 213
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:25.811Z",
+  "latencyMs": 2225,
+  "input": {
+    "contact": {
+      "name": "Priya Nair"
+    },
+    "customer": {
+      "name": "Bluewave Textiles"
+    },
+    "invoices": [
+      {
+        "balance": "AED 31,870.00",
+        "currency": "AED",
+        "daysOverdue": 73,
+        "dueDate": "{{day-71}}",
+        "issueDate": "{{day-101}}",
+        "number": "KCS-INV-26092"
+      },
+      {
+        "balance": "AED 6,590.00",
+        "currency": "AED",
+        "daysOverdue": 42,
+        "dueDate": "{{day-40}}",
+        "issueDate": "{{day-70}}",
+        "number": "KCS-INV-26198"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 38,460.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

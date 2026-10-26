@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "1d57d97c11fdfeecd7bdf9c435fa94fa7992dab304d1342b46730072fce1abdc",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Priya Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 6,100\",\"number\":\"Q-1182\",\"route\":\"Road freight Jebel Ali → Riyadh\",\"sent\":\"on {{weekday}}\",\"validUntil\"",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1182",
+      "body": "Dear Priya Nair,\n\nI am following up on quote Q-1182 for Road freight Jebel Ali → Riyadh sent on Sunday.\n\nOption A: AED 6,100. The validity date is unknown.\n\nWould you like to book this option?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date is unknown in the input data."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1182\",\n  \"body\": \"Dear Priya Nair,\\n\\nI am following up on quote Q-1182 for Road freight Jebel Ali → Riyadh sent on Sunday.\\n\\nOption A: AED 6,100. The validity date is unknown.\\n\\nWould you like to book this option?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is unknown in the input data.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 919,
+    "outputTokens": 121
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:16.345Z",
+  "latencyMs": 1317,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Priya Nair",
+      "language": "en",
+      "name": "Bluewave Textiles"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 6,100",
+      "number": "Q-1182",
+      "route": "Road freight Jebel Ali → Riyadh",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

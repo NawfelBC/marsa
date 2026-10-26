@@ -1,0 +1,56 @@
+{
+  "promptKey": "brief.write",
+  "promptVersion": 1,
+  "key": "56394917961739ca07ba69eb83442e9f0bfffe2c71eb12715de20b5852589032",
+  "inputPreview": "{\"decisions\":[{\"facts\":\"Quote ready: Air DXB → FRA: Al Majid Trading · best AED 5,816\",\"index\":1},{\"facts\":\"Invoice total doesn't match lines: Gulf Line Haulage · AED 2,150 gap\",\"index\":2},{\"facts\":\"VAT check: tax number missing: Desert Logistics · INV-5521\",\"index\":3}],\"highlights\":[],\"language\":\"e",
+  "response": {
+    "data": {
+      "decisionTitles": [
+        "Al Majid Trading quote ready, best AED 5,816",
+        "Gulf Line Haulage invoice total mismatch, AED 2,150 gap",
+        "Desert Logistics INV-5521 tax number missing"
+      ],
+      "highlight": null,
+      "notes": null
+    },
+    "rawText": "{\"decisionTitles\":[\"Al Majid Trading quote ready, best AED 5,816\",\"Gulf Line Haulage invoice total mismatch, AED 2,150 gap\",\"Desert Logistics INV-5521 tax number missing\"],\"highlight\":null,\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 837,
+    "outputTokens": 57,
+    "thinkingTokens": 745
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T16:08:07.209Z",
+  "latencyMs": 8462,
+  "input": {
+    "decisions": [
+      {
+        "facts": "Quote ready: Air DXB → FRA: Al Majid Trading · best AED 5,816",
+        "index": 1
+      },
+      {
+        "facts": "Invoice total doesn't match lines: Gulf Line Haulage · AED 2,150 gap",
+        "index": 2
+      },
+      {
+        "facts": "VAT check: tax number missing: Desert Logistics · INV-5521",
+        "index": 3
+      }
+    ],
+    "highlights": [],
+    "language": "en",
+    "metrics": {
+      "checked": 227,
+      "delivered": 3,
+      "flaggedInvoices": 2,
+      "medianFirstReply": "12 min",
+      "quoteRequests": 24,
+      "quotesWon": 6,
+      "shipmentsMoved": 41
+    },
+    "ownerSalutation": "Mr. Khalid",
+    "periodLabel": "Yesterday"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

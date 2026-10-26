@@ -1,0 +1,61 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "29dd1ae37ec6347b81ec4d1c06f68d0491608e956948db6f9dc44d27df753ffc",
+  "inputPreview": "{\"contact\":{\"name\":\"Li Wei\"},\"customer\":{\"name\":\"Zenith Electronics\"},\"invoices\":[{\"balance\":\"AED 15,710.00\",\"currency\":\"AED\",\"daysOverdue\":66,\"dueDate\":\"{{day-64}}\",\"issueDate\":\"{{day-109}}\",\"number\":\"KCS-INV-26056\"},{\"balance\":\"AED 32,360.00\",\"currency\":\"AED\",\"daysOverdue\":43,\"dueDate\":\"{{day-41}}",
+  "response": {
+    "data": {
+      "subject": "Zenith Electronics - Overdue invoices",
+      "body": "Dear Li Wei,\n\nThis is the final reminder regarding your overdue invoices. Please see the details below:\n\n- KCS-INV-26056 (Due: 24 August 2026, Days overdue: 66, Balance: AED 15,710.00)\n- KCS-INV-26133 (Due: 16 September 2026, Days overdue: 43, Balance: AED 32,360.00)\n- KCS-INV-26294 (Due: 27 October 2026, Days overdue: 2, Balance: AED 13,130.00)\n\nTotal overdue: AED 61,200.00\n\nThe statement of account is attached.\n\nThis is the final reminder before the matter goes to the account manager. Please arrange payment or call us.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Zenith Electronics - Overdue invoices\",\n  \"body\": \"Dear Li Wei,\\n\\nThis is the final reminder regarding your overdue invoices. Please see the details below:\\n\\n- KCS-INV-26056 (Due: 24 August 2026, Days overdue: 66, Balance: AED 15,710.00)\\n- KCS-INV-26133 (Due: 16 September 2026, Days overdue: 43, Balance: AED 32,360.00)\\n- KCS-INV-26294 (Due: 27 October 2026, Days overdue: 2, Balance: AED 13,130.00)\\n\\nTotal overdue: AED 61,200.00\\n\\nThe statement of account is attached.\\n\\nThis is the final reminder before the matter goes to the account manager. Please arrange payment or call us.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 979,
+    "outputTokens": 259
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:33.512Z",
+  "latencyMs": 1632,
+  "input": {
+    "contact": {
+      "name": "Li Wei"
+    },
+    "customer": {
+      "name": "Zenith Electronics"
+    },
+    "invoices": [
+      {
+        "balance": "AED 15,710.00",
+        "currency": "AED",
+        "daysOverdue": 66,
+        "dueDate": "{{day-64}}",
+        "issueDate": "{{day-109}}",
+        "number": "KCS-INV-26056"
+      },
+      {
+        "balance": "AED 32,360.00",
+        "currency": "AED",
+        "daysOverdue": 43,
+        "dueDate": "{{day-41}}",
+        "issueDate": "{{day-86}}",
+        "number": "KCS-INV-26133"
+      },
+      {
+        "balance": "AED 13,130.00",
+        "currency": "AED",
+        "daysOverdue": 2,
+        "dueDate": "{{day+0}}",
+        "issueDate": "{{day-45}}",
+        "number": "KCS-INV-26294"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 61,200.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

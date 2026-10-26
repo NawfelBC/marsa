@@ -1,0 +1,45 @@
+{
+  "promptKey": "message.classify",
+  "promptVersion": 2,
+  "key": "48b1f56ed34e7f6c017534924f5612d1fc5feb18dcca6dd757b2d69161218436",
+  "inputPreview": "{\"attachments\":[{\"filename\":\"Al Fajr Building Materials - Sea Freight Tender 2027.xlsx\",\"mimeType\":\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\"sizeBytes\":17900}],\"bodyText\":\"Dear Sir/Madam, Please find attached our sea freight tender for 2027. Kindly return your rates in the",
+  "response": {
+    "data": {
+      "classification": "quote_request",
+      "confidence": 0.95,
+      "language": "en",
+      "isAutoReply": false,
+      "urgency": "normal",
+      "references": [],
+      "summary": "Customer sent a sea freight tender document for 2027 and requested rate returns.",
+      "notes": null
+    },
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer sent a sea freight tender document for 2027 and requested rate returns.\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1115,
+    "outputTokens": 86
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:05:40.067Z",
+  "latencyMs": 2342,
+  "input": {
+    "attachments": [
+      {
+        "filename": "Al Fajr Building Materials - Sea Freight Tender 2027.xlsx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        "sizeBytes": 17900
+      }
+    ],
+    "bodyText": "Dear Sir/Madam, Please find attached our sea freight tender for 2027. Kindly return your rates in the same file. Regards, Procurement Department Al Fajr Building Materials LLC",
+    "channel": "email",
+    "from": {
+      "address": "procurement@alfajrbuilding.example",
+      "name": "Al Fajr Building Materials"
+    },
+    "mailboxPurpose": null,
+    "regexReferences": [],
+    "subject": "Sea freight tender 2027 - Al Fajr Building Materials"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

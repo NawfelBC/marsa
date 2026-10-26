@@ -1,0 +1,51 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "5264f9824375a5310029d6910c6519cac1242e5b933eb05d9d664ce3cb383bf7",
+  "inputPreview": "{\"emailSubject\":\"KCS-10336 documents: draft B/L, packing list, invoice\",\"filename\":\"KCS-10336 documents.pdf\",\"pageCount\":3}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "bill_of_lading",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": true,
+          "title": "BILL OF LADING — DRAFT",
+          "confidence": 1
+        },
+        {
+          "docType": "packing_list",
+          "pageStart": 2,
+          "pageEnd": 2,
+          "isDraft": false,
+          "title": "PACKING LIST",
+          "confidence": 1
+        },
+        {
+          "docType": "commercial_invoice",
+          "pageStart": 3,
+          "pageEnd": 3,
+          "isDraft": false,
+          "title": "INVOICE",
+          "confidence": 1
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"bill_of_lading\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": true,\n      \"title\": \"BILL OF LADING — DRAFT\",\n      \"confidence\": 1.0\n    },\n    {\n      \"docType\": \"packing_list\",\n      \"pageStart\": 2,\n      \"pageEnd\": 2,\n      \"isDraft\": false,\n      \"title\": \"PACKING LIST\",\n      \"confidence\": 1.0\n    },\n    {\n      \"docType\": \"commercial_invoice\",\n      \"pageStart\": 3,\n      \"pageEnd\": 3,\n      \"isDraft\": false,\n      \"title\": \"INVOICE\",\n      \"confidence\": 1.0\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 2365,
+    "outputTokens": 211
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:02:05.830Z",
+  "latencyMs": 2405,
+  "input": {
+    "emailSubject": "KCS-10336 documents: draft B/L, packing list, invoice",
+    "filename": "KCS-10336 documents.pdf",
+    "pageCount": 3
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

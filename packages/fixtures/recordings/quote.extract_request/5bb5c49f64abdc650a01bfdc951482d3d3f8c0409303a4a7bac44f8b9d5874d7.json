@@ -1,0 +1,162 @@
+{
+  "promptKey": "quote.extract_request",
+  "promptVersion": 1,
+  "key": "5bb5c49f64abdc650a01bfdc951482d3d3f8c0409303a4a7bac44f8b9d5874d7",
+  "inputPreview": "{\"attachmentsText\":\"--- Al Fajr Building Materials - Sea Freight Tender 2027.xlsx --- ## Sheet: Sea Freight 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 |",
+  "response": {
+    "data": {
+      "isQuoteRequest": true,
+      "mode": {
+        "value": "sea_fcl",
+        "confidence": 0.99,
+        "source": {
+          "quote": "sea freight tender",
+          "page": null
+        }
+      },
+      "origin": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "destination": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "serviceScope": {
+        "value": "port_to_port",
+        "confidence": 0.9,
+        "source": {
+          "quote": "ocean freight per container to the destination port",
+          "page": null
+        }
+      },
+      "incoterm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "pieces": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "packageType": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "dimensions": [],
+      "grossWeight": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightUnit": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "grossWeightIsPerPiece": false,
+      "volumeCbm": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "containers": [],
+      "commodity": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "isHazardous": {
+        "value": "unknown",
+        "confidence": 0.5,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "unNumber": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "temperatureControlled": {
+        "value": "unknown",
+        "confidence": 0.5,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "readyDate": {
+        "value": null,
+        "confidence": 0,
+        "source": {
+          "quote": null,
+          "page": null
+        }
+      },
+      "missingInfo": ["Please provide rates directly in the attached tender file for multiple lanes."],
+      "language": "en",
+      "notes": "The request is an annual sea freight tender spreadsheet containing multiple origin lanes to Jebel Ali."
+    },
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"sea freight tender\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"port_to_port\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"ocean freight per container to the destination port\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"commodity\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.5,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.5,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"Please provide rates directly in the attached tender file for multiple lanes.\"\n  ],\n  \"language\": \"en\",\n  \"notes\": \"The request is an annual sea freight tender spreadsheet containing multiple origin lanes to Jebel Ali.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 6099,
+    "outputTokens": 828,
+    "cachedTokens": 3305
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:05:45.307Z",
+  "latencyMs": 3346,
+  "input": {
+    "attachmentsText": "--- Al Fajr Building Materials - Sea Freight Tender 2027.xlsx --- ## Sheet: Sea Freight 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | Al Fajr Building Materials - Annual Sea Freight Tender 2027 | | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | Please quote all-in ocean freight per container to the destination port in USD. Return by 15 November 2026. | | Lane ID | Origin City | Origin Country | Destination | Cost centre | Equipment | Est. annual volume (containers) | Your rate USD | Transit days | Free days at destination | Comments | Annual value USD | | L001 | Shanghai | China | Jebel Ali | CC-100 | 20'GP | 4 | | | | Tiles | [object Object] | | L002 | Shanghai | China | JEA | CC-101 | 40 DV | 11 | | | | Sanitary ware | [object Object] | | L003 | Shanghai | China | Jabal Ali | CC-102 | 40' HC | 18 | | | | Steel rebar | [object Object] | | L004 | Ningbo | China | Jebel Ali, Dubai | CC-103 | 20'GP | 25 | | | | Marble slabs | [object Object] | | L005 | Ningbo | China | Jebel Ali | CC-104 | 40 DV | 32 | | | | Glass | [object Object] | | L006 | Ningbo | China | JEA | CC-105 | 40' HC | 39 | | | | Cement additives | [object Object] | | L007 | Shekou | China | Jabal Ali | CC-106 | 20'GP | 46 | | | | | [object Object] | | L008 | Shekou | China | Jebel Ali, Dubai | CC-100 | 40 DV | 7 | | | | Tiles | [object Object] | | L009 | Shekou | China | Jebel Ali | CC-101 | 40' HC | 14 | | | | Sanitary ware | [object Object] | | L010 | Qingdao | China | JEA | CC-102 | 20'GP | 21 | | | | Steel rebar | [object Object] | | L011 | Qingdao | China | Jabal Ali | CC-103 | 40 DV | 28 | | | | Marble slabs | [object Object] | | L012 | Qingdao | China | Jebel Ali, Dubai | CC-104 | 40' HC | 35 | | | | Glass | [object Object] | | L013 | Tianjin Xingang | China | Jebel Ali | CC-105 | 20'GP | 42 | | | | Cement additives | [object Object] | | L014 | Tianjin Xingang | China | JEA | CC-106 | 40 DV | 49 | | | | | [object Object] | | L015 | Tianjin Xingang | China | Jabal Ali | CC-100 | 40' HC | 10 | | | | Tiles | [object Object] | | L016 | Xiamen | China | Jebel Ali, Dubai | CC-101 | 20'GP | 17 | | | | Sanitary ware | [object Object] | | L017 | Xiamen | China | Jebel Ali | CC-102 | 40 DV | 24 | | | | Steel rebar | [object Object] | | L018 | Xiamen | China | JEA | CC-103 | 40' HC | 31 | | | | Marble slabs | [object Object] | | L019 | Busan | Korea | Jabal Ali | CC-104 | 20'GP | 38 | | | | Glass | [object Object] | | L020 | Busan | Korea | Jebel Ali, Dubai | CC-105 | 40 DV | 45 | | | | Cement additives | [object Object] | | L021 | Busan | Korea | Jebel Ali | CC-106 | 40' HC | 6 | | | | | [object Object] | | L022 | Singapore | Singapore | JEA | CC-100 | 20'GP | 13 | | | | Tiles | [object Object] | | L023 | Singapore | Singapore | Jabal Ali | CC-101 | 40 DV | 20 | | | | Sanitary ware | [object Object] | | L024 | Singapore | Singapore | Jebel Ali, Dubai | CC-102 | 40' HC | 27 | | | | Steel rebar | [object Object] | | L025 | Port Klang | Malaysia | Jebel Ali | CC-103 | 20'GP | 34 | | | | Marble slabs | [object Object] | | L026 | Port Klang | Malaysia | JEA | CC-104 | 40 DV | 41 | | | | Glass | [object Object] | | L027 | Port Klang | Malaysia | Jabal Ali | CC-105 | 40' HC | 48 | | | | Cement additives | [object Object] | | L028 | Nhava Sheva (JNPT) | India | Jebel Ali, Dubai | CC-106 | 20'GP | 9 | | | | | [object Object] | | L029 | Nhava Sheva (JNPT) | India | Jebel Ali | CC-100 | 40 DV | 16 | | | | Tiles | [object Object] | | L030 | Nhava Sheva (JNPT) | India | JEA | CC-101 | 40' HC | 23 | | | | Sanitary ware | [object Object] | | L031 | Mundra | India | Jabal Ali | CC-102 | 20'GP | 30 | | | | Steel rebar | [object Object] | | L032 | Mundra | India | Jebel Ali, Dubai | CC-103 | 40 DV | 37 | | | | Marble slabs | [object Object] | | L033 | Mundra | India | Jebel Ali | CC-104 | 40' HC | 44 | | | | Glass | [object Object] | | L034 | Karachi | Pakistan | JEA | CC-105 | 20'GP | 5 | | | | Cement additives | [object Object] | | L035 | Karachi | Pakistan | Jabal Ali | CC-106 | 40 DV | 12 | | | | | [object Object] | | L036 | Karachi | Pakistan | Jebel Ali, Dubai | CC-100 | 40' HC | 19 | | | | Tiles | [object Object] | | L037 | Colombo | Sri Lanka | Jebel Ali | CC-101 | 20'GP | 26 | | | | Sanitary ware | [object Object] | | L038 | Colombo | Sri Lanka | JEA | CC-102 | 40 DV | 33 | | | | Steel rebar | [object Object] | | L039 | Colombo | Sri Lanka | Jabal Ali | CC-103 | 40' HC | 40 | | | | Marble slabs | [object Object] | | L040 | Mersin | Turkey | Jebel Ali, Dubai | CC-104 | 20'GP | 47 | | | | Glass | [object Object] | | L041 | Mersin | Turkey | Jebel Ali | CC-105 | 40 DV | 8 | | | | Cement additives | [object Object] | | L042 | Mersin | Turkey | JEA | CC-106 | 40' HC | 15 | | | | | [object Object] | | L043 | Genova | Italy | Jabal Ali | CC-100 | 20'GP | 22 | | | | Tiles | [object Object] | | L044 | Genova | Italy | Jebel Ali, Dubai | CC-101 | 40 DV | 29 | | | | Sanitary ware | [object Object] | | L045 | Genova | Italy | Jebel Ali | CC-102 | 40' HC | 36 | | | | Steel rebar | [object Object] | | L046 | Valencia | Spain | JEA | CC-103 | 20'GP | 43 | | | | Marble slabs | [object Object] | | L047 | Valencia | Spain | Jabal Ali | CC-104 | 40 DV | 4 | | | | Glass | [object Object] | | L048 | Valencia | Spain | Jebel Ali, Dubai | CC-105 | 40' HC | 11 | | | | Cement additives | [object Object] | | L049 | Hamburg | Germany | Jebel Ali | CC-106 | 20'GP | 18 | | | | | [object Object] | | L050 | Hamburg | Germany | JEA | CC-100 | 40 DV | 25 | | | | Tiles | [object Object] | | L051 | Hamburg | Germany | Jabal Ali | CC-101 | 40' HC | 32 | | | | Sanitary ware | [object Object] | | L052 | Rotterdam | Netherlands | Jebel Ali, Dubai | CC-102 | 20'GP | 39 | | | | Steel rebar | [object Object] | | L053 | Rotterdam | Netherlands | Jebel Ali | CC-103 | 40 DV | 46 | | | | Marble slabs | [object Object] | | L054 | Rotterdam | Netherlands | JEA | CC-104 | 40' HC | 7 | | | | Glass | [object Object] | | L055 | Antwerp | Belgium | Jabal Ali | CC-105 | 20'GP | 14 | | | | Cement additives | [object Object] | | L056 | Antwerp | Belgium | Jebel Ali, Dubai | CC-106 | 40 DV | 21 | | | | | [object Object] | | L057 | Antwerp | Belgium | Jebel Ali | CC-100 | 40' HC | 28 | | | | Tiles | [object Object] | | L058 | Felixstowe | UK | JEA | CC-101 | 20'GP | 35 | | | | Sanitary ware | [object Object] | | L059 | Felixstowe | UK | Jabal Ali | CC-102 | 40 DV | 42 | | | | Steel rebar | [object Object] | | L060 | Felixstowe | UK | Jebel Ali, Dubai | CC-103 | 40' HC | 49 | | | | Marble slabs | [object Object] | | L061 | New York | USA | Jebel Ali | CC-104 | 20'GP | 10 | | | | Glass | [object Object] | | L062 | New York | USA | JEA | CC-105 | 40 DV | 17 | | | | Cement additives | [object Object] | | L063 | New York | USA | Jabal Ali | CC-106 | 40' HC | 24 | | | | | [object Object] | | L064 | Houston | USA | Jebel Ali, Dubai | CC-100 | 20'GP | 31 | | | | Tiles | [object Object] | | L065 | Houston | USA | Jebel Ali | CC-101 | 40 DV | 38 | | | | Sanitary ware | [object Object] | | L066 | Houston | USA | JEA | CC-102 | 40' HC | 45 | | | | Steel rebar | [object Object] | | L067 | Santos | Brazil | Jabal Ali | CC-103 | 20'GP | 6 | | | | Marble slabs | [object Object] | | L068 | Santos | Brazil | Jebel Ali, Dubai | CC-104 | 40 DV | 13 | | | | Glass | [object Object] | | L069 | Santos | Brazil | Jebel Ali | CC-105 | 40' HC | 20 | | | | Cement additives | [object Object] | | L070 | Durban | South Africa | JEA | CC-106 | 20'GP | 27 | | | | | [object Object] | | L071 | Durban | South Africa | Jabal Ali | CC-100 | 40 DV | 34 | | | | Tiles | [object Object] | | L072 | Durban | South Africa | Jebel Ali, Dubai | CC-101 | 40' HC | 41 | | | | Sanitary ware | [object Object] | | L073 | Mombasa | Kenya | Jebel Ali | CC-102 | 20'GP | 48 | | | | Steel rebar | [object Object] | | L074 | Mombasa | Kenya | JEA | CC-103 | 40 DV | 9 | | | | Marble slabs | [object Object] | | L075 | Mombasa | Kenya | Jabal Ali | CC-104 | 40' HC | 16 | | | | Glass | [object Object] | | L076 | Dar es Salaam | Tanzania | Jebel Ali, Dubai | CC-105 | 20'GP | 23 | | | | Cement additives | [object Object] | | L077 | Dar es Salaam | Tanzania | Jebel Ali | CC-106 | 40 DV | 30 | | | | | [object Object] | | L078 | Dar es Salaam | Tanzania | JEA | CC-100 | 40' HC | 37 | | | | Tiles | [object Object] | | L079 | Port Said | Egypt | Jabal Ali | CC-101 | 20'GP | 44 | | | | Sanitary ware | [object Object] | | L080 | Port Said | Egypt | Jebel Ali, Dubai | CC-102 | 40 DV | 5 | | | | Steel rebar | [object Object] | | L081 | Port Said | Egypt | Jebel Ali | CC-103 | 40' HC | 12 | | | | Marble slabs | [object Object] | | L082 | Jeddah | Saudi Arabia | JEA | CC-104 | 20'GP | 19 | | | | Glass | [object Object] | | L083 | Jeddah | Saudi Arabia | Jabal Ali | CC-105 | 40 DV | 26 | | | | Cement additives | [object Object] | | L084 | Jeddah | Saudi Arabia | Jebel Ali, Dubai | CC-106 | 40' HC | 33 | | | | | [object Object] | | L085 | Dammam | Saudi Arabia | Jebel Ali | CC-100 | 20'GP | 40 | | | | Tiles | [object Object] | | L086 | Dammam | Saudi Arabia | JEA | CC-101 | 40 DV | 47 | | | | Sanitary ware | [object Object] | | L087 | Dammam | Saudi Arabia | Jabal Ali | CC-102 | 40' HC | 8 | | | | Steel rebar | [object Object] | | L088 | Sohar | Oman | Jebel Ali, Dubai | CC-103 | 20'GP | 15 | | | | Marble slabs | [object Object] | | L089 | Sohar | Oman | Jebel Ali | CC-104 | 40 DV | 22 | | | | Glass | [object Object] | | L090 | Sohar | Oman | JEA | CC-105 | 40' HC | 29 | | | | Cement additives | [object Object] | | L091 | Chittagong | Bangladesh | Jabal Ali | CC-106 | 20'GP | 36 | | | | | [object Object] | | L092 | Chittagong | Bangladesh | Jebel Ali, Dubai | CC-100 | 40 DV | 43 | | | | Tiles | [object Object] | | L093 | Chittagong | Bangladesh | Jebel Ali | CC-101 | 40' HC | 4 | | | | Sanitary ware | [object Object] | | L094 | Ho Chi Minh City | Vietnam | JEA | CC-102 | 20'GP | 11 | | | | Ste",
+    "bodyText": "Dear Sir/Madam, Please find attached our sea freight tender for 2027. Kindly return your rates in the same file. Regards, Procurement Department Al Fajr Building Materials LLC",
+    "channel": "email",
+    "customer": {
+      "name": "Al Fajr Building Materials",
+      "preferredLanguage": "en"
+    },
+    "from": {
+      "address": "procurement@alfajrbuilding.example",
+      "name": "Al Fajr Building Materials"
+    },
+    "messageDate": "{{anchor-1d}}",
+    "subject": "Sea freight tender 2027 - Al Fajr Building Materials"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

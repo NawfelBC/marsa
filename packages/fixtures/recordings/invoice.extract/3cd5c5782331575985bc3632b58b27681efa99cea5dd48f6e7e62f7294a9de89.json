@@ -1,0 +1,382 @@
+{
+  "promptKey": "invoice.extract",
+  "promptVersion": 1,
+  "key": "3cd5c5782331575985bc3632b58b27681efa99cea5dd48f6e7e62f7294a9de89",
+  "inputPreview": "{\"emailContext\":{\"sender\":\"billing@gulflinehaulage.ae\",\"subject\":\"Invoice INV-20977 - KCS-10291\"},\"knownSuppliers\":[{\"name\":\"Gulf Line Haulage\",\"trn\":\"100234567800003\"},{\"name\":\"Ajman Heavy Lift\",\"trn\":\"100514471154803\"},{\"name\":\"Al Ain Express Cargo\",\"trn\":\"100518471209603\"},{\"name\":\"Al Mina Empty ",
+  "response": {
+    "data": {
+      "supplierName": {
+        "value": "Gulf Line Haulage",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Gulf Line Haulage",
+          "page": 1
+        }
+      },
+      "supplierTrn": {
+        "value": "100234567800003",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TRN 100234567800003",
+          "page": 1
+        }
+      },
+      "supplierAddress": {
+        "value": "Warehouse 7, Al Quoz Industrial Area 3, Dubai",
+        "confidence": 0.98,
+        "source": {
+          "quote": "Warehouse 7, Al Quoz Industrial Area 3, Dubai",
+          "page": 1
+        }
+      },
+      "matchedSupplierId": "s1",
+      "isTaxInvoice": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "documentKind": {
+        "value": "invoice",
+        "confidence": 0.99,
+        "source": {
+          "quote": "TAX INVOICE",
+          "page": 1
+        }
+      },
+      "invoiceNumber": {
+        "value": "INV-20977",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Invoice no. INV-20977",
+          "page": 1
+        }
+      },
+      "invoiceDate": {
+        "value": "2026-10-27",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Date 27/10/2026",
+          "page": 1
+        }
+      },
+      "dueDate": {
+        "value": "2026-11-27",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Due 27/11/2026",
+          "page": 1
+        }
+      },
+      "currency": {
+        "value": "AED",
+        "confidence": 0.99,
+        "source": {
+          "quote": "Currency AED",
+          "page": 1
+        }
+      },
+      "lines": [
+        {
+          "description": {
+            "value": "Haulage Jebel Ali → Dubai Investments Park",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Haulage Jebel Ali → Dubai Investments Park",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 1350,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,350.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 1350,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1,350.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 67.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "67.50",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Waiting time at port",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Waiting time at port",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 3,
+            "confidence": 0.98,
+            "source": {
+              "quote": "3 h",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 150,
+            "confidence": 0.99,
+            "source": {
+              "quote": "150.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 450,
+            "confidence": 0.99,
+            "source": {
+              "quote": "450.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 22.5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "22.50",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        },
+        {
+          "description": {
+            "value": "Port gate pass",
+            "confidence": 0.99,
+            "source": {
+              "quote": "Port gate pass",
+              "page": 1
+            }
+          },
+          "quantity": {
+            "value": 1,
+            "confidence": 0.99,
+            "source": {
+              "quote": "1",
+              "page": 1
+            }
+          },
+          "unitPrice": {
+            "value": 85,
+            "confidence": 0.99,
+            "source": {
+              "quote": "85.00",
+              "page": 1
+            }
+          },
+          "amount": {
+            "value": 85,
+            "confidence": 0.99,
+            "source": {
+              "quote": "85.00",
+              "page": 1
+            }
+          },
+          "vatRate": {
+            "value": 5,
+            "confidence": 0.99,
+            "source": {
+              "quote": "5%",
+              "page": 1
+            }
+          },
+          "vatAmount": {
+            "value": 4.25,
+            "confidence": 0.99,
+            "source": {
+              "quote": "4.25",
+              "page": 1
+            }
+          },
+          "shipmentRefs": []
+        }
+      ],
+      "subtotal": {
+        "value": 1885,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Subtotal 1,885.00",
+          "page": 1
+        }
+      },
+      "vatTotal": {
+        "value": 94.25,
+        "confidence": 0.99,
+        "source": {
+          "quote": "VAT 94.25",
+          "page": 1
+        }
+      },
+      "total": {
+        "value": 2429.25,
+        "confidence": 0.99,
+        "source": {
+          "quote": "TOTAL AED 2,429.25",
+          "page": 1
+        }
+      },
+      "shipmentReferences": [
+        {
+          "kind": "job_ref",
+          "value": {
+            "value": "KCS-10291",
+            "confidence": 0.98,
+            "source": {
+              "quote": "Your ref: KCS-10291",
+              "page": 1
+            }
+          }
+        }
+      ],
+      "bankDetailsPresent": {
+        "value": true,
+        "confidence": 0.99,
+        "source": {
+          "quote": "Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Gulf Line Haulage",
+          "page": 1
+        }
+      },
+      "notes": "The printed total of 2,429.25 AED does not match the sum of subtotal (1,885.00 AED) and VAT (94.25 AED), which equals 1,979.25 AED."
+    },
+    "rawText": "{\n  \"supplierName\": {\n    \"value\": \"Gulf Line Haulage\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Gulf Line Haulage\",\n      \"page\": 1\n    }\n  },\n  \"supplierTrn\": {\n    \"value\": \"100234567800003\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TRN 100234567800003\",\n      \"page\": 1\n    }\n  },\n  \"supplierAddress\": {\n    \"value\": \"Warehouse 7, Al Quoz Industrial Area 3, Dubai\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Warehouse 7, Al Quoz Industrial Area 3, Dubai\",\n      \"page\": 1\n    }\n  },\n  \"matchedSupplierId\": \"s1\",\n  \"isTaxInvoice\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"documentKind\": {\n    \"value\": \"invoice\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TAX INVOICE\",\n      \"page\": 1\n    }\n  },\n  \"invoiceNumber\": {\n    \"value\": \"INV-20977\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Invoice no. INV-20977\",\n      \"page\": 1\n    }\n  },\n  \"invoiceDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Date 27/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"dueDate\": {\n    \"value\": \"2026-11-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Due 27/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"currency\": {\n    \"value\": \"AED\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Currency AED\",\n      \"page\": 1\n    }\n  },\n  \"lines\": [\n    {\n      \"description\": {\n        \"value\": \"Haulage Jebel Ali → Dubai Investments Park\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Haulage Jebel Ali → Dubai Investments Park\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 1350,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,350.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 1350,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1,350.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 67.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"67.50\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Waiting time at port\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Waiting time at port\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 3,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"3 h\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 150,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"150.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 450,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"450.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 22.5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"22.50\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    },\n    {\n      \"description\": {\n        \"value\": \"Port gate pass\",\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"Port gate pass\",\n          \"page\": 1\n        }\n      },\n      \"quantity\": {\n        \"value\": 1,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"1\",\n          \"page\": 1\n        }\n      },\n      \"unitPrice\": {\n        \"value\": 85,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"85.00\",\n          \"page\": 1\n        }\n      },\n      \"amount\": {\n        \"value\": 85,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"85.00\",\n          \"page\": 1\n        }\n      },\n      \"vatRate\": {\n        \"value\": 5,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"5%\",\n          \"page\": 1\n        }\n      },\n      \"vatAmount\": {\n        \"value\": 4.25,\n        \"confidence\": 0.99,\n        \"source\": {\n          \"quote\": \"4.25\",\n          \"page\": 1\n        }\n      },\n      \"shipmentRefs\": []\n    }\n  ],\n  \"subtotal\": {\n    \"value\": 1885,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Subtotal 1,885.00\",\n      \"page\": 1\n    }\n  },\n  \"vatTotal\": {\n    \"value\": 94.25,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"VAT 94.25\",\n      \"page\": 1\n    }\n  },\n  \"total\": {\n    \"value\": 2429.25,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"TOTAL AED 2,429.25\",\n      \"page\": 1\n    }\n  },\n  \"shipmentReferences\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": {\n        \"value\": \"KCS-10291\",\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"Your ref: KCS-10291\",\n          \"page\": 1\n        }\n      }\n    }\n  ],\n  \"bankDetailsPresent\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Bank: Emirates NBD · IBAN AE07 0331 2345 6789 0123 456 · Account name: Gulf Line Haulage\",\n      \"page\": 1\n    }\n  },\n  \"notes\": \"The printed total of 2,429.25 AED does not match the sum of subtotal (1,885.00 AED) and VAT (94.25 AED), which equals 1,979.25 AED.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 2390,
+    "outputTokens": 2155,
+    "thinkingTokens": 1557
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T16:01:53.765Z",
+  "latencyMs": 27169,
+  "input": {
+    "emailContext": {
+      "sender": "billing@gulflinehaulage.ae",
+      "subject": "Invoice INV-20977 - KCS-10291"
+    },
+    "knownSuppliers": [
+      {
+        "name": "Gulf Line Haulage",
+        "trn": "100234567800003"
+      },
+      {
+        "name": "Ajman Heavy Lift",
+        "trn": "100514471154803"
+      },
+      {
+        "name": "Al Ain Express Cargo",
+        "trn": "100518471209603"
+      },
+      {
+        "name": "Al Mina Empty Depot",
+        "trn": "100540471511003"
+      },
+      {
+        "name": "Al Qusais Warehouse Co.",
+        "trn": "100527471332903"
+      },
+      {
+        "name": "Al Sahra Transport",
+        "trn": null
+      },
+      {
+        "name": "Arabian Cargo Insurance Brokers",
+        "trn": "100537471469903"
+      },
+      {
+        "name": "Atlantico Agency Santos",
+        "trn": null
+      },
+      {
+        "name": "Batha Border Services",
+        "trn": "100467890100003"
+      },
+      {
+        "name": "Capital Air Cargo Handling",
+        "trn": "100535471442503"
+      },
+      {
+        "name": "CMA CGM",
+        "trn": null
+      },
+      {
+        "name": "Container Repair Gulf",
+        "trn": "100539471497303"
+      },
+      {
+        "name": "Creek Customs Brokers",
+        "trn": "100398765400003"
+      },
+      {
+        "name": "Deira Customs Services",
+        "trn": "100520471237003"
+      },
+      {
+        "name": "Desert Ground Handling",
+        "trn": "100534471428803"
+      },
+      {
+        "name": "Desert Logistics",
+        "trn": null
+      },
+      {
+        "name": "Dhow Wharf Logistics",
+        "trn": "100519471223303"
+      },
+      {
+        "name": "DWC Clearance Centre",
+        "trn": "100523471278103"
+      },
+      {
+        "name": "DXB Air Handling",
+        "trn": "100434567800003"
+      },
+      {
+        "name": "Eastern Province Port Agency",
+        "trn": null
+      }
+    ]
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

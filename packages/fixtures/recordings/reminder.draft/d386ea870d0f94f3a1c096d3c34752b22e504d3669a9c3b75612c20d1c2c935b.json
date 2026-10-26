@@ -1,0 +1,61 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "d386ea870d0f94f3a1c096d3c34752b22e504d3669a9c3b75612c20d1c2c935b",
+  "inputPreview": "{\"contact\":{\"name\":\"Rajesh Menon\"},\"customer\":{\"name\":\"Gulf Steel Works\"},\"invoices\":[{\"balance\":\"AED 29,710.00\",\"currency\":\"AED\",\"daysOverdue\":54,\"dueDate\":\"{{day-52}}\",\"issueDate\":\"{{day-112}}\",\"number\":\"KCS-INV-26038\"},{\"balance\":\"AED 2,350.00\",\"currency\":\"AED\",\"daysOverdue\":43,\"dueDate\":\"{{day-4",
+  "response": {
+    "data": {
+      "subject": "Gulf Steel Works - overdue invoices",
+      "body": "Dear Rajesh Menon, This is the final reminder before the matter goes to the account manager regarding your overdue invoices. Invoice KCS-INV-26038 (due 5 September 2026, 54 days overdue, balance AED 29,710.00). Invoice KCS-INV-26093 (due 16 September 2026, 43 days overdue, balance AED 2,350.00). Invoice KCS-INV-26233 (due 27 October 2026, 2 days overdue, balance AED 36,040.00). Total overdue: AED 68,100.00. The statement of account is attached. Please ask for payment or a call. Reema Haddad Finance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Gulf Steel Works - overdue invoices\",\n  \"body\": \"Dear Rajesh Menon, This is the final reminder before the matter goes to the account manager regarding your overdue invoices. Invoice KCS-INV-26038 (due 5 September 2026, 54 days overdue, balance AED 29,710.00). Invoice KCS-INV-26093 (due 16 September 2026, 43 days overdue, balance AED 2,350.00). Invoice KCS-INV-26233 (due 27 October 2026, 2 days overdue, balance AED 36,040.00). Total overdue: AED 68,100.00. The statement of account is attached. Please ask for payment or a call. Reema Haddad Finance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 978,
+    "outputTokens": 215
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:37.911Z",
+  "latencyMs": 1913,
+  "input": {
+    "contact": {
+      "name": "Rajesh Menon"
+    },
+    "customer": {
+      "name": "Gulf Steel Works"
+    },
+    "invoices": [
+      {
+        "balance": "AED 29,710.00",
+        "currency": "AED",
+        "daysOverdue": 54,
+        "dueDate": "{{day-52}}",
+        "issueDate": "{{day-112}}",
+        "number": "KCS-INV-26038"
+      },
+      {
+        "balance": "AED 2,350.00",
+        "currency": "AED",
+        "daysOverdue": 43,
+        "dueDate": "{{day-41}}",
+        "issueDate": "{{day-101}}",
+        "number": "KCS-INV-26093"
+      },
+      {
+        "balance": "AED 36,040.00",
+        "currency": "AED",
+        "daysOverdue": 2,
+        "dueDate": "{{day+0}}",
+        "issueDate": "{{day-60}}",
+        "number": "KCS-INV-26233"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 68,100.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

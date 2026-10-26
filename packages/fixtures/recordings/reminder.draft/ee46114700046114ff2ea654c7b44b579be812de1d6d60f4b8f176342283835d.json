@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "ee46114700046114ff2ea654c7b44b579be812de1d6d60f4b8f176342283835d",
+  "inputPreview": "{\"contact\":{\"name\":\"Noura Al Ali\"},\"customer\":{\"name\":\"Oryx Industrial Equipment\"},\"invoices\":[{\"balance\":\"AED 7,910.00\",\"currency\":\"AED\",\"daysOverdue\":39,\"dueDate\":\"{{day-37}}\",\"issueDate\":\"{{day-97}}\",\"number\":\"KCS-INV-26101\"},{\"balance\":\"AED 9,420.00\",\"currency\":\"AED\",\"daysOverdue\":1,\"dueDate\":\"{",
+  "response": {
+    "data": {
+      "subject": "Oryx Industrial Equipment - overdue invoices",
+      "body": "Dear Noura Al Ali,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached.\n\nHere are the overdue invoices:\n- KCS-INV-26101: Due 20 September 2026, 39 days overdue, Balance AED 7,910.00\n- KCS-INV-26239: Due 28 October 2026, 1 day overdue, Balance AED 9,420.00\nTotal overdue: AED 17,330.00\n\nPlease arrange payment or call us.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Oryx Industrial Equipment - overdue invoices\",\n  \"body\": \"Dear Noura Al Ali,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached.\\n\\nHere are the overdue invoices:\\n- KCS-INV-26101: Due 20 September 2026, 39 days overdue, Balance AED 7,910.00\\n- KCS-INV-26239: Due 28 October 2026, 1 day overdue, Balance AED 9,420.00\\nTotal overdue: AED 17,330.00\\n\\nPlease arrange payment or call us.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 891,
+    "outputTokens": 199
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:44.674Z",
+  "latencyMs": 3035,
+  "input": {
+    "contact": {
+      "name": "Noura Al Ali"
+    },
+    "customer": {
+      "name": "Oryx Industrial Equipment"
+    },
+    "invoices": [
+      {
+        "balance": "AED 7,910.00",
+        "currency": "AED",
+        "daysOverdue": 39,
+        "dueDate": "{{day-37}}",
+        "issueDate": "{{day-97}}",
+        "number": "KCS-INV-26101"
+      },
+      {
+        "balance": "AED 9,420.00",
+        "currency": "AED",
+        "daysOverdue": 1,
+        "dueDate": "{{day+1}}",
+        "issueDate": "{{day-59}}",
+        "number": "KCS-INV-26239"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 17,330.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,144 @@
+{
+  "promptKey": "invoice.map_charge_codes",
+  "promptVersion": 1,
+  "key": "82e5ebf36b0873974faf8b839e9b6c4ade1e6a2674847fb39ea3f8441a32b439",
+  "inputPreview": "{\"cachedMappings\":[],\"chargeCodes\":[{\"aliases\":[\"ocean freight\",\"air freight\",\"freight charges\"],\"code\":\"FREIGHT\",\"name\":\"Freight (sea, air, international road)\",\"vatCategory\":\"zero\"},{\"aliases\":[\"terminal handling\",\"thc 20ft\",\"thc 40ft\"],\"code\":\"THC\",\"name\":\"Terminal handling charge\",\"vatCategory\":",
+  "response": {
+    "data": {
+      "lines": [
+        {
+          "index": 0,
+          "chargeCode": "TRANSPORT_LOCAL",
+          "confidence": 0.95,
+          "reason": "haulage between locations"
+        },
+        {
+          "index": 1,
+          "chargeCode": "WAITING",
+          "confidence": 0.95,
+          "reason": "waiting time at port"
+        },
+        {
+          "index": 2,
+          "chargeCode": "PORT_FEES",
+          "confidence": 0.95,
+          "reason": "port gate pass"
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"lines\": [\n    {\n      \"index\": 0,\n      \"chargeCode\": \"TRANSPORT_LOCAL\",\n      \"confidence\": 0.95,\n      \"reason\": \"haulage between locations\"\n    },\n    {\n      \"index\": 1,\n      \"chargeCode\": \"WAITING\",\n      \"confidence\": 0.95,\n      \"reason\": \"waiting time at port\"\n    },\n    {\n      \"index\": 2,\n      \"chargeCode\": \"PORT_FEES\",\n      \"confidence\": 0.95,\n      \"reason\": \"port gate pass\"\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1456,
+    "outputTokens": 158
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:01:55.466Z",
+  "latencyMs": 1345,
+  "input": {
+    "cachedMappings": [],
+    "chargeCodes": [
+      {
+        "aliases": ["ocean freight", "air freight", "freight charges"],
+        "code": "FREIGHT",
+        "name": "Freight (sea, air, international road)",
+        "vatCategory": "zero"
+      },
+      {
+        "aliases": ["terminal handling", "thc 20ft", "thc 40ft"],
+        "code": "THC",
+        "name": "Terminal handling charge",
+        "vatCategory": "zero"
+      },
+      {
+        "aliases": ["delivery order", "do fee", "do extension"],
+        "code": "DO",
+        "name": "Delivery order fee",
+        "vatCategory": "zero"
+      },
+      {
+        "aliases": ["documentation", "doc fee", "telex release", "bl fee"],
+        "code": "DOC",
+        "name": "Documentation fee",
+        "vatCategory": "zero"
+      },
+      {
+        "aliases": ["origin handling", "export customs", "pick-up from factory"],
+        "code": "ORIGIN_HANDLING",
+        "name": "Origin handling and export services (abroad)",
+        "vatCategory": "out_of_scope"
+      },
+      {
+        "aliases": ["airport handling", "cargo handling"],
+        "code": "AIR_HANDLING",
+        "name": "Airport handling",
+        "vatCategory": "zero"
+      },
+      {
+        "aliases": ["customs clearance", "clearance service", "brokerage"],
+        "code": "CUSTOMS_CLEARANCE",
+        "name": "Customs clearance service",
+        "vatCategory": "standard"
+      },
+      {
+        "aliases": ["declaration fee", "customs duty", "government fee"],
+        "code": "CUSTOMS_DECL_FEE",
+        "name": "Customs declaration fee (government)",
+        "vatCategory": "out_of_scope"
+      },
+      {
+        "aliases": ["inspection"],
+        "code": "INSPECTION",
+        "name": "Customs or port inspection handling",
+        "vatCategory": "standard"
+      },
+      {
+        "aliases": ["haulage", "local delivery", "trucking", "transport"],
+        "code": "TRANSPORT_LOCAL",
+        "name": "Local transport and haulage",
+        "vatCategory": "standard"
+      },
+      {
+        "aliases": ["waiting time", "truck detention"],
+        "code": "WAITING",
+        "name": "Waiting time and detention of trucks",
+        "vatCategory": "standard"
+      },
+      {
+        "aliases": ["gate pass", "port pass", "token fee"],
+        "code": "PORT_FEES",
+        "name": "Port gate and access fees",
+        "vatCategory": "standard"
+      },
+      {
+        "aliases": ["storage", "demurrage", "detention"],
+        "code": "STORAGE",
+        "name": "Storage after free time",
+        "vatCategory": "standard"
+      },
+      {
+        "aliases": ["warehouse handling", "forklift", "labour", "palletising"],
+        "code": "WAREHOUSE",
+        "name": "Warehousing and handling",
+        "vatCategory": "standard"
+      }
+    ],
+    "lines": [
+      {
+        "description": "Haulage Jebel Ali → Dubai Investments Park",
+        "index": 0
+      },
+      {
+        "description": "Waiting time at port",
+        "index": 1
+      },
+      {
+        "description": "Port gate pass",
+        "index": 2
+      }
+    ],
+    "source": "supplier_invoice"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

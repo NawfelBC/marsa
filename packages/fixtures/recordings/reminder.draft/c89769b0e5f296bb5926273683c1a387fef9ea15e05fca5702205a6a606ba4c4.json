@@ -1,0 +1,61 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "c89769b0e5f296bb5926273683c1a387fef9ea15e05fca5702205a6a606ba4c4",
+  "inputPreview": "{\"contact\":{\"name\":\"Anil Kumar\"},\"customer\":{\"name\":\"Lulu Garment Factory\"},\"invoices\":[{\"balance\":\"AED 43,050.00\",\"currency\":\"AED\",\"daysOverdue\":90,\"dueDate\":\"{{day-88}}\",\"issueDate\":\"{{day-118}}\",\"number\":\"KCS-INV-26014\"},{\"balance\":\"AED 3,450.00\",\"currency\":\"AED\",\"daysOverdue\":82,\"dueDate\":\"{{day",
+  "response": {
+    "data": {
+      "subject": "Lulu Garment Factory - Overdue Invoices",
+      "body": "Dear Anil Kumar, This is the final reminder regarding your overdue invoices before the matter goes to the account manager. Invoice KCS-INV-26014 (due 31 July 2026, 90 days overdue, balance AED 43,050.00), Invoice KCS-INV-26052 (due 8 August 2026, 82 days overdue, balance AED 3,450.00), and Invoice KCS-INV-26217 (due 22 September 2026, 37 days overdue, balance AED 4,720.00). Total overdue is AED 51,220.00. The statement of account is attached. Please arrange payment or a call. Reema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Lulu Garment Factory - Overdue Invoices\",\n  \"body\": \"Dear Anil Kumar, This is the final reminder regarding your overdue invoices before the matter goes to the account manager. Invoice KCS-INV-26014 (due 31 July 2026, 90 days overdue, balance AED 43,050.00), Invoice KCS-INV-26052 (due 8 August 2026, 82 days overdue, balance AED 3,450.00), and Invoice KCS-INV-26217 (due 22 September 2026, 37 days overdue, balance AED 4,720.00). Total overdue is AED 51,220.00. The statement of account is attached. Please arrange payment or a call. Reema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 979,
+    "outputTokens": 221
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:15.472Z",
+  "latencyMs": 1846,
+  "input": {
+    "contact": {
+      "name": "Anil Kumar"
+    },
+    "customer": {
+      "name": "Lulu Garment Factory"
+    },
+    "invoices": [
+      {
+        "balance": "AED 43,050.00",
+        "currency": "AED",
+        "daysOverdue": 90,
+        "dueDate": "{{day-88}}",
+        "issueDate": "{{day-118}}",
+        "number": "KCS-INV-26014"
+      },
+      {
+        "balance": "AED 3,450.00",
+        "currency": "AED",
+        "daysOverdue": 82,
+        "dueDate": "{{day-80}}",
+        "issueDate": "{{day-110}}",
+        "number": "KCS-INV-26052"
+      },
+      {
+        "balance": "AED 4,720.00",
+        "currency": "AED",
+        "daysOverdue": 37,
+        "dueDate": "{{day-35}}",
+        "issueDate": "{{day-65}}",
+        "number": "KCS-INV-26217"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 51,220.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

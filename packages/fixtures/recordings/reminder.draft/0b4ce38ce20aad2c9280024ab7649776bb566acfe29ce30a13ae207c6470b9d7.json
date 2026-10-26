@@ -1,0 +1,53 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "0b4ce38ce20aad2c9280024ab7649776bb566acfe29ce30a13ae207c6470b9d7",
+  "inputPreview": "{\"contact\":{\"name\":\"Hessa Al Mazrouei\"},\"customer\":{\"name\":\"Fresh Valley Produce\"},\"invoices\":[{\"balance\":\"AED 40,290.00\",\"currency\":\"AED\",\"daysOverdue\":89,\"dueDate\":\"{{day-87}}\",\"issueDate\":\"{{day-117}}\",\"number\":\"KCS-INV-26016\"},{\"balance\":\"AED 16,970.00\",\"currency\":\"AED\",\"daysOverdue\":81,\"dueDate",
+  "response": {
+    "data": {
+      "subject": "Fresh Valley Produce - Overdue Invoices",
+      "body": "Dear Hessa Al Mazrouei,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. The statement of account is attached.\n\nInvoices:\n- KCS-INV-26016, Due: 1 August 2026, Days overdue: 89, Balance: AED 40,290.00\n- KCS-INV-26053, Due: 9 August 2026, Days overdue: 81, Balance: AED 16,970.00\n\nTotal overdue: AED 57,260.00\n\nPlease arrange payment or a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Fresh Valley Produce - Overdue Invoices\",\n  \"body\": \"Dear Hessa Al Mazrouei,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. The statement of account is attached.\\n\\nInvoices:\\n- KCS-INV-26016, Due: 1 August 2026, Days overdue: 89, Balance: AED 40,290.00\\n- KCS-INV-26053, Due: 9 August 2026, Days overdue: 81, Balance: AED 16,970.00\\n\\nTotal overdue: AED 57,260.00\\n\\nPlease arrange payment or a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 891,
+    "outputTokens": 206
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:17.618Z",
+  "latencyMs": 1787,
+  "input": {
+    "contact": {
+      "name": "Hessa Al Mazrouei"
+    },
+    "customer": {
+      "name": "Fresh Valley Produce"
+    },
+    "invoices": [
+      {
+        "balance": "AED 40,290.00",
+        "currency": "AED",
+        "daysOverdue": 89,
+        "dueDate": "{{day-87}}",
+        "issueDate": "{{day-117}}",
+        "number": "KCS-INV-26016"
+      },
+      {
+        "balance": "AED 16,970.00",
+        "currency": "AED",
+        "daysOverdue": 81,
+        "dueDate": "{{day-79}}",
+        "issueDate": "{{day-109}}",
+        "number": "KCS-INV-26053"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 57,260.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

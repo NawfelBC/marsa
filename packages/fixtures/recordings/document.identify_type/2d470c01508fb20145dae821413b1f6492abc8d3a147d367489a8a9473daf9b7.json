@@ -1,0 +1,35 @@
+{
+  "promptKey": "document.identify_type",
+  "promptVersion": 1,
+  "key": "2d470c01508fb20145dae821413b1f6492abc8d3a147d367489a8a9473daf9b7",
+  "inputPreview": "{\"emailSubject\":\"RE: [RR-1001] Rate request: 1 × 40HC Jebel Ali to Nairobi, door delivery\",\"filename\":\"Rate RR-1001 Rift Valley.pdf\",\"pageCount\":1}",
+  "response": {
+    "data": {
+      "documents": [
+        {
+          "docType": "rate_reply",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "isDraft": false,
+          "title": "RATE QUOTATION",
+          "confidence": 0.99
+        }
+      ],
+      "notes": null
+    },
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"rate_reply\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"RATE QUOTATION\",\n      \"confidence\": 0.99\n    }\n  ],\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1310,
+    "outputTokens": 82
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:04:18.909Z",
+  "latencyMs": 1824,
+  "input": {
+    "emailSubject": "RE: [RR-1001] Rate request: 1 × 40HC Jebel Ali to Nairobi, door delivery",
+    "filename": "Rate RR-1001 Rift Valley.pdf",
+    "pageCount": 1
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

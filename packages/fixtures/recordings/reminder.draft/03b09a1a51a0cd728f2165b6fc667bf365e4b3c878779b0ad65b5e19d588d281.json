@@ -1,0 +1,45 @@
+{
+  "promptKey": "reminder.draft",
+  "promptVersion": 1,
+  "key": "03b09a1a51a0cd728f2165b6fc667bf365e4b3c878779b0ad65b5e19d588d281",
+  "inputPreview": "{\"contact\":{\"name\":\"Omar Siddiqui\"},\"customer\":{\"name\":\"Al Noor Trading\"},\"invoices\":[{\"balance\":\"AED 9,910.00\",\"currency\":\"AED\",\"daysOverdue\":23,\"dueDate\":\"{{day-21}}\",\"issueDate\":\"{{day-66}}\",\"number\":\"KCS-INV-26215\"}],\"language\":\"en\",\"level\":3,\"staffSignature\":\"Reema Haddad\\nFinance, Khaleej Carg",
+  "response": {
+    "data": {
+      "subject": "Al Noor Trading - Overdue Invoices",
+      "body": "Dear Omar Siddiqui,\n\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager.\n\nHere are the details:\n- Invoice KCS-INV-26215, due 6 October 2026, 23 days overdue, balance: AED 9,910.00\nTotal overdue: AED 9,910.00\n\nThe statement of account is attached.\n\nPlease arrange payment or a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"Al Noor Trading - Overdue Invoices\",\n  \"body\": \"Dear Omar Siddiqui,\\n\\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager.\\n\\nHere are the details:\\n- Invoice KCS-INV-26215, due 6 October 2026, 23 days overdue, balance: AED 9,910.00\\nTotal overdue: AED 9,910.00\\n\\nThe statement of account is attached.\\n\\nPlease arrange payment or a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 797,
+    "outputTokens": 157
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:48.257Z",
+  "latencyMs": 1356,
+  "input": {
+    "contact": {
+      "name": "Omar Siddiqui"
+    },
+    "customer": {
+      "name": "Al Noor Trading"
+    },
+    "invoices": [
+      {
+        "balance": "AED 9,910.00",
+        "currency": "AED",
+        "daysOverdue": 23,
+        "dueDate": "{{day-21}}",
+        "issueDate": "{{day-66}}",
+        "number": "KCS-INV-26215"
+      }
+    ],
+    "language": "en",
+    "level": 3,
+    "staffSignature": "Reema Haddad\nFinance, Khaleej Cargo Services",
+    "statementAttached": true,
+    "totalOverdue": "AED 9,910.00"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "aff496b25ef9cd97306277a9597c09628d7dc88c68bea82401f21c559518edab",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hessa Al Mazrouei\",\"language\":\"en\",\"name\":\"Fresh Valley Produce\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 2,712\",\"number\":\"Q-1181\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUnti",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1181",
+      "body": "Dear Hessa Al Mazrouei,\n\nI am following up on quote Q-1181 for LCL Jebel Ali → Mombasa sent on Tuesday.\n\nOption A: AED 2,712 is valid until the date is unknown. Would you like to book this option?\n\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "The validity date is unknown in the input data."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1181\",\n  \"body\": \"Dear Hessa Al Mazrouei,\\n\\nI am following up on quote Q-1181 for LCL Jebel Ali → Mombasa sent on Tuesday.\\n\\nOption A: AED 2,712 is valid until the date is unknown. Would you like to book this option?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"The validity date is unknown in the input data.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 921,
+    "outputTokens": 120
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:41.649Z",
+  "latencyMs": 1200,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Hessa Al Mazrouei",
+      "language": "en",
+      "name": "Fresh Valley Produce"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 2,712",
+      "number": "Q-1181",
+      "route": "LCL Jebel Ali → Mombasa",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

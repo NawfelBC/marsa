@@ -1,0 +1,58 @@
+{
+  "promptKey": "mismatch.draft_correction",
+  "promptVersion": 1,
+  "key": "55ecf73ab063dc2d7baeb270e5d9c26b1906d418147ab0220a325a8254025ded",
+  "inputPreview": "{\"document\":{\"docType\":\"bill_of_lading\",\"isDraft\":true},\"mismatches\":[{\"agreeingDocuments\":[\"Packing list\",\"Commercial invoice\"],\"field\":\"Gross weight\",\"message\":\"Digits swapped on B/L\",\"suggestedValue\":\"45,600 kg\",\"values\":[{\"docType\":\"Draft Bill of Lading\",\"value\":\"46,500 kg\"},{\"docType\":\"Packing ",
+  "response": {
+    "data": {
+      "subject": "KCS-10336: draft B/L correction",
+      "body": "Dear Rajesh Menon,\n\nPlease check the draft B/L for shipment KCS-10336 (B/L HLCU7736100), as the gross weight on the draft B/L (46,500 kg) differs from the packing list and commercial invoice (45,600 kg).\n\nPlease correct the document to 45,600 kg as per the packing list and commercial invoice (attached).\n\nRegards,\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10336: draft B/L correction\",\n  \"body\": \"Dear Rajesh Menon,\\n\\nPlease check the draft B/L for shipment KCS-10336 (B/L HLCU7736100), as the gross weight on the draft B/L (46,500 kg) differs from the packing list and commercial invoice (45,600 kg).\\n\\nPlease correct the document to 45,600 kg as per the packing list and commercial invoice (attached).\\n\\nRegards,\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 951,
+    "outputTokens": 148
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:03:36.750Z",
+  "latencyMs": 2082,
+  "input": {
+    "document": {
+      "docType": "bill_of_lading",
+      "isDraft": true
+    },
+    "mismatches": [
+      {
+        "agreeingDocuments": ["Packing list", "Commercial invoice"],
+        "field": "Gross weight",
+        "message": "Digits swapped on B/L",
+        "suggestedValue": "45,600 kg",
+        "values": [
+          {
+            "docType": "Draft Bill of Lading",
+            "value": "46,500 kg"
+          },
+          {
+            "docType": "Packing list",
+            "value": "45,600 kg"
+          },
+          {
+            "docType": "Commercial invoice",
+            "value": "45,600 kg"
+          }
+        ]
+      }
+    ],
+    "recipient": {
+      "contactName": "Rajesh Menon",
+      "language": "en",
+      "name": "Gulf Steel Works LLC"
+    },
+    "reference": "B/L HLCU7736100",
+    "shipmentRef": "KCS-10336",
+    "signature": "Khaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "a2bea9547ad509fa0e4ddff69c11cdeb7bd1cd0353e22b83b8270735f4a3e0c2",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Dr. Huda Khalil\",\"language\":\"en\",\"name\":\"Emirates Medical Devices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 7,547\",\"number\":\"Q-1179\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"va",
+  "response": {
+    "data": {
+      "subject": "Following up on quote Q-1179",
+      "body": "Dear Dr. Huda Khalil,\n\nI am following up on quote Q-1179 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 7,547. Please let us know if you would like to book.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown and was not mentioned in the input."
+    },
+    "rawText": "{\n  \"subject\": \"Following up on quote Q-1179\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nI am following up on quote Q-1179 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 7,547. Please let us know if you would like to book.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown and was not mentioned in the input.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 920,
+    "outputTokens": 116
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:40.098Z",
+  "latencyMs": 1659,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Dr. Huda Khalil",
+      "language": "en",
+      "name": "Emirates Medical Devices"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 7,547",
+      "number": "Q-1179",
+      "route": "Air freight Shenzhen → Dubai",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

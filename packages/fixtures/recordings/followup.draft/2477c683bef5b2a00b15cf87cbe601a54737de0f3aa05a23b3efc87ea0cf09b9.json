@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "2477c683bef5b2a00b15cf87cbe601a54737de0f3aa05a23b3efc87ea0cf09b9",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Leila Mansour\",\"language\":\"en\",\"name\":\"Oasis Medical Supplies\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,884\",\"number\":\"Q-1172\",\"route\":\"Sea freight Shanghai → Jebel Ali\",\"sent\":\"on {{weekday}}\",\"v",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1172 - Sea freight Shanghai → Jebel Ali",
+      "body": "Dear Leila Mansour,\n\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali sent on Tuesday. Our best option is Option A: AED 11,884. The validity is unknown. Would you like to book this option?\n\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Quote validity is unknown in the source data."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1172 - Sea freight Shanghai → Jebel Ali\",\n  \"body\": \"Dear Leila Mansour,\\n\\nI am following up on quote Q-1172 for Sea freight Shanghai → Jebel Ali sent on Tuesday. Our best option is Option A: AED 11,884. The validity is unknown. Would you like to book this option?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Quote validity is unknown in the source data.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 921,
+    "outputTokens": 124
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:25.503Z",
+  "latencyMs": 1915,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Leila Mansour",
+      "language": "en",
+      "name": "Oasis Medical Supplies"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 11,884",
+      "number": "Q-1172",
+      "route": "Sea freight Shanghai → Jebel Ali",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

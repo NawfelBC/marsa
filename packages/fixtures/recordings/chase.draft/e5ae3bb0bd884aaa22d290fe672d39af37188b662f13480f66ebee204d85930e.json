@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "e5ae3bb0bd884aaa22d290fe672d39af37188b662f13480f66ebee204d85930e",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":2,\"recipient\":{\"contactName\":\"Priya Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"departs Jebel Ali on {{day-2}}\",\"keyRefs\":[],\"missingDocs\":[\"certificate of origin\"],\"reason\":\"for the export declaration\",\"ref\":\"KCS-10291",
+  "response": {
+    "data": {
+      "subject": "KCS-10291: certificate of origin needed",
+      "body": "Dear Priya Nair,\n\nWe are following up as we have already asked for the certificate of origin for KCS-10291 for the export declaration, which departs Jebel Ali on Sunday 25 October. Please send this document by Thursday so we can proceed.\n\nBest regards,\nKhaleej Cargo Services",
+      "tone": "firm",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10291: certificate of origin needed\",\n  \"body\": \"Dear Priya Nair,\\n\\nWe are following up as we have already asked for the certificate of origin for KCS-10291 for the export declaration, which departs Jebel Ali on Sunday 25 October. Please send this document by Thursday so we can proceed.\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 922,
+    "outputTokens": 114
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:13.448Z",
+  "latencyMs": 2657,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 2,
+    "recipient": {
+      "contactName": "Priya Nair",
+      "language": "en",
+      "name": "Bluewave Textiles",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "departs Jebel Ali on {{day-2}}",
+        "keyRefs": [],
+        "missingDocs": ["certificate of origin"],
+        "reason": "for the export declaration",
+        "ref": "KCS-10291",
+        "route": "Jebel Ali → Riyadh"
+      }
+    ],
+    "signature": "Khaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

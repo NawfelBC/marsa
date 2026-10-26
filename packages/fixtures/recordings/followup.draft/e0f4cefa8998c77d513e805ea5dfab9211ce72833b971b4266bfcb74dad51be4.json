@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "e0f4cefa8998c77d513e805ea5dfab9211ce72833b971b4266bfcb74dad51be4",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Nadia Karimi\",\"language\":\"en\",\"name\":\"Desert Rose Cosmetics\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,489\",\"number\":\"Q-1190\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUntil\":",
+  "response": {
+    "data": {
+      "subject": "Follow-up on quote Q-1190",
+      "body": "Dear Nadia Karimi,\n\nI am following up on quote Q-1190 for LCL Jebel Ali → Mombasa sent on Tuesday. Our Option A is AED 11,489, valid until it is unknown. Would you like to book this?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "The validUntil date is unknown in the input data, so it was noted as unknown."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1190\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nI am following up on quote Q-1190 for LCL Jebel Ali \\u2192 Mombasa sent on Tuesday. Our Option A is AED 11,489, valid until it is unknown. Would you like to book this?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"The validUntil date is unknown in the input data, so it was noted as unknown.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 920,
+    "outputTokens": 131
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:06:56.939Z",
+  "latencyMs": 2395,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Nadia Karimi",
+      "language": "en",
+      "name": "Desert Rose Cosmetics"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 11,489",
+      "number": "Q-1190",
+      "route": "LCL Jebel Ali → Mombasa",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}
