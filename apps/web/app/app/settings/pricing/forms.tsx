@@ -37,6 +37,7 @@ export interface PricingValues {
   quoteValidityDays: number;
   defaultOptionOrder: 'fastest_first' | 'cheapest_first';
   allInWording: boolean;
+  manualDestinations: string;
   currency: string;
 }
 
@@ -102,6 +103,20 @@ export function PricingForm({
               { value: 'fastest_first', label: 'Fastest first' },
               { value: 'cheapest_first', label: 'Cheapest first' },
             ]}
+          />
+        </Label>
+        <Label
+          label="Destinations priced by a person"
+          error={err('manualDestinations')}
+          help="UN/LOCODEs, separated by commas. Requests to these are handed to your team."
+        >
+          <input
+            className="m-input"
+            name="manualDestinations"
+            defaultValue={v('manualDestinations')}
+            placeholder="SAJED, IQBSR"
+            autoCapitalize="characters"
+            disabled={!canEdit}
           />
         </Label>
       </div>
