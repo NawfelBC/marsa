@@ -8,8 +8,9 @@ import {
   requestedCopies,
 } from '@marsa/core/concierge';
 import { displayOrganizationName } from '@marsa/core/names';
+import { extractReferences } from '@marsa/core/ref-extract';
 import type { Rules } from '@marsa/core/rules';
-import { conciergeRepo, inboxRepo, messagesRepo, writeAudit, type TenantDb } from '@marsa/db';
+import { conciergeRepo, inboxRepo, messagesRepo, tenantsRepo, writeAudit, type TenantDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { proposeApproval } from '../shared/propose';
@@ -161,14 +162,23 @@ export async function answerWhatsApp(
   });
   if (!read.ok && read.error.retryable) throw new Error(`concierge.reply: ${read.error.message}`);
   const ownRefs = shipments.map((s) => s.ref);
+  // The shipments named are code's reading of the message as well as the model's: a ref the model left
+  // out of its list still counts (someone else's shipment is never answered in the model's words).
+  const tenant = await tenantsRepo.getTenant(scope);
+  const named = [
+    ...(read.ok ? read.data.referencedShipmentRefs : []),
+    ...extractReferences(text, { tenantPrefix: tenant.refPrefix })
+      .filter((c) => c.kind === 'shipment_ref')
+      .map((c) => c.value),
+  ];
   let decision = read.ok
     ? conciergeRoute({
         intent: read.data.intent,
         confidence: read.confidence ?? read.data.confidence,
         aiHandover: read.data.needsHandover,
         verified: sender !== null,
-        referencedRefs: read.data.referencedShipmentRefs,
-        ownRefs,
+        referencedRefs: [...new Set(named.map(refKey))],
+        ownRefs: ownRefs.map(refKey),
       })
     : { route: 'handover' as const, reason: 'The assistant could not read the message', aiWords: false };
   const holding =
@@ -182,11 +192,11 @@ export async function answerWhatsApp(
   // Copies (02 §3.9 step 3): which shipment and which papers are code's call, and so are the words.
   // Without a clear shipment or document the model's reply asks, or says a colleague sends it.
   if (read.ok && read.data.intent === 'document_copy' && decision.route === 'draft') {
-    const named = read.data.referencedShipmentRefs.filter((r) => ownRefs.includes(r));
+    const mine = [...new Set(named.map(refKey))].filter((r) => ownRefs.some((o) => refKey(o) === r));
     const target =
-      named.length === 1
-        ? shipments.find((s) => s.ref === named[0])
-        : named.length === 0 && shipments.length === 1
+      mine.length === 1
+        ? shipments.find((s) => refKey(s.ref) === mine[0])
+        : mine.length === 0 && shipments.length === 1
           ? shipments[0]
           : undefined;
     const wanted = requestedCopies(text);
@@ -217,6 +227,9 @@ export async function answerWhatsApp(
     ownRefs,
   });
 }
+
+/** "KCS-10342", "kcs 10342" and "KCS10342" are one shipment. */
+const refKey = (ref: string) => ref.replace(/[^a-z0-9]/gi, '').toUpperCase();
 
 type Decision = { route: 'draft' | 'pricing' | 'handover'; reason: string | null; aiWords: boolean };
 

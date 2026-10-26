@@ -6,20 +6,20 @@
   "response": {
     "data": {
       "intent": "shipment_status",
-      "confidence": 0.95,
-      "reply": "Hello! Since your account is not verified, please provide your company name or booking reference so I can check shipment KCS-10301 for you. A colleague will be in touch shortly.",
+      "confidence": 0.9,
+      "reply": "Hello! As you are not yet verified, could you please tell me your company name or booking reference so I can help you with shipment KCS-10301?",
       "language": "en",
       "needsHandover": true,
-      "handoverReason": "Customer is not verified and is asking about a shipment not present in customerShipments.",
+      "handoverReason": "Customer is not verified and is asking about a shipment",
       "referencedShipmentRefs": ["KCS-10301"],
-      "notes": null
+      "notes": "Customer unverified, shipment not in customerShipments, handed over for verification."
     },
-    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.95,\n  \"reply\": \"Hello! Since your account is not verified, please provide your company name or booking reference so I can check shipment KCS-10301 for you. A colleague will be in touch shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is not verified and is asking about a shipment not present in customerShipments.\",\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Hello! As you are not yet verified, could you please tell me your company name or booking reference so I can help you with shipment KCS-10301?\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is not verified and is asking about a shipment\",\n  \"referencedShipmentRefs\": [\n    \"KCS-10301\"\n  ],\n  \"notes\": \"Customer unverified, shipment not in customerShipments, handed over for verification.\"\n}"
   },
   "usage": {
     "inputTokens": 1031,
-    "outputTokens": 144
+    "outputTokens": 148
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:01:24.425Z"
+  "recordedAt": "2026-10-26T02:51:22.216Z"
 }

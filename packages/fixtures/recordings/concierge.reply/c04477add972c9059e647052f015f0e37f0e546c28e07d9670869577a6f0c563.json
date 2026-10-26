@@ -7,19 +7,19 @@
     "data": {
       "intent": "shipment_status",
       "confidence": 0.9,
-      "reply": "A colleague will get back to you shortly.",
+      "reply": "Regarding shipment KCS-10342 to Mundra, I cannot find this reference in your active shipments. Let me have a colleague look into this for you right away.",
       "language": "en",
       "needsHandover": true,
-      "handoverReason": "The requested shipment KCS-10342 is not in the customer's active shipments list.",
+      "handoverReason": "Customer is asking about shipment KCS-10342 which is not in customerShipments.",
       "referencedShipmentRefs": [],
-      "notes": "Customer asked about KCS-10342 which is not present in customerShipments."
+      "notes": null
     },
-    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"A colleague will get back to you shortly.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"The requested shipment KCS-10342 is not in the customer's active shipments list.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": \"Customer asked about KCS-10342 which is not present in customerShipments.\"\n}"
+    "rawText": "{\n  \"intent\": \"shipment_status\",\n  \"confidence\": 0.9,\n  \"reply\": \"Regarding shipment KCS-10342 to Mundra, I cannot find this reference in your active shipments. Let me have a colleague look into this for you right away.\",\n  \"language\": \"en\",\n  \"needsHandover\": true,\n  \"handoverReason\": \"Customer is asking about shipment KCS-10342 which is not in customerShipments.\",\n  \"referencedShipmentRefs\": [],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1157,
-    "outputTokens": 121
+    "outputTokens": 128
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T02:01:25.476Z"
+  "recordedAt": "2026-10-26T02:51:23.404Z"
 }
