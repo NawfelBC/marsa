@@ -6,23 +6,23 @@
   "response": {
     "data": {
       "classification": "quote_request",
-      "confidence": 1,
+      "confidence": 0.99,
       "language": "ar",
       "isAutoReply": false,
       "urgency": "normal",
       "references": [],
-      "summary": "Customer requests a sea freight quote for one 40ft container from Jebel Ali to Dammam, general cargo.",
+      "summary": "Customer requests a sea freight quote from Jebel Ali to Dammam for one 40-foot container of general cargo.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 1,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a sea freight quote for one 40ft container from Jebel Ali to Dammam, general cargo.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"quote_request\",\n  \"confidence\": 0.99,\n  \"language\": \"ar\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [],\n  \"summary\": \"Customer requests a sea freight quote from Jebel Ali to Dammam for one 40-foot container of general cargo.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1081,
-    "outputTokens": 89
+    "outputTokens": 93
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:04:37.270Z",
-  "latencyMs": 2031,
+  "recordedAt": "2026-10-26T16:47:01.332Z",
+  "latencyMs": 1058,
   "input": {
     "attachments": [],
     "bodyText": "السلام عليكم، نرجو تزويدنا بسعر شحن بحري من ميناء جبل علي إلى الدمام لحاوية واحدة ٤٠ قدم، بضائع عامة (أدوات منزلية)، الوزن ١٨ طن، جاهزة للشحن يوم الأحد. مع الشكر، عبدالله القحطاني شركة نجد للتجارة",

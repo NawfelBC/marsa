@@ -5,19 +5,19 @@
   "inputPreview": "{\"contact\":{\"name\":\"Pradeep Shetty\"},\"customer\":{\"name\":\"Dune Pharma Distribution\"},\"invoices\":[{\"balance\":\"AED 8,780.00\",\"currency\":\"AED\",\"daysOverdue\":70,\"dueDate\":\"{{day-68}}\",\"issueDate\":\"{{day-113}}\",\"number\":\"KCS-INV-26032\"}],\"language\":\"en\",\"level\":3,\"staffSignature\":\"Reema Haddad\\nFinance, K",
   "response": {
     "data": {
-      "subject": "Dune Pharma Distribution - Overdue Invoices",
-      "body": "Dear Pradeep Shetty,\n\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please find the statement of account attached.\n\nInvoice: KCS-INV-26032 | Due Date: 20 August 2026 | Days Overdue: 70 | Balance: AED 8,780.00\nTotal overdue: AED 8,780.00\n\nKindly arrange for payment or give us a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "subject": "Dune Pharma Distribution - Overdue invoices",
+      "body": "Dear Pradeep Shetty,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached.\n\nInvoice KCS-INV-26032, due 20 August 2026, is now 70 days overdue with a balance of AED 8,780.00.\n\nTotal overdue: AED 8,780.00.\n\nKindly arrange for payment or give us a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Dune Pharma Distribution - Overdue Invoices\",\n  \"body\": \"Dear Pradeep Shetty,\\n\\nThis is the final reminder regarding your overdue invoices before the matter goes to the account manager. Please find the statement of account attached.\\n\\nInvoice: KCS-INV-26032 | Due Date: 20 August 2026 | Days Overdue: 70 | Balance: AED 8,780.00\\nTotal overdue: AED 8,780.00\\n\\nKindly arrange for payment or give us a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Dune Pharma Distribution - Overdue invoices\",\n  \"body\": \"Dear Pradeep Shetty,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. Please find the statement of account attached.\\n\\nInvoice KCS-INV-26032, due 20 August 2026, is now 70 days overdue with a balance of AED 8,780.00.\\n\\nTotal overdue: AED 8,780.00.\\n\\nKindly arrange for payment or give us a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 798,
     "outputTokens": 160
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:31.521Z",
-  "latencyMs": 1497,
+  "recordedAt": "2026-10-26T16:48:38.881Z",
+  "latencyMs": 1613,
   "input": {
     "contact": {
       "name": "Pradeep Shetty"

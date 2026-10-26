@@ -6,23 +6,23 @@
   "response": {
     "data": {
       "decisionTitles": [
-        "Al Majid Trading quote ready, best AED 5,816",
+        "Al Majid Trading quote ready, AED 5,816",
         "Gulf Line Haulage invoice total mismatch, AED 2,150 gap",
         "Desert Logistics INV-5521 tax number missing"
       ],
       "highlight": null,
       "notes": null
     },
-    "rawText": "{\"decisionTitles\":[\"Al Majid Trading quote ready, best AED 5,816\",\"Gulf Line Haulage invoice total mismatch, AED 2,150 gap\",\"Desert Logistics INV-5521 tax number missing\"],\"highlight\":null,\"notes\":null}"
+    "rawText": "{\"decisionTitles\":[\"Al Majid Trading quote ready, AED 5,816\",\"Gulf Line Haulage invoice total mismatch, AED 2,150 gap\",\"Desert Logistics INV-5521 tax number missing\"],\"highlight\":null,\"notes\":null}"
   },
   "usage": {
     "inputTokens": 837,
-    "outputTokens": 57,
-    "thinkingTokens": 745
+    "outputTokens": 56,
+    "thinkingTokens": 1030
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:08:07.209Z",
-  "latencyMs": 8462,
+  "recordedAt": "2026-10-26T16:50:22.343Z",
+  "latencyMs": 9210,
   "input": {
     "decisions": [
       {

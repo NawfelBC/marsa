@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Emirates Medical Devices - overdue invoices",
-      "body": "Dear Dr. Huda Khalil,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices.\n\nHere are the details:\n- Invoice KCS-INV-26166, due date 23 September 2026, days overdue 36, balance AED 14,180.00\n- Invoice KCS-INV-26266, due date 20 October 2026, days overdue 9, balance AED 4,270.00\nTotal overdue: AED 18,450.00.\n\nThe statement of account is attached.\n\nKindly arrange payment or a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "body": "Dear Dr. Huda Khalil,\n\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. As stated in the attached statement of account, your invoices are as follows:\n\n- Invoice KCS-INV-26166, due 23 September 2026, 36 days overdue, balance AED 14,180.00\n- Invoice KCS-INV-26266, due 20 October 2026, 9 days overdue, balance AED 4,270.00\n\nTotal overdue is AED 18,450.00. Please arrange payment or give us a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Emirates Medical Devices - overdue invoices\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices.\\n\\nHere are the details:\\n- Invoice KCS-INV-26166, due date 23 September 2026, days overdue 36, balance AED 14,180.00\\n- Invoice KCS-INV-26266, due date 20 October 2026, days overdue 9, balance AED 4,270.00\\nTotal overdue: AED 18,450.00.\\n\\nThe statement of account is attached.\\n\\nKindly arrange payment or a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Emirates Medical Devices - overdue invoices\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nThis is the final reminder before the matter goes to the account manager regarding your overdue invoices. As stated in the attached statement of account, your invoices are as follows:\\n\\n- Invoice KCS-INV-26166, due 23 September 2026, 36 days overdue, balance AED 14,180.00\\n- Invoice KCS-INV-26266, due 20 October 2026, 9 days overdue, balance AED 4,270.00\\n\\nTotal overdue is AED 18,450.00. Please arrange payment or give us a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 891,
-    "outputTokens": 206
+    "outputTokens": 205
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:46.536Z",
-  "latencyMs": 1505,
+  "recordedAt": "2026-10-26T16:48:50.726Z",
+  "latencyMs": 1172,
   "input": {
     "contact": {
       "name": "Dr. Huda Khalil"

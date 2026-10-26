@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Omar Siddiqui\",\"language\":\"en\",\"name\":\"Al Noor Trading\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 7,156\",\"number\":\"Q-1189\",\"route\":\"Sea freight Shanghai → Jebel Ali\",\"sent\":\"on {{weekday}}\",\"validUnti",
   "response": {
     "data": {
-      "subject": "Follow-up on quote Q-1189",
-      "body": "Dear Mr. Omar Siddiqui,\n\nWe sent quote Q-1189 for Sea freight Shanghai → Jebel Ali on Tuesday. We wanted to check if you had a chance to review Option A: AED 7,156. Would you like to book this?\n\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "validUntil was not provided in the input, so the mention of validity was omitted."
+      "subject": "Follow-up on Quote Q-1189",
+      "body": "Dear Mr. Omar Siddiqui,\n\nWe are following up on Quote Q-1189 for Sea freight Shanghai → Jebel Ali sent on Tuesday. Please let us know if you would like to book Option A: AED 7,156.\n\nSara Thomas\nKhaleej Cargo Services",
+      "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1189\",\n  \"body\": \"Dear Mr. Omar Siddiqui,\\n\\nWe sent quote Q-1189 for Sea freight Shanghai → Jebel Ali on Tuesday. We wanted to check if you had a chance to review Option A: AED 7,156. Would you like to book this?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"validUntil was not provided in the input, so the mention of validity was omitted.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on Quote Q-1189\",\n  \"body\": \"Dear Mr. Omar Siddiqui,\\n\\nWe are following up on Quote Q-1189 for Sea freight Shanghai → Jebel Ali sent on Tuesday. Please let us know if you would like to book Option A: AED 7,156.\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 918,
-    "outputTokens": 122
+    "outputTokens": 102
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:54.198Z",
-  "latencyMs": 1223,
+  "recordedAt": "2026-10-26T16:49:02.122Z",
+  "latencyMs": 1130,
   "input": {
     "channel": "email",
     "customer": {

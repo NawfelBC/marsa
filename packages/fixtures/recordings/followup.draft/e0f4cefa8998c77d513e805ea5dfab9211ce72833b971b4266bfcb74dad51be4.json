@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Follow-up on quote Q-1190",
-      "body": "Dear Nadia Karimi,\n\nI am following up on quote Q-1190 for LCL Jebel Ali → Mombasa sent on Tuesday. Our Option A is AED 11,489, valid until it is unknown. Would you like to book this?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "The validUntil date is unknown in the input data, so it was noted as unknown."
+      "body": "Dear Nadia Karimi,\n\nI am following up on quote Q-1190 for LCL Jebel Ali → Mombasa sent on Tuesday. Option A is AED 11,489. Please let us know whether you would like to book.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown, so it was omitted from the text."
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1190\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nI am following up on quote Q-1190 for LCL Jebel Ali \\u2192 Mombasa sent on Tuesday. Our Option A is AED 11,489, valid until it is unknown. Would you like to book this?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"The validUntil date is unknown in the input data, so it was noted as unknown.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1190\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nI am following up on quote Q-1190 for LCL Jebel Ali → Mombasa sent on Tuesday. Option A is AED 11,489. Please let us know whether you would like to book.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown, so it was omitted from the text.\"\n}"
   },
   "usage": {
     "inputTokens": 920,
-    "outputTokens": 131
+    "outputTokens": 119
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:56.939Z",
-  "latencyMs": 2395,
+  "recordedAt": "2026-10-26T16:49:03.632Z",
+  "latencyMs": 1161,
   "input": {
     "channel": "email",
     "customer": {

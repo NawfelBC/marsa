@@ -11,21 +11,21 @@
           "pageStart": 1,
           "pageEnd": 1,
           "isDraft": false,
-          "title": "Sea Freight 2027",
-          "confidence": 0.99
+          "title": "Sea Freight Tender 2027",
+          "confidence": 1
         }
       ],
       "notes": null
     },
-    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"tender\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"Sea Freight 2027\",\n      \"confidence\": 0.99\n    }\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"documents\": [\n    {\n      \"docType\": \"tender\",\n      \"pageStart\": 1,\n      \"pageEnd\": 1,\n      \"isDraft\": false,\n      \"title\": \"Sea Freight Tender 2027\",\n      \"confidence\": 1\n    }\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 8269,
-    "outputTokens": 83
+    "outputTokens": 81
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:05:43.239Z",
-  "latencyMs": 1858,
+  "recordedAt": "2026-10-26T16:47:57.622Z",
+  "latencyMs": 1155,
   "input": {
     "emailSubject": "Sea freight tender 2027 - Al Fajr Building Materials",
     "filename": "Al Fajr Building Materials - Sea Freight Tender 2027.xlsx",

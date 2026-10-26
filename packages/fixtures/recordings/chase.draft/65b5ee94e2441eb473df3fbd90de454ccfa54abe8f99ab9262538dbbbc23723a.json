@@ -6,19 +6,19 @@
   "response": {
     "data": {
       "subject": "KCS-10264: packing list needed",
-      "body": "Dear Sami Nasser,\n\nWe hope this message finds you well.\n\nRegarding shipment KCS-10264 (B/L ONEU5742086), which sails from Jebel Ali on Saturday 31 October, we are still missing the packing list for the export declaration. \n\nCould you please send this document at your earliest convenience?\n\nBest regards,\nKhaleej Cargo Services",
+      "body": "Dear Sami Nasser,\n\nWe hope you are well. For shipment KCS-10264 (B/L ONEU5742086) which sails from Jebel Ali on Saturday 31 October, we are still missing the packing list for the export declaration. Could you please send it to us?\n\nThank you for your help.\n\nKhaleej Cargo Services",
       "tone": "polite",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10264: packing list needed\",\n  \"body\": \"Dear Sami Nasser,\\n\\nWe hope this message finds you well.\\n\\nRegarding shipment KCS-10264 (B/L ONEU5742086), which sails from Jebel Ali on Saturday 31 October, we are still missing the packing list for the export declaration. \\n\\nCould you please send this document at your earliest convenience?\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10264: packing list needed\",\n  \"body\": \"Dear Sami Nasser,\\n\\nWe hope you are well. For shipment KCS-10264 (B/L ONEU5742086) which sails from Jebel Ali on Saturday 31 October, we are still missing the packing list for the export declaration. Could you please send it to us?\\n\\nThank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 944,
-    "outputTokens": 138
+    "outputTokens": 131
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:26.752Z",
-  "latencyMs": 1300,
+  "recordedAt": "2026-10-26T16:48:37.308Z",
+  "latencyMs": 1280,
   "input": {
     "channel": "email",
     "chaseNumber": 1,

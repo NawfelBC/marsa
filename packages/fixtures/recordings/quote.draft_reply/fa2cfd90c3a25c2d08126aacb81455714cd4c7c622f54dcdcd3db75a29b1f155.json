@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "subject": "Re: Rate request: Sea Jebel Ali to Nairobi",
-      "body": "Dear Mr. Costa,\n\nThank you for your request for shipment from Jebel Ali to Nairobi, ready Tue 27 Oct. Please find our quote options below:\n\nOption A · Rift Valley Forwarders, 23 days: AED 14,292 all-in\nIncludes: Delivery by Rift Valley Forwarders, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration.\nExcludes: Duties and taxes.\n\nOption B · Nairobi Freight Partners, 22 days: AED 14,633 all-in\nIncludes: Delivery by Nairobi Freight Partners, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration.\nExcludes: Duties and taxes.\n\nRates are valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease confirm the option you prefer.\n\nSara Thomas\nKhaleej Cargo Services",
+      "body": "Dear Mr. Costa,\n\nThank you for your request for Jebel Ali → Nairobi, ready Tue 27 Oct. Our offer is below.\n\nOption A · Rift Valley Forwarders, 23 days\nRouting: Rift Valley Forwarders\nTransit time: 23 days\nPrice: AED 14,292 all-in\nIncludes: Delivery by Rift Valley Forwarders, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nExcludes: Duties and taxes\n\nOption B · Nairobi Freight Partners, 22 days\nRouting: Nairobi Freight Partners\nTransit time: 22 days\nPrice: AED 14,633 all-in\nIncludes: Delivery by Nairobi Freight Partners, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\nExcludes: Duties and taxes\n\nRates are valid until Tue 3 Nov.\nRates subject to space and final dimensions.\n\nPlease confirm the option you prefer.\n\nSara Thomas\nKhaleej Cargo Services",
       "language": "en",
       "usedOptionLabels": [
         "Option A · Rift Valley Forwarders, 23 days",
@@ -14,16 +14,16 @@
       ],
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Re: Rate request: Sea Jebel Ali to Nairobi\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for your request for shipment from Jebel Ali to Nairobi, ready Tue 27 Oct. Please find our quote options below:\\n\\nOption A · Rift Valley Forwarders, 23 days: AED 14,292 all-in\\nIncludes: Delivery by Rift Valley Forwarders, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration.\\nExcludes: Duties and taxes.\\n\\nOption B · Nairobi Freight Partners, 22 days: AED 14,633 all-in\\nIncludes: Delivery by Nairobi Freight Partners, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration.\\nExcludes: Duties and taxes.\\n\\nRates are valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease confirm the option you prefer.\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Rift Valley Forwarders, 23 days\",\n    \"Option B · Nairobi Freight Partners, 22 days\"\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Re: Rate request: Sea Jebel Ali to Nairobi\",\n  \"body\": \"Dear Mr. Costa,\\n\\nThank you for your request for Jebel Ali → Nairobi, ready Tue 27 Oct. Our offer is below.\\n\\nOption A · Rift Valley Forwarders, 23 days\\nRouting: Rift Valley Forwarders\\nTransit time: 23 days\\nPrice: AED 14,292 all-in\\nIncludes: Delivery by Rift Valley Forwarders, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nExcludes: Duties and taxes\\n\\nOption B · Nairobi Freight Partners, 22 days\\nRouting: Nairobi Freight Partners\\nTransit time: 22 days\\nPrice: AED 14,633 all-in\\nIncludes: Delivery by Nairobi Freight Partners, Bill of lading fee, Certificate of origin (chamber), Export documentation, Export declaration, Pickup from Dubai warehouse, Seal fee, Terminal handling, VGM declaration\\nExcludes: Duties and taxes\\n\\nRates are valid until Tue 3 Nov.\\nRates subject to space and final dimensions.\\n\\nPlease confirm the option you prefer.\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"language\": \"en\",\n  \"usedOptionLabels\": [\n    \"Option A · Rift Valley Forwarders, 23 days\",\n    \"Option B · Nairobi Freight Partners, 22 days\"\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1303,
-    "outputTokens": 314,
-    "thinkingTokens": 699
+    "outputTokens": 349,
+    "thinkingTokens": 1246
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:04:30.674Z",
-  "latencyMs": 10356,
+  "recordedAt": "2026-10-26T16:46:56.949Z",
+  "latencyMs": 12591,
   "input": {
     "assumptions": ["Rates subject to space and final dimensions"],
     "channel": "email",

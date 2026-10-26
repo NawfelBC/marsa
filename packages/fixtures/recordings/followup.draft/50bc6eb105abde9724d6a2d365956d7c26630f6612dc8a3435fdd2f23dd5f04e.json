@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Follow-up on quote Q-1192",
-      "body": "Dear Mr. Tariq Hussain,\n\nI am following up on our quote Q-1192 for Air freight Dubai → Almaty sent on Tuesday. Would you like to book Option A: AED 8,191?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": null
+      "body": "Dear Mr. Hussain,\n\nI am following up on our quote Q-1192 for Air freight Dubai → Almaty sent on Tuesday. Would you like to book Option A: AED 8,191?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown in the input, so it could not be included."
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1192\",\n  \"body\": \"Dear Mr. Tariq Hussain,\\n\\nI am following up on our quote Q-1192 for Air freight Dubai → Almaty sent on Tuesday. Would you like to book Option A: AED 8,191?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1192\",\n  \"body\": \"Dear Mr. Hussain,\\n\\nI am following up on our quote Q-1192 for Air freight Dubai → Almaty sent on Tuesday. Would you like to book Option A: AED 8,191?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown in the input, so it could not be included.\"\n}"
   },
   "usage": {
-    "inputTokens": 940,
-    "outputTokens": 100
+    "inputTokens": 919,
+    "outputTokens": 114
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:07:02.070Z",
-  "latencyMs": 1117,
+  "recordedAt": "2026-10-26T16:49:06.874Z",
+  "latencyMs": 1491,
   "input": {
     "channel": "email",
     "customer": {

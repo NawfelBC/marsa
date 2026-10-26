@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Daniel Costa\",\"language\":\"en\",\"name\":\"Horizon Foods\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 11,280\",\"number\":\"Q-1177\",\"route\":\"Air freight Frankfurt → Dubai\",\"sent\":\"on {{weekday}}\",\"validUntil\":nu",
   "response": {
     "data": {
-      "subject": "Follow-up: Quote Q-1177 Air freight Frankfurt → Dubai",
-      "body": "Dear Mr. Daniel Costa,\n\nI am following up on quote Q-1177 for Air freight Frankfurt → Dubai sent on Tuesday. Please let us know whether you would like to book Option A: AED 11,280.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "Valid until date was not provided in the input, so it was omitted."
+      "subject": "Quote Follow-up Q-1177",
+      "body": "Dear Daniel Costa,\n\nI am following up on our quote Q-1177 for Air freight Frankfurt → Dubai sent on Tuesday. Would you like to book Option A: AED 11,280?\n\nPlease let us know.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown in the input, so it could not be included as requested."
     },
-    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1177 Air freight Frankfurt → Dubai\",\n  \"body\": \"Dear Mr. Daniel Costa,\\n\\nI am following up on quote Q-1177 for Air freight Frankfurt → Dubai sent on Tuesday. Please let us know whether you would like to book Option A: AED 11,280.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date was not provided in the input, so it was omitted.\"\n}"
+    "rawText": "{\n  \"subject\": \"Quote Follow-up Q-1177\",\n  \"body\": \"Dear Daniel Costa,\\n\\nI am following up on our quote Q-1177 for Air freight Frankfurt → Dubai sent on Tuesday. Would you like to book Option A: AED 11,280?\\n\\nPlease let us know.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown in the input, so it could not be included as requested.\"\n}"
   },
   "usage": {
-    "inputTokens": 936,
-    "outputTokens": 123
+    "inputTokens": 915,
+    "outputTokens": 121
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:34.388Z",
-  "latencyMs": 1186,
+  "recordedAt": "2026-10-26T16:48:45.440Z",
+  "latencyMs": 1433,
   "input": {
     "channel": "email",
     "customer": {

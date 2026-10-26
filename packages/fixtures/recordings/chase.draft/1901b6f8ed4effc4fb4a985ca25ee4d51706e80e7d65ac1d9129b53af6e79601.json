@@ -6,19 +6,19 @@
   "response": {
     "data": {
       "subject": "KCS-10234: packing list needed",
-      "body": "Dear Osaka Medical Instruments Team,\n\nWe are currently preparing for shipment KCS-10234 (AWB 23513311631), which arrives in Dubai on Saturday 31 October. Could you please send the packing list so we can clear customs?\n\nThank you for your assistance.\n\nKhaleej Cargo Services",
+      "body": "Dear Osaka Medical Instruments Team,\n\nWe are currently preparing for shipment KCS-10234 (AWB 23513311631) which arrives in Dubai on Saturday 31 October. \n\nPlease could you provide the packing list so to clear customs? Thank you for your kind assistance.\n\nBest regards,\nKhaleej Cargo Services",
       "tone": "polite",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10234: packing list needed\",\n  \"body\": \"Dear Osaka Medical Instruments Team,\\n\\nWe are currently preparing for shipment KCS-10234 (AWB 23513311631), which arrives in Dubai on Saturday 31 October. Could you please send the packing list so we can clear customs?\\n\\nThank you for your assistance.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10234: packing list needed\",\n  \"body\": \"Dear Osaka Medical Instruments Team,\\n\\nWe are currently preparing for shipment KCS-10234 (AWB 23513311631) which arrives in Dubai on Saturday 31 October. \\n\\nPlease could you provide the packing list so to clear customs? Thank you for your kind assistance.\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 934,
-    "outputTokens": 124
+    "outputTokens": 128
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:30.527Z",
-  "latencyMs": 1813,
+  "recordedAt": "2026-10-26T16:48:40.936Z",
+  "latencyMs": 1636,
   "input": {
     "channel": "email",
     "chaseNumber": 1,

@@ -6,19 +6,19 @@
   "response": {
     "data": {
       "subject": "KCS-10364: packing list needed",
-      "body": "Dear Ahmedabad Cotton Mills team,\n\nWe are preparing for shipment KCS-10364, which arrives in Jebel Ali on Sunday 1 November under B/L CMAU1681393.\n\nPlease send the packing list to clear customs.\n\nThank you for your help.\n\nKhaleej Cargo Services",
+      "body": "Dear Ahmedabad Cotton Mills team,\n\nWe are preparing the upcoming shipment KCS-10364 (B/L CMAU1681393), which arrives in Jebel Ali on Sunday 1 November. We are still missing the packing list to clear customs.\n\nCould you please send it to us soon?\n\nBest regards,\nKhaleej Cargo Services",
       "tone": "polite",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10364: packing list needed\",\n  \"body\": \"Dear Ahmedabad Cotton Mills team,\\n\\nWe are preparing for shipment KCS-10364, which arrives in Jebel Ali on Sunday 1 November under B/L CMAU1681393.\\n\\nPlease send the packing list to clear customs.\\n\\nThank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10364: packing list needed\",\n  \"body\": \"Dear Ahmedabad Cotton Mills team,\\n\\nWe are preparing the upcoming shipment KCS-10364 (B/L CMAU1681393), which arrives in Jebel Ali on Sunday 1 November. We are still missing the packing list to clear customs.\\n\\nCould you please send it to us soon?\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 936,
-    "outputTokens": 120
+    "outputTokens": 128
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:28.365Z",
-  "latencyMs": 1266,
+  "recordedAt": "2026-10-26T16:48:38.957Z",
+  "latencyMs": 1285,
   "input": {
     "channel": "email",
     "chaseNumber": 1,

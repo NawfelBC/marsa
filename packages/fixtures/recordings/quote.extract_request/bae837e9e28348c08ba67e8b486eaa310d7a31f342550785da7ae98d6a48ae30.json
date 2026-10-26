@@ -16,7 +16,7 @@
       },
       "origin": {
         "value": "ميناء جبل علي",
-        "confidence": 0.95,
+        "confidence": 0.98,
         "source": {
           "quote": "ميناء جبل علي",
           "page": null
@@ -32,7 +32,7 @@
       },
       "serviceScope": {
         "value": "unknown",
-        "confidence": 0.75,
+        "confidence": 0.6,
         "source": {
           "quote": "من ميناء جبل علي إلى الدمام",
           "page": null
@@ -65,7 +65,7 @@
       "dimensions": [],
       "grossWeight": {
         "value": 18,
-        "confidence": 0.95,
+        "confidence": 0.98,
         "source": {
           "quote": "الوزن ١٨ طن",
           "page": null
@@ -73,7 +73,7 @@
       },
       "grossWeightUnit": {
         "value": "t",
-        "confidence": 0.95,
+        "confidence": 0.98,
         "source": {
           "quote": "طن",
           "page": null
@@ -92,7 +92,7 @@
         {
           "type": {
             "value": "40ft",
-            "confidence": 0.9,
+            "confidence": 0.95,
             "source": {
               "quote": "٤٠ قدم",
               "page": null
@@ -100,7 +100,7 @@
           },
           "count": {
             "value": 1,
-            "confidence": 0.95,
+            "confidence": 0.98,
             "source": {
               "quote": "حاوية واحدة",
               "page": null
@@ -110,7 +110,7 @@
       ],
       "commodity": {
         "value": "بضائع عامة (أدوات منزلية)",
-        "confidence": 0.95,
+        "confidence": 0.98,
         "source": {
           "quote": "بضائع عامة (أدوات منزلية)",
           "page": null
@@ -149,22 +149,23 @@
         }
       },
       "missingInfo": [
-        "Is delivery required to Dammam port or to a specific door address in Dammam?",
-        "Is the container standard (40GP) or high cube (40HC)?"
+        "Is the 40ft container standard (40GP) or high cube (40HC)?",
+        "Is delivery required to Dammam Port or to a specific door address in Dammam?",
+        "Which Incoterm applies to this shipment?"
       ],
       "language": "ar",
       "notes": null
     },
-    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"شحن بحري من ميناء جبل علي إلى الدمام لحاوية واحدة ٤٠ قدم\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"ميناء جبل علي\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"ميناء جبل علي\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"الدمام\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"الدمام\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.75,\n    \"source\": {\n      \"quote\": \"من ميناء جبل علي إلى الدمام\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 18,\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"الوزن ١٨ طن\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"t\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"طن\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40ft\",\n        \"confidence\": 0.9,\n        \"source\": {\n          \"quote\": \"٤٠ قدم\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"حاوية واحدة\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"بضائع عامة (أدوات منزلية)\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"بضائع عامة (أدوات منزلية)\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"بضائع عامة (أدوات منزلية)\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"بضائع عامة (أدوات منزلية)\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-01\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"يوم الأحد\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"Is delivery required to Dammam port or to a specific door address in Dammam?\",\n    \"Is the container standard (40GP) or high cube (40HC)?\"\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"isQuoteRequest\": true,\n  \"mode\": {\n    \"value\": \"sea_fcl\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"شحن بحري من ميناء جبل علي إلى الدمام لحاوية واحدة ٤٠ قدم\",\n      \"page\": null\n    }\n  },\n  \"origin\": {\n    \"value\": \"ميناء جبل علي\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"ميناء جبل علي\",\n      \"page\": null\n    }\n  },\n  \"destination\": {\n    \"value\": \"الدمام\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"الدمام\",\n      \"page\": null\n    }\n  },\n  \"serviceScope\": {\n    \"value\": \"unknown\",\n    \"confidence\": 0.6,\n    \"source\": {\n      \"quote\": \"من ميناء جبل علي إلى الدمام\",\n      \"page\": null\n    }\n  },\n  \"incoterm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"pieces\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"packageType\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"dimensions\": [],\n  \"grossWeight\": {\n    \"value\": 18,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"الوزن ١٨ طن\",\n      \"page\": null\n    }\n  },\n  \"grossWeightUnit\": {\n    \"value\": \"t\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"طن\",\n      \"page\": null\n    }\n  },\n  \"grossWeightIsPerPiece\": false,\n  \"volumeCbm\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [\n    {\n      \"type\": {\n        \"value\": \"40ft\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"٤٠ قدم\",\n          \"page\": null\n        }\n      },\n      \"count\": {\n        \"value\": 1,\n        \"confidence\": 0.98,\n        \"source\": {\n          \"quote\": \"حاوية واحدة\",\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"commodity\": {\n    \"value\": \"بضائع عامة (أدوات منزلية)\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"بضائع عامة (أدوات منزلية)\",\n      \"page\": null\n    }\n  },\n  \"isHazardous\": {\n    \"value\": \"no\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"بضائع عامة (أدوات منزلية)\",\n      \"page\": null\n    }\n  },\n  \"unNumber\": {\n    \"value\": null,\n    \"confidence\": 0,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"temperatureControlled\": {\n    \"value\": \"no\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"بضائع عامة (أدوات منزلية)\",\n      \"page\": null\n    }\n  },\n  \"readyDate\": {\n    \"value\": \"2026-11-01\",\n    \"confidence\": 0.9,\n    \"source\": {\n      \"quote\": \"يوم الأحد\",\n      \"page\": null\n    }\n  },\n  \"missingInfo\": [\n    \"Is the 40ft container standard (40GP) or high cube (40HC)?\",\n    \"Is delivery required to Dammam Port or to a specific door address in Dammam?\",\n    \"Which Incoterm applies to this shipment?\"\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1271,
-    "outputTokens": 1072,
-    "thinkingTokens": 692
+    "outputTokens": 1088,
+    "thinkingTokens": 606
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:04:57.788Z",
-  "latencyMs": 14966,
+  "recordedAt": "2026-10-26T16:47:21.081Z",
+  "latencyMs": 14546,
   "input": {
     "attachmentsText": null,
     "bodyText": "السلام عليكم، نرجو تزويدنا بسعر شحن بحري من ميناء جبل علي إلى الدمام لحاوية واحدة ٤٠ قدم، بضائع عامة (أدوات منزلية)، الوزن ١٨ طن، جاهزة للشحن يوم الأحد. مع الشكر، عبدالله القحطاني شركة نجد للتجارة",

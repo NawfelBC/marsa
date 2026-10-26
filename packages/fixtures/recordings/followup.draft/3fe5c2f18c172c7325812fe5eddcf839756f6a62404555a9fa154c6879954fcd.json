@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Saeed Al Hammadi\",\"language\":\"ar\",\"name\":\"Al Fajr Building Materials\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 823\",\"number\":\"Q-1098\",\"route\":\"Air freight Dubai → London\",\"sent\":\"on {{weekday}}\",\"val",
   "response": {
     "data": {
-      "subject": "متابعة عرض الأسعار Q-1098",
-      "body": "عزيزي السيد سعيد الحمادي،\n\nنود متابعة عرض الأسعار رقم Q-1098 الخاص بالشحن الجوي دبي ← لندن. الخيار المتاح هو الخيار الأول: AED 823، وهو صالح حتى الاثنين 2 نوفمبر.\n\nهل ترغب في تأكيد الحجز؟\n\nمع خالص التحيات،\nSara Thomas\nKhaleej Cargo Services",
+      "subject": "متابعة عرض السعر Q-1098",
+      "body": "عزيزي السيد سعيد الحمادي،\n\nنود متابعة عرض السعر رقم Q-1098 الخاص بالشحن الجوي من دبي إلى لندن. الخيار المتاح هو Option A: AED 823 وهو صالح حتى Monday 2 November.\n\nهل ترغب في تأكيد الحجز؟\n\nمع خالص التحيات،\nSara Thomas\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"متابعة عرض الأسعار Q-1098\",\n  \"body\": \"عزيزي السيد سعيد الحمادي،\\n\\nنود متابعة عرض الأسعار رقم Q-1098 الخاص بالشحن الجوي دبي ← لندن. الخيار المتاح هو الخيار الأول: AED 823، وهو صالح حتى الاثنين 2 نوفمبر.\\n\\nهل ترغب في تأكيد الحجز؟\\n\\nمع خالص التحيات،\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"متابعة عرض السعر Q-1098\",\n  \"body\": \"عزيزي السيد سعيد الحمادي،\\n\\nنود متابعة عرض السعر رقم Q-1098 الخاص بالشحن الجوي من دبي إلى لندن. الخيار المتاح هو Option A: AED 823 وهو صالح حتى Monday 2 November.\\n\\nهل ترغب في تأكيد الحجز؟\\n\\nمع خالص التحيات،\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 923,
-    "outputTokens": 126
+    "outputTokens": 125
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:21.127Z",
-  "latencyMs": 1114,
+  "recordedAt": "2026-10-26T16:48:34.564Z",
+  "latencyMs": 2141,
   "input": {
     "channel": "email",
     "customer": {

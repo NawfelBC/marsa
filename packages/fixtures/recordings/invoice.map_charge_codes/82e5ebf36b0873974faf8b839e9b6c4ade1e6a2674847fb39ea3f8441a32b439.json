@@ -10,32 +10,32 @@
           "index": 0,
           "chargeCode": "TRANSPORT_LOCAL",
           "confidence": 0.95,
-          "reason": "haulage between locations"
+          "reason": "local haulage"
         },
         {
           "index": 1,
           "chargeCode": "WAITING",
           "confidence": 0.95,
-          "reason": "waiting time at port"
+          "reason": "waiting time"
         },
         {
           "index": 2,
           "chargeCode": "PORT_FEES",
-          "confidence": 0.95,
-          "reason": "port gate pass"
+          "confidence": 0.9,
+          "reason": "gate pass"
         }
       ],
       "notes": null
     },
-    "rawText": "{\n  \"lines\": [\n    {\n      \"index\": 0,\n      \"chargeCode\": \"TRANSPORT_LOCAL\",\n      \"confidence\": 0.95,\n      \"reason\": \"haulage between locations\"\n    },\n    {\n      \"index\": 1,\n      \"chargeCode\": \"WAITING\",\n      \"confidence\": 0.95,\n      \"reason\": \"waiting time at port\"\n    },\n    {\n      \"index\": 2,\n      \"chargeCode\": \"PORT_FEES\",\n      \"confidence\": 0.95,\n      \"reason\": \"port gate pass\"\n    }\n  ],\n  \"notes\": null\n}"
+    "rawText": "{\n  \"lines\": [\n    {\n      \"index\": 0,\n      \"chargeCode\": \"TRANSPORT_LOCAL\",\n      \"confidence\": 0.95,\n      \"reason\": \"local haulage\"\n    },\n    {\n      \"index\": 1,\n      \"chargeCode\": \"WAITING\",\n      \"confidence\": 0.95,\n      \"reason\": \"waiting time\"\n    },\n    {\n      \"index\": 2,\n      \"chargeCode\": \"PORT_FEES\",\n      \"confidence\": 0.9,\n      \"reason\": \"gate pass\"\n    }\n  ],\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1456,
-    "outputTokens": 158
+    "outputTokens": 153
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:01:55.466Z",
-  "latencyMs": 1345,
+  "recordedAt": "2026-10-26T16:43:52.877Z",
+  "latencyMs": 1392,
   "input": {
     "cachedMappings": [],
     "chargeCodes": [

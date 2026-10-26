@@ -5,19 +5,19 @@
   "inputPreview": "{\"contact\":{\"name\":\"Marwan Khoury\"},\"customer\":{\"name\":\"Skyline Lighting\"},\"invoices\":[{\"balance\":\"AED 13,160.00\",\"currency\":\"AED\",\"daysOverdue\":71,\"dueDate\":\"{{day-69}}\",\"issueDate\":\"{{day-114}}\",\"number\":\"KCS-INV-26027\"},{\"balance\":\"AED 41,820.00\",\"currency\":\"AED\",\"daysOverdue\":18,\"dueDate\":\"{{day",
   "response": {
     "data": {
-      "subject": "Skyline Lighting - overdue invoices",
-      "body": "Dear Marwan Khoury,\n\nThis is our final reminder regarding your overdue invoices. The statement of account is attached.\n\n- KCS-INV-26027, Due: 19 August 2026, Days overdue: 71, Balance: AED 13,160.00\n- KCS-INV-26230, Due: 11 October 2026, Days overdue: 18, Balance: AED 41,820.00\n- KCS-INV-26257, Due: 18 October 2026, Days overdue: 11, Balance: AED 42,950.00\n\nTotal overdue: AED 97,930.00\n\nPlease arrange payment or call us.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
+      "subject": "Skyline Lighting - Overdue Invoices",
+      "body": "Dear Marwan Khoury,\n\nThis is our final reminder regarding your overdue invoices. The statement of account is attached.\n\nHere are the details:\n- KCS-INV-26027, Due: 19 August 2026, Days overdue: 71, Balance: AED 13,160.00\n- KCS-INV-26230, Due: 11 October 2026, Days overdue: 18, Balance: AED 41,820.00\n- KCS-INV-26257, Due: 18 October 2026, Days overdue: 11, Balance: AED 42,950.00\n\nTotal overdue: AED 97,930.00\n\nAs this is our final reminder before the matter goes to the account manager, please arrange payment or give us a call.\n\nReema Haddad\nFinance, Khaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Skyline Lighting - overdue invoices\",\n  \"body\": \"Dear Marwan Khoury,\\n\\nThis is our final reminder regarding your overdue invoices. The statement of account is attached.\\n\\n- KCS-INV-26027, Due: 19 August 2026, Days overdue: 71, Balance: AED 13,160.00\\n- KCS-INV-26230, Due: 11 October 2026, Days overdue: 18, Balance: AED 41,820.00\\n- KCS-INV-26257, Due: 18 October 2026, Days overdue: 11, Balance: AED 42,950.00\\n\\nTotal overdue: AED 97,930.00\\n\\nPlease arrange payment or call us.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Skyline Lighting - Overdue Invoices\",\n  \"body\": \"Dear Marwan Khoury,\\n\\nThis is our final reminder regarding your overdue invoices. The statement of account is attached.\\n\\nHere are the details:\\n- KCS-INV-26027, Due: 19 August 2026, Days overdue: 71, Balance: AED 13,160.00\\n- KCS-INV-26230, Due: 11 October 2026, Days overdue: 18, Balance: AED 41,820.00\\n- KCS-INV-26257, Due: 18 October 2026, Days overdue: 11, Balance: AED 42,950.00\\n\\nTotal overdue: AED 97,930.00\\n\\nAs this is our final reminder before the matter goes to the account manager, please arrange payment or give us a call.\\n\\nReema Haddad\\nFinance, Khaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 981,
-    "outputTokens": 238
+    "outputTokens": 264
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:29.660Z",
-  "latencyMs": 1488,
+  "recordedAt": "2026-10-26T16:48:36.904Z",
+  "latencyMs": 1385,
   "input": {
     "contact": {
       "name": "Marwan Khoury"

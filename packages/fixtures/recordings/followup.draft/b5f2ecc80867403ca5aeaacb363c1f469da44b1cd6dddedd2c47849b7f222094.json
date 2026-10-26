@@ -1,0 +1,41 @@
+{
+  "promptKey": "followup.draft",
+  "promptVersion": 1,
+  "key": "b5f2ecc80867403ca5aeaacb363c1f469da44b1cd6dddedd2c47849b7f222094",
+  "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Hessa Al Mazrouei\",\"language\":\"en\",\"name\":\"Fresh Valley Produce\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 4,847\",\"number\":\"Q-1181\",\"route\":\"LCL Jebel Ali → Mombasa\",\"sent\":\"on {{weekday}}\",\"validUnti",
+  "response": {
+    "data": {
+      "subject": "Follow-up: Quote Q-1181 (LCL Jebel Ali → Mombasa)",
+      "body": "Dear Ms. Al Mazrouei,\n\nI am following up on quote Q-1181 for LCL Jebel Ali → Mombasa sent on Tuesday. We offered Option A: AED 4,847. \n\nAs the validity date is unknown, please let us know if you would like to book or if you have any questions.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date was not provided in the input, so it is mentioned as unknown in the text."
+    },
+    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1181 (LCL Jebel Ali → Mombasa)\",\n  \"body\": \"Dear Ms. Al Mazrouei,\\n\\nI am following up on quote Q-1181 for LCL Jebel Ali → Mombasa sent on Tuesday. We offered Option A: AED 4,847. \\n\\nAs the validity date is unknown, please let us know if you would like to book or if you have any questions.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date was not provided in the input, so it is mentioned as unknown in the text.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 921,
+    "outputTokens": 153
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:30.859Z",
+  "latencyMs": 1263,
+  "input": {
+    "channel": "email",
+    "customer": {
+      "contactName": "Hessa Al Mazrouei",
+      "language": "en",
+      "name": "Fresh Valley Produce"
+    },
+    "followupNumber": 1,
+    "history": null,
+    "kind": "quote_followup",
+    "quote": {
+      "bestOption": "Option A: AED 4,847",
+      "number": "Q-1181",
+      "route": "LCL Jebel Ali → Mombasa",
+      "sent": "on {{weekday}}",
+      "validUntil": null
+    },
+    "signature": "Sara Thomas\nKhaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

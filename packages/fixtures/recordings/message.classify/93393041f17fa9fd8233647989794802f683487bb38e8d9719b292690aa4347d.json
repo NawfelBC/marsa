@@ -6,7 +6,7 @@
   "response": {
     "data": {
       "classification": "document_submission",
-      "confidence": 0.95,
+      "confidence": 0.98,
       "language": "en",
       "isAutoReply": false,
       "urgency": "normal",
@@ -22,18 +22,18 @@
           "quote": "HLCU7736100"
         }
       ],
-      "summary": "Rajesh Menon submitted draft B/L, packing list, and commercial invoice for job KCS-10336.",
+      "summary": "Rajesh Menon submitted draft B/L, packing list, and commercial invoice for KCS-10336 with booking HLCU7736100.",
       "notes": null
     },
-    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.95,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10336\",\n      \"quote\": \"KCS-10336\"\n    },\n    {\n      \"kind\": \"booking\",\n      \"value\": \"HLCU7736100\",\n      \"quote\": \"HLCU7736100\"\n    }\n  ],\n  \"summary\": \"Rajesh Menon submitted draft B/L, packing list, and commercial invoice for job KCS-10336.\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"classification\": \"document_submission\",\n  \"confidence\": 0.98,\n  \"language\": \"en\",\n  \"isAutoReply\": false,\n  \"urgency\": \"normal\",\n  \"references\": [\n    {\n      \"kind\": \"job_ref\",\n      \"value\": \"KCS-10336\",\n      \"quote\": \"KCS-10336\"\n    },\n    {\n      \"kind\": \"booking\",\n      \"value\": \"HLCU7736100\",\n      \"quote\": \"HLCU7736100\"\n    }\n  ],\n  \"summary\": \"Rajesh Menon submitted draft B/L, packing list, and commercial invoice for KCS-10336 with booking HLCU7736100.\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1211,
-    "outputTokens": 191
+    "outputTokens": 202
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:02:02.587Z",
-  "latencyMs": 2406,
+  "recordedAt": "2026-10-26T16:43:55.297Z",
+  "latencyMs": 1221,
   "input": {
     "attachments": [
       {

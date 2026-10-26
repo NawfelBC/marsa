@@ -8,18 +8,18 @@
       "intent": "approve",
       "decisionIndex": 3,
       "question": null,
-      "confidence": 0.85,
-      "notes": "Decision index 3 selected because the message specifies quote Q-1194 for Al Majid (matching decision 3's amount/route context though Q-1194 is not explicitly in the brief text, Al Majid is)."
+      "confidence": 0.9,
+      "notes": "Matched Al Majid quote Q-1194 to index 3 based on Al Majid Trading."
     },
-    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 3,\n  \"question\": null,\n  \"confidence\": 0.85,\n  \"notes\": \"Decision index 3 selected because the message specifies quote Q-1194 for Al Majid (matching decision 3's amount/route context though Q-1194 is not explicitly in the brief text, Al Majid is).\"\n}"
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 3,\n  \"question\": null,\n  \"confidence\": 0.9,\n  \"notes\": \"Matched Al Majid quote Q-1194 to index 3 based on Al Majid Trading.\"\n}"
   },
   "usage": {
     "inputTokens": 834,
-    "outputTokens": 93
+    "outputTokens": 63
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:04:08.614Z",
-  "latencyMs": 1986,
+  "recordedAt": "2026-10-26T16:46:30.446Z",
+  "latencyMs": 1409,
   "input": {
     "briefDecisions": [
       {

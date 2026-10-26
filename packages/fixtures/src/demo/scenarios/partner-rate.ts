@@ -7,7 +7,7 @@ export const RIFT_VALLEY_RATE = {
   email: 'rates@riftvalleyforwarders.example',
   quotationNumber: 'RVF-Q-26-1187',
   date: '27 October 2026',
-  validUntil: '30 November 2026',
+  validUntil: '31 January 2027',
   yourRef: 'RR-1001',
   lane: 'Jebel Ali, UAE → Nairobi, Kenya (door delivery)',
   equipment: '1 × 40HC, foodstuff (non-hazardous)',

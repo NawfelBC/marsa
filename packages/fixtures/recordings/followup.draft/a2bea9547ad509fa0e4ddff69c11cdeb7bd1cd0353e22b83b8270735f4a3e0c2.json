@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Dr. Huda Khalil\",\"language\":\"en\",\"name\":\"Emirates Medical Devices\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 7,547\",\"number\":\"Q-1179\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"va",
   "response": {
     "data": {
-      "subject": "Following up on quote Q-1179",
-      "body": "Dear Dr. Huda Khalil,\n\nI am following up on quote Q-1179 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 7,547. Please let us know if you would like to book.\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "Valid until date is unknown and was not mentioned in the input."
+      "subject": "Follow-up on quote Q-1179: Air freight Shenzhen → Dubai",
+      "body": "Dear Dr. Huda Khalil,\n\nI am following up on our quote Q-1179 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 7,547. Would you like to book this?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Valid until date is unknown and not provided in the input, so it could not be mentioned."
     },
-    "rawText": "{\n  \"subject\": \"Following up on quote Q-1179\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nI am following up on quote Q-1179 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 7,547. Please let us know if you would like to book.\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown and was not mentioned in the input.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1179: Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Dr. Huda Khalil,\\n\\nI am following up on our quote Q-1179 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 7,547. Would you like to book this?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is unknown and not provided in the input, so it could not be mentioned.\"\n}"
   },
   "usage": {
     "inputTokens": 920,
-    "outputTokens": 116
+    "outputTokens": 126
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:40.098Z",
-  "latencyMs": 1659,
+  "recordedAt": "2026-10-26T16:48:49.884Z",
+  "latencyMs": 1102,
   "input": {
     "channel": "email",
     "customer": {

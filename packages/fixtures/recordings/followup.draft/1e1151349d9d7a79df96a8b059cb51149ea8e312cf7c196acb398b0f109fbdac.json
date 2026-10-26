@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Priya Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 8,257\",\"number\":\"Q-1171\",\"route\":\"Air freight Shenzhen → Dubai\",\"sent\":\"on {{weekday}}\",\"validUntil\":nu",
   "response": {
     "data": {
-      "subject": "Following up on quote Q-1171 - Air freight Shenzhen → Dubai",
-      "body": "Dear Priya Nair,\n\nI am following up on quote Q-1171 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 8,257. Valid until is unknown. Would you like to book?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "Valid until date is missing in the input."
+      "subject": "Follow-up on quote Q-1171",
+      "body": "Dear Priya Nair,\n\nI am following up on quote Q-1171 for Air freight Shenzhen → Dubai, which we sent on Tuesday. We offered Option A: AED 8,257. Would you like to book this option?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "The validity date for the quote is unknown in the input."
     },
-    "rawText": "{\n  \"subject\": \"Following up on quote Q-1171 - Air freight Shenzhen → Dubai\",\n  \"body\": \"Dear Priya Nair,\\n\\nI am following up on quote Q-1171 for Air freight Shenzhen → Dubai sent on Tuesday. Option A is AED 8,257. Valid until is unknown. Would you like to book?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Valid until date is missing in the input.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1171\",\n  \"body\": \"Dear Priya Nair,\\n\\nI am following up on quote Q-1171 for Air freight Shenzhen → Dubai, which we sent on Tuesday. We offered Option A: AED 8,257. Would you like to book this option?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"The validity date for the quote is unknown in the input.\"\n}"
   },
   "usage": {
     "inputTokens": 917,
     "outputTokens": 115
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:23.251Z",
-  "latencyMs": 1768,
+  "recordedAt": "2026-10-26T16:48:36.672Z",
+  "latencyMs": 1756,
   "input": {
     "channel": "email",
     "customer": {

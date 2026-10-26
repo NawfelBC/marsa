@@ -1,0 +1,44 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "178e86c68e764aac4e5b1ccd78101008a1ee636ceeb8a5503c210cbdd07c215f",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"Milano Design Furniture\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+3}}\",\"keyRefs\":[\"container CMAU8281700\",\"container CMAU9520862\",\"B/L CMAU6230309\"],\"missingDocs\":[\"packing list",
+  "response": {
+    "data": {
+      "subject": "KCS-10282: packing list needed",
+      "body": "Dear Milano Design Furniture,\n\nWe are preparing the upcoming arrival for shipment KCS-10282 (containers CMAU8281700, CMAU9520862, B/L CMAU6230309), which arrives in Jebel Ali on Friday 30 October.\n\nCould you please send the packing list so we can clear customs?\n\nThank you for your help.\n\nKhaleej Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10282: packing list needed\",\n  \"body\": \"Dear Milano Design Furniture,\\n\\nWe are preparing the upcoming arrival for shipment KCS-10282 (containers CMAU8281700, CMAU9520862, B/L CMAU6230309), which arrives in Jebel Ali on Friday 30 October.\\n\\nCould you please send the packing list so we can clear customs?\\n\\nThank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 966,
+    "outputTokens": 149
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:05.319Z",
+  "latencyMs": 1316,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "Milano Design Furniture",
+      "role": "shipper"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+3}}",
+        "keyRefs": ["container CMAU8281700", "container CMAU9520862", "B/L CMAU6230309"],
+        "missingDocs": ["packing list"],
+        "reason": "to clear customs",
+        "ref": "KCS-10282",
+        "route": "Mundra → Jebel Ali"
+      }
+    ],
+    "signature": "Khaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

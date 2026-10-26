@@ -1,0 +1,52 @@
+{
+  "promptKey": "chase.draft",
+  "promptVersion": 1,
+  "key": "5e80a93c3cb52fe8d24707e88531bcb8f1a388781681584c3f285d21e9323d29",
+  "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":1,\"recipient\":{\"contactName\":null,\"language\":\"en\",\"name\":\"MSC\",\"role\":\"carrier\"},\"shipments\":[{\"keyDate\":\"arrives in Jebel Ali on {{day+2}}\",\"keyRefs\":[\"container MSCU6612083\",\"B/L MEDU7724519\"],\"missingDocs\":[\"delivery order\"],\"reason\":\"to collect the cargo\",\"ref\":\"",
+  "response": {
+    "data": {
+      "subject": "KCS-10318 and KCS-10299: missing documents",
+      "body": "Dear MSC team,\n\nFor shipment KCS-10318 (container MSCU6612083, B/L MEDU7724519, which arrives in Jebel Ali on Thursday 29 October), we still need the delivery order to collect the cargo.\n\nFor shipment KCS-10299 (container MSCU3506299, B/L MSCU7617888, which arrives in Jebel Ali on Friday 30 October), we are still missing the arrival notice.\n\nCould you please send these documents at your earliest convenience? Thank you for your help.\n\nKhaleej Cargo Services",
+      "tone": "polite",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"KCS-10318 and KCS-10299: missing documents\",\n  \"body\": \"Dear MSC team,\\n\\nFor shipment KCS-10318 (container MSCU6612083, B/L MEDU7724519, which arrives in Jebel Ali on Thursday 29 October), we still need the delivery order to collect the cargo.\\n\\nFor shipment KCS-10299 (container MSCU3506299, B/L MSCU7617888, which arrives in Jebel Ali on Friday 30 October), we are still missing the arrival notice.\\n\\nCould you please send these documents at your earliest convenience? Thank you for your help.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1067,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T16:30:14.934Z",
+  "latencyMs": 1462,
+  "input": {
+    "channel": "email",
+    "chaseNumber": 1,
+    "recipient": {
+      "contactName": null,
+      "language": "en",
+      "name": "MSC",
+      "role": "carrier"
+    },
+    "shipments": [
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+2}}",
+        "keyRefs": ["container MSCU6612083", "B/L MEDU7724519"],
+        "missingDocs": ["delivery order"],
+        "reason": "to collect the cargo",
+        "ref": "KCS-10318",
+        "route": "Ningbo → Jebel Ali"
+      },
+      {
+        "keyDate": "arrives in Jebel Ali on {{day+3}}",
+        "keyRefs": ["container MSCU3506299", "B/L MSCU7617888"],
+        "missingDocs": ["arrival notice"],
+        "reason": null,
+        "ref": "KCS-10299",
+        "route": "Nhava Sheva → Jebel Ali"
+      }
+    ],
+    "signature": "Khaleej Cargo Services"
+  },
+  "anchor": "2026-10-27T05:46:00.000Z"
+}

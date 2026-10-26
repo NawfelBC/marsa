@@ -5,20 +5,20 @@
   "inputPreview": "{\"channel\":\"email\",\"chaseNumber\":2,\"recipient\":{\"contactName\":\"Priya Nair\",\"language\":\"en\",\"name\":\"Bluewave Textiles\",\"role\":\"shipper\"},\"shipments\":[{\"keyDate\":\"departs Jebel Ali on {{day-2}}\",\"keyRefs\":[],\"missingDocs\":[\"certificate of origin\"],\"reason\":\"for the export declaration\",\"ref\":\"KCS-10291",
   "response": {
     "data": {
-      "subject": "KCS-10291: certificate of origin needed",
-      "body": "Dear Priya Nair,\n\nWe are following up as we have already asked for the certificate of origin for KCS-10291 for the export declaration, which departs Jebel Ali on Sunday 25 October. Please send this document by Thursday so we can proceed.\n\nBest regards,\nKhaleej Cargo Services",
+      "subject": "KCS-10291: certificate of origin still needed",
+      "body": "Dear Priya Nair,\n\nWe are following up regarding shipment KCS-10291, which departs Jebel Ali on Sunday 25 October. As previously requested, we still need the certificate of origin for the export declaration.\n\nPlease provide this document so we can proceed.\n\nKhaleej Cargo Services",
       "tone": "firm",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10291: certificate of origin needed\",\n  \"body\": \"Dear Priya Nair,\\n\\nWe are following up as we have already asked for the certificate of origin for KCS-10291 for the export declaration, which departs Jebel Ali on Sunday 25 October. Please send this document by Thursday so we can proceed.\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10291: certificate of origin still needed\",\n  \"body\": \"Dear Priya Nair,\\n\\nWe are following up regarding shipment KCS-10291, which departs Jebel Ali on Sunday 25 October. As previously requested, we still need the certificate of origin for the export declaration.\\n\\nPlease provide this document so we can proceed.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"firm\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 922,
     "outputTokens": 114
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:13.448Z",
-  "latencyMs": 2657,
+  "recordedAt": "2026-10-26T16:48:25.212Z",
+  "latencyMs": 2022,
   "input": {
     "channel": "email",
     "chaseNumber": 2,

@@ -15,7 +15,7 @@
       },
       "blKind": {
         "value": "master",
-        "confidence": 0.98,
+        "confidence": 0.95,
         "source": {
           "quote": "BILL OF LADING — DRAFT\nHapag-Lloyd",
           "page": 1
@@ -25,7 +25,7 @@
         "value": true,
         "confidence": 0.99,
         "source": {
-          "quote": "BILL OF LADING — DRAFT",
+          "quote": "DRAFT",
           "page": 1
         }
       },
@@ -47,10 +47,10 @@
           }
         },
         "address": {
-          "value": "Plot S30219, JAFZA South, Dubai",
+          "value": "Plot S30219, JAFZA South, Dubai\nAE",
           "confidence": 0.98,
           "source": {
-            "quote": "Plot S30219, JAFZA South, Dubai",
+            "quote": "Plot S30219, JAFZA South, Dubai\nAE",
             "page": 1
           }
         },
@@ -73,10 +73,10 @@
           }
         },
         "address": {
-          "value": "2nd Industrial City, Dammam",
+          "value": "2nd Industrial City, Dammam\nSA",
           "confidence": 0.98,
           "source": {
-            "quote": "2nd Industrial City, Dammam",
+            "quote": "2nd Industrial City, Dammam\nSA",
             "page": 1
           }
         },
@@ -99,10 +99,10 @@
           }
         },
         "address": {
-          "value": "2nd Industrial City, Dammam",
+          "value": "2nd Industrial City, Dammam\nSA",
           "confidence": 0.98,
           "source": {
-            "quote": "2nd Industrial City, Dammam",
+            "quote": "2nd Industrial City, Dammam\nSA",
             "page": 1
           }
         },
@@ -117,7 +117,7 @@
       },
       "vessel": {
         "value": "AL RIFFA",
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "AL RIFFA",
           "page": 1
@@ -125,7 +125,7 @@
       },
       "voyage": {
         "value": "044W",
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "044W",
           "page": 1
@@ -176,13 +176,13 @@
         "value": "PIECES",
         "confidence": 0.95,
         "source": {
-          "quote": "PIECES",
+          "quote": "12 PIECES STEEL BEAMS (BREAKBULK)",
           "page": 1
         }
       },
       "grossWeightKgTotal": {
         "value": 46500,
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "46.500,000 kg",
           "page": 1
@@ -190,7 +190,7 @@
       },
       "volumeCbmTotal": {
         "value": 61.2,
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "61.200 CBM",
           "page": 1
@@ -198,7 +198,7 @@
       },
       "goodsDescription": {
         "value": "12 PIECES STEEL BEAMS (BREAKBULK)\nHS CODE: 7216.33",
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "12 PIECES STEEL BEAMS (BREAKBULK)\nHS CODE: 7216.33",
           "page": 1
@@ -224,7 +224,7 @@
       },
       "issueDate": {
         "value": "2026-10-27",
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "Dubai, 27/10/2026",
           "page": 1
@@ -232,7 +232,7 @@
       },
       "onBoardDate": {
         "value": "2026-11-03",
-        "confidence": 0.98,
+        "confidence": 0.99,
         "source": {
           "quote": "03/11/2026",
           "page": 1
@@ -248,16 +248,16 @@
       },
       "notes": null
     },
-    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU7736100\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU7736100\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\\nHapag-Lloyd\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"AL RIFFA\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"AL RIFFA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"044W\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"044W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Dammam, Saudi Arabia\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dammam, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"packagesTotal\": {\n    \"value\": 12,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"12\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"PIECES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"PIECES\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 46500,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"46.500,000 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 61.2,\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"61.200 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"12 PIECES STEEL BEAMS (BREAKBULK)\\nHS CODE: 7216.33\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"12 PIECES STEEL BEAMS (BREAKBULK)\\nHS CODE: 7216.33\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"7216.33\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"7216.33\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"Dubai, 27/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-11-03\",\n    \"confidence\": 0.98,\n    \"source\": {\n      \"quote\": \"03/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
+    "rawText": "{\n  \"blNumber\": {\n    \"value\": \"HLCU7736100\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"HLCU7736100\",\n      \"page\": 1\n    }\n  },\n  \"blKind\": {\n    \"value\": \"master\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"BILL OF LADING — DRAFT\\nHapag-Lloyd\",\n      \"page\": 1\n    }\n  },\n  \"isDraft\": {\n    \"value\": true,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"DRAFT\",\n      \"page\": 1\n    }\n  },\n  \"carrier\": {\n    \"value\": \"Hapag-Lloyd\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Hapag-Lloyd\",\n      \"page\": 1\n    }\n  },\n  \"shipper\": {\n    \"name\": {\n      \"value\": \"Gulf Steel Works LLC\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Gulf Steel Works LLC\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"Plot S30219, JAFZA South, Dubai\\nAE\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"AE\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"AE\",\n        \"page\": 1\n      }\n    }\n  },\n  \"consignee\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\\nSA\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\\nSA\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"notifyParty\": {\n    \"name\": {\n      \"value\": \"Dammam Steel Fabricators\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"Dammam Steel Fabricators\",\n        \"page\": 1\n      }\n    },\n    \"address\": {\n      \"value\": \"2nd Industrial City, Dammam\\nSA\",\n      \"confidence\": 0.98,\n      \"source\": {\n        \"quote\": \"2nd Industrial City, Dammam\\nSA\",\n        \"page\": 1\n      }\n    },\n    \"country\": {\n      \"value\": \"SA\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"SA\",\n        \"page\": 1\n      }\n    }\n  },\n  \"vessel\": {\n    \"value\": \"AL RIFFA\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"AL RIFFA\",\n      \"page\": 1\n    }\n  },\n  \"voyage\": {\n    \"value\": \"044W\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"044W\",\n      \"page\": 1\n    }\n  },\n  \"portOfLoading\": {\n    \"value\": \"Jebel Ali, United Arab Emirates\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Jebel Ali, United Arab Emirates\",\n      \"page\": 1\n    }\n  },\n  \"portOfDischarge\": {\n    \"value\": \"Dammam, Saudi Arabia\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dammam, Saudi Arabia\",\n      \"page\": 1\n    }\n  },\n  \"placeOfReceipt\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"placeOfDelivery\": {\n    \"value\": null,\n    \"confidence\": 1,\n    \"source\": {\n      \"quote\": null,\n      \"page\": null\n    }\n  },\n  \"containers\": [],\n  \"packagesTotal\": {\n    \"value\": 12,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"12\",\n      \"page\": 1\n    }\n  },\n  \"packageType\": {\n    \"value\": \"PIECES\",\n    \"confidence\": 0.95,\n    \"source\": {\n      \"quote\": \"12 PIECES STEEL BEAMS (BREAKBULK)\",\n      \"page\": 1\n    }\n  },\n  \"grossWeightKgTotal\": {\n    \"value\": 46500,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"46.500,000 kg\",\n      \"page\": 1\n    }\n  },\n  \"volumeCbmTotal\": {\n    \"value\": 61.2,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"61.200 CBM\",\n      \"page\": 1\n    }\n  },\n  \"goodsDescription\": {\n    \"value\": \"12 PIECES STEEL BEAMS (BREAKBULK)\\nHS CODE: 7216.33\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"12 PIECES STEEL BEAMS (BREAKBULK)\\nHS CODE: 7216.33\",\n      \"page\": 1\n    }\n  },\n  \"hsCodes\": [\n    {\n      \"value\": \"7216.33\",\n      \"confidence\": 0.99,\n      \"source\": {\n        \"quote\": \"7216.33\",\n        \"page\": 1\n      }\n    }\n  ],\n  \"freightTerms\": {\n    \"value\": \"prepaid\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"FREIGHT PREPAID\",\n      \"page\": 1\n    }\n  },\n  \"issueDate\": {\n    \"value\": \"2026-10-27\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"Dubai, 27/10/2026\",\n      \"page\": 1\n    }\n  },\n  \"onBoardDate\": {\n    \"value\": \"2026-11-03\",\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"03/11/2026\",\n      \"page\": 1\n    }\n  },\n  \"numberOfOriginals\": {\n    \"value\": 3,\n    \"confidence\": 0.99,\n    \"source\": {\n      \"quote\": \"THREE (3)\",\n      \"page\": 1\n    }\n  },\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 2711,
-    "outputTokens": 1859,
-    "thinkingTokens": 1958
+    "outputTokens": 1882,
+    "thinkingTokens": 1473
   },
   "model": "gemini-3.8-flash",
-  "recordedAt": "2026-10-26T16:02:34.100Z",
-  "latencyMs": 27934,
+  "recordedAt": "2026-10-26T16:44:25.933Z",
+  "latencyMs": 26609,
   "input": {
     "docType": "bill_of_lading",
     "emailContext": {

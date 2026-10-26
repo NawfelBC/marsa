@@ -6,19 +6,19 @@
   "response": {
     "data": {
       "subject": "KCS-10356: packing list needed",
-      "body": "Dear Chennai Auto Components team,\n\nCould you please send the packing list for shipment KCS-10356 (B/L MSCU9893324, arriving in Jebel Ali on Saturday 31 October)? We need it to clear customs.\n\nThank you for your assistance.\n\nKhaleej Cargo Services",
+      "body": "Dear Chennai Auto Components team,\n\nWe are preparing the upcoming shipment KCS-10356 (B/L MSCU9893324, which arrives in Jebel Ali on Saturday 31 October). We are still missing the packing list to clear customs.\n\nCould you please send the packing list at your earliest convenience?\n\nBest regards,\nKhaleej Cargo Services",
       "tone": "polite",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"KCS-10356: packing list needed\",\n  \"body\": \"Dear Chennai Auto Components team,\\n\\nCould you please send the packing list for shipment KCS-10356 (B/L MSCU9893324, arriving in Jebel Ali on Saturday 31 October)? We need it to clear customs.\\n\\nThank you for your assistance.\\n\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"KCS-10356: packing list needed\",\n  \"body\": \"Dear Chennai Auto Components team,\\n\\nWe are preparing the upcoming shipment KCS-10356 (B/L MSCU9893324, which arrives in Jebel Ali on Saturday 31 October). We are still missing the packing list to clear customs.\\n\\nCould you please send the packing list at your earliest convenience?\\n\\nBest regards,\\nKhaleej Cargo Services\",\n  \"tone\": \"polite\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 936,
-    "outputTokens": 120
+    "outputTokens": 132
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:23.251Z",
-  "latencyMs": 2356,
+  "recordedAt": "2026-10-26T16:48:34.241Z",
+  "latencyMs": 1233,
   "input": {
     "channel": "email",
     "chaseNumber": 1,

@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Nadia Karimi\",\"language\":\"en\",\"name\":\"Desert Rose Cosmetics\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 3,140\",\"number\":\"Q-1100\",\"route\":\"Air freight Dubai → Almaty\",\"sent\":\"on {{weekday}}\",\"validUntil",
   "response": {
     "data": {
-      "subject": "Follow-up: Quote Q-1100",
-      "body": "Dear Nadia Karimi,\n\nI am following up on quote Q-1100 for Air freight Dubai → Almaty sent on Monday.\n\nThe option is valid until Monday 2 November. Would you like to book this shipment?\n\nSara Thomas\nKhaleej Cargo Services",
+      "subject": "Follow-up: Quote Q-1100 Air freight Dubai → Almaty",
+      "body": "Dear Nadia Karimi,\n\nI am following up on our quote Q-1100 for the Air freight Dubai → Almaty route sent on Monday.\n\nThe best option is Option A: AED 3,140, valid until Monday 2 November.\n\nWould you like to book this?\n\nSara Thomas\nKhaleej Cargo Services",
       "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1100\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nI am following up on quote Q-1100 for Air freight Dubai \\u2192 Almaty sent on Monday.\\n\\nThe option is valid until Monday 2 November. Would you like to book this shipment?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1100 Air freight Dubai → Almaty\",\n  \"body\": \"Dear Nadia Karimi,\\n\\nI am following up on our quote Q-1100 for the Air freight Dubai → Almaty route sent on Monday.\\n\\nThe best option is Option A: AED 3,140, valid until Monday 2 November.\\n\\nWould you like to book this?\\n\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 922,
-    "outputTokens": 102
+    "outputTokens": 120
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:17.676Z",
-  "latencyMs": 988,
+  "recordedAt": "2026-10-26T16:48:30.230Z",
+  "latencyMs": 1097,
   "input": {
     "channel": "email",
     "customer": {

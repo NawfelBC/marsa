@@ -6,18 +6,18 @@
   "response": {
     "data": {
       "subject": "Follow-up on quote Q-1184",
-      "body": "Dear Li Wei,\n\nI am following up on quote Q-1184 for Air freight Dubai → Almaty sent on Tuesday. We offered Option A: AED 4,847. Would you like to book this shipment?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "Validity date is unknown from the input."
+      "body": "Dear Li Wei,\n\nI am following up on our quote Q-1184 for the Air freight Dubai → Almaty route sent on Tuesday. We offered Option A: AED 4,847. \n\nWould you like to book this shipment?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": "Validity date is unknown in the input."
     },
-    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1184\",\n  \"body\": \"Dear Li Wei,\\n\\nI am following up on quote Q-1184 for Air freight Dubai → Almaty sent on Tuesday. We offered Option A: AED 4,847. Would you like to book this shipment?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is unknown from the input.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1184\",\n  \"body\": \"Dear Li Wei,\\n\\nI am following up on our quote Q-1184 for the Air freight Dubai → Almaty route sent on Tuesday. We offered Option A: AED 4,847. \\n\\nWould you like to book this shipment?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity date is unknown in the input.\"\n}"
   },
   "usage": {
     "inputTokens": 916,
-    "outputTokens": 109
+    "outputTokens": 116
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:45.037Z",
-  "latencyMs": 1197,
+  "recordedAt": "2026-10-26T16:48:55.051Z",
+  "latencyMs": 1193,
   "input": {
     "channel": "email",
     "customer": {

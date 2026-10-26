@@ -5,19 +5,19 @@
   "inputPreview": "{\"channel\":\"email\",\"customer\":{\"contactName\":\"Karim Haddad\",\"language\":\"en\",\"name\":\"Crescent Auto Parts\"},\"followupNumber\":1,\"history\":null,\"kind\":\"quote_followup\",\"quote\":{\"bestOption\":\"Option A: AED 10,191\",\"number\":\"Q-1185\",\"route\":\"Sea freight Jebel Ali → Nhava Sheva\",\"sent\":\"on {{weekday}}\",\"va",
   "response": {
     "data": {
-      "subject": "Follow-up: Quote Q-1185",
-      "body": "Dear Mr. Haddad,\n\nI am following up on quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday. Would you like to book Option A: AED 10,191?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
-      "notes": "Validity of the quote is unknown as it is missing from the input data."
+      "subject": "Follow-up on quote Q-1185",
+      "body": "Dear Mr. Karim Haddad,\n\nWe sent you quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva on Tuesday. Just checking whether you had a chance to look at our quote. Would you like to book Option A: AED 10,191?\n\nBest regards,\nSara Thomas\nKhaleej Cargo Services",
+      "notes": null
     },
-    "rawText": "{\n  \"subject\": \"Follow-up: Quote Q-1185\",\n  \"body\": \"Dear Mr. Haddad,\\n\\nI am following up on quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva sent on Tuesday. Would you like to book Option A: AED 10,191?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": \"Validity of the quote is unknown as it is missing from the input data.\"\n}"
+    "rawText": "{\n  \"subject\": \"Follow-up on quote Q-1185\",\n  \"body\": \"Dear Mr. Karim Haddad,\\n\\nWe sent you quote Q-1185 for Sea freight Jebel Ali → Nhava Sheva on Tuesday. Just checking whether you had a chance to look at our quote. Would you like to book Option A: AED 10,191?\\n\\nBest regards,\\nSara Thomas\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 924,
-    "outputTokens": 118
+    "outputTokens": 114
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T16:06:46.862Z",
-  "latencyMs": 1477,
+  "recordedAt": "2026-10-26T16:48:56.352Z",
+  "latencyMs": 963,
   "input": {
     "channel": "email",
     "customer": {
