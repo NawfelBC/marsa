@@ -44,8 +44,9 @@ export interface NavItem {
 }
 
 export function PillNav({ items, label = 'Main' }: { items: NavItem[]; label?: string }) {
+  // More than the seven pills of the mockups (the Full package): the dense bar keeps one row at 1440.
   return (
-    <nav className="m-pillnav" aria-label={label}>
+    <nav className={cx('m-pillnav', items.length > 7 && 'm-pillnav--dense')} aria-label={label}>
       {items.map((item) => (
         <a
           key={item.href}

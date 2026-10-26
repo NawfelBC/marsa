@@ -7,11 +7,11 @@ import {
   type SettingsChange,
 } from '@marsa/core/rules';
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
-import type { CrewRoleKey } from '@marsa/core/crew';
+import type { CrewRoleKey, Package } from '@marsa/core/crew';
 import type { CrewMode, MailboxPurpose } from '@marsa/core/enums';
 import { and, asc, desc, eq } from 'drizzle-orm';
-import { withAudit } from '../audit';
-import { tenantWhere, unwrap, type TenantDb } from '../scope';
+import { withAudit, writeAudit } from '../audit';
+import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import { auditLog, connections, mailboxes, tenantCrew, tenants, users } from '../schema';
 
 export type Tenant = typeof tenants.$inferSelect;
@@ -125,6 +125,55 @@ export async function updateSettings(
 
 export async function listCrew(scope: TenantDb) {
   return unwrap(scope).select().from(tenantCrew).where(eq(tenantCrew.tenantId, scope.tenantId));
+}
+
+/**
+ * A demo tenant's package switch (09 §3.6): the package, and the crew members it hires or lets go, in
+ * one transaction. Only demo tenants: a client's package changes with a contract, not a button.
+ */
+export async function switchDemoPackage(
+  scope: TenantDb,
+  input: {
+    package: Package;
+    crew: Array<{ roleKey: CrewRoleKey; enabled: boolean; mode: CrewMode }>;
+    now: Date;
+  },
+): Promise<boolean> {
+  return inTransaction(scope, async (tx) => {
+    const db = unwrap(tx);
+    const rows = await db
+      .update(tenants)
+      .set({ package: input.package, updatedAt: input.now })
+      .where(and(eq(tenants.id, tx.tenantId), eq(tenants.isDemo, true)))
+      .returning({ id: tenants.id });
+    if (rows.length === 0) return false;
+    for (const c of input.crew)
+      await db
+        .insert(tenantCrew)
+        .values({
+          tenantId: tx.tenantId,
+          roleKey: c.roleKey,
+          enabled: c.enabled,
+          mode: c.mode,
+          enabledAt: c.enabled ? input.now : null,
+        })
+        .onConflictDoUpdate({
+          target: [tenantCrew.tenantId, tenantCrew.roleKey],
+          set: {
+            enabled: c.enabled,
+            mode: c.mode,
+            enabledAt: c.enabled ? input.now : null,
+            updatedAt: input.now,
+          },
+        });
+    await writeAudit(tx, {
+      action: 'tenant.package_switched',
+      summary: `The demo switched to the ${input.package === 'full' ? 'Full' : 'Growth'} package`,
+      subjectType: 'tenant',
+      subjectId: tx.tenantId,
+    });
+    return true;
+  });
 }
 
 export async function listConnections(scope: TenantDb) {

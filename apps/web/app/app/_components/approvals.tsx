@@ -47,7 +47,9 @@ const SEND_LABEL: Partial<Record<ApprovalKind, string>> = {
 const LINK_LABEL: Partial<Record<ApprovalKind, string>> = {
   resolve_mismatch: 'Compare documents',
   post_supplier_invoice: 'Open invoice',
-  bill_unbilled_cost: 'Open invoice',
+  bill_unbilled_cost: 'Review billing',
+  submit_tender: 'Review submission',
+  send_payment_reminder: 'Review reminder',
 };
 
 /** A mismatch opens its Document cross-check (02 §2.7); everything else its approval. */

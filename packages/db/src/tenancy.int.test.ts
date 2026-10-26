@@ -209,6 +209,19 @@ type Case = () => Promise<void>;
 
 const CASES: Record<string, Record<string, Case>> = {
   tenantsRepo: {
+    switchDemoPackage: async () => {
+      const before = (await repos.tenantsRepo.getTenant(a.scope)).package;
+      // B switches its own tenant only (and B is not a demo tenant: nothing changes at all).
+      expect(
+        await repos.tenantsRepo.switchDemoPackage(b.scope, {
+          package: 'full',
+          crew: [{ roleKey: 'tender_analyst', enabled: true, mode: 'normal' }],
+          now: new Date(),
+        }),
+      ).toBe(false);
+      expect((await repos.tenantsRepo.getTenant(a.scope)).package).toBe(before);
+      expect(await repos.tenantsRepo.crewMode(a.scope, 'tender_analyst')).toBeNull();
+    },
     crewMode: async () => {
       expect(await repos.tenantsRepo.crewMode(b.scope, 'operations_coordinator')).toBe('normal');
       expect(await repos.tenantsRepo.crewMode(b.scope, 'credit_controller')).toBeNull();

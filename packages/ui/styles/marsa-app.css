@@ -196,6 +196,13 @@ a.mm-ib:hover {
 .m-search {
   min-width: 0;
 }
+/* The Full package's bar holds nine pills: tighter pills and a narrower search keep it on one row. */
+.m-pillnav--dense .m-pill {
+  padding: 0 11px;
+}
+.m-top:has(.m-pillnav--dense) .m-search {
+  width: 180px;
+}
 .m-brand:hover {
   color: var(--text);
 }

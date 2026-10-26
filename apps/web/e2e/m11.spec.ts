@@ -3,7 +3,7 @@ import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
 import { expect, test, type Page } from '@playwright/test';
 import { E2E_NOW } from './env';
-import { signedIn, uniqueEmail } from './helpers';
+import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // M11: the Cost Controller's findings on a shipment page and its billing approval, at 1440 and 390.
 // Changes run in a company of their own; the demo is only read.
@@ -532,5 +532,43 @@ test.describe('Knowledge Officer (M11)', () => {
       'Reading',
     );
     await axe(page);
+  });
+});
+
+test.describe('Full package switch (M11)', () => {
+  test('the operator shows the Full package and goes back to Growth', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the operator console is a desktop tool');
+    const db = testDb();
+    let tenantId: string;
+    let ownerEmail: string;
+    try {
+      const t = await createTestTenant(db, { name: 'Demo Copy Forwarding', isDemo: true });
+      tenantId = t.id;
+      ownerEmail = (await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password }))
+        .email;
+    } finally {
+      await db.close();
+    }
+    await signedIn(page, DEMO.operator, `/ops/demo?tenant=${tenantId}`);
+    const m = main(page);
+    const pkg = m.getByRole('region', { name: 'Package' });
+    await expect(pkg).toContainText('Not hired');
+    await pkg.getByRole('button', { name: 'Show Full package' }).click();
+    await expect(pkg.getByRole('status')).toContainText('Full package on');
+    await expect(pkg.getByRole('button', { name: 'Back to Growth' })).toBeVisible();
+    await expect(pkg).not.toContainText('Not hired');
+    await axe(page);
+
+    // The company's own people now see the Full crew's screens in the bar.
+    const owner = await page.context().browser()!.newPage();
+    await signedIn(owner, ownerEmail, '/app', password);
+    const nav = owner.getByRole('navigation', { name: 'Main' });
+    await expect(nav.getByRole('link', { name: 'Tenders' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Ask' })).toBeVisible();
+    await owner.close();
+
+    await pkg.getByRole('button', { name: 'Back to Growth' }).click();
+    await expect(pkg.getByRole('status')).toContainText('Back to Growth');
+    await expect(pkg).toContainText('Not hired');
   });
 });

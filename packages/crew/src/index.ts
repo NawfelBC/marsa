@@ -91,3 +91,10 @@ export { prepareSubmission, type SubmitOutcome } from './tender-analyst/submit';
 export { ingestSource, type IngestOutcome, type KnowledgeDeps } from './knowledge-officer/ingest';
 export { askQuestion, type AskOutcome, type Citation } from './knowledge-officer/ask';
 export { proposeRules, type MemoryDeps } from './memory/propose';
+export {
+  backToGrowth,
+  showFullPackage,
+  FULL_CREW,
+  DEMO_TENDER_NAME,
+  type FullOutcome,
+} from './demo/full-package';
