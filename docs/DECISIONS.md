@@ -530,3 +530,8 @@ Format: date · decision · reason · how to reverse.
   - **Contacts:** `SITE_WHATSAPP_NUMBER` (the WhatsApp button shows only when it is set), `SITE_CONTACT_EMAIL` (default `hello@marsa.ae`) and `SITE_FOUNDER_PHOTO_URL` (a placeholder until set). The page renders per request, without database access, so these are runtime settings rather than baked in at build.
   - **Open Graph:** the image `/og.png` is rendered by `pnpm --filter @marsa/web icons`, and `metadataBase` comes from `APP_URL`.
   - **Sign in:** a "Sign in" link in the footer, which the mockup does not have.
+- **B83 (2026-10-26, M12 installable app and phone polish).**
+  - **Manifest:** `app/manifest.ts` starts at `/app`, standalone, dark, with 192/512/maskable icons and shortcuts to Approvals and Shipments. Apple touch icon and app name are in the root metadata.
+  - **Service worker:** `public/sw.js` caches nothing, because screens show live data and decisions. When a page request fails offline it serves `offline.html`. It registers in production builds only.
+  - **Installability check:** Lighthouse no longer has a PWA category, so the gate's "installable" is checked with Chrome's own `Page.getInstallabilityErrors`, which must be empty (`e2e/m12.spec.ts`).
+  - **Phone polish:** `e2e/m12-phone.spec.ts` opens every client screen at 360 px and fails on anything outside the screen (screen-reader-only text excepted). All screens passed on the first run, so no layout changes were needed.

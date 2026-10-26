@@ -577,3 +577,23 @@ test.describe('Landing page (M12)', () => {
     await axe(page);
   });
 });
+
+test.describe('Installable app (M12)', () => {
+  test('the manifest, icons and service worker make Chrome report no installability errors', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one browser check');
+    const manifest = await (await page.request.get('/manifest.webmanifest')).json();
+    expect(manifest).toMatchObject({ name: 'Marsa', start_url: '/app', display: 'standalone' });
+    for (const icon of manifest.icons as Array<{ src: string }>)
+      expect((await page.request.get(icon.src)).headers()['content-type']).toBe('image/png');
+    await signedIn(page, DEMO.faisal, '/app');
+    await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+    const cdp = await page.context().newCDPSession(page);
+    const { installabilityErrors } = (await cdp.send('Page.getInstallabilityErrors')) as {
+      installabilityErrors: Array<{ errorId: string }>;
+    };
+    expect(installabilityErrors.map((e) => e.errorId)).toEqual([]);
+    expect((await page.request.get('/offline.html')).status()).toBe(200);
+  });
+});
