@@ -86,24 +86,12 @@ export async function showFullPackage(
         sizeBytes: bytes.byteLength,
         sha256: createHash('sha256').update(bytes).digest('hex'),
       });
-      const id = await tendersRepo.createTender(scope, {
+      tender = await priceTenderFile(deps, {
         name: DEMO_TENDER_NAME,
         customerId: customer.id,
         fileId,
         deadlineAt: new Date(now.getTime() + 19 * 86_400_000),
       });
-      await parseTender(deps, id);
-      const parsed = await tendersRepo.getTender(scope, id);
-      const state = parsed?.tender.sheetMapping as unknown as tendersRepo.TenderMappingState | null;
-      if (parsed && state)
-        await tendersRepo.confirmMapping(scope, id, {
-          state,
-          strategy: { markupPercent: null, volumeDiscount: null },
-          currency: parsed.tender.currency ?? 'USD',
-          deadlineAt: parsed.tender.deadlineAt,
-          now,
-        });
-      tender = await priceTender(deps, id);
     }
   }
 
@@ -111,6 +99,30 @@ export async function showFullPackage(
   const shipment = await shipmentsRepo.getShipmentByRef(scope, COST_SHIPMENT);
   const review = shipment ? await reviewShipment({ ...deps }, shipment.id) : null;
   return { kind: 'switched', tender, unbilled: review?.kind === 'reviewed' ? review.unbilled : 0 };
+}
+
+/**
+ * A tender file read and priced as a person confirming the suggested columns would: the Full switch's
+ * tender, and the "Start tender" step of demo scenario 8 on the emailed workbook.
+ */
+export async function priceTenderFile(
+  deps: DemoDeps,
+  input: { name: string; customerId: string | null; fileId: string; deadlineAt: Date | null },
+): Promise<PriceOutcome> {
+  const { scope, now } = deps;
+  const id = await tendersRepo.createTender(scope, input);
+  await parseTender(deps, id);
+  const parsed = await tendersRepo.getTender(scope, id);
+  const state = parsed?.tender.sheetMapping as unknown as tendersRepo.TenderMappingState | null;
+  if (parsed && state)
+    await tendersRepo.confirmMapping(scope, id, {
+      state,
+      strategy: { markupPercent: null, volumeDiscount: null },
+      currency: parsed.tender.currency ?? 'USD',
+      deadlineAt: parsed.tender.deadlineAt,
+      now,
+    });
+  return priceTender(deps, id);
 }
 
 export async function backToGrowth(

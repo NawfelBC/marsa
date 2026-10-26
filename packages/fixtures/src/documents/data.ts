@@ -771,3 +771,93 @@ export function arabicCertificate(seed: number, i: number): CertificateOfOrigin 
     ],
   };
 }
+
+const DAMMAM_STEEL: Party = {
+  name: 'Dammam Steel Fabricators',
+  address: '2nd Industrial City, Dammam',
+  country: 'SA',
+};
+
+/**
+ * Demo scenario 3 (09 §3.3): Gulf Steel Works sends the KCS-10336 documents in one PDF. The draft B/L
+ * says 46,500 kg, the packing list and the invoice 45,600 kg: a weight mismatch to catch before filing.
+ */
+export const KCS_10336_SCENARIO = {
+  bl: billOfLading(10336, {
+    id: 'kcs-10336-draft-bl',
+    layout: 1,
+    isDraft: true,
+    blKind: 'master',
+    title: 'BILL OF LADING',
+    blNumber: 'HLCU7736100',
+    carrier: 'Hapag-Lloyd',
+    shipper: GSW,
+    consignee: DAMMAM_STEEL,
+    notify: DAMMAM_STEEL,
+    vessel: 'AL RIFFA',
+    voyage: '044W',
+    portOfLoading: 'Jebel Ali, United Arab Emirates',
+    portOfDischarge: 'Dammam, Saudi Arabia',
+    containers: [],
+    packagesTotal: 12,
+    packageType: 'PIECES',
+    grossWeightKgTotal: 46_500,
+    volumeCbmTotal: 61.2,
+    goodsDescription: 'Steel beams (breakbulk)',
+    hsCodes: ['7216.33'],
+    freightTerms: 'prepaid',
+    issueDate: '2026-10-27',
+    onBoardDate: '2026-11-03',
+    originals: 3,
+  }),
+  packingList: packingList(10336, {
+    id: 'kcs-10336-packing-list',
+    layout: 0,
+    reference: 'GSW-PL-2234',
+    date: '2026-10-26',
+    shipper: GSW,
+    consignee: DAMMAM_STEEL,
+    packages: [
+      { marks: 'GSW/DMM/01-12', type: 'PIECES', count: 12, netWeightKg: 45_380, grossWeightKg: 45_600 },
+    ],
+    totals: { packages: 12, netWeightKg: 45_380, grossWeightKg: 45_600, volumeCbm: 61.2 },
+    containerNumbers: [],
+    sealNumbers: [],
+    goodsDescription: 'Steel beams, HEA 300, 12 m lengths',
+    ports: { portOfLoading: 'Jebel Ali, United Arab Emirates', portOfDischarge: 'Dammam, Saudi Arabia' },
+  }),
+  invoice: commercialInvoice(10336, {
+    id: 'kcs-10336-commercial-invoice',
+    layout: 1,
+    invoiceNumber: 'GSW-INV-2234',
+    invoiceDate: '2026-10-26',
+    seller: GSW,
+    buyer: DAMMAM_STEEL,
+    currency: 'USD',
+    incoterm: 'FOB',
+    lines: [
+      {
+        description: 'Steel beams HEA 300, 12 m',
+        hsCode: '7216.33',
+        quantity: 12,
+        unit: 'pieces',
+        unitPrice: 3_150,
+        amount: 37_800,
+        countryOfOrigin: 'AE',
+      },
+    ],
+    subtotal: 37_800,
+    freight: 0,
+    insurance: 0,
+    total: 37_800,
+    packagesTotal: 12,
+    grossWeightKg: 45_600,
+    netWeightKg: 45_380,
+    shipping: {
+      notify: DAMMAM_STEEL,
+      vessel: 'AL RIFFA 044W',
+      portOfLoading: 'Jebel Ali, United Arab Emirates',
+      portOfDischarge: 'Dammam, Saudi Arabia',
+    },
+  }),
+};

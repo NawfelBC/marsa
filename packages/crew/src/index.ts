@@ -94,6 +94,7 @@ export { askQuestion, type AskOutcome, type Citation } from './knowledge-officer
 export { proposeRules, type MemoryDeps } from './memory/propose';
 export {
   backToGrowth,
+  priceTenderFile,
   showFullPackage,
   FULL_CREW,
   DEMO_TENDER_NAME,

@@ -1,11 +1,11 @@
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
 import { addDays, localDateString, localParts } from '@marsa/core/time';
 import { DEMO_TENANT } from '@marsa/fixtures';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, inArray, ne } from 'drizzle-orm';
 import type pg from 'pg';
 import type { DbHandle } from '../client';
 import { unwrap, type OperatorDb } from '../scope';
-import { auditLog, tenants } from '../schema';
+import { auditLog, jobEvents, messages, tenants } from '../schema';
 import { seedDemo, shiftDemoTenant } from '../seed';
 import { verifyDemoSeed } from '../seed/verify';
 
@@ -93,4 +93,86 @@ export async function shiftDemoToToday(op: OperatorDb, input: { tenantId: string
 export async function verifyDemo(op: OperatorDb) {
   const handle: DbHandle = { db: unwrap(op), pool: undefined as unknown as pg.Pool, close: async () => {} };
   return verifyDemoSeed(handle);
+}
+
+/** One click on a demo scenario (09 §3.3): which scenario, which run, which step, on which trace. */
+export interface ScenarioRunRow {
+  runId: string;
+  key: string;
+  step: number;
+  traceId: string;
+  messageId: string | null;
+  at: Date;
+}
+
+/** The latest scenario clicks on a demo tenant, newest first. */
+export async function scenarioRuns(op: OperatorDb, tenantId: string, limit = 60): Promise<ScenarioRunRow[]> {
+  // cross-tenant: one demo tenant's scenario rows, for the operator.
+  const rows = await unwrap(op)
+    .select({ details: auditLog.details, traceId: auditLog.traceId, at: auditLog.createdAt })
+    .from(auditLog)
+    .where(and(eq(auditLog.tenantId, tenantId), eq(auditLog.action, 'demo.scenario')))
+    .orderBy(desc(auditLog.createdAt))
+    .limit(limit);
+  return rows.flatMap((r) => {
+    const d = r.details as { runId?: unknown; key?: unknown; step?: unknown; messageId?: unknown };
+    if (typeof d.runId !== 'string' || typeof d.key !== 'string') return [];
+    return [
+      {
+        runId: d.runId,
+        key: d.key,
+        step: typeof d.step === 'number' ? d.step : 1,
+        traceId: r.traceId,
+        messageId: typeof d.messageId === 'string' ? d.messageId : null,
+        at: r.at,
+      },
+    ];
+  });
+}
+
+/** What the crew did on the given traces: audit actions, jobs that failed for good, the messages' states. */
+export async function scenarioProgress(
+  op: OperatorDb,
+  tenantId: string,
+  input: { traceIds: string[]; messageIds: string[] },
+) {
+  if (input.traceIds.length === 0) return { actions: [], failures: [], messages: [] };
+  const d = unwrap(op);
+  const [actions, failures, stored] = await Promise.all([
+    // cross-tenant: one demo tenant's audit rows on the scenario traces, for the operator.
+    d
+      .select({ traceId: auditLog.traceId, action: auditLog.action, at: auditLog.createdAt })
+      .from(auditLog)
+      .where(
+        and(
+          eq(auditLog.tenantId, tenantId),
+          inArray(auditLog.traceId, input.traceIds),
+          ne(auditLog.action, 'demo.scenario'),
+        ),
+      ),
+    // cross-tenant: the same tenant's failed jobs on those traces.
+    d
+      .select({
+        traceId: jobEvents.traceId,
+        jobName: jobEvents.jobName,
+        error: jobEvents.error,
+        at: jobEvents.createdAt,
+      })
+      .from(jobEvents)
+      .where(
+        and(
+          eq(jobEvents.tenantId, tenantId),
+          inArray(jobEvents.traceId, input.traceIds),
+          eq(jobEvents.status, 'failed'),
+        ),
+      ),
+    input.messageIds.length
+      ? // cross-tenant: the injected messages of that tenant.
+        d
+          .select({ id: messages.id, status: messages.status })
+          .from(messages)
+          .where(and(eq(messages.tenantId, tenantId), inArray(messages.id, input.messageIds)))
+      : Promise.resolve([]),
+  ]);
+  return { actions, failures, messages: stored };
 }

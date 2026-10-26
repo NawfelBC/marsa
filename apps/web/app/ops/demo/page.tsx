@@ -4,14 +4,16 @@ import { demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@
 import { currentTraceId } from '@marsa/observability';
 import { Card, CardHeader, Chip, EmptyState, PageHead, Stack } from '@marsa/ui';
 import type { Metadata } from 'next';
-import { db } from '@/lib/server';
+import { clock, db, env } from '@/lib/server';
 import { opsContext, type SearchParams } from '../_lib/context';
 import { pickDemoTenant } from '../_lib/demo';
 import { MakeItToday, PackageSwitch, ResetDemo } from './forms';
+import { ScenariosSection } from './scenarios-section';
 
 export const metadata: Metadata = { title: 'Demo controls' };
 
-// The demo controls (09 §3), for the operator: reset and dates (§3.1–3.2), the package (§3.6).
+// The demo controls (09 §3), for the operator: reset and dates (§3.1–3.2), scenarios (§3.3), the
+// package (§3.6).
 
 export default async function DemoControlsPage({ searchParams }: { searchParams: SearchParams }) {
   const { op, tenantId } = await opsContext(await searchParams);
@@ -33,6 +35,7 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
     demoAdminRepo.lastAnchor(op, listed.id),
   ]);
   const isCanonical = canonical?.id === listed.id;
+  const now = await tenantsRepo.businessNow(scope, clock.now(), env().APP_NOW);
   const full = tenant.package === 'full';
   return (
     <>
@@ -60,6 +63,14 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
           <MakeItToday tenantId={tenant.id} />
         </Stack>
       </Card>
+      <ScenariosSection
+        op={op}
+        scope={scope}
+        tenantId={tenant.id}
+        full={tenant.package === 'full'}
+        now={now}
+        realNow={clock.now()}
+      />
       <Card as="section" aria-label="Package">
         <Stack gap={12}>
           <CardHeader
