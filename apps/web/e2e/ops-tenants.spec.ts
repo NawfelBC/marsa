@@ -1,0 +1,77 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { DEMO, linkFromEmail, signedIn } from './helpers';
+
+// Setting a client up from the operator console (02 §2.17, 01 §6.6): the company and its owner's
+// invitation, package and crew modes, the operator settings, the AI budget and the WhatsApp number.
+
+const main = (page: Page) => page.locator('main:visible');
+
+test.describe('Operator: a new client', () => {
+  // Playwright reads the fixtures from the first argument's pattern, so it must be a pattern.
+  // eslint-disable-next-line no-empty-pattern
+  test.beforeEach(({}, info) => {
+    test.skip(info.project.name !== 'desktop', 'the operator console is a desktop tool');
+  });
+
+  test('create a tenant, invite its owner, raise a crew mode, set the kill switch, budget and WhatsApp', async ({
+    page,
+  }) => {
+    const suffix = Date.now().toString(36);
+    const ownerEmail = `owner-${suffix}@gulf-forwarding.example`;
+    await signedIn(page, DEMO.operator, '/ops/tenants');
+    await main(page).getByRole('link', { name: 'New tenant' }).click();
+    const m = main(page);
+    await m.getByLabel('Company name').fill(`Gulf Forwarding ${suffix}`);
+    await m.getByLabel('Short name (in links)').fill(`gulf-${suffix}`);
+    await m.getByLabel('Shipment reference prefix').fill('GFL');
+    await m.getByLabel("Owner's name").fill('Omar Haddad');
+    await m.getByLabel("Owner's email").fill(ownerEmail);
+    await m.getByRole('button', { name: 'Create and invite the owner' }).click();
+    await expect(page).toHaveURL(/\/ops\/tenants\/[0-9a-f-]{36}$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Gulf Forwarding ${suffix}`);
+    // The owner's invitation arrived.
+    expect(await linkFromEmail(ownerEmail, /invited you to Marsa/, '/invite/')).toMatch(/^\/invite\//);
+
+    const crew = main(page).getByRole('region', { name: 'Package and crew' });
+    const modeOfCoordinator = crew.getByLabel('Mode of Operations Coordinator');
+    await expect(modeOfCoordinator).toHaveValue('draft_only');
+    await modeOfCoordinator.selectOption('normal');
+    await modeOfCoordinator.locator('xpath=ancestor::form').getByRole('button', { name: 'Set' }).click();
+    await expect(crew.getByText('Mode saved.')).toBeVisible();
+
+    const settings = main(page).getByRole('region', { name: 'Operator settings' });
+    await settings.getByLabel(/Outbound kill switch/).check();
+    await settings.getByLabel('Median first reply (minutes)').fill('200');
+    await settings.getByRole('button', { name: 'Save operator settings' }).click();
+    await expect(settings.getByText('Saved.')).toBeVisible();
+    await page.reload();
+    await expect(
+      main(page)
+        .getByRole('region', { name: 'Operator settings' })
+        .getByLabel(/Outbound kill switch/),
+    ).toBeChecked();
+    await expect(main(page).getByRole('region', { name: 'Settings as stored' })).toContainText(
+      '"outboundKillSwitch": true',
+    );
+
+    const budget = main(page).getByRole('region', { name: 'AI budget' });
+    await budget.getByLabel('Monthly budget (USD)').fill('80');
+    await budget.getByRole('button', { name: 'Save budget' }).click();
+    await expect(budget.getByText('Budget saved.')).toBeVisible();
+
+    const conns = main(page).getByRole('region', { name: 'Connections' });
+    await conns.getByLabel('Phone number id').fill('123456789012');
+    await conns.getByLabel('Business number').fill('+97140000099');
+    await conns.getByLabel('Permanent access token').fill('EAAG-test-token-that-is-long-enough');
+    await conns.getByRole('button', { name: 'Connect WhatsApp' }).click();
+    await expect(conns.getByText('Connected. The credentials are stored encrypted.')).toBeVisible();
+    await page.reload();
+    await expect(main(page).getByRole('region', { name: 'Connections' })).toContainText('WhatsApp Business');
+    await expect(page.locator('body')).not.toContainText('EAAG-test-token');
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(
+      results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
+    ).toEqual([]);
+  });
+});

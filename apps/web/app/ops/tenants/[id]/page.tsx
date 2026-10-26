@@ -1,12 +1,40 @@
+import { CREW, PACKAGES, isRoleInPackage } from '@marsa/core/crew';
+import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
 import { ROLE_LABELS } from '@marsa/core/roles';
-import { asOperator, opsRepo } from '@marsa/db';
+import { asOperator, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Breadcrumbs, Button, Card, CardHeader, Chip, DataTable, PageHead } from '@marsa/ui';
+import {
+  Breadcrumbs,
+  Button,
+  Card,
+  CardHeader,
+  Chip,
+  DataTable,
+  Input,
+  Label,
+  PageHead,
+  Select,
+  Stack,
+} from '@marsa/ui';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
 import { startImpersonationAction } from '../../actions';
+import {
+  disconnectAction,
+  inviteTenantUserAction,
+  saveConnectionAction,
+  saveOperatorSettingsAction,
+  setAiBudgetAction,
+  setCrewModeOpsAction,
+  setPackageAction,
+} from '../actions';
+import { OpsForm } from '../forms';
+
+const MODE_LABELS = { off: 'Off', draft_only: 'Draft only', normal: 'Normal' } as const;
+const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+const baselineText = (v: unknown) => (v === undefined ? '' : String(v));
 
 export default async function TenantDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const operator = await requireOperator();
@@ -15,7 +43,17 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
   const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
   const tenant = await opsRepo.getTenantForOps(op, id.data);
   if (!tenant) notFound();
-  const users = await opsRepo.listTenantUsersForOps(op, tenant.id);
+  const scope = forTenant(db(), systemContext(tenant.id, currentTraceId()));
+  const [users, crew, rules, connections] = await Promise.all([
+    opsRepo.listTenantUsersForOps(op, tenant.id),
+    tenantsRepo.listCrew(scope),
+    tenantsRepo.getRules(scope),
+    tenantsRepo.listConnections(scope),
+  ]);
+  const ai = tenant.aiConfig as { monthlyBudgetUsd?: number; holdLiftedUntil?: string };
+  const hidden = { tenantId: tenant.id };
+  const metrics = rules.baseline.metrics as Record<string, unknown>;
+  const reply = metrics.medianFirstReplySeconds;
   return (
     <>
       <Breadcrumbs items={[{ label: 'Tenants', href: '/ops/tenants' }, { label: tenant.name }]} />
@@ -24,6 +62,292 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
         title={tenant.name}
         sub={`${tenant.slug} · ${tenant.package} package${tenant.isDemo ? ' · demo' : ''}`}
       />
+      <Card as="section" aria-label="Package and crew">
+        <Stack gap={12}>
+          <CardHeader
+            title="Package and crew"
+            titleAs="h2"
+            subtitle="Modes go up only from here (D9): Normal sends what a person approved; Draft only prepares text to copy."
+          />
+          <OpsForm action={setPackageAction} hidden={hidden} submit="Save package" inline>
+            <Label label="Package">
+              <Select
+                name="package"
+                defaultValue={tenant.package}
+                options={PACKAGES.map((p) => ({ value: p, label: p[0]!.toUpperCase() + p.slice(1) }))}
+              />
+            </Label>
+          </OpsForm>
+          <DataTable
+            caption="Crew modes"
+            rows={crew.filter((c) => isRoleInPackage(c.roleKey, tenant.package))}
+            rowKey={(c) => c.roleKey}
+            columns={[
+              { key: 'role', header: 'Crew member', render: (c) => CREW[c.roleKey].title },
+              {
+                key: 'mode',
+                header: 'Mode',
+                render: (c) => (
+                  <OpsForm
+                    action={setCrewModeOpsAction}
+                    hidden={{ ...hidden, roleKey: c.roleKey }}
+                    submit="Set"
+                    inline
+                  >
+                    <Select
+                      aria-label={`Mode of ${CREW[c.roleKey].title}`}
+                      name="mode"
+                      defaultValue={c.mode}
+                      options={CREW_MODES.map((m) => ({ value: m, label: MODE_LABELS[m] }))}
+                    />
+                  </OpsForm>
+                ),
+              },
+            ]}
+          />
+        </Stack>
+      </Card>
+      <Card as="section" aria-label="Operator settings">
+        <Stack gap={12}>
+          <CardHeader
+            title="Operator settings"
+            titleAs="h2"
+            subtitle="Settings only you change (02 §2.2): clients see them read-only."
+          />
+          <OpsForm
+            action={saveOperatorSettingsAction}
+            hidden={hidden}
+            submit="Save operator settings"
+            variant="primary"
+          >
+            <label className="m-cluster" style={{ gap: 8 }}>
+              <input
+                type="checkbox"
+                name="outboundKillSwitch"
+                defaultChecked={rules.operator.outboundKillSwitch}
+              />
+              <span>
+                <strong>Outbound kill switch</strong>: nothing external leaves this company while on
+              </span>
+            </label>
+            <label className="m-cluster" style={{ gap: 8 }}>
+              <input
+                type="checkbox"
+                name="allowPolicyApprovals"
+                defaultChecked={rules.approvals.policies.allowPolicyApprovals}
+              />
+              <span>Allow the client to switch on policy approvals</span>
+            </label>
+            <div className="st-fields">
+              <Label label="WhatsApp support number">
+                <Input
+                  name="whatsappSupportNumber"
+                  defaultValue={rules.operator.whatsappSupportNumber ?? ''}
+                  placeholder="+971501234567"
+                />
+              </Label>
+              <Label label="Quality review day">
+                <Select
+                  name="qualityReviewDay"
+                  defaultValue={rules.operator.qualityReviewDay}
+                  options={DAYS.map((d) => ({ value: d, label: d }))}
+                />
+              </Label>
+              <Label label="AI inputs kept (days)">
+                <Input
+                  name="aiCallInputsDays"
+                  type="number"
+                  min={1}
+                  defaultValue={rules.dataRetention.aiCallInputsDays}
+                />
+              </Label>
+              <Label label="Raw emails kept (days)">
+                <Input
+                  name="rawEmailDays"
+                  type="number"
+                  min={1}
+                  defaultValue={rules.dataRetention.rawEmailDays}
+                />
+              </Label>
+            </div>
+            <h3 className="m-label">Diagnostic baseline (Reports › Before and after)</h3>
+            <div className="st-fields">
+              <Label label="Measured from">
+                <Input name="measuredFrom" type="date" defaultValue={rules.baseline.measuredFrom ?? ''} />
+              </Label>
+              <Label label="Measured to">
+                <Input name="measuredTo" type="date" defaultValue={rules.baseline.measuredTo ?? ''} />
+              </Label>
+              <Label label="Median first reply (minutes)">
+                <Input
+                  name="medianFirstReplyMinutes"
+                  defaultValue={
+                    typeof reply === 'number' ? String(Math.round(reply / 60)) : baselineText(reply)
+                  }
+                />
+              </Label>
+              <Label label="Answered the same day (%)">
+                <Input
+                  name="answeredSameDayPercent"
+                  defaultValue={baselineText(metrics.answeredSameDayPercent)}
+                />
+              </Label>
+              <Label label="Quotes followed up (%)">
+                <Input name="followedUpPercent" defaultValue={baselineText(metrics.followedUpPercent)} />
+              </Label>
+              <Label label="Document errors caught">
+                <Input
+                  name="documentErrorsCaught"
+                  defaultValue={baselineText(metrics.documentErrorsCaught)}
+                  placeholder="not_measured"
+                />
+              </Label>
+              <Label label="Invoices checked (%)">
+                <Input
+                  name="invoicesCheckedPercent"
+                  defaultValue={baselineText(metrics.invoicesCheckedPercent)}
+                  placeholder="spot_checks"
+                />
+              </Label>
+            </div>
+          </OpsForm>
+        </Stack>
+      </Card>
+      <Card as="section" aria-label="AI budget">
+        <Stack gap={12}>
+          <CardHeader
+            title="AI budget"
+            titleAs="h2"
+            subtitle={
+              ai.holdLiftedUntil && new Date(ai.holdLiftedUntil) > new Date()
+                ? `The budget hold is lifted until ${ai.holdLiftedUntil.slice(0, 16).replace('T', ' ')} UTC.`
+                : 'At 150 % of the budget the AI stops for this company until you lift the hold (06 §12).'
+            }
+          />
+          <OpsForm action={setAiBudgetAction} hidden={hidden} submit="Save budget" inline>
+            <Label label="Monthly budget (USD)">
+              <Input
+                name="monthlyBudgetUsd"
+                type="number"
+                min={1}
+                defaultValue={ai.monthlyBudgetUsd ?? ''}
+                placeholder="default"
+              />
+            </Label>
+          </OpsForm>
+          <OpsForm
+            action={setAiBudgetAction}
+            hidden={{ ...hidden, liftHold: 'true' }}
+            submit="Lift the hold for 24 hours"
+            inline
+          />
+        </Stack>
+      </Card>
+      <Card as="section" aria-label="Connections">
+        <Stack gap={12}>
+          <CardHeader
+            title="Connections"
+            titleAs="h2"
+            subtitle="The client connects Microsoft 365 from Settings. Zoho Books and the WhatsApp Business number are set up here; credentials are stored encrypted and never shown again."
+          />
+          <DataTable
+            caption="Connections"
+            rows={connections}
+            rowKey={(c) => c.id}
+            empty="Nothing connected yet."
+            columns={[
+              { key: 'name', header: 'Connection', render: (c) => c.displayName },
+              { key: 'kind', header: 'Kind', mono: true, render: (c) => c.kind },
+              {
+                key: 'status',
+                header: 'Status',
+                render: (c) => (
+                  <Chip tone={c.status === 'connected' ? 'ok' : c.status === 'error' ? 'crit' : 'muted'} dot>
+                    {c.status}
+                    {c.lastError ? ` · ${c.lastError}` : ''}
+                  </Chip>
+                ),
+              },
+              {
+                key: 'off',
+                header: '',
+                align: 'right',
+                render: (c) =>
+                  c.status === 'connected' ? (
+                    <OpsForm
+                      action={disconnectAction}
+                      hidden={{ ...hidden, connectionId: c.id }}
+                      submit="Disconnect"
+                      variant="ghost"
+                      inline
+                    />
+                  ) : null,
+              },
+            ]}
+          />
+          <h3 className="m-label">Zoho Books</h3>
+          <OpsForm
+            action={saveConnectionAction}
+            hidden={{ ...hidden, kind: 'zoho_books' }}
+            submit="Connect Zoho Books"
+          >
+            <div className="st-fields">
+              <Label label="Client id">
+                <Input name="clientId" required autoComplete="off" />
+              </Label>
+              <Label label="Client secret">
+                <Input name="clientSecret" type="password" required autoComplete="off" />
+              </Label>
+              <Label label="Refresh token">
+                <Input name="refreshToken" type="password" required autoComplete="off" />
+              </Label>
+              <Label label="Organisation id">
+                <Input name="organizationId" required />
+              </Label>
+              <Label label="Data centre">
+                <Select
+                  name="apiDomain"
+                  defaultValue="com"
+                  options={['com', 'eu', 'in', 'com.au', 'sa'].map((d) => ({ value: d, label: d }))}
+                />
+              </Label>
+            </div>
+          </OpsForm>
+          <h3 className="m-label">WhatsApp Business (Cloud API)</h3>
+          <OpsForm
+            action={saveConnectionAction}
+            hidden={{ ...hidden, kind: 'whatsapp' }}
+            submit="Connect WhatsApp"
+          >
+            <div className="st-fields">
+              <Label label="Phone number id">
+                <Input name="phoneNumberId" required />
+              </Label>
+              <Label label="Business number">
+                <Input name="phoneNumber" required placeholder="+97140000000" />
+              </Label>
+              <Label label="Permanent access token">
+                <Input name="accessToken" type="password" required autoComplete="off" />
+              </Label>
+            </div>
+          </OpsForm>
+        </Stack>
+      </Card>
+      <Card as="section" aria-label="Settings as stored">
+        <CardHeader
+          title="Settings as stored"
+          titleAs="h2"
+          subtitle="The company's full settings, with every default filled in."
+        />
+        <pre
+          className="m-mono"
+          tabIndex={0}
+          aria-label="Settings JSON"
+          style={{ fontSize: 12, maxHeight: 420, overflow: 'auto', margin: 0 }}
+        >
+          {JSON.stringify(rules, null, 2)}
+        </pre>
+      </Card>
       <Card>
         <CardHeader
           title="Users"
@@ -65,6 +389,24 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
             },
           ]}
         />
+        <h3 className="m-label" style={{ marginTop: 16 }}>
+          Invite a user
+        </h3>
+        <OpsForm action={inviteTenantUserAction} hidden={hidden} submit="Send the invitation" inline>
+          <Label label="Name">
+            <Input name="name" required />
+          </Label>
+          <Label label="Email">
+            <Input name="email" type="email" required />
+          </Label>
+          <Label label="Role">
+            <Select
+              name="role"
+              defaultValue="owner"
+              options={CLIENT_ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] }))}
+            />
+          </Label>
+        </OpsForm>
       </Card>
     </>
   );
