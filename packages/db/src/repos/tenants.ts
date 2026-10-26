@@ -213,6 +213,12 @@ export async function listConnections(scope: TenantDb) {
  * tenants then run that far behind real time so "today" is the seeded day. Null outside demo tenants.
  */
 export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null> {
+  const last = await demoAnchorRow(scope);
+  return last ? anchorNow(last.anchor).getTime() - last.at.getTime() : null;
+}
+
+/** The demo tenant's last anchor (seed or "Make it today") and when it was set; null outside demo tenants. */
+async function demoAnchorRow(scope: TenantDb): Promise<{ anchor: Anchor; at: Date } | null> {
   const tenant = await getTenant(scope);
   if (!tenant.isDemo) return null;
   const [row] = await unwrap(scope)
@@ -223,8 +229,16 @@ export async function demoClockOffsetMs(scope: TenantDb): Promise<number | null>
     .orderBy(desc(auditLog.createdAt))
     .limit(1);
   const anchor = row?.details.anchor as Anchor | undefined;
-  if (!row || !anchor) return null;
-  return anchorNow(anchor).getTime() - row.at.getTime();
+  return row && anchor ? { anchor, at: row.at } : null;
+}
+
+/**
+ * The demo anchor's "now" (D21): AI inputs of a demo tenant are hashed with their dates written relative
+ * to it, so offline recordings still match after a reset on another day. Null outside demo tenants.
+ */
+export async function demoAnchorInstant(scope: TenantDb): Promise<Date | null> {
+  const last = await demoAnchorRow(scope);
+  return last ? anchorNow(last.anchor) : null;
 }
 
 /**
