@@ -376,3 +376,15 @@ Format: date · decision · reason · how to reverse.
     - The number guard for concierge dates is mitigated by the approval.
     - "Won after follow-up" is computed with the Crew page (M12).
   - · Independent M10 review (15 findings). · `packages/core/src/{concierge,freight/quote}.ts`, `packages/db/src/repos/{concierge,sales,customers}.ts`, `packages/crew/src/{customer-service-officer,sales-coordinator}`, `packages/crew/src/pricing-officer/revise.ts`, `apps/worker/src/jobs/{approval-execute,concierge,sales}.ts`.
+- **B70 (2026-10-26) · M11 back-office prompts, embeddings and the Cost Controller.**
+  - **Eval minimums:** each suite's golden set has a minimum case count, asserted in `runner.int.test.ts`, so a golden file cut by mistake fails CI instead of passing with fewer cases.
+  - **Embeddings:** `embedTexts()` goes through the same recording as `callAi()` (prompt key `embed`, one `ai_calls` row per batch). The fake provider replays recorded vectors per text and falls back to a deterministic pseudo-vector, so offline search still ranks identical text first.
+  - **Cost Controller:**
+    - What a shipment cost is every supplier invoice for it except rejected and duplicate ones. Flagged invoices count: the cost is real even while its total is disputed. Credit notes net against it.
+    - Lines without a charge code are mapped per organisation (cache first, then the AI). The mapper moved from Accounts Payable to `crew/shared/charge-codes.ts`, and the cache is keyed by source kind.
+    - A quote's engine codes are mapped to charge codes (`quoteLineCode`: FRT and surcharges become FREIGHT), so an all-in quote that priced storage in never makes a false unbilled item.
+    - Each unbilled item is proposed once (idempotency key `bill_unbilled_cost:{shipment}:{code}`). A rejected or withdrawn one is not proposed again.
+    - Executing the approval adds a line to the month's customer billing CSV (`exports/{tenant}/customer-billing-YYYY-MM.csv`) and notifies finance; nothing is written to the accounting system. A retry adds no second line. Its `unbilled_cost` check is resolved as `requested_amendment`.
+    - The daily scan runs at 06:00 local. "Check money now" on the shipment page queues the same review for one shipment, throttled to once per 30 s. It is shown only to people who may see the money.
+    - Making the seeded unbilled cost (KCS-10305, AED 600) visible is part of the Full package switch (M11 task 8).
+  - *Reverse:* change `COUNTED_COSTS` in `packages/db/src/repos/cost-control.ts`, or the export target in `BillingInstructionExport`.

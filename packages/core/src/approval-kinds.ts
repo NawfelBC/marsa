@@ -105,7 +105,19 @@ export const PAYLOAD_SCHEMAS = {
     resolution: z.enum(['request_correction', 'accept_as_is']),
     message: MessageDraft.nullable().default(null),
   }),
-  bill_unbilled_cost: z.strictObject({ customerInvoiceId: uuid.nullable(), costIds: z.array(uuid).min(1) }),
+  /** A real cost never billed (02 §3.10 step 4): billed on as a line; the amount stays as found. */
+  bill_unbilled_cost: z.strictObject({
+    shipmentId: uuid,
+    customerId: uuid.nullable(),
+    /** The customer's open invoice for the shipment, when there is one. */
+    customerInvoiceId: uuid.nullable(),
+    chargeCode: z.string().regex(/^[A-Z][A-Z0-9_]{1,31}$/),
+    description: z.string().trim().min(1).max(200),
+    amountMinor: z.number().int().positive(),
+    currency: z.string().regex(/^[A-Z]{3}$/),
+    /** The supplier invoices that carry the cost. */
+    costIds: z.array(uuid).min(1),
+  }),
   submit_tender: z.strictObject({ tenderId: uuid, fileId: uuid, message: MessageDraft }),
   link_message: z.strictObject({
     messageId: uuid,

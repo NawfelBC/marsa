@@ -532,6 +532,7 @@ export async function insertDataset(
           totalMinor: i.totalMinor,
           balanceMinor: i.balanceMinor,
           status: i.status,
+          lines: i.lines ?? [],
           createdAt: issued,
         };
       }),

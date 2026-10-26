@@ -2055,6 +2055,81 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  costControlRepo: {
+    shipmentsToReview: async () => {
+      const id = await aDeliveredShipment();
+      expect(
+        (await repos.costControlRepo.shipmentsToReview(b.scope, new Date())).some((s) => s.id === id),
+      ).toBe(false);
+      expect(
+        (await repos.costControlRepo.shipmentsToReview(a.scope, new Date())).some((s) => s.id === id),
+      ).toBe(true);
+    },
+    moneyInputs: async () => {
+      const id = await aDeliveredShipment();
+      expect(await repos.costControlRepo.moneyInputs(b.scope, id)).toBeNull();
+      expect((await repos.costControlRepo.moneyInputs(a.scope, id))?.shipment.id).toBe(id);
+    },
+    saveMoneyReview: async () => {
+      const id = await aDeliveredShipment();
+      const review = {
+        currency: 'AED',
+        costTotalMinor: 1,
+        billedTotalMinor: 2,
+        marginMinor: 1,
+        markupPercent: 100,
+        grossMarginPercent: 50,
+        unbilled: [],
+        aboveQuote: [],
+        belowFloor: false,
+      };
+      // B saving for A's shipment cannot write a row against it (composite foreign key).
+      expect(
+        await dbErrorText(
+          repos.costControlRepo.saveMoneyReview(b.scope, {
+            shipmentId: id,
+            review,
+            floorPercent: 10,
+            now: new Date(),
+          }),
+        ),
+      ).toMatch(/foreign key/);
+    },
+    shipmentMoney: async () => {
+      const id = await aDeliveredShipment();
+      await repos.costControlRepo.saveMoneyReview(a.scope, {
+        shipmentId: id,
+        review: {
+          currency: 'AED',
+          costTotalMinor: 1,
+          billedTotalMinor: 2,
+          marginMinor: 1,
+          markupPercent: 100,
+          grossMarginPercent: 50,
+          unbilled: [],
+          aboveQuote: [],
+          belowFloor: false,
+        },
+        floorPercent: 10,
+        now: new Date(),
+      });
+      expect((await repos.costControlRepo.shipmentMoney(b.scope, id)).financials).toBeNull();
+      expect((await repos.costControlRepo.shipmentMoney(a.scope, id)).financials?.costTotalMinor).toBe(1);
+    },
+    unbilledRecovered: async () => {
+      expect(await repos.costControlRepo.unbilledRecovered(b.scope, new Date(0))).toBe(0);
+    },
+    billingContext: async () => {
+      const id = await aDeliveredShipment();
+      expect(
+        await repos.costControlRepo.billingContext(b.scope, { shipmentId: id, customerInvoiceId: null }),
+      ).toBeNull();
+      expect(
+        (await repos.costControlRepo.billingContext(a.scope, { shipmentId: id, customerInvoiceId: null }))
+          ?.shipmentRef,
+      ).toMatch(/^TC-/);
+    },
+  },
   customersRepo: {
     listCustomers: async () => {
       const { orgId } = await aWhatsAppContact();
@@ -3256,6 +3331,7 @@ const TENANT_SCOPED = [
   'salesRepo',
   'conciergeRepo',
   'customersRepo',
+  'costControlRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
@@ -3290,6 +3366,22 @@ function checkinInput(organizationId: string) {
     draft: { subject: 'Checking in', body: 'Hello', language: 'en' as const, to: null },
     now: new Date(),
   };
+}
+
+/** A delivered shipment of A's, for the Cost Controller's cases. */
+async function aDeliveredShipment() {
+  const [row] = await unwrap(db)
+    .insert(shipments)
+    .values({
+      tenantId: a.id,
+      ref: `TC-${crypto.randomUUID().slice(0, 6)}`,
+      mode: 'road',
+      direction: 'import',
+      stage: 'delivered',
+      ata: new Date(),
+    })
+    .returning({ id: shipments.id });
+  return row!.id;
 }
 
 /** A contact of one of A's customers with a WhatsApp number of its own. */

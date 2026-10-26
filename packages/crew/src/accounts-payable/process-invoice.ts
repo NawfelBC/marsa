@@ -28,6 +28,7 @@ import {
 import { preprocessFile, type FileStorage, type Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { AiUnavailable } from '../operations-coordinator/process-message';
+import { chargeCodesFor } from '../shared/charge-codes';
 import { proposeApproval } from '../shared/propose';
 
 // The Accounts Payable Officer reads one supplier invoice (02 §3.4 steps 1–4): extraction with evidence,
@@ -211,12 +212,11 @@ export async function processInvoiceFile(
     if (hits.size === 1) shipmentId = [...hits][0]!;
   }
 
-  const codes = await chargeCodesFor(
-    deps,
-    ctx,
-    supplier?.id ?? null,
-    rawLines.map((l) => value<string>(l.description) ?? ''),
-  );
+  const codes = await chargeCodesFor(deps, ctx, {
+    organizationId: supplier?.id ?? null,
+    sourceKind: 'supplier_invoice',
+    descriptions: rawLines.map((l) => value<string>(l.description) ?? ''),
+  });
   const lines = rawLines.map((l, i) => ({
     description: value<string>(l.description) ?? '',
     // A lump-sum line prints no quantity or rate: kept as unknown, never as 1 × 0.
@@ -433,78 +433,4 @@ function emptyRecord(fileId: string, now: Date): supplierInvoicesRepo.InvoiceRec
     aiCallId: null,
     receivedAt: now,
   };
-}
-
-const normDescription = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim();
-
-/**
- * Charge codes for the lines (02 §3.4): the supplier's cached mappings first; the AI maps only new
- * descriptions, among the tenant's codes; confident answers join the cache. Without an answer a line has
- * no code and its VAT category is not checked.
- */
-async function chargeCodesFor(
-  deps: PayablesDeps,
-  ctx: { tenantId: string; traceId: string; crewRoleKey: 'accounts_payable_officer'; anchor: Date | null },
-  organizationId: string | null,
-  descriptions: string[],
-): Promise<Array<string | null>> {
-  if (descriptions.length === 0) return [];
-  const table = deps.rules.invoices.chargeCodes;
-  const cache = new Map(
-    (await supplierInvoicesRepo.cachedChargeCodes(deps.scope, organizationId)).map((c) => [
-      c.normalizedDescription,
-      c.chargeCode,
-    ]),
-  );
-  const out: Array<string | null> = descriptions.map((d) => cache.get(normDescription(d)) ?? null);
-  const missing = descriptions
-    .map((d, index) => ({ index, description: d }))
-    .filter((l) => out[l.index] === null && l.description);
-  if (missing.length === 0) return out;
-  const answer = await callAi(deps.ai, {
-    ctx,
-    promptKey: 'invoice.map_charge_codes',
-    input: {
-      source: 'supplier_invoice',
-      lines: missing.slice(0, 60),
-      chargeCodes: table.map((c) => ({
-        code: c.code,
-        name: c.name,
-        vatCategory: c.vatCategory,
-        aliases: c.aliases,
-      })),
-      cachedMappings: [...cache]
-        .slice(0, 50)
-        .map(([normalizedDescription, chargeCode]) => ({ normalizedDescription, chargeCode })),
-    },
-    jobId: deps.jobId,
-    memoryScope: { organizationId },
-  });
-  if (!answer.ok) {
-    if (answer.error.retryable) throw new AiUnavailable(answer.error.message);
-    return out;
-  }
-  const categories = new Map(table.map((c) => [c.code, c.vatCategory]));
-  const learned: Array<{
-    normalizedDescription: string;
-    chargeCode: string;
-    vatCategory: 'standard' | 'zero' | 'exempt' | 'out_of_scope';
-    confidence: number;
-  }> = [];
-  for (const l of answer.data.lines) {
-    if (l.chargeCode === null || l.confidence < 0.7) continue;
-    out[l.index] = l.chargeCode;
-    learned.push({
-      normalizedDescription: normDescription(descriptions[l.index]!),
-      chargeCode: l.chargeCode,
-      vatCategory: categories.get(l.chargeCode)!,
-      confidence: l.confidence,
-    });
-  }
-  await supplierInvoicesRepo.saveChargeCodes(deps.scope, { organizationId, mappings: learned });
-  return out;
 }

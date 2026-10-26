@@ -67,3 +67,4 @@ export {
 export { handleQuoteReply, quoteNumbersIn, type QuoteReplyOutcome } from './sales-coordinator/replies';
 export { reviewCheckin, scanQuietCustomers, type ReviewCheckinResult } from './sales-coordinator/dormant';
 export { answerWhatsApp, type ConciergeDeps, type ConciergeOutcome } from './customer-service-officer/answer';
+export { reviewShipment, scanClosing, type CostDeps } from './cost-controller/review';

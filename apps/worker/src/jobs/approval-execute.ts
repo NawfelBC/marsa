@@ -6,10 +6,13 @@ import {
 } from '@marsa/core/approval-kinds';
 import type { Clock } from '@marsa/core/clock';
 import { CALLING_CODES, customerUpdateTemplate, withinSessionWindow } from '@marsa/core/concierge';
+import { formatMoney } from '@marsa/core/format';
 import { clockTime } from '@marsa/core/metrics';
+import { localDateString } from '@marsa/core/time';
 import {
   approvalsRepo,
   conciergeRepo,
+  costControlRepo,
   filesRepo,
   forTenant,
   inboxRepo,
@@ -17,10 +20,12 @@ import {
   quotesRepo,
   systemContext,
   tenantsRepo,
+  usersRepo,
   type Db,
   type TenantDb,
 } from '@marsa/db';
 import {
+  BillingInstructionExport,
   createAccountingAdapter,
   createOutboundAdapters,
   type FileStorage,
@@ -265,6 +270,55 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
         });
         result = { posted: done.posted, adapter: accounting.adapter.adapter };
         summary = `Posted ${done.posted.length} invoice${done.posted.length === 1 ? '' : 's'} to ${accounting.adapter.label}`;
+      } else if (approval.kind === 'bill_unbilled_cost') {
+        const parsed = parsePayload('bill_unbilled_cost', approval.payload);
+        if (!parsed.ok) throw new PermanentFailure('The approved billing is not valid any more');
+        const p = parsed.payload;
+        const context = await costControlRepo.billingContext(scope, {
+          shipmentId: p.shipmentId,
+          customerInvoiceId: p.customerInvoiceId,
+        });
+        if (!context) throw new PermanentFailure('The shipment no longer exists');
+        const tenant = await tenantsRepo.getTenant(scope);
+        const at = await businessNow();
+        const written = await new BillingInstructionExport(deps.storage, scope.tenantId, () => at).append({
+          reference: approval.idempotencyKey,
+          date: localDateString(at, tenant.timezone),
+          customer: context.customerName ?? '',
+          shipmentRef: context.shipmentRef,
+          customerInvoiceNumber: context.customerInvoiceNumber,
+          chargeCode: p.chargeCode,
+          description: p.description,
+          amountMinor: p.amountMinor,
+          currency: p.currency,
+          approvedBy: approval.decidedBy
+            ? ((await usersRepo.getUser(scope, approval.decidedBy))?.name ?? null)
+            : null,
+        });
+        if (!written.ok)
+          throw written.error.retryable
+            ? new Error(written.error.message)
+            : new PermanentFailure(written.error.message);
+        // A task for accounts: add the line to the customer's invoice (02 §3.10 step 4).
+        const rules = await tenantsRepo.getRules(scope);
+        const finance = rules.escalation.financeUserId;
+        const amount = formatMoney(p.amountMinor, p.currency);
+        if (finance) {
+          await deps.notifier
+            .notify({
+              tenantId: scope.tenantId,
+              recipients: [{ userId: finance }],
+              channels: ['in_app'],
+              kind: 'system',
+              title: `Add ${amount} of ${p.description.toLowerCase()} to ${context.customerInvoiceNumber ?? 'the invoice'} (${context.shipmentRef})`,
+              body: "Approved by the team; it is in this month's customer billing export.",
+              link: `/app/shipments/${context.shipmentRef}`,
+              traceId: data.traceId,
+            })
+            .catch((error: unknown) => deps.log.warn({ event: 'billing.notify_failed', err: error }));
+        }
+        result = { billingInstruction: written.value.postingRef };
+        summary = `Billing of ${amount} for ${context.shipmentRef} added to the customer billing export`;
       } else if (
         approval.kind === 'resolve_mismatch' &&
         outboundMessages(approval.kind, approval.payload).length === 0

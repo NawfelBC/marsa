@@ -338,6 +338,8 @@ export interface SeedCustomerInvoice {
   totalMinor: number;
   balanceMinor: number;
   status: 'open' | 'partially_paid' | 'paid' | 'overdue' | 'disputed';
+  /** The billed lines, when the demo needs them (the Cost Controller compares them with the costs). */
+  lines?: Array<{ description: string; chargeCode: string | null; amountMinor: number }>;
 }
 
 /** What the crew learnt (09 §1.6 memory items): examples from edits, rules confirmed by a manager. */

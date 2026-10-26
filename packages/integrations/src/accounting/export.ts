@@ -92,3 +92,70 @@ export class ExportAccountingAdapter implements AccountingAdapter {
     return ok({ postingRef, postedTotalMinor: bill.totalMinor });
   }
 }
+
+const BILLING_HEADER =
+  'reference,date,customer,shipment,customer_invoice,charge_code,description,amount,currency,approved_by';
+
+export interface BillingInstruction {
+  /** The approval's idempotency key: a retry never writes the line twice. */
+  reference: string;
+  date: string;
+  customer: string;
+  shipmentRef: string;
+  customerInvoiceNumber: string | null;
+  chargeCode: string;
+  description: string;
+  amountMinor: number;
+  currency: string;
+  approvedBy: string | null;
+}
+
+/**
+ * Unbilled costs approved for billing (02 §3.10 step 4): appended to a monthly CSV the accounts team
+ * adds to the customer's invoice (`exports/{tenant}/customer-billing-2026-10.csv`). Idempotent by
+ * reference. Used whatever accounting system is connected: v1 does not edit draft invoices in it.
+ */
+export class BillingInstructionExport {
+  constructor(
+    private readonly storage: FileStorage,
+    private readonly tenantId: string,
+    private readonly now: () => Date,
+  ) {}
+
+  fileKey(at: Date = this.now()) {
+    return `exports/${this.tenantId}/customer-billing-${at.toISOString().slice(0, 7)}.csv`;
+  }
+
+  async append(i: BillingInstruction): Promise<Result<{ postingRef: string }, IntegrationError>> {
+    const key = this.fileKey();
+    const stored = await this.storage.get(key);
+    const text = stored ? new TextDecoder().decode(stored.bytes) : `${BILLING_HEADER}\n`;
+    const postingRef = `${key}#${i.reference}`;
+    if (text.split('\n').some((l) => l.startsWith(`${cell(i.reference)},`))) return ok({ postingRef });
+    const amount = formatAmount(i.amountMinor, i.currency, { decimals: 'always' }).replace(/,/g, '');
+    const row = [
+      i.reference,
+      i.date,
+      i.customer,
+      i.shipmentRef,
+      i.customerInvoiceNumber,
+      i.chargeCode,
+      i.description,
+      amount,
+      i.currency,
+      i.approvedBy,
+    ]
+      .map(cell)
+      .join(',');
+    try {
+      await this.storage.put(key, new TextEncoder().encode(`${text}${row}\n`), 'text/csv');
+      return ok({ postingRef });
+    } catch (e) {
+      return err({
+        kind: 'unavailable',
+        message: e instanceof Error ? e.message : 'export failed',
+        retryable: true,
+      });
+    }
+  }
+}

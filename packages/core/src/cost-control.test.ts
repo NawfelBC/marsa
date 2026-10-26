@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { moneyReviewDue, reviewShipmentMoney, type BilledItem, type CostItem } from './cost-control';
+import {
+  moneyReviewDue,
+  quoteLineCode,
+  reviewShipmentMoney,
+  type BilledItem,
+  type CostItem,
+} from './cost-control';
 
 // The Cost Controller's rules (02 §3.10): unbilled items, above-quote costs, the margin floor on the
 // markup basis (D2), all-in inclusions, disbursements, FX and credit notes.
@@ -150,5 +156,15 @@ describe('shipment money: the corners', () => {
       billed: [billed('CUSTOMS_DECL_FEE', 100_000)],
     });
     expect(r.belowFloor).toBe(false);
+  });
+});
+
+describe('quote line codes', () => {
+  it('freight and its surcharges are FREIGHT; local charges keep their code; unknown codes are none', () => {
+    const codes = ['FREIGHT', 'THC', 'DO'];
+    expect(quoteLineCode('FRT', codes)).toBe('FREIGHT');
+    expect(quoteLineCode('fsc', codes)).toBe('FREIGHT');
+    expect(quoteLineCode('THC', codes)).toBe('THC');
+    expect(quoteLineCode('XYZ', codes)).toBeNull();
   });
 });
