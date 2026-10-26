@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { aiRuntime } from '@/lib/ai';
 import { tracedAction } from '@/lib/request-context';
 import { businessNow } from '@/lib/server';
+import { allow } from '@/lib/rate-limit';
 import { requireAppUser } from '@/lib/session';
 
 // The Knowledge Officer's screen (02 §3.13): a staff member asks, the answer comes from the company's
@@ -29,6 +30,8 @@ export const askAction = tracedAction(async (prev: AskState, formData: FormData)
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Type a question' };
   const { user, scope } = await requireAppUser('/app/ask');
   if (user.operator) return { error: 'Operators read questions on /ops; asking is for the team.' };
+  if (!allow('ask', user.id))
+    return { error: 'That is a lot of questions at once. Wait a minute, then ask again.' };
   const [tenant, rules, now, mode] = await Promise.all([
     tenantsRepo.getTenant(scope),
     tenantsRepo.getRules(scope),

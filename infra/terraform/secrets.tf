@@ -1,0 +1,55 @@
+data "azurerm_client_config" "current" {}
+
+resource "azurerm_key_vault" "main" {
+  name                       = "kv-${local.name}-${local.suffix}"
+  location                   = azurerm_resource_group.main.location
+  resource_group_name        = azurerm_resource_group.main.name
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = "standard"
+  rbac_authorization_enabled = true
+  purge_protection_enabled   = true
+  soft_delete_retention_days = 30
+  tags                       = local.tags
+}
+
+# Whoever runs Terraform writes secrets; the apps only read them.
+resource "azurerm_role_assignment" "kv_admin" {
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets Officer"
+  principal_id         = data.azurerm_client_config.current.object_id
+}
+
+resource "azurerm_role_assignment" "kv_apps" {
+  scope                = azurerm_key_vault.main.id
+  role_definition_name = "Key Vault Secrets User"
+  principal_id         = azurerm_user_assigned_identity.apps.principal_id
+}
+
+resource "random_password" "auth_secret" {
+  length  = 48
+  special = false
+}
+
+resource "random_bytes" "encryption_key" {
+  length = 32
+}
+
+locals {
+  # Made here; every other secret (secret_names) is set by hand and only referenced.
+  generated_secrets = {
+    "AUTH-SECRET"                     = random_password.auth_secret.result
+    "ENCRYPTION-KEY"                  = random_bytes.encryption_key.base64
+    "DATABASE-URL"                    = local.database_url
+    "AZURE-STORAGE-CONNECTION-STRING" = azurerm_storage_account.files.primary_connection_string
+  }
+  # Key Vault names use hyphens; the apps read the env names with underscores.
+  all_secret_names = concat(keys(local.generated_secrets), [for n in var.secret_names : replace(n, "_", "-")])
+}
+
+resource "azurerm_key_vault_secret" "generated" {
+  for_each     = local.generated_secrets
+  name         = each.key
+  value        = each.value
+  key_vault_id = azurerm_key_vault.main.id
+  depends_on   = [azurerm_role_assignment.kv_admin]
+}

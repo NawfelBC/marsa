@@ -7,6 +7,8 @@ import { createHash } from 'node:crypto';
 const VOLATILE = new Set(['traceId', 'createdAt', 'updatedAt', 'receivedAt', 'id']);
 const ISO_DATETIME = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** "2026-10-27 (Tuesday)": a date with its weekday, as the quote request reader gets "today". */
+const DATE_WITH_WEEKDAY = /^(\d{4}-\d{2}-\d{2}) \((?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day\)$/;
 const DAY = 86_400_000;
 
 function anchorOffset(date: Date, anchor: Date, withTime: boolean): string {
@@ -17,13 +19,19 @@ function anchorOffset(date: Date, anchor: Date, withTime: boolean): string {
   return `{{${label}${minutes ? ` ${minutes >= 0 ? '+' : ''}${minutes}m` : ''}}}`;
 }
 
-/** The input as hashed: anchor-relative dates, no volatile fields, normalised whitespace. */
-export function normalizeForFixture(value: unknown, anchor: Date | null = null): unknown {
+/**
+ * The input as hashed: anchor-relative dates, no volatile fields, normalised whitespace. A date with its
+ * weekday counts as the date alone, so a demo reset on another weekday finds the same recording (D21);
+ * `legacy` hashes it as before, to find recordings made before that rule.
+ */
+export function normalizeForFixture(value: unknown, anchor: Date | null = null, legacy = false): unknown {
   if (value instanceof Date) return anchor ? anchorOffset(value, anchor, true) : value.toISOString();
-  if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor));
+  if (Array.isArray(value)) return value.map((v) => normalizeForFixture(v, anchor, legacy));
   if (typeof value === 'string') {
     if (anchor && ISO_DATETIME.test(value)) return anchorOffset(new Date(value), anchor, true);
     if (anchor && ISO_DATE.test(value)) return anchorOffset(new Date(`${value}T00:00:00Z`), anchor, false);
+    const weekday = anchor && !legacy ? DATE_WITH_WEEKDAY.exec(value) : null;
+    if (anchor && weekday) return anchorOffset(new Date(`${weekday[1]}T00:00:00Z`), anchor, false);
     return value.length > 80 ? value.replace(/\s+/g, ' ').trim() : value;
   }
   if (value && typeof value === 'object') {
@@ -31,9 +39,34 @@ export function normalizeForFixture(value: unknown, anchor: Date | null = null):
       Object.keys(value)
         .filter((k) => !VOLATILE.has(k))
         .sort()
-        .map((k) => [k, normalizeForFixture((value as Record<string, unknown>)[k], anchor)]),
+        .map((k) => [k, normalizeForFixture((value as Record<string, unknown>)[k], anchor, legacy)]),
     );
   }
+  return value;
+}
+
+/**
+ * A recorded answer replayed for a demo whose anchor is `days` later (D21): its dates move with it, so
+ * "ready tomorrow" read on the recording's day still means tomorrow.
+ */
+export function shiftAnswerDates(value: unknown, days: number): unknown {
+  if (days === 0) return value;
+  if (Array.isArray(value)) return value.map((v) => shiftAnswerDates(v, days));
+  if (typeof value === 'string') {
+    if (ISO_DATE.test(value)) {
+      const d = new Date(`${value}T00:00:00Z`);
+      return Number.isNaN(d.getTime())
+        ? value
+        : new Date(d.getTime() + days * DAY).toISOString().slice(0, 10);
+    }
+    if (ISO_DATETIME.test(value)) {
+      const d = new Date(value);
+      return Number.isNaN(d.getTime()) ? value : new Date(d.getTime() + days * DAY).toISOString();
+    }
+    return value;
+  }
+  if (value && typeof value === 'object')
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, shiftAnswerDates(v, days)]));
   return value;
 }
 
@@ -52,8 +85,10 @@ export function fixtureKey(args: {
   input: unknown;
   fileShas?: string[];
   anchor?: Date | null;
+  /** The key as computed before the weekday rule (recordings made before M13). */
+  legacy?: boolean;
 }): string {
-  const input = JSON.stringify(normalizeForFixture(args.input, args.anchor ?? null));
+  const input = JSON.stringify(normalizeForFixture(args.input, args.anchor ?? null, args.legacy ?? false));
   return sha256(
     `${args.promptKey}@${args.promptVersion}|${input}|${[...(args.fileShas ?? [])].sort().join(',')}`,
   );

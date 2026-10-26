@@ -77,7 +77,13 @@ jobs:
       - name: Migrate test database
         run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
 
+      - name: Start Azurite (the Blob storage driver's contract test)
+        run: docker run -d -p 10000:10000 mcr.microsoft.com/azure-storage/azurite:3.35.0 azurite-blob --blobHost 0.0.0.0 --skipApiVersionCheck --loose
+
       - name: Integration tests
+        env:
+          # Azurite's published development account (the same for everyone), not a secret.
+          AZURITE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;
         run: pnpm test:integration
 
       - name: Build

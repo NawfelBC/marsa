@@ -1,0 +1,62 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "d489a94195dcfb8dcac1142225255bb5bc65534a16f58a0d451bcf169e734e73",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"KCS-10318 invoice still missing, ship arrives Thursday\"},{\"index\":2,\"title\":\"Desert Logistics invoice has no tax number\"},{\"index\":3,\"title\":\"Gross weight mismatch on draft B/L · B/L HLCU7736100 · 46,500 kg vs 45,600 kg\"},{\"index\":4,\"title\":\"Quote ready: Air DX",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": 4,
+      "question": null,
+      "confidence": 0.9,
+      "notes": "The owner refers to the Al Majid quote, which corresponds to decision index 4 (and there is also 7, but index 4 matches the first mentioned Al Majid quote)."
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": 4,\n  \"question\": null,\n  \"confidence\": 0.9,\n  \"notes\": \"The owner refers to the Al Majid quote, which corresponds to decision index 4 (and there is also 7, but index 4 matches the first mentioned Al Majid quote).\"\n}"
+  },
+  "usage": {
+    "inputTokens": 980,
+    "outputTokens": 79
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T11:09:28.908Z",
+  "latencyMs": 989,
+  "input": {
+    "briefDecisions": [
+      {
+        "index": 1,
+        "title": "KCS-10318 invoice still missing, ship arrives Thursday"
+      },
+      {
+        "index": 2,
+        "title": "Desert Logistics invoice has no tax number"
+      },
+      {
+        "index": 3,
+        "title": "Gross weight mismatch on draft B/L · B/L HLCU7736100 · 46,500 kg vs 45,600 kg"
+      },
+      {
+        "index": 4,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,365"
+      },
+      {
+        "index": 5,
+        "title": "WhatsApp reply to Daniel Costa (Horizon Foods) · Hi, where is my reefer container from Santos?"
+      },
+      {
+        "index": 6,
+        "title": "Total doesn't match lines · Gulf Line Haulage · AED 450 gap"
+      },
+      {
+        "index": 7,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816"
+      },
+      {
+        "index": 8,
+        "title": "Weight mismatch on draft B/L · MSKU 4821930 · 18,400 vs 18,040 kg"
+      }
+    ],
+    "language": "en",
+    "message": "Approve the Al Majid quote",
+    "pendingConfirmation": null
+  }
+}

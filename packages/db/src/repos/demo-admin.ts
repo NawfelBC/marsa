@@ -288,9 +288,10 @@ export async function advanceDemoClock(
     )
     .orderBy(desc(auditLog.createdAt))
     .limit(1);
+  // A demo company never seeded runs on real time: it advances from now.
   const from = last?.details.anchor as Anchor | undefined;
-  if (!from) return null;
-  const target = new Date(anchorNow(from).getTime() + input.hours * 3_600_000);
+  const base = from ? anchorNow(from) : input.realNow;
+  const target = new Date(base.getTime() + input.hours * 3_600_000);
   const p = localParts(target, tenant.timezone);
   const anchor: Anchor = {
     date: localDateString(target, tenant.timezone),

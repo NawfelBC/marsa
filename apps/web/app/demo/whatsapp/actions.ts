@@ -3,6 +3,7 @@
 import { writeAudit } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { kioskScope } from '@/lib/kiosk';
+import { allow } from '@/lib/rate-limit';
 import { tracedAction } from '@/lib/request-context';
 import { simulateInbound } from '@/lib/simulator-inbound';
 import type { SimState } from '@/app/ops/demo/whatsapp/actions';
@@ -12,6 +13,7 @@ export const kioskInboundAction = tracedAction(
   async (_prev: SimState, formData: FormData): Promise<SimState> => {
     const scope = await kioskScope(formData.get('k'));
     if (!scope) return { error: 'This kiosk link has expired. Ask for a new one.' };
+    if (!allow('kiosk', String(formData.get('k')))) return { error: 'Slow down a little, then send again.' };
     const sent = await simulateInbound(scope, formData);
     if (sent.error !== null) return { error: sent.error };
     await writeAudit(scope, {

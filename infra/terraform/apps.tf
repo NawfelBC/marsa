@@ -1,0 +1,207 @@
+resource "azurerm_container_app_environment" "main" {
+  name                       = "cae-${local.name}"
+  location                   = azurerm_resource_group.main.location
+  resource_group_name        = azurerm_resource_group.main.name
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
+  tags                       = local.tags
+}
+
+locals {
+  image = {
+    web    = "${azurerm_container_registry.main.login_server}/marsa-web:${var.image_tag}"
+    worker = "${azurerm_container_registry.main.login_server}/marsa-worker:${var.image_tag}"
+    tools  = "${azurerm_container_registry.main.login_server}/marsa-tools:${var.image_tag}"
+  }
+  plain = merge(
+    {
+      APP_ENV        = var.environment
+      APP_URL        = var.app_url
+      STORAGE_DRIVER = "azure"
+      MARSA_VERSION  = var.image_tag
+      LOG_LEVEL      = "info"
+    },
+    var.plain_settings,
+  )
+}
+
+# The three apps share settings and secrets; only their command and ingress differ.
+resource "azurerm_container_app" "web" {
+  name                         = "ca-${local.name}-web"
+  container_app_environment_id = azurerm_container_app_environment.main.id
+  resource_group_name          = azurerm_resource_group.main.name
+  revision_mode                = "Single"
+  tags                         = local.tags
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.apps.id]
+  }
+  registry {
+    server   = azurerm_container_registry.main.login_server
+    identity = azurerm_user_assigned_identity.apps.id
+  }
+  dynamic "secret" {
+    for_each = toset(local.all_secret_names)
+    content {
+      name                = lower(secret.value)
+      key_vault_secret_id = "${azurerm_key_vault.main.vault_uri}secrets/${secret.value}"
+      identity            = azurerm_user_assigned_identity.apps.id
+    }
+  }
+  ingress {
+    external_enabled = true
+    target_port      = 3000
+    transport        = "auto"
+    traffic_weight {
+      latest_revision = true
+      percentage      = 100
+    }
+  }
+  template {
+    min_replicas = 1
+    max_replicas = var.web_max_replicas
+    container {
+      name   = "web"
+      image  = local.image.web
+      cpu    = 0.5
+      memory = "1Gi"
+      dynamic "env" {
+        for_each = local.plain
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+      dynamic "env" {
+        for_each = toset(local.all_secret_names)
+        content {
+          name        = replace(env.value, "-", "_")
+          secret_name = lower(env.value)
+        }
+      }
+      liveness_probe {
+        transport = "HTTP"
+        port      = 3000
+        path      = "/api/health"
+      }
+      readiness_probe {
+        transport = "HTTP"
+        port      = 3000
+        path      = "/api/health/ready"
+      }
+    }
+  }
+  depends_on = [azurerm_role_assignment.acr_pull, azurerm_role_assignment.kv_apps, azurerm_key_vault_secret.generated]
+}
+
+# The worker has no ingress and always one replica, so scheduled jobs run (04-architecture §12).
+resource "azurerm_container_app" "worker" {
+  name                         = "ca-${local.name}-worker"
+  container_app_environment_id = azurerm_container_app_environment.main.id
+  resource_group_name          = azurerm_resource_group.main.name
+  revision_mode                = "Single"
+  tags                         = local.tags
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.apps.id]
+  }
+  registry {
+    server   = azurerm_container_registry.main.login_server
+    identity = azurerm_user_assigned_identity.apps.id
+  }
+  dynamic "secret" {
+    for_each = toset(local.all_secret_names)
+    content {
+      name                = lower(secret.value)
+      key_vault_secret_id = "${azurerm_key_vault.main.vault_uri}secrets/${secret.value}"
+      identity            = azurerm_user_assigned_identity.apps.id
+    }
+  }
+  template {
+    min_replicas = 1
+    max_replicas = 1
+    container {
+      name   = "worker"
+      image  = local.image.worker
+      cpu    = 0.5
+      memory = "1Gi"
+      dynamic "env" {
+        for_each = merge(local.plain, { WORKER_HEALTH_PORT = "3001" })
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+      dynamic "env" {
+        for_each = toset(local.all_secret_names)
+        content {
+          name        = replace(env.value, "-", "_")
+          secret_name = lower(env.value)
+        }
+      }
+      liveness_probe {
+        transport = "HTTP"
+        port      = 3001
+        path      = "/health"
+      }
+    }
+  }
+  depends_on = [azurerm_role_assignment.acr_pull, azurerm_role_assignment.kv_apps, azurerm_key_vault_secret.generated]
+}
+
+# Migrations as a one-off job before each deploy (the deploy workflow starts it and waits).
+resource "azurerm_container_app_job" "migrate" {
+  name                         = "caj-${local.name}-migrate"
+  location                     = azurerm_resource_group.main.location
+  resource_group_name          = azurerm_resource_group.main.name
+  container_app_environment_id = azurerm_container_app_environment.main.id
+  replica_timeout_in_seconds   = 900
+  replica_retry_limit          = 0
+  tags                         = local.tags
+
+  manual_trigger_config {
+    parallelism              = 1
+    replica_completion_count = 1
+  }
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.apps.id]
+  }
+  registry {
+    server   = azurerm_container_registry.main.login_server
+    identity = azurerm_user_assigned_identity.apps.id
+  }
+  dynamic "secret" {
+    for_each = toset(local.all_secret_names)
+    content {
+      name                = lower(secret.value)
+      key_vault_secret_id = "${azurerm_key_vault.main.vault_uri}secrets/${secret.value}"
+      identity            = azurerm_user_assigned_identity.apps.id
+    }
+  }
+  template {
+    container {
+      name    = "migrate"
+      image   = local.image.tools
+      cpu     = 0.5
+      memory  = "1Gi"
+      command = ["pnpm", "db:migrate"]
+      dynamic "env" {
+        for_each = local.plain
+        content {
+          name  = env.key
+          value = env.value
+        }
+      }
+      dynamic "env" {
+        for_each = toset(local.all_secret_names)
+        content {
+          name        = replace(env.value, "-", "_")
+          secret_name = lower(env.value)
+        }
+      }
+    }
+  }
+  depends_on = [azurerm_role_assignment.acr_pull, azurerm_role_assignment.kv_apps, azurerm_key_vault_secret.generated]
+}

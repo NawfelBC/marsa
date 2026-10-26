@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
 import type { Env } from '@marsa/core/env';
+import { AzureBlobStorage } from './azure';
 import { LocalStorage } from './local';
 import type { FileStorage } from './types';
 
@@ -21,10 +22,13 @@ export function localStorageRoot(path: string, from: string = process.cwd()): st
 }
 
 /** The storage configured by the environment (STORAGE_DRIVER). */
-export function createStorage(env: Pick<Env, 'STORAGE_DRIVER' | 'STORAGE_LOCAL_PATH'>): FileStorage {
+export function createStorage(
+  env: Pick<Env, 'STORAGE_DRIVER' | 'STORAGE_LOCAL_PATH' | 'AZURE_STORAGE_CONNECTION_STRING'>,
+): FileStorage {
   if (env.STORAGE_DRIVER === 'azure') {
-    // The Azure Blob driver arrives with the deployment milestone (M13).
-    throw new Error('STORAGE_DRIVER=azure is not available yet; use local');
+    if (!env.AZURE_STORAGE_CONNECTION_STRING)
+      throw new Error('STORAGE_DRIVER=azure needs AZURE_STORAGE_CONNECTION_STRING');
+    return new AzureBlobStorage(env.AZURE_STORAGE_CONNECTION_STRING);
   }
   return new LocalStorage(localStorageRoot(env.STORAGE_LOCAL_PATH));
 }

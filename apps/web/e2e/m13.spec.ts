@@ -96,9 +96,11 @@ test.describe('Demo controls (M13)', () => {
     await mode.getByRole('button', { name: 'Switch to offline' }).click();
     await expect(mode.getByRole('status')).toContainText('Offline: recorded answers');
     await expect(page.locator('header').getByText('Offline demo mode')).toBeVisible();
-    // Live needs the Gemini key, which the E2E servers do not have: the copy stays offline.
+    // Live needs the Gemini key: without it (CI) the copy stays offline and says why.
     await mode.getByRole('button', { name: 'Switch to live AI' }).click();
-    await expect(mode.getByRole('alert')).toContainText('Live needs GEMINI_API_KEY');
+    await expect(mode.getByRole('alert').or(mode.getByRole('status'))).toContainText(
+      /Live needs GEMINI_API_KEY|Live: real AI calls/,
+    );
     // Back to live through the database, so other operator pages in this run show no badge.
     const cleanup = testDb();
     try {

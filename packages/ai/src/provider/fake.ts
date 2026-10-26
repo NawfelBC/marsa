@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { fixtureKey, normalizeForFixture } from '../hash';
+import { fixtureKey, normalizeForFixture, shiftAnswerDates } from '../hash';
 import {
   LlmError,
   type EmbedRequest,
@@ -32,6 +32,8 @@ export interface Recording {
   latencyMs?: number;
   /** The input as hashed (since M13), so a replay that misses can be compared with what was recorded. */
   input?: unknown;
+  /** The demo anchor the answer was recorded on (since M13): replay moves its dates by the difference. */
+  anchor?: string;
 }
 
 export class FixtureMissingError extends Error {
@@ -232,19 +234,38 @@ export class FakeLlmProvider implements LlmProvider {
         recordedAt: (this.options.now?.() ?? new Date()).toISOString(),
         latencyMs: result.latencyMs,
         input: normalizeForFixture(meta.input, meta.anchor ?? null),
+        ...(meta.anchor ? { anchor: meta.anchor.toISOString() } : {}),
       });
       return result;
     }
 
-    const recording = await this.options.store.get(meta.promptKey, key);
+    // Recordings made before the weekday rule were stored under the older key.
+    const legacyKey = fixtureKey({
+      promptKey: meta.promptKey,
+      promptVersion: meta.promptVersion,
+      input: meta.input,
+      fileShas: fileShas(req.parts),
+      anchor: meta.anchor ?? null,
+      legacy: true,
+    });
+    const recording =
+      (await this.options.store.get(meta.promptKey, key)) ??
+      (legacyKey !== key ? await this.options.store.get(meta.promptKey, legacyKey) : null);
     if (recording) {
+      // Recorded on another anchor (a demo reset on another day): its dates move by the days between.
+      const days =
+        recording.anchor && meta.anchor
+          ? Math.round((meta.anchor.getTime() - new Date(recording.anchor).getTime()) / 86_400_000)
+          : 0;
+      const data = shiftAnswerDates(recording.response.data, days);
       if (this.options.replayPacing) {
         const wait = pacedLatency(recording.latencyMs, this.options.replayPacing);
         await new Promise((r) => setTimeout(r, wait));
       }
       return {
-        data: recording.response.data,
-        rawText: recording.response.rawText,
+        data,
+        rawText:
+          days === 0 ? recording.response.rawText : typeof data === 'string' ? data : JSON.stringify(data),
         usage: recording.usage,
         model: `fake:${recording.model}`,
         finishReason: 'STOP',

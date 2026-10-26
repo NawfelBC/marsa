@@ -1,0 +1,38 @@
+{
+  "promptKey": "brief.parse_owner_reply",
+  "promptVersion": 1,
+  "key": "1795a4adbcf1a3a029877392ac819311debe2fdc83137d088eea44677af461ed",
+  "inputPreview": "{\"briefDecisions\":[{\"index\":1,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816\"},{\"index\":2,\"title\":\"Quote ready: Air DXB → FRA · Al Majid Trading · best AED 3,120\"}],\"language\":\"en\",\"message\":\"Approve the Al Majid quote\",\"pendingConfirmation\":null}",
+  "response": {
+    "data": {
+      "intent": "approve",
+      "decisionIndex": null,
+      "question": null,
+      "confidence": 0.8,
+      "notes": "The customer said approve the Al Majid quote, but there are two Al Majid quotes in the decisions, so decisionIndex is null."
+    },
+    "rawText": "{\n  \"intent\": \"approve\",\n  \"decisionIndex\": null,\n  \"question\": null,\n  \"confidence\": 0.8,\n  \"notes\": \"The customer said approve the Al Majid quote, but there are two Al Majid quotes in the decisions, so decisionIndex is null.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 717,
+    "outputTokens": 68
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T11:47:39.308Z",
+  "latencyMs": 1685,
+  "input": {
+    "briefDecisions": [
+      {
+        "index": 1,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 5,816"
+      },
+      {
+        "index": 2,
+        "title": "Quote ready: Air DXB → FRA · Al Majid Trading · best AED 3,120"
+      }
+    ],
+    "language": "en",
+    "message": "Approve the Al Majid quote",
+    "pendingConfirmation": null
+  }
+}

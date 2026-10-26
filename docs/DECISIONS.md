@@ -611,3 +611,20 @@ Format: date · decision · reason · how to reverse.
     - `WORKER_SCHEDULES=false` (used by `demo:check`) runs no scheduled jobs.
     - Recordings store the input as hashed. `AI_FIXTURE_MISS_DIR` writes the input of any call with no recording, to compare with the nearest recording.
   - **seed:verify on another day:** data moves by whole days with the anchor (09 §1.3), so values tied to a calendar period ("this month", "week 43", "October", the weekly report, the weekday-dependent brief) differ with the day of the month. On a non-canonical anchor they are listed as date-dependent, not differences. Every other value must still match, which is tested at canonical + 30 days. The Reset result says how many values were not compared.
+- **B88 (2026-10-26, M13 security pass and deployment).**
+  - **Authorization matrix:** `apps/web/security/authz-matrix.ts` lists every server action and route handler with its guard: public (with why), app (plus the role rule the action applies), operator, add-in, kiosk or webhook.
+    - The static test fails on an unlisted action, on one that does not reach its guard, or on one that drops its role rule.
+    - `e2e/authz.spec.ts` calls every route handler as signed out, staff, manager, owner, operator and another company's owner.
+    - Server actions get no generated runtime matrix: invoking them needs their build-time ids. Their role rules are covered by the static check, by `@marsa/core/roles` tests and by each milestone's flows.
+  - **Headers:** one CSP for every page (`lib/security-headers.ts`, tested).
+    - Scripts from the app only, with `'unsafe-inline'` because Next.js inlines its bootstrap.
+    - No framing, except the add-in, which only Office hosts may frame and which may load Office.js.
+    - Forms may post to the app and to Microsoft sign-in.
+    - HSTS is always sent. Next.js fixes headers at build time, the same image serves the local demo over http, and browsers ignore HSTS there. For the same reason there is no `upgrade-insecure-requests`.
+  - **Rate limits:** a fixed window per web process (`lib/rate-limit-core.ts`) on Ask (20 a minute per user), the kiosk link (30 a minute) and the add-in API (120 a minute per user, then 429). Sign-in keeps its database lock and password reset its own limit.
+  - **Images:** one Dockerfile (`infra/docker/Dockerfile`) with `web`, `worker` and `tools` targets. It keeps the workspace layout, because the seed and the offline replay find `packages/fixtures/{recordings,committed}` from the working directory. pnpm is fetched at build time, so the images run with the network off. Slimming them with Next standalone output is a later optimisation.
+  - **`pnpm demo:local`:** docker compose with Postgres, Mailpit, the web app and the worker from those images, the AI offline. The first run makes `.demo-local.env` (secrets and the demo password made on the machine, never committed).
+  - **Terraform** (`infra/terraform`, validated):
+    - Resources: resource group, Log Analytics, ACR, Container Apps environment, web (ingress, 1–3 replicas) and worker (exactly one replica), a manual migration job, PostgreSQL 16 Flexible Server (Burstable, `VECTOR,PGCRYPTO`, Azure services only, TLS), ZRS storage with a private `files` container, Key Vault (RBAC) and one managed identity.
+    - Generated secrets are written to Key Vault. Third-party secrets are set by hand so they never reach the state. Backups are not geo-redundant, to keep data in the UAE.
+  - **Deploy workflow:** manual only. It builds and pushes the images, runs the migrations with the new image while the old revision serves, then `terraform apply` with the new tag, then a readiness check. Migrations must stay compatible with the previous release. Nothing was deployed (Needs Nawfel).

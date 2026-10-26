@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
+import { securityHeaders } from './lib/security-headers';
 
 // One .env at the repository root for the whole monorepo (B9). Variables already set in the process
 // (CI, Playwright, the container) win over the file.
@@ -30,27 +31,13 @@ const nextConfig: NextConfig = {
     MARSA_VERSION: process.env.MARSA_VERSION || '0.0.0',
     MARSA_COMMIT: process.env.MARSA_COMMIT || gitCommit(),
   },
-  // Baseline headers; the full CSP arrives with the security pass in M13. Pages are never framed, except
-  // the Outlook add-in's, which Outlook on the web shows in a frame (02 §2.15).
+  // Security headers (10-testing §6.4, lib/security-headers.ts): a CSP everywhere, HSTS, and
+  // framing refused except for the Outlook add-in, which Outlook on the web shows in a frame (02 §2.15).
   async headers() {
-    const base = [
-      { key: 'X-Content-Type-Options', value: 'nosniff' },
-      { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-      { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-    ];
+    const dev = process.env.NODE_ENV !== 'production';
     return [
-      { source: '/((?!addin/).*)', headers: [...base, { key: 'X-Frame-Options', value: 'DENY' }] },
-      {
-        source: '/addin/:path*',
-        headers: [
-          ...base,
-          {
-            key: 'Content-Security-Policy',
-            value:
-              "frame-ancestors 'self' https://outlook.office.com https://outlook.office365.com https://outlook.live.com https://*.outlook.com https://*.office.com https://*.officeapps.live.com https://outlook.cloud.microsoft https://*.cloud.microsoft",
-          },
-        ],
-      },
+      { source: '/((?!addin/).*)', headers: securityHeaders({ addin: false, dev }) },
+      { source: '/addin/:path*', headers: securityHeaders({ addin: true, dev }) },
     ];
   },
 };
