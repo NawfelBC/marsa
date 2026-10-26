@@ -431,6 +431,28 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
       </FieldGrid>
     );
   }
+  if (approval.kind === 'bill_unbilled_cost') {
+    // Code computed every number here (02 §3.10): the cost, what was billed and the markup.
+    const p = approval.payload as { description?: unknown; amountMinor?: unknown; currency?: unknown };
+    const e = approval.evidence as {
+      costTotalMinor?: unknown;
+      billedTotalMinor?: unknown;
+      markupPercent?: unknown;
+      quoteNumber?: unknown;
+    };
+    const currency = typeof p.currency === 'string' ? p.currency : 'AED';
+    const amount = (v: unknown) => (typeof v === 'number' ? formatMoney(v, currency) : '—');
+    return (
+      <FieldGrid>
+        <Field label="Charge" value={typeof p.description === 'string' ? p.description : '—'} />
+        <Field label="To bill" value={amount(p.amountMinor)} />
+        <Field label="Costs on the shipment" value={amount(e.costTotalMinor)} />
+        <Field label="Billed so far" value={amount(e.billedTotalMinor)} />
+        <Field label="Markup" value={typeof e.markupPercent === 'number' ? `${e.markupPercent}%` : '—'} />
+        <Field label="Quote" value={typeof e.quoteNumber === 'string' ? e.quoteNumber : 'None'} />
+      </FieldGrid>
+    );
+  }
   if (approval.kind === 'link_message' && detail.linkMessage) {
     return (
       <Card as="section" aria-label="The email">

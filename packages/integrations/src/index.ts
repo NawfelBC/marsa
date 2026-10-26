@@ -48,6 +48,7 @@ export {
   type PreprocessFailure,
 } from './files/preprocess';
 export { accountingLabel, createAccountingAdapter } from './accounting/factory';
+export { BillingInstructionExport, type BillingInstruction } from './accounting/export';
 export type { AccountingAdapter, BillLine, PostedBill, SupplierBill } from './accounting/types';
 export { tmsDeepLink } from './tms/deep-link';
 export { csvCells, csvDelimiter, headerRowIndex, readTables, type Table } from './files/table';

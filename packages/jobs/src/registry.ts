@@ -201,6 +201,16 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'sales_coordinator',
   },
+  // 02 §3.10: daily from 06:00 local (the hourly run acts in that hour), or one shipment on demand.
+  'margin.scan_closing': {
+    retryLimit: 3,
+    retryDelay: 120,
+    retryBackoff: true,
+    expireInSeconds: 1800,
+    cron: '20 * * * *',
+    quiet: true,
+    crewRoleKey: 'cost_controller',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

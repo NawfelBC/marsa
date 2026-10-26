@@ -11,6 +11,19 @@ import type { Tolerances } from './invoices';
 /** The extra costs a forwarder bills on when they happen (02 §3.10 step 3), as AE charge codes. */
 export const WATCHED_CODES = ['STORAGE', 'DO', 'INSPECTION', 'WAITING', 'TRANSPORT_LOCAL'] as const;
 
+/** Surcharges priced into the freight line by the pricing engine (BAF, CAF, fuel, security). */
+const FREIGHT_LINE_CODES = new Set(['FRT', 'FSC', 'SSC', 'BAF', 'CAF', 'PSS', 'LSS', 'EBS']);
+
+/**
+ * A quote line's code as a charge code (02 §3.10 step 3): the engine's freight and surcharge lines are
+ * FREIGHT; local charges already carry the tenant's charge codes.
+ */
+export function quoteLineCode(code: string, chargeCodes: string[]): string | null {
+  const upper = code.toUpperCase();
+  if (FREIGHT_LINE_CODES.has(upper)) return 'FREIGHT';
+  return chargeCodes.includes(upper) ? upper : null;
+}
+
 /** Government fees paid for the customer are billed at cost: no margin expected (02 §3.10 edge case). */
 export const DISBURSEMENT_CODES = ['CUSTOMS_DECL_FEE'] as const;
 

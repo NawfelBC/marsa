@@ -749,6 +749,23 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
         ),
       );
   }
+  // An unbilled cost billed on (02 §3.10 step 4): its finding on the shipment is resolved.
+  if (a.kind === 'bill_unbilled_cost' && id(p.shipmentId) && id(p.chargeCode)) {
+    await unwrap(tx)
+      .update(checks)
+      .set({ status: 'resolved', resolution: 'requested_amendment', resolvedAt: now, approvalId: a.id })
+      .where(
+        tenantWhere(
+          tx,
+          checks.tenantId,
+          eq(checks.kind, 'unbilled_cost'),
+          eq(checks.subjectType, 'shipment'),
+          eq(checks.subjectId, id(p.shipmentId)!),
+          eq(checks.field, id(p.chargeCode)!),
+          eq(checks.status, 'open'),
+        ),
+      );
+  }
   if (a.kind === 'send_followup' && id(p.quoteId)) {
     await unwrap(tx)
       .update(quotes)

@@ -13,7 +13,7 @@ import {
   type JourneyStep,
   type RequirementLine,
 } from '@marsa/core/shipments';
-import { documentsRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
+import { costControlRepo, documentsRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import { tmsDeepLink } from '@marsa/integrations';
 import {
   Breadcrumbs,
@@ -40,6 +40,7 @@ import { approvalHref } from '../../_components/approvals';
 import { shellData } from '../../_shell/data';
 import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
+import { CheckMoneyButton } from './money-check';
 
 export const metadata: Metadata = { title: 'Shipment' };
 
@@ -136,9 +137,10 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
   const tz = tenant.timezone;
   const detail = await shipmentViewsRepo.detail(scope, ref, { now, timeZone: tz });
   if (!detail) notFound();
-  const [connections, checkRows] = await Promise.all([
+  const [connections, checkRows, moneyReview] = await Promise.all([
     tenantsRepo.listConnections(scope),
     documentsRepo.crossCheckRows(scope, detail.shipment.id),
+    costControlRepo.shipmentMoney(scope, detail.shipment.id),
   ]);
 
   const {
@@ -162,10 +164,25 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
       ? displayOrganizationName(chase.evidence.recipientOrganization)
       : null;
   const tms = connections.find((c) => c.kind === 'tms_mock' || c.kind === 'tms_export');
-  const showMoney =
-    financials !== null &&
-    (rules.display.showFinancialsToOperations ||
-      !(user.role === 'staff' && user.department === 'operations'));
+  const seesMoney =
+    rules.display.showFinancialsToOperations || !(user.role === 'staff' && user.department === 'operations');
+  const showMoney = seesMoney && financials !== null;
+  // The Cost Controller can be asked to look once the shipment is delivered (02 §3.10 trigger).
+  const canCheckMoney = seesMoney && (shipment.stage === 'delivered' || shipment.stage === 'closed');
+  // Each open finding, with the approval that bills it when there is one.
+  const moneyFindings = seesMoney
+    ? moneyReview.findings.map((f) => {
+        const details = (f.details ?? {}) as Record<string, unknown>;
+        const billing = pendingApprovals.find(
+          (a) => a.kind === 'bill_unbilled_cost' && a.payload.chargeCode === details.chargeCode,
+        );
+        const text =
+          f.kind === 'unbilled_cost' && typeof details.amountMinor === 'number'
+            ? `${String(details.description ?? 'A cost')}: ${formatMoney(details.amountMinor, String(details.currency ?? tenant.currency))} never billed`
+            : f.message;
+        return { id: f.id, text, href: billing ? approvalHref(billing) : null };
+      })
+    : [];
   const required = row.documents.required;
   // The Documentation Officer's cross-check of these documents (02 §2.7), when there is one.
   const compared = checkRows.filter((c) => c.field !== 'shipment_reference');
@@ -326,6 +343,35 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     ['Origin partner', parties.partner],
   ].filter((p): p is [string, string] => Boolean(p[1]));
 
+  const findingsList =
+    moneyFindings.length > 0 ? (
+      <ul
+        aria-label="Money findings"
+        style={{ margin: 0, paddingLeft: 0, listStyle: 'none', display: 'grid', gap: 6 }}
+      >
+        {moneyFindings.map((f) => (
+          <li key={f.id} className="m-cluster" style={{ gap: 8, fontSize: 13.5, alignItems: 'flex-start' }}>
+            <CircleAlert
+              size={15}
+              aria-hidden
+              style={{ color: 'var(--warn)', flexShrink: 0, marginTop: 2 }}
+            />
+            <span>
+              {f.text}
+              {f.href ? (
+                <>
+                  {' · '}
+                  <a href={f.href} style={{ textDecoration: 'underline' }}>
+                    Review billing
+                  </a>
+                </>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    ) : null;
+
   const moneyCard = showMoney ? (
     <Card as="section" aria-label="Money" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <h2 className="m-h2">Money on this shipment</h2>
@@ -348,6 +394,16 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           </span>
         }
       />
+      {findingsList}
+      {canCheckMoney ? <CheckMoneyButton shipmentRef={shipment.ref} /> : null}
+    </Card>
+  ) : canCheckMoney ? (
+    <Card as="section" aria-label="Money" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <h2 className="m-h2">Money on this shipment</h2>
+      <p className="m-meta" style={{ margin: 0 }}>
+        The Cost Controller has not checked this shipment yet.
+      </p>
+      <CheckMoneyButton shipmentRef={shipment.ref} />
     </Card>
   ) : null;
 
@@ -621,6 +677,8 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
                 </span>
               }
             />
+            {findingsList}
+            {canCheckMoney ? <CheckMoneyButton shipmentRef={shipment.ref} /> : null}
           </MobileCard>
         </MobileSection>
       ) : null}

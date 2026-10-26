@@ -324,6 +324,106 @@ describe('approval.execute', () => {
     expect(a?.executionError).toMatch(/asked not to be messaged/);
   });
 
+  it('an approved unbilled cost is written to the customer billing export once, and its finding resolved', async () => {
+    const t = await tenant({ isDemo: true });
+    const [org] = await rawDb(db)
+      .insert(schema.organizations)
+      .values({ tenantId: t.id, name: 'Al Noor Trading LLC', nameNormalized: 'al noor', kind: 'customer' })
+      .returning({ id: schema.organizations.id });
+    const [ship] = await rawDb(db)
+      .insert(schema.shipments)
+      .values({
+        tenantId: t.id,
+        ref: 'EXE-10305',
+        mode: 'road',
+        direction: 'import',
+        stage: 'delivered',
+        customerId: org!.id,
+      })
+      .returning({ id: schema.shipments.id });
+    const [inv] = await rawDb(db)
+      .insert(schema.supplierInvoices)
+      .values({
+        tenantId: t.id,
+        shipmentId: ship!.id,
+        invoiceNumber: 'INV-20931',
+        invoiceNumberNormalized: 'INV20931',
+        currency: 'AED',
+        lines: [],
+        status: 'flagged',
+        receivedAt: clock.now(),
+      })
+      .returning({ id: schema.supplierInvoices.id });
+    const [customerInvoice] = await rawDb(db)
+      .insert(schema.customerInvoices)
+      .values({
+        tenantId: t.id,
+        number: 'KCS-INV-26453',
+        customerId: org!.id,
+        shipmentId: ship!.id,
+        issueDate: '2026-10-21',
+        dueDate: '2026-12-05',
+        currency: 'AED',
+        totalMinor: 295_000,
+        balanceMinor: 295_000,
+      })
+      .returning({ id: schema.customerInvoices.id });
+    await rawDb(db).insert(schema.checks).values({
+      tenantId: t.id,
+      kind: 'unbilled_cost',
+      subjectType: 'shipment',
+      subjectId: ship!.id,
+      field: 'WAITING',
+      result: 'warn',
+      severity: 'warn',
+      message: 'Waiting time at port is a cost on this shipment and was never billed',
+    });
+    const { id } = await approvalsRepo.createApproval(
+      t.scope,
+      {
+        crewRoleKey: 'cost_controller',
+        kind: 'bill_unbilled_cost',
+        title: 'Bill AED 600 of waiting time at port to Al Noor Trading',
+        payload: {
+          shipmentId: ship!.id,
+          customerId: org!.id,
+          customerInvoiceId: customerInvoice!.id,
+          chargeCode: 'WAITING',
+          description: 'Waiting time at port',
+          amountMinor: 60_000,
+          currency: 'AED',
+          costIds: [inv!.id],
+        },
+        amountMinor: 60_000,
+        currency: 'AED',
+        idempotencyKey: `bill_unbilled_cost:${ship!.id}:WAITING`,
+      },
+      { rules: DEFAULT_RULES, now: clock.now() },
+    );
+    const decided = await approvalsRepo.approveApproval(t.scope, {
+      id,
+      user: t.owner,
+      rules: DEFAULT_RULES,
+      now: clock.now(),
+      timeZone: 'Asia/Dubai',
+    });
+    expect(decided.ok).toBe(true);
+    await execute(job(t, id));
+    await rawDb(db).update(schema.approvals).set({ status: 'approved' }).where(eq(schema.approvals.id, id));
+    await execute(job(t, id, 1));
+    const key = `exports/${t.id}/customer-billing-${clock.now().toISOString().slice(0, 7)}.csv`;
+    const text = new TextDecoder().decode((await storage.get(key))!.bytes);
+    const rows = text.trim().split('\n');
+    expect(rows).toHaveLength(2);
+    expect(rows[1]).toContain('EXE-10305');
+    expect(rows[1]).toContain('KCS-INV-26453');
+    expect(rows[1]).toContain('WAITING');
+    expect(rows[1]).toContain('600.00');
+    const [check] = await rawDb(db).select().from(schema.checks).where(eq(schema.checks.subjectId, ship!.id));
+    expect(check).toMatchObject({ status: 'resolved', approvalId: id });
+    expect((await approvalsRepo.getApproval(t.scope, id))?.status).toBe('executed');
+  });
+
   it('a crash after sending never sends twice when the approval is retried', async () => {
     const t = await tenant({ isDemo: true, demoEmail: true });
     const id = await approved(t);

@@ -212,7 +212,11 @@ export async function expectedCost(
 }
 
 /** Cached line → charge code mappings of a supplier (02 §3.4: the AI maps only what is new). */
-export async function cachedChargeCodes(scope: TenantDb, organizationId: string | null) {
+export async function cachedChargeCodes(
+  scope: TenantDb,
+  organizationId: string | null,
+  sourceKind: 'supplier_invoice' | 'customer_invoice' = 'supplier_invoice',
+) {
   return unwrap(scope)
     .select({ normalizedDescription: chargeCodes.normalizedDescription, chargeCode: chargeCodes.chargeCode })
     .from(chargeCodes)
@@ -220,7 +224,7 @@ export async function cachedChargeCodes(scope: TenantDb, organizationId: string 
       tenantWhere(
         scope,
         chargeCodes.tenantId,
-        eq(chargeCodes.sourceKind, 'supplier_invoice'),
+        eq(chargeCodes.sourceKind, sourceKind),
         organizationId
           ? eq(chargeCodes.organizationId, organizationId)
           : sql`${chargeCodes.organizationId} is null`,
@@ -233,6 +237,7 @@ export async function saveChargeCodes(
   scope: TenantDb,
   input: {
     organizationId: string | null;
+    sourceKind?: 'supplier_invoice' | 'customer_invoice';
     mappings: Array<{
       normalizedDescription: string;
       chargeCode: string;
@@ -247,7 +252,7 @@ export async function saveChargeCodes(
     .values(
       input.mappings.map((m) => ({
         tenantId: scope.tenantId,
-        sourceKind: 'supplier_invoice' as const,
+        sourceKind: input.sourceKind ?? ('supplier_invoice' as const),
         organizationId: input.organizationId,
         ...m,
       })),

@@ -361,7 +361,7 @@ export function customerInvoices(rng: Rng): SeedCustomerInvoice[] {
   const pastDue = drafts.filter((d) => d.pastDue && !quiet.has(d.customer));
   const unpaid = new Set(rng.shuffle(pastDue).slice(0, 43));
   const disputed = new Set([...unpaid].slice(0, 3));
-  return drafts.map((d, i) => {
+  const generated: SeedCustomerInvoice[] = drafts.map((d, i) => {
     const status: SeedCustomerInvoice['status'] = disputed.has(d)
       ? 'disputed'
       : unpaid.has(d)
@@ -388,6 +388,24 @@ export function customerInvoices(rng: Rng): SeedCustomerInvoice[] {
       status,
     };
   });
+  // KCS-10305 (02 §3.10 acceptance): Al Noor billed for the haulage and the gate pass as quoted
+  // (Q-1101); the AED 600 of port waiting time on Gulf Line's INV-20931 was never billed.
+  generated.push({
+    number: 'KCS-INV-26453',
+    customer: 'al_noor',
+    shipment: 'KCS-10305',
+    issued: when(-6, '10:00'),
+    dueDays: 45,
+    currency: 'AED',
+    totalMinor: 295_000,
+    balanceMinor: 295_000,
+    status: 'open',
+    lines: [
+      { description: 'Haulage Jebel Ali → Al Quoz', chargeCode: 'TRANSPORT_LOCAL', amountMinor: 276_000 },
+      { description: 'Port gate pass', chargeCode: 'PORT_FEES', amountMinor: 19_000 },
+    ],
+  });
+  return generated;
 }
 
 // ---------------------------------------------------------------------------------------------------
