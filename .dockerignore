@@ -16,3 +16,9 @@ coverage
 logs
 docs/screenshots
 design
+# Machine-made secrets and Terraform state or variables never enter an image.
+.demo-local.env
+**/*.tfvars
+**/*.tfstate*
+**/.terraform
+infra/terraform/backend.*.hcl

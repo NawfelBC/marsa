@@ -93,3 +93,13 @@ export function shiftTextDates(text: string, days: number, near: Date): string {
     return `${weekdayOut}${moved.getUTCDate()} ${monthOut}${year ? ` ${moved.getUTCFullYear()}` : ''}`;
   });
 }
+
+const NUMERIC_DATE = /\b\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b/;
+
+/** The text names a calendar date itself ("30 November 2026", "27/10/2026"), not a relative day. */
+export function hasExplicitDate(text: string): boolean {
+  TEXT_DATE.lastIndex = 0;
+  const found = TEXT_DATE.test(text) || NUMERIC_DATE.test(text);
+  TEXT_DATE.lastIndex = 0;
+  return found;
+}

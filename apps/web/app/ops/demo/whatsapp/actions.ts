@@ -1,6 +1,6 @@
 'use server';
 
-import { asOperator, forTenant, opsRepo, systemContext } from '@marsa/db';
+import { asOperator, demoAdminRepo, forTenant, opsRepo, systemContext } from '@marsa/db';
 import { currentTraceId, runWithContext } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -54,6 +54,7 @@ export const simulateInboundAction = tracedAction(
 export interface KioskState {
   error: string | null;
   link?: string;
+  revoked?: boolean;
 }
 
 /** A kiosk link for the phone handed to the owner (09 §3.8): one demo tenant, valid for 12 hours, audited. */
@@ -90,5 +91,15 @@ export const sendBriefNowAction = tracedAction(
     });
     revalidatePath('/ops/demo/whatsapp');
     return { error: null, done: 'The Chief of Staff is writing the brief.' };
+  },
+);
+
+/** "Revoke kiosk links" (09 §3.8): the phone handed over loses access; make a new link for the next demo. */
+export const revokeKioskLinksAction = tracedAction(
+  async (_prev: KioskState, formData: FormData): Promise<KioskState> => {
+    const ctx = await demoTenant(formData.get('tenantId'));
+    if (!ctx || !(await demoAdminRepo.revokeKioskLinks(ctx.op, ctx.tenant.id)))
+      return { error: 'Kiosk links are for demo tenants only.' };
+    return { error: null, revoked: true };
   },
 );

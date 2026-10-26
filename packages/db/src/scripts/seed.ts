@@ -38,7 +38,13 @@ if (!env.DEMO_PASSWORD) {
 const handle = createDb(env.DATABASE_URL, { max: 2, applicationName: 'marsa-seed' });
 const started = Date.now();
 try {
-  const result = await seedDemo(handle.db, { anchor, password: env.DEMO_PASSWORD, seed: env.DEMO_SEED });
+  const result = await seedDemo(handle.db, {
+    anchor,
+    password: env.DEMO_PASSWORD,
+    seed: env.DEMO_SEED,
+    // A deployed demo's operator keeps their own password: DEMO_PASSWORD is the demo users'.
+    keepOperatorPassword: env.APP_ENV === 'demo',
+  });
   log.info(
     {
       event: 'db.seed.completed',

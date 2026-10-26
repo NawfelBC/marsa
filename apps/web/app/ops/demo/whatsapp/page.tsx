@@ -9,7 +9,7 @@ import { pickDemoTenant } from '../../_lib/demo';
 import { SimulatorView } from './_components/phone';
 import { loadSimulator, type Contact } from './_lib/load';
 import { simulateInboundAction } from './actions';
-import { KioskLink, SendBriefNow } from './forms';
+import { KioskLink, RevokeKioskLinks, SendBriefNow } from './forms';
 
 export const metadata: Metadata = { title: 'WhatsApp simulator' };
 
@@ -45,6 +45,7 @@ export default async function WhatsAppSimulatorPage({ searchParams }: { searchPa
         actions={
           <>
             <KioskLink tenantId={listed.id} />
+            <RevokeKioskLinks tenantId={listed.id} />
             <SendBriefNow tenantId={listed.id} />
           </>
         }

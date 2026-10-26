@@ -7,6 +7,10 @@ import { jetbrainsMono, manrope } from './fonts';
 import { ServiceWorker } from './_components/service-worker';
 import { Providers } from './providers';
 
+// Every page is rendered per request: the content security policy's nonce (proxy.ts) changes each time,
+// and a prerendered page could not carry it.
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: { default: 'Marsa', template: '%s · Marsa' },
   description:

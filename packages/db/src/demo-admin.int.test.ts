@@ -5,7 +5,17 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
 import { crewSystemRepo, demoAdminRepo, opsRepo, tenantsRepo } from './repos';
 import { asOperator, asSystem, unwrap } from './scope';
-import { auditLog, briefs, connections, jobEvents, messages, quotes, tenants } from './schema';
+import {
+  auditLog,
+  briefs,
+  connections,
+  jobEvents,
+  messages,
+  quotes,
+  tenantCrew,
+  tenants,
+  users,
+} from './schema';
 
 // "Make it today" (09 §3.2): the demo tenant's timestamps move by the exact gap and its dates by whole
 // days, its audit trail too, the demo clock returns to real time, and nothing else can be moved.
@@ -241,9 +251,21 @@ describe('demo controls in the audit trail (09 §3.4)', () => {
     expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(false);
     expect(await demoAdminRepo.setCrewPaused(op, t.id, true)).toBe(true);
     expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(true);
+    // The scheduled scans skip it too (they fan out over tenants without a tenant in the job).
+    await unwrap(db)
+      .insert(tenantCrew)
+      .values({ tenantId: t.id, roleKey: 'chief_of_staff', enabled: true, mode: 'normal' })
+      .onConflictDoNothing();
+    expect((await crewSystemRepo.crewTenants(system, 'chief_of_staff')).map((x) => x.tenantId)).not.toContain(
+      t.id,
+    );
+    expect((await crewSystemRepo.activeTenants(system)).map((x) => x.tenantId)).not.toContain(t.id);
     expect((await demoAdminRepo.demoControlState(op, t.id)).paused).toBe(true);
     expect(await demoAdminRepo.setCrewPaused(op, t.id, false)).toBe(true);
     expect(await crewSystemRepo.demoCrewPaused(system, t.id)).toBe(false);
+    expect((await crewSystemRepo.crewTenants(system, 'chief_of_staff')).map((x) => x.tenantId)).toContain(
+      t.id,
+    );
     // A real company is never paused from the demo controls.
     expect(await demoAdminRepo.setCrewPaused(op, real.id, true)).toBe(false);
     expect(await crewSystemRepo.demoCrewPaused(system, real.id)).toBe(false);
@@ -266,5 +288,28 @@ describe('demo controls in the audit trail (09 §3.4)', () => {
     );
     expect(await demoAdminRepo.advanceDemoClock(op, { tenantId: real.id, hours: 2, realNow })).toBeNull();
     expect(await demoAdminRepo.advanceDemoClock(op, { tenantId: t.id, hours: 0, realNow })).toBeNull();
+  });
+});
+
+describe('kiosk links (09 §3.8)', () => {
+  it('hold while the operator is active and until revoked', async () => {
+    const t = await createTestTenant(db, { name: 'Kiosk Demo', isDemo: true });
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' });
+    const system = asSystem(db);
+    const issuedAt = new Date(Date.now() - 1000);
+    const link = { tenantId: t.id, operatorId: operator.id, issuedAt };
+    expect(await demoAdminRepo.kioskLinkValid(system, link)).toBe(true);
+    expect(await demoAdminRepo.revokeKioskLinks(op, t.id)).toBe(true);
+    expect(await demoAdminRepo.kioskLinkValid(system, link)).toBe(false);
+    // A link made after the revocation works.
+    expect(
+      await demoAdminRepo.kioskLinkValid(system, { ...link, issuedAt: new Date(Date.now() + 1000) }),
+    ).toBe(true);
+    // An operator no longer active ends their links.
+    await unwrap(db).update(users).set({ isActive: false }).where(eq(users.id, operator.id));
+    expect(
+      await demoAdminRepo.kioskLinkValid(system, { ...link, issuedAt: new Date(Date.now() + 1000) }),
+    ).toBe(false);
   });
 });

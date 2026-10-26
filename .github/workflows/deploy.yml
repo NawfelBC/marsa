@@ -18,6 +18,7 @@ on:
 permissions:
   id-token: write
   contents: read
+  actions: read
 
 concurrency:
   group: deploy-${{ inputs.environment }}
@@ -25,13 +26,28 @@ concurrency:
 
 jobs:
   deploy:
+    # Only main, and only a commit CI passed (protect the environments with required reviewers too).
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     timeout-minutes: 45
     env:
       TAG: ${{ github.sha }}
+      # Terraform signs in to Azure with the workflow's OIDC token in every step.
+      ARM_USE_OIDC: 'true'
+      ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
     steps:
       - uses: actions/checkout@v7
+
+      - name: CI passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh run list --workflow CI --commit "$TAG" --json conclusion --jq '.[0].conclusion')
+          echo "CI: ${conclusion:-none}"
+          [ "$conclusion" = "success" ]
 
       - uses: azure/login@v2
         with:
@@ -46,13 +62,12 @@ jobs:
       - name: Terraform init
         working-directory: infra/terraform
         env:
-          ARM_USE_OIDC: 'true'
-          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          # Through the environment, never pasted into the script (a $ or ` in a value stays literal).
+          TF_BACKEND_HCL: ${{ secrets.TF_BACKEND_HCL }}
+          TF_VARS: ${{ secrets.TF_VARS }}
         run: |
-          printf '%s' "${{ secrets.TF_BACKEND_HCL }}" > backend.hcl
-          printf '%s' "${{ secrets.TF_VARS }}" > env.tfvars
+          printf '%s' "$TF_BACKEND_HCL" > backend.hcl
+          printf '%s' "$TF_VARS" > env.tfvars
           terraform init -input=false -backend-config=backend.hcl
 
       - name: Registry
@@ -90,12 +105,10 @@ jobs:
 
       - name: Terraform apply (new image tag)
         working-directory: infra/terraform
-        env:
-          ARM_USE_OIDC: 'true'
-          ARM_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-          ARM_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-          ARM_SUBSCRIPTION_ID: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-        run: terraform apply -input=false -auto-approve -var-file=env.tfvars -var "image_tag=$TAG"
+        run: |
+          terraform plan -input=false -var-file=env.tfvars -var "image_tag=$TAG" -out=deploy.tfplan
+          terraform show -no-color deploy.tfplan | tail -40
+          terraform apply -input=false deploy.tfplan
 
       - name: Smoke check
         working-directory: infra/terraform

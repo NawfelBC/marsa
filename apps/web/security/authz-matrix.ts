@@ -121,6 +121,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/demo/scenario-actions.ts#runScenarioAction': operator,
   'app/ops/demo/whatsapp/actions.ts#simulateInboundAction': operator,
   'app/ops/demo/whatsapp/actions.ts#createKioskLinkAction': operator,
+  'app/ops/demo/whatsapp/actions.ts#revokeKioskLinksAction': operator,
   'app/ops/demo/whatsapp/actions.ts#sendBriefNowAction': operator,
   'app/ops/errors/actions.ts#setErrorGroupAction': operator,
   'app/ops/jobs/actions.ts#retryJobsAction': operator,

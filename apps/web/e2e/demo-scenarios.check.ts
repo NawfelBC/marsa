@@ -3,7 +3,7 @@ import { DEMO_SCENARIOS, DEMO_TENANT } from '@marsa/fixtures';
 import { eq, sql } from 'drizzle-orm';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DEMO, signedIn } from './helpers';
-import { RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
+import { CANONICAL, RECORD, SCENARIOS_DATABASE_URL } from './scenarios-env';
 
 // Every demo scenario (09 §3.3) run from /ops/demo as the presenter would: the input enters through the
 // demo mailbox or the WhatsApp simulator, the worker runs the crew, and the row turns Done. Offline this
@@ -32,7 +32,8 @@ test.describe.configure({ mode: 'serial' });
 test('readiness: canonical values and demo-only adapters', async () => {
   const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
   try {
-    expect((await verifyDemoSeed(handle)).differences).toEqual([]);
+    // 09's values are the canonical anchor's; a shifted or later-in-the-day seed checks the adapters only.
+    if (CANONICAL) expect((await verifyDemoSeed(handle)).differences).toEqual([]);
     const d = handle.db;
     const [tenant] = await d
       .select({ id: schema.tenants.id, isDemo: schema.tenants.isDemo })
@@ -60,10 +61,30 @@ test('every scenario runs to Done from the demo controls', async ({ page }) => {
   for (const s of DEMO_SCENARIOS.filter((d) => !d.full && !d.open)) {
     await test.step(`${s.number}. ${s.title}`, () => run(page, s.key));
   }
+  // 10 §6.1: quote request → approval in under 15 s offline (the row's elapsed time).
+  if (!RECORD) {
+    const chip = await row(page, 'quote_request').getByText(/^Done/).textContent();
+    const seconds = Number(/(\d+) s$/.exec(chip ?? '')?.[1] ?? 999);
+    expect(seconds, `scenario 1 took ${chip}`).toBeLessThan(15);
+  }
   await page.getByRole('button', { name: 'Show Full package' }).click();
   await expect(page.getByRole('button', { name: 'Back to Growth' })).toBeVisible({ timeout: WAIT });
   for (const s of DEMO_SCENARIOS.filter((d) => d.full && !d.open)) {
     await test.step(`${s.number}. ${s.title}`, () => run(page, s.key));
+  }
+});
+
+// 09 §5 #2: offline, nothing went out to an AI provider: every call was answered from a recording.
+test('offline, every AI call was answered from the recordings', async () => {
+  test.skip(RECORD, 'recording calls the live provider');
+  const handle = createDb(SCENARIOS_DATABASE_URL, { max: 1 });
+  try {
+    const rows = await handle.db.execute<{ provider: string; n: number }>(
+      sql`select provider, count(*)::int as n from ai_calls where created_at > now() - interval '2 hours' group by provider`,
+    );
+    expect(rows.rows.filter((r) => r.provider !== 'fake')).toEqual([]);
+  } finally {
+    await handle.close();
   }
 });
 

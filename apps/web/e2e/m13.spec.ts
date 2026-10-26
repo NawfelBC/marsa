@@ -143,7 +143,7 @@ test.describe('Demo controls (M13)', () => {
     browser,
   }) => {
     await signedIn(page, DEMO.operator, '/ops/demo/whatsapp');
-    await page.getByRole('button', { name: 'Kiosk link' }).click();
+    await page.getByRole('button', { name: 'Kiosk link', exact: true }).click();
     const link = page.getByRole('link', { name: 'Kiosk link (12 h)' });
     await expect(link).toBeVisible();
     const href = new URL((await link.getAttribute('href'))!);
@@ -154,6 +154,11 @@ test.describe('Demo controls (M13)', () => {
       await expect(phone.getByRole('navigation', { name: 'Conversations' })).toBeVisible();
       await expect(phone.getByRole('log', { name: 'Messages' })).toBeVisible();
       await phone.goto(`${href.pathname}?k=${encodeURIComponent('forged.token')}`);
+      await expect(phone.getByText('This link has expired')).toBeVisible();
+      // Revoked: the handed-over phone loses access.
+      await page.getByRole('button', { name: 'Revoke kiosk links' }).click();
+      await expect(page.getByText('Kiosk links revoked.')).toBeVisible();
+      await phone.goto(`${href.pathname}${href.search}`);
       await expect(phone.getByText('This link has expired')).toBeVisible();
     } finally {
       await guest.close();

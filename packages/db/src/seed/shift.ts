@@ -13,6 +13,16 @@ export interface ShiftResult {
 }
 
 /** Calendar dates kept inside JSON that screens show (a quote's ready date). */
+/** Tables whose times are real, not part of the demo's story. */
+const SKIP_TABLES = new Set([
+  'user_tokens',
+  'login_attempts',
+  'worker_heartbeats',
+  'job_events',
+  'error_events',
+  'request_logs',
+]);
+
 const JSON_DATES: Array<{ table: string; column: string; key: string }> = [
   { table: 'quotes', column: 'cargo', key: 'readyDate' },
 ];
@@ -58,12 +68,14 @@ export async function shiftDemoTenant(
     const days = Math.round(input.deltaDays);
     let count = 0;
     for (const [table, cols] of byTable) {
+      // Sign-in links keep their real expiry: moving them would extend a reset or invite link by days.
+      if (SKIP_TABLES.has(table)) continue;
       if (table === 'audit_log') {
         // The audit trail may move only here, only for a demo tenant, only its created_at (0020).
         await tx.execute(sql`set local marsa.allow_audit_shift = 'on'`);
         await tx.execute(
-          // The anchor rows keep their time: the newest of them must stay the one that sets the demo clock.
-          sql`update audit_log set created_at = created_at + ${interval} where tenant_id = ${input.tenantId} and action not in ('demo.seeded', 'demo.shifted')`,
+          // The clock rows keep their time: the new anchor row, stamped now, must stay the newest of them.
+          sql`update audit_log set created_at = created_at + ${interval} where tenant_id = ${input.tenantId} and action not in ('demo.seeded', 'demo.shifted', 'demo.advanced')`,
         );
         await tx.execute(sql`set local marsa.allow_audit_shift = 'off'`);
         count += 1;

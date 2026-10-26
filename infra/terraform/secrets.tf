@@ -30,8 +30,12 @@ resource "random_password" "auth_secret" {
   special = false
 }
 
+# Replacing this key would make every stored connection credential unreadable: never destroyed.
 resource "random_bytes" "encryption_key" {
   length = 32
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 locals {
@@ -40,10 +44,17 @@ locals {
     "AUTH-SECRET"                     = random_password.auth_secret.result
     "ENCRYPTION-KEY"                  = random_bytes.encryption_key.base64
     "DATABASE-URL"                    = local.database_url
+    "ADMIN-DATABASE-URL"              = local.admin_database_url
+    "APP-DB-PASSWORD"                 = random_password.app_db.result
     "AZURE-STORAGE-CONNECTION-STRING" = azurerm_storage_account.files.primary_connection_string
   }
-  # Key Vault names use hyphens; the apps read the env names with underscores.
-  all_secret_names = concat(keys(local.generated_secrets), [for n in var.secret_names : replace(n, "_", "-")])
+  # Key Vault names use hyphens; the apps read the env names with underscores. The administrator's
+  # URL and the app role's password go to the migration job only.
+  job_only_secrets = ["ADMIN-DATABASE-URL", "APP-DB-PASSWORD"]
+  all_secret_names = concat(
+    [for k in keys(local.generated_secrets) : k if !contains(local.job_only_secrets, k)],
+    [for n in var.secret_names : replace(n, "_", "-")],
+  )
 }
 
 resource "azurerm_key_vault_secret" "generated" {
