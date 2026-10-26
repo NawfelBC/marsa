@@ -202,16 +202,18 @@ export const ACTIVITY_PAGE_SIZE = 100;
 
 /** One page of a shipment's timeline, newest first, with how many events it has in all. */
 export async function activityPage(scope: TenantDb, shipmentId: string, page: number) {
-  const where = tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.shipmentId, shipmentId));
   const [events, [total]] = await Promise.all([
     unwrap(scope)
       .select()
       .from(shipmentEvents)
-      .where(where)
+      .where(tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.shipmentId, shipmentId)))
       .orderBy(desc(shipmentEvents.occurredAt), desc(shipmentEvents.id))
       .limit(ACTIVITY_PAGE_SIZE)
       .offset(Math.max(0, page - 1) * ACTIVITY_PAGE_SIZE),
-    unwrap(scope).select({ n: count() }).from(shipmentEvents).where(where),
+    unwrap(scope)
+      .select({ n: count() })
+      .from(shipmentEvents)
+      .where(tenantWhere(scope, shipmentEvents.tenantId, eq(shipmentEvents.shipmentId, shipmentId))),
   ]);
   return { events, total: total?.n ?? 0 };
 }
