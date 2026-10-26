@@ -2149,6 +2149,156 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  crewStatsRepo: {
+    actionCount: async () => {
+      await unwrap(db).insert(auditLog).values({
+        tenantId: a.id,
+        actorType: 'crew',
+        action: 'tenancy.crew_stat',
+        summary: 'A only',
+        traceId: newTraceId(),
+      });
+      expect(await repos.crewStatsRepo.actionCount(b.scope, 'tenancy.crew_stat', new Date(0))).toBe(0);
+      expect(
+        await repos.crewStatsRepo.actionCount(a.scope, 'tenancy.crew_stat', new Date(0)),
+      ).toBeGreaterThan(0);
+    },
+    linking: async () => {
+      const window = { today: new Date(0), weekAgo: new Date(0) };
+      const before = await repos.crewStatsRepo.linking(b.scope, window);
+      const [conn] = await unwrap(db)
+        .insert(connections)
+        .values({ tenantId: a.id, kind: 'demo_email', status: 'connected', displayName: 'A links' })
+        .returning({ id: connections.id });
+      await unwrap(db).insert(messages).values({
+        tenantId: a.id,
+        connectionId: conn!.id,
+        channel: 'email',
+        direction: 'inbound',
+        externalId: newTraceId(),
+        shipmentId: aShipmentId,
+        linkMethod: 'manual',
+        receivedAt: new Date(),
+      });
+      expect(await repos.crewStatsRepo.linking(b.scope, window)).toEqual(before);
+    },
+    documentsRecovered: async () => {
+      const before = await repos.crewStatsRepo.documentsRecovered(b.scope, new Date(0));
+      const [document] = await unwrap(db)
+        .insert(documents)
+        .values({ tenantId: a.id, fileId: aFileId, shipmentId: aShipmentId, docType: 'packing_list' })
+        .returning({ id: documents.id });
+      await unwrap(db).insert(documentRequirements).values({
+        tenantId: a.id,
+        shipmentId: aShipmentId,
+        docType: 'packing_list',
+        label: 'Packing list',
+        requiredForStage: 'customs',
+        status: 'received',
+        documentId: document!.id,
+        chaseCount: 1,
+      });
+      expect(await repos.crewStatsRepo.documentsRecovered(b.scope, new Date(0))).toBe(before);
+    },
+    partnerRequests: async () => {
+      const before = await repos.crewStatsRepo.partnerRequests(b.scope, new Date(0));
+      const [request] = await unwrap(db)
+        .insert(rateRequests)
+        .values({ tenantId: a.id, ref: `RR-T${crypto.randomUUID().slice(0, 6)}`, lane: {}, status: 'sent' })
+        .returning({ id: rateRequests.id });
+      await unwrap(db)
+        .insert(rateRequestRecipients)
+        .values({ tenantId: a.id, rateRequestId: request!.id, partnerId: aOrgId });
+      expect(await repos.crewStatsRepo.partnerRequests(b.scope, new Date(0))).toEqual(before);
+    },
+    wonAfterFollowup: async () => {
+      const before = await repos.crewStatsRepo.wonAfterFollowup(b.scope, new Date(0));
+      await unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: a.id,
+          number: `QW-${crypto.randomUUID().slice(0, 6)}`,
+          status: 'won',
+          followupCount: 1,
+          outcomeAt: new Date(),
+        });
+      expect(await repos.crewStatsRepo.wonAfterFollowup(b.scope, new Date(0))).toBe(before);
+    },
+    moneyFound: async () => {
+      const before = await repos.crewStatsRepo.moneyFound(b.scope, new Date(0));
+      await unwrap(db)
+        .insert(checks)
+        .values({
+          tenantId: a.id,
+          kind: 'unbilled_cost',
+          subjectType: 'shipment',
+          subjectId: aShipmentId,
+          result: 'warn',
+          severity: 'warn',
+          message: 'A only',
+          details: { amountMinor: 100 },
+        });
+      expect(await repos.crewStatsRepo.moneyFound(b.scope, new Date(0))).toEqual(before);
+    },
+    unbilledHints: async () => {
+      const before = await repos.crewStatsRepo.unbilledHints(b.scope, new Date(0));
+      await unwrap(db)
+        .insert(checks)
+        .values({
+          tenantId: a.id,
+          kind: 'invoice_vs_expected_cost',
+          subjectType: 'supplier_invoice',
+          subjectId: aShipmentId,
+          result: 'warn',
+          severity: 'info',
+          message: 'A only',
+          details: { unbilled: [{ index: 0, amountMinor: 100 }] },
+        });
+      expect(await repos.crewStatsRepo.unbilledHints(b.scope, new Date(0))).toBe(before);
+    },
+    collections: async () => {
+      const before = await repos.crewStatsRepo.collections(b.scope, new Date(0));
+      const { invoiceId } = await anOverdueInvoice();
+      await unwrap(db)
+        .update(customerInvoices)
+        .set({ reminderCount: 1 })
+        .where(eq(customerInvoices.id, invoiceId));
+      expect(await repos.crewStatsRepo.collections(b.scope, new Date(0))).toEqual(before);
+    },
+    tenderWork: async () => {
+      const before = await repos.crewStatsRepo.tenderWork(b.scope, new Date(0));
+      await aTender();
+      expect(await repos.crewStatsRepo.tenderWork(b.scope, new Date(0))).toEqual(before);
+    },
+    knowledgeWork: async () => {
+      const before = await repos.crewStatsRepo.knowledgeWork(b.scope, new Date(0));
+      await aQuestion();
+      expect(await repos.crewStatsRepo.knowledgeWork(b.scope, new Date(0))).toEqual(before);
+    },
+    roleActivity: async () => {
+      const [row] = await unwrap(db)
+        .insert(auditLog)
+        .values({
+          tenantId: a.id,
+          actorType: 'crew',
+          actorRoleKey: 'tender_analyst',
+          // Not a task action: other cases count A's tasks exactly.
+          action: 'tender.mapped',
+          summary: 'A only',
+          traceId: newTraceId(),
+        })
+        .returning({ id: auditLog.id });
+      const list = await repos.crewStatsRepo.roleActivity(b.scope, { roleKey: 'tender_analyst', limit: 200 });
+      expect(list.some((r) => r.id === row!.id)).toBe(false);
+    },
+    pendingByRole: async () => {
+      const before = await repos.crewStatsRepo.pendingByRole(b.scope);
+      expect(before.get('pricing_officer') ?? 0).toBe(
+        (await repos.crewStatsRepo.pendingByRole(b.scope)).get('pricing_officer') ?? 0,
+      );
+      expect((await repos.crewStatsRepo.pendingByRole(a.scope)).get('pricing_officer')).toBeGreaterThan(0);
+    },
+  },
   knowledgeRepo: {
     createSource: async () => {
       const id = await repos.knowledgeRepo.createSource(b.scope, {
@@ -3792,6 +3942,7 @@ const TENANT_SCOPED = [
   'creditRepo',
   'tendersRepo',
   'knowledgeRepo',
+  'crewStatsRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
