@@ -78,7 +78,11 @@ jobs:
         working-directory: infra/terraform
         # From the configuration, not the outputs, so the first deploy (before any app exists) works too.
         run: |
-          value() { echo "$1" | terraform console -var-file=env.tfvars -var image_tag=unused | tr -d '"'; }
+          # The console also prints the state lock's messages: keep only the value.
+          value() {
+            echo "$1" | terraform console -var-file=env.tfvars -var image_tag=unused |
+              grep -vE '^(Acquiring|Releasing) state lock|^$' | tail -n 1 | tr -d '"'
+          }
           echo "server=$(value local.image_prefix)" >> "$GITHUB_OUTPUT"
           echo "use_acr=$(value var.use_acr)" >> "$GITHUB_OUTPUT"
 
