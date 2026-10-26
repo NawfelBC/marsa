@@ -88,7 +88,7 @@ const TABLE: Record<string, Row[]> = {
     ['CNSHK', 'Shekou', 'S', ''],
     ['CNCAN', 'Guangzhou', 'B', 'canton|nansha|can'],
     ['CNTAO', 'Qingdao', 'B', 'tsingtao|tao'],
-    ['CNTSN', 'Tianjin', 'S', 'xingang|tianjin xingang'],
+    ['CNTXG', 'Tianjin Xingang', 'S', 'xingang|tianjin|tianjin port'],
     ['CNXMN', 'Xiamen', 'B', 'amoy|xmn'],
     ['CNDLC', 'Dalian', 'S', ''],
     ['CNFOC', 'Fuzhou', 'S', ''],
@@ -146,6 +146,7 @@ const TABLE: Record<string, Row[]> = {
   ],
   FR: [
     ['FRLEH', 'Le Havre', 'S', ''],
+    ['FRMRS', 'Marseille', 'S', 'marseilles|port of marseille'],
     ['FRFOS', 'Fos-sur-Mer', 'S', 'marseille fos|fos'],
     ['FRCDG', 'Paris Charles de Gaulle', 'A', 'cdg|paris'],
   ],

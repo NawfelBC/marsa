@@ -52,7 +52,10 @@ export async function createUpload(
   return row!.id;
 }
 
-/** A file Marsa made (a statement of account): the bytes are already in storage. */
+/**
+ * A file Marsa made (a statement, a filled tender): the bytes are already in storage. The key carries a
+ * hash of the bytes, so making the same file again returns the row already there.
+ */
 export async function createGenerated(
   scope: TenantDb,
   input: { storageKey: string; filename: string; mimeType: string; sizeBytes: number; sha256: string },
@@ -60,6 +63,14 @@ export async function createGenerated(
   const [row] = await unwrap(scope)
     .insert(files)
     .values({ ...input, tenantId: scope.tenantId, source: 'generated' })
+    .onConflictDoNothing({ target: files.storageKey })
     .returning({ id: files.id });
-  return row!.id;
+  if (row) return row.id;
+  const [existing] = await unwrap(scope)
+    .select({ id: files.id })
+    .from(files)
+    .where(tenantWhere(scope, files.tenantId, eq(files.storageKey, input.storageKey)))
+    .limit(1);
+  if (!existing) throw new Error('A generated file key belongs to another tenant');
+  return existing.id;
 }

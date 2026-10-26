@@ -57,6 +57,7 @@ import {
 import { CONCIERGE_JOB, conciergeReplyJob } from './jobs/concierge';
 import { MARGIN_SCAN_JOB, marginScanJob } from './jobs/cost';
 import { AR_REPLY_JOB, AR_SCAN_JOB, arReplyJob, arScanJob } from './jobs/credit';
+import { TENDER_PARSE_JOB, TENDER_PRICE_JOB, tenderParseJob, tenderPriceJob } from './jobs/tender';
 import {
   DORMANT_SCAN_JOB,
   dormantScanJob,
@@ -331,6 +332,18 @@ export function createWorker(options: WorkerOptions): Worker {
           { log, system },
           { retryLimit: JOBS[MARGIN_SCAN_JOB].retryLimit, recordSuccess: false },
           marginScanJob(invoices),
+        );
+        handlers[TENDER_PARSE_JOB] = wrapHandler(
+          TENDER_PARSE_JOB,
+          { log, system },
+          { retryLimit: JOBS[TENDER_PARSE_JOB].retryLimit },
+          tenderParseJob({ ...documents, retryLimit: JOBS[TENDER_PARSE_JOB].retryLimit }),
+        );
+        handlers[TENDER_PRICE_JOB] = wrapHandler(
+          TENDER_PRICE_JOB,
+          { log, system },
+          { retryLimit: JOBS[TENDER_PRICE_JOB].retryLimit },
+          tenderPriceJob({ ...documents, retryLimit: JOBS[TENDER_PRICE_JOB].retryLimit }),
         );
         const credit = { ...invoices, env };
         handlers[AR_SCAN_JOB] = wrapHandler(

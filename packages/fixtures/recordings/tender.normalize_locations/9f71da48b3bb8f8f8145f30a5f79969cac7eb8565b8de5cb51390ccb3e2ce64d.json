@@ -9,37 +9,37 @@
         {
           "id": "loc-1",
           "code": "AEJEA",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-2",
           "code": "AEDXB",
-          "confidence": 0.9,
+          "confidence": 0.95,
           "reason": null
         },
         {
           "id": "loc-3",
           "code": "AEDWC",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-4",
           "code": "AEAUH",
-          "confidence": 0.9,
+          "confidence": 0.95,
           "reason": null
         },
         {
           "id": "loc-5",
           "code": "AEKHL",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-6",
           "code": "AESHJ",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -51,31 +51,31 @@
         {
           "id": "loc-8",
           "code": "AEFJR",
-          "confidence": 0.95,
+          "confidence": 0.9,
           "reason": null
         },
         {
           "id": "loc-9",
           "code": "AERKT",
-          "confidence": 0.95,
+          "confidence": 0.9,
           "reason": null
         },
         {
           "id": "loc-10",
           "code": "SAJED",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-11",
           "code": "SADMM",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-12",
           "code": "SARUH",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -87,25 +87,25 @@
         {
           "id": "loc-14",
           "code": "SAKAC",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-15",
           "code": "SAYNB",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-16",
           "code": "OMMCT",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-17",
           "code": "OMSOH",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -117,13 +117,13 @@
         {
           "id": "loc-19",
           "code": "OMDQM",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-20",
           "code": "QAHMD",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -141,13 +141,13 @@
         {
           "id": "loc-23",
           "code": "BHKBS",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-24",
           "code": "IQUQR",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -159,19 +159,19 @@
         {
           "id": "loc-26",
           "code": "INNSA",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-27",
           "code": "INBOM",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-28",
           "code": "INMUN",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -189,19 +189,19 @@
         {
           "id": "loc-31",
           "code": "INPAV",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-32",
           "code": "INHZA",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-33",
           "code": "INTUT",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -219,25 +219,25 @@
         {
           "id": "loc-36",
           "code": "INDEL",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-37",
           "code": "INBLR",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-38",
           "code": "INHYD",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-39",
           "code": "INAMD",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -249,25 +249,25 @@
         {
           "id": "loc-41",
           "code": "PKBQM",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-42",
           "code": "PKLHE",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-43",
           "code": "BDCGP",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-44",
           "code": "BDDAC",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -279,13 +279,13 @@
         {
           "id": "loc-46",
           "code": "CNSHA",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
           "id": "loc-47",
           "code": "CNNGB",
-          "confidence": 0.95,
+          "confidence": 1,
           "reason": null
         },
         {
@@ -308,12 +308,12 @@
         }
       ]
     },
-    "rawText": "{\n  \"items\": [\n    {\n      \"id\": \"loc-1\",\n      \"code\": \"AEJEA\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-2\",\n      \"code\": \"AEDXB\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-3\",\n      \"code\": \"AEDWC\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-4\",\n      \"code\": \"AEAUH\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-5\",\n      \"code\": \"AEKHL\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-6\",\n      \"code\": \"AESHJ\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-7\",\n      \"code\": \"AEKLF\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-8\",\n      \"code\": \"AEFJR\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-9\",\n      \"code\": \"AERKT\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-10\",\n      \"code\": \"SAJED\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-11\",\n      \"code\": \"SADMM\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-12\",\n      \"code\": \"SARUH\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-13\",\n      \"code\": \"SAJUB\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-14\",\n      \"code\": \"SAKAC\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-15\",\n      \"code\": \"SAYNB\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-16\",\n      \"code\": \"OMMCT\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-17\",\n      \"code\": \"OMSOH\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-18\",\n      \"code\": \"OMSLL\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-19\",\n      \"code\": \"OMDQM\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-20\",\n      \"code\": \"QAHMD\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-21\",\n      \"code\": \"QADOH\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-22\",\n      \"code\": \"KWSAA\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-23\",\n      \"code\": \"BHKBS\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-24\",\n      \"code\": \"IQUQR\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-25\",\n      \"code\": \"IRBND\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-26\",\n      \"code\": \"INNSA\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-27\",\n      \"code\": \"INBOM\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-28\",\n      \"code\": \"INMUN\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-29\",\n      \"code\": \"INMAA\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-30\",\n      \"code\": \"INCOK\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-31\",\n      \"code\": \"INPAV\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-32\",\n      \"code\": \"INHZA\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-33\",\n      \"code\": \"INTUT\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-34\",\n      \"code\": \"INVTZ\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-35\",\n      \"code\": \"INCCU\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-36\",\n      \"code\": \"INDEL\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-37\",\n      \"code\": \"INBLR\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-38\",\n      \"code\": \"INHYD\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-39\",\n      \"code\": \"INAMD\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-40\",\n      \"code\": \"PKKHI\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-41\",\n      \"code\": \"PKBQM\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-42\",\n      \"code\": \"PKLHE\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-43\",\n      \"code\": \"BDCGP\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-44\",\n      \"code\": \"BDDAC\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-45\",\n      \"code\": \"LKCMB\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-46\",\n      \"code\": \"CNSHA\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-47\",\n      \"code\": \"CNNGB\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-141\",\n      \"code\": null,\n      \"confidence\": 1.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-142\",\n      \"code\": null,\n      \"confidence\": 1.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-143\",\n      \"code\": null,\n      \"confidence\": 1.0,\n      \"reason\": \"not a place\"\n    }\n  ]\n}"
+    "rawText": "{\n  \"items\": [\n    {\n      \"id\": \"loc-1\",\n      \"code\": \"AEJEA\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-2\",\n      \"code\": \"AEDXB\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-3\",\n      \"code\": \"AEDWC\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-4\",\n      \"code\": \"AEAUH\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-5\",\n      \"code\": \"AEKHL\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-6\",\n      \"code\": \"AESHJ\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-7\",\n      \"code\": \"AEKLF\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-8\",\n      \"code\": \"AEFJR\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-9\",\n      \"code\": \"AERKT\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-10\",\n      \"code\": \"SAJED\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-11\",\n      \"code\": \"SADMM\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-12\",\n      \"code\": \"SARUH\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-13\",\n      \"code\": \"SAJUB\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-14\",\n      \"code\": \"SAKAC\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-15\",\n      \"code\": \"SAYNB\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-16\",\n      \"code\": \"OMMCT\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-17\",\n      \"code\": \"OMSOH\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-18\",\n      \"code\": \"OMSLL\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-19\",\n      \"code\": \"OMDQM\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-20\",\n      \"code\": \"QAHMD\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-21\",\n      \"code\": \"QADOH\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-22\",\n      \"code\": \"KWSAA\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-23\",\n      \"code\": \"BHKBS\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-24\",\n      \"code\": \"IQUQR\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-25\",\n      \"code\": \"IRBND\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-26\",\n      \"code\": \"INNSA\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-27\",\n      \"code\": \"INBOM\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-28\",\n      \"code\": \"INMUN\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-29\",\n      \"code\": \"INMAA\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-30\",\n      \"code\": \"INCOK\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-31\",\n      \"code\": \"INPAV\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-32\",\n      \"code\": \"INHZA\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-33\",\n      \"code\": \"INTUT\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-34\",\n      \"code\": \"INVTZ\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-35\",\n      \"code\": \"INCCU\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-36\",\n      \"code\": \"INDEL\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-37\",\n      \"code\": \"INBLR\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-38\",\n      \"code\": \"INHYD\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-39\",\n      \"code\": \"INAMD\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-40\",\n      \"code\": \"PKKHI\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-41\",\n      \"code\": \"PKBQM\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-42\",\n      \"code\": \"PKLHE\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-43\",\n      \"code\": \"BDCGP\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-44\",\n      \"code\": \"BDDAC\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-45\",\n      \"code\": \"LKCMB\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-46\",\n      \"code\": \"CNSHA\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-47\",\n      \"code\": \"CNNGB\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-141\",\n      \"code\": null,\n      \"confidence\": 1.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-142\",\n      \"code\": null,\n      \"confidence\": 1.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-143\",\n      \"code\": null,\n      \"confidence\": 1.0,\n      \"reason\": \"not a place\"\n    }\n  ]\n}"
   },
   "usage": {
     "inputTokens": 5592,
-    "outputTokens": 2178
+    "outputTokens": 2147
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-26T03:52:14.428Z"
+  "recordedAt": "2026-10-26T05:08:40.474Z"
 }

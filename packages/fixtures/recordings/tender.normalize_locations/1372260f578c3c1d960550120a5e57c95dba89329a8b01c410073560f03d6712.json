@@ -1,0 +1,37 @@
+{
+  "promptKey": "tender.normalize_locations",
+  "promptVersion": 1,
+  "key": "1372260f578c3c1d960550120a5e57c95dba89329a8b01c410073560f03d6712",
+  "inputPreview": "{\"items\":[{\"candidates\":[{\"code\":\"VNHPH\",\"country\":\"VN\",\"name\":\"Haiphong\"},{\"code\":\"HKHKG\",\"country\":\"HK\",\"name\":\"Hong Kong\"}],\"countryHint\":\"VN\",\"text\":\"Hai Phong\"},{\"candidates\":[{\"code\":\"CNDLC\",\"country\":\"CN\",\"name\":\"Dalian\"},{\"code\":\"CNSZX\",\"country\":\"CN\",\"name\":\"Shenzhen\"},{\"code\":\"CNYTN\",\"coun",
+  "response": {
+    "data": {
+      "items": [
+        {
+          "id": "p1",
+          "code": "VNHPH",
+          "confidence": 0.95,
+          "reason": null
+        },
+        {
+          "id": "p2",
+          "code": "CNDLC",
+          "confidence": 0.95,
+          "reason": null
+        },
+        {
+          "id": "p3",
+          "code": "INMAA",
+          "confidence": 0.95,
+          "reason": null
+        }
+      ]
+    },
+    "rawText": "{\n  \"items\": [\n    {\n      \"id\": \"p1\",\n      \"code\": \"VNHPH\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"p2\",\n      \"code\": \"CNDLC\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"p3\",\n      \"code\": \"INMAA\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    }\n  ]\n}"
+  },
+  "usage": {
+    "inputTokens": 909,
+    "outputTokens": 137
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:07:21.936Z"
+}

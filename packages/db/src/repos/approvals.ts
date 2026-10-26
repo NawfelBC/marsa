@@ -766,6 +766,13 @@ async function applyExecutionEffects(tx: TenantDb, a: typeof approvals.$inferSel
         ),
       );
   }
+  // The tender went to the customer (02 §3.12 step 7): it is complete.
+  if (a.kind === 'submit_tender' && id(p.tenderId)) {
+    await unwrap(tx)
+      .update(tenders)
+      .set({ status: 'completed', updatedAt: now })
+      .where(tenantWhere(tx, tenders.tenantId, eq(tenders.id, id(p.tenderId)!)));
+  }
   if (a.kind === 'send_followup' && id(p.quoteId)) {
     await unwrap(tx)
       .update(quotes)

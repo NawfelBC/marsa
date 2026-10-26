@@ -233,8 +233,15 @@ const FIELD_OF: Record<string, TenderField> = {
   remarks: 'remarks',
 };
 
-/** The suggestion as a mapping a person can edit; `defaultMode` guessed from the headers when no mode column. */
-export function mappingFromSuggestion(s: SuggestedMapping, headers: string[]): TenderMapping {
+/**
+ * The suggestion as a mapping a person can edit; without a mode column the mode is guessed from the
+ * headers, and container sizes in the equipment column mean sea FCL.
+ */
+export function mappingFromSuggestion(
+  s: SuggestedMapping,
+  headers: string[],
+  rows: string[][] = [],
+): TenderMapping {
   const columns: Partial<Record<TenderField, number>> = {};
   for (const c of [...s.columns].sort((a, b) => b.confidence - a.confidence)) {
     const field = FIELD_OF[c.field];
@@ -249,7 +256,15 @@ export function mappingFromSuggestion(s: SuggestedMapping, headers: string[]): T
     headerRow: s.headerRow,
     columns,
     prices,
-    defaultMode: columns.mode === undefined ? modeFromHeaders(headers, prices) : null,
+    defaultMode:
+      columns.mode !== undefined
+        ? null
+        : columns.equipment !== undefined &&
+            rows
+              .slice(s.headerRow + 1, s.headerRow + 21)
+              .some((r) => equipmentKey(r[columns.equipment!] ?? null))
+          ? 'sea_fcl'
+          : modeFromHeaders(headers, prices),
   };
 }
 
@@ -260,7 +275,7 @@ export function modeFromHeaders(headers: string[], prices: PriceColumn[]): Mode 
   if (/\b(airport|awb|chargeable|kg)\b/.test(text)) return 'air';
   if (/\b(w\/m|cbm|lcl)\b/.test(text)) return 'sea_lcl';
   if (/\b(truck|trip|trailer|flatbed)\b/.test(text)) return 'road';
-  if (/\b(container|teu|20'|40'|40hc|pol|pod|port|fcl|sea)\b/.test(text)) return 'sea_fcl';
+  if (/\b(containers?|teu|40hc|pol|pod|ports?|fcl|sea|ocean|vessel)\b/.test(text)) return 'sea_fcl';
   return modeFrom(text, null);
 }
 

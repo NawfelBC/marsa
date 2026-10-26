@@ -1,0 +1,319 @@
+{
+  "promptKey": "tender.normalize_locations",
+  "promptVersion": 1,
+  "key": "4e75b6ecbcd86068989c5dbd665426e016b891c57ebef3050336b3e5c1e40558",
+  "inputPreview": "{\"items\":[{\"candidates\":[{\"code\":\"ESVLC\",\"country\":\"ES\",\"name\":\"Valencia\"}],\"countryHint\":null,\"text\":\"Valencia, Spain\"},{\"candidates\":[{\"code\":\"ESALG\",\"country\":\"ES\",\"name\":\"Algeciras\"}],\"countryHint\":null,\"text\":\"Algeciras\"},{\"candidates\":[{\"code\":\"ESBCN\",\"country\":\"ES\",\"name\":\"Barcelona\"}],\"count",
+  "response": {
+    "data": {
+      "items": [
+        {
+          "id": "loc-95",
+          "code": "ESVLC",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-96",
+          "code": "ESALG",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-97",
+          "code": "ESBCN",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-98",
+          "code": "ESMAD",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-99",
+          "code": "PTSIN",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-100",
+          "code": "PTLIS",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-101",
+          "code": "GRPIR",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-102",
+          "code": "TRMER",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-103",
+          "code": "TRAMR",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-104",
+          "code": "TRIST",
+          "confidence": 0.95,
+          "reason": null
+        },
+        {
+          "id": "loc-105",
+          "code": "PLGDN",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-106",
+          "code": "CHZRH",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-107",
+          "code": "ATVIE",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-108",
+          "code": "EGPSD",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-109",
+          "code": "EGALY",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-110",
+          "code": "EGSOK",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-111",
+          "code": "EGCAI",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-112",
+          "code": "JOAQJ",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-113",
+          "code": "JOAMM",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-114",
+          "code": "LBBEY",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-115",
+          "code": "KEMBA",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-116",
+          "code": "KENBO",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-117",
+          "code": "TZDAR",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-118",
+          "code": "DJJIB",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-119",
+          "code": "ETADD",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-120",
+          "code": "SOMGQ",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-121",
+          "code": "SOBBO",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-122",
+          "code": "SDPZU",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-123",
+          "code": "NGLOS",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-124",
+          "code": "GHTEM",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-125",
+          "code": "ZADUR",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-126",
+          "code": "ZAJNB",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-127",
+          "code": "MAPTM",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-128",
+          "code": "USNYC",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-129",
+          "code": "USLAX",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-130",
+          "code": "USLGB",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-131",
+          "code": "USSAV",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-132",
+          "code": "USHOU",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-133",
+          "code": "USCHI",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-134",
+          "code": "CAVAN",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-135",
+          "code": "CAYTO",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-136",
+          "code": "BRSSZ",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-137",
+          "code": "BRGRU",
+          "confidence": 0.9,
+          "reason": null
+        },
+        {
+          "id": "loc-138",
+          "code": "ARBUE",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-139",
+          "code": "MXZLO",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-140",
+          "code": "AUSYD",
+          "confidence": 1,
+          "reason": null
+        },
+        {
+          "id": "loc-147",
+          "code": null,
+          "confidence": 0,
+          "reason": "not a place"
+        },
+        {
+          "id": "loc-148",
+          "code": null,
+          "confidence": 0,
+          "reason": "not a place"
+        },
+        {
+          "id": "loc-149",
+          "code": null,
+          "confidence": 0,
+          "reason": "not a place"
+        },
+        {
+          "id": "loc-150",
+          "code": null,
+          "confidence": 0,
+          "reason": "not a place"
+        }
+      ]
+    },
+    "rawText": "{\n  \"items\": [\n    {\n      \"id\": \"loc-95\",\n      \"code\": \"ESVLC\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-96\",\n      \"code\": \"ESALG\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-97\",\n      \"code\": \"ESBCN\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-98\",\n      \"code\": \"ESMAD\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-99\",\n      \"code\": \"PTSIN\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-100\",\n      \"code\": \"PTLIS\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-101\",\n      \"code\": \"GRPIR\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-102\",\n      \"code\": \"TRMER\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-103\",\n      \"code\": \"TRAMR\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-104\",\n      \"code\": \"TRIST\",\n      \"confidence\": 0.95,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-105\",\n      \"code\": \"PLGDN\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-106\",\n      \"code\": \"CHZRH\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-107\",\n      \"code\": \"ATVIE\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-108\",\n      \"code\": \"EGPSD\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-109\",\n      \"code\": \"EGALY\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-110\",\n      \"code\": \"EGSOK\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-111\",\n      \"code\": \"EGCAI\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-112\",\n      \"code\": \"JOAQJ\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-113\",\n      \"code\": \"JOAMM\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-114\",\n      \"code\": \"LBBEY\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-115\",\n      \"code\": \"KEMBA\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-116\",\n      \"code\": \"KENBO\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-117\",\n      \"code\": \"TZDAR\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-118\",\n      \"code\": \"DJJIB\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-119\",\n      \"code\": \"ETADD\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-120\",\n      \"code\": \"SOMGQ\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-121\",\n      \"code\": \"SOBBO\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-122\",\n      \"code\": \"SDPZU\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-123\",\n      \"code\": \"NGLOS\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-124\",\n      \"code\": \"GHTEM\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-125\",\n      \"code\": \"ZADUR\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-126\",\n      \"code\": \"ZAJNB\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-127\",\n      \"code\": \"MAPTM\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-128\",\n      \"code\": \"USNYC\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-129\",\n      \"code\": \"USLAX\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-130\",\n      \"code\": \"USLGB\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-131\",\n      \"code\": \"USSAV\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-132\",\n      \"code\": \"USHOU\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-133\",\n      \"code\": \"USCHI\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-134\",\n      \"code\": \"CAVAN\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-135\",\n      \"code\": \"CAYTO\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-136\",\n      \"code\": \"BRSSZ\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-137\",\n      \"code\": \"BRGRU\",\n      \"confidence\": 0.9,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-138\",\n      \"code\": \"ARBUE\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-139\",\n      \"code\": \"MXZLO\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-140\",\n      \"code\": \"AUSYD\",\n      \"confidence\": 1.0,\n      \"reason\": null\n    },\n    {\n      \"id\": \"loc-147\",\n      \"code\": null,\n      \"confidence\": 0.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-148\",\n      \"code\": null,\n      \"confidence\": 0.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-149\",\n      \"code\": null,\n      \"confidence\": 0.0,\n      \"reason\": \"not a place\"\n    },\n    {\n      \"id\": \"loc-150\",\n      \"code\": null,\n      \"confidence\": 0.0,\n      \"reason\": \"not a place\"\n    }\n  ]\n}"
+  },
+  "usage": {
+    "inputTokens": 4971,
+    "outputTokens": 2191
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:08:50.214Z"
+}

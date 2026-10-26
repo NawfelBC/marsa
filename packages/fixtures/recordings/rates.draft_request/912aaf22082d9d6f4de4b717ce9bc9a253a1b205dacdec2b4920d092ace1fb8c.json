@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "912aaf22082d9d6f4de4b717ce9bc9a253a1b205dacdec2b4920d092ace1fb8c",
+  "inputPreview": "{\"cargo\":\"2 tender lanes, price per container: Mundra to Khalifa Port: 20'GP, about 6 a year; Chennai to Jebel Ali: 20'GP, about 6 a year\",\"deadline\":\"14:00 Dubai time today\",\"lane\":{\"destination\":\"Khalifa Port, Jebel Ali\",\"origin\":\"Mundra, Chennai\",\"scope\":\"port to port\"},\"partner\":{\"contactName\":n",
+  "response": {
+    "data": {
+      "subject": "[RR-1002] Rate request: Mundra, Chennai to Khalifa Port, Jebel Ali",
+      "body": "Dear Konkan Freight Lines team,\n\nWe would like to request your rate for the following lane and scope: Mundra, Chennai to Khalifa Port, Jebel Ali, port to port. The cargo involves 2 tender lanes, price per container: Mundra to Khalifa Port: 20'GP, about 6 a year; Chennai to Jebel Ali: 20'GP, about 6 a year. The service needed is freight only, for Al Fajr Building Materials's annual tender.\n\nPlease provide an all-in price or a breakdown, the currency, the validity, and the transit time. Please reply by 14:00 Dubai time today.\n\nBest regards,\nFaisal Rahman\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1002] Rate request: Mundra, Chennai to Khalifa Port, Jebel Ali\",\n  \"body\": \"Dear Konkan Freight Lines team,\\n\\nWe would like to request your rate for the following lane and scope: Mundra, Chennai to Khalifa Port, Jebel Ali, port to port. The cargo involves 2 tender lanes, price per container: Mundra to Khalifa Port: 20'GP, about 6 a year; Chennai to Jebel Ali: 20'GP, about 6 a year. The service needed is freight only, for Al Fajr Building Materials's annual tender.\\n\\nPlease provide an all-in price or a breakdown, the currency, the validity, and the transit time. Please reply by 14:00 Dubai time today.\\n\\nBest regards,\\nFaisal Rahman\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 685,
+    "outputTokens": 205
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:06:41.090Z"
+}

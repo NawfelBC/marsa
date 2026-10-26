@@ -228,6 +228,21 @@ export const JOBS = {
     expireInSeconds: 600,
     crewRoleKey: 'credit_controller',
   },
+  // 02 §3.12: an upload read and mapped; a confirmed mapping priced (5,000 lanes stay in one job).
+  'tender.parse': {
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 900,
+    crewRoleKey: 'tender_analyst',
+  },
+  'tender.price': {
+    retryLimit: 3,
+    retryDelay: 60,
+    retryBackoff: true,
+    expireInSeconds: 3600,
+    crewRoleKey: 'tender_analyst',
+  },
 } as const satisfies Record<string, JobDefinition>;
 
 export type JobName = keyof typeof JOBS;

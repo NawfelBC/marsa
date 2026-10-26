@@ -37,6 +37,8 @@ import {
   supplierInvoices,
   tenantCrew,
   users,
+  tenderLanes,
+  tenders,
 } from './schema';
 import * as metricsModule from './metrics';
 import { DEFAULT_RULES } from '@marsa/core/rules';
@@ -2066,6 +2068,135 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pipelineRepo.listQuotes(a.scope, search)).total).toBe(1);
     },
   },
+  tendersRepo: {
+    createTender: async () => {
+      const id = await repos.tendersRepo.createTender(b.scope, {
+        name: 'B tender',
+        customerId: null,
+        fileId: await bFile(),
+        deadlineAt: null,
+      });
+      expect(await repos.tendersRepo.getTender(a.scope, id)).toBeNull();
+    },
+    listTenders: async () => {
+      const { tenderId } = await aTender();
+      expect((await repos.tendersRepo.listTenders(b.scope)).some((r) => r.tender.id === tenderId)).toBe(
+        false,
+      );
+      expect((await repos.tendersRepo.listTenders(a.scope)).some((r) => r.tender.id === tenderId)).toBe(true);
+    },
+    getTender: async () => {
+      const { tenderId } = await aTender();
+      expect(await repos.tendersRepo.getTender(b.scope, tenderId)).toBeNull();
+      expect((await repos.tendersRepo.getTender(a.scope, tenderId))?.tender.id).toBe(tenderId);
+    },
+    moveTender: async () => {
+      const { tenderId } = await aTender();
+      expect(
+        await repos.tendersRepo.moveTender(b.scope, tenderId, {
+          from: ['uploaded'],
+          to: 'failed',
+          now: new Date(),
+        }),
+      ).toBe(false);
+      expect((await repos.tendersRepo.getTender(a.scope, tenderId))?.tender.status).toBe('uploaded');
+    },
+    saveMapping: async () => {
+      const { tenderId } = await aTender();
+      await repos.tendersRepo.saveMapping(b.scope, tenderId, {
+        state: { sheets: [], suggestions: [], mappings: [], confirmed: false },
+        currency: 'USD',
+        laneCount: 9,
+        now: new Date(),
+      });
+      expect((await repos.tendersRepo.getTender(a.scope, tenderId))?.tender.laneCount).toBe(0);
+    },
+    confirmMapping: async () => {
+      const { tenderId } = await aTender('mapping_review');
+      expect(
+        await repos.tendersRepo.confirmMapping(b.scope, tenderId, {
+          state: { sheets: [], suggestions: [], mappings: [], confirmed: false },
+          strategy: { markupPercent: null, volumeDiscount: null },
+          currency: 'USD',
+          deadlineAt: null,
+          now: new Date(),
+        }),
+      ).toBe(false);
+    },
+    saveLanes: async () => {
+      const { tenderId } = await aTender();
+      await expect(repos.tendersRepo.saveLanes(b.scope, tenderId, [tenderLane()])).rejects.toThrow();
+      expect(await repos.tendersRepo.allLanes(a.scope, tenderId)).toEqual([]);
+    },
+    refreshCounts: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      expect(await repos.tendersRepo.refreshCounts(b.scope, tenderId, new Date())).toEqual({
+        lanes: 0,
+        priced: 0,
+        gaps: 0,
+      });
+    },
+    setProgress: async () => {
+      const { tenderId } = await aTender();
+      await repos.tendersRepo.setProgress(b.scope, tenderId, {
+        lanes: 9,
+        priced: 9,
+        gaps: 0,
+        now: new Date(),
+      });
+      expect((await repos.tendersRepo.getTender(a.scope, tenderId))?.tender.laneCount).toBe(0);
+    },
+    lanesOf: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      const page = { filter: 'all' as const, lowMarkupPercent: 5, limit: 10, offset: 0 };
+      expect((await repos.tendersRepo.lanesOf(b.scope, tenderId, page)).total).toBe(0);
+      expect((await repos.tendersRepo.lanesOf(a.scope, tenderId, page)).total).toBe(1);
+    },
+    allLanes: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      expect(await repos.tendersRepo.allLanes(b.scope, tenderId)).toEqual([]);
+    },
+    editLanePrice: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      const [lane] = await repos.tendersRepo.allLanes(a.scope, tenderId);
+      expect(
+        await repos.tendersRepo.editLanePrice(b.scope, {
+          laneId: lane!.id,
+          band: 0,
+          sellMinor: 1,
+          userName: 'B',
+          now: new Date(),
+        }),
+      ).toBeNull();
+    },
+    fillFromPartner: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      const [lane] = await repos.tendersRepo.allLanes(a.scope, tenderId);
+      expect(
+        await repos.tendersRepo.fillFromPartner(b.scope, {
+          laneIds: [lane!.id],
+          costMinor: 1,
+          sellMinor: 2,
+          currency: 'USD',
+          note: 'x',
+          transitDays: null,
+          validTo: null,
+          now: new Date(),
+        }),
+      ).toBe(0);
+    },
+    markAsked: async () => {
+      const { tenderId } = await aTender(undefined, true);
+      const [lane] = await repos.tendersRepo.allLanes(a.scope, tenderId);
+      await repos.tendersRepo.markAsked(b.scope, [lane!.id], 'B asked');
+      expect((await repos.tendersRepo.allLanes(a.scope, tenderId))[0]?.notes).toBeNull();
+    },
+    setOutput: async () => {
+      const { tenderId } = await aTender();
+      await repos.tendersRepo.setOutput(b.scope, tenderId, { fileId: aFileId, now: new Date() });
+      expect((await repos.tendersRepo.getTender(a.scope, tenderId))?.tender.outputFileId).toBeNull();
+    },
+  },
   creditRepo: {
     customersOwing: async () => {
       const { customerId } = await anOverdueInvoice();
@@ -3418,6 +3549,7 @@ const TENANT_SCOPED = [
   'customersRepo',
   'costControlRepo',
   'creditRepo',
+  'tendersRepo',
   'rateRequestsRepo',
   'supplierInvoicesRepo',
   'documentsRepo',
@@ -3455,6 +3587,57 @@ function checkinInput(organizationId: string) {
 }
 
 /** A delivered shipment of A's, for the Cost Controller's cases. */
+/** A tender of A's (on A's file), optionally with one gap lane. */
+async function aTender(status?: 'mapping_review', withLane = false) {
+  const [row] = await unwrap(db)
+    .insert(tenders)
+    .values({ tenantId: a.id, name: 'A tender', fileId: aFileId, ...(status ? { status } : {}) })
+    .returning({ id: tenders.id });
+  if (withLane)
+    await unwrap(db)
+      .insert(tenderLanes)
+      .values({ ...tenderLane(), tenantId: a.id, tenderId: row!.id });
+  return { tenderId: row!.id };
+}
+
+function tenderLane() {
+  return {
+    sheet: 'Sea',
+    rowIndex: 5,
+    originText: 'Shanghai',
+    destinationText: 'Jebel Ali',
+    originCode: 'CNSHA',
+    destinationCode: 'AEJEA',
+    mode: 'sea_fcl' as const,
+    equipment: '40HC',
+    volume: null,
+    volumeUnit: null,
+    sellPriceMinor: null,
+    costPriceMinor: null,
+    currency: null,
+    source: 'gap' as const,
+    rateId: null,
+    gapReason: 'no_rate',
+    notes: null,
+    prices: [],
+    carrier: null,
+    transitDays: null,
+    rateValidTo: null,
+    duplicateOfRow: null,
+  };
+}
+
+/** A file of B's (a tender B uploads). */
+async function bFile() {
+  return repos.filesRepo.createUpload(b.scope, {
+    storageKey: `test/${b.id}/${newTraceId()}.xlsx`,
+    filename: 'b.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    sizeBytes: 1,
+    sha256: newTraceId(),
+  });
+}
+
 /** One of A's customers with an overdue invoice, and optionally a reminder (waiting or sent). */
 async function anOverdueInvoice(reminder: 'pending' | 'executed' | null = null) {
   const number = `TC-INV-${crypto.randomUUID().slice(0, 8)}`;

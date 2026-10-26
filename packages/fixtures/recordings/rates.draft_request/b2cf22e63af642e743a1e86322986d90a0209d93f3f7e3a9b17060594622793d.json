@@ -1,0 +1,20 @@
+{
+  "promptKey": "rates.draft_request",
+  "promptVersion": 1,
+  "key": "b2cf22e63af642e743a1e86322986d90a0209d93f3f7e3a9b17060594622793d",
+  "inputPreview": "{\"cargo\":\"2 tender lanes, price per container: Mundra to Khalifa Port: 20'GP, about 6 a year; Chennai to Jebel Ali: 20'GP, about 6 a year\",\"deadline\":\"14:00 Dubai time today\",\"lane\":{\"destination\":\"Khalifa Port, Jebel Ali\",\"origin\":\"Mundra, Chennai\",\"scope\":\"port to port\"},\"partner\":{\"contactName\":n",
+  "response": {
+    "data": {
+      "subject": "[RR-1002] Rate request: Mundra, Chennai to Khalifa Port, Jebel Ali",
+      "body": "Dear Bharat Shipping Agencies team, Please provide your rates for the annual tender of Al Fajr Building Materials. Lane and scope: Mundra to Khalifa Port (20'GP, about 6 a year) and Chennai to Jebel Ali (20'GP, about 6 a year), port to port. Service needed: freight only. Please include the all-in price or breakdown, currency, validity, and transit time. Please reply by 14:00 Dubai time today. Faisal Rahman\nKhaleej Cargo Services",
+      "notes": null
+    },
+    "rawText": "{\n  \"subject\": \"[RR-1002] Rate request: Mundra, Chennai to Khalifa Port, Jebel Ali\",\n  \"body\": \"Dear Bharat Shipping Agencies team, Please provide your rates for the annual tender of Al Fajr Building Materials. Lane and scope: Mundra to Khalifa Port (20'GP, about 6 a year) and Chennai to Jebel Ali (20'GP, about 6 a year), port to port. Service needed: freight only. Please include the all-in price or breakdown, currency, validity, and transit time. Please reply by 14:00 Dubai time today. Faisal Rahman\\nKhaleej Cargo Services\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 684,
+    "outputTokens": 154
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-26T05:06:39.969Z"
+}

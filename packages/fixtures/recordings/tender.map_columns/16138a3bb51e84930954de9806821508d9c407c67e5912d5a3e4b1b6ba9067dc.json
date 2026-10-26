@@ -1,0 +1,112 @@
+{
+  "promptKey": "tender.map_columns",
+  "promptVersion": 1,
+  "key": "16138a3bb51e84930954de9806821508d9c407c67e5912d5a3e4b1b6ba9067dc",
+  "inputPreview": "{\"customerName\":\"Al Fajr Building Materials\",\"sheets\":[{\"name\":\"Sea FCL\",\"rows\":[[\"Synthetic tender - sea\",\"Synthetic tender - sea\",\"Synthetic tender - sea\",\"Synthetic tender - sea\",\"\",\"Synthetic tender - sea\",\"Synthetic tender - sea\",\"Synthetic tender - sea\",\"Synthetic tender - sea\",\"Synthetic tend",
+  "response": {
+    "data": {
+      "sheet": "Sea FCL",
+      "headerRow": 2,
+      "dataStartRow": 3,
+      "columns": [
+        {
+          "index": 0,
+          "header": "Lane ID",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 1,
+          "header": "Origin City",
+          "field": "origin",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 2,
+          "header": "Origin Country",
+          "field": "origin_country",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 3,
+          "header": "Destination",
+          "field": "destination",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 4,
+          "header": "",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.9
+        },
+        {
+          "index": 5,
+          "header": "Equipment",
+          "field": "equipment",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 6,
+          "header": "Est. annual volume (containers)",
+          "field": "volume",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 7,
+          "header": "Your rate USD",
+          "field": "price_to_fill",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 8,
+          "header": "Transit days",
+          "field": "transit_to_fill",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 9,
+          "header": "Free days at destination",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.85
+        },
+        {
+          "index": 10,
+          "header": "Comments",
+          "field": "remarks",
+          "band": null,
+          "confidence": 0.95
+        },
+        {
+          "index": 11,
+          "header": "Annual value USD",
+          "field": "ignore",
+          "band": null,
+          "confidence": 0.95
+        }
+      ],
+      "outputColumns": {
+        "price": 7,
+        "transit": 8
+      },
+      "notes": "Column 4 is blank. Column 9 asks for Free days at destination which has been set to ignore as it does not map to rate or transit fields."
+    },
+    "rawText": "{\n  \"sheet\": \"Sea FCL\",\n  \"headerRow\": 2,\n  \"dataStartRow\": 3,\n  \"columns\": [\n    {\n      \"index\": 0,\n      \"header\": \"Lane ID\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 1,\n      \"header\": \"Origin City\",\n      \"field\": \"origin\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 2,\n      \"header\": \"Origin Country\",\n      \"field\": \"origin_country\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 3,\n      \"header\": \"Destination\",\n      \"field\": \"destination\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 4,\n      \"header\": \"\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.9\n    },\n    {\n      \"index\": 5,\n      \"header\": \"Equipment\",\n      \"field\": \"equipment\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 6,\n      \"header\": \"Est. annual volume (containers)\",\n      \"field\": \"volume\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 7,\n      \"header\": \"Your rate USD\",\n      \"field\": \"price_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 8,\n      \"header\": \"Transit days\",\n      \"field\": \"transit_to_fill\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 9,\n      \"header\": \"Free days at destination\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.85\n    },\n    {\n      \"index\": 10,\n      \"header\": \"Comments\",\n      \"field\": \"remarks\",\n      \"band\": null,\n      \"confidence\": 0.95\n    },\n    {\n      \"index\": 11,\n      \"header\": \"Annual value USD\",\n      \"field\": \"ignore\",\n      \"band\": null,\n      \"confidence\": 0.95\n    }\n  ],\n  \"outputColumns\": {\n    \"price\": 7,\n    \"transit\": 8\n  },\n  \"notes\": \"Column 4 is blank. Column 9 asks for Free days at destination which has been set to ignore as it does not map to rate or transit fields.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 2712,
+    "outputTokens": 693,
+    "thinkingTokens": 779
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-26T05:07:11.925Z"
+}
