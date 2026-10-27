@@ -24,6 +24,9 @@ import { requireAppUser } from '@/lib/session';
 // goes live. An older active sheet of the same carrier and mode expires from the new sheet's start, and so
 // does the sheet a person chose to replace. A sheet can also be stopped by hand.
 
+
+/** More new carrier names than this in one sheet is a wrong mapping, not a carrier list. */
+const MAX_NEW_CARRIERS = 30;
 export interface UploadState {
   error: string | null;
   fileId?: string;
@@ -222,6 +225,21 @@ export const importRateSheetAction = tracedAction(
     // Carriers named on the rows become the carrier of their rates when we know them.
     const carriers = await organizationsRepo.listOrganizations(e.scope, { kind: 'carrier' });
     const byName = new Map(carriers.map((c) => [normalizeOrganizationName(c.name), c.id]));
+    // A new company has no carriers yet: the ones its sheets name are added, so its first rates keep their
+    // carrier. A column of junk stays a note on each rate instead of filling the carrier list.
+    const unknown = new Map<string, string>();
+    for (const r of result.rates) {
+      const name = r.carrierName?.trim();
+      if (!name || name.length < 2 || name.length > 80) continue;
+      const key = normalizeOrganizationName(name);
+      if (key && !byName.has(key) && !unknown.has(key)) unknown.set(key, name);
+    }
+    if (unknown.size <= MAX_NEW_CARRIERS) {
+      for (const [key, name] of unknown) {
+        const created = await organizationsRepo.createOrganization(e.scope, { name, kind: 'carrier' });
+        byName.set(key, created.id);
+      }
+    }
     // The chosen carrier is one of this company's.
     if (d.carrierId && !carriers.some((c) => c.id === d.carrierId))
       return { error: 'Pick the carrier from the list.' };
