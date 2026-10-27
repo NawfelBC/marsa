@@ -14,7 +14,7 @@ import {
   documentsComplete,
 } from './build';
 import { containerCheckDigit } from '@marsa/core/refs';
-import { minutesOf, wallClock, when } from './time';
+import { minutesOf, wallClock } from './time';
 
 const data = buildDemoDataset(43);
 const engine = invoiceChecks(data, (o: AnchorOffset) => at(CANONICAL_ANCHOR, o).toISOString().slice(0, 10));
@@ -241,14 +241,30 @@ describe('quote history (09 §1.5 Quotes, Reports)', () => {
     const requests = q.filter((x) => w43(x.requestReceived));
     const sameDay = requests.filter((x) => x.sent && day(x.sent) === day(x.requestReceived)).length;
     expect(Math.round((sameDay / requests.length) * 100)).toBe(97);
+    // Business days after one offset's day up to another's, as the Sales Coordinator counts them.
+    const businessDays = (from: number, to: number) => {
+      let n = 0;
+      for (let d = from + 1; d <= to; d++) if (![0, 6].includes((((2 + d) % 7) + 7) % 7)) n++;
+      return n;
+    };
     const eligible = q.filter(
       (x) =>
         w43(x.sent) &&
-        minutesOf(x.sent!) <= minutesOf(when(-1, '00:00')) - 2 * 1440 &&
-        (x.outcomeAt === undefined || minutesOf(x.outcomeAt) > minutesOf(x.sent!) + 2 * 1440),
+        businessDays(day(x.sent!), -2) >= 2 &&
+        (x.outcomeAt === undefined || businessDays(day(x.sent!), day(x.outcomeAt)) > 2),
     );
     expect(eligible.length).toBeGreaterThan(0);
     expect(eligible.every((x) => (x.followupCount ?? 0) >= 1)).toBe(true);
+  });
+
+  it('customers answer on working days: wins and losses before today land Monday to Friday', () => {
+    const answered = q.filter(
+      (x) => ['won', 'lost'].includes(x.status) && x.outcomeAt !== undefined && day(x.outcomeAt) < 0,
+    );
+    const weekdays = new Set(answered.map((x) => (((2 + day(x.outcomeAt!)) % 7) + 7) % 7));
+    expect(weekdays.has(0) || weekdays.has(6)).toBe(false);
+    // Yesterday (the seeded 07:30 brief's day) has wins.
+    expect(answered.some((x) => x.status === 'won' && day(x.outcomeAt!) === -1)).toBe(true);
   });
 });
 

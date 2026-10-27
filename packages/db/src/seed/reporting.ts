@@ -69,6 +69,14 @@ export async function seedReporting(
     const figures = await metrics.reportFigures(scope, period, {
       timeZone: tz,
       minutesPerTask: rules.timeSaved.minutesPerTask,
+      followUp: {
+        afterBusinessDays: rules.sales.followUpAfterBusinessDays,
+        calendar: {
+          timeZone: tz,
+          workingDays: rules.general.workingDays,
+          publicHolidays: rules.general.publicHolidays,
+        },
+      },
     });
     if (figures.tasks === 0) continue;
     // Composed at 06:00 on the report day (04-architecture §8), like the live job.
