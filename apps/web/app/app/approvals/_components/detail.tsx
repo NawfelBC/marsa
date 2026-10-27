@@ -128,7 +128,11 @@ export function ApprovalDetail({
             ? 'Approve'
             : (PRIMARY[approval.kind] ?? (detail.message ? 'Approve & send' : 'Approve'))
         }
-        handSendReady={approval.status === 'copied' && detail.handSend !== null && !detail.handSend.sentAt}
+        handSendMessage={
+          approval.status === 'copied' && detail.handSend !== null && !detail.handSend.sentAt
+            ? detail.handSendMessage
+            : null
+        }
         decidable={detail.decidable && detail.payloadValid}
         blockedReason={
           detail.payloadValid ? detail.blockedReason : 'This draft cannot be approved: it is incomplete.'

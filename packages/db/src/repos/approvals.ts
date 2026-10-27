@@ -1182,10 +1182,6 @@ export async function cancelAtExecution(scope: TenantDb, id: string, note: strin
   });
 }
 
-/**
- * The crew member was switched to draft-only after the approval: nothing is sent, the approval becomes
- * "copied" like a draft-only decision (04 §5: the executor checks the crew mode).
- */
 /** An approved email a person sends from their own mailbox (B102): "Ready to send from your mailbox". */
 export const HAND_SEND_READY = { handSend: { reason: 'forwarding', sentAt: null, sentBy: null } } as const;
 
@@ -1221,7 +1217,12 @@ export async function markReadyForHandSend(scope: TenantDb, id: string, now: Dat
   await inTransaction(scope, async (tx) => {
     const rows = await unwrap(tx)
       .update(approvals)
-      .set({ status: 'copied', executionResult: HAND_SEND_READY, updatedAt: now })
+      // Kept with what was already sent (a WhatsApp part of the same approval).
+      .set({
+        status: 'copied',
+        executionResult: sql`coalesce(${approvals.executionResult}, '{}'::jsonb) || ${JSON.stringify(HAND_SEND_READY)}::jsonb`,
+        updatedAt: now,
+      })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'executing')))
       .returning({ title: approvals.title });
     if (rows.length === 0) return;
@@ -1260,7 +1261,10 @@ export async function markHandSent(
       .set({
         status: 'executed',
         executedAt: input.now,
-        executionResult: { handSend: { ...hand, sentAt: input.now.toISOString(), sentBy: input.user.id } },
+        executionResult: {
+          ...(a.executionResult ?? {}),
+          handSend: { ...hand, sentAt: input.now.toISOString(), sentBy: input.user.id },
+        },
         updatedAt: input.now,
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)))
@@ -1278,6 +1282,10 @@ export async function markHandSent(
   });
 }
 
+/**
+ * The crew member was switched to draft-only after the approval: nothing is sent, the approval becomes
+ * "copied" like a draft-only decision (04 §5: the executor checks the crew mode).
+ */
 export async function markCopiedAtExecution(scope: TenantDb, id: string, now: Date) {
   await inTransaction(scope, async (tx) => {
     const rows = await unwrap(tx)

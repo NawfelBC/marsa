@@ -311,6 +311,12 @@ export const saveForwardingAction = tracedAction(
       allowedSenderAddresses: list(formData.get('allowedSenderAddresses')),
     });
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+    // The shared mailbox is on every message's Delivered-To: as an alias it would catch everyone's mail.
+    const shared = (env().FORWARDING_IMAP_USER ?? 'pilot@usemarsa.com').toLowerCase();
+    if (parsed.data.address === shared || parsed.data.address === 'pilot@usemarsa.com')
+      return {
+        error: `${parsed.data.address} is the shared mailbox itself: give the client an alias of its own.`,
+      };
     if (parsed.data.allowedSenderDomains.length + parsed.data.allowedSenderAddresses.length === 0)
       return { error: 'Add the client’s domain or at least one address: otherwise every email is refused.' };
     const saved = await forwardingRepo.saveForwarding(ctx.op, ctx.tenant.id, parsed.data);

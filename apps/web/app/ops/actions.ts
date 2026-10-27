@@ -66,7 +66,8 @@ export const checkForwardingAction = tracedAction(
     await requireOperator();
     if (!env().FORWARDING_IMAP_USER || !env().FORWARDING_IMAP_PASSWORD)
       return { error: 'Forwarding is not set up on this server (FORWARDING_IMAP_* variables).' };
-    await queue().send('forwarding.sync', {}, { singletonKey: 'forwarding.sync:now', singletonSeconds: 10 });
+    // No singleton key, like the cron's: the stately queue then never runs two readers at once.
+    await queue().send('forwarding.sync', {});
     return { error: null, done: 'Checking now. New emails appear within a minute.' };
   },
 );

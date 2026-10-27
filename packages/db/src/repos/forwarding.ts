@@ -63,6 +63,7 @@ export async function saveMailboxState(
     lastRunAt: input.at,
     lastError: input.error?.slice(0, 500) ?? null,
     updatedAt: input.at,
+    // The cursor moved past it: a message that failed before is no longer pending.
   };
   // cross-tenant: the shared mailbox's own row / the operator's write for one named tenant.
   await unwrap(system)
@@ -321,4 +322,25 @@ export async function rejectionsSince(
       ),
     );
   return row?.n ?? 0;
+}
+
+/**
+ * A message that failed to process: how many runs in a row it has failed. A different message failing
+ * starts the count again; the cursor moving past it (saveMailboxState with a higher UID) leaves it behind.
+ */
+export async function noteMessageFailure(system: SystemDb, account: string, uid: number, at: Date) {
+  // cross-tenant: not tenant-owned; the shared mailbox's own state.
+  const [row] = await unwrap(system)
+    .insert(forwardingMailboxState)
+    .values({ account, failedUid: uid, failedAttempts: 1, updatedAt: at })
+    .onConflictDoUpdate({
+      target: forwardingMailboxState.account,
+      set: {
+        failedUid: uid,
+        failedAttempts: sql`case when ${forwardingMailboxState.failedUid} = ${uid} then ${forwardingMailboxState.failedAttempts} + 1 else 1 end`,
+        updatedAt: at,
+      },
+    })
+    .returning({ attempts: forwardingMailboxState.failedAttempts });
+  return row?.attempts ?? 1;
 }

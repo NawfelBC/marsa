@@ -95,7 +95,9 @@ describe('reading a forwarded email (B102)', () => {
       'khaleej@usemarsa.com',
     ]);
     expect(parsed.envelope.recipients.to).toEqual(['khaleej@usemarsa.com']);
-    expect(parsed.envelope.authenticationResults).toMatch(/^mx\.spacemail\.com; dkim=pass .* dmarc=pass/);
+    // The forged header from another server below ours is not trusted.
+    expect(parsed.envelope.authenticationResults).toHaveLength(1);
+    expect(parsed.envelope.authenticationResults[0]).toMatch(/^mx\.spacemail\.com; dkim=pass .* dmarc=pass/);
     expect(parsed.envelope.forwarder).toEqual({ address: 'imran@khaleejcargo.ae', name: 'Imran Qureshi' });
   });
 

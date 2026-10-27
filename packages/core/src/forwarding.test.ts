@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addressesIn,
   authVerdict,
+  trustedAuthHeaders,
   parseAuthenticationResults,
   parseForwardDate,
   parseFromValue,
@@ -388,5 +389,30 @@ describe('unwrapping inline forwards (B102)', () => {
       '2026-10-26T09:00:00.000Z',
     );
     expect(parseForwardDate('1 Jan 1990 10:00', now)).toBeNull();
+  });
+});
+
+describe('trusted Authentication-Results headers (B102 review)', () => {
+  it('one header per check from our server is merged; a header from another server ends them', () => {
+    const trusted = trustedAuthHeaders([
+      'mx.spacemail.com; dkim=none',
+      'mx.spacemail.com; dmarc=fail header.from=khaleej.ae',
+      'evil.example; dmarc=pass header.from=khaleej.ae',
+      'mx.spacemail.com; dmarc=pass header.from=khaleej.ae',
+    ]);
+    expect(trusted).toHaveLength(2);
+    expect(authVerdict(trusted, 'khaleej.ae').kind).toBe('fail');
+    expect(trustedAuthHeaders([])).toEqual([]);
+    // Without a server id only the topmost header is trusted.
+    expect(trustedAuthHeaders(['spf=pass', 'spf=fail'])).toEqual(['spf=pass']);
+  });
+
+  it('a header without a server id keeps its first method', () => {
+    expect(
+      parseAuthenticationResults('spf=fail smtp.mailfrom=a@x.test; dkim=fail header.d=x.test'),
+    ).toHaveLength(2);
+    expect(authVerdict('spf=fail smtp.mailfrom=a@x.test; dkim=fail header.d=x.test', 'x.test').kind).toBe(
+      'fail',
+    );
   });
 });
