@@ -344,6 +344,33 @@ test.describe('Global search (M12)', () => {
     await expect(dialog).toBeHidden();
   });
 
+  test('hovering a row at the edge of the palette does not scroll the list', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the phone uses the search page');
+    await signedIn(page, DEMO.faisal, '/app');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    const list = dialog.getByRole('listbox', { name: 'Results' });
+    await expect(dialog.getByRole('group', { name: 'Go to' })).toContainText('Approvals');
+    const scrollTop = () => list.evaluate((el) => el.scrollTop);
+    // The last row whose top shows but whose bottom is cut off by the list's edge.
+    const edge = await list.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const rows = [...el.querySelectorAll('[role="option"]')];
+      const i = rows.findIndex((r) => r.getBoundingClientRect().bottom > box.bottom);
+      if (i < 0) return null;
+      const r = rows[i]!.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: (r.top + box.bottom) / 2 };
+    });
+    test.skip(edge === null, 'the list fits without scrolling');
+    await page.mouse.move(edge!.x, edge!.y - 40);
+    await page.mouse.move(edge!.x, edge!.y, { steps: 4 });
+    await page.mouse.move(edge!.x + 20, edge!.y, { steps: 4 });
+    expect(await scrollTop()).toBe(0);
+    // The keyboard still brings the chosen row into view.
+    for (let i = 0; i < 12; i++) await dialog.getByRole('combobox').press('ArrowDown');
+    await expect.poll(scrollTop).toBeGreaterThan(0);
+  });
+
   test('the search page groups results and works from the phone', async ({ page }) => {
     await signedIn(page, DEMO.faisal, '/app');
     await page.goto('/app/search?q=INV-20931');
