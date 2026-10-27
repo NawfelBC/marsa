@@ -962,8 +962,7 @@ export default function HomePage() {
             </span>
             <h2 className="l-h2">We build it, run it, and keep improving it.</h2>
             <p className="l-lead">
-              No software to learn, no system to replace. The first crew member is live within 30 days of
-              receiving your data.
+              No software to learn, no system to replace. The first crew member is live within 7 days.
             </p>
           </div>
           <div
@@ -988,26 +987,27 @@ export default function HomePage() {
             <div className="l-step">
               <span className="l-stepnum">2</span>
               <span className="m-h3" style={{ fontSize: '17px' }}>
-                Diagnostic
+                First crew member live
               </span>
               <span style={{ fontSize: '13px', color: 'var(--accent-text)', fontWeight: '700' }}>
-                1 to 2 weeks
+                Within 7 days
               </span>
               <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                We sit with each team, measure your volumes and reply times, and write your AI roadmap.
+                We start with the Documentation Officer. Forward your B/Ls, invoices and packing lists to one
+                address. No IT approval, no system to connect.
               </p>
             </div>
             <div className="l-step">
               <span className="l-stepnum">3</span>
               <span className="m-h3" style={{ fontSize: '17px' }}>
-                Build
+                Add the rest of the crew
               </span>
               <span style={{ fontSize: '13px', color: 'var(--accent-text)', fontWeight: '700' }}>
-                6 to 10 weeks
+                One by one
               </span>
               <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                Crew members go live one by one, set up with your rates, rules and documents. Your team is
-                trained on site.
+                We import your rate sheets and connect your inbox. Each crew member is tested on last
+                month’s real requests before it drafts live work. Your team is trained on site.
               </p>
             </div>
             <div className="l-step l-step--on">
@@ -1306,8 +1306,7 @@ export default function HomePage() {
                 How fast will we see results?
               </span>
               <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                The first crew member goes live within 30 days of receiving your data, and you get a results
-                report every month.
+                The first crew member goes live within 7 days, and you get a results report every month.
               </span>
             </div>
             <div className="l-faq">
