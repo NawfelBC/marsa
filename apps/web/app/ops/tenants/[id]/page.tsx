@@ -25,6 +25,7 @@ import { requireOperator } from '@/lib/session';
 import { startImpersonationAction } from '../../actions';
 import {
   disconnectAction,
+  inviteLinkAction,
   inviteTenantUserAction,
   saveConnectionAction,
   saveForwardingAction,
@@ -424,7 +425,11 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               key: 'status',
               header: 'Status',
               render: (u) =>
-                u.isActive ? (
+                u.isActive && !u.hasPassword ? (
+                  <Chip tone="warn" dot>
+                    Invited
+                  </Chip>
+                ) : u.isActive ? (
                   <Chip tone="ok" dot>
                     Active
                   </Chip>
@@ -437,7 +442,14 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               header: '',
               align: 'right',
               render: (u) =>
-                u.isActive ? (
+                u.isActive && !u.hasPassword ? (
+                  <OpsForm
+                    action={inviteLinkAction}
+                    hidden={{ ...hidden, userId: u.id }}
+                    submit="Get invite link"
+                    inline
+                  />
+                ) : u.isActive ? (
                   <form action={startImpersonationAction}>
                     <input type="hidden" name="userId" value={u.id} />
                     <Button type="submit" size="sm">

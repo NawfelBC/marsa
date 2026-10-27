@@ -19,6 +19,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { sendInviteEmail } from '@/lib/invite-email';
+import { appUrl } from '@/lib/notify';
 import { tracedAction } from '@/lib/request-context';
 import { clock, db, env } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
@@ -30,6 +31,8 @@ import { requireOperator } from '@/lib/session';
 export interface OpsFormState {
   error: string | null;
   done?: string;
+  /** A sign-in link the operator hands over themselves (shown once, never stored in the page). */
+  link?: string;
 }
 
 async function operatorFor(tenantId: unknown) {
@@ -88,7 +91,10 @@ export const createTenantAction = tracedAction(
       clock.now(),
     );
     if (!invited.ok)
-      return { error: 'The tenant exists, but the owner could not be invited: that email is taken.' };
+      return {
+        error:
+          'The company was created, but that owner email is already a Marsa user. Open it from Tenants and use “Invite a user” with another email.',
+      };
     await sendInviteEmail({
       userId: invited.userId,
       tenantId: created.tenantId,
@@ -362,5 +368,25 @@ export const inviteTenantUserAction = tracedAction(
     });
     revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
     return { error: null, done: `Invited ${parsed.data.name}.` };
+  },
+);
+
+/**
+ * A fresh invite link for a user who has not chosen a password yet, for the operator to send by WhatsApp
+ * when email does not reach them (or the server has no mailer, as on the demo environment). Earlier links
+ * stop working; the reissue is audited.
+ */
+export const inviteLinkAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    const userId = z.uuid().safeParse(formData.get('userId'));
+    if (!ctx || !userId.success) return { error: 'This user no longer exists.' };
+    const issued = await usersRepo.reissueInvite(ctx.scope, userId.data, clock.now());
+    if (!issued) return { error: 'They already have a password: they can use “Forgot password”.' };
+    return {
+      error: null,
+      done: 'Valid for 7 days. Earlier links no longer work.',
+      link: appUrl(`/invite/${issued.rawToken}`),
+    };
   },
 );

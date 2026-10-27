@@ -11,7 +11,8 @@ import { setupSteps } from './_lib/steps';
 export const metadata: Metadata = { title: 'Setup' };
 
 const GOLDEN_WINDOW = 30 * 86_400_000;
-const MAIL_KINDS: readonly string[] = ['outlook', 'gmail', 'demo_email'];
+// A pilot on email forwarding (B102) has its mail in once the operator has set up its alias.
+const MAIL_KINDS: readonly string[] = ['outlook', 'gmail', 'demo_email', 'forwarding'];
 
 export default async function SetupPage() {
   const { scope } = await requireAppUser('/app/settings/setup');
