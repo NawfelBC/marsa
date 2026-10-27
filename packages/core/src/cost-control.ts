@@ -1,6 +1,6 @@
 import { toBase } from './invoices';
 import { markupPercent } from './freight/quote';
-import type { Tolerances } from './invoices';
+import type { ExpectedCostLine, Tolerances } from './invoices';
 
 // The Cost Controller's rules (02 §3.10), all code: what a shipment cost against what was billed, by
 // charge code and in the tenant's base currency (credit notes netted). An extra cost of a rebillable
@@ -22,6 +22,48 @@ export function quoteLineCode(code: string, chargeCodes: string[]): string | nul
   const upper = code.toUpperCase();
   if (FREIGHT_LINE_CODES.has(upper)) return 'FREIGHT';
   return chargeCodes.includes(upper) ? upper : null;
+}
+
+/**
+ * The cost a quote option expected, one line per charge (02 §3.4, B158). An option with cost lines (seeded
+ * or imported) gives them as they are. An option the engine priced gives its own lines: freight and its
+ * surcharges summed as FREIGHT, local charges by their code, anything else (a partner's price) by its
+ * label, all in the option's currency.
+ */
+export function expectedCostOf(
+  option: Record<string, unknown> | null,
+  chargeCodes: string[],
+  baseCurrency: string,
+): ExpectedCostLine[] {
+  const costLines = Array.isArray(option?.costLines)
+    ? (option.costLines as Array<Record<string, unknown>>)
+    : [];
+  const fromCostLines = costLines
+    .filter((l) => typeof l.amountMinor === 'number')
+    .map((l) => ({
+      chargeCode: typeof l.chargeCode === 'string' ? l.chargeCode : null,
+      description: String(l.description ?? ''),
+      amountMinor: l.amountMinor as number,
+      currency: typeof l.currency === 'string' ? l.currency : baseCurrency,
+    }));
+  if (fromCostLines.length > 0) return fromCostLines;
+  const engine = Array.isArray(option?.lines) ? (option.lines as Array<Record<string, unknown>>) : [];
+  const currency = typeof option?.currency === 'string' ? option.currency : baseCurrency;
+  const byCode = new Map<string, ExpectedCostLine>();
+  const out: ExpectedCostLine[] = [];
+  for (const l of engine) {
+    if (typeof l.costMinor !== 'number') continue;
+    const code = typeof l.code === 'string' ? quoteLineCode(l.code, chargeCodes) : null;
+    const seen = code ? byCode.get(code) : undefined;
+    if (seen) {
+      seen.amountMinor += l.costMinor;
+      continue;
+    }
+    const line = { chargeCode: code, description: String(l.label ?? ''), amountMinor: l.costMinor, currency };
+    if (code) byCode.set(code, line);
+    out.push(line);
+  }
+  return out;
 }
 
 /** Government fees paid for the customer are billed at cost: no margin expected (02 §3.10 edge case). */

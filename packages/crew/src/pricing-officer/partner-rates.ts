@@ -13,7 +13,7 @@ import {
   type CostLine,
   type QuoteOption,
 } from '@marsa/core/freight';
-import { formatMoney } from '@marsa/core/format';
+import { currencyExponent, formatMoney } from '@marsa/core/format';
 import { localDateString } from '@marsa/core/time';
 import {
   inboxRepo,
@@ -28,8 +28,6 @@ import { dayText, proposeQuote, type PricingDeps, type PricingOutcome } from './
 // The Pricing Officer completes a quote from partner replies (02 §3.7 step 7): the best reply and the
 // second best become options A and B, with our local charges and the customer's margin rule, and the
 // approval says how many partners answered ("3 of 4 partner rates in · best USD 2,840").
-
-const SALES_CURRENCY_MINOR = 100;
 
 export async function priceFromPartnerRates(
   deps: PricingDeps,
@@ -118,6 +116,23 @@ export async function priceFromPartnerRates(
     mode: quote.mode,
     locations: [quote.originCode, quote.destinationCode],
   });
+  const floor = floorFor(
+    marginRules,
+    {
+      mode: quote.mode,
+      customerId: customer?.id ?? null,
+      originCode: quote.originCode,
+      destinationCode: quote.destinationCode,
+    },
+    rules.pricing.minimumMarginPercent,
+  );
+  // By sea per-kg local charges are on the gross kg (B150); no weight, no per-kg charge.
+  const kg =
+    quote.chargeableWeightKg !== null
+      ? Number(quote.chargeableWeightKg)
+      : quote.mode === 'sea_fcl' || quote.mode === 'sea_lcl'
+        ? (cargo.grossWeightKg ?? null)
+        : null;
   let options: QuoteOption[];
   try {
     const local = localChargeLines(quote.mode, {
@@ -128,7 +143,7 @@ export async function priceFromPartnerRates(
       incoterm: cargo.incoterm ?? null,
       customerId: customer?.id ?? null,
       chargeableQty: Number(quote.chargeableWeightKg ?? cargo.grossWeightKg ?? 1),
-      chargeableKg: quote.chargeableWeightKg === null ? null : Number(quote.chargeableWeightKg),
+      chargeableKg: kg,
       containers: (cargo.containers ?? []).reduce((s, c) => s + c.count, 0),
       containerSizes: (cargo.containers ?? []).flatMap((c) => {
         const size = c.unit ? containerSizeKey(c.unit) : null;
@@ -154,7 +169,8 @@ export async function priceFromPartnerRates(
         [partnerLine, ...local],
         rule,
         rules.pricing.roundSellTo,
-        SALES_CURRENCY_MINOR,
+        10 ** currencyExponent(tenant.currency),
+        floor,
       );
       const id = String.fromCharCode(65 + i);
       return {
@@ -201,16 +217,7 @@ export async function priceFromPartnerRates(
     isHazardous: false,
     specialHandling: false,
     chargeableFormula: ratesLine,
-    floorPercent: floorFor(
-      marginRules,
-      {
-        mode: quote.mode,
-        customerId: customer?.id ?? null,
-        originCode: quote.originCode,
-        destinationCode: quote.destinationCode,
-      },
-      rules.pricing.minimumMarginPercent,
-    ),
+    floorPercent: floor,
     customerName: customer?.name ?? null,
   });
   const language = draftLanguage(rules, customer?.preferredLanguage);

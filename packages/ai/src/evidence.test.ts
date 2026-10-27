@@ -31,6 +31,49 @@ describe('evidence (06 §8.2)', () => {
     expect(valueInQuote(true, 'anything')).toBe(true);
   });
 
+  it.each<[string, number[]]>([
+    ['EUR 1.200,50', [1200.5]],
+    ['1 200,50', [1200.5]],
+    ['1 200,50 and 1 200', [1200.5, 1200]],
+    ["CHF 1'200.50", [1200.5]],
+    ['1.234.567,89', [1234567.89]],
+    ['1,234,567', [1234567]],
+    ['USD 12,50', [12.5]],
+    // Ambiguous: the English reading first.
+    ['18,400 kg and 1.855', [18400, 1.855]],
+    // Not one grouped number: each part.
+    ['on 27.10.2026', [27.1, 2026]],
+    ['120x80x100 cm, 3 pallets', [120, 80, 100, 3]],
+  ])('reads %s (B153)', (text, numbers) => {
+    expect(numbersIn(text)).toEqual(numbers);
+  });
+
+  it.each<[number, string, boolean]>([
+    [1200.5, 'EUR 1.200,50', true],
+    [1.2, 'EUR 1.200,50', false],
+    [50, 'EUR 1.200,50', false],
+    [1200.5, '1 200,50', true],
+    // A lone separator before three digits: either reading is evidence.
+    [1200, 'EUR 1.200', true],
+    [1.2, 'EUR 1.200', true],
+    [18.4, '18,400', true],
+  ])('%s in "%s": %s', (value, quote, found) => {
+    expect(valueInQuote(value, quote)).toBe(found);
+  });
+
+  it('a kilogram weight quoted in pounds must be the converted weight (B153)', () => {
+    expect(valueInQuote(2205, '2,205 LBS', { kilograms: true })).toBe(false);
+    expect(valueInQuote(1000, '2,205 LBS', { kilograms: true })).toBe(true);
+    expect(valueInQuote(1000, 'weight 2205 pounds', { kilograms: true })).toBe(true);
+    // Not a kilogram field: the number as written.
+    expect(valueInQuote(2205, '2,205 LBS')).toBe(true);
+    const lbs = checkField(
+      { value: 2205, confidence: 0.9, source: { quote: '2,205 LBS', page: 1 } },
+      { sourceText: null, now, kilograms: true },
+    );
+    expect(lbs).toEqual({ confidence: 0.63, flags: ['value_not_in_quote'] });
+  });
+
   it('combines the model confidence with the checks', () => {
     const source = 'Container MSCU6612083, gross weight 18,900 kg';
     const ok = checkField(

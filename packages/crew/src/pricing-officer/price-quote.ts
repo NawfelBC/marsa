@@ -5,6 +5,7 @@ import { callAi, type AiRuntime, type PromptInput, type PromptOutput } from '@ma
 import {
   airChargeable,
   buildOptions,
+  containerLegs,
   containerSizeKey,
   lclChargeable,
   laneRates,
@@ -173,6 +174,8 @@ export function chargeableFor(
   volumeCbm: number;
   formula: string;
   chargeableKg: number | null;
+  /** The kilograms per-kg charges are priced on: chargeable by air and road, gross by sea (B150). */
+  chargeKg: number | null;
 } {
   if (req.mode === 'sea_fcl') {
     const count = req.containers.reduce((s, c) => s + c.count, 0);
@@ -181,7 +184,15 @@ export function chargeableFor(
       const size = containerSizeKey(c.unit);
       return size ? [{ size, count: c.count }] : [];
     });
-    return { qty: count, containers: count, containerSizes, volumeCbm: 0, formula: what, chargeableKg: null };
+    return {
+      qty: count,
+      containers: count,
+      containerSizes,
+      volumeCbm: 0,
+      formula: what,
+      chargeableKg: null,
+      chargeKg: req.grossKg,
+    };
   }
   if (req.mode === 'sea_lcl') {
     const lcl = lclChargeable({
@@ -196,6 +207,7 @@ export function chargeableFor(
       volumeCbm: lcl.volumeCbm,
       formula: lcl.formula,
       chargeableKg: null,
+      chargeKg: req.grossKg,
     };
   }
   const calc = req.mode === 'air' ? airChargeable : roadChargeable;
@@ -210,6 +222,7 @@ export function chargeableFor(
     volumeCbm: c.volumeCbm,
     formula: c.formula,
     chargeableKg: c.chargeableKg,
+    chargeKg: c.chargeableKg,
   };
 }
 
@@ -350,26 +363,31 @@ export async function priceQuoteRequest(
     });
 
   const req = prepared.request;
-  if (req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1) {
-    return handToPerson(deps, quote, message, 'Several container sizes in one request');
-  }
   const groups = (code: string) => [code, ...(LOCATION_GROUPS[code] ?? [])];
   const rows = await pricingRepo.ratesForLane(scope, {
     mode: req.mode,
     origins: groups(req.originCode),
     destinations: groups(req.destinationCode),
   });
-  const lane = laneRates(
-    rows,
-    {
-      mode: req.mode,
-      originCode: req.originCode,
-      destinationCode: req.destinationCode,
-      readyDate: req.readyDate,
-      ...(req.containers[0] ? { unit: req.containers[0].unit } : {}),
-    },
-    LOCATION_GROUPS,
-  );
+  const query = {
+    mode: req.mode,
+    originCode: req.originCode,
+    destinationCode: req.destinationCode,
+    readyDate: req.readyDate,
+  };
+  // Several container sizes: each size is priced at its own rate (B150); a size without one is never
+  // priced at another size's rate.
+  const fcl =
+    req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1
+      ? containerLegs(rows, query, req.containers, LOCATION_GROUPS)
+      : null;
+  const lane = fcl
+    ? { valid: fcl.missing.length > 0 ? [] : fcl.legs.flatMap((l) => l.rates), expired: fcl.expired }
+    : laneRates(
+        rows,
+        { ...query, ...(req.containers[0] ? { unit: req.containers[0].unit } : {}) },
+        LOCATION_GROUPS,
+      );
   if (lane.valid.length === 0) {
     // Say why the lane's rates were not used, against the ready date: "expire Saturday" alone read as if
     // a rate existed and should have been used.
@@ -388,7 +406,13 @@ export async function priceQuoteRequest(
       : starts
         ? `this lane's rates start ${dayText(starts)}, after the cargo is ready on ${dayText(req.readyDate)}`
         : null;
-    const note = why ? `No rate for the ready date: ${why}` : null;
+    // A mixed-size FCL request with a size the lane has no rate for says which size (B150).
+    const note =
+      fcl && fcl.legs.length > 0
+        ? `No rate for ${fcl.missing.join(' or ')} on this lane`
+        : why
+          ? `No rate for the ready date: ${why}`
+          : null;
     // Without a working Procurement Officer nobody asks partners: a person prices it (02 §3.6 step 7).
     const procurement = await tenantsRepo.crewMode(scope, 'procurement_officer');
     if (procurement !== 'normal' || !deps.send) {
@@ -418,6 +442,16 @@ export async function priceQuoteRequest(
     pricingRepo.marginRulesOf(scope),
     customer ? quotesRepo.customerQuoteStats(scope, customer.id, { now, timeZone: deps.timeZone }) : null,
   ]);
+  const floor = floorFor(
+    marginRules,
+    {
+      mode: req.mode,
+      customerId: customer?.id ?? null,
+      originCode: req.originCode,
+      destinationCode: req.destinationCode,
+    },
+    rules.pricing.minimumMarginPercent,
+  );
   let options: QuoteOption[];
   try {
     options = buildOptions({
@@ -428,7 +462,7 @@ export async function priceQuoteRequest(
       incoterm: req.incoterm,
       customerId: customer?.id ?? null,
       chargeableQty: chargeable.qty,
-      chargeableKg: chargeable.chargeableKg,
+      chargeableKg: chargeable.chargeKg,
       containers: chargeable.containers,
       containerSizes: chargeable.containerSizes,
       volumeCbm: chargeable.volumeCbm,
@@ -436,6 +470,8 @@ export async function priceQuoteRequest(
       fx: rules.invoices.fx,
       localCharges: charges,
       rates: lane.valid,
+      ...(fcl ? { legs: fcl.legs } : {}),
+      floorPercent: floor,
       // Fixed markups and minimum margins are tenant-currency amounts: moved to the quote's currency.
       marginRules: marginRulesIn(marginRules, tenant.currency, currency, rules.invoices.fx),
       defaultMarkupPercent: rules.pricing.defaultMarkupPercent,
@@ -449,16 +485,6 @@ export async function priceQuoteRequest(
     throw error;
   }
   const validUntil = quoteValidUntil(today, rules.pricing.quoteValidityDays, options);
-  const floor = floorFor(
-    marginRules,
-    {
-      mode: req.mode,
-      customerId: customer?.id ?? null,
-      originCode: req.originCode,
-      destinationCode: req.destinationCode,
-    },
-    rules.pricing.minimumMarginPercent,
-  );
   const checks = quoteChecks({
     readyDate: req.readyDate,
     validUntil,
