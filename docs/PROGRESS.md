@@ -45,7 +45,7 @@ These claims on the landing page are flagged, not changed:
   - There is no Logi-Sys adapter.
   - CargoWise is export and a deep link only.
   - Zoho Books, the Outlook add-in and WhatsApp are contract-tested and have had no live check yet (see Needs Nawfel).
-- **"The first crew member goes live within 30 days…, and you get a results report every month."** These are business commitments, not something the code can show.
+- **"The first crew member goes live within 7 days…, and you get a results report every month."** These are business commitments, not something the code can show.
 
 ## Demo deployment (2026-10-27) — near-free Azure, usemarsa.com
 
