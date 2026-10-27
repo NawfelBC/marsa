@@ -578,6 +578,55 @@ test.describe('Knowledge Officer (M11)', () => {
     );
     await axe(page);
   });
+
+  test('a source opens on its own page with the parts the Knowledge Officer reads', async ({ page }) => {
+    const c = await knowledgeCompany();
+    await signedIn(page, c.owner, '/app/settings/knowledge', password);
+    const m = main(page);
+    await m.getByRole('link', { name: 'Batha border crossing checklist' }).click();
+    await expect(page).toHaveURL(/\/app\/settings\/knowledge\/[0-9a-f-]{36}$/);
+    await expect(m.getByRole('heading', { level: 1 })).toHaveText('Batha border crossing checklist');
+    const about = m.getByRole('region', { name: 'About this source' });
+    await expect(about).toContainText('Procedure');
+    await expect(about).toContainText('Typed text');
+    await expect(about).toContainText('Ready');
+    const parts = m.getByRole('region', { name: 'What the Knowledge Officer reads' });
+    await expect(parts.getByRole('listitem', { name: 'Part 1' })).toContainText(
+      'Batha: allow one to two days for clearance.',
+    );
+    await noSideScroll(page);
+    await axe(page);
+    // Back to the list: the eyebrow on a computer, the back button on a phone.
+    await page
+      .getByRole('link', { name: 'Knowledge', exact: true })
+      .filter({ visible: true })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/app\/settings\/knowledge$/);
+  });
+
+  test('a source with no parts yet shows its text; removing it goes back to the list', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'settings are edited on a computer');
+    const c = await knowledgeCompany();
+    await signedIn(page, c.owner, '/app/settings/knowledge', password);
+    const m = main(page);
+    await m.getByRole('link', { name: 'Delivery order release at Jebel Ali' }).click();
+    await expect(m.getByRole('article', { name: 'Text as added' })).toContainText(
+      'Release the DO after payment.',
+    );
+    await m.getByRole('button', { name: 'Remove: Delivery order release at Jebel Ali' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Remove' }).click();
+    await expect(page).toHaveURL(/\/app\/settings\/knowledge$/);
+    await expect(m.getByRole('table', { name: 'Knowledge sources' }).getByRole('row')).toHaveCount(2);
+  });
+
+  test('an unknown source is not found', async ({ page }) => {
+    const c = await knowledgeCompany();
+    await signedIn(page, c.owner, '/app/settings/knowledge/00000000-0000-4000-8000-000000000000', password);
+    await expect(page.getByRole('heading', { name: "This page doesn't exist" })).toBeVisible();
+  });
 });
 
 test.describe('Full package switch (M11)', () => {

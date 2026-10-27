@@ -2,7 +2,14 @@ import type { KnowledgeSourceKind, KnowledgeSourceStatus } from '@marsa/core/enu
 import { normalizeOrganizationName } from '@marsa/core/names';
 import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
-import { knowledgeChunks, knowledgeQuestions, knowledgeSources, organizations, users } from '../schema';
+import {
+  files,
+  knowledgeChunks,
+  knowledgeQuestions,
+  knowledgeSources,
+  organizations,
+  users,
+} from '../schema';
 
 // The Knowledge Officer's data (02 §3.13): the company's sources and their chunks with embeddings, the
 // tenant-filtered vector search (HNSW with iterative scan, D32), the customer flags an answer may use,
@@ -49,6 +56,44 @@ export async function getSource(scope: TenantDb, id: string): Promise<KnowledgeS
     .where(tenantWhere(scope, knowledgeSources.tenantId, eq(knowledgeSources.id, id)))
     .limit(1);
   return row ?? null;
+}
+
+/** One source for its page in Settings › Knowledge: the customer it is about and the uploaded file. */
+export async function sourceDetail(scope: TenantDb, id: string) {
+  const [row] = await unwrap(scope)
+    .select({
+      source: knowledgeSources,
+      organizationName: organizations.name,
+      filename: files.filename,
+    })
+    .from(knowledgeSources)
+    .leftJoin(
+      organizations,
+      and(
+        eq(organizations.id, knowledgeSources.organizationId),
+        eq(organizations.tenantId, knowledgeSources.tenantId),
+      ),
+    )
+    .leftJoin(
+      files,
+      and(eq(files.id, knowledgeSources.fileId), eq(files.tenantId, knowledgeSources.tenantId)),
+    )
+    .where(tenantWhere(scope, knowledgeSources.tenantId, eq(knowledgeSources.id, id)))
+    .limit(1);
+  return row ?? null;
+}
+
+/**
+ * A source's parts in reading order, as the Knowledge Officer searches them. A source may have 2,000
+ * parts, so the page asks for the first few.
+ */
+export async function sourceChunks(scope: TenantDb, sourceId: string, limit = 100) {
+  return unwrap(scope)
+    .select({ id: knowledgeChunks.id, ordinal: knowledgeChunks.ordinal, content: knowledgeChunks.content })
+    .from(knowledgeChunks)
+    .where(tenantWhere(scope, knowledgeChunks.tenantId, eq(knowledgeChunks.sourceId, sourceId)))
+    .orderBy(asc(knowledgeChunks.ordinal))
+    .limit(limit);
 }
 
 export async function setSourceStatus(

@@ -5,22 +5,10 @@ import { Card, CardHeader, Chip, EmptyState } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { KIND, STATUS } from './_lib/view';
 import { AddSourceForm, SourceActions } from './forms';
 
 export const metadata: Metadata = { title: 'Knowledge' };
-
-const KIND: Record<string, string> = {
-  sop: 'Procedure',
-  customer_rule: 'Customer rule',
-  faq: 'Questions and answers',
-  email_thread: 'Email thread',
-  other: 'Other',
-};
-const STATUS: Record<string, { text: string; tone: 'ok' | 'info' | 'crit' }> = {
-  ready: { text: 'Ready', tone: 'ok' },
-  processing: { text: 'Reading', tone: 'info' },
-  failed: { text: 'Could not read', tone: 'crit' },
-};
 
 // Settings › Knowledge (02 §3.13): what the Knowledge Officer answers from, and only from.
 
@@ -61,7 +49,11 @@ export default async function KnowledgeSettingsPage() {
               <tbody>
                 {sources.map(({ source, organizationName }) => (
                   <tr key={source.id}>
-                    <td className="m-cell-wrap">{source.title}</td>
+                    <td className="m-cell-wrap">
+                      <a href={`/app/settings/knowledge/${source.id}`} className="qp-plain">
+                        {source.title}
+                      </a>
+                    </td>
                     <td>{KIND[source.kind] ?? source.kind}</td>
                     <td>{organizationName ? displayOrganizationName(organizationName) : '—'}</td>
                     <td className="m-num">{formatNumber(source.chunkCount)}</td>

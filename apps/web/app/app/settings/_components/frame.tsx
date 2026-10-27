@@ -93,23 +93,43 @@ export function SettingsFrame({
   title,
   sub,
   actions,
+  parent,
   children,
 }: {
   section: SettingsSection;
   title: string;
   sub: string;
   actions?: ReactNode;
+  /** A page inside a section (one knowledge source): the eyebrow and the phone's back go to the section. */
+  parent?: { href: string; label: string };
   children: ReactNode;
 }) {
   return (
     <AppScreen
       active={null}
       settings
-      mobile={{ title, subtitle: 'Rules and settings', back: { href: '/app/more', label: 'Back' } }}
+      mobile={{
+        title,
+        subtitle: parent?.label ?? 'Rules and settings',
+        back: parent ?? { href: '/app/more', label: 'Back' },
+      }}
       shared={
         <>
           <div className="st-head">
-            <PageHead eyebrow="Rules and settings" title={title} sub={sub} actions={actions} />
+            <PageHead
+              eyebrow={
+                parent ? (
+                  <a href={parent.href} className="qp-plain">
+                    {parent.label}
+                  </a>
+                ) : (
+                  'Rules and settings'
+                )
+              }
+              title={title}
+              sub={sub}
+              actions={actions}
+            />
           </div>
           <div className="st-layout">
             <nav aria-label="Settings sections" className="m-card st-nav">
