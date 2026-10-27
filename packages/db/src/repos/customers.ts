@@ -41,9 +41,11 @@ export async function listCustomers(scope: TenantDb, today: string): Promise<Cus
       name: organizations.name,
       city: organizations.city,
       country: organizations.country,
-      activeShipments: sql<number>`(select count(*)::int from shipments s where s.tenant_id = ${organizations.tenantId} and s.customer_id = ${organizations.id} and s.stage not in ('closed', 'cancelled'))`,
-      openQuotes: sql<number>`(select count(*)::int from quotes q where q.tenant_id = ${organizations.tenantId} and q.customer_id = ${organizations.id} and q.status in ('draft', 'sent'))`,
-      lastShipmentAt: sql<Date | null>`(select max(coalesce(s.booked_at, s.created_at)) from shipments s where s.tenant_id = ${organizations.tenantId} and s.customer_id = ${organizations.id} and s.stage <> 'cancelled')`,
+      // Outer columns written out: drizzle leaves a select-list column unqualified ("id"), which inside
+      // the subquery would bind to the inner table.
+      activeShipments: sql<number>`(select count(*)::int from shipments s where s.tenant_id = organizations.tenant_id and s.customer_id = organizations.id and s.stage not in ('closed', 'cancelled'))`,
+      openQuotes: sql<number>`(select count(*)::int from quotes q where q.tenant_id = organizations.tenant_id and q.customer_id = organizations.id and q.status in ('draft', 'sent'))`,
+      lastShipmentAt: sql<Date | null>`(select max(coalesce(s.booked_at, s.created_at)) from shipments s where s.tenant_id = organizations.tenant_id and s.customer_id = organizations.id and s.stage <> 'cancelled')`,
     })
     .from(organizations)
     .where(
