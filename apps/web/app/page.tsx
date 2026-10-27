@@ -118,8 +118,8 @@ export default function HomePage() {
             </h1>
             <p className="l-lead">
               Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and
-              invoices, prices quotes from your own rate sheets and flags errors. Your team approves every
-              step. We set it up and run it for you.
+              invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step.
+              We set it up and run it for you.
             </p>
             <div className="l-ctas">
               <a className="m-btn m-btn--primary m-btn--lg" href="#visit">
@@ -1009,8 +1009,8 @@ export default function HomePage() {
                 One by one
               </span>
               <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                We import your rate sheets and connect your inbox. Each crew member is tested on last month’s
-                real requests before it drafts live work. Your team is trained on site.
+                We import your rate sheets and connect your inbox. Each crew member is tested on last
+                month’s real requests before it drafts live work. Your team is trained on site.
               </p>
             </div>
             <div className="l-step l-step--on">
@@ -1039,37 +1039,7 @@ export default function HomePage() {
             <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
               Packages
             </span>
-            <h2 className="l-h2">Start with a pilot. Grow from there.</h2>
-          </div>
-          <div className="m-card l-pilot">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <span style={{ fontSize: '22px', fontWeight: '700' }}>30-day pilot</span>
-              <div className="l-price">
-                <span className="l-price-month">
-                  <b>AED 7,500</b> one time
-                </span>
-                <span className="l-price-setup">100% counts toward setup if you continue with a package</span>
-              </div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              <div className="l-li">
-                <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                <span>
-                  One crew member on your real emails and documents, usually the Documentation Officer or the
-                  Pricing Officer
-                </span>
-              </div>
-              <div className="l-li">
-                <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                <span>
-                  Live within 7 days: you forward emails to a Marsa address, no change to your systems
-                </span>
-              </div>
-              <div className="l-li">
-                <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                <span>One target agreed on day one; on day 30 we show you the result against it</span>
-              </div>
-            </div>
+            <h2 className="l-h2">Start with operations. Grow from there.</h2>
           </div>
           <div
             style={{
@@ -1095,12 +1065,6 @@ export default function HomePage() {
                   Operations, documents and invoices
                 </span>
               </div>
-              <div className="l-price">
-                <span className="l-price-month">
-                  <b>AED 6,000</b> / month
-                </span>
-                <span className="l-price-setup">AED 15,000 one-time setup</span>
-              </div>
               <hr className="m-divider" />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 <div className="l-li">
@@ -1123,10 +1087,6 @@ export default function HomePage() {
                   <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
                   <span>Chief of Staff</span>
                 </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Up to 1,500 documents a month</span>
-                </div>
               </div>
               <a className="m-btn m-btn--secondary m-btn--lg" href="#visit" style={{ marginTop: 'auto' }}>
                 Talk to us
@@ -1139,14 +1099,8 @@ export default function HomePage() {
                   <span className="m-chip m-chip--accent">Recommended</span>
                 </div>
                 <span style={{ fontSize: '14px', color: 'var(--text-2)' }}>
-                  Everything in Core, plus sales and quoting
+                  Everything in Core, plus sales
                 </span>
-              </div>
-              <div className="l-price">
-                <span className="l-price-month">
-                  <b>AED 12,000</b> / month
-                </span>
-                <span className="l-price-setup">AED 25,000 one-time setup</span>
               </div>
               <hr className="m-divider" />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -1170,10 +1124,6 @@ export default function HomePage() {
                   <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
                   <span>Customer Service Officer</span>
                 </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Up to 2,500 documents and 1,000 quote requests a month</span>
-                </div>
               </div>
               <a className="m-btn m-btn--primary m-btn--lg" href="#visit" style={{ marginTop: 'auto' }}>
                 Book a visit
@@ -1192,14 +1142,8 @@ export default function HomePage() {
               <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 <span style={{ fontSize: '22px', fontWeight: '700' }}>Full</span>
                 <span style={{ fontSize: '14px', color: 'var(--muted)' }}>
-                  The whole company, including finance
+                  The whole crew, including finance
                 </span>
-              </div>
-              <div className="l-price">
-                <span className="l-price-month">
-                  <b>AED 20,000</b> / month
-                </span>
-                <span className="l-price-setup">AED 40,000 one-time setup</span>
               </div>
               <hr className="m-divider" />
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -1221,15 +1165,7 @@ export default function HomePage() {
                 </div>
                 <div className="l-li">
                   <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Knowledge Officer</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Connection to your system (CargoWise, Logi&#8209;Sys, Zoho Books)</span>
-                </div>
-                <div className="l-li">
-                  <span className="m-dot" style={{ background: 'var(--accent)', marginTop: '7px' }}></span>
-                  <span>Up to 5,000 documents and 3,000 quote requests a month</span>
+                  <span>Knowledge Officer and system connection</span>
                 </div>
               </div>
               <a className="m-btn m-btn--secondary m-btn--lg" href="#visit" style={{ marginTop: 'auto' }}>
@@ -1237,11 +1173,6 @@ export default function HomePage() {
               </a>
             </div>
           </div>
-          <p className="l-fine">
-            All prices in AED, excluding 5% VAT. 12-month contract, billed monthly in advance; pay the year
-            upfront and get 2 months free. Extra volume above the limits is AED 2 per document or quote
-            request, or you move up a package.
-          </p>
         </section>
 
         <section

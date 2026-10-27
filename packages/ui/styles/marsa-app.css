@@ -2221,40 +2221,6 @@ a.qp-card:hover {
   background: radial-gradient(120% 90% at 50% 0, rgba(242, 107, 58, 0.22), var(--surface) 65%);
   box-shadow: 0 30px 70px -30px rgba(242, 107, 58, 0.35);
 }
-.l-price {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  font-variant-numeric: tabular-nums;
-}
-.l-price-month {
-  font-size: 15px;
-  color: var(--text-2);
-}
-.l-price-month b {
-  font-size: 30px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text);
-}
-.l-price-setup {
-  font-size: 13.5px;
-  color: var(--muted);
-}
-.l-pilot {
-  padding: 28px;
-  border-radius: 24px;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
-  gap: 24px;
-  align-items: start;
-}
-.l-fine {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.6;
-  color: var(--muted);
-}
 .l-cta {
   padding: 56px 48px;
   border-radius: 32px;
