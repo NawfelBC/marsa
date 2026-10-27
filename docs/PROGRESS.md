@@ -6,8 +6,8 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** none: M0–M13 are complete (see the final verification report).
 - **Last verified state:** 2026-10-28, commit `0fd62a1` (the readiness review below); locally only, because CI cannot run (billing). Before that, 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
-- **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app). On 2026-10-27 at 18:30 UTC, `/api/health` reported commit `0d018a6`. The readiness-review fixes below are on `main` and **not deployed**.
-- **Next concrete step:** deploy the readiness-review fixes (ask Nawfel first). Then work through "Before the first pilot" under "Needs Nawfel", which starts with choosing the pilot environment.
+- **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app). Deployed 2026-10-28 from commit `8dd403e`, which includes the readiness-review fixes, with `infra/scripts/deploy-local.sh demo`. `/api/health` reports `8dd403e`; `/api/health/ready` is ready on migration 0022.
+- **Next concrete step:** work through "Before the first pilot" under "Needs Nawfel", which starts with choosing the pilot environment.
 
 ## Readiness review before office demos and the first pilot (2026-10-27)
 
