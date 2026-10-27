@@ -498,3 +498,32 @@ describe('crossCheck: review fixes', () => {
     expect(new Set(results).size).toBe(1);
   });
 });
+
+describe('package counts with their unit (B113)', () => {
+  const packages = (a: SourceValue, b: SourceValue) =>
+    crossCheck(
+      [src('bl', 'bill_of_lading', { packages: a }), src('pl', 'packing_list', { packages: b })],
+      tolerances,
+    ).find((r) => r.field === 'packages')!;
+  const u = (value: number, unit?: string): SourceValue => ({ ...v(value), ...(unit ? { unit } : {}) });
+
+  it.each<[string, SourceValue, SourceValue, string, string | null]>([
+    // "3 PLT STC 120 CTNS" against a packing list of 120 cartons: two ways of counting, not a mismatch.
+    [
+      'pallets against cartons',
+      u(3, 'plt'),
+      u(120, 'cartons'),
+      'warn',
+      'Packages counted in different units: 3 plt, 120 cartons',
+    ],
+    ['same unit in other words, different count', u(42, 'bundles'), u(41, 'bdls'), 'fail', null],
+    ['one unit missing: compared as counts', u(42, 'bundles'), u(41), 'fail', null],
+    ['a generic "packages" is no unit', u(3, 'pkgs'), u(120, 'cartons'), 'fail', null],
+    ['an unknown unit word is compared as it is', u(3, 'skids'), u(120, 'cartons'), 'warn', null],
+    ['the same count in different words', u(42, 'ctns'), u(42, 'cartons'), 'pass', 'Match'],
+  ])('%s', (_name, a, b, result, message) => {
+    const r = packages(a, b);
+    expect(r.result).toBe(result);
+    if (message) expect(r.message).toBe(message);
+  });
+});
