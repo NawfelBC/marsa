@@ -1071,7 +1071,12 @@ describe('pilot review fixes (B107–B109)', () => {
   });
 
   it('mixed sizes: the lane for each size, a size without a rate named', () => {
-    const q = { mode: 'sea_fcl' as const, originCode: 'AEJEA', destinationCode: 'INNSA', readyDate: '2026-10-29' };
+    const q = {
+      mode: 'sea_fcl' as const,
+      originCode: 'AEJEA',
+      destinationCode: 'INNSA',
+      readyDate: '2026-10-29',
+    };
     const both = containerLegs([sea20, sea40hc], q, [
       { unit: 'per_20', count: 1 },
       { unit: 'per_40hc', count: 1 },
@@ -1195,7 +1200,11 @@ describe('pilot review fixes (B107–B109)', () => {
       [one(224_000), { markupType: 'percent', markupValue: 10, minMarginMinor: null }, 50, 100, 10],
       250_000,
     ],
-    ['no floor: the nearest', [one(224_000), { markupType: 'percent', markupValue: 10, minMarginMinor: null }, 50], 245_000],
+    [
+      'no floor: the nearest',
+      [one(224_000), { markupType: 'percent', markupValue: 10, minMarginMinor: null }, 50],
+      245_000,
+    ],
     // A markup already below the floor is not rounded up to hide it (the margin check warns).
     [
       'a markup below the floor: the nearest',
@@ -1211,7 +1220,12 @@ describe('pilot review fixes (B107–B109)', () => {
     ['KWD', 1_234_567, 1_358_000],
     ['JPY', 123_456, 135_802],
   ])('options round in the currency’s own minor units (%s)', (currency, costMinor, total) => {
-    const rate: RateRow = { ...sea20, currency, surcharges: [], breaks: [{ minQty: 0, priceMinor: costMinor }] };
+    const rate: RateRow = {
+      ...sea20,
+      currency,
+      surcharges: [],
+      breaks: [{ minQty: 0, priceMinor: costMinor }],
+    };
     const [option] = optionsFor({
       currency,
       fx: { base: currency, rates: {} },

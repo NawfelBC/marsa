@@ -623,7 +623,9 @@ describe('cost already billed on the shipment (B109)', () => {
   const verdicts = (v: ReturnType<typeof checkExpectedCost>) =>
     (v!.details.lines as Array<{ verdict: string }>).map((l) => l.verdict);
 
-  it.each<[string, Array<{ chargeCode: string | null; description: string; amountMinor: number }>, string, string]>([
+  it.each<
+    [string, Array<{ chargeCode: string | null; description: string; amountMinor: number }>, string, string]
+  >([
     ['nothing billed yet: as quoted', [], 'pass', 'as_quoted'],
     // The same freight re-billed under an unrelated number: not "As quoted" twice.
     [
@@ -646,7 +648,12 @@ describe('cost already billed on the shipment (B109)', () => {
       'fail',
       'above_quote',
     ],
-    ['another charge billed: no effect', [{ chargeCode: 'THC', description: 'THC', amountMinor: 95_000 }], 'pass', 'as_quoted'],
+    [
+      'another charge billed: no effect',
+      [{ chargeCode: 'THC', description: 'THC', amountMinor: 95_000 }],
+      'pass',
+      'as_quoted',
+    ],
   ])('%s', (_name, billed, result, verdict) => {
     const v = checkExpectedCost(
       freight('SI/26/0098', 10_000),
@@ -660,7 +667,13 @@ describe('cost already billed on the shipment (B109)', () => {
 
   it('names the earlier invoice and puts the line at stake', () => {
     const v = checkExpectedCost(freight('SI/26/0098', 10_000), quote, t, [
-      { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000, currency: 'AED', invoiceNumber: 'INV-5521' },
+      {
+        chargeCode: 'FREIGHT',
+        description: 'Ocean freight',
+        amountMinor: 1_000_000,
+        currency: 'AED',
+        invoiceNumber: 'INV-5521',
+      },
     ])!;
     expect(v).toMatchObject({
       message: 'Ocean freight was already billed on INV-5521',
@@ -670,7 +683,13 @@ describe('cost already billed on the shipment (B109)', () => {
 
   it('the remaining half of a split bill is as quoted', () => {
     const v = checkExpectedCost(freight('SI-2', 5_000), quote, t, [
-      { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 500_000, currency: 'AED', invoiceNumber: 'SI-1' },
+      {
+        chargeCode: 'FREIGHT',
+        description: 'Ocean freight',
+        amountMinor: 500_000,
+        currency: 'AED',
+        invoiceNumber: 'SI-1',
+      },
     ]);
     expect(v?.result).toBe('pass');
   });
@@ -703,9 +722,9 @@ describe('a currency that could not be read (B111)', () => {
   ])('%s flags the invoice, never defaults to AED', (printed, message) => {
     const inv = invoice({ currencyUnread: { printed } });
     expect(checkCurrency(inv, null, t.fx)).toMatchObject({ result: 'fail', message });
-    expect(invoiceStatus(inv, checkInvoice({ invoice: inv, earlier: [], expected: null, rules: DEFAULT_RULES }))).toBe(
-      'flagged',
-    );
+    expect(
+      invoiceStatus(inv, checkInvoice({ invoice: inv, earlier: [], expected: null, rules: DEFAULT_RULES })),
+    ).toBe('flagged');
   });
 });
 

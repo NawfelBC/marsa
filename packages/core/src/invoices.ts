@@ -163,7 +163,15 @@ const norm = (s: string) =>
  * Charges billed once per container, truck or day (03 §9): the same line twice is usually two containers,
  * so it is a warning to look at, not a critical (B112). A delivery order is one per bill of lading.
  */
-const PER_UNIT_CODES = new Set(['FREIGHT', 'THC', 'INSPECTION', 'TRANSPORT_LOCAL', 'PORT_FEES', 'STORAGE', 'WAITING']);
+const PER_UNIT_CODES = new Set([
+  'FREIGHT',
+  'THC',
+  'INSPECTION',
+  'TRANSPORT_LOCAL',
+  'PORT_FEES',
+  'STORAGE',
+  'WAITING',
+]);
 
 /**
  * Totals: each line's quantity × unit price, the lines against the subtotal, and subtotal + VAT against
