@@ -76,7 +76,7 @@ test.describe('Document cross-check (KCS-10342)', () => {
     await expect(weight).toContainText('18,400 kg');
     await expect(weight).toContainText('Digits swapped on B/L');
     await expect(table.getByRole('row', { name: /Container \/ seal/ })).toContainText(
-      'MSKU4821930 / 0094412',
+      'MSKU 4821930 / 0094412',
     );
     await expect(table.getByRole('row', { name: /Packages/ })).toContainText('42 bundles');
     await expect(

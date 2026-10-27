@@ -61,7 +61,12 @@ export function ResetDemo() {
             ['custom', 'A date and time of my choice'],
           ] as const
         ).map(([value, label]) => (
-          <label key={value} className="m-cluster" style={{ gap: 8, fontSize: 14 }}>
+          // The radio stays beside its label when the label wraps (phone).
+          <label
+            key={value}
+            className="m-cluster"
+            style={{ gap: 8, fontSize: 14, flexWrap: 'nowrap', alignItems: 'baseline' }}
+          >
             <input
               type="radio"
               name="when"

@@ -143,6 +143,10 @@ export async function customerDetail(scope: TenantDb, id: string, today: string)
           number: quotes.number,
           status: quotes.status,
           mode: quotes.mode,
+          originCode: quotes.originCode,
+          destinationCode: quotes.destinationCode,
+          options: quotes.options,
+          selectedOptionIndex: quotes.selectedOptionIndex,
           createdAt: quotes.createdAt,
           outcomeReason: quotes.outcomeReason,
         })

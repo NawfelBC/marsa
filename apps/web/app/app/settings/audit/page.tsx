@@ -174,7 +174,9 @@ export default async function AuditPage({
                       {time.format(r.createdAt)}
                     </td>
                     <td data-label="Who">{actor(r)}</td>
-                    <td data-label="What">{r.summary}</td>
+                    <td data-label="What" className="st-wide">
+                      {r.summary}
+                    </td>
                   </tr>
                 ))}
               </tbody>

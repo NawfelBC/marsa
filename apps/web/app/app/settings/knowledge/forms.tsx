@@ -113,7 +113,9 @@ export function SourceActions({
   const [reread, rereadRun, rereading] = useActionState(rereadSourceAction, initial);
   const [removed, removeRun, removing] = useActionState(deleteSourceAction, initial);
   return (
-    <div className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end' }}>
+    // One line, like Edit / Delete in Local charges: in a squeezed table the cluster otherwise
+    // wraps to its narrowest, stacking the two buttons.
+    <div className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end', flexWrap: 'nowrap' }}>
       <form action={rereadRun}>
         <input type="hidden" name="sourceId" value={sourceId} />
         {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}

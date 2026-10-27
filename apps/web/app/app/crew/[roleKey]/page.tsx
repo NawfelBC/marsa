@@ -462,10 +462,7 @@ export default async function CrewMemberPage({
 
   const overviewDesktop = (
     <>
-      <section
-        aria-label={`${monthName(now, tz)} performance`}
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}
-      >
+      <section aria-label={`${monthName(now, tz)} performance`} className="m-kpis">
         {stats.map((s) => (
           <Card key={s.label} className="m-stat">
             <span className="m-stat-label">{s.label}</span>

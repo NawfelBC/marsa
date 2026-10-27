@@ -6,6 +6,12 @@ import type { ReactNode } from 'react';
 import { dateParam, opsContext, type SearchParams } from '../_lib/context';
 import { opsTime, percent } from '../_lib/format';
 
+// Stored keys read as words ("quote_request" → "Quote request").
+const words = (key: string) => {
+  const text = key.replace(/_/g, ' ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
 export const metadata: Metadata = { title: 'Quality' };
 
 // Quality (07 §4.6): whether the crew is good. Approval outcomes first, then how often work needs a
@@ -85,8 +91,7 @@ export default async function QualityPage({ searchParams }: { searchParams: Sear
             {
               key: 'c',
               header: 'Message classification',
-              mono: true,
-              render: (r) => r.classification ?? '—',
+              render: (r) => (r.classification ? words(r.classification) : 'Not classified yet'),
             },
             { key: 'p', header: 'Processed', align: 'right', render: (r) => r.processed },
             {
@@ -103,7 +108,7 @@ export default async function QualityPage({ searchParams }: { searchParams: Sear
           rowKey={(r) => `d-${r.doc_type}`}
           empty="No documents read in this range."
           columns={[
-            { key: 't', header: 'Document type', mono: true, render: (r) => r.doc_type },
+            { key: 't', header: 'Document type', render: (r) => words(r.doc_type) },
             { key: 'p', header: 'Read', align: 'right', render: (r) => r.processed },
             {
               key: 'n',
@@ -121,7 +126,7 @@ export default async function QualityPage({ searchParams }: { searchParams: Sear
           rowKey={(r) => `${r.doc_type}-${r.field}`}
           empty="Nobody corrected a value in this range."
           columns={[
-            { key: 't', header: 'Document type', mono: true, render: (r) => r.doc_type ?? '—' },
+            { key: 't', header: 'Document type', render: (r) => (r.doc_type ? words(r.doc_type) : '—') },
             { key: 'f', header: 'Field', mono: true, render: (r) => r.field ?? '—' },
             { key: 'n', header: 'Corrections', align: 'right', render: (r) => r.corrections },
           ]}

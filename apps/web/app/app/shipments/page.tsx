@@ -60,10 +60,7 @@ export default async function ShipmentsPage({
   const exportHref = listHref(filter, {}, '/app/shipments/export');
 
   const stats = (
-    <section
-      aria-label="Summary"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}
-    >
+    <section aria-label="Summary" className="m-kpis">
       <Card className="m-stat">
         <span className="m-stat-label">Arriving this week</span>
         <span className="m-stat-value">{k.arriving.total}</span>
@@ -170,9 +167,19 @@ export default async function ShipmentsPage({
                 </a>
               ),
             },
-            { key: 'customer', header: 'Customer', render: (r) => r.customerName ?? '—' },
-            { key: 'mode', header: 'Mode', render: (r) => modeLabel(r.mode, r.containers, r.packageType) },
-            { key: 'route', header: 'Route', render: (r) => routeLabel(r.originName, r.destinationName) },
+            { key: 'customer', header: 'Customer', wrap: true, render: (r) => r.customerName ?? '—' },
+            {
+              key: 'mode',
+              header: 'Mode',
+              hideBelow: 1200,
+              render: (r) => modeLabel(r.mode, r.containers, r.packageType),
+            },
+            {
+              key: 'route',
+              header: 'Route',
+              wrap: true,
+              render: (r) => routeLabel(r.originName, r.destinationName),
+            },
             {
               key: 'date',
               header: 'Key date',
@@ -183,6 +190,7 @@ export default async function ShipmentsPage({
             {
               key: 'docs',
               header: 'Documents',
+              hideBelow: 1200,
               render: (r) => (
                 <span className="m-num">{`${r.documents.received} / ${r.documents.required}`}</span>
               ),
@@ -196,7 +204,12 @@ export default async function ShipmentsPage({
                 </Chip>
               ),
             },
-            { key: 'who', header: 'Handled by', render: (r) => CREW[r.state.handledBy].title },
+            {
+              key: 'who',
+              header: 'Handled by',
+              hideBelow: 1200,
+              render: (r) => CREW[r.state.handledBy].title,
+            },
           ]}
         />
         <div className="m-head" style={{ fontSize: 13, color: 'var(--faint)' }}>

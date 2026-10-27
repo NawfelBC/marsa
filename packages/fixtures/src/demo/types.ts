@@ -245,6 +245,8 @@ export interface SeedRateRequest {
 export interface SeedInvoiceLine {
   description: string;
   quantity: number;
+  /** The unit printed beside the quantity ("h"), when there is one. */
+  unit?: string | null;
   unitPriceMinor: number;
   amountMinor: number;
   /** Percent (5 = 5%); null when VAT shows only in the total. */

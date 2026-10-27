@@ -1,4 +1,5 @@
 import { CREW } from '@marsa/core/crew';
+import { clockTime, shortDate } from '@marsa/core/metrics';
 import { FULL_CREW } from '@marsa/crew';
 import { demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
@@ -63,7 +64,8 @@ export default async function DemoControlsPage({ searchParams }: { searchParams:
             titleAs="h2"
             subtitle={
               anchor
-                ? `The demo's "now" is ${anchor.anchor.date} ${anchor.anchor.time} (${anchor.anchor.timeZone}), set ${anchor.at.toISOString().slice(0, 16).replace('T', ' ')} UTC.`
+                ? // Dates read as everywhere else ("27 Oct 2026, 09:46"), not ISO.
+                  `The demo's "now" is ${shortDate(new Date(`${anchor.anchor.date}T12:00:00Z`), 'UTC')} ${anchor.anchor.date.slice(0, 4)}, ${anchor.anchor.time} (${anchor.anchor.timeZone}), set ${shortDate(anchor.at, 'UTC')}, ${clockTime(anchor.at, 'UTC')} UTC.`
                 : 'Not seeded yet.'
             }
           />

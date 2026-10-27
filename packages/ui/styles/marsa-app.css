@@ -185,6 +185,29 @@ a.mm-ib:hover {
   button.m-toggle::before {
     inset: -11px -2px; /* 42×24 with border → 44×44 */
   }
+  /* Text links that stand alone on a line (breadcrumbs, footer links, the name links in rows and
+     timelines): the same invisible extension to about 44px tall. */
+  .m-crumbs a,
+  footer .l-navlink,
+  .qp-plain,
+  .m-tl-title a,
+  .m-table a,
+  .mm-list a.m-mono,
+  .m-field-value a {
+    position: relative;
+  }
+  .m-crumbs a::before,
+  footer .l-navlink::before,
+  .rp-tip-btn::before,
+  .qp-plain::before,
+  .m-tl-title a::before,
+  .m-table a::before,
+  .mm-list a.m-mono::before,
+  .m-field-value a::before {
+    content: '';
+    position: absolute;
+    inset: -13px -6px;
+  }
 }
 
 /* ---------- top bar extras ---------- */
@@ -271,6 +294,109 @@ a.mm-ib:hover {
 .m-top:has(.m-pillnav--dense) .m-search {
   width: 180px;
 }
+/* Narrow desktops (B142). Below 1200px the bar's search becomes a round button like its neighbours
+   (focusing it still opens the palette, Ctrl K still works) and the pills tighten, so brand, nav and
+   tools keep one row at 1024. Below 1024px seven pills and the tools cannot share a row: brand and
+   tools take the first row and the nav the full second row, instead of the tools wrapping under the
+   logo. The Full package's nine pills need that second row up to 1280px. */
+@media (max-width: 1199px) {
+  .m-top .m-search--palette {
+    position: relative;
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .m-top .m-search--palette input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .m-top .m-search--palette .m-kbd {
+    display: none;
+  }
+  .m-top .m-search--palette svg {
+    color: var(--text) !important;
+  }
+  .m-top .m-pill {
+    padding: 0 12px;
+  }
+  .m-top:not(:has(.m-opsnav)) {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 1023px) {
+  .m-top,
+  .m-top:not(:has(.m-opsnav)) {
+    flex-wrap: wrap;
+  }
+  .m-top > .m-pillnav {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+}
+@media (max-width: 1279px) {
+  .m-top:has(.m-pillnav--dense) {
+    flex-wrap: wrap;
+  }
+  .m-top > .m-pillnav--dense {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: space-between;
+  }
+}
+/* The operator console's bar: twelve sections never share a row with the brand, its chips and the
+   tools, so the sections always take the second row, full width (B145). On a phone the search takes
+   its own line and the tenant, avatar and Sign out share the next. */
+.m-top:has(.m-opsnav) {
+  flex-wrap: wrap;
+}
+.m-top > .m-opsnav {
+  order: 3;
+  flex: 1 0 100%;
+}
+.m-opsnav .m-pill {
+  padding: 0 11px;
+}
+.m-top:has(.m-opsnav) .m-tools {
+  margin-left: auto;
+}
+@media (max-width: 1199px) {
+  .m-top:has(.m-opsnav) .m-search {
+    width: 200px;
+  }
+  .m-opsnav .m-pill {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 767px) {
+  .m-top:has(.m-opsnav) .m-tools {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .m-top:has(.m-opsnav) .m-tools > form[role='search'] {
+    flex: 1 1 100%;
+  }
+  .m-top:has(.m-opsnav) .m-tools > form[role='search'] .m-search {
+    width: 100%;
+  }
+  .m-top:has(.m-opsnav) .m-tools > :nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .m-top:has(.m-opsnav) .m-tools > :nth-child(2) .m-select-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+  .m-top:has(.m-opsnav) .m-tools > :nth-child(2) .m-select {
+    width: 100%;
+    max-width: none;
+  }
+}
 .m-brand:hover {
   color: var(--text);
 }
@@ -279,6 +405,13 @@ a.mm-ib:hover {
 }
 a.m-iconbtn:hover {
   color: var(--text);
+}
+/* The settings button on the settings pages, lit like the current pill. */
+.m-iconbtn.is-on,
+a.m-iconbtn.is-on:hover {
+  background: var(--accent-tint);
+  border-color: var(--accent-line);
+  color: var(--accent-text);
 }
 .m-iconbtn-dot {
   position: absolute;
@@ -572,6 +705,83 @@ a.m-row {
 .m-table tr.is-on td {
   background: var(--accent-tint);
 }
+/* A wide table scrolls inside its card; without a cue the cut-off columns read as missing. Where the
+   browser has scroll-driven animations, the edge with more to see fades out (only while the table
+   overflows: a wrapper that cannot scroll has an inactive timeline, so no fade). B140. */
+@property --m-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --m-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes m-edge-fade {
+  0% {
+    --m-fade-start: 0px;
+    --m-fade-end: 40px;
+  }
+  8% {
+    --m-fade-start: 40px;
+  }
+  92% {
+    --m-fade-end: 40px;
+  }
+  100% {
+    --m-fade-start: 40px;
+    --m-fade-end: 0px;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .m-tablewrap,
+  .mm-scroll,
+  .m-opsnav {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      var(--bg) var(--m-fade-start),
+      var(--bg) calc(100% - var(--m-fade-end)),
+      transparent
+    );
+    animation: m-edge-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+/* A cell allowed to wrap (DataTable's `wrap`): it gives up width before the table overflows, but not
+   below a readable measure. */
+.m-table td.m-cell-wrap {
+  white-space: normal;
+  min-width: 140px;
+  text-wrap: pretty;
+}
+@media (max-width: 767px) {
+  .m-table td.m-cell-wrap {
+    min-width: 96px;
+  }
+}
+/* Secondary columns give way on narrow desktops instead of pushing the key ones out of view
+   (DataTable's `hideBelow`). */
+@media (max-width: 1199px) {
+  .m-table .m-hide-lt1200 {
+    display: none;
+  }
+  .m-table td.m-last-lt1200 {
+    border-radius: 0 12px 12px 0;
+  }
+}
+@media (max-width: 1023px) {
+  .m-table .m-hide-lt1024 {
+    display: none;
+  }
+  .m-table td.m-last-lt1200 {
+    border-radius: 0;
+  }
+  .m-table td.m-last-lt1024 {
+    border-radius: 0 12px 12px 0;
+  }
+}
 /* A highlighted column (the recommended quote option, 02 §2.5.2). */
 .m-table .m-col-on {
   background: var(--accent-tint);
@@ -616,6 +826,22 @@ a.m-row {
 .m-select[aria-invalid='true'],
 .m-textarea[aria-invalid='true'] {
   border-color: var(--crit);
+}
+.m-suffix {
+  position: relative;
+  padding: 0;
+}
+.m-suffix input {
+  align-self: stretch;
+  min-height: 40px;
+  padding: 0 calc(22px + var(--m-suffix-ch, 3) * 1ch) 0 14px;
+}
+.m-suffix > span {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .m-suffix:focus-within {
   outline: 2px solid rgba(242, 107, 58, 0.55);
@@ -1257,6 +1483,26 @@ a.m-row {
 .iv-printed td.m-num {
   font-weight: 800;
 }
+/* The invoice queue beside the open invoice; once the two stack it takes the full width instead of
+   leaving an empty half beside it (B142). */
+.iv-queue {
+  max-width: 420px;
+}
+@media (max-width: 1080px) {
+  .iv-queue {
+    max-width: none;
+  }
+}
+/* The four check tiles: four across where 180px each fits, otherwise two by two, never 3 + 1 (B142).
+   The clamp picks a quarter or a half of the row from the grid's own width. */
+.iv-tiles {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(clamp(calc(25% - 10px), (760px - 100%) * 999, calc(50% - 10px)), 1fr)
+  );
+  gap: 10px;
+}
 /* The phone's invoice card: the accent wash of the selected row. */
 .iv-hero {
   border-color: var(--accent-line);
@@ -1384,8 +1630,16 @@ a.m-row {
   padding: 10px 12px;
   gap: 12px;
 }
-.ap-queue .m-title,
-.ap-queue .m-desc {
+/* Titles wrap to two lines as in the mockup (a long route still ends in an ellipsis); the summary
+   keeps one line so every row stays close to the same height (B141). */
+.ap-queue .m-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.ap-queue .m-row-main .m-desc {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1394,15 +1648,67 @@ a.m-row {
   margin: 0;
   padding: 10px 4px 0;
   border-top: 1px solid var(--line);
+  text-wrap: balance;
 }
-/* Too narrow for two columns: the queue sits above the approval, still with its own scroll. */
+/* Too narrow for two columns: the queue sits above the approval, still with its own scroll. Rows are
+   cut wherever the height ends, so the list's lower edge fades out instead of slicing a row (B141);
+   the keyboard hint, for the side-by-side layout, gives way. */
 @media (max-width: 1080px) {
   .ap-split {
     grid-template-columns: minmax(0, 1fr);
   }
   .ap-queue {
     position: static;
-    max-height: 360px;
+    max-height: 380px;
+    min-height: 0;
+  }
+  .ap-queue-keys {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .ap-queue-list {
+      mask-image: linear-gradient(to bottom, var(--bg) calc(100% - var(--m-fade-end)), transparent);
+      animation: m-edge-fade linear both;
+      animation-timeline: scroll(self block);
+    }
+  }
+}
+
+/* Approval price breakdown: the basis under each line, each option's routing under its name (B140). */
+.ap-line,
+.ap-opt {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ap-opt {
+  align-items: flex-end;
+}
+.ap-basis,
+.ap-opt-detail {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--faint);
+}
+.ap-breakdown td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+/* Mission Control's "Today at a glance": the crew output card spans two of four columns; below
+   1200px it takes the full row and the two smaller cards share the next one, never leaving one card
+   alone on a row (B142). */
+.mc-glance {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 1199px) {
+  .mc-glance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mc-glance > .m-span-2 {
+    grid-column: 1 / -1;
   }
 }
 
@@ -1418,6 +1724,44 @@ a.m-row {
 }
 .m-grid {
   display: grid;
+}
+/* A long value in a table cell: one line, cut with an ellipsis at a readable width. */
+.m-clip {
+  display: block;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A group that must not break across lines (an amount and its unit, "AED 213,210 open"). */
+.m-nowrap {
+  white-space: nowrap;
+}
+/* Short descriptions and drafts: avoid a last line holding one word ("in" of "all-in"). B144. */
+.m-desc,
+.mm-desc,
+.m-sub,
+.mm-sub,
+.m-textarea,
+.ap-draft {
+  text-wrap: pretty;
+}
+/* A row of stat cards: one row of equal cards on a wide desktop; two per row below 1024px, a last
+   odd card taking the full row, so no card is left alone beside a gap (3 + 1). B142. */
+.m-kpis {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+@media (max-width: 1023px) {
+  .m-kpis {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .m-kpis > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 /* Spans two auto-fit columns on desktop only; on phones a span would create an overflowing column. */
 @media (min-width: 768px) {
@@ -1562,6 +1906,35 @@ a.m-row {
   text-align: right;
   min-width: 0;
 }
+/* An inline operator form (a select and its Set button): the select keeps a fixed width beside the
+   button instead of filling the row and pushing the button below it (B145). */
+.ops-inline > .m-select-wrap {
+  flex: 0 1 220px;
+  min-width: 140px;
+}
+.ops-inline:has(> .m-label) {
+  align-items: flex-end;
+}
+@media (min-width: 768px) {
+  .m-table .ops-inline {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .ops-inline > .m-select-wrap {
+    min-width: 120px;
+  }
+}
+/* Demo scenarios on a phone: the status and Run sit under the description, not squeezing it. */
+@media (max-width: 767px) {
+  li.m-row[data-scenario] {
+    flex-wrap: wrap;
+  }
+  li.m-row[data-scenario] > .m-row-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
 .m-head .m-mono.m-title-mono {
   font-size: inherit;
   letter-spacing: -0.01em;
@@ -1580,6 +1953,16 @@ a.m-row {
   gap: 6px;
   flex: 0 1 260px;
   min-width: 0;
+}
+/* Beside the phone the contact list scrolls on its own, as tall as the phone, so 35 contacts no
+   longer stretch the page far below it (B145). */
+@media (min-width: 721px) {
+  .wa-contacts {
+    max-height: min(844px, calc(100vh - 160px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
 }
 .wa-contact {
   display: flex;
@@ -1933,6 +2316,19 @@ a.m-row {
   border-radius: 12px;
   justify-content: flex-start;
 }
+/* Narrow desktops: the nav is a wrapped row of pills above the section instead of a tall column
+   beside an empty gap (B142). */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .st-nav {
+    flex: 1 1 100%;
+    max-width: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .st-nav .m-pill {
+    border-radius: 999px;
+  }
+}
 .st-main {
   flex: 999 1 600px;
   min-width: 0;
@@ -1974,7 +2370,11 @@ a.m-row {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  /* Settings tables become rows on a phone (Settings mobile mockup): the name on top, the values below. */
+}
+/* Settings tables become rows on a phone (Settings mobile mockup): the name on top, the values below.
+   They switch below 1100px, not only on phones: beside the section nav a narrow desktop has about
+   660px for the table, too little for five or six columns (B142). */
+@media (max-width: 1099px) {
   .st-rows thead th {
     position: absolute;
     width: 1px;
@@ -2019,6 +2419,11 @@ a.m-row {
   }
   .st-rows td:last-child {
     margin-left: auto;
+  }
+  /* A sentence, not a value or an action: its own line, read from the left like the rest. */
+  .st-rows td.st-wide {
+    flex: 1 1 100%;
+    margin-left: 0;
   }
 }
 
@@ -2088,6 +2493,27 @@ a.qp-card:hover {
   font-size: 13px;
   font-weight: 700;
   padding: 2px 4px;
+}
+/* Quote detail on a phone: one block per option (the table's columns do not fit). */
+.qp-option {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+}
+.qp-option.is-on {
+  box-shadow: inset 0 0 0 1px var(--accent-line);
+}
+.qp-option-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 11px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 11px;
+}
+.qp-option .mm-kv:first-of-type {
+  padding-top: 0;
 }
 .qp-speed {
   display: flex;
@@ -2308,8 +2734,9 @@ html:has(.l-header) {
   flex-direction: column;
   gap: 8px;
 }
-/* The privacy and terms pages (B94): one readable column. */
+/* The privacy and terms pages (B94): one readable column, clear of the pinned header. */
 .l-legal {
+  padding-top: 24px;
   max-width: 760px;
   display: flex;
   flex-direction: column;
@@ -2450,6 +2877,22 @@ html:has(.l-header) {
   .l-menu nav .l-navlink {
     padding: 10px 12px;
     border-radius: 10px;
+  }
+  /* The open menu dims the page behind it, so it reads as a layer over the hero rather than a box cut
+     into the headline; a tap on the dimmed page lands on the summary and closes the menu (B144). */
+  .l-menu[open] summary {
+    z-index: 10; /* the button stays clear above its own backdrop; the menu (later, z 10) above both */
+  }
+  .l-menu[open] summary::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    cursor: default;
+  }
+  .l-menu nav {
+    box-shadow: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
   }
   .l-h1 {
     font-size: 36px;

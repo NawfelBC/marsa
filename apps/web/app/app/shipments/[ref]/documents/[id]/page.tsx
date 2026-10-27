@@ -92,7 +92,12 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
   const fieldList =
     fields.length === 0 ? (
       <EmptyState>
-        {document ? 'Nothing was read from this document yet.' : 'No document has arrived yet.'}
+        {!document
+          ? 'No document has arrived yet.'
+          : document.status === 'verified'
+            ? // Verified without fields read: "yet" would suggest reading is still to come.
+              'It was verified without fields read from it.'
+            : 'Nothing was read from this document yet.'}
       </EmptyState>
     ) : (
       <dl className="m-stack" style={{ gap: 10, margin: 0 }}>
@@ -242,7 +247,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
                   {missingPart}
                 </MobileCard>
               </MobileSection>
-            ) : (
+            ) : fields.length === 0 && document?.status === 'verified' ? null : (
               <MobileSection title="What was read">
                 <MobileCard>{fieldList}</MobileCard>
               </MobileSection>

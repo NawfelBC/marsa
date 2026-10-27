@@ -4,6 +4,7 @@ import type { MessageDraft } from '@marsa/core/approval-kinds';
 import { Button, Card, Chip, Dialog, Input, Label, Stack, StickyActionBar, Textarea } from '@marsa/ui';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { approveAction, markSentAction, rejectAction, retryAction, type DecisionState } from '../actions';
+import { keepHyphenatedWords } from '../../../../lib/text';
 
 // The decision area of one approval (02 §2.5.3): approve, edit then approve, reject with a reason, and
 // what happened after (sending, sent, failed with Retry). The server re-checks everything; this only
@@ -444,7 +445,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           </Stack>
         ) : (
           <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-line' }} dir="auto">
-            {body}
+            {keepHyphenatedWords(body)}
           </p>
         )}
         {message.attachments.length > 0 ? (

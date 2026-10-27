@@ -134,6 +134,7 @@ export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone:
           {source ? <span className="m-desc">{source}</span> : null}
         </div>
         <DataTable
+          className="ap-breakdown"
           caption="Price breakdown"
           rows={rows}
           rowKey={(r) => r.key}
@@ -141,33 +142,48 @@ export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone:
             {
               key: 'line',
               header: 'Line',
+              // The basis sits under the line, not in a column of its own: with two options the
+              // five columns were wider than the card, hiding the recommended option (B140).
               render: (r) => (
-                <span style={r.kind === 'cost' ? { color: 'var(--muted)', fontWeight: 500 } : undefined}>
-                  {r.label}
+                <span className="ap-line">
+                  <span style={r.kind === 'cost' ? { color: 'var(--muted)', fontWeight: 500 } : undefined}>
+                    {r.label}
+                  </span>
+                  {r.basis ? <span className="ap-basis">{r.basis}</span> : null}
                 </span>
               ),
             },
-            { key: 'basis', header: 'Basis', render: (r) => r.basis },
-            ...options.map((o, i) => ({
-              key: `o${i}`,
-              header: (
-                <span>
-                  {o.label ?? `Option ${i + 1}`}
-                  {recommended && o.id === recommended ? <span className="m-sr"> (recommended)</span> : null}
-                </span>
-              ),
-              align: 'right' as const,
-              highlight: Boolean(recommended && o.id === recommended),
-              render: (r: Row) => {
-                const v = r.values[i];
-                const text = v === null || v === undefined ? '—' : formatAmount(v, currency);
-                return r.kind === 'price' ? (
-                  <span style={{ color: 'var(--accent-text)', fontWeight: 800 }}>{text}</span>
-                ) : (
-                  text
-                );
-              },
-            })),
+            ...options.map((o, i) => {
+              const [name, ...rest] = (o.label ?? `Option ${i + 1}`).split(' · ');
+              return {
+                key: `o${i}`,
+                header: (
+                  <span className="ap-opt">
+                    <span>{name}</span>
+                    {rest.length > 0 ? (
+                      <>
+                        <span className="m-sr"> · </span>
+                        <span className="ap-opt-detail">{rest.join(' · ')}</span>
+                      </>
+                    ) : null}
+                    {recommended && o.id === recommended ? (
+                      <span className="m-sr"> (recommended)</span>
+                    ) : null}
+                  </span>
+                ),
+                align: 'right' as const,
+                highlight: Boolean(recommended && o.id === recommended),
+                render: (r: Row) => {
+                  const v = r.values[i];
+                  const text = v === null || v === undefined ? '—' : formatAmount(v, currency);
+                  return r.kind === 'price' ? (
+                    <span style={{ color: 'var(--accent-text)', fontWeight: 800 }}>{text}</span>
+                  ) : (
+                    text
+                  );
+                },
+              };
+            }),
           ]}
         />
       </Stack>
