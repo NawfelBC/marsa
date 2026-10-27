@@ -3,6 +3,7 @@
 import { asSystem, authRepo, forTenant, writeAudit, writeSystemAudit } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import { AuthError, CredentialsSignin } from 'next-auth';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { signIn, signOut } from '@/auth';
 import { safeNextPath } from '@/lib/auth-policy';
@@ -46,14 +47,16 @@ export const loginAction = tracedAction(
       await signIn('credentials', {
         email: parsed.data.email,
         password: parsed.data.password,
-        redirectTo,
+        redirect: false,
       });
     } catch (err) {
       if (err instanceof CredentialsSignin) return { error: MESSAGES[err.code] ?? MESSAGES.invalid!, email };
       if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
-      throw err; // the redirect after a successful sign-in
+      throw err;
     }
-    return { error: null, email };
+    // Our own relative redirect, not Auth.js's: it makes the path absolute, and behind the Azure proxy
+    // Next.js then treats it as external and leaves the sign-in page on screen under the new URL.
+    redirect(redirectTo);
   },
 );
 
@@ -69,8 +72,9 @@ export const demoLoginAction = tracedAction(async () => {
   await signIn('credentials', {
     email: 'faisal@kanzaracargo.ae',
     password: e.DEMO_PASSWORD,
-    redirectTo: '/app',
+    redirect: false,
   });
+  redirect('/app');
 });
 
 export const signOutAction = tracedAction(async () => {
@@ -105,5 +109,6 @@ export const signOutAction = tracedAction(async () => {
       await endImpersonation(user, 'signed_out');
     }
   }
-  await signOut({ redirectTo: '/login' });
+  await signOut({ redirect: false });
+  redirect('/login'); // relative, for the same reason as in loginAction
 });

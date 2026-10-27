@@ -60,7 +60,10 @@ test.describe('sign-in', () => {
   }
 
   test('the operator signs in to the operator console, never the client app', async ({ page }) => {
+    const action = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/login'));
     await signIn(page, DEMO.operator);
+    // A relative redirect: behind a proxy an absolute one left the sign-in page showing at /ops.
+    expect((await action).headers()['x-action-redirect']).toMatch(/^\/ops(;|$)/);
     await expect(page).toHaveURL(/\/ops$/);
     await expect(page.getByRole('heading', { level: 1, name: 'Overview' })).toBeVisible();
     await page.goto('/app');
