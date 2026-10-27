@@ -10,7 +10,7 @@ Paid pilots use **email forwarding**: the client's staff forward emails to Marsa
    - the client's email domain(s), e.g. `khaleejcargo.ae`;
    - any extra addresses allowed to forward, such as the owner's Gmail.
 
-   Only these senders are accepted. Anything else goes to the `Rejected` folder, and you get an alert.
+   Only these senders are accepted, and only when their email passes authentication for their own domain (DMARC, or a DKIM signature or SPF check that matches the domain). Gmail and Outlook.com always do. A company domain with no DKIM and no SPF record is refused as "Failed authentication": ask the client's IT to add an SPF record, or allow the person's address on a provider that signs. Anything refused goes to the `Rejected` folder, and you get an alert.
 3. **Send the instruction to the client's staff.** It is on Settings › Email, with a copy button:
    > Forward quote requests, shipping documents and supplier invoices to khaleej@usemarsa.com, with their attachments. Marsa files them on the right shipment within a few minutes.
 4. **Test with one forwarded email.** Forward a real quote request from an allowed address. On `/ops`, press "Check forwarded mail now". Within a minute:

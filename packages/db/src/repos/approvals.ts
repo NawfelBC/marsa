@@ -751,7 +751,14 @@ export async function rejectApproval(
         return { ok: true, status: 'rejected', repeat: true, diff: [] };
       return { ok: false, code: 'decided', message: 'This was already decided.' };
     }
-    // Anyone who may see an approval may turn it down; deciding up needs the limit, refusing does not.
+    // Saying no needs the same authority as saying yes (B124): otherwise any staff member could kill an
+    // owner-level quote or a finance batch. The system withdraws its own drafts with cancelApproval.
+    const check = canDecide(
+      input.user,
+      { kind: a.kind, amountMinor: a.amountMinor, belowMarginFloor: a.payload.belowMarginFloor === true },
+      input.rules,
+    );
+    if (!check.allowed) return { ok: false, code: 'not_allowed', message: check.reason };
     const label = REJECT_REASONS.find((r) => r.key === input.reason)!.label;
     await unwrap(tx)
       .update(approvals)

@@ -139,6 +139,8 @@ export function ApprovalDetail({
             : null
         }
         decidable={detail.decidable && detail.payloadValid}
+        rejectable={detail.decidable}
+        rejectBlockedReason={detail.blockedReason}
         blockedReason={
           detail.payloadValid ? detail.blockedReason : 'This draft cannot be approved: it is incomplete.'
         }

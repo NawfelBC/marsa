@@ -139,7 +139,10 @@ export async function unwrapForwarded(
               inner.receivedAt.getTime() > 0 && inner.receivedAt <= outer.receivedAt
                 ? inner.receivedAt
                 : outer.receivedAt,
-            headers: { ...outer.headers, ...inner.headers },
+            // The forward's own headers only (B121): the original's author wrote its In-Reply-To,
+            // References and X-Marsa-Approval-Id, so they could thread it onto a quote or make it look
+            // like Marsa's own copy (dropped). An inline forward keeps the outer headers too.
+            headers: outer.headers,
             // …and its attachments into the outer list: each file once.
             attachments: [
               ...others,

@@ -26,7 +26,7 @@ import { BATCH_JOB, queueProcessing } from './mail-sync';
 
 // forwarding.sync (B102): one reader for every pilot client. It reads the shared mailbox's INBOX above
 // the stored UID, routes each message to the one tenant whose alias it was sent to, checks that the
-// person forwarding is one of that client's people and that their domain did not fail authentication,
+// person forwarding is one of that client's people and that their domain passed authentication,
 // recovers the original email from inside the forward, and hands it to the same ingestion as a
 // connected mailbox. A handled message is moved to Processed, a refused one to Rejected (with an
 // operator alert); nothing is ever deleted, and nothing about a refused email is stored in a tenant.
@@ -51,6 +51,7 @@ export type RejectReason =
   | 'several_tenants'
   | 'sender_not_allowed'
   | 'auth_failed'
+  | 'auth_missing'
   | 'rate_limited'
   | 'too_large'
   | 'unreadable';
@@ -59,7 +60,8 @@ const REASON_TEXT: Record<RejectReason, string> = {
   no_alias: 'it was not sent to any client’s forwarding address',
   several_tenants: 'it was sent to the forwarding addresses of more than one client',
   sender_not_allowed: 'the person who sent it is not on the client’s allowed senders',
-  auth_failed: 'the sender’s domain failed authentication (possible spoofing)',
+  auth_failed: 'the sender’s domain did not pass authentication (possible spoofing)',
+  auth_missing: 'our mail server added no authentication results, so the sender could not be checked',
   rate_limited: `the client passed ${DAILY_FORWARD_LIMIT} forwarded emails in 24 hours`,
   too_large: 'it is larger than 30 MB',
   unreadable: 'it could not be read as an email',
@@ -260,9 +262,9 @@ async function handleOne(
 
   if (!senderAllowed(envelope.forwarder.address, conn)) return reject('sender_not_allowed', withAlias);
   const verdict = authVerdict(envelope.authenticationResults, emailDomain(envelope.forwarder.address));
+  // B120: only a positive, aligned pass is accepted; a missing header is refused, never assumed fine.
   if (verdict.kind === 'fail') return reject('auth_failed', { ...withAlias, detail: verdict.reason });
-  if (verdict.kind === 'missing')
-    deps.log.warn({ event: 'forwarding.auth_results_missing', uid: ref.uid, alias: conn.address });
+  if (verdict.kind === 'missing') return reject('auth_missing', { ...withAlias, detail: verdict.reason });
 
   const traceId = newTraceId();
   const scope = forTenant(deps.db, systemContext(conn.tenantId, traceId, 'operations_coordinator'));

@@ -30,7 +30,7 @@ export const saveBriefAction = tracedAction(
     return saveSection(formData, {
       path: '/app/settings/brief',
       department: 'management',
-      denied: 'Only the owner can change the brief.',
+      denied: 'Only the owner or a manager in management can change the brief.',
       fields,
       prefix: 'brief.',
       done: 'Saved. The next brief follows it.',

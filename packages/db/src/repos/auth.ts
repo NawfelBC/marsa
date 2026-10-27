@@ -77,37 +77,52 @@ export async function recordLoginAttempt(
     .values({ email: normalizeEmail(attempt.email), ip: attempt.ip, succeeded: attempt.succeeded });
 }
 
-/** Failed attempts for an email since a moment (the lock window). */
-export async function countFailedLogins(system: SystemDb, email: string, since: Date): Promise<number> {
+/**
+ * Which failures count: every one for the email, or only those from one IP (`null` = no IP recorded).
+ * The lock is per email and IP (B123), so a stranger's failures never lock the real user out.
+ */
+export interface FailureScope {
+  ip?: string | null;
+}
+
+function failedFor(email: string, since: Date, scope: FailureScope) {
+  return and(
+    sql`lower(${loginAttempts.email}) = ${normalizeEmail(email)}`,
+    eq(loginAttempts.succeeded, false),
+    gt(loginAttempts.createdAt, since),
+    scope.ip === undefined
+      ? undefined
+      : scope.ip === null
+        ? isNull(loginAttempts.ip)
+        : eq(loginAttempts.ip, scope.ip),
+  );
+}
+
+/** Failed attempts for an email since a moment (the lock window), optionally from one IP only. */
+export async function countFailedLogins(
+  system: SystemDb,
+  email: string,
+  since: Date,
+  scope: FailureScope = {},
+): Promise<number> {
   const rows = await unwrap(system)
     .select({ n: count() })
     .from(loginAttempts)
-    .where(
-      and(
-        sql`lower(${loginAttempts.email}) = ${normalizeEmail(email)}`,
-        eq(loginAttempts.succeeded, false),
-        gt(loginAttempts.createdAt, since),
-      ),
-    );
+    .where(failedFor(email, since, scope));
   return rows[0]?.n ?? 0;
 }
 
-/** The newest failed attempt in the window, to tell the user when the lock ends. */
+/** The oldest failed attempt in the window, to tell the user when the lock ends. */
 export async function oldestFailedLoginSince(
   system: SystemDb,
   email: string,
   since: Date,
+  scope: FailureScope = {},
 ): Promise<Date | null> {
   const rows = await unwrap(system)
     .select({ at: sql<Date | null>`min(${loginAttempts.createdAt})` })
     .from(loginAttempts)
-    .where(
-      and(
-        sql`lower(${loginAttempts.email}) = ${normalizeEmail(email)}`,
-        eq(loginAttempts.succeeded, false),
-        gt(loginAttempts.createdAt, since),
-      ),
-    );
+    .where(failedFor(email, since, scope));
   const at = rows[0]?.at;
   return at ? new Date(at) : null;
 }
