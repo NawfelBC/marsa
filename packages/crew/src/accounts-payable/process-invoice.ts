@@ -182,7 +182,7 @@ export async function processInvoiceFile(
   );
   const data = verified.data as Record<string, unknown>;
   const confidence = invoiceConfidence(data);
-  // "Dhs", "US$", "ر.س" read as codes (B111). One that cannot be read is stored in the base currency only
+  // "Dhs", "US$", "ر.س" read as codes (B154). One that cannot be read is stored in the base currency only
   // so the amounts have a unit, and the currency check sends the invoice to a person.
   const printedCurrency = value<string>(data.currency);
   const readCurrency = normalizeCurrency(printedCurrency);
@@ -318,7 +318,7 @@ export async function processInvoiceFile(
     fileSha256: file.sha256,
     shipmentId,
   });
-  // A quoted cost is paid once: what the shipment's other invoices bill comes off the quote (B109).
+  // A quoted cost is paid once: what the shipment's other invoices bill comes off the quote (B152).
   const billed =
     shipmentId && expected
       ? await supplierInvoicesRepo.billedOnShipment(scope, { shipmentId, excludeId: invoiceId })

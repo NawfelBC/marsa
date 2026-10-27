@@ -42,11 +42,11 @@ export interface InvoiceInput {
   totalMinor: number | null;
   fileSha256: string | null;
   /**
-   * The currency as printed, when it could not be read as a code (B111): "Dollars", or nothing at all.
+   * The currency as printed, when it could not be read as a code (B154): "Dollars", or nothing at all.
    * `currency` then holds the base currency only so amounts can be stored; the invoice goes to a person.
    */
   currencyUnread?: { printed: string | null } | null;
-  /** The shipment it was matched to, for the same-shipment duplicate warning (B109). */
+  /** The shipment it was matched to, for the same-shipment duplicate warning (B152). */
   shipmentId?: string | null;
 }
 
@@ -68,7 +68,7 @@ export interface ExpectedCostLine {
   currency: string;
 }
 
-/** A line of an earlier invoice of the shipment that is going to be or was paid (B109). */
+/** A line of an earlier invoice of the shipment that is going to be or was paid (B152). */
 export interface BilledCostLine extends ExpectedCostLine {
   invoiceNumber: string | null;
 }
@@ -161,7 +161,7 @@ const norm = (s: string) =>
 
 /**
  * Charges billed once per container, truck or day (03 §9): the same line twice is usually two containers,
- * so it is a warning to look at, not a critical (B112). A delivery order is one per bill of lading.
+ * so it is a warning to look at, not a critical (B155). A delivery order is one per bill of lading.
  */
 const PER_UNIT_CODES = new Set([
   'FREIGHT',
@@ -185,7 +185,7 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
       if (l.quantity === null || l.unitPriceMinor === null) return null;
       const expected = Math.round(l.quantity * l.unitPriceMinor);
       // A unit price printed finer than one fils (480 × 1.855) is stored rounded, so it may be off by half
-      // a fils per unit (B112).
+      // a fils per unit (B155).
       const tolerance = Math.max(1, Math.ceil(Math.abs(l.quantity) * 0.5));
       return Math.abs(expected - l.amountMinor) > tolerance
         ? { index, expected, printed: l.amountMinor }
@@ -252,7 +252,7 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
   // The same charge twice on one invoice (same description and amount) asks for more than it should:
   // a totals issue (INV-3307, the delivery order extension charged twice), whatever the quote says. A
   // charge billed per container or truck, or two lines with different quantities, may well be two real
-  // charges: a warning (B112).
+  // charges: a warning (B155).
   const seen = new Map<string, InvoiceLineInput>();
   let repeated: InvoiceLineInput | null = null;
   let twice: InvoiceLineInput | null = null;
@@ -404,7 +404,7 @@ export function checkVat(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
     }
   });
   // VAT only in the total: compare with the standard-rated lines (edge case "VAT at the total level"). A
-  // line without a known charge code may or may not be standard-rated (B112): the VAT may lie anywhere
+  // line without a known charge code may or may not be standard-rated (B155): the VAT may lie anywhere
   // between the standard-rated lines alone and with the unknown ones, and outside it is only a warning.
   let uncertain: string | null = null;
   if (inv.lines.every((l) => l.vatRate === null) && inv.vatMinor !== null) {
@@ -548,7 +548,7 @@ export function checkDuplicate(inv: InvoiceInput, earlier: EarlierInvoice[], t: 
     };
   }
   // The same amount for the same shipment from the same supplier, whatever the number or the date: often
-  // a second bill for the same work, sometimes a second container. A person looks (B109).
+  // a second bill for the same work, sometimes a second container. A person looks (B152).
   const twin = hit
     ? undefined
     : earlier.find(
@@ -588,7 +588,7 @@ export function checkCurrency(
   expectedCurrency: string | null,
   fx?: Tolerances['fx'],
 ): InvoiceCheck | null {
-  // A currency that could not be read is never assumed (B111): a person reads it.
+  // A currency that could not be read is never assumed (B154): a person reads it.
   if (inv.currencyUnread) {
     const printed = inv.currencyUnread.printed?.trim();
     return {
@@ -637,7 +637,7 @@ export function checkCurrency(
  * Against the expected cost (02 §3.4): each line matched to the quote's cost lines by charge code (or the
  * same description): as quoted, above the quote beyond `expectedCostThreshold` (fail), not in the quote
  * (warn, with an unbilled-cost hint when rebillable). Without a quote there is nothing to compare.
- * What the shipment's earlier invoices already billed is taken off the quote first (B109): a quoted cost
+ * What the shipment's earlier invoices already billed is taken off the quote first (B152): a quoted cost
  * is paid once, so the same freight billed again under another number is "already billed" (fail).
  */
 export function checkExpectedCost(
@@ -759,7 +759,7 @@ export function checkInvoice(input: {
   invoice: InvoiceInput;
   earlier: EarlierInvoice[];
   expected: ExpectedCostLine[] | null;
-  /** Lines of the shipment's earlier invoices that are paid or going to be (B109). */
+  /** Lines of the shipment's earlier invoices that are paid or going to be (B152). */
   billed?: BilledCostLine[];
   rules: Rules;
 }): InvoiceCheck[] {

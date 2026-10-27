@@ -44,7 +44,7 @@ describe('evidence (06 §8.2)', () => {
     // Not one grouped number: each part.
     ['on 27.10.2026', [27.1, 2026]],
     ['120x80x100 cm, 3 pallets', [120, 80, 100, 3]],
-  ])('reads %s (B110)', (text, numbers) => {
+  ])('reads %s (B153)', (text, numbers) => {
     expect(numbersIn(text)).toEqual(numbers);
   });
 
@@ -61,7 +61,7 @@ describe('evidence (06 §8.2)', () => {
     expect(valueInQuote(value, quote)).toBe(found);
   });
 
-  it('a kilogram weight quoted in pounds must be the converted weight (B110)', () => {
+  it('a kilogram weight quoted in pounds must be the converted weight (B153)', () => {
     expect(valueInQuote(2205, '2,205 LBS', { kilograms: true })).toBe(false);
     expect(valueInQuote(1000, '2,205 LBS', { kilograms: true })).toBe(true);
     expect(valueInQuote(1000, 'weight 2205 pounds', { kilograms: true })).toBe(true);

@@ -163,7 +163,7 @@ const goodsWords = (s: string) =>
 const normId = (s: string) => s.toUpperCase().replace(/[\s\-./]/g, '');
 
 // Package words in one form, so "CTNS" and "cartons" are one unit; "packages" says nothing about how the
-// goods are packed and counts as no unit (B113).
+// goods are packed and counts as no unit (B156).
 const PACKAGE_UNITS: Record<string, string> = {
   plt: 'pallet',
   plts: 'pallet',

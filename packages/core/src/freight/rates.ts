@@ -171,7 +171,7 @@ export function surchargeCharges(
     freightMinor: number;
     /**
      * Kilograms for per-kg surcharges when the rate's own unit is not kg: a truck's chargeable kg, a sea
-     * shipment's gross kg. Without it a per-kg surcharge cannot be priced (B107): the W/M or the number of
+     * shipment's gross kg. Without it a per-kg surcharge cannot be priced (B150): the W/M or the number of
      * containers is never a weight.
      */
     chargeableKg?: number | null;

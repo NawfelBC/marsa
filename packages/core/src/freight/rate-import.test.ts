@@ -282,7 +282,7 @@ describe('rate sheet import (02 §2.11.2)', () => {
   });
 });
 
-describe('a dot before three digits (B114)', () => {
+describe('a dot before three digits (B157)', () => {
   const map = { 0: 'origin', 1: 'destination', 2: 'per_40', 3: 'currency' } as const;
   const fcl = { ...sheet, mode: 'sea_fcl' as const };
 

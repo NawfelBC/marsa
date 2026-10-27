@@ -1,4 +1,4 @@
-// Currencies as printed on Gulf invoices and replies ("Dhs", "US$", "ر.س", "KD") to ISO 4217 codes (B111).
+// Currencies as printed on Gulf invoices and replies ("Dhs", "US$", "ر.س", "KD") to ISO 4217 codes (B154).
 // An unknown or missing currency is null, never a guess: the caller sends the document to a person.
 
 const ALIASES: Record<string, string> = {

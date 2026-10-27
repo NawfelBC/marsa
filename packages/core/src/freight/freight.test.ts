@@ -941,7 +941,7 @@ describe('can you do better (02 §3.6 edge case 11)', () => {
   };
 
   it('lowers the margin to the floor, costs unchanged, total in whole dirhams', () => {
-    // 561,220 to the nearest dirham is 561,200, 9.996%: under the floor, so it rounds up (B108).
+    // 561,220 to the nearest dirham is 561,200, 9.996%: under the floor, so it rounds up (B151).
     const revised = reviseToFloor(option, 10, 1)!;
     expect(revised.totalMinor).toBe(561_300);
     expect(revised.costMinor).toBe(510_200);
@@ -993,7 +993,7 @@ describe('margin rules in a customer’s quote currency', () => {
   });
 });
 
-describe('pilot review fixes (B107–B109)', () => {
+describe('pilot review fixes (B150–B152)', () => {
   const sea20: RateRow = {
     ...lufthansa,
     id: 'r-20',

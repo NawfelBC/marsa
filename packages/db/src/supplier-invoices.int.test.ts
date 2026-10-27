@@ -7,7 +7,7 @@ import { organizationsRepo, shipmentsRepo, supplierInvoicesRepo } from './repos'
 import { unwrap } from './scope';
 import { quotes, type SupplierInvoiceLine } from './schema';
 
-// A quoted cost is paid once (B109): the lines of a shipment's passed or posted supplier invoices come off
+// A quoted cost is paid once (B152): the lines of a shipment's passed or posted supplier invoices come off
 // the quote before the next invoice is compared, the same total for the same shipment from the same
 // supplier is a warning whatever the number, and without a chosen option the recommended one is expected.
 
@@ -98,7 +98,7 @@ beforeAll(async () => {
     });
 });
 
-describe('supplier invoices against what the shipment already billed (B109)', () => {
+describe('supplier invoices against what the shipment already billed (B152)', () => {
   it('without a chosen option the recommended one is the expected cost', async () => {
     const expected = await supplierInvoicesRepo.expectedCost(t.scope, shipmentId);
     expect(expected?.lines.map((l) => l.amountMinor)).toEqual([1_000_000]);
