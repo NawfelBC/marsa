@@ -106,6 +106,10 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   const q1195 = await approvalForQuote('Q-1195');
   await laptop.goto(`/app/approvals/${q1195.id}`);
   await main.getByRole('button', { name: 'Approve & send' }).first().click();
+  await laptop
+    .getByRole('dialog', { name: 'Approve & send?' })
+    .getByRole('button', { name: 'Approve & send' })
+    .click();
   // The screen moves on to the next decision; the send itself is the worker's.
   await expect.poll(() => statusOf(q1195.id), { timeout: 60_000 }).toBe('executed');
   await ops.goto('/ops/demo/outbox');
@@ -118,6 +122,10 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
     .first()
     .click();
   await main.getByRole('button', { name: 'Send correction request' }).click();
+  await laptop
+    .getByRole('dialog', { name: 'Send the correction request?' })
+    .getByRole('button', { name: 'Send' })
+    .click();
   await expect
     .poll(async () => (await approvalStatus(/B\/L|correct/i, 'resolve_mismatch')).map((a) => a.status), {
       timeout: 30_000,

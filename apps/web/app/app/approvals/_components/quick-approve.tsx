@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui';
+import { Button, ConfirmButton } from '@marsa/ui';
 import { useActionState } from 'react';
 import { approveAction, type DecisionState } from '../actions';
 
@@ -27,9 +27,14 @@ export function QuickApprove({ id, label, next }: { id: string; label: string; n
           </Button>
         </>
       ) : (
-        <Button type="submit" variant="primary" loading={pending}>
+        <ConfirmButton
+          variant="primary"
+          loading={pending}
+          title={`${label}?`}
+          description="It goes out as drafted as soon as you confirm. Open it first to read or edit it."
+        >
           {label}
-        </Button>
+        </ConfirmButton>
       )}
     </form>
   );

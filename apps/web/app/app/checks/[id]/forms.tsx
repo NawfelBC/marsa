@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, Input, Label, Select, Textarea } from '@marsa/ui';
+import { Button, ConfirmButton, Dialog, Input, Label, Select, Textarea } from '@marsa/ui';
 import { useActionState, useState } from 'react';
 import { approveAction, type DecisionState } from '../../approvals/actions';
 import { acceptDifferenceAction, correctFieldAction, type AcceptState, type CorrectState } from './actions';
@@ -106,9 +106,16 @@ export function SendCorrectionButton({ approvalId, next }: { approvalId: string;
           </Button>
         </>
       ) : (
-        <Button type="submit" variant="primary" block loading={pending}>
+        <ConfirmButton
+          variant="primary"
+          block
+          loading={pending}
+          title="Send the correction request?"
+          description="It goes out as drafted as soon as you confirm. Open the approval first to read or edit it."
+          confirmLabel="Send"
+        >
           Send correction request
-        </Button>
+        </ConfirmButton>
       )}
     </form>
   );

@@ -59,6 +59,8 @@ export interface WorkbenchProps {
   batch?: Array<{ id: string; label: string }>;
   /** The draft goes out signed by whoever approves it (general.signatureByUser). */
   signedByApprover?: boolean;
+  /** Approving sends, posts or submits outside Marsa, so the decision asks once against misclicks. */
+  sendsOut?: boolean;
   /** B102: approved, the email a person now sends from their own mailbox. */
   handSendMessage?: MessageDraft | null;
 }
@@ -76,6 +78,16 @@ export function mailtoHref(message: Extract<MessageDraft, { channel: 'email' }>)
 
 const LANGUAGE = { en: 'English', ar: 'Arabic' } as const;
 
+/** What the "send" confirmation says goes out, and to whom. */
+export function sendSummary(message: MessageDraft | null): string {
+  if (!message) return 'Marsa carries it out as soon as you confirm.';
+  if (message.channel === 'whatsapp')
+    return `The WhatsApp message goes to ${message.to} as soon as you confirm.`;
+  const to = message.to.map((r) => r.email).join(', ');
+  const cc = message.cc.length ? ` (cc ${message.cc.map((r) => r.email).join(', ')})` : '';
+  return `The email goes to ${to}${cc} as soon as you confirm.`;
+}
+
 export function ApprovalWorkbench(props: WorkbenchProps) {
   const { message } = props;
   const [editing, setEditing] = useState(false);
@@ -87,6 +99,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const [note, setNote] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [sending, setSending] = useState(false);
   const [kept, setKept] = useState<string[]>(props.batch?.map((i) => i.id) ?? []);
   const [chosen, setChosen] = useState<string | null>(
     typeof props.payload?.chosenShipmentId === 'string' ? props.payload.chosenShipmentId : null,
@@ -162,7 +175,8 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     proceed(false);
   };
 
-  // Failed checks first ("Approve anyway?"), then the operator's confirmation, then the decision.
+  // Failed checks first ("Approve anyway?"), then the operator's confirmation, then the decision. A
+  // decision that acts outside Marsa asks once, against misclicks: by itself when no dialog above asked.
   const proceed = (checksDone: boolean) => {
     if (!checksDone && props.failedChecks.length > 0 && checksConfirmed.current?.value !== 'true') {
       setChecking(true);
@@ -170,6 +184,10 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     }
     if (props.actingAs && confirmed.current?.value !== 'true') {
       setConfirming(true);
+      return;
+    }
+    if (!checksDone && !props.actingAs && !copyMode && props.sendsOut) {
+      setSending(true);
       return;
     }
     approveForm.current?.requestSubmit();
@@ -474,6 +492,28 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
               }}
             >
               Approve anyway
+            </Button>
+          </>
+        }
+      />
+      <Dialog
+        open={sending}
+        onClose={() => setSending(false)}
+        title={`${label}?`}
+        description={sendSummary(message)}
+        actions={
+          <>
+            <Button variant="ghost" onClick={() => setSending(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setSending(false);
+                approveForm.current?.requestSubmit();
+              }}
+            >
+              {label}
             </Button>
           </>
         }
