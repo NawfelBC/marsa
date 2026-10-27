@@ -6,7 +6,45 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** none: M0–M13 are complete (see the final verification report).
 - **Last verified state:** 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
-- **Next concrete step:** the items under "Needs Nawfel" (credentials, deployment, the checks only a person can do).
+- **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app), deployed 2026-10-27 from commit `004c7b5` (see "Demo deployment" below).
+- **Next concrete step:** the items under "Needs Nawfel" (credentials, the checks only a person can do).
+
+## Demo deployment (2026-10-27) — near-free Azure, usemarsa.com
+
+Plan: make the `demo` environment cost close to $0 by variables only (B93), then deploy it to the new Azure account (`nawfel@usemarsa.com`, subscription `84cc9061…`, UAE North).
+
+| # | Task | Status |
+|---|---|---|
+| 1 | Terraform: `web_min_replicas`, `worker_enabled`, `use_acr`/`ghcr_owner` (ghcr.io pull with `GHCR-TOKEN`), the `seed-demo` job, a subscription budget (USD 5; actual 50/80/100%, forecast 100%), production guards, stable Key Vault officers, no automatic provider registration | done; `terraform validate` in CI |
+| 2 | App: `RUN_WORKER_IN_WEB` (worker child process, graceful SIGTERM), host routing (`MARKETING_URL`), pools 5+2 web / 5+4 worker, `pnpm db:seed:demo`, demo on the fake mailer, `marsa.ae` → `usemarsa.com` | done; unit tests (`host-routing`, `embedded-worker`, `env`), CI image smoke (`infra/docker/smoke-web.sh`) |
+| 3 | CI/CD: Terraform fmt/validate job; deploy pushes to ghcr.io with `GITHUB_TOKEN`, OIDC scoped to the resource group, first deploy without outputs | done |
+| 4 | `docs/DEPLOY.md`: fresh account → live, Spaceship records, costs, teardown, upgrade path | done |
+| 5 | Real deploy, DNS at Spaceship (API), managed certificates | done |
+
+**Verified (2026-10-27, 02:36 UTC):**
+- `terraform plan` with the demo values showed one web app (min 0, max 1, 0.75 vCPU / 1.5 GiB), no worker app, no ACR, the migrate and seed jobs, B1ms Postgres with 32 GB, and the USD 5 subscription budget with four email alerts. All of it is applied.
+- Deploy workflow run `40438542807`: images pushed to `ghcr.io/nawfelbc`, migrations, apply, and the readiness smoke check all passed.
+- Live, with valid TLS on all three names:
+  - `usemarsa.com/` → 200 (landing page);
+  - `www.usemarsa.com/` → 308 to the apex;
+  - `usemarsa.com/login` → 308 to `app.usemarsa.com/login`;
+  - `app.usemarsa.com/` → 307 to `/app`;
+  - `app.usemarsa.com/login` → 200;
+  - `/api/health` and `/api/health/ready` → 200.
+- The worker runs inside the web container and its jobs succeed (Log Analytics).
+- The demo tenant was seeded by the `seed-demo` job.
+- The custom domains survived a Terraform apply.
+- Spaceship DNS: the six records were added through the API, and the Spacemail MX, SPF, DKIM and SRV records were left unchanged.
+
+**Found on the way and fixed** (B93, "Found on the first real deployment"):
+- subnet delegation for workload-profiles environments;
+- `pg_trgm` allow-listed on Azure Postgres;
+- the app role could not run pg-boss's schema check, update its own password on a later run, or read the migration journal;
+- a role error that logged the app's database password. It is now masked, and the password was rotated;
+- the OIDC subject with numeric ids;
+- `terraform console` lock lines in the workflow.
+
+**Not verified:** signing in to the demo with `DEMO_PASSWORD`, which I don't know (it is in Key Vault), and the Azure cost view (my CLI session expired). Both are under "Needs Nawfel".
 
 ## M13 plan — Demo hardening, security, deployment, final QA
 
@@ -287,7 +325,7 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - **AI calls:** all go through `callAi()` and are recorded in `ai_calls`. Every outside service has a fake or demo adapter.
 
 ### Known limitations (honest)
-- **Not deployed.** Terraform, the deploy workflow and `docs/DEPLOY.md` are ready, but the Azure subscription, the domain and the secrets are Nawfel's to provide.
+- **Deployed (2026-10-27):** the demo runs on Azure at usemarsa.com / app.usemarsa.com (see "Demo deployment"). Production is not deployed.
 - **Live integrations are contract-tested only:** Microsoft 365, Zoho Books, WhatsApp Cloud and Gmail run against fakes. Each needs credentials and one live check (see "Needs Nawfel").
 - **Docker images:** the image build needs more than this Mac's 2 GB Docker VM. It is now built and checked in CI ("Docker images" job).
 - **Several routes in one email:** the first route is priced. The others become quotes waiting for a person (B90).
@@ -308,9 +346,15 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - **WhatsApp template (M10, B67):** in Meta Business Manager, create and get approved the utility template `marsa_customer_update` (English and Arabic) with body "Hello, this is {{1}} with an update: {{2}}" (Arabic: "مرحباً، معكم {{1}} بتحديث: {{2}}"). Customer Service replies approved more than 24 hours after the customer's last message go out with it; until it is approved, Meta refuses them and the approval fails visibly. The morning-brief template from M8 is still needed too.
 - **Tender output in Excel (M11 gate):** open Al Fajr's tender priced by the demo (Tenders › the tender › Download the filled file) in Microsoft Excel and check it opens without a repair prompt, the prices sit in "Your rate USD", the Annual value formulas calculate, column E stays hidden and the "Marsa notes" column and "Marsa summary" sheet are there. Verified by re-reading the file with exceljs in the tests; no Excel or LibreOffice on this machine, and Numbers needed a person to grant access.
 - **Outlook add-in sideload (M12 gate):** on an HTTPS deployment, add `https://<APP_URL>/addin/manifest.xml` as a custom add-in in Outlook on the web (steps in `docs/OUTLOOK_ADDIN.md`). Open an email of a connected mailbox, click **Marsa**, sign in, and check the pane, Insert into reply and Escalate. The pane is tested with a stand-in for Office.js; Office.js itself only runs inside Outlook.
-- **Azure deployment (M13, B88):** nothing is deployed. Follow `docs/DEPLOY.md` › "First time": a subscription in UAE North, the Terraform state storage, `backend.<env>.hcl` and `<env>.tfvars`, the first apply, the hand-set Key Vault secrets (`GEMINI-API-KEY`, `SMTP-PASSWORD`, `DEMO-PASSWORD`), the custom domain, then the GitHub environment secrets (`AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `TF_BACKEND_HCL`, `TF_VARS`) for the Deploy workflow. Azure Communication Services Email for SMTP in production.
+- **Demo deployment checks (2026-10-27):**
+  - Sign in at https://app.usemarsa.com with the demo login and `DEMO_PASSWORD`.
+  - In the Azure portal › Cost Management, check that the month's cost stays near zero. The Postgres B1ms server is the only resource that bills by the hour: free for the first 12 months on the Azure free-account offer, otherwise about USD 15–20 a month. The USD 5 budget emails nawfel@usemarsa.com.
+  - Delete the Spaceship API key (no longer needed, `.env` lines `SPACESHIP_*`).
+  - Set a calendar reminder before the `GHCR-TOKEN` expires: an expired token stops the app from starting after it scales to zero.
+  - Sign in again with `az login` (the CLI session expired during the deploy).
+  - Before a demo meeting, see `docs/DEPLOY.md` › "Before a demo meeting".
 - **Nightly live checks (M13):** add the repository secret `GEMINI_API_KEY` so the Nightly workflow also runs the live evals and one live pass of the demo scenarios (without it those steps are skipped).
-- **Docker memory for `pnpm demo:local`:** Docker Desktop on this Mac has 2 GB; the image build is bounded to fit, but 4 GB makes it faster and safer (Docker Desktop › Settings › Resources).
+- **Docker memory for `pnpm demo:local`:** Docker Desktop on this Mac has 2 GB, and on 2026-10-27 the image build was killed there (exit 137). Give Docker 4 GB (Docker Desktop › Settings › Resources). CI builds and smoke-tests the images either way.
 - **Document viewer in a real browser (B90):** open a shipment's document in desktop Chrome and Safari and check that the PDF shows beside the values read. It uses the browser's own PDF viewer in a same-origin frame, and headless Chromium in the tests cannot render PDFs. On a phone the page offers "Open the file".
 - **Product decisions for later (B90):**
   - Bilingual drafts (Arabic and English in one message) and instant WhatsApp prices on regular routes are refused by the settings until they are built. They need bilingual prompts, and an owner-approved list of lanes with prices.
