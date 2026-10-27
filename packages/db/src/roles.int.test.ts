@@ -13,6 +13,13 @@ afterAll(() => admin.close());
 describe('the application database role', () => {
   it('writes data but cannot alter tables or disable the audit trigger', async () => {
     const password = randomBytes(18).toString('hex');
+    // A database from before the CREATE grant (the role and its grants outlive a test run).
+    await admin.db.execute(sql`
+      do $$ begin
+        if exists (select 1 from pg_roles where rolname = 'marsa_app') then
+          execute format('revoke create on database %I from marsa_app', current_database());
+        end if;
+      end $$`);
     await ensureAppRole(admin.db, password);
     await ensureAppRole(admin.db, password); // idempotent
     const url = new URL(TEST_DATABASE_URL);
@@ -24,6 +31,10 @@ describe('the application database role', () => {
       expect(rows.rows).toHaveLength(1);
       await expect(app.db.execute(sql`alter table audit_log disable trigger all`)).rejects.toThrow();
       await expect(app.db.execute(sql`drop table audit_log`)).rejects.toThrow();
+      // pg-boss's start, as the worker runs it with the app role's credentials.
+      await app.db.execute(sql`create schema if not exists pgboss`);
+      await app.db.execute(sql`create table if not exists pgboss.role_check (id int)`);
+      await app.db.execute(sql`drop table pgboss.role_check`);
     } finally {
       await app.close();
     }

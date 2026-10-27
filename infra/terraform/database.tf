@@ -23,11 +23,12 @@ resource "azurerm_postgresql_flexible_server" "main" {
   depends_on                    = [azurerm_private_dns_zone_virtual_network_link.postgres]
 }
 
-# pgvector for the Knowledge Officer (D32); pgcrypto for gen_random_uuid on older images.
+# pgvector for the Knowledge Officer (D32); pg_trgm for search; pgcrypto for gen_random_uuid on older
+# images. Azure refuses CREATE EXTENSION for anything not listed here.
 resource "azurerm_postgresql_flexible_server_configuration" "extensions" {
   name      = "azure.extensions"
   server_id = azurerm_postgresql_flexible_server.main.id
-  value     = "VECTOR,PGCRYPTO"
+  value     = "VECTOR,PG_TRGM,PGCRYPTO"
 }
 
 resource "azurerm_postgresql_flexible_server_database" "marsa" {
