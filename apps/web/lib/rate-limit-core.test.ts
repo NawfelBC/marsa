@@ -17,4 +17,15 @@ describe('rate limiter', () => {
     for (let i = 0; i < 10; i++) r.take(`k${i}`, limit, 0);
     expect((r as unknown as { hits: Map<string, unknown> }).hits.size).toBeLessThanOrEqual(4);
   });
+
+  it('spent() looks without counting (sign-in checks it before verifying a password)', () => {
+    const r = new RateLimiter();
+    expect(r.spent('ip', limit, 0)).toBe(false);
+    [1, 2].forEach(() => r.take('ip', limit, 0));
+    expect(r.spent('ip', limit, 0)).toBe(false);
+    r.take('ip', limit, 0);
+    expect(r.spent('ip', limit, 10)).toBe(true);
+    expect(r.spent('ip', limit, 10)).toBe(true);
+    expect(r.spent('ip', limit, 1000)).toBe(false);
+  });
 });
