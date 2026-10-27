@@ -1,6 +1,7 @@
 import { err, ok, type Result } from '@marsa/core/result';
 import ExcelJS from 'exceljs';
 import { cellText } from './table';
+import { checkOfficeZip } from './zip-guard';
 
 // A customer's tender workbook (02 §3.12 steps 1 and 6): read as a person sees it (hidden rows left
 // out, hidden columns blank, merged cells carrying their value, formulas as their result), and written
@@ -28,6 +29,9 @@ export async function readTenderWorkbook(
     return err({
       message: 'This is an old Excel file (.xls): save it as .xlsx in Excel and upload it again',
     });
+  // Refused before exceljs unpacks it all in memory (B122).
+  const guard = checkOfficeZip(bytes);
+  if (!guard.ok) return err({ message: guard.error.reason === 'too_large' ? guard.error.message : 'The spreadsheet is damaged or not an .xlsx file' });
   const book = new ExcelJS.Workbook();
   try {
     await book.xlsx.load(bytes as unknown as ArrayBuffer);

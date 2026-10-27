@@ -1,5 +1,6 @@
 import { err, ok, type Result } from '@marsa/core/result';
 import ExcelJS from 'exceljs';
+import { checkOfficeZip } from './zip-guard';
 
 // Tables from a spreadsheet or a CSV (02 §2.11.2 step 2): every visible sheet's rows as text cells, the
 // way a person reads them, for the rate sheet import's mapping grid and parser.
@@ -87,6 +88,9 @@ export async function readTables(
         ])
       : err({ message: 'The file has no rows' });
   }
+  // Refused before exceljs unpacks it all in memory (B122).
+  const guard = checkOfficeZip(bytes);
+  if (!guard.ok) return err({ message: guard.error.reason === 'too_large' ? guard.error.message : 'The spreadsheet is damaged or not an .xlsx file' });
   const book = new ExcelJS.Workbook();
   try {
     await book.xlsx.load(bytes as unknown as ArrayBuffer);
