@@ -300,3 +300,22 @@ export async function auditForwarded(
     subjectId: input.messageId,
   });
 }
+
+/** Rejections of one alias for one reason since `since` (a daily-limit alert is sent about once a day). */
+export async function rejectionsSince(
+  system: SystemDb,
+  input: { alias: string; reason: string; since: Date },
+): Promise<number> {
+  // not tenant-owned: rejections belong to no tenant.
+  const [row] = await unwrap(system)
+    .select({ n: count() })
+    .from(forwardingRejections)
+    .where(
+      and(
+        eq(forwardingRejections.alias, input.alias),
+        eq(forwardingRejections.reason, input.reason),
+        gte(forwardingRejections.createdAt, input.since),
+      ),
+    );
+  return row?.n ?? 0;
+}
