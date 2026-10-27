@@ -20,6 +20,12 @@ const { auth } = NextAuth(authConfig);
 export const proxy = auth((request) => {
   const traceId = acceptTraceId(request.headers.get('x-trace-id'));
   const { pathname, search } = request.nextUrl;
+  // Next's own trailing-slash redirect is off for PostHog's /ingest (next.config.ts); keep it elsewhere.
+  if (pathname.length > 1 && pathname.endsWith('/')) {
+    // A plain URL on the origin the sign-in redirect uses: a NextURL would put the slash back.
+    const target = new URL(`${pathname.replace(/\/+$/, '') || '/'}${search}`, request.nextUrl.origin);
+    return NextResponse.redirect(target, 308);
+  }
   const hostInput = {
     host: request.headers.get('host'),
     appUrl: process.env.APP_URL ?? request.nextUrl.origin,
@@ -72,8 +78,9 @@ export const proxy = auth((request) => {
   return response;
 });
 
+// PostHog's /ingest is a plain rewrite (next.config.ts): no session, trace or CSP needed.
 // Files (/api/files) set their own headers: a document is shown framed by Marsa's own pages (the
 // document viewer, 02 §2.6) under a policy for documents, not for pages.
 export const config = {
-  matcher: ['/((?!_next/static|_next/image|favicon.ico|fonts/|api/files/).*)'],
+  matcher: ['/((?!_next/static|_next/image|favicon.ico|fonts/|api/files/|ingest/).*)'],
 };

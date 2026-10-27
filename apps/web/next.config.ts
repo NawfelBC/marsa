@@ -35,6 +35,15 @@ const nextConfig: NextConfig = {
     MARSA_VERSION: process.env.MARSA_VERSION || '0.0.0',
     MARSA_COMMIT: process.env.MARSA_COMMIT || gitCommit(),
   },
+  // The marketing site's analytics reach PostHog EU through our own host (B164). PostHog's paths end in
+  // a slash, so Next's trailing-slash redirect is off here and done in proxy.ts for every other path.
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      { source: '/ingest/static/:path*', destination: 'https://eu-assets.i.posthog.com/static/:path*' },
+      { source: '/ingest/:path*', destination: 'https://eu.i.posthog.com/:path*' },
+    ];
+  },
   // Fixed security headers (10-testing §6.4, lib/security-headers.ts): HSTS, and framing refused except
   // for the Outlook add-in (02 §2.15). The per-request CSP with its nonce is set in proxy.ts.
   async headers() {

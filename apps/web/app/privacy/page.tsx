@@ -41,8 +41,9 @@ export default function PrivacyPage() {
       <p>
         When you visit this website, our servers may record basic technical information, such as your IP
         address and the pages you request, to deliver the site and keep it secure. The site uses only the
-        cookies it needs to work, not advertising cookies. If you contact us, we use your details to reply to
-        you.
+        cookies it needs to work, not advertising cookies. To see how many people visit and which pages they
+        read, we use an analytics service that does not set cookies and does not identify you. If you contact
+        us, we use your details to reply to you.
       </p>
 
       <h2>Client data in the Marsa service</h2>
