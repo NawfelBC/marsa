@@ -7,6 +7,7 @@ import type { ClientRole, Department } from '@marsa/core/enums';
 import {
   approvalContextRepo,
   approvalsRepo,
+  forwardingRepo,
   messagesRepo,
   quotesRepo,
   tenantsRepo,
@@ -199,6 +200,9 @@ export async function loadDetail(queue: Queue, id: string) {
     crewTitle: CREW[approval.crewRoleKey].title,
     crewAssists: CREW[approval.crewRoleKey].assists,
     crewMode: crew,
+    // B102: emails of a tenant on forwarding are sent by a person from their own mailbox.
+    handSend: approvalsRepo.handSendOf(approval.executionResult),
+    forwardingOnly: message?.channel === 'email' ? await forwardingRepo.isForwardingOnly(scope) : false,
     decidable: check.allowed,
     blockedReason: check.allowed ? null : check.reason,
     quote,

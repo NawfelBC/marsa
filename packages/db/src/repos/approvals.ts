@@ -353,6 +353,8 @@ export type DecisionResult =
       repeat: boolean;
       /** Changed fields when the payload was edited. */
       diff: Array<{ path: string; before: unknown; after: unknown }>;
+      /** B102: a person sends it from their own mailbox (email forwarding). */
+      handSend?: boolean;
     }
   | {
       ok: false;
@@ -518,7 +520,13 @@ export async function approveApproval(
         a.decidedBy === input.user.id &&
         ['approved', 'executing', 'executed', 'copied'].includes(a.status)
       ) {
-        return { ok: true, status: a.status === 'copied' ? 'copied' : 'approved', repeat: true, diff: [] };
+        return {
+          ok: true,
+          status: a.status === 'copied' ? 'copied' : 'approved',
+          repeat: true,
+          diff: [],
+          handSend: handSendOf(a.executionResult) !== null,
+        };
       }
       const [by] = a.decidedBy
         ? await unwrap(tx)
@@ -645,7 +653,7 @@ export async function approveApproval(
         ...(handSend ? { handSend: true } : {}),
       },
     });
-    return { ok: true, status, repeat: false, diff };
+    return { ok: true, status, repeat: false, diff, handSend };
   });
 }
 

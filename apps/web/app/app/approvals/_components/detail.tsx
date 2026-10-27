@@ -37,9 +37,13 @@ function statusText(detail: Detail, timeZone: string): string | null {
     case 'executing':
       return `Sending${byPolicy}…`;
     case 'executed':
+      if (detail.handSend?.sentAt)
+        return `Sent from your mailbox ${clockTime(new Date(detail.handSend.sentAt), timeZone)}`;
       return a.executedAt ? `Sent${byPolicy} ${clockTime(a.executedAt, timeZone)}` : `Sent${byPolicy}`;
     case 'copied':
-      return 'Copied · nothing was sent (draft-only mode)';
+      return detail.handSend
+        ? 'Ready to send from your mailbox'
+        : 'Copied · nothing was sent (draft-only mode)';
     case 'rejected':
       return `Rejected${a.deciderName ? ` by ${a.deciderName}` : ''}`;
     case 'expired':
@@ -119,7 +123,12 @@ export function ApprovalDetail({
         title={title}
         crewLabel={`${detail.crewTitle} · ${detail.crewAssists}`}
         context={context}
-        primaryLabel={PRIMARY[approval.kind] ?? (detail.message ? 'Approve & send' : 'Approve')}
+        primaryLabel={
+          detail.forwardingOnly
+            ? 'Approve'
+            : (PRIMARY[approval.kind] ?? (detail.message ? 'Approve & send' : 'Approve'))
+        }
+        handSendReady={approval.status === 'copied' && detail.handSend !== null && !detail.handSend.sentAt}
         decidable={detail.decidable && detail.payloadValid}
         blockedReason={
           detail.payloadValid ? detail.blockedReason : 'This draft cannot be approved: it is incomplete.'
@@ -156,6 +165,9 @@ export function ApprovalDetail({
         }
         notice={
           [
+            approval.status === 'pending' && detail.forwardingOnly
+              ? 'Your company forwards its email to Marsa: approving does not send this. You send it from your own mailbox.'
+              : null,
             detail.customerReply
               ? `New message from the customer since this was drafted${detail.customerReply.subject ? `: “${detail.customerReply.subject}”` : ''}.`
               : null,

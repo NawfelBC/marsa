@@ -6,6 +6,7 @@ import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
 import {
   asOperator,
   forTenant,
+  forwardingRepo,
   opsRepo,
   systemContext,
   tenantAdminRepo,
@@ -277,6 +278,45 @@ export const saveConnectionAction = tracedAction(
     } else return { error: 'Pick a connection.' };
     revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
     return { error: null, done: 'Connected. The credentials are stored encrypted.' };
+  },
+);
+
+const list = (v: FormDataEntryValue | null) =>
+  String(v ?? '')
+    .split(/[\s,;]+/)
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean);
+
+const Forwarding = z.object({
+  address: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('The alias, like khaleej@usemarsa.com.')
+    .refine((a) => a.endsWith('@usemarsa.com'), 'The alias is on usemarsa.com (created in Spacemail first).'),
+  allowedSenderDomains: z
+    .array(z.string().regex(/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domains like khaleejcargo.ae.'))
+    .max(20),
+  allowedSenderAddresses: z.array(z.email('Addresses like owner@gmail.com.')).max(50),
+});
+
+/** B102: the tenant's forwarding alias on the shared mailbox and who may forward to it. */
+export const saveForwardingAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    const parsed = Forwarding.safeParse({
+      address: formData.get('address'),
+      allowedSenderDomains: list(formData.get('allowedSenderDomains')),
+      allowedSenderAddresses: list(formData.get('allowedSenderAddresses')),
+    });
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
+    if (parsed.data.allowedSenderDomains.length + parsed.data.allowedSenderAddresses.length === 0)
+      return { error: 'Add the client’s domain or at least one address: otherwise every email is refused.' };
+    const saved = await forwardingRepo.saveForwarding(ctx.op, ctx.tenant.id, parsed.data);
+    if (!saved.ok) return { error: 'This alias already belongs to another company.' };
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return { error: null, done: `Forwarding to ${parsed.data.address} is on. Forward one email to test it.` };
   },
 );
 

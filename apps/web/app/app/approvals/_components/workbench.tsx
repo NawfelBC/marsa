@@ -3,7 +3,7 @@
 import type { MessageDraft } from '@marsa/core/approval-kinds';
 import { Button, Card, Chip, Dialog, Input, Label, Stack, StickyActionBar, Textarea } from '@marsa/ui';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
-import { approveAction, rejectAction, retryAction, type DecisionState } from '../actions';
+import { approveAction, markSentAction, rejectAction, retryAction, type DecisionState } from '../actions';
 
 // The decision area of one approval (02 §2.5.3): approve, edit then approve, reject with a reason, and
 // what happened after (sending, sent, failed with Retry). The server re-checks everything; this only
@@ -59,6 +59,18 @@ export interface WorkbenchProps {
   batch?: Array<{ id: string; label: string }>;
   /** The draft goes out signed by whoever approves it (general.signatureByUser). */
   signedByApprover?: boolean;
+  /** B102: approved, waiting for a person to send it from their own mailbox. */
+  handSendReady?: boolean;
+}
+
+/** "mailto:" with the recipients, subject and body of an approved email (B102). */
+export function mailtoHref(message: Extract<MessageDraft, { channel: 'email' }>): string {
+  const params = [
+    ...(message.cc.length ? [`cc=${encodeURIComponent(message.cc.map((r) => r.email).join(','))}`] : []),
+    `subject=${encodeURIComponent(message.subject)}`,
+    `body=${encodeURIComponent(message.body)}`,
+  ];
+  return `mailto:${message.to.map((r) => encodeURIComponent(r.email)).join(',')}?${params.join('&')}`;
 }
 
 const LANGUAGE = { en: 'English', ar: 'Arabic' } as const;
@@ -85,6 +97,10 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     error: null,
   });
   const [retryState, retry, retrying] = useActionState<DecisionState, FormData>(retryAction, { error: null });
+  const [sentState, markSent, markingSent] = useActionState<DecisionState, FormData>(markSentAction, {
+    error: null,
+  });
+  const [copiedText, setCopiedText] = useState(false);
   const approveForm = useRef<HTMLFormElement>(null);
   const confirmed = useRef<HTMLInputElement>(null);
   const checksConfirmed = useRef<HTMLInputElement>(null);
@@ -214,6 +230,34 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {retryState.confirmChecks ? 'Retry anyway' : 'Retry'}
       </Button>
     </form>
+  ) : props.handSendReady && message?.channel === 'email' ? (
+    <form action={markSent} className="m-cluster" style={{ gap: 8 }} aria-label="Send it from your mailbox">
+      <input type="hidden" name="id" value={props.id} />
+      <Chip tone="info" dot>
+        Ready to send from your mailbox
+      </Chip>
+      <Button
+        type="button"
+        variant="secondary"
+        size="lg"
+        onClick={async () => {
+          try {
+            await navigator.clipboard.writeText(`${message.subject}\n\n${message.body}`);
+            setCopiedText(true);
+          } catch {
+            // The browser refused: the text is on the page to select by hand.
+          }
+        }}
+      >
+        {copiedText ? 'Copied' : 'Copy text'}
+      </Button>
+      <Button href={mailtoHref(message)} variant="secondary" size="lg">
+        Open in email app
+      </Button>
+      <Button type="submit" variant="primary" size="lg" loading={markingSent}>
+        Mark as sent
+      </Button>
+    </form>
   ) : props.statusText ? (
     <Chip
       tone={
@@ -229,9 +273,13 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     </Chip>
   ) : null;
 
-  const errors = [approveState.error, rejectState.error, retryState.error, retryState.confirmChecks].filter(
-    Boolean,
-  );
+  const errors = [
+    approveState.error,
+    rejectState.error,
+    retryState.error,
+    retryState.confirmChecks,
+    sentState.error,
+  ].filter(Boolean);
   const header = (
     <Card glow className="m-pad" as="section" aria-label={props.title}>
       <div

@@ -15,6 +15,7 @@ export type SettingsSection =
   | 'documents'
   | 'brief'
   | 'connections'
+  | 'email'
   | 'team'
   | 'crew'
   | 'knowledge'
@@ -65,6 +66,7 @@ export const SECTIONS: Array<{ key: SettingsSection; label: string; href: string
     href: '/app/settings/connections',
     desc: 'Mailboxes, WhatsApp, accounting',
   },
+  { key: 'email', label: 'Email', href: '/app/settings/email', desc: 'Your forwarding address' },
   {
     key: 'team',
     label: 'Team and access',
