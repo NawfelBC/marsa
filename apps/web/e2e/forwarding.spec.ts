@@ -75,7 +75,7 @@ test('Settings › Email shows the forwarding address, who may forward, the last
     await expect(main(page).getByRole('region', { name: 'Who may forward' }).getByRole('textbox')).toHaveCount(0);
     const last = main(page).getByRole('region', { name: 'Last email received' });
     await expect(last).toContainText('RFQ 480 kg DXB-FRA');
-    await expect(last).toContainText('Forwarded by Imran Qureshi');
+    await expect(last).toContainText('Forwarded by Imran Qureshi · sender not verified');
     await noSideScroll(page);
     const results = await new AxeBuilder({ page }).analyze();
     expect(

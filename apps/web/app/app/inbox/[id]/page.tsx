@@ -1,3 +1,4 @@
+import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { CLASSIFICATION_LABEL } from '@marsa/core/inbound';
 import { isRoleInPackage } from '@marsa/core/crew';
 import { clockTime, shortDate } from '@marsa/core/metrics';
@@ -98,7 +99,7 @@ export default async function EmailPage({
           <PageHead
             eyebrow="Operations Coordinator"
             title={m.subject?.trim() || '(no subject)'}
-            sub={`From ${m.fromName ? `${m.fromName} <${m.fromAddress ?? ''}>` : (m.fromAddress ?? 'unknown sender')}${m.organizationName ? ` · ${m.organizationName}` : ''} · ${received}${m.forwardedByName || m.forwardedByAddress ? ` · Forwarded by ${m.forwardedByName ?? m.forwardedByAddress}` : ''}`}
+            sub={`From ${m.fromName ? `${m.fromName} <${m.fromAddress ?? ''}>` : (m.fromAddress ?? 'unknown sender')}${m.organizationName ? ` · ${m.organizationName}` : ''} · ${received}${forwardedSenderNote(m) ? ` · ${forwardedSenderNote(m)}` : ''}`}
           />
           <div className="m-cluster" style={{ gap: 8 }}>
             {placement}

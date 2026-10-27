@@ -1,3 +1,4 @@
+import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { USUAL_PICK_LABEL } from '@marsa/core/quotes';
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
@@ -292,7 +293,12 @@ export function OriginalRequest({ detail, timeZone }: { detail: Detail; timeZone
       <Stack gap={10}>
         <h3 className="m-h3">Original request</h3>
         <span className="m-meta">
-          {[r.fromName ?? r.fromAddress, r.receivedAt ? clockTime(r.receivedAt, timeZone) : null, r.channel]
+          {[
+            r.fromName ?? r.fromAddress,
+            r.receivedAt ? clockTime(r.receivedAt, timeZone) : null,
+            r.channel,
+            forwardedSenderNote(r),
+          ]
             .filter(Boolean)
             .join(' · ')}
         </span>
@@ -498,7 +504,14 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
       <Card as="section" aria-label="The email">
         <Stack gap={8}>
           <h3 className="m-h3">{detail.linkMessage.subject ?? '(no subject)'}</h3>
-          <span className="m-meta">{detail.linkMessage.fromName ?? detail.linkMessage.fromAddress}</span>
+          <span className="m-meta">
+            {[
+              detail.linkMessage.fromName ?? detail.linkMessage.fromAddress,
+              forwardedSenderNote(detail.linkMessage),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
           <p style={{ margin: 0, whiteSpace: 'pre-line' }} dir="auto">
             {detail.linkMessage.bodyText ?? ''}
           </p>

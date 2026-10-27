@@ -79,6 +79,8 @@ export async function messageForLinking(scope: TenantDb, id: string) {
       subject: messages.subject,
       fromName: messages.fromName,
       fromAddress: messages.fromAddress,
+      forwardedByName: messages.forwardedByName,
+      forwardedByAddress: messages.forwardedByAddress,
       bodyText: messages.bodyText,
       receivedAt: messages.receivedAt,
     })

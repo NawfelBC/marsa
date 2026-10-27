@@ -1,3 +1,4 @@
+import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { isRoleInPackage } from '@marsa/core/crew';
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
@@ -196,6 +197,8 @@ export default async function QuotePage({
     </Card>
   );
 
+  // Drafted, not yet approved: nobody has been asked, so no partner is "waiting" and no deadline runs.
+  const ratesNotSent = rateRequest?.status === 'drafted';
   // One row per partner asked: its reply (rate, transit) and where it stands.
   const partnerRows = recipients.map((r) => {
     const reply = responses.find((x) => x.partnerId === r.partnerId);
@@ -207,7 +210,9 @@ export default async function QuotePage({
           ? formatMoney(reply.totalMinor, reply.currency)
           : '—',
       transit: reply?.transitDays ? `${reply.transitDays} days` : '—',
-      status: reply?.isBest ? (
+      status: ratesNotSent ? (
+        <Chip tone="muted">Not sent yet</Chip>
+      ) : reply?.isBest ? (
         <Chip tone="ok">Best</Chip>
       ) : r.status === 'replied' ? (
         <Chip tone="muted">Replied</Chip>
@@ -226,10 +231,23 @@ export default async function QuotePage({
           <h2 className="m-h3">Partner rates</h2>
           <span className="m-desc">
             <span className="m-mono">{rateRequest.ref}</span> ·{' '}
-            {recipients.filter((r) => r.status === 'replied').length} of {recipients.length} in
-            {rateRequest.deadlineAt ? ` · deadline ${when(rateRequest.deadlineAt)}` : ''}
+            {ratesNotSent ? (
+              'not sent yet'
+            ) : (
+              <>
+                {recipients.filter((r) => r.status === 'replied').length} of {recipients.length} in
+                {rateRequest.deadlineAt ? ` · deadline ${when(rateRequest.deadlineAt)}` : ''}
+              </>
+            )}
           </span>
         </div>
+        {ratesNotSent ? (
+          <p className="m-desc" style={{ margin: 0 }}>
+            The Procurement Officer drafted this request to {recipients.length} partner
+            {recipients.length === 1 ? '' : 's'}. It goes out when someone approves it in{' '}
+            <a href="/app/approvals">Approvals</a>; the reply deadline starts then.
+          </p>
+        ) : null}
         <DesktopOnly>
           <DataTable
             caption="Partner rates"
@@ -278,6 +296,7 @@ export default async function QuotePage({
                 <span className="m-meta">
                   {m.direction === 'inbound' ? (m.fromName ?? m.fromAddress ?? 'Customer') : 'Sent by us'} ·{' '}
                   {when(m.at)}
+                  {forwardedSenderNote(m) ? ` · ${forwardedSenderNote(m)}` : ''}
                 </span>
                 {m.subject ? <span className="qp-name">{m.subject}</span> : null}
                 {m.bodyText ? (

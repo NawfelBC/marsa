@@ -1,3 +1,4 @@
+import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { agoLabel, shortDate, clockTime } from '@marsa/core/metrics';
 import { forwardingRepo, tenantsRepo } from '@marsa/db';
 import { Card, CardHeader, Chip, EmptyState, ListRow, Stack } from '@marsa/ui';
@@ -106,9 +107,7 @@ export default async function EmailSettingsPage() {
               title={last.subject?.trim() || '(no subject)'}
               desc={[
                 `From ${last.fromName ?? last.fromAddress ?? 'unknown sender'}`,
-                last.forwardedByName || last.forwardedByAddress
-                  ? `Forwarded by ${last.forwardedByName ?? last.forwardedByAddress}`
-                  : null,
+                forwardedSenderNote(last),
               ]
                 .filter(Boolean)
                 .join(' · ')}
