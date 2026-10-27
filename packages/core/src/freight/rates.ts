@@ -50,6 +50,9 @@ export interface RateRow {
   sheetName?: string | null;
 }
 
+/** A quote the engine cannot price safely: it goes to a person with this message (02 §3.6). */
+export class PricingError extends Error {}
+
 /** Location groups: a customer's "Dubai" covers DXB and DWC (02 §3.6 edge case 3). */
 export type LocationGroups = Record<string, string[]>;
 
@@ -166,19 +169,26 @@ export function surchargeCharges(
     chargeableQty: number;
     containers: number;
     freightMinor: number;
-    /** Chargeable kg when the rate's own unit is not kg (a truck rate with a fuel surcharge per kg). */
+    /**
+     * Kilograms for per-kg surcharges when the rate's own unit is not kg: a truck's chargeable kg, a sea
+     * shipment's gross kg. Without it a per-kg surcharge cannot be priced (B107): the W/M or the number of
+     * containers is never a weight.
+     */
     chargeableKg?: number | null;
   },
 ): SurchargeCharge[] {
   return rate.surcharges.map((s) => {
     const per = rateText(s.amountMinor, s.currency);
     switch (s.basis) {
-      case 'per_kg':
+      case 'per_kg': {
+        const kg = input.chargeableKg ?? (rate.unit === 'per_kg' ? input.chargeableQty : null);
+        if (kg === null) throw new PricingError(`${s.name} is charged per kg and the weight is not known`);
         return {
           ...s,
-          amountMinor: Math.round((input.chargeableKg ?? input.chargeableQty) * s.amountMinor),
+          amountMinor: Math.round(kg * s.amountMinor),
           basis: `${formatMoney(s.amountMinor, s.currency)}/kg`,
         };
+      }
       case 'per_cbm':
       case 'per_wm':
         return {
