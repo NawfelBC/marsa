@@ -1,6 +1,6 @@
 import type { Clock } from '@marsa/core/clock';
 import { emailDomain } from '@marsa/core/inbound';
-import { authVerdict, routeForward, senderAllowed } from '@marsa/core/forwarding';
+import { authVerdict, routeForward, senderAllowed, SPACEMAIL_AUTHSERV_ID } from '@marsa/core/forwarding';
 import { newTraceId } from '@marsa/core/trace';
 import {
   forTenant,
@@ -84,6 +84,8 @@ export interface ForwardingDeps {
     FORWARDING_IMAP_PORT: number;
     FORWARDING_IMAP_USER?: string | undefined;
     FORWARDING_IMAP_PASSWORD?: string | undefined;
+    /** The receiving server's id in Authentication-Results; defaults to Spacemail's. */
+    FORWARDING_AUTHSERV_ID?: string | undefined;
     APP_NOW?: string | undefined;
   };
   /** Tests inject an in-memory mailbox instead of the IMAP server. */
@@ -236,7 +238,11 @@ async function handleOne(
   if (!raw) return null;
   let parsed: Awaited<ReturnType<typeof parseForward>>;
   try {
-    parsed = await parseForward(raw, { uidValidity: input.uidValidity, uid: ref.uid });
+    parsed = await parseForward(
+      raw,
+      { uidValidity: input.uidValidity, uid: ref.uid },
+      { authServId: deps.env.FORWARDING_AUTHSERV_ID ?? SPACEMAIL_AUTHSERV_ID },
+    );
   } catch (error) {
     return reject('unreadable', { detail: error instanceof Error ? error.message : String(error) });
   }

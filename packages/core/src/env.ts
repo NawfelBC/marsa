@@ -111,6 +111,8 @@ const EnvSchema = z.object({
   FORWARDING_IMAP_PORT: port.default(993),
   FORWARDING_IMAP_USER: z.string().optional(),
   FORWARDING_IMAP_PASSWORD: z.string().optional(),
+  /** The receiving server's id in Authentication-Results (B102); unset: Spacemail's, seen on a real delivery. */
+  FORWARDING_AUTHSERV_ID: z.string().optional(),
 
   META_APP_SECRET: z.string().optional(),
   META_VERIFY_TOKEN: z.string().optional(),

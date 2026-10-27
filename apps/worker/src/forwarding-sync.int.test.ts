@@ -112,6 +112,7 @@ function deps(
       FORWARDING_IMAP_PORT: 993,
       FORWARDING_IMAP_USER: account,
       FORWARDING_IMAP_PASSWORD: 'not-a-real-password',
+      FORWARDING_AUTHSERV_ID: 'mx.spacemail.com',
     },
     mailbox: () => mailbox,
   };
@@ -341,6 +342,15 @@ describe('forwarding.sync (B102)', () => {
     }
     expect(box.folders.Rejected).toHaveLength(0);
     await deps(box, account).run();
+    expect(await messagesOf(a.tenantId)).toHaveLength(1);
+  });
+
+  it('a DMARC failure claimed by another server than ours is not trusted (the header was forged)', async () => {
+    const a = await tenantWithAlias('khaleej.test');
+    const box = new MemoryForwardingMailbox();
+    box.deliver(forward({ to: a.alias, auth: 'evil.example; dmarc=fail header.from=khaleej.test' }));
+    await deps(box).run();
+    // Not ours: treated as missing (accepted and logged), like a message without the header.
     expect(await messagesOf(a.tenantId)).toHaveLength(1);
   });
 });

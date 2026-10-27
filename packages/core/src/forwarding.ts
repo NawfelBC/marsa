@@ -111,6 +111,12 @@ export function parseAuthenticationResults(value: string): AuthResult[] {
   return out;
 }
 
+/**
+ * The id Spacemail's receiving server writes in its Authentication-Results header, as seen on a real
+ * delivery to pilot@usemarsa.com on 2026-10-27 (B102). `FORWARDING_AUTHSERV_ID` overrides it.
+ */
+export const SPACEMAIL_AUTHSERV_ID = 'asp-relay-spacemail.jellyfish.systems';
+
 /** The server id a header starts with ("mx.spacemail.com"), or null when it has none. */
 export function authServId(value: string): string | null {
   const first =
@@ -126,10 +132,15 @@ export function authServId(value: string): string | null {
  * server id (Postfix with OpenDKIM and OpenDMARC adds one per check). The first header from another
  * server ends them: it came with the message and could be forged.
  */
-export function trustedAuthHeaders(headersTopFirst: readonly string[]): string[] {
+export function trustedAuthHeaders(
+  headersTopFirst: readonly string[],
+  pinnedServId?: string | null,
+): string[] {
   const [top, ...rest] = headersTopFirst;
   if (!top?.trim()) return [];
   const id = authServId(top);
+  // With the receiving server's id pinned, a topmost header from anyone else is not ours: none is trusted.
+  if (pinnedServId && id !== pinnedServId.toLowerCase()) return [];
   const out = [top];
   for (const h of rest) {
     if (id === null || authServId(h) !== id) break;
