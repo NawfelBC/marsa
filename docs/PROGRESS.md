@@ -7,7 +7,38 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Current milestone:** none: M0–M13 are complete (see the final verification report).
 - **Last verified state:** 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
 - **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app), deployed 2026-10-27 from commit `004c7b5` (see "Demo deployment" below).
-- **Next concrete step:** the items under "Needs Nawfel" (credentials, the checks only a person can do).
+- **Next concrete step:** the items under "Needs Nawfel" (credentials, the checks only a person can do), including the email forwarding setup and live check (B102).
+
+## Email forwarding intake for pilots (2026-10-27, B102)
+
+A pilot client's staff forward emails to their alias (`khaleej@usemarsa.com`) on the shared Spacemail mailbox `pilot@usemarsa.com`, and Marsa processes them like mail from a connected mailbox. Decisions and limits: DECISIONS B102. Starting a pilot: `docs/LEARN-MARSA.md`. Secrets: `docs/DEPLOY.md` › "Email forwarding".
+
+| # | Task | Status |
+|---|---|---|
+| 1 | `forwarding` connection kind, unique alias, `forwarded_by_*` on messages, cursor and rejections tables (migrations 0021, 0022), `FORWARDING_IMAP_*` env | done |
+| 2 | Routing (Delivered-To → X-Original-To → To → Cc, none/several rejected), sender allowlist, Authentication-Results (DMARC, or SPF + DKIM, fail → rejected) | done: `core/forwarding.test.ts` |
+| 3 | Unwrapping: Outlook, Gmail, Apple Mail, Arabic, nested, `.eml` attached; `.msg` stored and marked for a person | done: `core/forwarding.test.ts`, `integrations/inbound/forwarded.test.ts` |
+| 4 | `forwarding.sync` (IMAP, every 2 min, one reader at a time) → existing ingestion; Processed/Rejected folders; 300/day limit; poison messages quarantined after 3 runs | done: `worker/forwarding-sync.int.test.ts` (fake IMAP: routing, rejections, duplicates once, restart, UIDVALIDITY, limit, quarantine) |
+| 5 | Forwarding-only tenants: "Ready to send from your mailbox", Copy text, Open in email app, Mark as sent (manual-send audit); executor never gives their email to an adapter | done: `approval-execute.int.test.ts` (5 cases), `e2e/forwarding.spec.ts` |
+| 6 | Settings › Email, `/ops` tenant forwarding form, "Check forwarded mail now", rejections list, "Forwarded by" on the email page | done: `e2e/forwarding.spec.ts` at 1440 and 390 |
+| 7 | Demo alias `demo@usemarsa.com` (nawfel@usemarsa.com, nbacha59@gmail.com); demo outbound unchanged | done: `seed.int.test.ts`, executor test (demo tenant with an alias still uses the demo outbox) |
+| 8 | Tenancy: a message for A never lands in B; every forwarding repo function in the tenancy suite | done: `tenancy.int.test.ts`, `forwarding-sync.int.test.ts` |
+
+**Verified (2026-10-27):**
+- Lint, typecheck, unit tests (core branch coverage 95.17%) and every integration suite pass.
+- The forwarding e2e spec passes at both widths (6 tests).
+- A subagent reviewed the screenshots: no layout breaks. Two minor points are left as they are: the chip sits slightly off the buttons' baseline, and on a phone "Mark as sent" wraps to its own row.
+- An independent reviewer reported 3 high, 3 medium and 6 low findings. All were fixed except the last low one below, and the fixes are tested:
+  - every trusted Authentication-Results header is read;
+  - a message that keeps failing is quarantined after 3 runs;
+  - "Check now" can no longer start a second reader;
+  - the shared mailbox is refused as an alias;
+  - the owner's WhatsApp approval gives the right reply;
+  - approvals that mix WhatsApp and email work;
+  - a mailto link uses CRLF line breaks;
+  - the ready state lists the attachments to add by hand.
+- Left as known limits (written down in B102): a name-only Outlook `From:` is not unwrapped, and a demo reset restores the demo alias's senders.
+- Full e2e and `TZ=UTC pnpm demo:check`: see "Needs Nawfel" if they are not recorded as passing below.
 
 ## Demo data and phone fixes (2026-10-27, B99–B100)
 
@@ -385,6 +416,16 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - **Excel output and the Outlook add-in** need a person: open the tender output in Excel; sideload the add-in on an HTTPS deployment.
 
 ## Needs Nawfel
+
+### Email forwarding (B102)
+
+- [ ] Put the Spacemail password in Key Vault: `FORWARDING-IMAP-PASSWORD`.
+- [ ] Add `FORWARDING_IMAP_HOST`, `FORWARDING_IMAP_PORT` and `FORWARDING_IMAP_USER` to `plain_settings` in the real `demo.tfvars`.
+- [ ] Add `"FORWARDING_IMAP_PASSWORD"` to `secret_names` in the real `demo.tfvars` (the example is updated).
+- [ ] Run `gh secret set TF_VARS --env demo < demo.tfvars` and deploy (not deployed: ask-before-deploy).
+- [ ] Create the alias `demo@usemarsa.com` on the `pilot@usemarsa.com` mailbox in Spacemail.
+- [ ] Live check (pending credentials): forward a quote request from Gmail to `demo@usemarsa.com`, press "Check forwarded mail now" on `/ops`, and check that it appears with "Forwarded by" and gets priced. Look at the real `Authentication-Results` header Spacemail adds and pin its server id (B102).
+- [ ] Before the first paid pilot: per client, create the alias in Spacemail and the connection in `/ops` (`docs/LEARN-MARSA.md`).
 
 - Nothing blocking. Pushing to GitHub is authorised (B8).
 - **Demo video (B98):** `video/out/` has both formats, with our own generated music and effects. To use a Pixabay track instead, put it at `video/public/music.mp3` and run `cd video && pnpm render`. `docs/DECISIONS.md` B98 lists the app issues found while making it: seed figures that read 0, phone layout overflows and a weekday mismatch.
