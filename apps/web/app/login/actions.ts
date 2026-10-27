@@ -17,6 +17,17 @@ import { getSignedInUser } from '@/lib/session';
 export interface LoginState {
   error: string | null;
   email: string;
+  /** Set on success: the form navigates there with a full page load (see signedInTo). */
+  redirectTo?: string;
+}
+
+/**
+ * Where the browser goes after signing in. The form loads it as a new page instead of the action
+ * redirecting: a redirect makes Next.js fetch the target from itself on the server, and on Azure that
+ * fetch came back as the sign-in page, which stayed on screen under the new URL until a refresh.
+ */
+function signedInTo(path: string): { redirectTo: string } {
+  return { redirectTo: path };
 }
 
 const LoginInput = z.object({
@@ -59,9 +70,7 @@ export const loginAction = tracedAction(
       if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
       throw err;
     }
-    // Our own relative redirect, not Auth.js's: it makes the path absolute, and behind the Azure proxy
-    // Next.js then treats it as external and leaves the sign-in page on screen under the new URL.
-    redirect(redirectTo);
+    return { error: null, email, ...signedInTo(redirectTo) };
   },
 );
 
@@ -73,7 +82,7 @@ export const microsoftLoginAction = tracedAction(async (formData: FormData) => {
  * The private demo link (09-demo §1.2, B94): one click signs in as Faisal, but only with DEMO_LOGIN_KEY,
  * checked here again (the button is not the guard), at most 10 tries per IP an hour. Never in production.
  */
-export const demoLoginAction = tracedAction(async (formData: FormData) => {
+export const demoLoginAction = tracedAction(async (_previous: { redirectTo?: string }, formData: FormData) => {
   const e = env();
   const ip = await requestIp();
   const config = { appEnv: e.APP_ENV, key: e.DEMO_LOGIN_KEY, password: e.DEMO_PASSWORD };
@@ -103,7 +112,7 @@ export const demoLoginAction = tracedAction(async (formData: FormData) => {
       },
     );
   }
-  redirect('/app');
+  return signedInTo('/app');
 });
 
 export const signOutAction = tracedAction(async () => {
@@ -139,5 +148,7 @@ export const signOutAction = tracedAction(async () => {
     }
   }
   await signOut({ redirect: false });
-  redirect('/login'); // relative, for the same reason as in loginAction
+  // Relative: Auth.js's absolute URL is treated as external. The sign-in page needs no session, so
+  // Next.js's server-side fetch of it (see signedInTo) is fine here.
+  redirect('/login');
 });
