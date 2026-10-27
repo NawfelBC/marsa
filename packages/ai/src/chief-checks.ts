@@ -1,5 +1,5 @@
 import { titleIsGrounded } from '@marsa/core/brief';
-import { chaseTone } from '@marsa/core/chases';
+import { chaseSubject, chaseTone } from '@marsa/core/chases';
 import type { z } from 'zod';
 import { numbersIn } from './evidence';
 import type {
@@ -53,7 +53,13 @@ export function checkChaseDraft(
     ok: true,
     data: {
       ...data,
-      subject: input.channel === 'whatsapp' ? null : data.subject,
+      subject:
+        input.channel === 'whatsapp' || data.subject === null
+          ? null
+          : chaseSubject(
+              data.subject,
+              input.shipments.map((s) => s.ref),
+            ),
       tone: chaseTone(input.chaseNumber),
     },
   };

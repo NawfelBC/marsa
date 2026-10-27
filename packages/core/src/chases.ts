@@ -236,6 +236,23 @@ export function chaseTone(chaseNumber: number): 'polite' | 'firm' | 'urgent' {
 }
 
 /**
+ * A chase's subject always names its shipments: a reply that starts a new email keeps the reference, so
+ * the Operations Coordinator still links it in code (02 §3.1 step 5). Refs the AI left out go in front;
+ * "KCS 10318" or "kcs-10318" count as written, "KCS-103181" does not.
+ */
+export function chaseSubject(subject: string, refs: string[]): string {
+  const missing = [...new Set(refs)].filter((ref) => {
+    const parts = ref.split(/[^A-Za-z0-9]+/).filter(Boolean);
+    if (parts.length === 0) return false;
+    const pattern = new RegExp(`(?<![A-Za-z0-9])${parts.join('[^A-Za-z0-9]?')}(?![A-Za-z0-9])`, 'i');
+    return !pattern.test(subject);
+  });
+  if (missing.length === 0) return subject;
+  const rest = subject.trim();
+  return rest ? `${missing.join(', ')}: ${rest}` : missing.join(', ');
+}
+
+/**
  * The shipment flag from its missing documents (02 §3.3 step 6): needed within 48 hours blocks it;
  * within the lead time it needs attention.
  */

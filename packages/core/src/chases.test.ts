@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   businessHoursBetween,
   CHASE_LIMITS,
+  chaseSubject,
   chaseTone,
   inChaseWindow,
   missingDocumentsFlag,
@@ -268,6 +269,46 @@ describe('missingDocumentsFlag (02 §3.3 step 6)', () => {
     );
     expect(missingDocumentsFlag([{ dueAt: null }], shipment({ eta: null, etd: null }), lead, now)).toBe('ok');
     expect(missingDocumentsFlag([], shipment(), lead, now)).toBe('ok');
+  });
+});
+
+describe('chaseSubject', () => {
+  it.each<[string, string, string[], string]>([
+    [
+      'kept as written',
+      'KCS-10318: signed commercial invoice needed',
+      ['KCS-10318'],
+      'KCS-10318: signed commercial invoice needed',
+    ],
+    [
+      'another spelling counts',
+      'Invoice for kcs 10318 please',
+      ['KCS-10318'],
+      'Invoice for kcs 10318 please',
+    ],
+    [
+      'dropped ref goes in front',
+      'Signed commercial invoice needed',
+      ['KCS-10318'],
+      'KCS-10318: Signed commercial invoice needed',
+    ],
+    ['a longer number is not the ref', 'KCS-103181 invoice', ['KCS-10318'], 'KCS-10318: KCS-103181 invoice'],
+    [
+      'only the missing ones are added',
+      'KCS-10318 and more: documents needed',
+      ['KCS-10318', 'KCS-10342'],
+      'KCS-10342: KCS-10318 and more: documents needed',
+    ],
+    ['each ref once', 'Documents needed', ['KCS-10318', 'KCS-10318'], 'KCS-10318: Documents needed'],
+    ['an empty subject becomes the refs', '  ', ['KCS-10318', 'KCS-10342'], 'KCS-10318, KCS-10342'],
+    [
+      'an Arabic subject keeps its text',
+      'مطلوب الفاتورة التجارية',
+      ['KCS-10318'],
+      'KCS-10318: مطلوب الفاتورة التجارية',
+    ],
+  ])('%s', (_name, subject, refs, expected) => {
+    expect(chaseSubject(subject, refs)).toBe(expected);
   });
 });
 
