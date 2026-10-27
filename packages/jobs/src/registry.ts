@@ -48,6 +48,17 @@ export const JOBS = {
     quiet: true,
     crewRoleKey: 'operations_coordinator',
   },
+  // B102: the shared forwarding mailbox (IMAP), every 2 minutes and from /ops "Check forwarded mail now".
+  // One run at a time: two readers would race on the same UIDs.
+  'forwarding.sync': {
+    retryLimit: 2,
+    retryDelay: 30,
+    expireInSeconds: 600,
+    cron: '*/2 * * * *',
+    quiet: true,
+    policy: 'stately',
+    crewRoleKey: 'operations_coordinator',
+  },
   'mail.batch_summary': { retryLimit: 1, expireInSeconds: 120, quiet: true },
   'messages.recover': { retryLimit: 1, expireInSeconds: 120, cron: '*/10 * * * *', quiet: true },
   // 06 §15, 07 §3.2: AI call inputs and raw emails past each tenant's retention, nightly (01:40 UTC).

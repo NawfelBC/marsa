@@ -105,6 +105,13 @@ const EnvSchema = z.object({
   GOOGLE_CLIENT_ID: z.string().optional(),
   GOOGLE_CLIENT_SECRET: z.string().optional(),
 
+  // Email forwarding intake for pilots (B102): the one shared mailbox every client alias delivers to.
+  // Unset: forwarding.sync does nothing.
+  FORWARDING_IMAP_HOST: z.string().optional(),
+  FORWARDING_IMAP_PORT: port.default(993),
+  FORWARDING_IMAP_USER: z.string().optional(),
+  FORWARDING_IMAP_PASSWORD: z.string().optional(),
+
   META_APP_SECRET: z.string().optional(),
   META_VERIFY_TOKEN: z.string().optional(),
   META_WHATSAPP_TOKEN: z.string().optional(),

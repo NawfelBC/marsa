@@ -40,6 +40,7 @@ import {
 import { RETENTION_JOB, retentionPurgeJob } from './jobs/retention';
 import { WHATSAPP_INBOUND_JOB, whatsappInboundJob } from './jobs/whatsapp-inbound';
 import { HEARTBEAT_JOB, heartbeatJob } from './jobs/heartbeat';
+import { FORWARDING_JOB, forwardingSyncJob } from './jobs/forwarding-sync';
 import {
   BATCH_JOB,
   batchSummaryJob,
@@ -307,6 +308,12 @@ export function createWorker(options: WorkerOptions): Worker {
           runner,
           { retryLimit: JOBS[SYNC_JOB].retryLimit },
           mailSyncJob(mail),
+        );
+        handlers[FORWARDING_JOB] = wrapHandler(
+          FORWARDING_JOB,
+          runner,
+          { retryLimit: JOBS[FORWARDING_JOB].retryLimit },
+          forwardingSyncJob({ ...mail, env }),
         );
         handlers[RENEW_JOB] = wrapHandler(
           RENEW_JOB,

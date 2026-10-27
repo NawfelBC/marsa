@@ -1,0 +1,325 @@
+import type { Clock } from '@marsa/core/clock';
+import { emailDomain } from '@marsa/core/inbound';
+import { authVerdict, routeForward, senderAllowed } from '@marsa/core/forwarding';
+import { newTraceId } from '@marsa/core/trace';
+import {
+  forTenant,
+  forwardingRepo,
+  inboxRepo,
+  systemContext,
+  tenantsRepo,
+  type Db,
+  type SystemDb,
+} from '@marsa/db';
+import {
+  ImapFlowMailbox,
+  ingestEmail,
+  parseForward,
+  unwrapForwarded,
+  type FileStorage,
+  type ForwardingMailbox,
+  type Notifier,
+} from '@marsa/integrations';
+import type { JobName } from '@marsa/jobs';
+import type { Logger } from '@marsa/observability';
+import { BATCH_JOB, queueProcessing } from './mail-sync';
+
+// forwarding.sync (B102): one reader for every pilot client. It reads the shared mailbox's INBOX above
+// the stored UID, routes each message to the one tenant whose alias it was sent to, checks that the
+// person forwarding is one of that client's people and that their domain did not fail authentication,
+// recovers the original email from inside the forward, and hands it to the same ingestion as a
+// connected mailbox. A handled message is moved to Processed, a refused one to Rejected (with an
+// operator alert); nothing is ever deleted, and nothing about a refused email is stored in a tenant.
+
+export const FORWARDING_JOB = 'forwarding.sync' satisfies JobName;
+
+/** Forwarded emails one tenant may send in 24 hours; past it they are rejected and the operator told. */
+export const DAILY_FORWARD_LIMIT = 300;
+/** Larger messages are refused before they are downloaded (the provider's own limit is about 25 MB). */
+export const MAX_FORWARD_BYTES = 30 * 1024 * 1024;
+/** Messages per run; a longer INBOX queues the next run at once. */
+const BATCH = 50;
+
+export type RejectReason =
+  | 'no_alias'
+  | 'several_tenants'
+  | 'sender_not_allowed'
+  | 'auth_failed'
+  | 'rate_limited'
+  | 'too_large'
+  | 'unreadable';
+
+const REASON_TEXT: Record<RejectReason, string> = {
+  no_alias: 'it was not sent to any client’s forwarding address',
+  several_tenants: 'it was sent to the forwarding addresses of more than one client',
+  sender_not_allowed: 'the person who sent it is not on the client’s allowed senders',
+  auth_failed: 'the sender’s domain failed authentication (possible spoofing)',
+  rate_limited: `the client passed ${DAILY_FORWARD_LIMIT} forwarded emails in 24 hours`,
+  too_large: 'it is larger than 30 MB',
+  unreadable: 'it could not be read as an email',
+};
+
+type Send = (
+  job: JobName,
+  payload: Record<string, unknown>,
+  options?: { singletonKey?: string; singletonSeconds?: number; startAfterSeconds?: number },
+) => Promise<void>;
+
+export interface ForwardingDeps {
+  db: Db;
+  system: () => SystemDb;
+  storage: FileStorage;
+  notifier: Notifier;
+  clock: Clock;
+  log: Logger;
+  send: Send;
+  env: {
+    FORWARDING_IMAP_HOST?: string | undefined;
+    FORWARDING_IMAP_PORT: number;
+    FORWARDING_IMAP_USER?: string | undefined;
+    FORWARDING_IMAP_PASSWORD?: string | undefined;
+    APP_NOW?: string | undefined;
+  };
+  /** Tests inject an in-memory mailbox instead of the IMAP server. */
+  mailbox?: () => ForwardingMailbox;
+}
+
+/** The account the cursor is kept under: the mailbox address. */
+export function forwardingAccount(env: ForwardingDeps['env']): string | null {
+  const { FORWARDING_IMAP_HOST: host, FORWARDING_IMAP_USER: user, FORWARDING_IMAP_PASSWORD: pass } = env;
+  return host && user && pass ? user.toLowerCase() : null;
+}
+
+export function forwardingSyncJob(deps: ForwardingDeps) {
+  return async (): Promise<void> => {
+    const account = forwardingAccount(deps.env);
+    if (!account) {
+      deps.log.debug({ event: 'forwarding.not_configured' });
+      return;
+    }
+    const mailbox =
+      deps.mailbox?.() ??
+      new ImapFlowMailbox({
+        host: deps.env.FORWARDING_IMAP_HOST!,
+        port: deps.env.FORWARDING_IMAP_PORT,
+        user: deps.env.FORWARDING_IMAP_USER!,
+        password: deps.env.FORWARDING_IMAP_PASSWORD!,
+      });
+    try {
+      const more = await readInbox(deps, mailbox, account);
+      if (more) await deps.send(FORWARDING_JOB, {});
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      await forwardingRepo.saveMailboxError(deps.system(), account, message, deps.clock.now());
+      deps.log.error({ event: 'forwarding.sync_failed', err: error });
+      throw error;
+    } finally {
+      await mailbox.close().catch(() => undefined);
+    }
+  };
+}
+
+type Conn = Awaited<ReturnType<typeof forwardingRepo.activeForwardingConnections>>[number];
+
+async function readInbox(
+  deps: ForwardingDeps,
+  mailbox: ForwardingMailbox,
+  account: string,
+): Promise<boolean> {
+  const system = deps.system();
+  const state = await forwardingRepo.getMailboxState(system, account);
+  const { uidValidity } = await mailbox.open();
+  // A new UIDVALIDITY means the old UIDs name other messages: read the whole INBOX again. Messages
+  // already stored are recognised by their Message-ID, so nothing is stored twice.
+  let lastUid = state?.uidValidity === uidValidity ? state.lastUid : 0;
+  if (state?.uidValidity && state.uidValidity !== uidValidity)
+    deps.log.warn({ event: 'forwarding.uidvalidity_changed', before: state.uidValidity, after: uidValidity });
+  const refs = await mailbox.listAfter(lastUid);
+  const conns = await forwardingRepo.activeForwardingConnections(system);
+  const aliases = new Map(conns.map((c) => [c.address, c.tenantId]));
+  const batches = new Map<string, { tenantId: string; ids: string[]; traceId: string }>();
+  for (const ref of refs.slice(0, BATCH)) {
+    const folder = await handleOne(deps, { mailbox, account, uidValidity, ref, conns, aliases, batches });
+    if (folder) await mailbox.moveTo(ref.uid, folder);
+    lastUid = ref.uid;
+    // After every message: a restart resumes at the next one.
+    await forwardingRepo.saveMailboxState(system, account, {
+      uidValidity,
+      lastUid,
+      at: deps.clock.now(),
+      error: null,
+    });
+  }
+  if (refs.length === 0)
+    await forwardingRepo.saveMailboxState(system, account, {
+      uidValidity,
+      lastUid,
+      at: deps.clock.now(),
+      error: null,
+    });
+  for (const b of batches.values()) {
+    await deps.send(
+      BATCH_JOB,
+      { messageIds: b.ids, tenantId: b.tenantId, traceId: b.traceId },
+      { startAfterSeconds: 90 },
+    );
+  }
+  deps.log.info({
+    event: 'forwarding.synced',
+    read: Math.min(refs.length, BATCH),
+    more: refs.length > BATCH,
+  });
+  return refs.length > BATCH;
+}
+
+async function handleOne(
+  deps: ForwardingDeps,
+  input: {
+    mailbox: ForwardingMailbox;
+    account: string;
+    uidValidity: string;
+    ref: { uid: number; sizeBytes: number };
+    conns: Conn[];
+    aliases: Map<string, string>;
+    batches: Map<string, { tenantId: string; ids: string[]; traceId: string }>;
+  },
+): Promise<'Processed' | 'Rejected' | null> {
+  const { ref } = input;
+  const reject = (
+    reason: RejectReason,
+    extra: {
+      from?: string | null;
+      subject?: string | null;
+      alias?: string | null;
+      detail?: string | null;
+    } = {},
+  ) =>
+    rejected(deps, {
+      account: input.account,
+      uidValidity: input.uidValidity,
+      uid: ref.uid,
+      reason,
+      ...extra,
+    });
+
+  if (ref.sizeBytes > MAX_FORWARD_BYTES) return reject('too_large');
+  const raw = await input.mailbox.fetchRaw(ref.uid);
+  // Moved or removed by someone in webmail since it was listed: nothing to do.
+  if (!raw) return null;
+  let parsed: Awaited<ReturnType<typeof parseForward>>;
+  try {
+    parsed = await parseForward(raw, { uidValidity: input.uidValidity, uid: ref.uid });
+  } catch (error) {
+    return reject('unreadable', { detail: error instanceof Error ? error.message : String(error) });
+  }
+  const { envelope } = parsed;
+  const meta = { from: envelope.forwarder.address, subject: envelope.subject };
+
+  const route = routeForward(envelope.recipients, input.aliases);
+  if (route.kind === 'none') return reject('no_alias', meta);
+  if (route.kind === 'several') {
+    const names = input.conns.filter((c) => route.tenantIds.includes(c.tenantId)).map((c) => c.address);
+    return reject('several_tenants', { ...meta, detail: names.join(', ') });
+  }
+  const conn = input.conns.find((c) => c.tenantId === route.tenantId)!;
+  const withAlias = { ...meta, alias: conn.address };
+
+  if (!senderAllowed(envelope.forwarder.address, conn)) return reject('sender_not_allowed', withAlias);
+  const verdict = authVerdict(envelope.authenticationResults, emailDomain(envelope.forwarder.address));
+  if (verdict.kind === 'fail') return reject('auth_failed', { ...withAlias, detail: verdict.reason });
+  if (verdict.kind === 'missing')
+    deps.log.warn({ event: 'forwarding.auth_results_missing', uid: ref.uid, alias: conn.address });
+
+  const traceId = newTraceId();
+  const scope = forTenant(deps.db, systemContext(conn.tenantId, traceId, 'operations_coordinator'));
+  const now = deps.clock.now();
+  const known = await inboxRepo.existingMessage(scope, conn.connectionId, parsed.outer.externalId);
+  if (
+    !known &&
+    (await forwardingRepo.forwardedSince(scope, conn.connectionId, new Date(now.getTime() - 86_400_000))) >=
+      DAILY_FORWARD_LIMIT
+  )
+    return reject('rate_limited', withAlias);
+
+  const { email, kind } = await unwrapForwarded(parsed.outer, (a) => senderAllowed(a, conn));
+  // A demo tenant runs behind real time (09 §1.3): a just-forwarded email is never in its future.
+  const businessNow = await tenantsRepo.businessNow(scope, now, deps.env.APP_NOW);
+  if (email.receivedAt > businessNow) email.receivedAt = businessNow;
+
+  const stored = known
+    ? { id: known.id, created: false, duplicate: known.ignoredReason === 'duplicate', status: known.status }
+    : await ingestEmail(
+        { scope, storage: deps.storage },
+        { connectionId: conn.connectionId, mailboxId: null },
+        email,
+      );
+  if (stored.created) {
+    const by = envelope.forwarder.name ?? envelope.forwarder.address ?? 'someone';
+    await forwardingRepo.auditForwarded(scope, {
+      messageId: stored.id,
+      forwardedBy: by,
+      alias: conn.address,
+    });
+    await forwardingRepo.markReceived(scope, conn.connectionId, now);
+    if (!stored.duplicate) {
+      const b = input.batches.get(conn.tenantId) ?? { tenantId: conn.tenantId, ids: [], traceId };
+      b.ids.push(stored.id);
+      input.batches.set(conn.tenantId, b);
+    }
+  }
+  if (stored.status === 'new') await queueProcessing(deps, stored.id, conn.tenantId, traceId);
+  deps.log.info({ event: 'forwarding.stored', uid: ref.uid, unwrapped: kind, created: stored.created });
+  return 'Processed';
+}
+
+async function rejected(
+  deps: ForwardingDeps,
+  r: {
+    account: string;
+    uidValidity: string;
+    uid: number;
+    reason: RejectReason;
+    from?: string | null;
+    subject?: string | null;
+    alias?: string | null;
+    detail?: string | null;
+  },
+): Promise<'Rejected'> {
+  const first = await forwardingRepo.recordRejection(deps.system(), {
+    account: r.account,
+    uid: r.uid,
+    uidValidity: r.uidValidity,
+    reason: r.reason,
+    detail: r.detail ?? null,
+    fromAddress: r.from ?? null,
+    subject: r.subject ?? null,
+    alias: r.alias ?? null,
+  });
+  deps.log.warn({ event: 'forwarding.rejected', reason: r.reason, uid: r.uid, alias: r.alias ?? null });
+  // Once per message; a client over its daily limit is told about once a day, not once per email.
+  const alert =
+    first &&
+    (r.reason !== 'rate_limited' ||
+      (await forwardingRepo.rejectionsSince(deps.system(), {
+        alias: r.alias ?? '',
+        reason: 'rate_limited',
+        since: new Date(deps.clock.now().getTime() - 86_400_000),
+      })) <= 1);
+  if (alert) {
+    try {
+      await deps.notifier.notify({
+        tenantId: null,
+        recipients: [{ operatorAlert: true }],
+        channels: ['in_app', 'email'],
+        kind: 'system',
+        title: 'A forwarded email was rejected',
+        body: `Moved to Rejected because ${REASON_TEXT[r.reason]}. From ${r.from ?? 'unknown'}${r.alias ? ` to ${r.alias}` : ''}${r.subject ? `: “${r.subject}”` : ''}.${r.detail ? ` ${r.detail}` : ''}`,
+        link: '/ops',
+        traceId: newTraceId(),
+      });
+    } catch (error) {
+      deps.log.warn({ event: 'forwarding.notify_failed', err: error });
+    }
+  }
+  return 'Rejected';
+}
