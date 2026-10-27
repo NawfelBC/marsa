@@ -1883,10 +1883,17 @@ a.qp-card:hover {
 }
 .l-h1 {
   margin: 0;
-  font-size: 64px;
+  font-size: 52px;
   font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.l-h1 > span {
+  display: block;
+}
+.l-h1-quiet {
+  color: var(--text-2);
 }
 .l-eyebrow {
   display: inline-flex;
@@ -1914,6 +1921,7 @@ a.qp-card:hover {
   line-height: 1.6;
   color: var(--text-2);
   max-width: 640px;
+  text-wrap: pretty;
 }
 .l-navlink {
   font-size: 14px;
@@ -2109,8 +2117,8 @@ a.qp-card:hover {
     border-radius: 10px;
   }
   .l-h1 {
-    font-size: 39px;
-    line-height: 1.05;
+    font-size: 36px;
+    line-height: 1.08;
   }
   .l-h2 {
     font-size: 30px;

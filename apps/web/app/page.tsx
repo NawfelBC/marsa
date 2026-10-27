@@ -102,7 +102,7 @@ export default function HomePage() {
         >
           <div
             style={{
-              flex: '1 1 480px',
+              flex: '1.4 1 480px',
               minWidth: '0',
               display: 'flex',
               flexDirection: 'column',
@@ -112,7 +112,10 @@ export default function HomePage() {
             <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
               AI operations for Gulf freight forwarders
             </span>
-            <h1 className="l-h1">Send quotes in minutes. Catch costly mistakes before they happen.</h1>
+            <h1 className="l-h1">
+              <span>Send quotes in minutes.</span>{' '}
+              <span className="l-h1-quiet">Catch costly mistakes before they happen.</span>
+            </h1>
             <p className="l-lead">
               Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and
               invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step.
