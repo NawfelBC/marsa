@@ -362,7 +362,11 @@ export function buildDemoDataset(seed = 43): DemoDataset {
     .filter((i) => wallClock(i.checked).day === 0 && minutesOf(i.checked) <= 0)
     .map((i) => i.checked);
   const tasks = [
-    ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes: recent, approvals }),
+    // The night's tasks keep their clock time, so a later reset never slides them past 07:00; the
+    // day's move with "now" like the rest of the feed.
+    ...todaysTasks(rng, { documentsExtracted, invoicesChecked, quotes: recent, approvals }).map((t) =>
+      wallClock(t.at).minuteOfDay < 7 * 60 ? { ...t, clock: true } : t,
+    ),
     ...historyTasks(rng),
   ];
   // The customers gone quiet: their months of shipments before they stopped, and Monday's check-ins.

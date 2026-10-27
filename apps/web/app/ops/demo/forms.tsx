@@ -115,7 +115,7 @@ export function ResetDemo() {
             </Chip>
             {state.verify.dateDependent > 0 ? (
               <span className="m-meta">
-                {state.verify.dateDependent} values tied to this month or week change with the date and were
+                {state.verify.dateDependent} values tied to the date or the time of day (before 09:46) were
                 not compared.
               </span>
             ) : null}

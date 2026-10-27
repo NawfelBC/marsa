@@ -176,4 +176,34 @@ describe('seed:verify (09 §1.6)', () => {
     // The canonical anchor again, for the suites after this one.
     await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
   });
+
+  // Today's tasks keep their clock time, so the night's work never slides past 07:00 (a 14:24 reset
+  // used to count more than 571, a 04:19 one none).
+  it('reset in the afternoon: still 571 tasks since 07:00 and every value matches', async () => {
+    const anchor = { ...CANONICAL_ANCHOR, time: '14:24' };
+    await seedDemo(handle.db, { anchor, password: 'demo-password-123' });
+    const { differences } = await verifyDemoSeed(handle);
+    expect(differences).toEqual([]);
+    await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+  });
+
+  it('reset before 09:46: no task is in the future, and the morning count is listed as time-dependent', async () => {
+    const anchor = { ...CANONICAL_ANCHOR, time: '08:00' };
+    const result = await seedDemo(handle.db, { anchor, password: 'demo-password-123' });
+    const [late] = await handle.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(s.auditLog)
+      .where(
+        and(
+          eq(s.auditLog.tenantId, result.tenantId),
+          eq(s.auditLog.actorType, 'crew'),
+          sql`${s.auditLog.createdAt} > ${anchorNow(anchor)}`,
+        ),
+      );
+    expect(late!.n).toBe(0);
+    const { differences, dateDependent } = await verifyDemoSeed(handle);
+    expect(differences).toEqual([]);
+    expect(dateDependent.map((d) => d.item)).toContain('tasks since workday start');
+    await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+  });
 });

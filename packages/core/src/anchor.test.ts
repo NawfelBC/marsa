@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { anchorDate, anchorFromInstant, anchorNow, at, CANONICAL_ANCHOR, parseAnchor } from './anchor';
+import {
+  anchorDate,
+  anchorFromInstant,
+  anchorNow,
+  at,
+  atClock,
+  CANONICAL_ANCHOR,
+  parseAnchor,
+} from './anchor';
 
 describe('anchor', () => {
   it('canonical anchor is Tuesday 27 Oct 2026 09:46 Dubai', () => {
@@ -54,5 +62,20 @@ describe('a reset at another time of day (D21)', () => {
     expect(at(late, evening).toISOString()).toBe('2026-10-28T19:59:00.000Z');
     // Within the day it moves with "now": four minutes ago is still four minutes ago.
     expect(at(late, { minutes: -4 }).toISOString()).toBe('2026-10-27T11:26:00.000Z');
+  });
+});
+
+describe('atClock: today by the clock', () => {
+  const afternoon = { ...CANONICAL_ANCHOR, time: '14:24' };
+  it.each([
+    ['03:00, 6 h 46 min before 09:46', { minutes: -406 }, '2026-10-26T23:00:00.000Z'],
+    ['09:40', { minutes: -6 }, '2026-10-27T05:40:00.000Z'],
+    ['07:30 by name', { days: 0, at: '07:30' }, '2026-10-27T03:30:00.000Z'],
+  ])('%s keeps its clock time whatever the reset time', (_, offset, expected) => {
+    expect(atClock(afternoon, offset).toISOString()).toBe(expected);
+    expect(atClock({ ...CANONICAL_ANCHOR, time: '04:19' }, offset).toISOString()).toBe(expected);
+  });
+  it('is at() at 09:46', () => {
+    expect(atClock(CANONICAL_ANCHOR, { minutes: -406 })).toEqual(at(CANONICAL_ANCHOR, { minutes: -406 }));
   });
 });

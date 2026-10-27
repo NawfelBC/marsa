@@ -54,6 +54,9 @@ import type { DbHandle } from '../client';
 const CALENDAR_ITEM =
   /this month|last month|this week|this year|week \d+|October|September|weekly report|07:30 brief|VAT at risk|flagged by category/;
 
+/** Checks that count today's tasks so far: smaller when "now" is before 09:46. */
+const MORNING_ITEM = /^tasks (since workday start|same window last week|delta %)$/;
+
 export interface VerifyDifference {
   item: string;
   expected: unknown;
@@ -559,11 +562,15 @@ export async function verifyDemoSeed(
   // 09's values are those of the canonical anchor. Data moves by whole days with the anchor (09 §1.3),
   // so on another day the values tied to a calendar period (this month, a named week or month, the
   // weekly report) change with the day of the month: they are listed apart, not counted as wrong.
+  // Before 09:46 the morning's tasks, which move with "now", partly fall before 07:00, so the counts
+  // since 07:00 are smaller: listed apart too.
   const canonical = anchor.date === CANONICAL_ANCHOR.date && anchor.time === CANONICAL_ANCHOR.time;
   if (canonical) return { anchor, differences, dateDependent: [] };
+  const early = anchor.time < CANONICAL_ANCHOR.time;
+  const apart = (d: VerifyDifference) => CALENDAR_ITEM.test(d.item) || (early && MORNING_ITEM.test(d.item));
   return {
     anchor,
-    differences: differences.filter((d) => !CALENDAR_ITEM.test(d.item)),
-    dateDependent: differences.filter((d) => CALENDAR_ITEM.test(d.item)),
+    differences: differences.filter((d) => !apart(d)),
+    dateDependent: differences.filter(apart),
   };
 }
