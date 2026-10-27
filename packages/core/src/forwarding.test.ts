@@ -69,7 +69,10 @@ describe('routing by recipient (B102)', () => {
 });
 
 describe('sender allowlist (B102)', () => {
-  const list = { allowedSenderDomains: ['khaleejcargo.ae', '@Khaleej.com '], allowedSenderAddresses: ['owner@gmail.com'] };
+  const list = {
+    allowedSenderDomains: ['khaleejcargo.ae', '@Khaleej.com '],
+    allowedSenderAddresses: ['owner@gmail.com'],
+  };
   it.each([
     ['imran@khaleejcargo.ae', true],
     ['IMRAN@KHALEEJCARGO.AE', true],
@@ -323,5 +326,67 @@ describe('unwrapping inline forwards (B102)', () => {
     expect(parseForwardDate(null, now)).toBeNull();
     // After the forward itself: never a date in the future.
     expect(parseForwardDate('Mon, 30 Nov 2026 at 09:00', now)).toBeNull();
+  });
+
+  it('header blocks: a blank line before From, the body right after Subject, a wrapped Cc', () => {
+    const r = unwrapInlineForward(
+      [
+        'Begin forwarded message:',
+        '',
+        '',
+        'From: Ops <ops@zenith.test>',
+        'Subject: Booking',
+        'Cc: a@zenith.test,',
+        '    b@zenith.test',
+        'Body starts here without a blank line.',
+      ].join('\n'),
+    )!;
+    expect(r.from.address).toBe('ops@zenith.test');
+    expect(r.body).toBe('Body starts here without a blank line.');
+    // A non-field line after a field that does not wrap ends the block too.
+    const s2 = unwrapInlineForward(
+      ['---------- Forwarded message ---------', 'From: a@b.test', 'Subject: x', '  indented body'].join(
+        '\n',
+      ),
+    )!;
+    expect(s2.body).toBe('indented body');
+    // A blank line inside the block before From (some clients put Subject first).
+    const s3 = unwrapInlineForward(
+      ['Begin forwarded message:', 'Subject: x', '', 'From: c@d.test', '', 'Hi'].join('\n'),
+    )!;
+    expect(s3.from.address).toBe('c@d.test');
+    expect(s3.body).toBe('Hi');
+  });
+
+  it('Authentication-Results variants: SPF by HELO, DKIM by header.i, DMARC without a domain', () => {
+    expect(
+      parseAuthenticationResults('mx; spf=fail smtp.helo=mail.x.test; dkim=fail header.i=@x.test'),
+    ).toEqual([
+      { method: 'spf', result: 'fail', domain: 'mail.x.test' },
+      { method: 'dkim', result: 'fail', domain: 'x.test' },
+    ]);
+    expect(authVerdict('mx; dmarc=fail', 'x.test').kind).toBe('fail');
+    expect(authVerdict('mx; dmarc=fail', null)).toEqual({
+      kind: 'fail',
+      reason: 'DMARC failed for the sender',
+    });
+    expect(authVerdict('mx; spf=fail; dkim=fail', null)).toEqual({
+      kind: 'fail',
+      reason: 'SPF and DKIM both failed for the sender',
+    });
+    expect(parseAuthenticationResults('mx; garbage; auth=pass')).toEqual([
+      { method: 'auth', result: 'pass', domain: null },
+    ]);
+  });
+
+  it('Arabic afternoon times and explicit zones', () => {
+    const now = new Date('2026-10-27T00:00:00Z');
+    expect(parseForwardDate('الاثنين، ٢٦ أكتوبر ٢٠٢٦ ٣:١٥ م', now)?.toISOString()).toBe(
+      '2026-10-26T11:15:00.000Z',
+    );
+    expect(parseForwardDate('Mon, 26 Oct 2026 09:00:00 +0000', now)?.toISOString()).toBe(
+      '2026-10-26T09:00:00.000Z',
+    );
+    expect(parseForwardDate('1 Jan 1990 10:00', now)).toBeNull();
   });
 });
