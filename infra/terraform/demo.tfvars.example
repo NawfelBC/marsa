@@ -24,9 +24,13 @@ plain_settings = {
   MAILER_DRIVER = "fake"
   MAIL_FROM     = "Marsa <no-reply@usemarsa.com>"
   # To run the AI from recordings instead of Gemini: AI_PROVIDER = "fake" and AI_OFFLINE_MODE = "true".
+  # Email forwarding for pilots (B102): the shared Spacemail mailbox. Its password is a secret below.
+  FORWARDING_IMAP_HOST = "mail.spacemail.com"
+  FORWARDING_IMAP_PORT = "993"
+  FORWARDING_IMAP_USER = "pilot@usemarsa.com"
 }
 # GHCR-TOKEN is set by hand too (see docs/DEPLOY.md) but is not listed here: only the registry reads it.
-secret_names = ["GEMINI_API_KEY", "DEMO_PASSWORD", "DEMO_LOGIN_KEY"]
+secret_names = ["GEMINI_API_KEY", "DEMO_PASSWORD", "DEMO_LOGIN_KEY", "FORWARDING_IMAP_PASSWORD"]
 
 # Object ids allowed to write Key Vault secrets: you, and the deploy workflow's service principal.
 key_vault_secret_officers = ["<your object id>", "<deploy service principal object id>"]
