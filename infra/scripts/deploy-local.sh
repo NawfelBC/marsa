@@ -21,11 +21,13 @@ echo "Deploying $tag to $envname"
 git -C "$root" worktree add --detach --force "$src" "$tag" >/dev/null
 
 terraform -chdir="$tf" init -input=false -reconfigure -backend-config="backend.$envname.hcl" >/dev/null
+# A read: no lock, so a stale lease left by a dropped apply doesn't stop an app-only deploy.
 value() {
-  echo "$1" | terraform -chdir="$tf" console -var-file="$envname.tfvars" -var image_tag=unused |
+  echo "$1" | terraform -chdir="$tf" console -lock=false -var-file="$envname.tfvars" -var image_tag=unused |
     grep -vE '^(Acquiring|Releasing) state lock|^$' | tail -n 1 | tr -d '"'
 }
 server=$(value local.image_prefix)
+[ -n "$server" ] || { echo "Could not read the image registry from the Terraform state" >&2; exit 1; }
 if [ "$(value var.use_acr)" = "true" ]; then
   az acr login --name "$server"
 else
