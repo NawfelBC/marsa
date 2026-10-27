@@ -66,6 +66,7 @@ export default async function CustomersPage({
                 {
                   key: 'name',
                   header: 'Customer',
+                  wrap: true,
                   render: (r) => (
                     <a href={`/app/customers/${r.id}`} className="qp-plain">
                       {r.display}
@@ -75,6 +76,7 @@ export default async function CustomersPage({
                 {
                   key: 'place',
                   header: 'City',
+                  hideBelow: 1200,
                   render: (r) => [r.city, r.country].filter(Boolean).join(', ') || '—',
                 },
                 {
@@ -86,6 +88,7 @@ export default async function CustomersPage({
                 {
                   key: 'quotes',
                   header: 'Open quotes',
+                  hideBelow: 1024,
                   align: 'right',
                   render: (r) => formatNumber(r.openQuotes),
                 },
@@ -120,12 +123,22 @@ export default async function CustomersPage({
                     key={r.id}
                     href={`/app/customers/${r.id}`}
                     title={r.display}
-                    desc={[
-                      `${formatNumber(r.activeShipments)} active ${r.activeShipments === 1 ? 'shipment' : 'shipments'}`,
-                      r.open ? `${r.open} open` : null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
+                    // Each part stays whole when the line wraps beside the Overdue chip ("open" was
+                    // left alone on the next line).
+                    desc={
+                      <>
+                        <span className="m-nowrap">
+                          {formatNumber(r.activeShipments)} active{' '}
+                          {r.activeShipments === 1 ? 'shipment' : 'shipments'}
+                        </span>
+                        {r.open ? (
+                          <>
+                            {' · '}
+                            <span className="m-nowrap">{r.open} open</span>
+                          </>
+                        ) : null}
+                      </>
+                    }
                     value={r.overdue ? <Chip tone="warn">Overdue</Chip> : undefined}
                   />
                 ))}

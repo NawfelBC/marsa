@@ -13,6 +13,7 @@ const lines = [
   {
     description: 'Waiting time at port',
     qty: 4,
+    unit: 'h',
     unitPriceMinor: 15_000,
     amountMinor: 60_000,
     chargeCode: 'WAITING',
@@ -124,7 +125,8 @@ describe('invoice view (02 §2.8)', () => {
       lineRows(lines, checks, 'AED', 'AED').map((r) => [r.qty, r.rate, r.amount, r.verdict?.text]),
     ).toEqual([
       ['2', '1,200.00', '2,400.00', 'As quoted'],
-      ['4', '150.00', '600.00', 'Not in quote · bill to customer?'],
+      // The printed unit stays with the quantity (the mockup's "4 h").
+      ['4 h', '150.00', '600.00', 'Not in quote · bill to customer?'],
       ['2', '85.00', '170.00', 'As quoted'],
     ]);
     expect(totalsOf(lines, checks, 'AED', 15_850, 547_850)).toEqual({

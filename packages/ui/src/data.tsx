@@ -120,6 +120,35 @@ export interface Column<Row> {
   mono?: boolean;
   /** Highlights the whole column (the recommended option). */
   highlight?: boolean;
+  /**
+   * A secondary column hidden on narrow desktops (below 1200 or 1024px), so the key columns stay in
+   * view. Not the first column: its cell carries the row's rounded start.
+   */
+  hideBelow?: 1200 | 1024;
+  /**
+   * Long text (names, descriptions, routes) may wrap to more lines instead of widening the table past
+   * its card; the kit keeps every cell on one line otherwise.
+   */
+  wrap?: boolean;
+  /** Shown before the value when a settings table turns into rows (`st-rows`, narrow widths). */
+  label?: string;
+}
+
+const hideClass = (col: { hideBelow?: 1200 | 1024 }) =>
+  col.hideBelow ? `m-hide-lt${col.hideBelow}` : undefined;
+
+/** The cell that ends the row once hidden columns give way, so it takes the rounded end. */
+function lastVisibleClasses(columns: Array<{ hideBelow?: 1200 | 1024 }>): Array<string | undefined> {
+  const lastShown = (bp: 1200 | 1024) =>
+    columns.findLastIndex((c) => !c.hideBelow || (bp === 1200 ? c.hideBelow !== 1200 : false));
+  const at1200 = lastShown(1200);
+  const at1024 = lastShown(1024);
+  const end = columns.length - 1;
+  return columns.map(
+    (_, i) =>
+      cx(i === at1200 && i !== end && 'm-last-lt1200', i === at1024 && i !== end && 'm-last-lt1024') ||
+      undefined,
+  );
 }
 
 export interface DataTableProps<Row> {
@@ -146,6 +175,7 @@ export function DataTable<Row>({
   empty,
   className,
 }: DataTableProps<Row>) {
+  const ends = lastVisibleClasses(columns);
   return (
     // Focusable, so a table that scrolls sideways can be scrolled with the keyboard (WCAG 2.1.1); the
     // table inside carries the name.
@@ -158,7 +188,10 @@ export function DataTable<Row>({
               <th
                 key={col.key}
                 scope="col"
-                className={cx(col.align === 'right' && 'm-right', col.highlight && 'm-col-on') || undefined}
+                className={
+                  cx(col.align === 'right' && 'm-right', col.highlight && 'm-col-on', hideClass(col)) ||
+                  undefined
+                }
               >
                 {col.header}
               </th>
@@ -178,13 +211,17 @@ export function DataTable<Row>({
                   key={key}
                   className={cx(selectedKey === key && 'is-on', rowClassName?.(row)) || undefined}
                 >
-                  {columns.map((col) => (
+                  {columns.map((col, i) => (
                     <td
                       key={col.key}
+                      data-label={col.label}
                       className={cx(
                         col.align === 'right' && 'm-right m-num',
                         col.mono && 'm-mono',
                         col.highlight && 'm-col-on',
+                        hideClass(col),
+                        col.wrap && 'm-cell-wrap',
+                        ends[i],
                       )}
                     >
                       {col.render(row)}

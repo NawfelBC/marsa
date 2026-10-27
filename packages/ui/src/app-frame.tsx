@@ -85,6 +85,7 @@ export interface IconButtonProps {
   'aria-expanded'?: boolean;
   'aria-haspopup'?: 'menu' | 'dialog' | true;
   'aria-controls'?: string;
+  'aria-current'?: 'page';
 }
 
 export function IconButton({ label, icon, href, badge, className, ...rest }: IconButtonProps) {
@@ -96,7 +97,12 @@ export function IconButton({ label, icon, href, badge, className, ...rest }: Ico
   );
   if (href) {
     return (
-      <a className={cx('m-iconbtn', className)} href={href} aria-label={label}>
+      <a
+        className={cx('m-iconbtn', className)}
+        href={href}
+        aria-label={label}
+        aria-current={rest['aria-current']}
+      >
         {content}
       </a>
     );
@@ -119,11 +125,14 @@ export function NotificationsButton({ unread, onClick }: { unread: boolean; onCl
   );
 }
 
-export function SettingsButton({ href }: { href: string }) {
+/** `active` on the settings pages: the button lights like the current pill (Settings mockup). */
+export function SettingsButton({ href, active = false }: { href: string; active?: boolean }) {
   return (
     <IconButton
       label="Rules and settings"
       href={href}
+      className={active ? 'is-on' : undefined}
+      aria-current={active ? 'page' : undefined}
       icon={<SlidersHorizontal size={18} strokeWidth={ICON_STROKE} aria-hidden="true" />}
     />
   );

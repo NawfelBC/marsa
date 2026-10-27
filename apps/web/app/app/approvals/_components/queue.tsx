@@ -91,7 +91,7 @@ export function QueueList({ queue, selectedId }: { queue: Queue; selectedId: str
       </div>
       <QueueScroll />
       <p className="m-desc ap-queue-keys" aria-hidden="true">
-        j / k next and previous · a approve · e edit · r reject · / filter
+        j / k move · a approve · e edit · r reject · / filter
       </p>
     </Card>
   );

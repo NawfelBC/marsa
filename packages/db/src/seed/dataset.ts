@@ -608,6 +608,7 @@ export async function insertDataset(
           lines: inv.lines.map((l) => ({
             description: l.description,
             qty: l.quantity,
+            unit: l.unit ?? null,
             unitPriceMinor: l.unitPriceMinor,
             amountMinor: l.amountMinor,
             vatRate: l.vatRate,

@@ -104,6 +104,7 @@ export function SettingsFrame({
   return (
     <AppScreen
       active={null}
+      settings
       mobile={{ title, subtitle: 'Rules and settings', back: { href: '/app/more', label: 'Back' } }}
       shared={
         <>

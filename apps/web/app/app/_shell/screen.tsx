@@ -53,9 +53,17 @@ export interface MobileScreen {
  */
 export async function AppScreen(
   props:
-    | { active: NavKey | null; desktop: ReactNode; mobile: MobileScreen; shared?: never }
     | {
         active: NavKey | null;
+        /** Rules and settings pages: the top bar's settings button is lit. */
+        settings?: boolean;
+        desktop: ReactNode;
+        mobile: MobileScreen;
+        shared?: never;
+      }
+    | {
+        active: NavKey | null;
+        settings?: boolean;
         /** One copy of the content for both widths (screens with forms, so fields are never duplicated). */
         shared: ReactNode;
         mobile: Omit<MobileScreen, 'body' | 'actionBar'>;
@@ -133,7 +141,7 @@ export async function AppScreen(
               read: n.readAt !== null,
             }))}
           />
-          <SettingsButton href="/app/settings/pricing" />
+          <SettingsButton href="/app/settings/pricing" active={props.settings === true} />
           <AvatarMenu
             initials={user.initials}
             name={user.name}
