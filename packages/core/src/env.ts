@@ -141,6 +141,11 @@ const EnvSchema = z.object({
     .optional(),
   SITE_CONTACT_EMAIL: z.email().default('nawfel@usemarsa.com'),
   SITE_FOUNDER_PHOTO_URL: httpUrl.optional(),
+  /** PostHog project key (public, `phc_…`) for the marketing pages' visitor analytics. Unset: none. */
+  POSTHOG_KEY: z
+    .string()
+    .regex(/^phc_\w+$/, 'must be a PostHog project key like phc_…')
+    .optional(),
   OPERATOR_ALERT_WHATSAPP: z.string().optional(),
 
   DEMO_PASSWORD: z.string().min(8, 'must be at least 8 characters').optional(),

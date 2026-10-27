@@ -82,3 +82,24 @@ test.describe('Private demo sign-in (B94)', () => {
     await expect(page).toHaveURL(/\/app$/);
   });
 });
+
+test.describe('Visitor analytics (B164)', () => {
+  test('without POSTHOG_KEY the site sends nothing to /ingest', async ({ page }) => {
+    const ingest: string[] = [];
+    page.on('request', (r) => {
+      if (new URL(r.url()).pathname.startsWith('/ingest')) ingest.push(r.url());
+    });
+    await page.goto('/');
+    await page.goto('/privacy');
+    await page.waitForLoadState('networkidle');
+    expect(ingest).toEqual([]);
+  });
+
+  test('a trailing slash still redirects to the path without it', async ({ request }) => {
+    const res = await request.get('/privacy/?a=1', { maxRedirects: 0 });
+    expect(res.status()).toBe(308);
+    // Next sends same-origin redirects as relative URLs.
+    const location = new URL(res.headers()['location'] ?? '', 'http://localhost');
+    expect(`${location.pathname}${location.search}`).toBe('/privacy?a=1');
+  });
+});
