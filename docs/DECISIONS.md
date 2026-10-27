@@ -922,3 +922,9 @@ Format: date · decision · reason · how to reverse.
   - BD → BHD
 
   Any other three-letter code is kept as it is; the FX check flags one with no exchange rate. A currency that is missing or not recognised ("Dollars") is never assumed. The invoice is stored in the base currency only so that its amounts have a unit, and the currency check fails ("Currency "Dollars" not recognised: check it on the invoice"), so a person reads it. To reverse: restore the `slice(0, 3)` line in `process-invoice.ts`.
+
+- **B112 (2026-10-27, Accounts Payable without false criticals).** A pilot review found three cases where a correct invoice was flagged as critical.
+  - **Repeated per-unit lines.** Two lines with the same description and amount stay a critical "charged twice" (INV-3307, the delivery order extension, is unchanged). The exceptions are a charge billed per container, truck or day (FREIGHT, THC, INSPECTION, TRANSPORT_LOCAL, PORT_FEES, STORAGE, WAITING; 03 §9), and two lines with different quantities. Those are now a warning: "Haulage JEA to DIP appears twice (AED 850.00): one per container or truck?". The tile reads "Line repeated". A real arithmetic error on the same invoice is still reported first.
+  - **Unit prices finer than one fils.** 480 × 1.855 is stored with the unit price rounded to 1.86, so the line check allows half a fils per unit (at least one fils) before it calls the amount wrong.
+  - **VAT only in the total, with an uncoded line.** It used to take 5% of every line, freight included. The expected VAT now runs from 5% of the standard-rated lines to 5% of the standard-rated plus uncoded lines. A printed VAT inside that range passes. One outside it is a warning, not a critical, while some line's VAT category is unknown. With every line coded, the check is exact, as before.
+  - To reverse: drop `PER_UNIT_CODES` and the `repeated` branch, the per-unit tolerance, and the `uncertain` branch in `checkVat`.

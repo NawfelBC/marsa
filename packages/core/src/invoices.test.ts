@@ -708,3 +708,84 @@ describe('a currency that could not be read (B111)', () => {
     );
   });
 });
+
+describe('no false criticals (B112)', () => {
+  it.each<[string, InvoiceLineInput[], string, string]>([
+    // One haulage per container or truck is normal: a warning, not a critical totals issue.
+    [
+      'two identical haulage lines',
+      [
+        line('Haulage JEA to DIP', 1, 850, 5, 'TRANSPORT_LOCAL'),
+        line('Haulage JEA to DIP', 1, 850, 5, 'TRANSPORT_LOCAL'),
+      ],
+      'warn',
+      'Haulage JEA to DIP appears twice (AED 850.00): one per container or truck?',
+    ],
+    [
+      'two identical THC lines',
+      [line('THC 40ft', 1, 950, 0, 'THC'), line('THC 40ft', 1, 950, 0, 'THC')],
+      'warn',
+      'THC 40ft appears twice (AED 950.00): one per container or truck?',
+    ],
+    // The same amount with different quantities is two different charges.
+    [
+      'same amount, different quantities',
+      [
+        { ...line('Delivery order extension', 1, 970, 0, 'DO') },
+        { ...line('Delivery order extension', 2, 485, 0, 'DO') },
+      ],
+      'warn',
+      'Delivery order extension appears twice (AED 970.00): one per container or truck?',
+    ],
+    // INV-3307 stays a critical: a delivery order is one per bill of lading.
+    [
+      'the delivery order extension twice',
+      [line('Delivery order extension', 1, 970, 0, 'DO'), line('Delivery order extension', 1, 970, 0, 'DO')],
+      'fail',
+      'Delivery order extension charged twice (AED 970.00)',
+    ],
+  ])('%s', (_name, lines, result, message) => {
+    expect(checkArithmetic(invoice({ lines }), t)).toMatchObject({ result, message });
+  });
+
+  it('a repeated per-container line does not hide a real arithmetic error', () => {
+    const lines = [
+      line('THC 40ft', 1, 950, 0, 'THC'),
+      line('THC 40ft', 1, 950, 0, 'THC'),
+      { ...line('Inspection', 2, 300, 0, 'INSPECTION'), amountMinor: 90_000 },
+    ];
+    expect(checkArithmetic(invoice({ lines }), t).result).toBe('fail');
+  });
+
+  it.each<[string, number, number, number, string]>([
+    // 480 × AED 1.855 = 890.40, the unit price read as 1.86 (fils): within half a fils per unit.
+    ['a unit price finer than one fils', 480, 186, 89_040, 'pass'],
+    ['a real line error is still caught', 480, 186, 88_000, 'fail'],
+    ['a small quantity keeps one fils of tolerance', 1, 1_000, 1_001, 'pass'],
+  ])('%s', (_name, quantity, unitPriceMinor, amountMinor, result) => {
+    const l: InvoiceLineInput = {
+      description: 'Air freight',
+      quantity,
+      unitPriceMinor,
+      amountMinor,
+      vatRate: 0,
+      vatMinor: 0,
+      chargeCode: 'FREIGHT',
+    };
+    expect(checkArithmetic(invoice({ lines: [l] }), t).result).toBe(result);
+  });
+
+  it.each<[string, number, string]>([
+    // Freight (zero-rated) + an uncoded AED 200 line, VAT AED 10 at the total: 5% of the uncoded line.
+    ['VAT on the uncoded line only', 1_000, 'pass'],
+    // Nothing standard-rated is known for sure: a wrong-looking VAT is a warning, not a critical.
+    ['VAT that fits no reading', 7_700, 'warn'],
+    ['no VAT at all', 0, 'pass'],
+  ])('VAT only at the total with an uncoded line: %s', (_name, vatMinor, result) => {
+    const lines: InvoiceLineInput[] = [
+      { ...line('Ocean freight', 1, 10_000, null, 'FREIGHT'), vatRate: null, vatMinor: null },
+      { ...line('Misc', 1, 200, null, null), vatRate: null, vatMinor: null },
+    ];
+    expect(checkVat(invoice({ lines, vatMinor }), t).result).toBe(result);
+  });
+});
