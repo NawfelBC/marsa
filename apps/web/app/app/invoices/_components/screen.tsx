@@ -1,7 +1,15 @@
 import 'server-only';
 import { formatMoney, formatNumber } from '@marsa/core/format';
 import { toBase } from '@marsa/core/invoices';
-import { clockTime, localDay, monthName, periodSoFar, quarterSoFar, shortDate } from '@marsa/core/metrics';
+import {
+  clockTime,
+  localDay,
+  monthName,
+  periodSoFar,
+  quarterSoFar,
+  shortDate,
+  untilReal,
+} from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import type { Rules } from '@marsa/core/rules';
 import { localDateString } from '@marsa/core/time';
@@ -40,6 +48,7 @@ import {
   type LineRow,
   type Tile,
 } from '../_lib/view';
+import { clock } from '@/lib/server';
 import { AskSupplierButton, PostAllButton, PostCorrectedButton, UploadInvoiceButton } from '../forms';
 
 // Supplier invoices (02 §2.8, Invoices mockup): the period's figures, what needs review, the day's
@@ -77,12 +86,14 @@ export async function loadInvoices(
 ): Promise<InvoicesData> {
   const { tenant, rules, now } = input;
   const tz = tenant.timezone;
-  const window =
+  const window = untilReal(
     input.period === 'today'
       ? localDay(now, tz)
       : input.period === 'quarter'
         ? quarterSoFar(now, tz)
-        : periodSoFar('month', now, tz, rules.general.workdayStart);
+        : periodSoFar('month', now, tz, rules.general.workdayStart),
+    clock.now(),
+  );
   const [stats, review, readyRows, batch, accounting] = await Promise.all([
     metrics.invoiceStats(scope, window),
     supplierInvoicesRepo.needsReview(scope),

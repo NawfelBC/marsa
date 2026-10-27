@@ -1,7 +1,7 @@
 import { CREW, CREW_ROLE_KEYS, type CrewRoleKey, type Package } from '@marsa/core/crew';
 import { CREW_PROMPTS, MODE_LABEL, canSwitchMode } from '@marsa/core/crew-modes';
 import { CREW_MODES, type CrewMode } from '@marsa/core/enums';
-import { monthName, periodSoFar, shortMonthName } from '@marsa/core/metrics';
+import { monthName, periodSoFar, shortMonthName, untilReal } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { crewOfJob } from '@marsa/jobs';
 import { crewStatsRepo, memoryRepo, metrics, pricingRepo, tenantsRepo } from '@marsa/db';
@@ -28,6 +28,7 @@ import { Check, Lightbulb } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
+import { clock } from '@/lib/server';
 import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
 import { crewFigures } from '../_lib/figures';
@@ -119,7 +120,7 @@ export default async function CrewMemberPage({
   const tz = tenant.timezone;
   const pkg = tenant.package as Package;
   const role = CREW[roleKey];
-  const month = periodSoFar('month', now, tz, '00:00');
+  const month = untilReal(periodSoFar('month', now, tz, '00:00'), clock.now());
 
   const [crewRows, attention, proposals, learnedRules, examples, figures, tasks, unedited] =
     await Promise.all([

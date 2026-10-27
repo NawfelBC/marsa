@@ -21,6 +21,16 @@ export function localDay(now: Date, timeZone: string): Period {
   return { start: zonedTime(localDateString(now, timeZone), '00:00', timeZone), end: now };
 }
 
+/**
+ * A "so far" period that also takes in what happened up to the real time. A demo tenant's clock can run
+ * behind real time (the seed's anchor, 09 §1.3), while rows the crew writes during the demo are stamped
+ * with the real time: cut at the demo's "now", they fell in the future and the counts stayed at 0. For
+ * every other tenant the two clocks are the same and nothing changes.
+ */
+export function untilReal(period: Period, realNow: Date): Period {
+  return realNow > period.end ? { start: period.start, end: realNow } : period;
+}
+
 /** The tenant's workday start today → now (empty before the workday starts). */
 export function workdaySoFar(now: Date, timeZone: string, workdayStart: string): Period {
   const start = zonedTime(localDateString(now, timeZone), workdayStart, timeZone);
