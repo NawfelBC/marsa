@@ -34,7 +34,14 @@ for target in web worker tools; do
   docker build --platform linux/amd64 --file "$src/infra/docker/Dockerfile" --target "$target" \
     --build-arg MARSA_VERSION="$tag" --build-arg MARSA_COMMIT="$tag" \
     --tag "$server/marsa-$target:$tag" --quiet "$src" >/dev/null
-  docker push --quiet "$server/marsa-$target:$tag" >/dev/null
+  # A home connection drops now and then; a push resumes from the layers already sent.
+  n=1
+  until docker push --quiet "$server/marsa-$target:$tag" >/dev/null; do
+    [ $n -ge 4 ] && exit 1
+    echo "Push of $target failed, retrying ($n)"
+    n=$((n + 1))
+    sleep 10
+  done
 done
 
 rg=$(terraform -chdir="$tf" output -raw resource_group)
@@ -42,9 +49,20 @@ rg=$(terraform -chdir="$tf" output -raw resource_group)
 "$root/infra/scripts/run-job.sh" "$(terraform -chdir="$tf" output -raw migrate_job)" "$rg" \
   "$server/marsa-tools:$tag"
 
-terraform -chdir="$tf" plan -input=false -var-file="$envname.tfvars" -var "image_tag=$tag" -out=deploy.tfplan >/dev/null
-terraform -chdir="$tf" show -no-color deploy.tfplan | grep -E '^\s+[~+-] |Plan:' | tail -20
-terraform -chdir="$tf" apply -input=false deploy.tfplan
+# Fewer parallel calls and a few tries: Azure's API resets connections from a home line now and then.
+# A failed apply that still saved its state is safe to repeat; one that could not save it is not.
+n=1
+until terraform -chdir="$tf" apply -auto-approve -parallelism=2 -input=false \
+  -var-file="$envname.tfvars" -var "image_tag=$tag"; do
+  if [ -f "$tf/errored.tfstate" ]; then
+    echo "Terraform could not save its state: run 'terraform state push errored.tfstate' in infra/terraform"
+    exit 1
+  fi
+  [ $n -ge 3 ] && exit 1
+  echo "Apply failed, retrying ($n)"
+  n=$((n + 1))
+  sleep 15
+done
 
 url=$(terraform -chdir="$tf" output -raw web_url)
 i=0
