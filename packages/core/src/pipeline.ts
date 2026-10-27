@@ -22,6 +22,24 @@ export interface PipelineQuote {
   customerReply: { at: Date; summary: string | null } | null;
   /** The open partner rate request: replies in over partners asked. */
   partnerRates: { replied: number; asked: number } | null;
+  /**
+   * The Pricing Officer asked the customer for missing details (02 §3.6 step 3): the question is
+   * waiting for approval (`drafted`) or went out (`sent`).
+   */
+  customerAsked?: CustomerAsked;
+}
+
+export type CustomerAsked = 'drafted' | 'sent' | null;
+
+const ASK_KINDS: ReadonlySet<string> = new Set(['send_email', 'send_whatsapp']);
+const ASK_SENT: ReadonlySet<string> = new Set(['approved', 'executing', 'executed', 'copied']);
+
+/** Whether a question to the customer is drafted or sent, from the decisions on the quote. */
+export function customerAskedFrom(decisions: ReadonlyArray<{ kind: string; status: string }>): CustomerAsked {
+  const asks = decisions.filter((d) => ASK_KINDS.has(d.kind));
+  if (asks.some((d) => d.status === 'pending')) return 'drafted';
+  if (asks.some((d) => ASK_SENT.has(d.status))) return 'sent';
+  return null;
 }
 
 const DRAFTED: ReadonlySet<QuoteStatus> = new Set([
@@ -77,7 +95,9 @@ export function cardState(q: PipelineQuote, now: Date, timeZone: string): CardSt
   const rates = q.partnerRates ? `${q.partnerRates.replied} of ${q.partnerRates.asked} rates in` : null;
   switch (pipelineColumn(q)) {
     case 'drafted': {
-      if (q.handedToPersonReason)
+      // While partners are asked (needs_rates) the reason only says why ("Rates for this lane expire Sat
+      // 31 Oct"): a real hand-over always sets the quote back to draft.
+      if (q.handedToPersonReason && q.status !== 'needs_rates')
         return { label: 'With a person', tone: 'warn', detail: q.handedToPersonReason };
       const waitingForRates =
         q.status === 'needs_rates' ||
@@ -85,6 +105,11 @@ export function cardState(q: PipelineQuote, now: Date, timeZone: string): CardSt
       if (waitingForRates) return { label: 'Waiting for partner rates', tone: 'muted', detail: rates };
       if (q.status === 'pending_approval')
         return { label: 'Waiting for approval', tone: 'accent', detail: rates };
+      // A request missing details waits on the customer, not on the Pricing Officer.
+      if (q.status === 'draft' && q.customerAsked === 'drafted')
+        return { label: 'Question for the customer', tone: 'accent', detail: 'Waiting for approval' };
+      if (q.status === 'draft' && q.customerAsked === 'sent')
+        return { label: 'Waiting for the customer’s details', tone: 'muted', detail: null };
       if (q.status === 'draft') return { label: 'Draft ready', tone: 'muted', detail: null };
       return { label: 'Being drafted', tone: 'muted', detail: null };
     }

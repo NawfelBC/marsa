@@ -1,3 +1,4 @@
+import { customerAskedFrom } from '@marsa/core/pipeline';
 import type { Mode, QuoteStatus } from '@marsa/core/enums';
 import type { Period } from '@marsa/core/metrics';
 import type { PipelineQuote } from '@marsa/core/pipeline';
@@ -102,6 +103,26 @@ async function withSignals(scope: TenantDb, rows: CardRow[]): Promise<PipelineCa
     )
     .orderBy(approvals.createdAt);
   const followupDrafted = new Set(pending.filter((p) => p.kind === 'send_followup').map((p) => p.quoteId));
+  // Questions to the customer about missing details (02 §3.6 step 3), waiting or sent.
+  const asks = await db
+    .select({
+      id: approvals.id,
+      quoteId: approvals.subjectId,
+      kind: approvals.kind,
+      status: approvals.status,
+    })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        inArray(approvals.kind, ['send_email', 'send_whatsapp']),
+        inArray(approvals.status, ['pending', 'approved', 'executing', 'executed', 'copied']),
+        eq(approvals.subjectType, 'quote'),
+        inArray(approvals.subjectId, ids),
+      ),
+    )
+    .orderBy(approvals.createdAt);
   const approvalOf = new Map<string, string>();
   for (const p of pending) if (p.quoteId && !approvalOf.has(p.quoteId)) approvalOf.set(p.quoteId, p.id);
 
@@ -188,7 +209,9 @@ async function withSignals(scope: TenantDb, rows: CardRow[]): Promise<PipelineCa
       ...r,
       chargeableWeightKg: chargeableWeightKg === null ? null : Number(chargeableWeightKg),
       followupDrafted: followupDrafted.has(r.id),
-      pendingApprovalId: approvalOf.get(r.id) ?? null,
+      customerAsked: customerAskedFrom(asks.filter((x) => x.quoteId === r.id)),
+      pendingApprovalId:
+        approvalOf.get(r.id) ?? asks.find((x) => x.quoteId === r.id && x.status === 'pending')?.id ?? null,
       customerReply: reply ? { at: reply.receivedAt!, summary: reply.summary } : null,
       partnerRates: ratesOf.get(r.id) ?? null,
     };

@@ -791,7 +791,18 @@ async function saveRequest(deps: PricingDeps, quoteId: string, e: Extraction, pr
     },
     // The highlighted words in the approval come from these quotes (02 §2.5.2).
     extractedEvidence: Object.fromEntries(
-      (['mode', 'origin', 'destination', 'pieces', 'grossWeight', 'commodity', 'readyDate'] as const)
+      (
+        [
+          'mode',
+          'origin',
+          'destination',
+          'pieces',
+          'grossWeight',
+          'grossWeightUnit',
+          'commodity',
+          'readyDate',
+        ] as const
+      )
         .filter((k) => e[k].value !== null)
         .map((k) => [k, { value: e[k].value, quote: e[k].source.quote, confidence: e[k].confidence }]),
     ),

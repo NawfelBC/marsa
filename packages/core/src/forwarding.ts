@@ -196,15 +196,19 @@ const FORWARD_MARKERS = [
   /^\s*-{2,}\s*الرسالة\s+(?:ال)?م\u064F?عاد(?:\u0629|\u064F)?\s+توجيهها\s*-{2,}\s*$/,
   /^\s*بداية\s+الرسالة\s+(?:ال)?م\u064F?عاد(?:\u0629|\u064F)?\s+توجيهها\s*:?\s*$/,
   /^\s*-{2,}\s*original message\s*-{2,}\s*$/i,
+  // French: Apple Mail, and Outlook's "Message d'origine".
+  /^\s*d[ée]but du message r[ée]exp[ée]di[ée]\s*:?\s*$/i,
+  /^\s*-{2,}\s*message d['’]origine\s*-{2,}\s*$/i,
 ];
 /** Outlook's separator line above its "From: … Sent: …" block. */
 const OUTLOOK_RULE = /^\s*_{8,}\s*$/;
 
 const FIELD: Record<'from' | 'date' | 'subject' | 'to' | 'cc', RegExp> = {
-  from: /^\s*\*?(?:From|من)\*?\s*:\s*(.*)$/i,
-  date: /^\s*\*?(?:Sent|Date|التاريخ|تاريخ الإرسال|أ\u064F?رسل(?:ت)?(?:\s+في)?)\*?\s*:\s*(.*)$/i,
-  subject: /^\s*\*?(?:Subject|الموضوع)\*?\s*:\s*(.*)$/i,
-  to: /^\s*\*?(?:To|إلى)\*?\s*:\s*(.*)$/i,
+  // English, Arabic and French ("De :", "Envoyé :", "Objet :", "À :": French puts a space before the colon).
+  from: /^\s*\*?(?:From|De|من)\*?\s*:\s*(.*)$/i,
+  date: /^\s*\*?(?:Sent|Date|Envoy[ée]|التاريخ|تاريخ الإرسال|أ\u064F?رسل(?:ت)?(?:\s+في)?)\*?\s*:\s*(.*)$/i,
+  subject: /^\s*\*?(?:Subject|Objet|الموضوع)\*?\s*:\s*(.*)$/i,
+  to: /^\s*\*?(?:To|[ÀA]|إلى)\*?\s*:\s*(.*)$/i,
   cc: /^\s*\*?(?:Cc|نسخة(?:\s+إلى)?)\*?\s*:\s*(.*)$/i,
 };
 
@@ -313,6 +317,29 @@ export function stripForwardPrefixes(subject: string | null): string | null {
   return subject.replace(SUBJECT_PREFIX, '').trim() || subject.trim();
 }
 
+const FRENCH_MONTHS: Record<string, string> = {
+  janv: 'January',
+  janvier: 'January',
+  févr: 'February',
+  février: 'February',
+  mars: 'March',
+  avr: 'April',
+  avril: 'April',
+  mai: 'May',
+  juin: 'June',
+  juil: 'July',
+  juillet: 'July',
+  août: 'August',
+  sept: 'September',
+  septembre: 'September',
+  oct: 'October',
+  octobre: 'October',
+  nov: 'November',
+  novembre: 'November',
+  déc: 'December',
+  décembre: 'December',
+};
+
 const ARABIC_MONTHS: Record<string, string> = {
   يناير: 'January',
   فبراير: 'February',
@@ -340,6 +367,13 @@ export function parseForwardDate(text: string | null, notAfter: Date): Date | nu
   if (!text) return null;
   let t = text.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   for (const [ar, en] of Object.entries(ARABIC_MONTHS)) t = t.replace(ar, en);
+  // French ("mar. 27 oct. 2026 à 19:52"): the weekday dropped, the month in English, "à" like "at".
+  t = t
+    .replace(/^\s*(lun|mar|mer|jeu|ven|sam|dim)[a-z]*\.?,?\s+(?=\d)/i, '')
+    .split(/\s+/)
+    .map((token) => FRENCH_MONTHS[token.toLowerCase().replace(/\.$/, '')] ?? token)
+    .join(' ')
+    .replace(/\s+à\s+/i, ' ');
   t = t
     .replace(/(\d)\s*ص(?=\s|$)/, '$1 AM')
     .replace(/(\d)\s*م(?=\s|$)/, '$1 PM')
