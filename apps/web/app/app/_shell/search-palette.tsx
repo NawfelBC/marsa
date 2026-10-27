@@ -310,10 +310,17 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
   const current = reachable[Math.min(active, reachable.length - 1)];
   const optionId = (r: Row) => `${base}-${r.key.replace(/[^a-zA-Z0-9-]/g, '_')}`;
 
+  // Only keyboard moves and fresh results scroll: a hovered row that is half out of view must stay
+  // where it is, or the list creeps under a resting pointer.
+  const followActive = useRef(true);
+  const scrolledList = useRef(listKey);
   useEffect(() => {
+    const listChanged = scrolledList.current !== listKey;
+    scrolledList.current = listKey;
+    if (!followActive.current && !listChanged) return;
     if (current) document.getElementById(optionId(current))?.scrollIntoView({ block: 'nearest' });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the id derives from `current` alone
-  }, [current]);
+  }, [current, listKey]);
 
   const open = (row: Row) => {
     if (!row.href) return;
@@ -330,6 +337,7 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
       e.preventDefault();
       if (reachable.length === 0) return;
       const step = e.key === 'ArrowDown' || e.key === 'n' ? 1 : -1;
+      followActive.current = true;
       setActive((active + step + reachable.length) % reachable.length);
     } else if (e.key === 'Enter') {
       e.preventDefault();
@@ -393,7 +401,9 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseMove={() => {
                     const i = reachable.indexOf(r);
-                    if (i >= 0 && i !== active) setActive(i);
+                    if (i < 0 || i === active) return;
+                    followActive.current = false;
+                    setActive(i);
                   }}
                   onClick={() => open(r)}
                 >
