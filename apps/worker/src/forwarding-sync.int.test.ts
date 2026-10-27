@@ -175,7 +175,8 @@ describe('forwarding.sync (B102)', () => {
     // B120: a spoofed allowlisted forwarder whose domain has no DMARC passes nothing; it is refused.
     [
       'auth_failed',
-      (a: string) => forward({ to: a, auth: 'mx.spacemail.com; spf=fail smtp.mailfrom=x@khaleej.test; dkim=none' }),
+      (a: string) =>
+        forward({ to: a, auth: 'mx.spacemail.com; spf=fail smtp.mailfrom=x@khaleej.test; dkim=none' }),
     ],
     [
       'auth_failed',

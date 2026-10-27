@@ -18,11 +18,9 @@ const MAX_ENTRIES = 10_000;
 const SLICE = 4 * 1024;
 
 export type ZipGuardFailure =
-  | { reason: 'too_large'; message: string }
-  | { reason: 'corrupt'; message: string };
+  { reason: 'too_large'; message: string } | { reason: 'corrupt'; message: string };
 
-export const TOO_LARGE_UNZIPPED =
-  'The file is too large to read once unpacked; a person will look at it';
+export const TOO_LARGE_UNZIPPED = 'The file is too large to read once unpacked; a person will look at it';
 
 const u16 = (b: Uint8Array, at: number) => b[at]! | (b[at + 1]! << 8);
 const u32 = (b: Uint8Array, at: number) =>
@@ -102,8 +100,7 @@ export function checkOfficeZip(bytes: Uint8Array): Result<{ unzippedBytes: numbe
     else if (e.method === 8) size = inflatedSize(data, MAX_UNZIPPED_BYTES - total);
     // Office writes only stored and deflated parts; anything else the libraries cannot read anyway.
     else size = null;
-    if (size === null)
-      return err({ reason: 'corrupt', message: 'The file is damaged and cannot be opened' });
+    if (size === null) return err({ reason: 'corrupt', message: 'The file is damaged and cannot be opened' });
     total += size;
     if (limit(total)) return err({ reason: 'too_large', message: TOO_LARGE_UNZIPPED });
   }

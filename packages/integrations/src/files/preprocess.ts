@@ -193,7 +193,13 @@ async function textLayer(bytes: Uint8Array): Promise<string[] | null> {
 /** Every visible sheet as a pipe table, so the model reads rows and columns as they are. */
 async function prepareSpreadsheet(bytes: Uint8Array): Promise<Result<PreparedFile, PreprocessFailure>> {
   const guard = checkOfficeZip(bytes);
-  if (!guard.ok) return fail(guard.error.reason, guard.error.reason === 'too_large' ? guard.error.message : 'The spreadsheet is damaged and cannot be opened');
+  if (!guard.ok)
+    return fail(
+      guard.error.reason,
+      guard.error.reason === 'too_large'
+        ? guard.error.message
+        : 'The spreadsheet is damaged and cannot be opened',
+    );
   const book = new ExcelJS.Workbook();
   try {
     await book.xlsx.load(bytes as unknown as ArrayBuffer);
@@ -225,7 +231,13 @@ async function prepareSpreadsheet(bytes: Uint8Array): Promise<Result<PreparedFil
 
 async function prepareWord(bytes: Uint8Array): Promise<Result<PreparedFile, PreprocessFailure>> {
   const guard = checkOfficeZip(bytes);
-  if (!guard.ok) return fail(guard.error.reason, guard.error.reason === 'too_large' ? guard.error.message : 'The Word file is damaged and cannot be opened');
+  if (!guard.ok)
+    return fail(
+      guard.error.reason,
+      guard.error.reason === 'too_large'
+        ? guard.error.message
+        : 'The Word file is damaged and cannot be opened',
+    );
   let text: string;
   try {
     text = (await mammoth.extractRawText({ buffer: Buffer.from(bytes) })).value.trim();

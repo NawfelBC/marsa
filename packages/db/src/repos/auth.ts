@@ -90,7 +90,11 @@ function failedFor(email: string, since: Date, scope: FailureScope) {
     sql`lower(${loginAttempts.email}) = ${normalizeEmail(email)}`,
     eq(loginAttempts.succeeded, false),
     gt(loginAttempts.createdAt, since),
-    scope.ip === undefined ? undefined : scope.ip === null ? isNull(loginAttempts.ip) : eq(loginAttempts.ip, scope.ip),
+    scope.ip === undefined
+      ? undefined
+      : scope.ip === null
+        ? isNull(loginAttempts.ip)
+        : eq(loginAttempts.ip, scope.ip),
   );
 }
 

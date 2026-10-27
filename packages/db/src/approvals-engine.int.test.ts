@@ -544,7 +544,11 @@ describe('rejectApproval and cancelApproval', () => {
     // Inside a personal limit a staff member may say no as well as yes.
     const { id: small } = await quoteApproval(1000);
     expect(
-      await repo.rejectApproval(t.scope, { ...base, id: small, user: { ...staff, approvalLimitMinor: 5000 } }),
+      await repo.rejectApproval(t.scope, {
+        ...base,
+        id: small,
+        user: { ...staff, approvalLimitMinor: 5000 },
+      }),
     ).toMatchObject({ ok: true, status: 'rejected' });
   });
 

@@ -49,7 +49,10 @@ describe('checkOfficeZip (B122)', () => {
   it('a part that unpacks past 200 MB is refused without unpacking it all', () => {
     const b = bomb(260);
     expect(b.length).toBeLessThan(MB);
-    expect(checkOfficeZip(b)).toEqual({ ok: false, error: { reason: 'too_large', message: TOO_LARGE_UNZIPPED } });
+    expect(checkOfficeZip(b)).toEqual({
+      ok: false,
+      error: { reason: 'too_large', message: TOO_LARGE_UNZIPPED },
+    });
     expect(MAX_UNZIPPED_BYTES).toBe(200 * MB);
   });
 
