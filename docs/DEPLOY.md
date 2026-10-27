@@ -362,11 +362,35 @@ A small change deploys faster than a full one:
 
 ## Before a demo meeting
 
-1. Open `https://app.usemarsa.com` a minute early, so the web replica (and the worker inside it) is up.
-2. Reset the demo, either from `/ops/demo` › Reset and dates, or with
-   `infra/scripts/run-job.sh caj-marsa-demo-seed-demo rg-marsa-demo`. This wipes and re-seeds the demo
-   tenant for today (`pnpm db:seed:demo`). It is safe to re-run. It does not run `seed:verify`: that check
-matches the canonical values only for a seed at 09:46 on a Tuesday (09 §1.5), and CI runs it.
+The morning of the meeting (about 15 minutes):
+
+1. **Keep one replica awake for the day.** `az containerapp update -n ca-marsa-demo-web -g rg-marsa-demo
+   --min-replicas 1`. A scale-to-zero cold start pulls the 1.4 GB image and can take 20 s or more, and a
+   scale-down in the middle of the visit kills any scenario that is running. It costs cents for a day.
+2. **Pick the anchor and reset** on `/ops/demo` › Reset and dates (or
+   `infra/scripts/run-job.sh caj-marsa-demo-seed-demo rg-marsa-demo`):
+   - a Tuesday, Wednesday or Thursday morning: the default;
+   - an afternoon meeting: a custom reset for today at 09:46, so the queue still shows seven decisions
+     (after 16:00 the daily invoice batch adds an eighth) and the greeting says "Good morning";
+   - a Monday or a Friday: the default moves back to the last Tuesday to Thursday, and the date on Mission
+     Control shows it. "Now, whatever the day" shows today's date but runs live only (offline replay can
+     miss recordings on those days, B90). Rehearse it the evening before.
+   Wait until no scenario is running before you reset: a job that is still running can write into the new
+   seed. A reset keeps users signed in and keeps the Live/Offline choice.
+3. **Choose Offline** on `/ops/demo` (and check the "Offline demo mode" chip in the `/ops` header) unless
+   you mean to run live. Live depends on Gemini's latency on the day and on the demo's daily AI cap
+   (`DEMO_DAILY_AI_CALL_LIMIT`, counted per UTC day; see the usage on `/ops`).
+4. **Two browser profiles.** Faisal on the laptop in one Chrome profile, the operator (`/ops/demo`) in
+   another profile or a private window. One profile holds one session; "View as" shows a banner the
+   audience would see.
+5. **The phone:** sign in as Faisal, and make a fresh 12-hour kiosk link for the owner's WhatsApp.
+6. **Run scenario 1 once**, check that it reaches Done, clear the outbox, and reset again.
+7. **Rehearse the owner's reply.** Offline, the owner's free-text answers are replayed only for the
+   recorded sentences (for example "Approve the Al Majid quote"); a plain "YES" always works. "Approve
+   & send" asks for a confirmation: expect the extra click.
+
+After the meeting: `--min-replicas 0` again, and revoke the kiosk links (a reset clears the audit rows
+that revoke them, so revoke after the last reset).
 
 ## Tearing the demo down
 
