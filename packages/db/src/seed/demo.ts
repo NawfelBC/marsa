@@ -85,12 +85,22 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
 
     // Tenant: wiped and refilled, keeping its id so links and the operator console stay valid.
     const existing = await tx
-      .select({ id: s.tenants.id })
+      .select({ id: s.tenants.id, aiConfig: s.tenants.aiConfig })
       .from(s.tenants)
       .where(eq(s.tenants.slug, DEMO_TENANT.slug));
     let tenantId: string;
+    // A reset before a meeting must not sign the laptop and the phone out, nor switch an offline demo back
+    // to live AI: users keep their ids and session versions, and the operator's offline choice is kept.
+    const kept = new Map<string, { id: string; sessionVersion: number }>();
+    let keepOffline = false;
     if (existing[0]) {
       tenantId = existing[0].id;
+      keepOffline = (existing[0].aiConfig as { offline?: unknown } | null)?.offline === true;
+      const before = await tx
+        .select({ id: s.users.id, email: s.users.email, sessionVersion: s.users.sessionVersion })
+        .from(s.users)
+        .where(eq(s.users.tenantId, tenantId));
+      for (const u of before) kept.set(u.email.toLowerCase(), { id: u.id, sessionVersion: u.sessionVersion });
       await deleteTenantData(tx as unknown as Database, tenantId);
     } else {
       const [created] = await tx
@@ -105,6 +115,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
       const [row] = await tx
         .insert(s.users)
         .values({
+          ...kept.get(u.email.toLowerCase()),
           tenantId,
           email: u.email,
           name: u.name,
@@ -130,7 +141,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
         refPrefix: DEMO_TENANT.refPrefix,
         package: GROWTH_PACKAGE,
         isDemo: true,
-        aiConfig: { monthlyBudgetUsd: 150 },
+        aiConfig: { monthlyBudgetUsd: 150, ...(keepOffline ? { offline: true } : {}) },
         settings: {
           brief: { recipients: [users.khalid] },
           escalation: { operationsUserId: users.faisal, financeUserId: users.reema, salesUserId: users.sara },

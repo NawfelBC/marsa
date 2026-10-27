@@ -123,6 +123,30 @@ describe('demo seed v2', () => {
     expect(approval!.payload.checkIds).toEqual([weight.id]);
   });
 
+  it('a reset keeps the demo users signed in and the AI mode the operator chose', async () => {
+    const first = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    await handle.db.update(s.users).set({ sessionVersion: 3 }).where(eq(s.users.id, first.users.faisal!));
+    await handle.db
+      .update(s.tenants)
+      .set({ aiConfig: { monthlyBudgetUsd: 150, offline: true } })
+      .where(eq(s.tenants.id, first.tenantId));
+    const second = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    // Same ids and session versions: the laptop and the phone stay signed in, impersonation stays valid.
+    expect(second.users).toEqual(first.users);
+    const [faisal] = await handle.db.select().from(s.users).where(eq(s.users.id, second.users.faisal!));
+    expect(faisal!.sessionVersion).toBe(3);
+    const [tenant] = await handle.db.select().from(s.tenants).where(eq(s.tenants.id, second.tenantId));
+    expect(tenant!.aiConfig).toEqual({ monthlyBudgetUsd: 150, offline: true });
+
+    await handle.db
+      .update(s.tenants)
+      .set({ aiConfig: { monthlyBudgetUsd: 150, offline: false } })
+      .where(eq(s.tenants.id, first.tenantId));
+    await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const [live] = await handle.db.select().from(s.tenants).where(eq(s.tenants.id, second.tenantId));
+    expect(live!.aiConfig).toEqual({ monthlyBudgetUsd: 150 });
+  });
+
   it('gives every demo user (and the operator) the demo password', async () => {
     const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
     const [faisal] = await handle.db.select().from(s.users).where(eq(s.users.id, result.users.faisal!));
