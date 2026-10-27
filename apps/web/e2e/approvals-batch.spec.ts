@@ -65,6 +65,10 @@ test('an invoice taken out of the batch goes back to "ready to post"', async ({ 
   const batch = main(page).getByRole('group', { name: 'In this batch' });
   await batch.getByRole('checkbox', { name: /A-102/ }).uncheck();
   await page.locator('button:visible', { hasText: 'Approve & post 2 of 3' }).click();
+  await page
+    .getByRole('dialog', { name: 'Approve & post 2 of 3?' })
+    .getByRole('button', { name: 'Approve & post 2 of 3' })
+    .click();
   await expect(page).not.toHaveURL(new RegExp(approval!.id));
 
   const db = testDb();

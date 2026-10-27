@@ -128,6 +128,11 @@ export function ApprovalDetail({
             ? 'Approve'
             : (PRIMARY[approval.kind] ?? (detail.message ? 'Approve & send' : 'Approve'))
         }
+        sendsOut={
+          !detail.forwardingOnly &&
+          approval.kind !== 'link_message' &&
+          (detail.message !== null || PRIMARY[approval.kind] !== undefined)
+        }
         handSendMessage={
           approval.status === 'copied' && detail.handSend !== null && !detail.handSend.sentAt
             ? detail.handSendMessage

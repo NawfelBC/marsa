@@ -198,7 +198,20 @@ test.describe('Decisions (M4 gate)', () => {
     const c = await company();
     const id = await c.create('Ask Bluewave for the packing list');
     await signedIn(page, c.owner.email, `/app/approvals/${id}`, c.password);
-    await main(page).getByRole('button', { name: 'Approve & send' }).dblclick();
+    // A misclick is caught: the confirmation opens with focus on Cancel, and cancelling sends nothing.
+    await main(page).getByRole('button', { name: 'Approve & send' }).click();
+    const confirm = page.getByRole('dialog', { name: 'Approve & send?' });
+    await expect(confirm).toContainText('The email goes to sana@bluewave-logistics.in');
+    await expect(confirm.getByRole('button', { name: 'Cancel' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeHidden();
+    expect(await outbound(id)).toEqual([]);
+    // A double click on the confirmation sends once.
+    await main(page).getByRole('button', { name: 'Approve & send' }).click();
+    await page
+      .getByRole('dialog', { name: 'Approve & send?' })
+      .getByRole('button', { name: 'Approve & send' })
+      .dblclick();
     // After deciding, the queue moves on; the approval itself then shows what happened.
     await expect(page).not.toHaveURL(new RegExp(id));
     await page.goto(`/app/approvals/${id}`);
@@ -225,6 +238,10 @@ test.describe('Decisions (M4 gate)', () => {
     await m.getByLabel('Message').fill('Hi Sana, please send the signed packing list before noon.');
     await m.getByRole('button', { name: 'Done editing' }).click();
     await m.getByRole('button', { name: 'Approve edited & send' }).click();
+    await page
+      .getByRole('dialog', { name: 'Approve edited & send?' })
+      .getByRole('button', { name: 'Approve edited & send' })
+      .click();
     await expect(page).not.toHaveURL(new RegExp(id));
     await expect
       .poll(async () => (await outbound(id)).filter((r) => r.status === 'sent').length, { timeout: 20_000 })
@@ -297,6 +314,10 @@ test.describe('Review fixes (M4)', () => {
     const row = main(page);
     await expect(row).toContainText('Quote with a thin margin');
     await row.getByRole('button', { name: 'Approve & send' }).click();
+    await page
+      .getByRole('dialog', { name: 'Approve & send?' })
+      .getByRole('button', { name: 'Approve & send' })
+      .click();
     await expect(row.getByRole('alert')).toContainText('Below the 10% minimum margin. Approve anyway?');
     await row.getByRole('link', { name: 'Open to decide' }).click();
     await expect(page).toHaveURL(new RegExp(id));

@@ -1,6 +1,6 @@
 'use client';
 
-import { Brand, Button, CheckLine, Chip, EmptyState, Label, Select, Textarea } from '@marsa/ui';
+import { Brand, Button, CheckLine, Chip, Dialog, EmptyState, Label, Select, Textarea } from '@marsa/ui';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AddinPanel } from '../../api/addin/_lib/panel';
 
@@ -64,6 +64,7 @@ export function Pane() {
     message: string;
   } | null>(null);
   const [escalating, setEscalating] = useState(false);
+  const [confirmingSend, setConfirmingSend] = useState(false);
   const token = useRef<string | null>(null);
   const office = useRef<OfficeNamespace | null>(null);
   const messageId = useRef<string>('');
@@ -478,10 +479,32 @@ export function Pane() {
             size="lg"
             block
             loading={busy === 'approve'}
-            onClick={() => void act('approve', pending.id, quote.draft)}
+            onClick={() => setConfirmingSend(true)}
           >
             Approve &amp; send
           </Button>
+          <Dialog
+            open={confirmingSend}
+            onClose={() => setConfirmingSend(false)}
+            title="Approve & send?"
+            description="The quote goes out as drafted as soon as you confirm."
+            actions={
+              <>
+                <Button variant="ghost" onClick={() => setConfirmingSend(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="primary"
+                  onClick={() => {
+                    setConfirmingSend(false);
+                    void act('approve', pending.id, quote.draft);
+                  }}
+                >
+                  Approve &amp; send
+                </Button>
+              </>
+            }
+          />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
             <Button loading={busy === 'insert'} onClick={() => void act('insert', pending.id, quote.draft)}>
               Insert into reply

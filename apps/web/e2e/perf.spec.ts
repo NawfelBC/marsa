@@ -63,12 +63,16 @@ test.describe('Performance budgets (10-testing §6.1)', () => {
     await signedIn(page, DEMO.khalid, '/app/approvals');
     const href = await page.locator('main:visible a[href^="/app/approvals/"]').first().getAttribute('href');
     await page.goto(href!);
+    const approve = page.getByRole('button', { name: /^Approve/ }).first();
+    const label = (await approve.innerText()).trim();
+    await approve.click();
+    // Timed from the confirmation, which is when the decision is posted.
     const started = Date.now();
     const [response] = await Promise.all([
       page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/app/approvals/')),
       page
-        .getByRole('button', { name: /^Approve/ })
-        .first()
+        .getByRole('dialog', { name: `${label}?` })
+        .getByRole('button', { name: label, exact: true })
         .click(),
     ]);
     const elapsed = Date.now() - started;
