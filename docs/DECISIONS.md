@@ -825,3 +825,4 @@ Format: date · decision · reason · how to reverse.
     - The tender page shows "Send 7 gaps to partners" next to "12 gaps".
     - The Knowledge settings use "batha" in lower case.
   - To reverse: delete `video/`. Nothing else depends on it.
+- **B98 (2026-10-27, a deploy said "Deployed" while the old code still served).** Both deploy paths waited only for `/api/health/ready`. The old revision answers that while the new one starts (about 6 minutes on the demo), so a demo reset clicked right after "Deployed" ran the old code. `infra/scripts/wait-for-version.sh` now waits until `/api/health` reports the deployed commit three times in a row (so old replicas no longer take traffic), then for readiness, for up to 10 minutes. The laptop script and the Deploy workflow both use it. To reverse: put back the readiness loop in both.

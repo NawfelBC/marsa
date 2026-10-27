@@ -145,9 +145,4 @@ jobs:
       - name: Smoke check
         working-directory: infra/terraform
         run: |
-          url=$(terraform output -raw web_url)
-          for i in $(seq 1 30); do
-            curl -fsS "$url/api/health/ready" && exit 0
-            sleep 10
-          done
-          exit 1
+          ../scripts/wait-for-version.sh "$(terraform output -raw web_url)" "$TAG"

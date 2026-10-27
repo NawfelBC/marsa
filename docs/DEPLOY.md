@@ -240,7 +240,8 @@ from a commit that passed CI. The workflow:
    run's own `GITHUB_TOKEN`;
 2. on the first deploy, creates the web app and the jobs with `terraform apply`, then runs the migration
    job (it migrates first on every later deploy);
-3. waits for `/api/health/ready`.
+3. waits until `/api/health` reports the new commit three times in a row, then for `/api/health/ready`
+   (`infra/scripts/wait-for-version.sh`).
 
 Then seed the demo tenant (also the reset before a meeting, see below):
 
@@ -307,7 +308,8 @@ Certificates can take up to 20 minutes. The bindings live outside Terraform. Aft
 
 Run the **Deploy** workflow and pick the environment. It builds and pushes the images, runs the migrations
 with the new tools image while the old revision still serves (so migrations must stay compatible with the
-previous release), applies Terraform with the new tag, and waits for `/api/health/ready`.
+previous release), applies Terraform with the new tag, and waits until the new commit serves and is ready
+(`infra/scripts/wait-for-version.sh`).
 
 Rollback: run the workflow from the previous commit. Migrations are forward only, so a rollback needs the
 earlier code to accept the newer schema.

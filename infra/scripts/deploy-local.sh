@@ -64,12 +64,5 @@ until terraform -chdir="$tf" apply -auto-approve -parallelism=2 -input=false \
   sleep 15
 done
 
-url=$(terraform -chdir="$tf" output -raw web_url)
-i=0
-while [ $i -lt 30 ]; do
-  curl -fsS "$url/api/health/ready" && { echo; echo "Deployed $tag"; exit 0; }
-  i=$((i + 1))
-  sleep 10
-done
-echo "Not ready after 5 minutes: $url/api/health/ready"
-exit 1
+"$root/infra/scripts/wait-for-version.sh" "$(terraform -chdir="$tf" output -raw web_url)" "$tag"
+echo "Deployed $tag"
