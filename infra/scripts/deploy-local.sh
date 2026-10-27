@@ -66,3 +66,10 @@ done
 
 "$root/infra/scripts/wait-for-version.sh" "$(terraform -chdir="$tf" output -raw web_url)" "$tag"
 echo "Deployed $tag"
+
+# Each deploy leaves ~6 GB of images and cache behind. Older tags stay in the registry for rollbacks,
+# so only this deploy's images are kept locally, plus enough build cache to keep the next build quick.
+docker images --format '{{.Repository}}:{{.Tag}}' | grep -E "^$server/marsa-(web|worker|tools):" |
+  grep -v ":$tag\$" | xargs docker rmi >/dev/null 2>&1 || true
+docker image prune --force >/dev/null 2>&1 || true
+docker builder prune --force --keep-storage 5GB >/dev/null 2>&1 || true
