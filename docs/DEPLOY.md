@@ -59,6 +59,7 @@ Every other secret is set by hand, so its value never reaches the Terraform stat
 | `GEMINI-API-KEY` | The Google AI Studio key (on a paid tier before any real client data, B42) |
 | `DEMO-PASSWORD` | The demo users' password, at least 8 characters |
 | `DEMO-LOGIN-KEY` | The key of the private demo link (at least 16 characters, e.g. `openssl rand -base64 24 \| tr '+/' '-_'`). Without it the demo sign-in button is off everywhere (B94) |
+| `FORWARDING-IMAP-PASSWORD` | The password of the shared forwarding mailbox `pilot@usemarsa.com` on Spacemail (email forwarding for pilots, B102). Without it `forwarding.sync` does nothing |
 | `GHCR-TOKEN` | Only with `use_acr = false`. A GitHub **classic** personal access token with the single scope `read:packages`, from the account that owns the images. The apps' registry uses it to pull images. GitHub's container registry may not accept fine-grained tokens, so use a classic one. Give it an expiry date and a calendar reminder: once it expires, a replica that scales from zero cannot start. |
 
 ```sh
@@ -66,7 +67,23 @@ az keyvault secret set --vault-name <key_vault> --name GEMINI-API-KEY --value '<
 az keyvault secret set --vault-name <key_vault> --name DEMO-PASSWORD  --value '<password>' -o none
 az keyvault secret set --vault-name <key_vault> --name DEMO-LOGIN-KEY --value '<random key>' -o none
 az keyvault secret set --vault-name <key_vault> --name GHCR-TOKEN     --value '<ghp_…>' -o none
+az keyvault secret set --vault-name <key_vault> --name FORWARDING-IMAP-PASSWORD --value '<Spacemail password>' -o none
 ```
+
+### Email forwarding (pilots, B102)
+
+The forwarding reader needs four variables. Three are plain settings, one is the secret above:
+
+| Variable | Value | Where |
+|---|---|---|
+| `FORWARDING_IMAP_HOST` | `mail.spacemail.com` | `plain_settings` |
+| `FORWARDING_IMAP_PORT` | `993` (SSL) | `plain_settings` |
+| `FORWARDING_IMAP_USER` | `pilot@usemarsa.com` (the full address) | `plain_settings` |
+| `FORWARDING_IMAP_PASSWORD` | the mailbox password | Key Vault `FORWARDING-IMAP-PASSWORD`, and `"FORWARDING_IMAP_PASSWORD"` in `secret_names` |
+
+Then set `TF_VARS` again (`gh secret set TF_VARS --env demo < demo.tfvars`) and deploy. Check it on
+`/ops`: the "Email forwarding" card shows the mailbox and its last read; "Check forwarded mail now" reads
+it at once (the demo sleeps between visits, so the 2-minute schedule only runs while it is awake).
 
 The apps read secrets as environment variables with underscores (`GEMINI_API_KEY`, …). List each one
 in `secret_names` in the tfvars. `GHCR-TOKEN` is the exception: only the registry reads it, never the

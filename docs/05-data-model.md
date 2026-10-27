@@ -28,7 +28,11 @@ Auth.js tables per the Drizzle adapter: `accounts` (Entra OAuth links) and `veri
 
 Crew catalogue (static, in `packages/core/src/crew.ts`): `operations_coordinator, documentation_officer, shipment_controller, accounts_payable_officer, chief_of_staff, pricing_officer, procurement_officer, sales_coordinator, customer_service_officer, cost_controller, credit_controller, tender_analyst, knowledge_officer` with title, department, package, icon, one-line job, "assists your … team" line.
 
-**connections** — `tenant_id, kind ('outlook'|'gmail'|'whatsapp'|'zoho_books'|'tms_export'|'tms_mock'|'demo_email'|'whatsapp_simulator'), status ('connected'|'error'|'disconnected'), display_name, config jsonb, credentials_encrypted bytea NULL, last_sync_at, last_error, created_at`
+**connections** — `tenant_id, kind ('outlook'|'gmail'|'whatsapp'|'zoho_books'|'tms_export'|'tms_mock'|'demo_email'|'whatsapp_simulator'|'forwarding'), status ('connected'|'error'|'disconnected'), display_name, config jsonb, credentials_encrypted bytea NULL, last_sync_at, last_error, created_at`. A `forwarding` connection (B102) has `config = {address, allowedSenderDomains[], allowedSenderAddresses[]}`; `lower(config->>'address')` is unique across tenants.
+
+**forwarding_mailbox_state** (not tenant-owned, B102) — `account PK, uid_validity, last_uid, last_run_at, last_error, updated_at`: the shared forwarding mailbox's IMAP cursor.
+
+**forwarding_rejections** (not tenant-owned, B102) — `id, account, uid, uid_validity, reason, detail, from_address, subject, alias, created_at`, unique on `(account, uid_validity, uid)`: forwarded emails moved to Rejected, for the operator console. Nothing of a rejected email is stored in a tenant.
 
 **mailboxes** — `tenant_id, connection_id, address, purpose ('operations'|'quotes'|'accounts'|'general'), sync_cursor text NULL, is_active`
 
@@ -44,7 +48,7 @@ Crew catalogue (static, in `packages/core/src/crew.ts`): `operations_coordinator
 
 ### Communication
 
-**messages** — every inbound/outbound email and WhatsApp message. `tenant_id, channel ('email'|'whatsapp'), direction ('inbound'|'outbound'), mailbox_id NULL, connection_id, external_id, thread_external_id NULL, thread_id (our thread grouping), from_address, from_name, to text[], cc text[], subject, body_text, body_html_sanitized NULL, language ('en'|'ar'|'mixed'|null), received_at / sent_at, classification ('quote_request'|'booking'|'shipment_update'|'document_submission'|'supplier_invoice'|'rate_reply'|'customer_query'|'complaint'|'payment'|'internal'|'marketing'|'other'|null), classification_confidence, organization_id NULL, contact_id NULL, shipment_id NULL, link_method ('reference_match'|'thread'|'ai'|'manual'|null), link_confidence, status ('new'|'processed'|'needs_review'|'ignored'|'failed'), processing_error NULL, raw_storage_key NULL, ai_call_ids uuid[]`. Unique `(tenant_id, connection_id, external_id)`.
+**messages** — every inbound/outbound email and WhatsApp message. `tenant_id, channel ('email'|'whatsapp'), direction ('inbound'|'outbound'), mailbox_id NULL, connection_id, external_id, thread_external_id NULL, thread_id (our thread grouping), from_address, from_name, to text[], cc text[], subject, body_text, body_html_sanitized NULL, language ('en'|'ar'|'mixed'|null), received_at / sent_at, classification ('quote_request'|'booking'|'shipment_update'|'document_submission'|'supplier_invoice'|'rate_reply'|'customer_query'|'complaint'|'payment'|'internal'|'marketing'|'other'|null), classification_confidence, organization_id NULL, contact_id NULL, shipment_id NULL, link_method ('reference_match'|'thread'|'ai'|'manual'|null), link_confidence, status ('new'|'processed'|'needs_review'|'ignored'|'failed'), processing_error NULL, raw_storage_key NULL, forwarded_by_address NULL, forwarded_by_name NULL (B102: the staff member who forwarded it; from_* is then the original sender), ai_call_ids uuid[]`. Unique `(tenant_id, connection_id, external_id)`.
 
 **files** — `tenant_id, storage_key, filename, mime_type, size_bytes, sha256, page_count NULL, source ('email_attachment'|'whatsapp'|'upload'|'generated'), message_id NULL, uploaded_by NULL, created_at`. Unique `(tenant_id, sha256)` is NOT enforced (same file may arrive twice); duplicates are detected by checks instead.
 
