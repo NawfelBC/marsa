@@ -205,6 +205,23 @@ describe('the quote timeline (02 §2.9)', () => {
     ]);
   });
 
+  it('details missing: the question to the customer waits for approval, then the customer', () => {
+    const ask = { ...draft, kind: 'send_email' };
+    const asking = quoteTimeline({ ...base, status: 'draft' }, [ask], tz);
+    expect(asking.map((i) => [i.title, i.state]).slice(0, 3)).toEqual([
+      ['Requested', 'done'],
+      ['Question for the customer, waiting for approval', 'now'],
+      ['Waiting for approval', 'todo'],
+    ]);
+    const sent = { ...ask, status: 'executed', decidedAt: new Date('2026-10-27T05:10:00Z') };
+    const waiting = quoteTimeline({ ...base, status: 'draft' }, [sent], tz);
+    expect(waiting.map((i) => [i.title, i.meta, i.state]).slice(0, 3)).toEqual([
+      ['Requested', '27 Oct, 09:06', 'done'],
+      ['Asked the customer for the missing details', '27 Oct, 09:10', 'done'],
+      ['Waiting for the customer’s details', null, 'now'],
+    ]);
+  });
+
   it('waiting for partner rates; a follow-up drafted; won; rejected; expired', () => {
     expect(quoteTimeline({ ...base, status: 'needs_rates' }, [], tz)[1]).toMatchObject({
       title: 'Waiting for partner rates',

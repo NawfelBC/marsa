@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  customerAskedFrom,
   amountText,
   cardState,
   laneText,
@@ -86,6 +87,21 @@ describe('card states', () => {
       { label: 'With a person', tone: 'warn', detail: 'Hazardous cargo' },
     ],
     ['a draft', { status: 'draft' }, { label: 'Draft ready', tone: 'muted', detail: null }],
+    [
+      'partners asked because the lane’s rates expire (the reason is not a hand-over)',
+      { status: 'needs_rates', handedToPersonReason: 'Rates for this lane expire Sat 31 Oct' },
+      { label: 'Waiting for partner rates', tone: 'muted', detail: null },
+    ],
+    [
+      'details missing, the question waiting for approval',
+      { status: 'draft', customerAsked: 'drafted' },
+      { label: 'Question for the customer', tone: 'accent', detail: 'Waiting for approval' },
+    ],
+    [
+      'details missing, the question sent',
+      { status: 'draft', customerAsked: 'sent' },
+      { label: 'Waiting for the customer’s details', tone: 'muted', detail: null },
+    ],
     ['being read', { status: 'extracting' }, { label: 'Being drafted', tone: 'muted', detail: null }],
     [
       'sent minutes ago',
@@ -378,4 +394,22 @@ describe('edge cases', () => {
       ),
     ).toBe('Air · Dubai International → Johannesburg');
   });
+});
+
+describe('customerAskedFrom (02 §3.6 step 3)', () => {
+  it.each([
+    [[], null],
+    [[{ kind: 'send_email', status: 'pending' }], 'drafted'],
+    [[{ kind: 'send_whatsapp', status: 'executed' }], 'sent'],
+    [[{ kind: 'send_email', status: 'copied' }], 'sent'],
+    [[{ kind: 'send_email', status: 'rejected' }], null],
+    [[{ kind: 'send_quote', status: 'pending' }], null],
+    [
+      [
+        { kind: 'send_email', status: 'executed' },
+        { kind: 'send_email', status: 'pending' },
+      ],
+      'drafted',
+    ],
+  ] as const)('%j → %s', (decisions, state) => expect(customerAskedFrom(decisions)).toBe(state));
 });

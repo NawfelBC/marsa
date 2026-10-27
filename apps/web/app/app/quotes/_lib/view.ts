@@ -9,6 +9,7 @@ import {
   weightText,
   type CardState,
   type PipelineColumn,
+  customerAskedFrom,
 } from '@marsa/core/pipeline';
 import { localDateString } from '@marsa/core/time';
 import type { pipelineRepo, salesRepo } from '@marsa/db';
@@ -142,6 +143,22 @@ export function quoteTimeline(q: TimelineQuote, decisions: Decision[], timeZone:
       meta: when(draft?.createdAt ?? null),
       done: true,
     });
+  } else if (q.status === 'draft' && customerAskedFrom(decisions) === 'drafted') {
+    steps.push({
+      id: 'asked',
+      title: 'Question for the customer, waiting for approval',
+      meta: null,
+      done: false,
+    });
+  } else if (q.status === 'draft' && customerAskedFrom(decisions) === 'sent') {
+    const ask = decisions.find((d) => d.kind === 'send_email' || d.kind === 'send_whatsapp');
+    steps.push({
+      id: 'asked',
+      title: 'Asked the customer for the missing details',
+      meta: when(ask?.decidedAt ?? null),
+      done: true,
+    });
+    steps.push({ id: 'drafted', title: 'Waiting for the customer’s details', meta: null, done: false });
   } else {
     const waiting = q.status === 'needs_rates' ? 'Waiting for partner rates' : 'Being drafted';
     steps.push({ id: 'drafted', title: waiting, meta: null, done: false });

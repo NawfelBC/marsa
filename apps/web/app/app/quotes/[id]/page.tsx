@@ -2,7 +2,7 @@ import { isRoleInPackage } from '@marsa/core/crew';
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
-import { cardState, laneText, weightText } from '@marsa/core/pipeline';
+import { cardState, laneText, weightText, customerAskedFrom } from '@marsa/core/pipeline';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { quotesRepo, rateRequestsRepo, tenantsRepo } from '@marsa/db';
 import {
@@ -85,6 +85,7 @@ export default async function QuotePage({
     {
       ...quote,
       followupDrafted: activity.decisions.some((d) => d.kind === 'send_followup' && d.status === 'pending'),
+      customerAsked: customerAskedFrom(activity.decisions),
       customerReply: null,
       partnerRates: rateRequest
         ? { replied: recipients.filter((r) => r.status === 'replied').length, asked: recipients.length }
@@ -102,6 +103,13 @@ export default async function QuotePage({
         : null
       : Number(quote.chargeableWeightKg),
   );
+  // Not priced yet (details missing): the weight as the customer wrote it, read by the AI and not checked,
+  // so it is shown as their words, never as a figure Marsa computed (01 principle: no AI number as a fact).
+  const evidence = quote.extractedEvidence as Record<string, { value?: unknown } | undefined>;
+  const writtenWeight =
+    weight === null && typeof evidence.grossWeight?.value === 'number'
+      ? `${evidence.grossWeight.value}${typeof evidence.grossWeightUnit?.value === 'string' ? ` ${evidence.grossWeightUnit.value}` : ''} as written`
+      : null;
   const lane = laneText({ ...quote, cargo }, tenant.country);
   const options = quote.options as Option[];
   const when = (d: Date | null) => (d ? `${shortDate(d, tz)}, ${clockTime(d, tz)}` : '—');
@@ -335,7 +343,7 @@ export default async function QuotePage({
             label="Valid until"
             value={quote.validUntil ? shortDate(new Date(`${quote.validUntil}T12:00:00Z`), tz) : '—'}
           />
-          <Field label="Weight" value={weight ?? '—'} />
+          <Field label="Weight" value={weight ?? writtenWeight ?? '—'} />
           <Field label="Commodity" value={typeof cargo.commodity === 'string' ? cargo.commodity : '—'} />
           <Field
             label="Shipment"

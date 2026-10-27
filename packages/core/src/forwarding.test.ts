@@ -455,3 +455,58 @@ describe('the real Spacemail header (delivery to demo@usemarsa.com, 2026-10-27)'
     expect(r).toEqual({ kind: 'tenant', tenantId: A, alias: 'demo@usemarsa.com', header: 'x-original-to' });
   });
 });
+
+describe('French forwards (B102, a real Gmail in French on 2026-10-27)', () => {
+  it('Gmail in French mixes "De :" with English labels and a French date', () => {
+    const r = unwrapInlineForward(
+      [
+        '---------- Forwarded message ---------',
+        'De : Nawfel <nbacha59@gmail.com>',
+        'Date: mar. 27 oct. 2026 à 19:52',
+        'Subject: quote request',
+        'To: Nawfel <nbacha59@gmail.com>',
+        '',
+        '',
+        'Please quote air freight Dubai to Frankfurt: 3 pallets, 120×80×110 cm each, 480 kg total, general cargo, ready 3 Nov.',
+      ].join('\n'),
+    )!;
+    expect(r.from).toEqual({ address: 'nbacha59@gmail.com', name: 'Nawfel' });
+    expect(r.subject).toBe('quote request');
+    expect(r.body).toMatch(/^Please quote air freight/);
+    expect(parseForwardDate(r.dateText, new Date('2026-10-28T00:00:00Z'))?.toISOString()).toBe(
+      '2026-10-27T15:52:00.000Z',
+    );
+  });
+
+  it('Outlook in French: De / Envoyé / À / Objet', () => {
+    const r = unwrapInlineForward(
+      [
+        'Merci de chiffrer.',
+        '',
+        '________________________________',
+        'De : Hassan Al Majid <hassan@almajidtrading.ae>',
+        'Envoyé : lundi 26 octobre 2026 09:41',
+        'À : quotes@khaleejcargo.ae',
+        'Objet : Demande de prix DXB-FRA',
+        '',
+        'Bonjour, merci de coter 480 kg.',
+      ].join('\n'),
+    )!;
+    expect(r.from.address).toBe('hassan@almajidtrading.ae');
+    expect(r.subject).toBe('Demande de prix DXB-FRA');
+    expect(r.body).toBe('Bonjour, merci de coter 480 kg.');
+    expect(parseForwardDate(r.dateText, new Date('2026-10-28T00:00:00Z'))?.toISOString()).toBe(
+      '2026-10-26T05:41:00.000Z',
+    );
+  });
+
+  it('Apple Mail in French', () => {
+    const r = unwrapInlineForward(
+      ['Début du message réexpédié :', '', 'De: Ops <ops@zenith.test>', 'Objet: Booking', '', 'Corps'].join(
+        '\n',
+      ),
+    )!;
+    expect(r.from.address).toBe('ops@zenith.test');
+    expect(r.subject).toBe('Booking');
+  });
+});
