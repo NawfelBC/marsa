@@ -41,6 +41,11 @@ export interface InvoiceInput {
   vatMinor: number | null;
   totalMinor: number | null;
   fileSha256: string | null;
+  /**
+   * The currency as printed, when it could not be read as a code (B111): "Dollars", or nothing at all.
+   * `currency` then holds the base currency only so amounts can be stored; the invoice goes to a person.
+   */
+  currencyUnread?: { printed: string | null } | null;
   /** The shipment it was matched to, for the same-shipment duplicate warning (B109). */
   shipmentId?: string | null;
 }
@@ -520,6 +525,19 @@ export function checkCurrency(
   expectedCurrency: string | null,
   fx?: Tolerances['fx'],
 ): InvoiceCheck | null {
+  // A currency that could not be read is never assumed (B111): a person reads it.
+  if (inv.currencyUnread) {
+    const printed = inv.currencyUnread.printed?.trim();
+    return {
+      kind: 'invoice_currency',
+      result: 'fail',
+      severity: 'warn',
+      message: printed
+        ? `Currency "${printed}" not recognised: check it on the invoice`
+        : 'No currency on the invoice: check it',
+      details: { currencyUnread: printed ?? null },
+    };
+  }
   // Without a rate, money at stake and approval limits cannot be worked out in the base currency.
   if (fx && !hasRate(inv.currency, fx)) {
     return {

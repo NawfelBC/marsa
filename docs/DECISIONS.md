@@ -908,3 +908,17 @@ Format: date · decision · reason · how to reverse.
   - **Not grouped numbers.** Numbers that are not grouped ("27.10.2026") are read part by part, as before.
   - **Pounds.** `valueInQuote(…, { kilograms: true })` and `checkField(…, { kilograms: true })` accept, for a weight quoted in lb/lbs/pounds, only the converted weight (to the kilogram). "2,205 LBS" is not evidence for 2,205 kg. Document extractions, where every `…Kg` field lives, already applied this rule through `numberInQuote` in `document-checks.ts`. No quote or rate-reply field is in kilograms (the request keeps the weight as written, with its unit), so no caller passes the flag yet.
   - To reverse: restore the one-line regex in `numbersIn`.
+
+- **B111 (2026-10-27, invoice currencies as printed).** The Accounts Payable Officer used to take the first three letters of the currency the AI read. So "US$" crashed the job with an invalid currency code and it retried for ever, "Dhs" became "DHS", and a missing currency silently became AED. Now `normalizeCurrency` (`core/format/currency.ts`, table-tested) maps the forms printed in the Gulf to ISO codes:
+  - Dhs, DH, Dirhams, د.إ and درهم → AED
+  - $, US$ → USD
+  - € → EUR
+  - £ → GBP
+  - SR, ر.س → SAR
+  - ₹, Rs → INR
+  - QR → QAR
+  - RO → OMR
+  - KD → KWD
+  - BD → BHD
+
+  Any other three-letter code is kept as it is; the FX check flags one with no exchange rate. A currency that is missing or not recognised ("Dollars") is never assumed. The invoice is stored in the base currency only so that its amounts have a unit, and the currency check fails ("Currency "Dollars" not recognised: check it on the invoice"), so a person reads it. To reverse: restore the `slice(0, 3)` line in `process-invoice.ts`.

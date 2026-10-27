@@ -695,3 +695,16 @@ describe('cost already billed on the shipment (B109)', () => {
     expect(checkDuplicate({ ...inv, totalMinor: 999_900 }, [earlier], t).result).toBe('pass');
   });
 });
+
+describe('a currency that could not be read (B111)', () => {
+  it.each<[string | null, string]>([
+    ['Dollars', 'Currency "Dollars" not recognised: check it on the invoice'],
+    [null, 'No currency on the invoice: check it'],
+  ])('%s flags the invoice, never defaults to AED', (printed, message) => {
+    const inv = invoice({ currencyUnread: { printed } });
+    expect(checkCurrency(inv, null, t.fx)).toMatchObject({ result: 'fail', message });
+    expect(invoiceStatus(inv, checkInvoice({ invoice: inv, earlier: [], expected: null, rules: DEFAULT_RULES }))).toBe(
+      'flagged',
+    );
+  });
+});
