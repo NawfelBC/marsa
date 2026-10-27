@@ -47,6 +47,7 @@ export async function listTenantUsersForOps(op: OperatorDb, tenantId: string) {
       department: users.department,
       isActive: users.isActive,
       lastLoginAt: users.lastLoginAt,
+      hasPassword: sql<boolean>`${users.passwordHash} is not null`,
     })
     .from(users)
     .where(eq(users.tenantId, tenantId))

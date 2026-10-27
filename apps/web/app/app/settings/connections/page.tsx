@@ -2,7 +2,7 @@ import { agoLabel } from '@marsa/core/metrics';
 import { canManageTeam } from '@marsa/core/roles';
 import { mailSyncRepo, tenantsRepo } from '@marsa/db';
 import { Button, Card, CardHeader, Chip, DataTable, IconTile, ListRow, PageHead, Stack } from '@marsa/ui';
-import { BookOpen, Mail, MessageCircle, Truck } from 'lucide-react';
+import { BookOpen, Forward, Mail, MessageCircle, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { businessNow, env } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
@@ -100,6 +100,8 @@ export default async function ConnectionsPage({
   const whatsapp = all.find((c) => c.kind === 'whatsapp') ?? all.find((c) => c.kind === 'whatsapp_simulator');
   const zoho = all.find((c) => c.kind === 'zoho_books');
   const tms = all.find((c) => c.kind === 'tms_mock' || c.kind === 'tms_export');
+  const forwarding = all.find((c) => c.kind === 'forwarding' && c.status === 'connected');
+  const forwardingAddress = typeof forwarding?.config.address === 'string' ? forwarding.config.address : null;
   const mailboxes = microsoft?.mailboxes ?? [];
   const localParts = mailboxes
     .filter((m) => m.isActive)
@@ -120,6 +122,18 @@ export default async function ConnectionsPage({
         desc={localParts.length ? `${naturalList(localParts)} mailboxes` : 'No mailbox yet'}
         actions={statusChip(microsoft?.status)}
       />
+      {forwardingAddress ? (
+        <ListRow
+          tile={
+            <IconTile>
+              <Forward size={17} strokeWidth={1.8} aria-hidden="true" />
+            </IconTile>
+          }
+          title="Email forwarding"
+          desc={<a href="/app/settings/email">{forwardingAddress}</a>}
+          actions={statusChip(forwarding?.status)}
+        />
+      ) : null}
       <ListRow
         tile={
           <IconTile>
@@ -199,7 +213,8 @@ export default async function ConnectionsPage({
                     : 'The Operations Coordinator reads these every 2 minutes, and at once when Microsoft notifies it.'
                 }
                 action={
-                  owner && !isDemo ? (
+                  // A forwarding pilot on a server without Microsoft 365 has nothing to press here.
+                  owner && !isDemo && (msConfigured || !forwardingAddress) ? (
                     <Button
                       href={msConfigured ? '/api/connect/microsoft/start' : undefined}
                       variant={microsoft ? 'secondary' : 'primary'}
@@ -264,9 +279,16 @@ export default async function ConnectionsPage({
                 />
               ) : (
                 <p className="m-desc">
-                  {microsoft
-                    ? 'Add the shared mailboxes the crew should read, like quotes@ and accounts@.'
-                    : 'Connect Microsoft 365 to let the Operations Coordinator sort your email.'}
+                  {microsoft ? (
+                    'Add the shared mailboxes the crew should read, like quotes@ and accounts@.'
+                  ) : forwardingAddress ? (
+                    <>
+                      Your email reaches the crew when your team forwards it to {forwardingAddress}. Who may
+                      forward is in <a href="/app/settings/email">Settings › Email</a>.
+                    </>
+                  ) : (
+                    'Connect Microsoft 365 to let the Operations Coordinator sort your email.'
+                  )}
                 </p>
               )}
               {owner && microsoft?.kind === 'outlook' ? <AddMailboxForm /> : null}

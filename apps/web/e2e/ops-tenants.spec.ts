@@ -31,7 +31,25 @@ test.describe('Operator: a new client', () => {
     await expect(page).toHaveURL(/\/ops\/tenants\/[0-9a-f-]{36}$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Gulf Forwarding ${suffix}`);
     // The owner's invitation arrived.
-    expect(await linkFromEmail(ownerEmail, /invited you to Marsa/, '/invite/')).toMatch(/^\/invite\//);
+    const emailed = await linkFromEmail(ownerEmail, /invited you to Marsa/, '/invite/');
+    expect(emailed).toMatch(/^\/invite\//);
+
+    // When email cannot reach the owner, the operator hands over a fresh link; the emailed one stops working.
+    const users = main(page).getByRole('table', { name: /^Users of / });
+    const ownerRow = users.getByRole('row', { name: new RegExp(ownerEmail) });
+    await expect(ownerRow).toContainText('Invited');
+    await ownerRow.getByRole('button', { name: 'Get invite link' }).click();
+    const link = await main(page).getByTestId('invite-link').textContent();
+    expect(link).toMatch(/\/invite\/[A-Za-z0-9_-]+$/);
+    const fresh = new URL(link!).pathname;
+    expect(fresh).not.toBe(emailed);
+    const owner = await page.context().browser()!.newPage();
+    await owner.goto(emailed);
+    await expect(owner.getByText('This invite no longer works')).toBeVisible();
+    await owner.goto(fresh);
+    await expect(owner.getByLabel(/password/i).first()).toBeVisible();
+    await expect(owner.getByText('This invite no longer works')).toHaveCount(0);
+    await owner.close();
 
     const crew = main(page).getByRole('region', { name: 'Package and crew' });
     const modeOfCoordinator = crew.getByLabel('Mode of Operations Coordinator');

@@ -2,6 +2,7 @@
 
 import { Button, ConfirmButton } from '@marsa/ui';
 import { useActionState, type ReactNode } from 'react';
+import { CopyButton } from '../_components/copy-button';
 import type { OpsFormState } from './actions';
 
 type Action = (prev: OpsFormState, formData: FormData) => Promise<OpsFormState>;
@@ -52,6 +53,14 @@ export function OpsForm({
           </span>
         ) : null}
       </div>
+      {state.link ? (
+        <div className="m-cluster" style={{ gap: 8 }}>
+          <code className="m-mono" style={{ wordBreak: 'break-all', fontSize: 12 }} data-testid="invite-link">
+            {state.link}
+          </code>
+          <CopyButton text={state.link} label="Copy the link" />
+        </div>
+      ) : null}
     </form>
   );
 }

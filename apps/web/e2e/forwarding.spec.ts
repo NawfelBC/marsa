@@ -28,23 +28,29 @@ async function pilot(withMessage = false) {
         kind: 'forwarding',
         status: 'connected',
         displayName: 'Email forwarding',
-        config: { address: alias, allowedSenderDomains: ['pilotfreight.ae'], allowedSenderAddresses: ['owner@gmail.com'] },
+        config: {
+          address: alias,
+          allowedSenderDomains: ['pilotfreight.ae'],
+          allowedSenderAddresses: ['owner@gmail.com'],
+        },
       })
       .returning({ id: schema.connections.id });
     if (withMessage)
-      await rawDb(db).insert(schema.messages).values({
-        tenantId: t.id,
-        connectionId: conn!.id,
-        channel: 'email',
-        direction: 'inbound',
-        externalId: `fwd:${randomUUID()}`,
-        fromAddress: 'hassan@almajid.test',
-        fromName: 'Hassan Al Majid',
-        subject: 'RFQ 480 kg DXB-FRA',
-        forwardedByAddress: 'imran@pilotfreight.ae',
-        forwardedByName: 'Imran Qureshi',
-        receivedAt: new Date(),
-      });
+      await rawDb(db)
+        .insert(schema.messages)
+        .values({
+          tenantId: t.id,
+          connectionId: conn!.id,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `fwd:${randomUUID()}`,
+          fromAddress: 'hassan@almajid.test',
+          fromName: 'Hassan Al Majid',
+          subject: 'RFQ 480 kg DXB-FRA',
+          forwardedByAddress: 'imran@pilotfreight.ae',
+          forwardedByName: 'Imran Qureshi',
+          receivedAt: new Date(),
+        });
     return { db, tenantId: t.id, email, alias };
   } catch (e) {
     await db.close();
@@ -72,7 +78,9 @@ test('Settings › Email shows the forwarding address, who may forward, the last
     await expect(senders).toContainText('Anyone @pilotfreight.ae');
     await expect(senders).toContainText('owner@gmail.com');
     // Read-only for the client: no field to change them here.
-    await expect(main(page).getByRole('region', { name: 'Who may forward' }).getByRole('textbox')).toHaveCount(0);
+    await expect(
+      main(page).getByRole('region', { name: 'Who may forward' }).getByRole('textbox'),
+    ).toHaveCount(0);
     const last = main(page).getByRole('region', { name: 'Last email received' });
     await expect(last).toContainText('RFQ 480 kg DXB-FRA');
     await expect(last).toContainText('Forwarded by Imran Qureshi · sender not verified');
@@ -81,6 +89,29 @@ test('Settings › Email shows the forwarding address, who may forward, the last
     expect(
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
     ).toEqual([]);
+  } finally {
+    await p.db.close();
+  }
+});
+
+test('a forwarding client sees its mail as connected on Connections and on the setup checklist', async ({
+  page,
+}) => {
+  const p = await pilot();
+  try {
+    await signedIn(page, p.email, '/app/settings/connections', password);
+    const cards = main(page).getByRole('region', { name: 'Connections' });
+    await expect(cards).toContainText('Email forwarding');
+    await expect(cards.getByRole('link', { name: p.alias })).toHaveAttribute('href', '/app/settings/email');
+    const mailboxes = main(page).getByRole('region', { name: 'Mailboxes' });
+    await expect(mailboxes).toContainText(`when your team forwards it to ${p.alias}`);
+    // E2E has no Microsoft app: no disabled "Connect Microsoft 365" in its place.
+    await expect(mailboxes.getByRole('button', { name: /Microsoft 365/ })).toHaveCount(0);
+    await noSideScroll(page);
+
+    await page.goto('/app/settings/setup');
+    const checklist = main(page).getByRole('region', { name: 'Onboarding checklist' });
+    await expect(checklist).toContainText('1 mail connection connected');
   } finally {
     await p.db.close();
   }
@@ -138,17 +169,18 @@ test('an approved email is ready to send from your mailbox: copy, open in the em
     await noSideScroll(page);
 
     await main(page).getByRole('button', { name: 'Mark as sent' }).click();
-    await expect(main(page).getByText(/Sent from your mailbox/).first()).toBeVisible();
+    await expect(
+      main(page)
+        .getByText(/Sent from your mailbox/)
+        .first(),
+    ).toBeVisible();
     // Nothing left through Marsa.
     const sent = await rawDb(p.db)
       .select()
       .from(schema.outboundMessages)
       .where(eq(schema.outboundMessages.approvalId, id));
     expect(sent).toEqual([]);
-    const [audit] = await rawDb(p.db)
-      .select()
-      .from(schema.auditLog)
-      .where(eq(schema.auditLog.subjectId, id));
+    const [audit] = await rawDb(p.db).select().from(schema.auditLog).where(eq(schema.auditLog.subjectId, id));
     expect(audit).toBeTruthy();
   } finally {
     await p.db.close();
