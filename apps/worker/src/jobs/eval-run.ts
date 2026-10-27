@@ -17,11 +17,15 @@ const Payload = z.object({
   suite: z.string().min(1).max(80),
   provider: z.enum(['fake', 'gemini']).default('fake'),
   limit: z.number().int().min(1).max(500).optional(),
+  // Set by the queue from the sender's context, never by the payload: a company's golden test (D9).
+  tenantId: z.uuid().nullish(),
 });
 
 export function evalRunJob(deps: { db: Db; env: Env; clock: Clock; log: Logger }) {
   return async (job: Job<unknown>): Promise<void> => {
     const data = Payload.parse(job.data ?? {});
+    if (data.tenantId && data.provider !== 'gemini')
+      throw new Error("A company's golden test runs on the live model, not on recordings.");
     if (data.provider === 'gemini' && !deps.env.GEMINI_API_KEY)
       throw new Error('A live run needs GEMINI_API_KEY on the worker; run it on recordings instead.');
     const recordings = findRecordingsDir();
@@ -46,6 +50,7 @@ export function evalRunJob(deps: { db: Db; env: Env; clock: Clock; log: Logger }
         root,
         suite,
         providerLabel,
+        tenantId: data.tenantId ?? null,
         ...(data.limit ? { limit: data.limit } : {}),
       });
       deps.log.info({

@@ -252,11 +252,21 @@ const CASES: Record<string, Record<string, Case>> = {
         .values({
           tenantId: a.id,
           suite: 'brief.write',
-          provider: 'fake',
+          provider: 'gemini',
+          finishedAt: new Date(),
+          summary: { thresholdsPassed: true },
+        });
+      await unwrap(db)
+        .insert(evalRuns)
+        .values({
+          tenantId: b.id,
+          suite: 'brief.write',
+          provider: 'fake (recordings)',
           finishedAt: new Date(),
           summary: { thresholdsPassed: true },
         });
       const args = { suites: ['brief.write'], since: new Date(Date.now() - 60_000) };
+      // B's only passing run replayed recordings: it does not count.
       expect(await repos.tenantsRepo.goldenTestPassed(b.scope, args)).toBe(false);
       expect(await repos.tenantsRepo.goldenTestPassed(a.scope, args)).toBe(true);
     },

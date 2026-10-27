@@ -27,6 +27,7 @@ import {
   disconnectAction,
   inviteLinkAction,
   inviteTenantUserAction,
+  runGoldenTestAction,
   saveConnectionAction,
   saveForwardingAction,
   saveOperatorSettingsAction,
@@ -84,6 +85,19 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               />
             </Label>
           </OpsForm>
+          {tenant.isDemo ? null : (
+            <OpsForm
+              action={runGoldenTestAction}
+              hidden={hidden}
+              submit="Run the golden test (live)"
+              inline
+              confirm={{
+                title: 'Run the golden test on the live model?',
+                description:
+                  'Every golden suite of the hired crew runs on Gemini under this company. It costs a few dollars and takes some minutes.',
+              }}
+            />
+          )}
           <DataTable
             caption="Crew modes"
             rows={crew.filter((c) => isRoleInPackage(c.roleKey, tenant.package))}
