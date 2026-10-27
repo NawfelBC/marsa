@@ -4,9 +4,18 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb } from '../test/factories';
 import { writeAudit } from './audit';
 import { hashPassword, newToken, verifyPassword } from './passwords';
-import { authRepo, auditRepo, organizationsRepo, shipmentsRepo, tenantsRepo, usersRepo } from './repos';
-import { asSystem, forTenant, unwrap } from './scope';
-import { approvals, auditLog, documentRequirements, tenants, users } from './schema';
+import {
+  authRepo,
+  auditRepo,
+  customersRepo,
+  opsRepo,
+  organizationsRepo,
+  shipmentsRepo,
+  tenantsRepo,
+  usersRepo,
+} from './repos';
+import { asOperator, asSystem, forTenant, unwrap } from './scope';
+import { approvals, auditLog, documentRequirements, quotes, tenants, users } from './schema';
 import { deleteTenantData } from './seed';
 import { nextSequenceValue } from './sequences';
 
@@ -436,6 +445,49 @@ describe('shipments', () => {
     expect(rows.find((r) => r.docType === 'commercial_invoice')?.dueAt).toEqual(
       new Date('2026-11-17T06:00:00Z'),
     );
+  });
+});
+
+describe('list figures counted per row', () => {
+  // A select-list subquery once compared the inner table with itself: every customer showed 0.
+  it("customers: active shipments, open quotes and the last shipment are each customer's own", async () => {
+    const t = await createTestTenant(db);
+    const customer = (name: string) =>
+      organizationsRepo.createOrganization(t.scope, { name, kind: 'customer' });
+    const busy = await customer('Busy Trading');
+    const quiet = await customer('Quiet Trading');
+    const ship = (ref: string, stage: 'booked' | 'closed') =>
+      shipmentsRepo.createShipment(t.scope, {
+        ref,
+        mode: 'air',
+        direction: 'import',
+        stage,
+        customerId: busy.id,
+      });
+    await ship('lf-1', 'booked');
+    await ship('lf-2', 'booked');
+    await ship('lf-3', 'closed');
+    const quote = (n: number, status: 'sent' | 'draft' | 'won') =>
+      unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: t.id, number: `Q-${n}`, status, customerId: busy.id });
+    await quote(1, 'sent');
+    await quote(2, 'draft');
+    await quote(3, 'won');
+    const rows = await customersRepo.listCustomers(t.scope, '2026-10-27');
+    const of = (id: string) => rows.find((r) => r.id === id)!;
+    expect(of(busy.id)).toMatchObject({ activeShipments: 2, openQuotes: 2 });
+    expect(of(busy.id).lastShipmentAt).not.toBeNull();
+    expect(of(quiet.id)).toMatchObject({ activeShipments: 0, openQuotes: 0, lastShipmentAt: null });
+  });
+
+  it("ops tenant list: each tenant's user count", async () => {
+    const t = await createTestTenant(db);
+    await createTestUser(db, t.id, { role: 'manager' });
+    const operator = await createTestUser(db, null, { role: 'operator' });
+    const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+    const row = (await opsRepo.listTenantsForOps(op)).find((r) => r.id === t.id);
+    expect(row?.userCount).toBe(2);
   });
 });
 
