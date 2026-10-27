@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addressesIn,
   authVerdict,
+  forwardedSenderNote,
   SPACEMAIL_AUTHSERV_ID,
   trustedAuthHeaders,
   parseAuthenticationResults,
@@ -508,5 +509,17 @@ describe('French forwards (B102, a real Gmail in French on 2026-10-27)', () => {
     )!;
     expect(r.from.address).toBe('ops@zenith.test');
     expect(r.subject).toBe('Booking');
+  });
+});
+
+describe('forwardedSenderNote (B102)', () => {
+  it('names who forwarded it and says the sender inside is not verified', () => {
+    expect(forwardedSenderNote({ forwardedByName: 'Imran Qureshi', forwardedByAddress: 'imran@k.ae' })).toBe(
+      'Forwarded by Imran Qureshi · sender not verified',
+    );
+    expect(forwardedSenderNote({ forwardedByName: null, forwardedByAddress: 'imran@k.ae' })).toBe(
+      'Forwarded by imran@k.ae · sender not verified',
+    );
+    expect(forwardedSenderNote({})).toBeNull();
   });
 });

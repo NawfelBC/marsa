@@ -390,3 +390,16 @@ export function parseForwardDate(text: string | null, notAfter: Date): Date | nu
   if (d.getTime() > notAfter.getTime() || d.getUTCFullYear() < 2000) return null;
   return d;
 }
+
+/**
+ * The warning shown wherever an email's sender is displayed when that sender was read from inside a
+ * forward (B102): the forward's header block is plain text the staff member's email app wrote, so it
+ * can be edited. The staff member is verified; the original sender is not.
+ */
+export function forwardedSenderNote(m: {
+  forwardedByName?: string | null;
+  forwardedByAddress?: string | null;
+}): string | null {
+  const by = m.forwardedByName ?? m.forwardedByAddress;
+  return by ? `Forwarded by ${by} · sender not verified` : null;
+}
