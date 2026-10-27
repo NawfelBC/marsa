@@ -31,7 +31,13 @@ export async function readTenderWorkbook(
     });
   // Refused before exceljs unpacks it all in memory (B122).
   const guard = checkOfficeZip(bytes);
-  if (!guard.ok) return err({ message: guard.error.reason === 'too_large' ? guard.error.message : 'The spreadsheet is damaged or not an .xlsx file' });
+  if (!guard.ok)
+    return err({
+      message:
+        guard.error.reason === 'too_large'
+          ? guard.error.message
+          : 'The spreadsheet is damaged or not an .xlsx file',
+    });
   const book = new ExcelJS.Workbook();
   try {
     await book.xlsx.load(bytes as unknown as ArrayBuffer);

@@ -517,7 +517,9 @@ describe('login attempts', () => {
     expect(await authRepo.countFailedLogins(system, email, since, { ip: '10.0.0.3' })).toBe(0);
     expect(await authRepo.countFailedLogins(system, email, since, { ip: null })).toBe(1);
     expect(await authRepo.oldestFailedLoginSince(system, email, since, { ip: '10.0.0.3' })).toBeNull();
-    expect(await authRepo.oldestFailedLoginSince(system, email, since, { ip: '10.0.0.2' })).toBeInstanceOf(Date);
+    expect(await authRepo.oldestFailedLoginSince(system, email, since, { ip: '10.0.0.2' })).toBeInstanceOf(
+      Date,
+    );
   });
 
   it('serialises attempts for one email, so parallel attempts each see the ones before them', async () => {

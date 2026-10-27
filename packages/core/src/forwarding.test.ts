@@ -124,15 +124,30 @@ describe('Authentication-Results (B102)', () => {
       'pass',
     ],
     // B120: nothing passed, so it is refused (these were accepted when only explicit failures counted).
-    ['SPF fails and there is no DKIM at all', 'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae', 'khaleejcargo.ae', 'fail'],
-    ['spf=fail; dkim=none', 'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae; dkim=none', 'khaleejcargo.ae', 'fail'],
+    [
+      'SPF fails and there is no DKIM at all',
+      'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'spf=fail; dkim=none',
+      'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae; dkim=none',
+      'khaleejcargo.ae',
+      'fail',
+    ],
     [
       'softfail and none are not a pass',
       'mx; dkim=none; spf=softfail smtp.mailfrom=x@khaleejcargo.ae; dmarc=none header.from=khaleejcargo.ae',
       'khaleejcargo.ae',
       'fail',
     ],
-    ['temperror is not a pass', 'mx; spf=temperror smtp.mailfrom=x@khaleejcargo.ae', 'khaleejcargo.ae', 'fail'],
+    [
+      'temperror is not a pass',
+      'mx; spf=temperror smtp.mailfrom=x@khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
     [
       'a failure about another domain does not count, aligned DKIM passes',
       'mx; dmarc=fail header.from=other.com; dkim=pass header.d=khaleejcargo.ae',
@@ -163,7 +178,19 @@ describe('Authentication-Results (B102)', () => {
       'khaleej.co.ae',
       'fail',
     ],
-    ['SPF checked only the HELO name', 'mx; spf=pass smtp.helo=mail.khaleejcargo.ae', 'khaleejcargo.ae', 'fail'],
+    [
+      'sibling subdomains are not aligned (strict without the public suffix list)',
+      'mx; dkim=pass header.d=bounce.khaleej.ae',
+      'sales.khaleej.ae',
+      'fail',
+    ],
+    ['a signature for a bare suffix never aligns', 'mx; dkim=pass header.d=ae', 'khaleej.ae', 'fail'],
+    [
+      'SPF checked only the HELO name',
+      'mx; spf=pass smtp.helo=mail.khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
     ['a DMARC pass that names no domain', 'mx; dmarc=pass', 'khaleejcargo.ae', 'fail'],
     [
       'DMARC fails even though DKIM passes aligned',
@@ -405,7 +432,10 @@ describe('unwrapping inline forwards (B102)', () => {
       { method: 'dkim', result: 'fail', domain: 'x.test' },
     ]);
     expect(authVerdict('mx; dmarc=fail', 'x.test').kind).toBe('fail');
-    expect(authVerdict('mx; dmarc=fail', 'x.test')).toEqual({ kind: 'fail', reason: 'DMARC failed for x.test' });
+    expect(authVerdict('mx; dmarc=fail', 'x.test')).toEqual({
+      kind: 'fail',
+      reason: 'DMARC failed for x.test',
+    });
     expect(authVerdict('mx; dmarc=pass header.from=x.test', null)).toEqual({
       kind: 'fail',
       reason: 'The sender has no domain to authenticate',

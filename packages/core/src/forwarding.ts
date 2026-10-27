@@ -1,4 +1,3 @@
-import { getDomain } from 'tldts';
 import { emailDomain } from './inbound';
 
 // Email forwarding intake for pilots (B102): a client's staff forward emails to their alias on Marsa's
@@ -110,7 +109,12 @@ export function parseAuthenticationResults(value: string): AuthResult[] {
             : undefined;
     const domain = raw ? (raw.includes('@') ? emailDomain(raw) : normalizeDomain(raw)) : null;
     const fromHelo = method === 'spf' && !props['smtp.mailfrom'] && Boolean(props['smtp.helo']);
-    out.push({ method, result: m[2]!.toLowerCase(), domain, ...(fromHelo ? { fromHelo: true as const } : {}) });
+    out.push({
+      method,
+      result: m[2]!.toLowerCase(),
+      domain,
+      ...(fromHelo ? { fromHelo: true as const } : {}),
+    });
   }
   return out;
 }
@@ -159,17 +163,18 @@ export type AuthVerdict =
   | { kind: 'fail'; reason: string };
 
 /**
- * The organisational domain (RFC 7489 §3.2) from the public suffix list: "mail.khaleej.co.ae" →
- * "khaleej.co.ae". A name the list does not know is kept as it is.
+ * Alignment of an authenticated domain with the From domain (B120): the same name, or one inside the
+ * other ("mail.khaleej.ae" signs for "khaleej.ae", and the other way round). This is DMARC's relaxed
+ * alignment without the public suffix list (core stays dependency-free): only a domain's own DNS can
+ * pass DKIM or SPF for it, and nobody can sign as a public suffix ("co.ae"), so a parent is safe.
+ * Two siblings ("sales.khaleej.ae" and "bounce.khaleej.ae") are not aligned: strict, never loose.
  */
-export function organisationalDomain(domain: string): string {
-  const d = normalizeDomain(domain);
-  return getDomain(d, { allowPrivateDomains: false }) ?? d;
-}
-
-/** DMARC's relaxed alignment: both names share one organisational domain. */
 export function domainsAligned(a: string | null, b: string | null): boolean {
-  return a !== null && b !== null && organisationalDomain(a) === organisationalDomain(b);
+  if (a === null || b === null) return false;
+  const x = normalizeDomain(a).replace(/\.$/, '');
+  const y = normalizeDomain(b).replace(/\.$/, '');
+  if (!x.includes('.') || !y.includes('.')) return false;
+  return x === y || x.endsWith(`.${y}`) || y.endsWith(`.${x}`);
 }
 
 /**
@@ -200,7 +205,11 @@ export function authVerdict(
     return { kind: 'pass', by: 'dmarc' };
   const alignedPass = (method: 'dkim' | 'spf') =>
     results.some(
-      (r) => r.method === method && r.result === 'pass' && !r.fromHelo && domainsAligned(r.domain, forwarderDomain),
+      (r) =>
+        r.method === method &&
+        r.result === 'pass' &&
+        !r.fromHelo &&
+        domainsAligned(r.domain, forwarderDomain),
     );
   if (alignedPass('dkim')) return { kind: 'pass', by: 'dkim' };
   if (alignedPass('spf')) return { kind: 'pass', by: 'spf' };
