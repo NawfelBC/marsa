@@ -305,12 +305,43 @@ test.describe('Global search (M12)', () => {
     await box.fill('Al Majid');
     await expect(dialog.getByRole('group', { name: 'Companies' })).toContainText('Al Majid Trading');
     await box.fill('kcs 10342');
-    await expect(dialog.getByRole('option').first()).toContainText('KCS-10342');
+    const first = dialog.getByRole('option').first();
+    await expect(first).toContainText('KCS-10342');
+    // The best match is chosen as the list appears; the arrows move off it and back.
+    await expect(first).toHaveAttribute('aria-selected', 'true');
+    await expect(dialog.getByRole('option', { name: /See all results for/ })).toBeVisible();
     await axe(page);
     await box.press('ArrowDown');
-    await expect(dialog.getByRole('option').first()).toHaveAttribute('aria-selected', 'true');
+    await expect(first).toHaveAttribute('aria-selected', 'false');
+    await box.press('ArrowUp');
+    await expect(first).toHaveAttribute('aria-selected', 'true');
     await box.press('Enter');
     await page.waitForURL('**/app/shipments/KCS-10342');
+  });
+
+  test('the palette jumps to screens and remembers what was opened', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'the phone uses the search page');
+    await signedIn(page, DEMO.faisal, '/app');
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search' });
+    await expect(dialog.getByRole('group', { name: 'Go to' })).toContainText('Approvals');
+    const box = dialog.getByRole('combobox');
+    await box.fill('rate sheets');
+    await expect(dialog.getByRole('group', { name: 'Go to' }).getByRole('option')).toHaveText([
+      'Rate sheets',
+    ]);
+    await dialog.getByRole('option', { name: 'Rate sheets', exact: true }).click();
+    await page.waitForURL('**/app/settings/rate-sheets');
+
+    await page.keyboard.press('Control+k');
+    await dialog.getByRole('combobox').fill('KCS-10342');
+    await expect(dialog.getByRole('group', { name: 'Shipments' })).toContainText('KCS-10342');
+    await dialog.getByRole('combobox').press('Enter');
+    await page.waitForURL('**/app/shipments/KCS-10342');
+    await page.keyboard.press('Control+k');
+    await expect(dialog.getByRole('group', { name: 'Recently opened' })).toContainText('KCS-10342');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
   });
 
   test('the search page groups results and works from the phone', async ({ page }) => {
@@ -564,7 +595,10 @@ test.describe('Landing page (M12)', () => {
   }, info) => {
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Send quotes in minutes. Catch costly mistakes before they happen.' }),
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Send quotes in minutes. Catch costly mistakes before they happen.',
+      }),
     ).toBeVisible();
     for (const id of ['crew', 'how', 'packages', 'trust', 'visit'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
