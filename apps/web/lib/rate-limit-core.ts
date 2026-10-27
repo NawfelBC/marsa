@@ -27,6 +27,12 @@ export class RateLimiter {
       : { ok: false, retryAfterMs: hit.resetAt - nowMs };
   }
 
+  /** Whether the key already used its whole allowance this window, without counting a request. */
+  spent(key: string, limit: Limit, nowMs: number): boolean {
+    const hit = this.hits.get(key);
+    return hit !== undefined && hit.resetAt > nowMs && hit.count >= limit.max;
+  }
+
   private prune(nowMs: number) {
     for (const [key, hit] of this.hits) if (hit.resetAt <= nowMs) this.hits.delete(key);
     // Still full of live windows: drop the oldest half rather than grow without bound.
@@ -46,4 +52,9 @@ export const LIMITS = {
   demoLogin: { max: 10, windowMs: 60 * 60_000 },
   /** Opening the login page with a `?demo=` key checks it: no guessing the key through the page. */
   demoLink: { max: 30, windowMs: 60 * 60_000 },
+  /**
+   * Failed sign-ins from one IP across every email (B123): password spraying, or locking many users
+   * out. Only failures count, so an office behind one address signing in each morning is never slowed.
+   */
+  loginFailures: { max: 30, windowMs: 15 * 60_000 },
 } satisfies Record<string, Limit>;

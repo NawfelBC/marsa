@@ -14,6 +14,7 @@ import MicrosoftEntraID from 'next-auth/providers/microsoft-entra-id';
 import { z } from 'zod';
 import { authConfig } from './auth.config';
 import { lockState, LOCK_WINDOW_MS } from './lib/auth-policy';
+import { allow, spent } from './lib/rate-limit';
 import { requestIp } from './lib/request-context';
 import { clock, db, env, logger } from './lib/server';
 import { currentTraceId, hashIdentifier } from '@marsa/observability';
@@ -108,16 +109,26 @@ function providers(): NextAuthConfig['providers'] {
         const system = asSystem(db(), currentTraceId());
         const now = clock.now();
         const windowStart = new Date(now.getTime() - LOCK_WINDOW_MS);
+        // The lock counts failures per email *and IP* (B123): checked before the password, so a stranger
+        // could otherwise keep anyone locked out just by knowing their email. Failures from one IP across
+        // all emails have their own limit (`loginFailures`). Both refusals read the same as any lock.
+        const ipLimited = ip !== null && spent('loginFailures', ip);
         // Count, verify and record under one per-email lock, so parallel attempts cannot all slip under
         // the limit. Audits are written after the lock is released.
         const outcome = await authRepo.withLoginLock(system, email, async (locked) => {
-          const failures = await authRepo.countFailedLogins(locked, email, windowStart);
-          const lock = lockState(failures, await authRepo.oldestFailedLoginSince(locked, email, windowStart));
+          const fromIp = { ip };
+          const isLocked =
+            ipLimited ||
+            lockState(
+              await authRepo.countFailedLogins(locked, email, windowStart, fromIp),
+              await authRepo.oldestFailedLoginSince(locked, email, windowStart, fromIp),
+            ).locked;
           const user = await authRepo.findUserByEmail(locked, email);
-          if (lock.locked) return { user, failure: 'locked' as const };
+          if (isLocked) return { user, failure: 'locked' as const };
           const ok = await verifyPassword(user?.passwordHash ?? (await timingEqualiserHash()), password);
           if (!user || !ok || !user.isActive) {
             await authRepo.recordLoginAttempt(locked, { email, ip, succeeded: false });
+            if (ip !== null) allow('loginFailures', ip);
             const failure = !user ? 'unknown_email' : !user.isActive ? 'inactive' : 'wrong_password';
             return { user, failure } as const;
           }

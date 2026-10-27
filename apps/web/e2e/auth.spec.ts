@@ -138,6 +138,37 @@ test.describe('login lock (02 §2.1)', () => {
   });
 });
 
+test.describe('login lock is per email and IP (B123)', () => {
+  test('a stranger locking an email from one IP does not lock the real user out from theirs', async ({
+    browser,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'desktop', 'one run is enough; the lock is per email and IP');
+    const user = await withDb(async (db) => {
+      const tenant = await createTestTenant(db);
+      return createTestUser(db, tenant.id, {
+        role: 'staff',
+        password: 'right-password-123',
+        email: uniqueEmail('lock-ip'),
+      });
+    });
+    const from = async (ip: string) =>
+      (await browser.newContext({ extraHTTPHeaders: { 'x-forwarded-for': ip } })).newPage();
+    const attacker = await from('198.51.100.7');
+    for (let i = 0; i < 5; i++) {
+      await signIn(attacker, user.email, 'wrong-password-123');
+      await expect(attacker.getByRole('alert').filter({ hasText: "don't match" })).toBeVisible();
+    }
+    await signIn(attacker, user.email, 'right-password-123');
+    await expect(attacker.getByRole('alert').filter({ hasText: 'Too many attempts' })).toBeVisible();
+
+    const owner = await from('203.0.113.20');
+    await signIn(owner, user.email, 'right-password-123');
+    await owner.waitForURL((url) => !url.pathname.startsWith('/login'));
+    await attacker.context().close();
+    await owner.context().close();
+  });
+});
+
 test.describe('invites, password reset and deactivation', () => {
   test('owner invites a staff member, who sets a password, resets it, and is signed out when deactivated', async ({
     page,
