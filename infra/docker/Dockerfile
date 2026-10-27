@@ -13,7 +13,14 @@ COPY package.json /tmp/package.json
 RUN corepack enable && cd /tmp && corepack install && chmod -R a+rX /corepack
 WORKDIR /app
 
-FROM base AS build
+# The build runs on the builder's own platform. On an ARM laptop building amd64 images it is native, not
+# emulated: under Docker's Rosetta emulation Node runs with --no-opt, which Next.js copies into its
+# workers' NODE_OPTIONS, where Node refuses it. In CI both platforms are the same and nothing changes.
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim AS build
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_HOME=/corepack NEXT_TELEMETRY_DISABLED=1 TURBO_TELEMETRY_DISABLED=1
+COPY package.json /tmp/package.json
+RUN corepack enable && cd /tmp && corepack install
+WORKDIR /app
 # Dependencies first, so the layer is reused while only sources change.
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN pnpm fetch --frozen-lockfile
@@ -29,9 +36,18 @@ RUN APP_ENV=production APP_URL=https://build.invalid DATABASE_URL=postgres://bui
     AI_PROVIDER=fake NODE_OPTIONS=--max-old-space-size=1536 NEXT_BUILD_CPUS=1 \
     pnpm turbo build --filter=@marsa/web --filter=@marsa/worker --concurrency=1
 
+# The dependencies again, on the target platform, so native packages (argon2, esbuild, sharp) match it.
+FROM base AS deps
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
+RUN pnpm fetch --frozen-lockfile
+COPY --from=build /app /app
+# .next/node_modules stays: Turbopack's links to external packages, which resolve again after the install.
+RUN find . -name .next -prune -o -name node_modules -type d -prune -exec rm -rf {} + && \
+    pnpm install --frozen-lockfile --offline
+
 FROM base AS runtime
 ENV NODE_ENV=production
-COPY --from=build --chown=node:node /app /app
+COPY --from=deps --chown=node:node /app /app
 USER node
 
 FROM runtime AS web

@@ -58,11 +58,13 @@ Every other secret is set by hand, so its value never reaches the Terraform stat
 |---|---|
 | `GEMINI-API-KEY` | The Google AI Studio key (on a paid tier before any real client data, B42) |
 | `DEMO-PASSWORD` | The demo users' password, at least 8 characters |
+| `DEMO-LOGIN-KEY` | The key of the private demo link (at least 16 characters, e.g. `openssl rand -base64 24 \| tr '+/' '-_'`). Without it the demo sign-in button is off everywhere (B94) |
 | `GHCR-TOKEN` | Only with `use_acr = false`. A GitHub **classic** personal access token with the single scope `read:packages`, from the account that owns the images. The apps' registry uses it to pull images. GitHub's container registry may not accept fine-grained tokens, so use a classic one. Give it an expiry date and a calendar reminder: once it expires, a replica that scales from zero cannot start. |
 
 ```sh
 az keyvault secret set --vault-name <key_vault> --name GEMINI-API-KEY --value '<key>' -o none
 az keyvault secret set --vault-name <key_vault> --name DEMO-PASSWORD  --value '<password>' -o none
+az keyvault secret set --vault-name <key_vault> --name DEMO-LOGIN-KEY --value '<random key>' -o none
 az keyvault secret set --vault-name <key_vault> --name GHCR-TOKEN     --value '<ghp_…>' -o none
 ```
 
@@ -74,6 +76,30 @@ The demo sends no real email. `MAILER_DRIVER=fake` keeps every message in the ou
 SMTP password. The demo tenant's connections (email, WhatsApp, accounting, TMS) are the demo adapters
 the seed creates. The AI is real Gemini. To run it from recordings instead, set `AI_PROVIDER = "fake"` and
 `AI_OFFLINE_MODE = "true"` in `plain_settings`.
+
+## The private demo link
+
+The sign-in page shows **Sign in as Faisal (demo)** only when it is opened with the key, and the sign-in
+action checks the key again (B94):
+
+```
+https://app.usemarsa.com/login?demo=<DEMO_LOGIN_KEY>
+```
+
+Read the key with `az keyvault secret show --vault-name <key_vault> --name DEMO-LOGIN-KEY --query value -o tsv`.
+Never put the real key in this repository, an email thread or a slide; send the link to one person at a
+time. To revoke every link already sent, set a new value and restart the web revision.
+
+- Without `DEMO_LOGIN_KEY` (or without `DEMO_PASSWORD`), the demo sign-in is off. In `production` it is
+  always off.
+- 10 demo sign-ins per IP address an hour, and 30 openings of the page with a `?demo=` key (so the key
+  cannot be guessed through the page). Each one writes `auth.demo_login` to the demo tenant's audit
+  log; refusals are logged as `auth.demo_login_refused` / `auth.demo_login_limited`.
+- **AI spend cap:** the demo tenant makes at most `DEMO_DAILY_AI_CALL_LIMIT` live AI calls per UTC day
+  (default 200; set it in `plain_settings`, `0` turns the cap off). Past it, calls are held without
+  reaching Gemini, the app shows "Demo limit reached for today", and the log has `ai.demo_limit_reached`.
+  Emails and documents that arrive past the cap use up their job retries and wait ("Waiting for AI"):
+  the next day, retry them from `/ops/jobs` or reset the demo. Offline mode (recordings) is never capped.
 
 ## First deployment, from a fresh Azure account
 
@@ -285,6 +311,22 @@ previous release), applies Terraform with the new tag, and waits for `/api/healt
 
 Rollback: run the workflow from the previous commit. Migrations are forward only, so a rollback needs the
 earlier code to accept the newer schema.
+
+### Deploying from a laptop
+
+When GitHub Actions can't run (for example the monthly minutes are used up), the same steps run locally,
+for free:
+
+```sh
+infra/scripts/deploy-local.sh demo          # HEAD; or: infra/scripts/deploy-local.sh demo <commit>
+```
+
+It builds from a clean checkout of the commit (uncommitted edits never reach an image), so commit first.
+It needs Docker (4 GB of memory or more), `az` signed in, `terraform`, `gh` with the `write:packages` scope
+(`gh auth refresh -h github.com -s write:packages`), and the local `backend.demo.hcl` and `demo.tfvars`.
+There is no CI gate: run `pnpm lint typecheck test` and the affected e2e specs first. On an Apple Silicon
+Mac the Next.js build runs natively and only the dependency install is emulated, which takes about two
+minutes per image.
 
 ## Before a demo meeting
 

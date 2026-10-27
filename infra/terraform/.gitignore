@@ -3,3 +3,4 @@ backend.*.hcl
 !backend.example.hcl
 .terraform/
 *.tfstate*
+*.tfplan
