@@ -1958,6 +1958,128 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(events).toEqual([]);
     },
   },
+  forwardingRepo: {
+    forwardingConfig: async () => {
+      // Pure: reads one connection's config, no database.
+      expect(repos.forwardingRepo.forwardingConfig({ address: 'A@X.TEST' }).address).toBe('a@x.test');
+    },
+    activeForwardingConnections: async () => {
+      const { connectionId } = await aForwarding();
+      // cross-tenant by design (one reader for every alias): every row carries its own tenant.
+      const rows = await repos.forwardingRepo.activeForwardingConnections(asSystem(db));
+      expect(rows.find((r) => r.connectionId === connectionId)?.tenantId).toBe(a.id);
+    },
+    getMailboxState: async () => {
+      // Not tenant-owned: the shared mailbox's cursor.
+      const account = `acct-${newTraceId()}`;
+      expect(await repos.forwardingRepo.getMailboxState(asSystem(db), account)).toBeNull();
+    },
+    saveMailboxState: async () => {
+      const account = `acct-${newTraceId()}`;
+      await repos.forwardingRepo.saveMailboxState(asSystem(db), account, {
+        uidValidity: '1',
+        lastUid: 4,
+        at: new Date(),
+        error: null,
+      });
+      expect((await repos.forwardingRepo.getMailboxState(asSystem(db), account))?.lastUid).toBe(4);
+    },
+    saveMailboxError: async () => {
+      const account = `acct-${newTraceId()}`;
+      await repos.forwardingRepo.saveMailboxError(asSystem(db), account, 'down', new Date());
+      expect((await repos.forwardingRepo.getMailboxState(asSystem(db), account))?.lastError).toBe('down');
+    },
+    recordRejection: async () => {
+      const input = {
+        account: `acct-${newTraceId()}`,
+        uid: 1,
+        uidValidity: '1',
+        reason: 'no_alias',
+        detail: null,
+        fromAddress: 'x@a.test',
+        subject: 'A secret',
+        alias: null,
+      };
+      expect(await repos.forwardingRepo.recordRejection(asSystem(db), input)).toBe(true);
+      expect(await repos.forwardingRepo.recordRejection(asSystem(db), input)).toBe(false);
+      // Nothing of a rejected email reaches a tenant's own tables.
+      const leaked = await unwrap(db)
+        .select({ id: messages.id })
+        .from(messages)
+        .where(eq(messages.subject, 'A secret'));
+      expect(leaked).toEqual([]);
+    },
+    rejectionsSince: async () => {
+      const alias = `r-${newTraceId()}@usemarsa.test`;
+      expect(
+        await repos.forwardingRepo.rejectionsSince(asSystem(db), {
+          alias,
+          reason: 'rate_limited',
+          since: new Date(0),
+        }),
+      ).toBe(0);
+    },
+    opsOverview: async () => {
+      const { alias } = await aForwarding();
+      const operator = await createTestUser(db, null, { role: 'operator' });
+      const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+      // cross-tenant by design: the operator's console.
+      const view = await repos.forwardingRepo.opsOverview(op, 'none');
+      expect(view.aliases.find((x) => x.address === alias)?.tenantId).toBe(a.id);
+    },
+    forwardedSince: async () => {
+      const { connectionId } = await aForwarding();
+      await unwrap(db)
+        .insert(messages)
+        .values({
+          tenantId: a.id,
+          connectionId,
+          channel: 'email',
+          direction: 'inbound',
+          externalId: `fwd-${newTraceId()}`,
+          receivedAt: new Date(),
+        });
+      expect(await repos.forwardingRepo.forwardedSince(b.scope, connectionId, new Date(0))).toBe(0);
+      expect(await repos.forwardingRepo.forwardedSince(a.scope, connectionId, new Date(0))).toBe(1);
+    },
+    markReceived: async () => {
+      const { connectionId } = await aForwarding();
+      await repos.forwardingRepo.markReceived(b.scope, connectionId, new Date());
+      const [row] = await unwrap(db).select().from(connections).where(eq(connections.id, connectionId));
+      expect(row!.lastSyncAt).toBeNull();
+    },
+    settingsView: async () => {
+      const { alias } = await aForwarding();
+      const view = await repos.forwardingRepo.settingsView(b.scope);
+      expect(view?.address).not.toBe(alias);
+    },
+    isForwardingOnly: async () => {
+      await aForwarding();
+      // B has no forwarding connection of its own: A's does not make B forwarding-only.
+      expect(await repos.forwardingRepo.isForwardingOnly(b.scope)).toBe(false);
+    },
+    saveForwarding: async () => {
+      const { alias } = await aForwarding();
+      const operator = await createTestUser(db, null, { role: 'operator' });
+      const op = asOperator(db, { userId: operator.id, role: 'operator' }, newTraceId());
+      // A's alias cannot be given to B: refused, never moved.
+      expect(
+        await repos.forwardingRepo.saveForwarding(op, b.id, {
+          address: alias.toUpperCase(),
+          allowedSenderDomains: ['b.test'],
+          allowedSenderAddresses: [],
+        }),
+      ).toEqual({ ok: false, reason: 'address_taken' });
+      const rows = await repos.forwardingRepo.activeForwardingConnections(asSystem(db));
+      expect(rows.find((r) => r.address === alias)?.tenantId).toBe(a.id);
+    },
+    auditForwarded: async () => {
+      const messageId = crypto.randomUUID();
+      await repos.forwardingRepo.auditForwarded(b.scope, { messageId, forwardedBy: 'B', alias: 'b@x' });
+      const rows = await unwrap(db).select().from(auditLog).where(eq(auditLog.subjectId, messageId));
+      expect(rows.map((r) => r.tenantId)).toEqual([b.id]);
+    },
+  },
   mailSyncRepo: {
     activeMailboxes: async () => {
       const { mailboxId } = await aMailbox();
@@ -4186,6 +4308,22 @@ const TOP_LEVEL: Record<string, Case> = {
 /** Root exports that take no tenant scope (handles, auth, passwords, system jobs). */
 
 /** An Outlook connection of tenant A with one subscribed mailbox. */
+/** A forwarding alias of tenant A (B102). */
+async function aForwarding() {
+  const alias = `a-${newTraceId().toLowerCase()}@usemarsa.test`;
+  const [conn] = await unwrap(db)
+    .insert(connections)
+    .values({
+      tenantId: a.id,
+      kind: 'forwarding',
+      status: 'connected',
+      displayName: 'Email forwarding',
+      config: { address: alias, allowedSenderDomains: ['a.test'], allowedSenderAddresses: [] },
+    })
+    .returning({ id: connections.id });
+  return { connectionId: conn!.id, alias };
+}
+
 async function aMailbox() {
   const [conn] = await unwrap(db)
     .insert(connections)
@@ -4353,6 +4491,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'forwardingRepo',
   'reportsRepo',
   'briefsRepo',
   'chasesRepo',
