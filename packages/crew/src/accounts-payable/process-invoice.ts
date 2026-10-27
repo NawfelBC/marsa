@@ -236,7 +236,12 @@ export async function processInvoiceFile(
   const documentKind = (value<string>(data.documentKind) ?? 'invoice') as InvoiceInput['documentKind'];
   const invoiceNumber = value<string>(data.invoiceNumber);
   const invoiceDate = isoDate(value(data.invoiceDate));
-  const expected = shipmentId ? await supplierInvoicesRepo.expectedCost(scope, shipmentId) : null;
+  const expected = shipmentId
+    ? await supplierInvoicesRepo.expectedCost(scope, shipmentId, {
+        chargeCodes: deps.rules.invoices.chargeCodes.map((c) => c.code),
+        baseCurrency: deps.rules.invoices.fx.base,
+      })
+    : null;
   const record = {
     fileId: file.id,
     documentId: null,
