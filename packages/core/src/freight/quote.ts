@@ -2,7 +2,18 @@ import type { MarginScope, Mode, ShipmentDirection, VatCategory } from '../enums
 import { currencyExponent, formatMoney } from '../format';
 import { addDays } from '../time';
 import { quantityText } from './chargeable';
-import { freightCharge, surchargeCharges, type RateRow } from './rates';
+import {
+  freightCharge,
+  laneRates,
+  PricingError,
+  surchargeCharges,
+  type LaneQuery,
+  type LocationGroups,
+  type RateRow,
+  type RateUnit,
+} from './rates';
+
+export { PricingError } from './rates';
 
 // Building quote options (03 §5.7, 02 §3.6 steps 8–11): cost lines from a rate and the local charges,
 // the margin rule, sell lines in fils with only the option total rounded (D1), markup on cost (D2), the
@@ -109,7 +120,10 @@ export interface PricingInput {
   customerId: string | null;
   /** Chargeable kg (air, road), W/M (LCL), or containers (FCL). */
   chargeableQty: number;
-  /** Chargeable kg whatever the mode (per-kg charges on a truck or LCL quote); null when unknown. */
+  /**
+   * Kilograms for per-kg charges whatever the mode: the chargeable kg by air and road, the gross kg by sea
+   * (B107). Null when unknown: a per-kg charge then goes to a person.
+   */
   chargeableKg?: number | null;
   containers: number;
   /** FCL containers by size ("20", "40", "40hc"), for per-container charges that differ by size. */
@@ -120,17 +134,85 @@ export interface PricingInput {
   localCharges: LocalCharge[];
 }
 
-export class PricingError extends Error {}
-
 /** The cost lines of one rate: freight, its surcharges, then the local charges, all in the quote currency. */
 export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine[]; pivot: boolean } {
+  // The quantity follows the rate's unit: a truck priced per truck is one, per kg the chargeable kg.
+  const qty = rate.unit === 'per_shipment' ? 1 : input.chargeableQty;
+  const leg = freightLines(rate, { qty, containers: input.containers }, input);
+  return { lines: [...leg.lines, ...localChargeLines(rate.mode, input)], pivot: leg.pivot };
+}
+
+/** One FCL container size and the rates that price it (a request for 2 × 20′ + 1 × 40′ HC has two). */
+export interface ContainerLeg {
+  unit: RateUnit;
+  count: number;
+  rates: RateRow[];
+}
+
+const SIZE_TEXT: Partial<Record<RateUnit, string>> = { per_20: '20′', per_40: '40′', per_40hc: '40′ HC' };
+
+/**
+ * The FCL lane for each container size asked (B107): one leg per rate unit (20GP and 20DV are both 20′),
+ * with the sizes that have no rate valid on the ready date named, so the quote goes to a person instead of
+ * pricing a size at another size's rate.
+ */
+export function containerLegs(
+  rates: RateRow[],
+  q: Omit<LaneQuery, 'unit'>,
+  containers: Array<{ unit: RateUnit; count: number }>,
+  groups: LocationGroups = {},
+): { legs: ContainerLeg[]; missing: string[]; expired: RateRow[] } {
+  const counts = new Map<RateUnit, number>();
+  for (const c of containers) counts.set(c.unit, (counts.get(c.unit) ?? 0) + c.count);
+  const legs: ContainerLeg[] = [];
+  const missing: string[] = [];
+  const expired: RateRow[] = [];
+  for (const [unit, count] of counts) {
+    const lane = laneRates(rates, { ...q, unit }, groups);
+    expired.push(...lane.expired);
+    if (lane.valid.length === 0) missing.push(SIZE_TEXT[unit] ?? unit);
+    else legs.push({ unit, count, rates: lane.valid });
+  }
+  return { legs, missing, expired };
+}
+
+/**
+ * Several container sizes (B107): each size at its own rate of one carrier and routing, freight and
+ * surcharges per size, a per-shipment surcharge once, then the local charges once.
+ */
+export function bundleCostLines(
+  legs: Array<{ rate: RateRow; count: number }>,
+  input: PricingInput,
+): { lines: CostLine[]; pivot: boolean } {
+  const lines: CostLine[] = [];
+  const perShipment = new Set<string>();
+  let pivot = false;
+  for (const { rate, count } of legs) {
+    // The weight of the whole shipment cannot be split by container: a per-kg surcharge goes to a person.
+    if (legs.length > 1 && rate.surcharges.some((s) => s.basis === 'per_kg'))
+      throw new PricingError(`${rate.carrierName ?? 'A rate'} charges per kg across several container sizes`);
+    const surcharges = rate.surcharges.filter((s) => s.basis !== 'per_shipment' || !perShipment.has(s.code));
+    for (const s of rate.surcharges) if (s.basis === 'per_shipment') perShipment.add(s.code);
+    const leg = freightLines({ ...rate, surcharges }, { qty: count, containers: count }, input);
+    lines.push(...leg.lines);
+    pivot ||= leg.pivot;
+  }
+  lines.push(...localChargeLines(legs[0]!.rate.mode, input));
+  return { lines, pivot };
+}
+
+/** Freight and the rate's surcharges for a quantity, in the quote currency. */
+function freightLines(
+  rate: RateRow,
+  at: { qty: number; containers: number },
+  input: PricingInput,
+): { lines: CostLine[]; pivot: boolean } {
   const convert = (minor: number, currency: string) => {
     const v = convertMinor(minor, currency, input.currency, input.fx);
     if (v === null) throw new PricingError(`No exchange rate for ${currency}: add it in Settings › Invoices`);
     return v;
   };
-  // The quantity follows the rate's unit: a truck priced per truck is one, per kg the chargeable kg.
-  const qty = rate.unit === 'per_shipment' ? 1 : input.chargeableQty;
+  const qty = at.qty;
   const freight = freightCharge(rate, qty);
   const lines: CostLine[] = [
     {
@@ -144,7 +226,7 @@ export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine
   ];
   for (const s of surchargeCharges(rate, {
     chargeableQty: qty,
-    containers: input.containers,
+    containers: at.containers,
     freightMinor: freight.amountMinor,
     chargeableKg: input.chargeableKg ?? null,
   })) {
@@ -156,7 +238,6 @@ export function costLines(rate: RateRow, input: PricingInput): { lines: CostLine
       vatCategory: 'zero',
     });
   }
-  lines.push(...localChargeLines(rate.mode, input));
   return { lines, pivot: freight.pivot };
 }
 
@@ -169,14 +250,18 @@ export function localChargeLines(mode: Mode, input: PricingInput): CostLine[] {
   };
   const lines: CostLine[] = [];
   const sides = chargeSides(input.direction, input.incoterm);
-  const qtyFor = (c: LocalCharge) =>
-    c.basis === 'per_container'
-      ? input.containers
-      : c.basis === 'per_kg'
-        ? (input.chargeableKg ?? input.chargeableQty)
-        : c.basis === 'per_cbm'
-          ? input.volumeCbm
-          : 1;
+  // By air and road the chargeable quantity is kilograms; by sea it is W/M or containers, never a weight.
+  const kg = input.chargeableKg ?? (mode === 'air' || mode === 'road' ? input.chargeableQty : null);
+  const qtyFor = (c: LocalCharge) => {
+    if (c.basis === 'per_container') return input.containers;
+    if (c.basis === 'per_kg') {
+      if (kg === null) throw new PricingError(`${c.name} is charged per kg and the weight is not known`);
+      return kg;
+    }
+    // LCL is billed on the revenue ton (03 §5.2): a per-cbm local charge is per W/M (B107).
+    if (c.basis === 'per_cbm') return mode === 'sea_lcl' ? input.chargeableQty : input.volumeCbm;
+    return 1;
+  };
   for (const c of input.localCharges) {
     const side =
       c.locationCode === input.originCode && c.direction === 'export'
@@ -276,13 +361,16 @@ export function marginFloor(
 
 /**
  * Sell lines in fractional fils, then the option total rounded to the nearest `roundSellTo` (major units),
- * half up; the difference goes into the freight line so the lines add up to the total (D1).
+ * half up; the difference goes into the freight line so the lines add up to the total (D1). When the
+ * nearest step would fall under the minimum margin or the floor that the exact price meets, it rounds up
+ * instead (B108).
  */
 export function applyMargin(
   lines: CostLine[],
   rule: { markupType: 'percent' | 'fixed'; markupValue: number; minMarginMinor: number | null },
   roundSellTo: number,
   minorPerMajor = 100,
+  floorPercent: number | null = null,
 ): { lines: OptionLine[]; totalMinor: number; costMinor: number; marginMinor: number } {
   const costMinor = lines.reduce((sum, l) => sum + l.costMinor, 0);
   let exact = lines.map((l) =>
@@ -297,7 +385,16 @@ export function applyMargin(
   }
   const step = roundSellTo * minorPerMajor;
   // Half up on the exact total; 1e-6 guards binary fractions such as 669,180.0000001.
-  const totalMinor = Math.floor(sellExact / step + 0.5 + 1e-9) * step;
+  const nearest = Math.floor(sellExact / step + 0.5 + 1e-9) * step;
+  const meets = (total: number) =>
+    (rule.minMarginMinor === null || total - costMinor >= rule.minMarginMinor - 1e-6) &&
+    (floorPercent === null ||
+      costMinor <= 0 ||
+      ((total - costMinor) / costMinor) * 100 >= floorPercent - 1e-9);
+  const totalMinor =
+    nearest < sellExact && !meets(nearest) && meets(sellExact)
+      ? Math.ceil(sellExact / step - 1e-9) * step
+      : nearest;
   const rest = exact.slice(1).map((v) => Math.floor(v + 0.5 + 1e-9));
   const freight = totalMinor - rest.reduce((sum, v) => sum + v, 0);
   return {
@@ -322,6 +419,8 @@ export function reviseToFloor(
     option.lines.map(({ sellMinor: _sell, ...cost }) => cost),
     { markupType: 'percent', markupValue: floorPercent, minMarginMinor: null },
     roundSellTo,
+    10 ** currencyExponent(option.currency),
+    floorPercent,
   );
   if (revised.totalMinor >= option.totalMinor) return null;
   return {
@@ -351,6 +450,10 @@ const days = (n: number | null) => (n === null ? null : n === 1 ? '1 day' : `${n
 
 export interface BuildOptionsInput extends PricingInput {
   rates: RateRow[];
+  /** FCL with several container sizes: the rates of each size (then `rates` is not used). */
+  legs?: ContainerLeg[];
+  /** The margin floor (percent on cost) the rounding must not cross (B108). */
+  floorPercent?: number | null;
   marginRules: MarginRule[];
   defaultMarkupPercent: number;
   roundSellTo: number;
@@ -372,10 +475,26 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
   // A rate in a currency without an exchange rate is left out (one bad row must not stop the lane);
   // when nothing is left the error names the currency.
   let lastError: PricingError | null = null;
-  const priced = input.rates.flatMap((rate) => {
+  const minorPerMajor = 10 ** currencyExponent(input.currency);
+  const bundles =
+    input.legs && input.legs.length > 1
+      ? bundlesOf(input.legs)
+      : input.rates.map((rate) => [{ rate, count: input.chargeableQty }]);
+  const priced = bundles.flatMap((legs) => {
     try {
-      const { lines, pivot } = costLines(rate, input);
-      return [{ rate, pivot, ...applyMargin(lines, rule, input.roundSellTo) }];
+      const { lines, pivot } =
+        legs.length > 1 ? bundleCostLines(legs, input) : costLines(legs[0]!.rate, input);
+      // The option stands on its weakest row: the earliest end, the longest transit.
+      const rate: RateRow = {
+        ...legs[0]!.rate,
+        validTo: legs.map((l) => l.rate.validTo).sort()[0]!,
+        transitDays: legs.some((l) => l.rate.transitDays === null)
+          ? null
+          : Math.max(...legs.map((l) => l.rate.transitDays ?? 0)),
+      };
+      const refs = legs.map((l) => l.rate.id);
+      const margin = applyMargin(lines, rule, input.roundSellTo, minorPerMajor, input.floorPercent ?? null);
+      return [{ rate, refs, pivot, ...margin }];
     } catch (error) {
       if (!(error instanceof PricingError)) throw error;
       lastError = error;
@@ -419,12 +538,38 @@ export function buildOptions(input: BuildOptionsInput): QuoteOption[] {
       marginMinor: p.marginMinor,
       markupPercent: markupPercent(p.marginMinor, p.costMinor),
       lines: p.lines,
-      rateRefs: [p.rate.id],
+      rateRefs: p.refs,
       rateValidTo: p.rate.validTo,
       pivot: p.pivot,
       recommended: p === recommended,
     };
   });
+}
+
+const bundleKey = (r: RateRow) => `${r.carrierName ?? `rate:${r.id}`}|${routingOf(r)}`;
+
+/**
+ * One rate per container size from the same carrier and routing (the newest row, then the cheapest for the
+ * count). A carrier missing a size is left out: sizes are never mixed across carriers, and never guessed.
+ */
+function bundlesOf(legs: ContainerLeg[]): Array<Array<{ rate: RateRow; count: number }>> {
+  const best = legs.map((leg) => {
+    const byKey = new Map<string, RateRow>();
+    for (const r of leg.rates) {
+      const seen = byKey.get(bundleKey(r));
+      const cheaper =
+        seen !== undefined &&
+        r.validFrom === seen.validFrom &&
+        r.currency === seen.currency &&
+        freightCharge(r, leg.count).amountMinor < freightCharge(seen, leg.count).amountMinor;
+      if (!seen || r.validFrom > seen.validFrom || cheaper) byKey.set(bundleKey(r), r);
+    }
+    return byKey;
+  });
+  const keys = [...best[0]!.keys()].filter((k) => best.every((m) => m.has(k)));
+  if (keys.length === 0)
+    throw new PricingError('No one carrier has a rate for every container size on this lane');
+  return keys.map((k) => legs.map((leg, i) => ({ rate: best[i]!.get(k)!, count: leg.count })));
 }
 
 /**

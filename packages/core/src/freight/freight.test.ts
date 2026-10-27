@@ -11,6 +11,7 @@ import {
   applyMargin,
   buildOptions,
   chargeSides,
+  containerLegs,
   containerSizeKey,
   convertMinor,
   costLines,
@@ -22,9 +23,11 @@ import {
   presentOptions,
   quoteChecks,
   quoteValidUntil,
+  type CostLine,
   type LocalCharge,
   type MarginRule,
   type PricingInput,
+  PricingError,
   reviseToFloor,
 } from './quote';
 import { freightCharge, laneRates, surchargeCharges, type RateRow } from './rates';
@@ -441,6 +444,8 @@ describe('quote options (03 §5.7, D1, D2)', () => {
       originCode: 'CNSHA',
       destinationCode: 'AEJEA',
       chargeableQty: 3,
+      // 18 t at 0.01 is AED 180, under the AED 250 minimum.
+      chargeableKg: 18_000,
       containers: 3,
       containerSizes: [
         { size: '20', count: 1 },
@@ -935,8 +940,9 @@ describe('can you do better (02 §3.6 edge case 11)', () => {
   };
 
   it('lowers the margin to the floor, costs unchanged, total in whole dirhams', () => {
+    // 561,220 to the nearest dirham is 561,200, 9.996%: under the floor, so it rounds up (B108).
     const revised = reviseToFloor(option, 10, 1)!;
-    expect(revised.totalMinor).toBe(561_200);
+    expect(revised.totalMinor).toBe(561_300);
     expect(revised.costMinor).toBe(510_200);
     expect(revised.markupPercent).toBe(10);
     expect(revised.lines.reduce((n, l) => n + l.sellMinor, 0)).toBe(revised.totalMinor);
@@ -983,5 +989,252 @@ describe('margin rules in a customer’s quote currency', () => {
     expect(fixed).toMatchObject({ markupValue: 10_000, minMarginMinor: 5000 });
     expect(percent).toMatchObject({ markupValue: 14, minMarginMinor: null });
     expect(marginRulesIn([fixed!], 'USD', 'USD', fx)[0]).toBe(fixed);
+  });
+});
+
+describe('pilot review fixes (B107–B109)', () => {
+  const sea20: RateRow = {
+    ...lufthansa,
+    id: 'r-20',
+    mode: 'sea_fcl',
+    originCode: 'AEJEA',
+    destinationCode: 'INNSA',
+    carrierName: 'MSC',
+    transitDays: 6,
+    unit: 'per_20',
+    breaks: [{ minQty: 0, priceMinor: 80_000 }],
+    minChargeMinor: null,
+    currency: 'USD',
+    surcharges: [
+      { code: 'BAF', name: 'BAF', basis: 'per_container', amountMinor: 15_000, currency: 'USD' },
+      { code: 'BL', name: 'B/L fee', basis: 'per_shipment', amountMinor: 5_000, currency: 'USD' },
+    ],
+  };
+  const sea40hc: RateRow = {
+    ...sea20,
+    id: 'r-40hc',
+    unit: 'per_40hc',
+    transitDays: 7,
+    validTo: '2026-10-30',
+    breaks: [{ minQty: 0, priceMinor: 140_000 }],
+    surcharges: [
+      { code: 'BAF', name: 'BAF', basis: 'per_container', amountMinor: 30_000, currency: 'USD' },
+      { code: 'BL', name: 'B/L fee', basis: 'per_shipment', amountMinor: 5_000, currency: 'USD' },
+    ],
+  };
+  const fclInput: PricingInput = {
+    ...q1194,
+    mode: 'sea_fcl',
+    originCode: 'AEJEA',
+    destinationCode: 'INNSA',
+    customerId: null,
+    chargeableQty: 3,
+    chargeableKg: 20_000,
+    containers: 3,
+    containerSizes: [
+      { size: '20', count: 2 },
+      { size: '40hc', count: 1 },
+    ],
+    volumeCbm: 0,
+    localCharges: [],
+  };
+  const optionsFor = (input: Partial<Parameters<typeof buildOptions>[0]>) =>
+    buildOptions({
+      ...fclInput,
+      rates: [],
+      marginRules: [],
+      defaultMarkupPercent: 0,
+      roundSellTo: 1,
+      maxOptions: 3,
+      order: 'cheapest_first',
+      usualPick: 'cheapest',
+      ...input,
+    });
+  const usd = (minor: number) => convertMinor(minor, 'USD', 'AED', fx)!;
+
+  it('mixed container sizes: each size at its own rate, per-shipment surcharges once', () => {
+    const [option] = optionsFor({
+      legs: [
+        { unit: 'per_20', count: 2, rates: [sea20] },
+        { unit: 'per_40hc', count: 1, rates: [sea40hc] },
+      ],
+    });
+    expect(option!.lines.map((l) => [l.label, l.basis, l.costMinor])).toEqual([
+      ['Sea freight', '2 × 20′ × USD 800.00', usd(160_000)],
+      ['BAF', '2 × USD 150.00', usd(30_000)],
+      ['B/L fee', 'per shipment', usd(5_000)],
+      ['Sea freight', '1 × 40′ HC × USD 1,400.00', usd(140_000)],
+      ['BAF', '1 × USD 300.00', usd(30_000)],
+    ]);
+    // The bundle is as good as its weakest rate: the earliest end, the longest transit, both rows referenced.
+    expect(option).toMatchObject({ rateValidTo: '2026-10-30', transitDays: 7, rateRefs: ['r-20', 'r-40hc'] });
+  });
+
+  it('mixed sizes: the lane for each size, a size without a rate named', () => {
+    const q = { mode: 'sea_fcl' as const, originCode: 'AEJEA', destinationCode: 'INNSA', readyDate: '2026-10-29' };
+    const both = containerLegs([sea20, sea40hc], q, [
+      { unit: 'per_20', count: 1 },
+      { unit: 'per_40hc', count: 1 },
+      { unit: 'per_20', count: 1 },
+    ]);
+    expect(both.legs.map((l) => [l.unit, l.count, l.rates.map((r) => r.id)])).toEqual([
+      ['per_20', 2, ['r-20']],
+      ['per_40hc', 1, ['r-40hc']],
+    ]);
+    expect(both.missing).toEqual([]);
+    const no40 = containerLegs([sea20], q, [
+      { unit: 'per_20', count: 2 },
+      { unit: 'per_40hc', count: 1 },
+    ]);
+    expect(no40.missing).toEqual(['40′ HC']);
+  });
+
+  it('mixed sizes: a carrier without a rate for every size is not offered; none at all goes to a person', () => {
+    const other: RateRow = { ...sea40hc, id: 'r-cma', carrierName: 'CMA CGM' };
+    const options = optionsFor({
+      legs: [
+        { unit: 'per_20', count: 2, rates: [sea20] },
+        { unit: 'per_40hc', count: 1, rates: [sea40hc, other] },
+      ],
+    });
+    expect(options.map((o) => o.carrier)).toEqual(['MSC']);
+    expect(() =>
+      optionsFor({
+        legs: [
+          { unit: 'per_20', count: 2, rates: [sea20] },
+          { unit: 'per_40hc', count: 1, rates: [other] },
+        ],
+      }),
+    ).toThrow(PricingError);
+  });
+
+  it.each<[string, Partial<PricingInput>, RateRow, number]>([
+    // LCL 3 W/M, 3,000 kg, USD 0.05/kg → USD 150, not 3 × 0.05.
+    [
+      'LCL per-kg surcharge on the gross kg',
+      { mode: 'sea_lcl', chargeableQty: 3, chargeableKg: 3_000, containers: 0, containerSizes: [] },
+      {
+        ...sea20,
+        mode: 'sea_lcl',
+        unit: 'per_wm',
+        breaks: [{ minQty: 0, priceMinor: 4_000 }],
+        surcharges: [{ code: 'ISPS', name: 'ISPS', basis: 'per_kg', amountMinor: 5, currency: 'USD' }],
+      },
+      15_000,
+    ],
+    [
+      'FCL per-kg surcharge on the gross kg',
+      { chargeableQty: 2, chargeableKg: 20_000, containers: 2, containerSizes: [{ size: '20', count: 2 }] },
+      { ...sea20, surcharges: [{ code: 'W', name: 'W', basis: 'per_kg', amountMinor: 1, currency: 'USD' }] },
+      20_000,
+    ],
+  ])('%s', (_name, over, rate, usdMinor) => {
+    const { lines } = costLines(rate, { ...fclInput, ...over });
+    expect(lines[1]!.costMinor).toBe(usd(usdMinor));
+  });
+
+  it('a per-kg charge on a sea quote without a weight goes to a person, never onto the W/M or containers', () => {
+    const rate: RateRow = {
+      ...sea20,
+      surcharges: [{ code: 'W', name: 'W', basis: 'per_kg', amountMinor: 1, currency: 'USD' }],
+    };
+    expect(() => costLines(rate, { ...fclInput, chargeableKg: null })).toThrow(PricingError);
+    const weigh: LocalCharge = {
+      ...originHandling,
+      locationCode: 'AEJEA',
+      mode: 'sea_fcl',
+      code: 'WEIGH',
+      name: 'Weighing',
+      basis: 'per_kg',
+      amountMinor: 2,
+      vatCategory: 'standard',
+    };
+    expect(() =>
+      localChargeLines('sea_fcl', { ...fclInput, chargeableKg: null, localCharges: [weigh] }),
+    ).toThrow(PricingError);
+    // 20 t at AED 0.02/kg = AED 400.
+    expect(localChargeLines('sea_fcl', { ...fclInput, localCharges: [weigh] })[0]!.costMinor).toBe(40_000);
+  });
+
+  it('LCL local charges per cbm bill on the revenue ton (W/M), not the raw volume', () => {
+    const cfs: LocalCharge = {
+      ...originHandling,
+      locationCode: 'AEJEA',
+      mode: 'sea_lcl',
+      code: 'CFS',
+      name: 'CFS handling',
+      basis: 'per_cbm',
+      amountMinor: 4_000,
+    };
+    // 3,000 kg in 0.8 cbm: 3 W/M.
+    const lines = localChargeLines('sea_lcl', {
+      ...fclInput,
+      mode: 'sea_lcl',
+      chargeableQty: 3,
+      chargeableKg: 3_000,
+      volumeCbm: 0.8,
+      containers: 0,
+      localCharges: [cfs],
+    });
+    expect(lines[0]).toMatchObject({ costMinor: 12_000, basis: '3 × AED 40' });
+  });
+
+  const one = (costMinor: number): CostLine[] => [
+    { code: 'FRT', label: '', basis: '', costMinor, vatCategory: 'zero' },
+  ];
+  it.each<[string, Parameters<typeof applyMargin>, number]>([
+    // Cost 1,000 with a 20 minimum margin, rounded to 50: 1,020 → 1,050, not back to 1,000.
+    [
+      'minimum margin survives the rounding',
+      [one(100_000), { markupType: 'percent', markupValue: 0, minMarginMinor: 2_000 }, 50],
+      105_000,
+    ],
+    // 2,240 at 10% with a 10% floor: 2,464 → 2,500, not 2,450 (9.4%).
+    [
+      'the floor survives the rounding',
+      [one(224_000), { markupType: 'percent', markupValue: 10, minMarginMinor: null }, 50, 100, 10],
+      250_000,
+    ],
+    ['no floor: the nearest', [one(224_000), { markupType: 'percent', markupValue: 10, minMarginMinor: null }, 50], 245_000],
+    // A markup already below the floor is not rounded up to hide it (the margin check warns).
+    [
+      'a markup below the floor: the nearest',
+      [one(224_000), { markupType: 'percent', markupValue: 5, minMarginMinor: null }, 50, 100, 10],
+      235_000,
+    ],
+  ])('%s', (_name, args, total) => {
+    expect(applyMargin(...args).totalMinor).toBe(total);
+  });
+
+  it.each<[string, number, number]>([
+    // KWD 1,234.567 + 10% = 1,358.0237 → KWD 1,358 (1,358,000 fils), not 1,358.02.
+    ['KWD', 1_234_567, 1_358_000],
+    ['JPY', 123_456, 135_802],
+  ])('options round in the currency’s own minor units (%s)', (currency, costMinor, total) => {
+    const rate: RateRow = { ...sea20, currency, surcharges: [], breaks: [{ minQty: 0, priceMinor: costMinor }] };
+    const [option] = optionsFor({
+      currency,
+      fx: { base: currency, rates: {} },
+      chargeableQty: 1,
+      containers: 1,
+      containerSizes: [{ size: '20', count: 1 }],
+      rates: [rate],
+      defaultMarkupPercent: 10,
+    });
+    expect(option!.totalMinor).toBe(total);
+  });
+
+  it('the floor revision rounds up rather than under the floor', () => {
+    const [option] = optionsFor({
+      currency: 'USD',
+      fx: { base: 'USD', rates: {} },
+      chargeableQty: 1,
+      containers: 1,
+      containerSizes: [{ size: '20', count: 1 }],
+      rates: [{ ...sea20, surcharges: [], breaks: [{ minQty: 0, priceMinor: 224_000 }] }],
+      defaultMarkupPercent: 20,
+      roundSellTo: 50,
+    });
+    expect(reviseToFloor(option!, 10, 50)?.totalMinor).toBe(250_000);
   });
 });
