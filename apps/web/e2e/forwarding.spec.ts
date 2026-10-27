@@ -6,7 +6,7 @@ import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
-import { signedIn, uniqueEmail } from './helpers';
+import { DEMO, signedIn, uniqueEmail } from './helpers';
 
 // Email forwarding for pilots (B102): Settings › Email, and an approved email of a forwarding client
 // is "Ready to send from your mailbox" instead of sent. On a company of its own; both widths.
@@ -150,6 +150,47 @@ test('an approved email is ready to send from your mailbox: copy, open in the em
       .from(schema.auditLog)
       .where(eq(schema.auditLog.subjectId, id));
     expect(audit).toBeTruthy();
+  } finally {
+    await p.db.close();
+  }
+});
+
+test('an operator viewing as the user confirms before marking an email sent (B125)', async ({ page }) => {
+  const p = await pilot();
+  try {
+    const scope = forTenant(p.db, systemContext(p.tenantId, randomUUID(), 'operations_coordinator'));
+    const { id } = await approvalsRepo.createApproval(
+      scope,
+      {
+        crewRoleKey: 'operations_coordinator',
+        kind: 'send_email',
+        title: 'Reply to Bluewave about KCS-90002',
+        summary: 'Bluewave Textiles · KCS-90002',
+        payload: {
+          message: {
+            channel: 'email',
+            to: [{ email: 'sana@bluewave-logistics.in', name: 'Sana Iyer' }],
+            subject: 'Documents for KCS-90002',
+            body: 'Hi Sana, the packing list please.',
+          },
+        },
+        idempotencyKey: randomUUID(),
+      },
+      { rules: DEFAULT_RULES, now: new Date() },
+    );
+    await signedIn(page, DEMO.operator);
+    await page.goto(`/ops/tenants/${p.tenantId}`);
+    await page.getByRole('row').filter({ hasText: 'Khalid Test' }).getByRole('button', { name: /^View as/ }).click();
+    await page.goto(`/app/approvals/${id}`);
+    await main(page).getByRole('button', { name: 'Approve', exact: true }).click();
+    await page.getByRole('button', { name: /^Approve as Khalid Test/ }).click();
+    await expect(main(page).getByText('Ready to send from your mailbox').first()).toBeVisible();
+
+    const confirm = main(page).getByRole('checkbox', { name: 'I am sending as Khalid Test' });
+    await expect(confirm).toBeVisible();
+    await confirm.check();
+    await main(page).getByRole('button', { name: 'Mark as sent' }).click();
+    await expect(main(page).getByText(/Sent from your mailbox/).first()).toBeVisible();
   } finally {
     await p.db.close();
   }
