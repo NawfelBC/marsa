@@ -8,7 +8,10 @@ import { AzureBlobStorage } from './azure';
 const connection = process.env.AZURITE_CONNECTION_STRING;
 
 describe.skipIf(!connection)('Azure Blob storage (04-architecture §8)', () => {
-  const storage = new AzureBlobStorage(connection ?? '', `marsa-test-${randomUUID().slice(0, 8)}`);
+  // The body runs even when skipped: no driver without a connection string (an empty one throws).
+  const storage = connection
+    ? new AzureBlobStorage(connection, `marsa-test-${randomUUID().slice(0, 8)}`)
+    : (null as unknown as AzureBlobStorage);
 
   it('stores bytes with their type, finds nothing for an unknown key, deletes idempotently', async () => {
     const key = `tenants/t1/files/${randomUUID()}.pdf`;
