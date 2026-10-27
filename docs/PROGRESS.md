@@ -5,7 +5,7 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 ## Current state
 
 - **Current milestone:** none: M0–M13 are complete (see the final verification report).
-- **Last verified state:** 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
+- **Last verified state:** 2026-10-28, commit `0fd62a1` (the readiness review below); locally only, because CI cannot run (billing). Before that, 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
 - **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app). On 2026-10-27 at 18:30 UTC, `/api/health` reported commit `0d018a6`. The readiness-review fixes below are on `main` and **not deployed**.
 - **Next concrete step:** deploy the readiness-review fixes (ask Nawfel first). Then work through "Before the first pilot" under "Needs Nawfel", which starts with choosing the pilot environment.
 
@@ -43,7 +43,18 @@ Seven independent reviewers each covered one area: pilot onboarding, security an
   - A reset keeps everyone signed in and keeps Offline mode.
   - The `DEPLOY.md` "Before a demo meeting" checklist is rewritten.
 
-**Verified:** lint, typecheck and unit tests pass. Integration: db 596, crew 153, worker 105, ai 24, integrations 15. Build passes, and `seed:verify` passes. On merged main (`cc7bfa8`) the full e2e suite passes: 268 passed, 140 skipped by design, 0 failed. `TZ=UTC pnpm demo:check` passes (7/7). The UI pass from the visual review is merged separately (below, when done).
+**Verified:** lint, typecheck and unit tests pass. Integration: db 596, crew 153, worker 105, ai 24, integrations 15. Build passes, and `seed:verify` passes. On main after every merge (`a2e08b5`, the UI pass B140–B145 included):
+- lint, typecheck, unit and integration tests pass;
+- the full e2e suite passes: 268 passed, 140 skipped by design, 0 failed;
+- `TZ=UTC pnpm demo:check` passes (7/7).
+
+A flaky palette test (2 in 24 runs: Ctrl K was pressed before hydration) is fixed in `0fd62a1`; it then passed 24 of 24.
+
+The UI pass re-captured every screen it changed at 1440, 1024, 768, 390 and 360, with no page-level side scroll at any width. Left from the visual review:
+- "Save" in Settings › Invoices (renaming it would give two identical buttons);
+- ops scenario 9's status chip;
+- the native checkboxes on the ops tenant page;
+- the kit's own 4+2 field tiles on an approval at 768.
 
 **Known and left open (documented):**
 - No VAT on quotes, and "all-in" wording even when lines are standard-rated.
