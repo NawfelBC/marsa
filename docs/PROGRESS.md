@@ -419,10 +419,11 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 
 ### Email forwarding (B102)
 
-- [ ] Put the Spacemail password in Key Vault: `FORWARDING-IMAP-PASSWORD`.
-- [ ] Add `FORWARDING_IMAP_HOST`, `FORWARDING_IMAP_PORT` and `FORWARDING_IMAP_USER` to `plain_settings` in the real `demo.tfvars`.
-- [ ] Add `"FORWARDING_IMAP_PASSWORD"` to `secret_names` in the real `demo.tfvars` (the example is updated).
-- [ ] Run `gh secret set TF_VARS --env demo < demo.tfvars` and deploy (not deployed: ask-before-deploy).
+- [x] Put the Spacemail password in Key Vault: `FORWARDING-IMAP-PASSWORD`.
+- [x] Add `FORWARDING_IMAP_HOST`, `FORWARDING_IMAP_PORT` and `FORWARDING_IMAP_USER` to `plain_settings` in the real `demo.tfvars`.
+- [x] Add `"FORWARDING_IMAP_PASSWORD"` to `secret_names` in the real `demo.tfvars` (the example is updated).
+- [x] Deployed `a3bb7d3` with `infra/scripts/deploy-local.sh demo` (2026-10-27): migrations to 0022, all four `FORWARDING_*` variables on the app, and the first `forwarding.sync` signed in to Spacemail and succeeded (read 0). Whether `TF_VARS` on GitHub was updated is not confirmed.
+- [ ] The live demo tenant has no `demo@usemarsa.com` connection yet: the deploy runs migrations, not the demo seed. Add it on `/ops` › Tenants › the demo company (or reset the demo).
 - [x] Create the alias `demo@usemarsa.com` on the `pilot@usemarsa.com` mailbox in Spacemail (done 2026-10-27: a test email arrived in pilot@'s INBOX).
 - [x] Spacemail's Authentication-Results server id pinned from a real header (B102).
 - [ ] Live check (pending credentials): forward a quote request from Gmail to `demo@usemarsa.com`, press "Check forwarded mail now" on `/ops`, and check that it appears with "Forwarded by" and gets priced.
