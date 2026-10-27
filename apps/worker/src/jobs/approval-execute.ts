@@ -14,6 +14,7 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { localDateString, localParts } from '@marsa/core/time';
 import {
   approvalsRepo,
+  forwardingRepo,
   chasesRepo,
   conciergeRepo,
   costControlRepo,
@@ -305,6 +306,7 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
       }
       let result: Record<string, unknown>;
       let summary: string;
+      let leftForHand = false;
       if (approval.kind === 'link_message') {
         const chosen = approval.payload.chosenShipmentId;
         const messageId = approval.payload.messageId;
@@ -418,10 +420,18 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
           now: () => new Date(deps.clock.now().getTime() + offsetMs),
         });
         const done = new Set((await approvalsRepo.sentMessages(scope, approval.id)).map((m) => m.seq));
+        // B102: a tenant on email forwarding has no mailbox Marsa may send from. Its emails are never
+        // given to an email adapter: a person sends them from their own mailbox.
+        const emailByHand =
+          drafts.some((d) => d.channel === 'email') && (await forwardingRepo.isForwardingOnly(scope));
         let sent = 0;
         const parts = drafts.flatMap((draft) => piecesOf(draft).map((piece) => ({ draft, piece })));
         for (const [seq, { draft, piece }] of parts.entries()) {
           if (done.has(seq)) continue;
+          if (emailByHand && draft.channel === 'email') {
+            leftForHand = true;
+            continue;
+          }
           const outcome = await sendOne(scope, deps, adapters, draft, piece, {
             approvalId: approval.id,
             seq,
@@ -464,6 +474,11 @@ export function approvalExecuteJob(deps: ExecuteDeps) {
             if (draft.channel === 'whatsapp' && approval.crewRoleKey === 'customer_service_officer')
               await conciergeRepo.markHandedOver(scope, draft.to);
         summary = `Sent “${approval.title}”`;
+      }
+      if (leftForHand) {
+        await approvalsRepo.markReadyForHandSend(scope, approval.id, await businessNow());
+        deps.log.info({ event: 'approval.execute.hand_send', approvalId: approval.id });
+        return;
       }
       await approvalsRepo.markExecuted(scope, approval.id, result, await businessNow(), summary);
       if (approval.decisionNote === 'via WhatsApp' && approval.decidedBy) {

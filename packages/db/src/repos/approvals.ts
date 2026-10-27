@@ -23,6 +23,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
 import { writeAudit } from '../audit';
 import { clearMismatchFlag } from './check-details';
+import { isForwardingOnly } from './forwarding';
 import { getRules, getTenant } from './tenants';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -569,15 +570,22 @@ export async function approveApproval(
       .where(tenantWhere(tx, tenantCrew.tenantId, eq(tenantCrew.roleKey, a.crewRoleKey)))
       .limit(1);
     // Draft-only is about what leaves the building (02 §2.5): an internal decision (a link) still applies.
-    const status =
+    let status: 'approved' | 'copied' =
       input.asCopy || (crew?.mode === 'draft_only' && EXTERNAL_KINDS.includes(a.kind))
         ? 'copied'
         : 'approved';
+    // A pilot client on email forwarding (B102): Marsa cannot send from their mailbox, so an approved
+    // email is ready for a person to send from it, and nothing is sent by Marsa.
+    const handSend =
+      status === 'approved' && EXTERNAL_KINDS.includes(a.kind) && (await needsHandSend(tx, a.kind, payload));
+    if (handSend) status = 'copied';
     if (status === 'copied' && input.quick) {
       return {
         ok: false,
         code: 'not_allowed',
-        message: 'This crew member is in draft-only mode: open it to copy the text.',
+        message: handSend
+          ? 'Marsa cannot send from your mailbox: open it to send it yourself.'
+          : 'This crew member is in draft-only mode: open it to copy the text.',
       };
     }
     const edited = a.edited || diff.length > 0;
@@ -602,10 +610,12 @@ export async function approveApproval(
         decidedByOperatorId: tx.ctx.actor.operatorId ?? null,
         updatedAt: input.now,
         ...(input.decisionNote ? { decisionNote: input.decisionNote } : {}),
+        ...(handSend ? { executionResult: HAND_SEND_READY } : {}),
       })
       .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)));
     // A copied quote is sent by the person (Outlook's reply, draft-only mode): follow-ups count from now.
-    if (status === 'copied' && a.kind === 'send_quote' && typeof payload.quoteId === 'string')
+    // One sent from the client's own mailbox counts from when they mark it sent.
+    if (!handSend && status === 'copied' && a.kind === 'send_quote' && typeof payload.quoteId === 'string')
       await markQuoteSent(tx, payload.quoteId, input.now);
     if (diff.length > 0) {
       await recordMemoryCandidate(tx, a, {
@@ -620,13 +630,20 @@ export async function approveApproval(
         status === 'copied' ? 'approval.copied' : edited ? 'approval.approved_edited' : 'approval.approved',
       summary:
         status === 'copied'
-          ? input.asCopy
-            ? `${input.user.name} put “${a.title}” into an Outlook reply to send it themselves`
-            : `${input.user.name} copied “${a.title}” (draft-only mode: nothing was sent)`
+          ? handSend
+            ? `${input.user.name} approved “${a.title}” to send from their own mailbox (email forwarding: Marsa does not send it)`
+            : input.asCopy
+              ? `${input.user.name} put “${a.title}” into an Outlook reply to send it themselves`
+              : `${input.user.name} copied “${a.title}” (draft-only mode: nothing was sent)`
           : `${input.user.name} approved${edited ? ' an edited version of' : ''} “${a.title}”`,
       subjectType: 'approval',
       subjectId: a.id,
-      details: { kind: a.kind, edited, ...(diff.length ? { diff } : {}) },
+      details: {
+        kind: a.kind,
+        edited,
+        ...(diff.length ? { diff } : {}),
+        ...(handSend ? { handSend: true } : {}),
+      },
     });
     return { ok: true, status, repeat: false, diff };
   });
@@ -1161,6 +1178,98 @@ export async function cancelAtExecution(scope: TenantDb, id: string, note: strin
  * The crew member was switched to draft-only after the approval: nothing is sent, the approval becomes
  * "copied" like a draft-only decision (04 §5: the executor checks the crew mode).
  */
+/** An approved email a person sends from their own mailbox (B102): "Ready to send from your mailbox". */
+export const HAND_SEND_READY = { handSend: { reason: 'forwarding', sentAt: null, sentBy: null } } as const;
+
+export interface HandSend {
+  reason: 'forwarding';
+  sentAt: string | null;
+  sentBy: string | null;
+}
+
+/** The hand-send state of an approval, or null when Marsa sends it itself. */
+export function handSendOf(executionResult: unknown): HandSend | null {
+  const h = (executionResult as { handSend?: unknown } | null)?.handSend;
+  if (!h || typeof h !== 'object') return null;
+  const v = h as Record<string, unknown>;
+  return {
+    reason: 'forwarding',
+    sentAt: typeof v.sentAt === 'string' ? v.sentAt : null,
+    sentBy: typeof v.sentBy === 'string' ? v.sentBy : null,
+  };
+}
+
+/** Every message is an email and the tenant receives mail only by forwarding: a person sends it. */
+async function needsHandSend(tx: TenantDb, kind: ApprovalKind, payload: unknown): Promise<boolean> {
+  const drafts = draftsOf(kind, payload);
+  return drafts.length > 0 && drafts.every((d) => d.channel === 'email') && (await isForwardingOnly(tx));
+}
+
+/**
+ * The executor found an email it must not send (B102: the tenant is on forwarding; anything else of the
+ * approval was sent): the approval waits for a person to send the email from their own mailbox.
+ */
+export async function markReadyForHandSend(scope: TenantDb, id: string, now: Date) {
+  await inTransaction(scope, async (tx) => {
+    const rows = await unwrap(tx)
+      .update(approvals)
+      .set({ status: 'copied', executionResult: HAND_SEND_READY, updatedAt: now })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, id), eq(approvals.status, 'executing')))
+      .returning({ title: approvals.title });
+    if (rows.length === 0) return;
+    await writeAudit(tx, {
+      action: 'approval.copied',
+      summary: `“${rows[0]!.title}” is ready to send from the client’s own mailbox (email forwarding: Marsa does not send email)`,
+      subjectType: 'approval',
+      subjectId: id,
+      details: { handSend: true },
+    });
+  });
+}
+
+/**
+ * A person sent an approved email from their own mailbox and says so (B102). Audited as a manual send;
+ * the approval then counts as executed (a quote sent, a follow-up done). Marking it twice is a no-op.
+ */
+export async function markHandSent(
+  scope: TenantDb,
+  input: { id: string; user: { id: string; name: string }; now: Date },
+): Promise<{ ok: true; repeat: boolean } | { ok: false; message: string }> {
+  return inTransaction(scope, async (tx) => {
+    const [a] = await unwrap(tx)
+      .select()
+      .from(approvals)
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, input.id)))
+      .for('update')
+      .limit(1);
+    const hand = a ? handSendOf(a.executionResult) : null;
+    if (!a || !hand) return { ok: false, message: 'This approval is not waiting to be sent by hand.' };
+    if (hand.sentAt) return { ok: true, repeat: true };
+    if (a.status !== 'copied')
+      return { ok: false, message: 'This approval is not waiting to be sent by hand.' };
+    const [updated] = await unwrap(tx)
+      .update(approvals)
+      .set({
+        status: 'executed',
+        executedAt: input.now,
+        executionResult: { handSend: { ...hand, sentAt: input.now.toISOString(), sentBy: input.user.id } },
+        updatedAt: input.now,
+      })
+      .where(tenantWhere(tx, approvals.tenantId, eq(approvals.id, a.id)))
+      .returning();
+    if (updated) await applyExecutionEffects(tx, updated, input.now);
+    await writeAudit(tx, {
+      action: 'approval.sent_by_hand',
+      summary: `${input.user.name} sent “${a.title}” from their own mailbox`,
+      subjectType: 'approval',
+      subjectId: a.id,
+      details: { kind: a.kind, manualSend: true },
+      feed: true,
+    });
+    return { ok: true, repeat: false };
+  });
+}
+
 export async function markCopiedAtExecution(scope: TenantDb, id: string, now: Date) {
   await inTransaction(scope, async (tx) => {
     const rows = await unwrap(tx)

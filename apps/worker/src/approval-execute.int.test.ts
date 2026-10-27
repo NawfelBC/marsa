@@ -56,6 +56,7 @@ async function tenant(options: {
   demoEmail?: boolean;
   outlookCreds?: boolean;
   simulator?: boolean;
+  forwarding?: boolean;
 }) {
   const suffix = newTraceId().slice(-8).toLowerCase();
   const [t] = await rawDb(db)
@@ -71,6 +72,7 @@ async function tenant(options: {
       .insert(schema.connections)
       .values({ tenantId: t!.id, kind: 'demo_email', status: 'connected', displayName: 'Microsoft 365' });
   }
+  if (options.forwarding) await addForwarding(t!.id, suffix);
   if (options.simulator) {
     await rawDb(db)
       .insert(schema.connections)
@@ -97,6 +99,18 @@ async function tenant(options: {
 }
 
 type T = Awaited<ReturnType<typeof tenant>>;
+
+async function addForwarding(tenantId: string, suffix = newTraceId().slice(-8).toLowerCase()) {
+  await rawDb(db)
+    .insert(schema.connections)
+    .values({
+      tenantId,
+      kind: 'forwarding',
+      status: 'connected',
+      displayName: 'Email forwarding',
+      config: { address: `exec-${suffix}@usemarsa.test`, allowedSenderDomains: ['exec.test'] },
+    });
+}
 
 async function approved(
   t: T,
@@ -228,6 +242,68 @@ const outbound = (approvalId: string) =>
   rawDb(db).select().from(schema.outboundMessages).where(eq(schema.outboundMessages.approvalId, approvalId));
 
 describe('approval.execute', () => {
+  describe('a tenant on email forwarding (B102)', () => {
+    it('approving an email sends nothing: it is ready to send from their mailbox, and no adapter runs', async () => {
+      const t = await tenant({ isDemo: false, forwarding: true });
+      const id = await approved(t);
+      expect(await approvalsRepo.getApproval(t.scope, id)).toMatchObject({
+        status: 'copied',
+        executionResult: { handSend: { reason: 'forwarding', sentAt: null } },
+      });
+      // Even if a job is queued for it, the executor does not touch a copied approval.
+      await execute(job(t, id));
+      expect(await outbound(id)).toEqual([]);
+    });
+
+    it('an email approved before forwarding was the only mailbox is never given to an email adapter', async () => {
+      const t = await tenant({ isDemo: false });
+      const id = await approved(t);
+      expect((await approvalsRepo.getApproval(t.scope, id))?.status).toBe('approved');
+      await addForwarding(t.id);
+      await execute(job(t, id));
+      expect(await outbound(id)).toEqual([]);
+      const a = await approvalsRepo.getApproval(t.scope, id);
+      expect(a).toMatchObject({ status: 'copied', executionResult: { handSend: { sentAt: null } } });
+    });
+
+    it('marking it sent records a manual send once and counts as executed', async () => {
+      const t = await tenant({ isDemo: false, forwarding: true });
+      const id = await approved(t);
+      const user = { id: t.owner.id, name: t.owner.name };
+      expect(await approvalsRepo.markHandSent(t.scope, { id, user, now: clock.now() })).toEqual({
+        ok: true,
+        repeat: false,
+      });
+      expect(await approvalsRepo.markHandSent(t.scope, { id, user, now: clock.now() })).toEqual({
+        ok: true,
+        repeat: true,
+      });
+      const a = await approvalsRepo.getApproval(t.scope, id);
+      expect(a?.status).toBe('executed');
+      expect(approvalsRepo.handSendOf(a?.executionResult)?.sentBy).toBe(t.owner.id);
+      const audits = await rawDb(db)
+        .select()
+        .from(schema.auditLog)
+        .where(and(eq(schema.auditLog.subjectId, id), eq(schema.auditLog.action, 'approval.sent_by_hand')));
+      expect(audits).toHaveLength(1);
+      expect(await outbound(id)).toEqual([]);
+    });
+
+    it('a demo tenant with its demo mailbox and a forwarding alias still sends through the demo outbox', async () => {
+      const t = await tenant({ isDemo: true, demoEmail: true, forwarding: true });
+      const id = await approved(t);
+      await execute(job(t, id));
+      expect((await outbound(id)).map((r) => r.adapter)).toEqual(['email/demo']);
+    });
+
+    it('WhatsApp is unchanged for a forwarding tenant', async () => {
+      const t = await tenant({ isDemo: true, simulator: true, forwarding: true });
+      const id = await approvedWhatsApp(t, 2);
+      await execute(job(t, id));
+      expect(await sentText(id)).toContain('KCS-10301 is in transit.');
+    });
+  });
+
   it('sends through the demo outbox once, and a second run does nothing', async () => {
     const t = await tenant({ isDemo: true, demoEmail: true });
     const id = await approved(t);
