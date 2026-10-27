@@ -197,6 +197,17 @@ describe('follow-ups (02 §3.8 steps 1–4)', () => {
     expect(msg.inReplyToMessageId).toBe(quiet.requestId);
     expect(`${msg.subject}\n${msg.body}`).toContain('Q-5001');
     expect((await draftFollowups(deps(new Date(now.getTime() + 3_600_000)))).drafted).toBe(0);
+    // The draft counts as a crew task (Mission Control, reports) exactly once, and stays out of the feed:
+    // the approval's own audit row already tells it there.
+    const tasks = await rawDb(db)
+      .select({
+        actorType: schema.auditLog.actorType,
+        subjectId: schema.auditLog.subjectId,
+        feed: schema.auditLog.feed,
+      })
+      .from(schema.auditLog)
+      .where(and(eq(schema.auditLog.tenantId, t.id), eq(schema.auditLog.action, 'followup.drafted')));
+    expect(tasks).toEqual([{ actorType: 'crew', subjectId: quiet.id, feed: false }]);
     const [expired] = await rawDb(db)
       .select({ status: schema.quotes.status })
       .from(schema.quotes)

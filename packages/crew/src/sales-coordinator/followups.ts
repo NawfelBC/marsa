@@ -171,7 +171,7 @@ async function draftOne(
         '',
         ctx.signature,
       ].join('\n');
-  await proposeApproval(
+  const proposed = await proposeApproval(
     { scope, notifier: deps.notifier, rules, now, ...(deps.log ? { log: deps.log } : {}) },
     {
       crewRoleKey: 'sales_coordinator',
@@ -199,4 +199,13 @@ async function draftOne(
       auditSummary: `Sales Coordinator drafted follow-up ${ctx.number} for ${q.number} (${customer})`,
     },
   );
+  if (!proposed.created) return;
+  // The task count (Mission Control, reports) reads `followup.drafted`; the feed line is the approval's own.
+  await writeAudit(scope, {
+    action: 'followup.drafted',
+    summary: `Sales Coordinator drafted follow-up ${ctx.number} for ${q.number} (${customer})`,
+    subjectType: 'quote',
+    subjectId: q.id,
+    details: { approvalId: proposed.id, followupNumber: ctx.number },
+  });
 }
