@@ -118,8 +118,8 @@ export default function HomePage() {
             </h1>
             <p className="l-lead">
               Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and
-              invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step.
-              We set it up and run it for you.
+              invoices, prices quotes from your own rate sheets and flags errors. Your team approves every
+              step. We set it up and run it for you.
             </p>
             <div className="l-ctas">
               <a className="m-btn m-btn--primary m-btn--lg" href="#visit">
@@ -319,26 +319,14 @@ export default function HomePage() {
           }}
         >
           <span style={{ fontSize: '13px', color: 'var(--faint)', fontWeight: '600' }}>
-            Works inside the tools your team already uses
+            Runs alongside the tools your team already uses
           </span>
           <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center' }}>
             <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
               Outlook
             </span>
             <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              Gmail
-            </span>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
               WhatsApp
-            </span>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              CargoWise
-            </span>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              Logi-Sys
-            </span>
-            <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
-              Zoho Books
             </span>
             <span className="m-chip m-chip--muted" style={{ padding: '10px 18px', fontSize: '13.5px' }}>
               Excel
@@ -1009,8 +997,8 @@ export default function HomePage() {
                 One by one
               </span>
               <p style={{ margin: '0', fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                We import your rate sheets and connect your inbox. Each crew member is tested on last
-                month’s real requests before it drafts live work. Your team is trained on site.
+                We import your rate sheets and connect your inbox. Each crew member is tested on last month’s
+                real requests before it drafts live work. Your team is trained on site.
               </p>
             </div>
             <div className="l-step l-step--on">
@@ -1291,8 +1279,9 @@ export default function HomePage() {
                 Do we have to change our system?
               </span>
               <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                No. Marsa works on top of CargoWise, Logi-Sys, Zoho Books or Excel, and inside Outlook and
-                WhatsApp.
+                No. Marsa runs alongside whatever you use today, whether that’s CargoWise, Logi-Sys, Zoho
+                Books or Excel. Approved work comes back as a file your system imports in one click, and where
+                your system allows it, we connect it directly during setup.
               </span>
             </div>
             <div className="l-faq">
