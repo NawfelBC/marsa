@@ -1,4 +1,5 @@
 import { DEFAULT_MONTHLY_AI_BUDGET_USD } from '@marsa/core/ops/alerts';
+import { DEMO_AI_LIMIT_REACHED } from '@marsa/core/copy';
 import type { CrewRoleKey } from '@marsa/core/crew';
 import {
   aiCallsRepo,
@@ -40,6 +41,8 @@ export interface AiRuntime {
   spendCache?: SpendCache;
   /** Production without GEMINI_PAID_TIER_CONFIRMED: Gemini calls for client tenants are refused (06 §3). */
   requirePaidTier?: boolean;
+  /** Live calls a demo tenant may make per UTC day (DEMO_DAILY_AI_CALL_LIMIT, B94); unset or 0: no cap. */
+  demoDailyCallLimit?: number;
 }
 
 export interface CallContext {
@@ -79,6 +82,14 @@ function backoffMs(attempt: number, retryAfterMs?: number): number {
 
 function startOfMonth(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+}
+
+/** A demo tenant's live calls so far this UTC day, against DEMO_DAILY_AI_CALL_LIMIT (B94). */
+export function demoCallsToday(scope: TenantDb, now: Date): Promise<number> {
+  return aiCallsRepo.liveCallsSince(
+    scope,
+    new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())),
+  );
 }
 
 interface AttemptRecord {
@@ -205,7 +216,30 @@ export async function callAi<K extends PromptKey>(
       return { ok: false, error, aiCallId: id };
     }
 
-    // 4. Budget guard.
+    // 4. Budget guard. A demo tenant is anyone's with the private link, on our paid key: it gets a daily
+    // cap on live calls (replays are free) and then waits, like a budget hold, until the next UTC day.
+    const demoLimit = runtime.demoDailyCallLimit ?? 0;
+    if (scope && tenantRow?.isDemo && demoLimit > 0 && !resolved.provider.id.startsWith('fake')) {
+      const today = await demoCallsToday(scope, now);
+      if (today >= demoLimit) {
+        runtime.log?.warn(
+          { event: 'ai.demo_limit_reached', tenantId: scope.tenantId, calls: today, limit: demoLimit },
+          'Demo tenant reached its daily AI call limit',
+        );
+        const error = new LlmError('budget_hold', DEMO_AI_LIMIT_REACHED, true);
+        attemptNo++;
+        const id = await record({
+          resolved,
+          prompt,
+          input,
+          schemaValid: false,
+          repairAttempted: false,
+          error,
+          attempt: attemptNo,
+        });
+        return { ok: false, error, aiCallId: id };
+      }
+    }
     if (scope) {
       const spent = await (runtime.spendCache ?? sharedSpend).get(scope.tenantId, now.getTime(), () =>
         aiCallsRepo.spendSince(scope, startOfMonth(now)),

@@ -136,6 +136,13 @@ const EnvSchema = z.object({
 
   DEMO_PASSWORD: z.string().min(8, 'must be at least 8 characters').optional(),
   DEMO_SEED: int(0).default(43),
+  /**
+   * The private demo link's key (`/login?demo=<key>`): without it the one-click demo sign-in is neither
+   * shown nor accepted. Unset disables it; production never offers it.
+   */
+  DEMO_LOGIN_KEY: z.string().min(16, 'must be at least 16 characters').optional(),
+  /** Live AI calls a demo tenant may make per UTC day; past it, the crew waits until tomorrow. */
+  DEMO_DAILY_AI_CALL_LIMIT: int(0).default(200),
 
   SENTRY_DSN: httpUrl.optional(),
   LANGFUSE_PUBLIC_KEY: z.string().optional(),

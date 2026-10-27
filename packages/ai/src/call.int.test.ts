@@ -269,6 +269,69 @@ describe('callAi (06 §6)', () => {
     expect((await rows(trace))[0]?.errorKind).toBe('budget_hold');
   });
 
+  it('caps a demo tenant’s live calls per UTC day, without calling the model (B94)', async () => {
+    const demo = await createTestTenant(db, { isDemo: true });
+    const now = new Date('2026-10-27T10:00:00Z');
+    const past = (createdAt: string, extra: Partial<typeof schema.aiCalls.$inferInsert> = {}) => ({
+      tenantId: demo.id,
+      promptKey: 'message.classify',
+      promptVersion: 1,
+      provider: 'gemini',
+      model: 'gemini-fast-test',
+      tier: 'fast' as const,
+      traceId: newTraceId(),
+      createdAt: new Date(createdAt),
+      ...extra,
+    });
+    // Two live calls today; yesterday's call, a replay and an earlier hold do not count.
+    await rawDb(db)
+      .insert(schema.aiCalls)
+      .values([
+        past('2026-10-27T00:00:00Z'),
+        past('2026-10-27T09:59:00Z'),
+        past('2026-10-26T23:59:59Z'),
+        past('2026-10-27T09:00:00Z', { provider: 'fake' }),
+        past('2026-10-27T09:30:00Z', { errorKind: 'budget_hold' }),
+      ]);
+    const capped = (limit: number) => ({
+      ...runtime(withProvider(scripted([answer]))),
+      now: () => now,
+      demoDailyCallLimit: limit,
+    });
+
+    const trace = newTraceId();
+    const held = await callAi(capped(2), {
+      ctx: { tenantId: demo.id, traceId: trace },
+      promptKey: 'message.classify',
+      input,
+    });
+    expect(held).toMatchObject({
+      ok: false,
+      error: {
+        kind: 'budget_hold',
+        retryable: true,
+        message: 'Demo limit reached for today: the AI crew has paused.',
+      },
+    });
+    expect((await rows(trace))[0]).toMatchObject({ errorKind: 'budget_hold', tokensIn: null });
+
+    const under = await callAi(capped(3), {
+      ctx: { tenantId: demo.id, traceId: newTraceId() },
+      promptKey: 'message.classify',
+      input,
+    });
+    expect(under.ok).toBe(true);
+
+    // A client tenant is never capped this way, whatever its count.
+    const client = await createTestTenant(db);
+    const clientCall = await callAi(capped(1), {
+      ctx: { tenantId: client.id, traceId: newTraceId() },
+      promptKey: 'message.classify',
+      input,
+    });
+    expect(clientCall.ok).toBe(true);
+  });
+
   it('injects the tenant’s rules and examples and counts their use', async () => {
     const t = await createTestTenant(db);
     const [rule] = await rawDb(db)

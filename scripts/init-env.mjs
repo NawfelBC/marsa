@@ -8,6 +8,7 @@ const GENERATED = {
   AUTH_SECRET: () => randomBytes(32).toString('base64url'),
   ENCRYPTION_KEY: () => randomBytes(32).toString('base64'),
   DEMO_PASSWORD: () => randomBytes(12).toString('base64url'),
+  DEMO_LOGIN_KEY: () => randomBytes(18).toString('base64url'),
 };
 
 const parse = (text) =>

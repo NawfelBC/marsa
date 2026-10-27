@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   description:
     'An AI crew for Gulf freight forwarders. Your team approves everything that leaves the building.',
   applicationName: 'Marsa',
+  // The app is never indexed; the marketing pages opt back in (B94).
+  robots: { index: false, follow: false },
   appleWebApp: { capable: true, title: 'Marsa', statusBarStyle: 'black-translucent' },
   icons: {
     icon: [

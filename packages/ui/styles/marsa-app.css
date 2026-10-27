@@ -1968,6 +1968,41 @@ a.qp-card:hover {
   flex-direction: column;
   gap: 8px;
 }
+/* The privacy and terms pages (B94): one readable column. */
+.l-legal {
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.l-legal h2 {
+  margin: 28px 0 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.l-legal p,
+.l-legal ul {
+  margin: 0;
+}
+.l-legal ul {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.l-legal a {
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+.l-legal-date {
+  color: var(--faint);
+  font-size: 13.5px;
+}
 .l-li {
   display: flex;
   gap: 10px;

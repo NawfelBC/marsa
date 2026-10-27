@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { entraConfigured } from '@/auth';
 import { safeNextPath } from '@/lib/auth-policy';
+import { demoKeyMatches } from '@/lib/demo-login-core';
+import { allow } from '@/lib/rate-limit';
+import { requestIp } from '@/lib/request-context';
 import { env } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
 import { AuthCard, AuthNotice } from '../_components/auth-card';
@@ -17,6 +20,8 @@ const NOTICES: Record<string, { tone: 'ok' | 'crit' | 'info'; text: string }> = 
   invited: { tone: 'ok', text: 'Your account is ready. Sign in to continue.' },
   not_setup: { tone: 'crit', text: "This account isn't set up for Marsa. Ask your administrator." },
   signed_out: { tone: 'info', text: 'Your session ended. Sign in again.' },
+  demo_refused: { tone: 'crit', text: 'This demo link is not valid. Ask Marsa for a new one.' },
+  demo_limited: { tone: 'crit', text: 'Too many demo sign-ins from here. Try again in an hour.' },
 };
 
 export default async function LoginPage({
@@ -39,14 +44,21 @@ export default async function LoginPage({
       : typeof params.notice === 'string'
         ? NOTICES[params.notice]
         : undefined;
-  const isDemo = env().APP_ENV === 'demo';
+  // The private demo link (B94): the button shows only with the right key, and the action checks it again.
+  const e = env();
+  const demoKey =
+    typeof params.demo === 'string' &&
+    allow('demoLink', (await requestIp()) ?? 'unknown') &&
+    demoKeyMatches({ appEnv: e.APP_ENV, key: e.DEMO_LOGIN_KEY, password: e.DEMO_PASSWORD }, params.demo)
+      ? params.demo
+      : null;
   const microsoft = entraConfigured();
 
   return (
     <AuthCard title="Sign in" footer={<a href="/login/forgot">Forgot your password?</a>}>
       {notice ? <AuthNotice tone={notice.tone}>{notice.text}</AuthNotice> : null}
       <LoginForm next={next} />
-      {microsoft || isDemo ? (
+      {microsoft || demoKey ? (
         <>
           <Divider />
           {microsoft ? (
@@ -57,8 +69,9 @@ export default async function LoginPage({
               </Button>
             </form>
           ) : null}
-          {isDemo ? (
+          {demoKey ? (
             <form action={demoLoginAction}>
+              <input type="hidden" name="key" value={demoKey} />
               <Button type="submit" variant="secondary" size="lg" block>
                 Sign in as Faisal (demo)
               </Button>

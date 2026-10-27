@@ -54,6 +54,7 @@ export function createAiRuntime(options: {
     now: () => options.clock.now(),
     spendCache: new SpendCache(),
     requirePaidTier: env.APP_ENV === 'production' && !env.GEMINI_PAID_TIER_CONFIRMED,
+    demoDailyCallLimit: env.DEMO_DAILY_AI_CALL_LIMIT,
   };
 }
 

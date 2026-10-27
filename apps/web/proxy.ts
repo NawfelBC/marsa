@@ -2,7 +2,7 @@ import { acceptTraceId } from '@marsa/core/trace';
 import NextAuth from 'next-auth';
 import { NextResponse } from 'next/server';
 import { authConfig } from './auth.config';
-import { containerAppHosts, routeByHost } from './lib/host-routing';
+import { containerAppHosts, hostKind, routeByHost } from './lib/host-routing';
 import { contentSecurityPolicy, originOf } from './lib/security-headers';
 
 export const TRACE_COOKIE = 'mr_trace';
@@ -11,6 +11,7 @@ const { auth } = NextAuth(authConfig);
 
 // Runs before every page and API request:
 // - routes by host when MARKETING_URL is set (lib/host-routing.ts): the marketing site, www, the app;
+// - marks every response of the app host (and of a single-host server) noindex;
 // - assigns the traceId (07 §1.2) and the mr_trace cookie for the client error reference (B10);
 // - refreshes the sliding session (Auth.js re-issues the cookie when the JWT callback touches it);
 // - sets the per-request content security policy and its nonce;
@@ -19,14 +20,13 @@ const { auth } = NextAuth(authConfig);
 export const proxy = auth((request) => {
   const traceId = acceptTraceId(request.headers.get('x-trace-id'));
   const { pathname, search } = request.nextUrl;
-  const byHost = routeByHost({
+  const hostInput = {
     host: request.headers.get('host'),
-    pathname,
-    search,
     appUrl: process.env.APP_URL ?? request.nextUrl.origin,
     marketingUrl: process.env.MARKETING_URL,
     extraAppHosts: containerAppHosts(process.env),
-  });
+  };
+  const byHost = routeByHost({ ...hostInput, pathname, search });
   if (byHost.kind === 'redirect') return NextResponse.redirect(byHost.location, byHost.status);
   const protectedPath =
     pathname === '/app' ||
@@ -60,6 +60,8 @@ export const proxy = auth((request) => {
   }
   response.headers.set('content-security-policy', csp);
   response.headers.set('x-trace-id', traceId);
+  // The app is never indexed, whatever the page (B94); only the marketing host may be.
+  if (hostKind(hostInput) !== 'marketing') response.headers.set('x-robots-tag', 'noindex, nofollow');
   response.cookies.set(TRACE_COOKIE, traceId, {
     path: '/',
     sameSite: 'lax',

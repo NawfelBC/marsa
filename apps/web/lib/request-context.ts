@@ -1,7 +1,9 @@
 import 'server-only';
+import { DEMO_AI_LIMIT_REACHED } from '@marsa/core/copy';
 import { acceptTraceId } from '@marsa/core/trace';
 import { getContext, runWithContext, type RunContext } from '@marsa/observability';
 import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 import { clientIpFrom } from './auth-policy';
 import { controlFlowStatus, logError, logRequest, shouldLog } from './observe';
 import { env } from './server';
@@ -29,7 +31,13 @@ export function tracedAction<A extends unknown[], R>(fn: (...args: A) => Promise
     withRequestContext(async () => {
       const path = (await headers()).get(PATH_HEADER) ?? 'action';
       return observed('POST', path, 'action', async () => {
-        const result = await fn(...args);
+        const result = await fn(...args).catch((error: unknown) => {
+          // The demo's daily AI cap (B94) is expected: back to the page, whose banner says so, instead of
+          // the error page.
+          if (error instanceof Error && error.message === DEMO_AI_LIMIT_REACHED && path.startsWith('/app'))
+            redirect(path);
+          throw error;
+        });
         return { result, status: 200 };
       });
     });

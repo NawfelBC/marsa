@@ -9,6 +9,44 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app), deployed 2026-10-27 from commit `004c7b5` (see "Demo deployment" below).
 - **Next concrete step:** the items under "Needs Nawfel" (credentials, the checks only a person can do).
 
+## Website and login fixes before the first sales meetings (2026-10-27, B94)
+
+| # | Task | Status |
+|---|---|---|
+| 1 | Private demo sign-in (`DEMO_LOGIN_KEY`, server-side check, 10/IP/hour, audit) and the demo's daily AI cap (`DEMO_DAILY_AI_CALL_LIMIT`) | done: `lib/demo-login-core.test.ts`, `call.int.test.ts` (cap), `e2e/site.spec.ts` (no button without the key, forged key refused, right key signs in) |
+| 2 | Host-aware `robots.txt` and `sitemap.xml`, `favicon.ico`, `X-Robots-Tag` and meta noindex on the app, canonical links | done: `lib/host-routing.test.ts`, `lib/site-pages.test.ts`, e2e; checked with `curl` and each Host header against `next start` with `MARKETING_URL` |
+| 3 | `/privacy` and `/terms` (drafts for a lawyer), footer links | done: e2e at 1440 and 390 (axe, no side scroll); screenshots reviewed |
+
+**Verified (2026-10-27):**
+- Lint, typecheck and unit tests pass everywhere.
+- Integration tests pass, except the Azure storage contract test. It needs Azurite, which isn't running on this Mac, and is unrelated to this change; CI runs it.
+- The full e2e suite passes: 239 passed, 133 skipped by design. The site and landing specs were run again after the review fixes.
+- An independent reviewer found four medium issues, and all were fixed or written down:
+  - At the cap, held jobs do not restart by themselves. The copy no longer promises it, and DEPLOY says to retry from /ops/jobs or reset the demo.
+  - Other AI actions went to the error page at the cap. They now return to their page, where the banner shows.
+  - The real `demo.tfvars` still has to get the new secret (Needs Nawfel).
+  - The key could be guessed through the page. The page now has its own limit, `demoLink`.
+
+**To turn the private link on in the deployed demo** (until then the demo button is off everywhere, the safe default): set the Key Vault secret `DEMO-LOGIN-KEY`, add `"DEMO_LOGIN_KEY"` to `secret_names` in `demo.tfvars`, run `gh secret set TF_VARS --env demo < demo.tfvars`, then run Deploy (`docs/DEPLOY.md` › "The private demo link").
+
+### Claims to verify
+
+These claims on the landing page are flagged, not changed:
+
+- **"Data stored in the UAE" (hero, Open Graph text, Trust card, `DATA_LOCATION_STATEMENT`).** True for what Marsa stores: Terraform `location = uaenorth` holds the database, files and logs. But the page does not say that AI processing goes to Google's Gemini API, whose servers may be outside the UAE. The privacy page says so. Consider adding that to the Trust card.
+- **"The AI providers we use don't keep it for training" / "Never used for training".**
+  - This holds only on Gemini's paid tier, and `GEMINI_PAID_TIER_CONFIRMED` has not been confirmed yet (see the Needs Nawfel item below).
+  - Even on the paid tier, Google keeps prompts for a limited time to detect abuse, so "don't keep it" can be read as a stronger claim than Google's terms make. A safer wording: "don't use it for training".
+- **"…and leaves with you if you go".** There is no self-service export of all of a client's data. Today this is a manual commitment: return or delete on request, as the privacy page says.
+- **"Does it understand Arabic? Yes. The crew reads and writes Arabic emails and documents."**
+  - Reading is tested: the classify golden set is at least 15% Arabic or mixed, and there is an Arabic invoice and an Arabic commercial invoice, and Arabic questions to the Knowledge Officer.
+  - Writing Arabic drafts to customers needs checking: bilingual drafts are still refused (B90).
+- **"Marsa works on top of CargoWise, Logi-Sys, Zoho Books or Excel, and inside Outlook and WhatsApp."**
+  - There is no Logi-Sys adapter.
+  - CargoWise is export and a deep link only.
+  - Zoho Books, the Outlook add-in and WhatsApp are contract-tested and have had no live check yet (see Needs Nawfel).
+- **"The first crew member goes live within 30 days…, and you get a results report every month."** These are business commitments, not something the code can show.
+
 ## Demo deployment (2026-10-27) — near-free Azure, usemarsa.com
 
 Plan: make the `demo` environment cost close to $0 by variables only (B93), then deploy it to the new Azure account (`nawfel@usemarsa.com`, subscription `84cc9061…`, UAE North).
@@ -359,6 +397,7 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - **Product decisions for later (B90):**
   - Bilingual drafts (Arabic and English in one message) and instant WhatsApp prices on regular routes are refused by the settings until they are built. They need bilingual prompts, and an owner-approved list of lanes with prices.
   - Several routes in one email: the first is priced, the others wait for a person. A v2 extraction prompt could price them all.
+- **Private demo link (B94):** set `DEMO-LOGIN-KEY` in Key Vault and add it to `TF_VARS` (see "Website and login fixes" above). Then send `https://app.usemarsa.com/login?demo=<key>` only to the people you meet. Review `/privacy` and `/terms` with a UAE lawyer before the first client contract, and decide on the "Claims to verify". The legal pages give hello@usemarsa.com, as the brief asked. Check that this mailbox (or an alias) exists in Spacemail; the landing page's button still uses `SITE_CONTACT_EMAIL` (nawfel@).
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log

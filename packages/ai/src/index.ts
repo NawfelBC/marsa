@@ -1,6 +1,13 @@
 // @marsa/ai (06-ai-layer): callAi() is the only entry point crew code uses. Providers, the registry and
 // the cost table are exported for the runtime set-up in the apps and for the operator console.
-export { callAi, type AiOutcome, type AiRuntime, type CallArgs, type CallContext } from './call';
+export {
+  callAi,
+  demoCallsToday,
+  type AiOutcome,
+  type AiRuntime,
+  type CallArgs,
+  type CallContext,
+} from './call';
 export { budgetState, mayRun, SpendCache, type BudgetState } from './budget';
 export { costUsd, pricingFrom, DEFAULT_PRICING, type PricingTable } from './cost';
 export {

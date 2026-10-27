@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { containerAppHosts, routeByHost, type HostRoutingInput } from './host-routing';
+import { containerAppHosts, hostKind, routeByHost, type HostRoutingInput } from './host-routing';
 
 const base = {
   appUrl: 'https://app.usemarsa.com',
@@ -77,6 +77,48 @@ describe('host-based routing', () => {
       location: 'https://app.usemarsa.com/app',
       status: 307,
     });
+  });
+
+  it('robots.txt, the sitemap and the icons answer on every host, never redirected (B94)', () => {
+    for (const host of ['usemarsa.com', 'app.usemarsa.com', 'www.usemarsa.com', 'unknown.example']) {
+      for (const path of ['/robots.txt', '/sitemap.xml', '/favicon.ico', '/manifest.webmanifest']) {
+        expect(route(host, path)).toEqual({ kind: 'serve' });
+      }
+    }
+  });
+
+  it('the legal pages live on the marketing host', () => {
+    expect(route('usemarsa.com', '/privacy')).toEqual({ kind: 'serve' });
+    expect(route('usemarsa.com', '/terms')).toEqual({ kind: 'serve' });
+    expect(route('app.usemarsa.com', '/privacy')).toEqual({
+      kind: 'redirect',
+      location: 'https://usemarsa.com/privacy',
+      status: 308,
+    });
+    expect(route('app.usemarsa.com', '/terms', { search: '?x=1' })).toEqual({
+      kind: 'redirect',
+      location: 'https://usemarsa.com/terms?x=1',
+      status: 308,
+    });
+    // Only those paths: a longer name is not a legal page.
+    expect(route('app.usemarsa.com', '/privacy-settings')).toEqual({ kind: 'serve' });
+  });
+
+  it.each([
+    ['app.usemarsa.com', 'app'],
+    ['APP.usemarsa.com:443', 'app'],
+    ['marsa-web.example.uaenorth.azurecontainerapps.io', 'app'],
+    ['usemarsa.com', 'marketing'],
+    ['www.usemarsa.com', 'marketing'],
+    [null, 'marketing'],
+  ] as const)('hostKind: %s is %s', (host, kind) => {
+    expect(
+      hostKind({ ...base, host, extraAppHosts: ['marsa-web.example.uaenorth.azurecontainerapps.io'] }),
+    ).toBe(kind);
+  });
+
+  it('hostKind: without a marketing address there is one host', () => {
+    expect(hostKind({ ...base, marketingUrl: undefined, host: 'usemarsa.com' })).toBe('single');
   });
 
   it('the Container App default address is the app too (before the domain is bound)', () => {

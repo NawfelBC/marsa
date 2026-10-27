@@ -7,9 +7,11 @@ import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { signIn, signOut } from '@/auth';
 import { safeNextPath } from '@/lib/auth-policy';
+import { demoKeyMatches } from '@/lib/demo-login-core';
 import { endImpersonation } from '@/lib/impersonation';
+import { allow } from '@/lib/rate-limit';
 import { requestIp, tracedAction } from '@/lib/request-context';
-import { db, env } from '@/lib/server';
+import { db, env, logger } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
 
 export interface LoginState {
@@ -22,6 +24,9 @@ const LoginInput = z.object({
   password: z.string().min(1, 'Enter your password.'),
   next: z.string().optional(),
 });
+
+/** The seeded demo user the private link signs in as (09-demo §1.2). */
+const DEMO_EMAIL = 'faisal@kanzaracargo.ae';
 
 const MESSAGES: Record<string, string> = {
   invalid: "That email and password don't match. Check them and try again.",
@@ -64,16 +69,40 @@ export const microsoftLoginAction = tracedAction(async (formData: FormData) => {
   await signIn('microsoft-entra-id', { redirectTo: safeNextPath(String(formData.get('next') ?? '')) });
 });
 
-/** Demo environments only: one click signs in as Faisal (09-demo §1.2). The password comes from env. */
-export const demoLoginAction = tracedAction(async () => {
+/**
+ * The private demo link (09-demo §1.2, B94): one click signs in as Faisal, but only with DEMO_LOGIN_KEY,
+ * checked here again (the button is not the guard), at most 10 tries per IP an hour. Never in production.
+ */
+export const demoLoginAction = tracedAction(async (formData: FormData) => {
   const e = env();
-  if (e.APP_ENV !== 'demo' || !e.DEMO_PASSWORD)
-    throw new Error('Demo sign-in is only available in the demo environment');
-  await signIn('credentials', {
-    email: 'faisal@kanzaracargo.ae',
-    password: e.DEMO_PASSWORD,
-    redirect: false,
-  });
+  const ip = await requestIp();
+  const config = { appEnv: e.APP_ENV, key: e.DEMO_LOGIN_KEY, password: e.DEMO_PASSWORD };
+  if (!allow('demoLogin', ip ?? 'unknown')) {
+    logger().warn({ event: 'auth.demo_login_limited', ip }, 'Demo sign-in rate limit reached');
+    redirect('/login?error=demo_limited');
+  }
+  if (!demoKeyMatches(config, formData.get('key'))) {
+    logger().warn({ event: 'auth.demo_login_refused', ip }, 'Demo sign-in refused: missing or wrong key');
+    redirect('/login?error=demo_refused');
+  }
+  await signIn('credentials', { email: DEMO_EMAIL, password: e.DEMO_PASSWORD, redirect: false });
+  const user = await authRepo.findUserByEmail(asSystem(db()), DEMO_EMAIL);
+  if (user?.tenantId) {
+    await writeAudit(
+      forTenant(db(), {
+        tenantId: user.tenantId,
+        traceId: currentTraceId(),
+        ip,
+        actor: { type: 'user', userId: user.id, role: user.role },
+      }),
+      {
+        action: 'auth.demo_login',
+        summary: `${user.name} signed in through the private demo link`,
+        subjectType: 'user',
+        subjectId: user.id,
+      },
+    );
+  }
   redirect('/app');
 });
 

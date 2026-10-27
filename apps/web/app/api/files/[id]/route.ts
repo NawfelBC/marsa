@@ -48,6 +48,7 @@ function handle(_request: NextRequest, { params }: { params: Promise<{ id: strin
             ? "default-src 'none'; frame-ancestors 'self'"
             : "sandbox; default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'self'",
         'cache-control': 'private, no-store',
+        'x-robots-tag': 'noindex, nofollow',
         'x-content-type-options': 'nosniff',
         'x-frame-options': 'SAMEORIGIN',
       },
