@@ -366,9 +366,9 @@ export function ReviewList({
       as="section"
       aria-label="Needs review"
       padded={false}
+      className="iv-queue"
       style={{
         flex: '1 1 340px',
-        maxWidth: 420,
         minWidth: 0,
         padding: 12,
         display: 'flex',

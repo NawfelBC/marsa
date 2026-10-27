@@ -111,7 +111,8 @@ export default async function ConnectionsPage({
   const connectLabel = microsoft?.kind === 'outlook' ? 'Reconnect Microsoft 365' : 'Connect Microsoft 365';
 
   const cards = (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+    // 300px: beside the settings nav, four 240px cards crowded each name against its status chip.
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 10 }}>
       <ListRow
         tile={
           <IconTile>

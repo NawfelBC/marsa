@@ -328,7 +328,8 @@ a.mm-ib:hover {
   }
 }
 @media (max-width: 1023px) {
-  .m-top {
+  .m-top,
+  .m-top:not(:has(.m-opsnav)) {
     flex-wrap: wrap;
   }
   .m-top > .m-pillnav {
@@ -385,6 +386,15 @@ a.mm-ib:hover {
   .m-top:has(.m-opsnav) .m-tools > :nth-child(2) {
     flex: 1 1 0;
     min-width: 0;
+  }
+  .m-top:has(.m-opsnav) .m-tools > :nth-child(2) .m-select-wrap {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+  }
+  .m-top:has(.m-opsnav) .m-tools > :nth-child(2) .m-select {
+    width: 100%;
+    max-width: none;
   }
 }
 .m-brand:hover {
@@ -745,6 +755,11 @@ a.m-row {
   white-space: normal;
   min-width: 140px;
   text-wrap: pretty;
+}
+@media (max-width: 767px) {
+  .m-table td.m-cell-wrap {
+    min-width: 96px;
+  }
 }
 /* Secondary columns give way on narrow desktops instead of pushing the key ones out of view
    (DataTable's `hideBelow`). */
@@ -1468,6 +1483,16 @@ a.m-row {
 .iv-printed td.m-num {
   font-weight: 800;
 }
+/* The invoice queue beside the open invoice; once the two stack it takes the full width instead of
+   leaving an empty half beside it (B142). */
+.iv-queue {
+  max-width: 420px;
+}
+@media (max-width: 1080px) {
+  .iv-queue {
+    max-width: none;
+  }
+}
 /* The four check tiles: four across where 180px each fits, otherwise two by two, never 3 + 1 (B142).
    The clamp picks a quarter or a half of the row from the grid's own width. */
 .iv-tiles {
@@ -1703,7 +1728,7 @@ a.m-row {
 /* A long value in a table cell: one line, cut with an ellipsis at a readable width. */
 .m-clip {
   display: block;
-  max-width: 280px;
+  max-width: 180px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1890,8 +1915,15 @@ a.m-row {
 .ops-inline:has(> .m-label) {
   align-items: flex-end;
 }
-.m-table .ops-inline {
-  flex-wrap: nowrap;
+@media (min-width: 768px) {
+  .m-table .ops-inline {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .ops-inline > .m-select-wrap {
+    min-width: 120px;
+  }
 }
 /* Demo scenarios on a phone: the status and Run sit under the description, not squeezing it. */
 @media (max-width: 767px) {
@@ -2283,6 +2315,19 @@ a.m-row {
 .st-nav .m-pill {
   border-radius: 12px;
   justify-content: flex-start;
+}
+/* Narrow desktops: the nav is a wrapped row of pills above the section instead of a tall column
+   beside an empty gap (B142). */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .st-nav {
+    flex: 1 1 100%;
+    max-width: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .st-nav .m-pill {
+    border-radius: 999px;
+  }
 }
 .st-main {
   flex: 999 1 600px;

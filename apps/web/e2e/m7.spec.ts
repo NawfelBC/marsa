@@ -124,7 +124,7 @@ test.describe('Supplier invoices (demo)', () => {
     await expect(m.getByRole('link', { name: 'Ready to post 14' })).toBeVisible();
     const card = m.getByRole('region', { name: 'Invoice INV-20931' });
     await expect(card).toContainText('INV-20931 · shipment KCS-10305 · due 26 Nov');
-    await expect(card).toContainText('4 × 150.00 · not in quote · bill to customer?');
+    await expect(card).toContainText('4 h × 150.00 · not in quote · bill to customer?');
     await expect(card.getByRole('button', { name: 'Post corrected total' })).toBeVisible();
     await expect(m.getByRole('heading', { name: 'Also needs review' })).toBeVisible();
     await m.getByRole('link', { name: /Desert Logistics/ }).click();
