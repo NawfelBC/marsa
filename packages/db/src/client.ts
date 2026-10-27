@@ -22,6 +22,10 @@ export function createDb(databaseUrl: string, options: ConnectOptions = {}): DbH
     connectionString: databaseUrl,
     max: options.max ?? 10,
     application_name: options.applicationName ?? 'marsa',
+    // Without a limit a connect that never gets an answer waits on the OS TCP timeout (about two
+    // minutes) and the page hangs that long before failing; keepAlive spots dead pooled connections.
+    connectionTimeoutMillis: 10_000,
+    keepAlive: true,
   });
   const db = drizzle(pool, { schema, casing: 'snake_case' });
   return { db, pool, close: () => pool.end() };

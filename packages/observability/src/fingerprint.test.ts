@@ -86,4 +86,19 @@ describe('describeError', () => {
     expect(describeError({ code: 1 })).toEqual({ type: 'object', message: '{"code":1}' });
     expect(describeError(undefined)).toEqual({ type: 'undefined', message: 'undefined' });
   });
+
+  it('folds the cause chain into the message and stack', () => {
+    const timeout = new Error('connect ETIMEDOUT 10.40.2.4:5432');
+    const failed = new Error('Failed query: select 1', { cause: timeout });
+    const described = describeError(failed);
+    expect(described.message).toBe('Failed query: select 1: connect ETIMEDOUT 10.40.2.4:5432');
+    expect(described.stack).toContain('caused by: Error: connect ETIMEDOUT');
+  });
+
+  it('stops on a cause cycle', () => {
+    const a = new Error('a');
+    const b = new Error('b', { cause: a });
+    a.cause = b;
+    expect(describeError(a).message).toBe('a: b: a: b');
+  });
 });
