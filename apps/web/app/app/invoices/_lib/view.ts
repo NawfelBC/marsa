@@ -102,7 +102,7 @@ export function checkTiles(checks: CheckRow[], base: string, vatRatePercent: num
     tile('Total vs lines', arithmetic, 'Matches', (c) => {
       const twice = str(c.details.duplicateLine);
       const at = num(c.details.amountAtStakeMinor);
-      if (c.result !== 'fail') return 'No total printed';
+      if (c.result !== 'fail') return str(c.details.repeatedLine) ? 'Line repeated' : 'No total printed';
       if (twice && at !== null) return `${formatMoney(at, currency)} charged twice`;
       const gap = at ?? num(c.details.differenceMinor);
       return gap !== null ? `${formatMoney(Math.abs(gap), currency)} gap` : 'Lines do not add up';
