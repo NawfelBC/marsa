@@ -214,11 +214,12 @@ export function pendingApprovals(): SeedApproval[] {
       payload: { quoteNumber: 'Q-1182' },
       draft: {
         quote: { number: 'Q-1182' },
+        // No weekday in the text: "Make it today" moves every date, never the words (09 §3.2).
         message: {
           mailbox: 'quotes',
           to: [{ name: 'Priya Nair', email: 'shipping@bluewavetextiles.ae' }],
           subject: 'Following up: road freight Jebel Ali to Riyadh (Q-1182)',
-          body: 'Dear Ms. Nair,\n\nI wanted to follow up on our quote Q-1182 for road freight from Jebel Ali to Riyadh, sent on Saturday. Do you have any questions, or shall we reserve a truck for you?\n\nBest regards,\nReema',
+          body: 'Dear Ms. Nair,\n\nI wanted to follow up on our quote Q-1182 for road freight from Jebel Ali to Riyadh, sent two days ago. Do you have any questions, or shall we reserve a truck for you?\n\nBest regards,\nReema',
         },
       },
     },

@@ -1,6 +1,7 @@
 import { anchorDate, at, type Anchor } from '@marsa/core/anchor';
 import { briefPeriod, briefTemplate, renderBrief, type BriefDecision } from '@marsa/core/brief';
 import type { ReportPeriodKind } from '@marsa/core/enums';
+import { shortDate, weekdayName } from '@marsa/core/metrics';
 import { reportMetrics, reportPeriods } from '@marsa/core/reports';
 import type { Rules } from '@marsa/core/rules';
 import { addDays, weekdayOf, zonedTime } from '@marsa/core/time';
@@ -17,19 +18,30 @@ import { systemContext, tenantScopeOn } from '../scope';
 // from the same metric functions the live jobs use, over the rows the seed has just written, so the
 // Reports page and the briefs agree with every other screen.
 
-/** The seeded 07:30 brief's decisions (09 §1.5 "Owner brief"): what was waiting that morning. */
-const MORNING_DECISIONS: Array<{ title: string; approvalTitle: string; summary: string }> = [
-  {
-    title: 'KCS-10318 invoice still missing, ship arrives Thursday',
-    approvalTitle: 'Chase: commercial invoice missing',
-    summary: 'KCS-10318 · arrives 29 Oct',
-  },
-  {
-    title: 'Desert Logistics invoice has no tax number',
-    approvalTitle: 'VAT check: tax number missing',
-    summary: 'Desert Logistics · INV-5521',
-  },
-];
+const MORNING_APPROVALS = ['Chase: commercial invoice missing', 'VAT check: tax number missing'];
+
+/**
+ * The seeded 07:30 brief's decisions (09 §1.5 "Owner brief"): what was waiting that morning. KCS-10318
+ * arrives two days after the anchor, named from it, so a reset on any day says the right weekday.
+ */
+function morningDecisions(
+  anchor: Anchor,
+  timeZone: string,
+): Array<{ title: string; approvalTitle: string; summary: string }> {
+  const arrives = at(anchor, { days: 2, at: '06:00' });
+  return [
+    {
+      title: `KCS-10318 invoice still missing, ship arrives ${weekdayName(arrives, timeZone)}`,
+      approvalTitle: MORNING_APPROVALS[0]!,
+      summary: `KCS-10318 · arrives ${shortDate(arrives, timeZone)}`,
+    },
+    {
+      title: 'Desert Logistics invoice has no tax number',
+      approvalTitle: MORNING_APPROVALS[1]!,
+      summary: 'Desert Logistics · INV-5521',
+    },
+  ];
+}
 
 const NARRATIVES: Record<string, Record<string, unknown>> = {
   'week:2026-10-19': DEMO_NARRATIVES.week43,
@@ -101,10 +113,7 @@ export async function seedReporting(
       and(
         eq(s.approvals.tenantId, scope.tenantId),
         eq(s.approvals.status, 'pending'),
-        inArray(
-          s.approvals.title,
-          MORNING_DECISIONS.map((d) => d.approvalTitle),
-        ),
+        inArray(s.approvals.title, MORNING_APPROVALS),
       ),
     );
   let previousEnd: Date | null = null;
@@ -118,7 +127,7 @@ export async function seedReporting(
     const figures = await metrics.briefFigures(scope, period, rules.invoices.fx);
     const quiet = figures.shipmentsMoved + figures.quoteRequests + figures.checked + figures.delivered === 0;
     if (quiet) continue;
-    const morning = day === today ? MORNING_DECISIONS : [];
+    const morning = day === today ? morningDecisions(input.anchor, tz) : [];
     const decisions: BriefDecision[] = morning.map((d) => ({
       facts: `${d.approvalTitle}: ${d.summary}`,
       title: d.title,
