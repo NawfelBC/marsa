@@ -3,7 +3,7 @@
 import { asOperator, asSystem, authRepo, opsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import { cookies } from 'next/headers';
-import { notFound, redirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { endImpersonation, IMPERSONATION_TTL_SECONDS, startImpersonation } from '@/lib/impersonation';
 import { requestIp, tracedAction } from '@/lib/request-context';
@@ -12,34 +12,41 @@ import { queue } from '@/lib/queue';
 import { requireOperator } from '@/lib/session';
 import { OPS_TENANT_COOKIE } from './_lib/context';
 
-/** "View as": an operator opens the client app as one of the tenant's users (audited). */
-export const startImpersonationAction = tracedAction(async (formData: FormData) => {
-  const operator = await requireOperator();
-  const parsed = z.uuid().safeParse(formData.get('userId'));
-  if (!parsed.success) notFound();
-  const target = await authRepo.findUserById(asSystem(db()), parsed.data);
-  if (!target || !target.tenantId || target.role === 'operator' || !target.isActive) notFound();
-  const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
-  await opsRepo.writeOperatorAudit(op, {
-    tenantId: target.tenantId,
-    action: 'operator.impersonation_started',
-    summary: `${operator.name} started viewing as ${target.name}`,
-    subjectType: 'user',
-    subjectId: target.id,
-    details: {
-      impersonatedUserId: target.id,
-      expiresAt: new Date(clock.now().getTime() + IMPERSONATION_TTL_SECONDS * 1000).toISOString(),
-    },
-    ip: await requestIp(),
-  });
-  await startImpersonation({ operatorId: operator.id, userId: target.id, tenantId: target.tenantId });
-  redirect('/app');
-});
+/** Where the browser goes next: loaded as a new page, not redirected to (see use-page-load.ts, B96). */
+export interface PageLoadState {
+  redirectTo?: string;
+}
 
-export const stopImpersonationAction = tracedAction(async () => {
+/** "View as": an operator opens the client app as one of the tenant's users (audited). */
+export const startImpersonationAction = tracedAction(
+  async (_previous: PageLoadState, formData: FormData): Promise<PageLoadState> => {
+    const operator = await requireOperator();
+    const parsed = z.uuid().safeParse(formData.get('userId'));
+    if (!parsed.success) notFound();
+    const target = await authRepo.findUserById(asSystem(db()), parsed.data);
+    if (!target || !target.tenantId || target.role === 'operator' || !target.isActive) notFound();
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    await opsRepo.writeOperatorAudit(op, {
+      tenantId: target.tenantId,
+      action: 'operator.impersonation_started',
+      summary: `${operator.name} started viewing as ${target.name}`,
+      subjectType: 'user',
+      subjectId: target.id,
+      details: {
+        impersonatedUserId: target.id,
+        expiresAt: new Date(clock.now().getTime() + IMPERSONATION_TTL_SECONDS * 1000).toISOString(),
+      },
+      ip: await requestIp(),
+    });
+    await startImpersonation({ operatorId: operator.id, userId: target.id, tenantId: target.tenantId });
+    return { redirectTo: '/app' };
+  },
+);
+
+export const stopImpersonationAction = tracedAction(async (): Promise<PageLoadState> => {
   const operator = await requireOperator();
   const imp = await endImpersonation(operator, 'ended');
-  redirect(imp ? `/ops/tenants/${imp.tenantId}` : '/ops');
+  return { redirectTo: imp ? `/ops/tenants/${imp.tenantId}` : '/ops' };
 });
 
 /** The header's tenant switcher: an empty value means all tenants. */

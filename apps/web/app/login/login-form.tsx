@@ -1,24 +1,17 @@
 'use client';
 
 import { Button, Input, Label } from '@marsa/ui';
-import { useActionState, useEffect } from 'react';
+import { useActionState } from 'react';
 import { AuthNotice } from '../_components/auth-card';
+import { usePageLoad } from '../_components/use-page-load';
 import { demoLoginAction, loginAction, type LoginState } from './actions';
-
-/** After signing in, a full page load of the target (why: signedInTo in actions.ts). */
-function useSignedInNavigation(redirectTo: string | undefined): boolean {
-  useEffect(() => {
-    if (redirectTo) window.location.assign(redirectTo);
-  }, [redirectTo]);
-  return Boolean(redirectTo);
-}
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState<LoginState, FormData>(loginAction, {
     error: null,
     email: '',
   });
-  const leaving = useSignedInNavigation(state.redirectTo);
+  const leaving = usePageLoad(state.redirectTo);
   return (
     <form action={action} className="m-stack" style={{ gap: 14 }} noValidate>
       <input type="hidden" name="next" value={next} />
@@ -51,7 +44,7 @@ export function LoginForm({ next }: { next: string }) {
 
 export function DemoLoginForm({ demoKey }: { demoKey: string }) {
   const [state, action, pending] = useActionState<{ redirectTo?: string }, FormData>(demoLoginAction, {});
-  const leaving = useSignedInNavigation(state.redirectTo);
+  const leaving = usePageLoad(state.redirectTo);
   return (
     <form action={action}>
       <input type="hidden" name="key" value={demoKey} />

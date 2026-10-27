@@ -7,7 +7,6 @@ import { asOperator, forTenant, forwardingRepo, opsRepo, systemContext, tenantsR
 import { currentTraceId } from '@marsa/observability';
 import {
   Breadcrumbs,
-  Button,
   Card,
   CardHeader,
   Chip,
@@ -22,7 +21,7 @@ import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { clock, db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
-import { startImpersonationAction } from '../../actions';
+import { ViewAsButton } from '../../_components/view-as-button';
 import {
   disconnectAction,
   inviteLinkAction,
@@ -476,12 +475,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                     inline
                   />
                 ) : u.isActive ? (
-                  <form action={startImpersonationAction}>
-                    <input type="hidden" name="userId" value={u.id} />
-                    <Button type="submit" size="sm">
-                      View as {u.name.split(' ')[0]}
-                    </Button>
-                  </form>
+                  <ViewAsButton userId={u.id} firstName={u.name.split(' ')[0] ?? u.name} />
                 ) : null,
             },
           ]}
