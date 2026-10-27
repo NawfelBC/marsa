@@ -98,6 +98,11 @@ export const markSentAction = tracedAction(
     const id = z.uuid().safeParse(formData.get('id'));
     if (!id.success) return { error: 'This approval no longer exists.' };
     const d = await decider();
+    // Marking sent is a decision with effects (the quote counts as sent, follow-ups start): an operator
+    // acting as a user confirms it, as for approve, reject and retry (07 §4.8, B125).
+    if (d.user.operator && formData.get('operatorConfirmed') !== 'true') {
+      return { error: `Confirm that you are sending as ${d.user.name}.` };
+    }
     const result = await approvalsRepo.markHandSent(d.scope, {
       id: id.data,
       user: { id: d.approving.id, name: d.approving.name },

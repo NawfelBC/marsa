@@ -261,6 +261,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       <Chip tone="info" dot>
         Ready to send from your mailbox
       </Chip>
+      {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="sending" /> : null}
       <Button
         type="button"
         variant="secondary"
