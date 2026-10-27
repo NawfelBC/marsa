@@ -662,6 +662,22 @@ function editMessage(payload: Record<string, unknown>, message: MessageDraft): R
   return payload;
 }
 
+/** The open approval's row stays in sight inside the queue's own scroll, however far down it sits. */
+export function QueueScroll() {
+  useEffect(() => {
+    const list = document.getElementById('approval-queue-list');
+    const row = list?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!list || !row) return;
+    // Only the part of the pane on screen counts: something above it can push its bottom off.
+    const box = list.getBoundingClientRect();
+    const shown = Math.max(0, Math.min(box.bottom, window.innerHeight) - box.top);
+    const above = row.offsetTop < list.scrollTop;
+    const below = row.offsetTop + row.offsetHeight > list.scrollTop + shown;
+    if (above || below) list.scrollTop = row.offsetTop - shown / 3;
+  }, []);
+  return null;
+}
+
 /** Desktop keyboard (02 §2.5.1): j/k move, a approve, e edit, r reject, / focuses the filter. */
 export function ApprovalKeys({ prevHref, nextHref }: { prevHref: string | null; nextHref: string | null }) {
   useEffect(() => {

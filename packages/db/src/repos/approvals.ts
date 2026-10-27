@@ -88,16 +88,12 @@ export async function policyHistory(scope: TenantDb, since: Date): Promise<Pendi
 }
 
 /**
- * Every pending approval, in queue order (priority, then newest first: B34), including those the user
- * cannot decide: the queue shows them locked with "Needs {role}" (02 §2.5.1).
+ * Every pending approval, newest first (B104: a queue that reads in time order), including those the
+ * user cannot decide: the queue shows them locked with "Needs {role}" (02 §2.5.1).
  */
 export async function pendingQueue(scope: TenantDb): Promise<PendingApproval[]> {
   const rows = await pending(scope);
-  return rows.sort(
-    (a, b) =>
-      APPROVAL_PRIORITIES.indexOf(a.priority) - APPROVAL_PRIORITIES.indexOf(b.priority) ||
-      b.createdAt.getTime() - a.createdAt.getTime(),
-  );
+  return rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
 /**

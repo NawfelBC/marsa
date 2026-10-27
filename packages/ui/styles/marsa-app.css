@@ -1340,6 +1340,72 @@ a.m-row {
   color: var(--text-2);
 }
 
+/* ---------- approvals queue beside the open approval (Approvals mockup) ---------- */
+/* The queue is its own scrolling pane pinned under the top bar, so however long it grows the open
+   approval sits beside a list that fits the screen instead of beside empty space. */
+.ap-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.ap-queue {
+  position: sticky;
+  top: calc(var(--m-sticky-top, 0px) + 88px);
+  /* Sized to fit below the page head at rest, so its last rows are never under the fold. */
+  max-height: calc(100dvh - var(--m-sticky-top, 0px) - 240px);
+  min-height: 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+}
+.ap-queue-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 2px 4px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.ap-queue-list {
+  position: relative; /* the rows' offsetParent, for keeping the open one in view */
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 0 4px;
+}
+.ap-queue .m-row {
+  flex-shrink: 0;
+  padding: 10px 12px;
+  gap: 12px;
+}
+.ap-queue .m-title,
+.ap-queue .m-desc {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ap-queue-keys {
+  margin: 0;
+  padding: 10px 4px 0;
+  border-top: 1px solid var(--line);
+}
+/* Too narrow for two columns: the queue sits above the approval, still with its own scroll. */
+@media (max-width: 1080px) {
+  .ap-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ap-queue {
+    position: static;
+    max-height: 360px;
+  }
+}
+
 /* ---------- layout helpers (layout only; never colour) ---------- */
 .m-stack {
   display: flex;

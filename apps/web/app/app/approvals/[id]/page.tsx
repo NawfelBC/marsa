@@ -41,7 +41,7 @@ export default async function ApprovalPage({
             sub={SUB}
             actions={<DepartmentFilter queue={queue} variant="desktop" />}
           />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+          <div className="ap-split">
             <QueueList queue={queue} selectedId={approval.id} />
             <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
           </div>
