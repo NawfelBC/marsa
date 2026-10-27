@@ -4227,6 +4227,12 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await metricsModule.tasksHandled(b.scope, day)).toBe(0);
       expect(await metricsModule.tasksHandled(a.scope, day)).toBe(1);
     },
+    hoursSaved: async () => {
+      const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
+      const minutes = { 'message.processed': 60 };
+      expect(await metricsModule.hoursSaved(b.scope, day, minutes)).toBe(0);
+      expect(await metricsModule.hoursSaved(a.scope, day, minutes)).toBe(1);
+    },
     tasksByCrew: async () => {
       const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
       expect((await metricsModule.tasksByCrew(b.scope, day)).size).toBe(0);

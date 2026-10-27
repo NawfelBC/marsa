@@ -5,6 +5,7 @@ import {
   calendarWeek,
   clockTime,
   countWord,
+  crewStatus,
   deltaPercent,
   formatDuration,
   greeting,
@@ -82,6 +83,29 @@ describe('periods (tenant time zone, D11)', () => {
     expect(previousPeriod('week', periodSoFar('week', anchor, TZ, '07:00'), TZ).start).toEqual(
       zonedTime('2026-10-19', '00:00', TZ),
     );
+  });
+});
+
+describe('crew status (B108)', () => {
+  const at = (time: string) => zonedTime('2026-10-27', time, TZ);
+  it.each([
+    [{ hired: 9, working: 8, continuous: 8 }, '09:42', 'All 8 crew members working', '8 working'],
+    [{ hired: 9, working: 5, continuous: 8 }, '09:42', '5 crew members working', '5 working'],
+    [{ hired: 2, working: 1, continuous: 2 }, '09:42', '1 crew member working', '1 working'],
+    [{ hired: 1, working: 1, continuous: 1 }, '09:42', '1 crew member working', '1 working'],
+    [{ hired: 9, working: 0, continuous: 8 }, '06:59', 'Crew on standby · back at 07:00', 'On standby'],
+    [{ hired: 9, working: 0, continuous: 8 }, '00:00', 'Crew on standby · back at 07:00', 'On standby'],
+  ])('%o at %s reads "%s"', (crew, time, text, short) => {
+    expect(crewStatus(crew, at(time), TZ, '07:00')).toMatchObject({ text, short });
+  });
+
+  it('never says "0 crew members working": after the day starts, a crew with nothing to do has no chip', () => {
+    expect(crewStatus({ hired: 9, working: 0, continuous: 8 }, at('07:00'), TZ, '07:00')).toBeNull();
+    expect(crewStatus({ hired: 9, working: 0, continuous: 8 }, at('22:53'), TZ, '07:00')).toBeNull();
+  });
+
+  it('no crew hired: no chip', () => {
+    expect(crewStatus({ hired: 0, working: 0, continuous: 0 }, at('05:00'), TZ, '07:00')).toBeNull();
   });
 });
 

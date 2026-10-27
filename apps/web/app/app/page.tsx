@@ -1,6 +1,7 @@
 import { formatMoney } from '@marsa/core/format';
 import {
   countWord,
+  crewStatus,
   deltaPercent,
   formatDuration,
   greeting,
@@ -14,7 +15,7 @@ import {
 import { CREW } from '@marsa/core/crew';
 import { modeLabel, routeLabel } from '@marsa/core/shipments';
 import { crewOfJob } from '@marsa/jobs';
-import { inboxRepo, metrics, shipmentViewsRepo } from '@marsa/db';
+import { inboxRepo, metrics, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import {
   Button,
   Card,
@@ -38,7 +39,14 @@ import {
 import { Bell, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { AutoRefresh } from '../_components/auto-refresh';
-import { ActivityTimeline, ApprovalItem, ApprovalRow } from './_components/approvals';
+import {
+  ActivityTimeline,
+  ApprovalItem,
+  ApprovalRow,
+  ChaseGroupItem,
+  ChaseGroupRow,
+  groupChases,
+} from './_components/approvals';
 import { shellData } from './_shell/data';
 import { AppScreen } from './_shell/screen';
 
@@ -88,6 +96,9 @@ export default async function MissionControlPage({
     attention,
     troubled,
     unsure,
+    hours,
+    hoursToday,
+    controllerMode,
   ] = await Promise.all([
     metrics.tasksHandled(scope, outputPeriod),
     metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
@@ -100,11 +111,19 @@ export default async function MissionControlPage({
     shipmentViewsRepo.needingAttention(scope, { now, timeZone: tz }),
     metrics.crewNeedingAttention(scope, now, crewOfJob),
     inboxRepo.needsReviewCount(scope),
+    metrics.hoursSaved(scope, outputPeriod, rules.timeSaved.minutesPerTask),
+    metrics.hoursSaved(scope, todayFromWorkday, rules.timeSaved.minutesPerTask),
+    tenantsRepo.crewMode(scope, 'shipment_controller'),
   ]);
 
   const firstName = user.name.split(' ')[0];
   const pendingCount = pending.length;
-  const waiting = pending.slice(0, 5);
+  const entries = groupChases(pending);
+  const waiting = entries.slice(0, 5);
+  // The grouped chases send in one go only where the queue's bulk approval would take them (02 §2.5.3);
+  // an operator acting as a user confirms each decision on its own screen (07 §4.8).
+  const canSendAll =
+    rules.approvals.bulkApproveKinds.includes('send_chase') && controllerMode === 'normal' && !user.operator;
   const delta = deltaPercent(tasks, tasksBefore);
   const vs = period === 'today' ? `vs last ${weekdayName(now, tz)}` : PERIOD_WORDS[period].vs;
   const deltaText = delta === null ? null : `${delta >= 0 ? '+' : ''}${delta}% ${vs}`;
@@ -113,13 +132,10 @@ export default async function MissionControlPage({
     (pendingCount > 0
       ? `${countWord(pendingCount, { capitalize: true })} need your decision.`
       : 'Nothing needs your decision.');
-  const allWorking = crew.continuous > 0 && crew.working === crew.continuous;
-  const crewChip =
-    crew.hired === 0
-      ? null
-      : allWorking
-        ? `All ${crew.working} crew members working`
-        : `${crew.working} crew members working`;
+  const crewChip = crewStatus(crew, now, tz, workdayStart);
+  // What the task count means to an owner (02 §2.12's estimate); nothing under an hour.
+  const hoursText =
+    hours > 0 ? `≈ ${hours.toLocaleString('en-US')} staff ${hours === 1 ? 'hour' : 'hours'} saved` : null;
   // A hired crew member with a failed job in the last 30 minutes (02 §2.4).
   const attentionChip =
     troubled.length > 0 ? (
@@ -177,8 +193,8 @@ export default async function MissionControlPage({
         actions={
           <>
             {crewChip ? (
-              <Chip tone={crew.working > 0 ? 'ok' : 'muted'} dot style={{ padding: '8px 14px' }}>
-                {crewChip}
+              <Chip tone={crewChip.tone} dot style={{ padding: '8px 14px' }}>
+                {crewChip.text}
               </Chip>
             ) : null}
             {attentionChip}
@@ -220,6 +236,9 @@ export default async function MissionControlPage({
               <span className={delta! >= 0 ? 'm-delta-up' : 'm-delta-down'}>{deltaText}</span>
             ) : null}
           </div>
+          {hoursText ? (
+            <span style={{ fontSize: 20, fontWeight: 700, marginTop: -8 }}>{hoursText}</span>
+          ) : null}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div
               style={{
@@ -241,7 +260,7 @@ export default async function MissionControlPage({
           <span className="m-stat-label">Quote requests</span>
           <span className="m-stat-value">{quotes.requests.toLocaleString('en-US')}</span>
           <span style={{ fontSize: 13, color: 'var(--text-2)' }}>
-            Median first reply{' '}
+            Typical reply time{' '}
             <strong style={{ color: 'var(--text)' }}>
               {quotes.medianFirstReplySeconds === null ? '—' : formatDuration(quotes.medianFirstReplySeconds)}
             </strong>
@@ -260,16 +279,29 @@ export default async function MissionControlPage({
             {checked.documents.toLocaleString('en-US')} documents · {checked.invoices.toLocaleString('en-US')}{' '}
             invoices
           </span>
-          {checked.mismatches > 0 || checked.moneyFlaggedMinor > 0 ? (
+          {checked.moneyFlaggedMinor > 0 ? (
+            // The money the owner would otherwise have paid: the line that matters most on this card.
+            <a href="/app/invoices" style={{ textDecoration: 'none', marginTop: 6 }}>
+              <span
+                className="m-num"
+                style={{
+                  display: 'block',
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color: 'var(--warn)',
+                  lineHeight: 1.1,
+                }}
+              >
+                {money(checked.moneyFlaggedMinor, tenant.currency)} flagged
+              </span>
+              <span style={{ fontSize: 12, color: 'var(--faint)' }}>on supplier invoices, before paying</span>
+            </a>
+          ) : null}
+          {checked.mismatches > 0 ? (
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-              {checked.mismatches > 0 ? (
-                <Chip tone="warn">
-                  {checked.mismatches} {checked.mismatches === 1 ? 'mismatch' : 'mismatches'}
-                </Chip>
-              ) : null}
-              {checked.moneyFlaggedMinor > 0 ? (
-                <Chip tone="warn">{money(checked.moneyFlaggedMinor, tenant.currency)} flagged</Chip>
-              ) : null}
+              <Chip tone="warn">
+                {checked.mismatches} {checked.mismatches === 1 ? 'mismatch' : 'mismatches'}
+              </Chip>
             </div>
           ) : null}
         </Card>
@@ -292,9 +324,18 @@ export default async function MissionControlPage({
           {waiting.length === 0 ? (
             <EmptyState>Nothing is waiting for your decision.</EmptyState>
           ) : (
-            waiting.map((a) => (
-              <ApprovalRow key={a.id} approval={a} now={now} actingAs={user.operator !== null} />
-            ))
+            waiting.map((e) =>
+              'chases' in e ? (
+                <ChaseGroupRow key="chases" chases={e.chases} now={now} canSendAll={canSendAll} />
+              ) : (
+                <ApprovalRow
+                  key={e.approval.id}
+                  approval={e.approval}
+                  now={now}
+                  actingAs={user.operator !== null}
+                />
+              ),
+            )
           )}
         </Card>
         <Card
@@ -395,9 +436,9 @@ export default async function MissionControlPage({
       >
         <div className="mm-sechead">
           <span className="m-h3">{PERIOD_WORDS.today.title}</span>
-          {crew.hired > 0 ? (
-            <Chip tone={crew.working > 0 ? 'ok' : 'muted'} dot>
-              {crew.working} working
+          {crewChip ? (
+            <Chip tone={crewChip.tone} dot>
+              {crewChip.short}
             </Chip>
           ) : null}
           {troubled.length > 0 ? (
@@ -429,6 +470,11 @@ export default async function MissionControlPage({
             </span>
           ) : null}
         </div>
+        {hoursToday > 0 ? (
+          <span style={{ fontSize: 17, fontWeight: 700, marginTop: -6 }}>
+            {`≈ ${hoursToday.toLocaleString('en-US')} staff ${hoursToday === 1 ? 'hour' : 'hours'} saved`}
+          </span>
+        ) : null}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div
             style={{
@@ -453,20 +499,28 @@ export default async function MissionControlPage({
           note={
             quotes.medianFirstReplySeconds === null
               ? 'no replies yet'
-              : `median reply ${formatDuration(quotes.medianFirstReplySeconds)}`
+              : `typical reply ${formatDuration(quotes.medianFirstReplySeconds)}`
           }
         />
         <MobileStat
           label="Checked today"
           value={checkedTotal.toLocaleString('en-US')}
-          note={
-            checked.moneyFlaggedMinor > 0
-              ? `${money(checked.moneyFlaggedMinor, tenant.currency)} flagged`
-              : `${checked.documents} documents · ${checked.invoices} invoices`
-          }
-          noteTone={checked.moneyFlaggedMinor > 0 ? 'warn' : 'default'}
+          note={`${checked.documents} documents · ${checked.invoices} invoices`}
         />
       </StatGrid>
+      {checked.moneyFlaggedMinor > 0 ? (
+        <a href="/app/invoices" style={{ textDecoration: 'none' }}>
+          <MobileCard style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <span
+              className="m-num"
+              style={{ fontSize: 24, fontWeight: 700, color: 'var(--warn)', lineHeight: 1.1 }}
+            >
+              {money(checked.moneyFlaggedMinor, tenant.currency)} flagged
+            </span>
+            <span style={{ fontSize: 12.5, color: 'var(--faint)' }}>on supplier invoices, before paying</span>
+          </MobileCard>
+        </a>
+      ) : null}
       <MobileSection
         title="Waiting for you"
         link={pendingCount > 0 ? { href: '/app/approvals', label: `See all ${pendingCount}` } : undefined}
@@ -477,15 +531,27 @@ export default async function MissionControlPage({
           </MobileCard>
         ) : (
           <MobileList>
-            {pending.slice(0, 4).map((a, i) => (
-              <ApprovalItem
-                key={a.id}
-                approval={a}
-                now={now}
-                first={i === 0}
-                actingAs={user.operator !== null}
-              />
-            ))}
+            {entries
+              .slice(0, 4)
+              .map((e, i) =>
+                'chases' in e ? (
+                  <ChaseGroupItem
+                    key="chases"
+                    chases={e.chases}
+                    now={now}
+                    first={i === 0}
+                    canSendAll={canSendAll}
+                  />
+                ) : (
+                  <ApprovalItem
+                    key={e.approval.id}
+                    approval={e.approval}
+                    now={now}
+                    first={i === 0}
+                    actingAs={user.operator !== null}
+                  />
+                ),
+              )}
           </MobileList>
         )}
       </MobileSection>

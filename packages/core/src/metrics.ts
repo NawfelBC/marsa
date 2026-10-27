@@ -223,3 +223,35 @@ export function weekdaysLabel(day: string): string {
 export function sameLocalDay(a: Date, b: Date, timeZone: string): boolean {
   return localDateString(a, timeZone) === localDateString(b, timeZone);
 }
+
+export interface CrewStatus {
+  /** Desktop chip ("All 8 crew members working", "Crew on standby · back at 07:00"). */
+  text: string;
+  /** Phone chip ("8 working", "On standby"). */
+  short: string;
+  tone: 'ok' | 'muted';
+}
+
+/**
+ * Mission Control's crew chip (D12, B108). "0 crew members working" beside the day's task count read as
+ * if Marsa were switched off: before the working day it says when the crew is back, and later in a day
+ * with nothing to do there is no chip at all.
+ */
+export function crewStatus(
+  crew: { hired: number; working: number; continuous: number },
+  instant: Date,
+  timeZone: string,
+  workdayStart: string,
+): CrewStatus | null {
+  if (crew.hired === 0) return null;
+  if (crew.working === 0) {
+    return clockTime(instant, timeZone) < workdayStart
+      ? { text: `Crew on standby · back at ${workdayStart}`, short: 'On standby', tone: 'muted' }
+      : null;
+  }
+  const all = crew.continuous > 0 && crew.working === crew.continuous && crew.working > 1;
+  const text = all
+    ? `All ${crew.working} crew members working`
+    : `${crew.working} ${crew.working === 1 ? 'crew member' : 'crew members'} working`;
+  return { text, short: `${crew.working} working`, tone: 'ok' };
+}

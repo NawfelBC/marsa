@@ -47,7 +47,7 @@ test.describe('Mission Control (09 §1.5)', () => {
     await expect(m).toContainText('AED 3,120 flagged');
     if (isMobile(page)) {
       await expect(m).toContainText('8 working');
-      await expect(m).toContainText('median reply 12 min');
+      await expect(m).toContainText('typical reply 12 min');
       await expect(m.getByRole('link', { name: 'See all 7' })).toBeVisible();
       for (const ref of ['KCS-10318', 'KCS-10342', 'KCS-10291'])
         await expect(m.getByText(ref, { exact: true })).toBeVisible();
@@ -56,7 +56,7 @@ test.describe('Mission Control (09 §1.5)', () => {
       ).toContainText('7');
     } else {
       await expect(m).toContainText('All 8 crew members working');
-      await expect(m).toContainText('Median first reply 12 min');
+      await expect(m).toContainText('Typical reply time 12 min');
       await expect(m).toContainText('17 of 23 answered within 30 min');
       await expect(m).toContainText('186 documents · 41 invoices');
       await expect(m).toContainText('4 mismatches');

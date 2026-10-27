@@ -168,3 +168,74 @@ test('several chases approved together, each its own decision', async ({ page })
     await db.close();
   }
 });
+
+test('Mission Control shows waiting chases as one row and sends them all at once (B108)', async ({ page }) => {
+  const c = await company({ approvals: { bulkApproveKinds: ['send_chase'] } });
+  await rawDb(c.db)
+    .insert(schema.tenantCrew)
+    .values({ tenantId: c.tenantId, roleKey: 'shipment_controller', enabled: true, mode: 'normal' })
+    .onConflictDoUpdate({
+      target: [schema.tenantCrew.tenantId, schema.tenantCrew.roleKey],
+      set: { mode: 'normal' },
+    });
+  const chases = await rawDb(c.db)
+    .insert(schema.approvals)
+    .values(
+      ['Chase: packing list missing', 'Chase: commercial invoice missing', 'Chase: customs papers'].map(
+        (title) => {
+          const payload = {
+            requirementId: randomUUID(),
+            alsoRequirementIds: [],
+            message: {
+              channel: 'email',
+              to: [{ email: 'chen@shipper.example', name: 'Ms. Chen' }],
+              subject: title,
+              body: 'Dear Ms. Chen, could you send it today?',
+            },
+          };
+          return {
+            tenantId: c.tenantId,
+            crewRoleKey: 'shipment_controller' as const,
+            kind: 'send_chase' as const,
+            title,
+            payload,
+            originalPayload: payload,
+            assignedDepartment: 'operations' as const,
+            idempotencyKey: randomUUID(),
+            traceId: randomUUID(),
+          };
+        },
+      ),
+    )
+    .returning({ id: schema.approvals.id });
+  await c.db.close();
+
+  await signedIn(page, c.email, '/app', password);
+  const m = main(page);
+  await expect(m.getByText('3 shipments missing documents')).toBeVisible();
+  // What is missing, once each (the order follows the queue's).
+  for (const what of [/packing list missing/i, /commercial invoice missing/i, /customs papers/i])
+    await expect(m).toContainText(what);
+  // One send button for the group, none per chase; "Review 3 approvals" is still the primary button.
+  await expect(page.locator('button:visible', { hasText: 'Send chase' })).toHaveCount(0);
+  await expect(m.getByRole('link', { name: 'Review 3 approvals' })).toBeVisible();
+  await page.locator('button:visible', { hasText: 'Send all chases' }).click();
+  await confirmDialog(page, 'Send 3');
+  await expect(m.getByText('3 shipments missing documents')).toHaveCount(0);
+
+  const db = testDb();
+  try {
+    const rows = await rawDb(db)
+      .select({ status: schema.approvals.status })
+      .from(schema.approvals)
+      .where(
+        inArray(
+          schema.approvals.id,
+          chases.map((r) => r.id),
+        ),
+      );
+    expect(rows.filter((r) => r.status === 'pending')).toHaveLength(0);
+  } finally {
+    await db.close();
+  }
+});

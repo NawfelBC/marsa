@@ -76,3 +76,36 @@ export function BulkChases({
     </Card>
   );
 }
+
+/**
+ * Mission Control's one grouped chase row: every waiting chase sent in one go, through the same bulk
+ * action. Not the primary button: "Review N approvals" stays the screen's one orange button.
+ */
+export function SendAllChases({ ids }: { ids: string[] }) {
+  const [state, action, pending] = useActionState(bulkApproveAction, initial);
+  return (
+    <form action={action} style={{ display: 'contents' }}>
+      {ids.map((id) => (
+        <input key={id} type="hidden" name="id" value={id} />
+      ))}
+      {state.done ? (
+        <Chip tone="ok" role="status">
+          {state.done}
+        </Chip>
+      ) : null}
+      {state.error ? (
+        <span className="m-field-error" role="alert">
+          {state.error}
+        </span>
+      ) : null}
+      <ConfirmButton
+        loading={pending}
+        title={`Send ${ids.length} chases now?`}
+        description="Each one goes to its recipient as written. Open Approvals first to read or edit them."
+        confirmLabel={`Send ${ids.length}`}
+      >
+        Send all chases
+      </ConfirmButton>
+    </form>
+  );
+}

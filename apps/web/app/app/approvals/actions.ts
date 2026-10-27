@@ -157,6 +157,8 @@ export const bulkApproveAction = tracedAction(
     }
     if (approved === 0) return { error: `Nothing was approved: ${skipped.join('; ')}.` };
     revalidatePath('/app/approvals');
+    // Mission Control's "Send all chases" row (its count and the nav badge change too).
+    revalidatePath('/app');
     return {
       error: null,
       done: `${approved} chase${approved === 1 ? '' : 's'} approved${
