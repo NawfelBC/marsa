@@ -13,7 +13,7 @@ const demoButton = (page: Page) => page.getByRole('button', { name: 'Sign in as 
 
 test.describe('Privacy and terms (B94)', () => {
   for (const [label, path, title, text] of [
-    ['Privacy', '/privacy', 'Privacy Policy', 'UAE North region'],
+    ['Privacy', '/privacy', 'Privacy Policy', 'service providers'],
     ['Terms', '/terms', 'Terms of Use', 'separate written agreement'],
   ] as const) {
     test(`the footer opens ${path}, readable at this width`, async ({ page }) => {

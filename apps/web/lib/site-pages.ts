@@ -4,7 +4,7 @@ import type { HostKind } from './host-routing';
 // The public marketing pages (B94): the sitemap lists them, the legal pages show their date, and
 // robots.txt depends on the host. Change a page's date when its content changes.
 
-export const LEGAL_LAST_UPDATED = '2026-10-27';
+export const LEGAL_LAST_UPDATED = '2026-10-28';
 
 export const SITE_PAGES: ReadonlyArray<{ path: string; lastModified: string }> = [
   { path: '/', lastModified: '2026-10-27' },
