@@ -423,8 +423,9 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - [ ] Add `FORWARDING_IMAP_HOST`, `FORWARDING_IMAP_PORT` and `FORWARDING_IMAP_USER` to `plain_settings` in the real `demo.tfvars`.
 - [ ] Add `"FORWARDING_IMAP_PASSWORD"` to `secret_names` in the real `demo.tfvars` (the example is updated).
 - [ ] Run `gh secret set TF_VARS --env demo < demo.tfvars` and deploy (not deployed: ask-before-deploy).
-- [ ] Create the alias `demo@usemarsa.com` on the `pilot@usemarsa.com` mailbox in Spacemail.
-- [ ] Live check (pending credentials): forward a quote request from Gmail to `demo@usemarsa.com`, press "Check forwarded mail now" on `/ops`, and check that it appears with "Forwarded by" and gets priced. Look at the real `Authentication-Results` header Spacemail adds and pin its server id (B102).
+- [x] Create the alias `demo@usemarsa.com` on the `pilot@usemarsa.com` mailbox in Spacemail (done 2026-10-27: a test email arrived in pilot@'s INBOX).
+- [x] Spacemail's Authentication-Results server id pinned from a real header (B102).
+- [ ] Live check (pending credentials): forward a quote request from Gmail to `demo@usemarsa.com`, press "Check forwarded mail now" on `/ops`, and check that it appears with "Forwarded by" and gets priced.
 - [ ] Before the first paid pilot: per client, create the alias in Spacemail and the connection in `/ops` (`docs/LEARN-MARSA.md`).
 
 - Nothing blocking. Pushing to GitHub is authorised (B8).

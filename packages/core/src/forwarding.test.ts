@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addressesIn,
   authVerdict,
+  SPACEMAIL_AUTHSERV_ID,
   trustedAuthHeaders,
   parseAuthenticationResults,
   parseForwardDate,
@@ -414,5 +415,43 @@ describe('trusted Authentication-Results headers (B102 review)', () => {
     expect(authVerdict('spf=fail smtp.mailfrom=a@x.test; dkim=fail header.d=x.test', 'x.test').kind).toBe(
       'fail',
     );
+  });
+});
+
+describe('the real Spacemail header (delivery to demo@usemarsa.com, 2026-10-27)', () => {
+  const real = [
+    'asp-relay-spacemail.jellyfish.systems; dkim=pass header.d=gmail.com header.s=20260707 header.b=CeJ2EuC+;',
+    'spf=pass (asp-relay-spacemail.jellyfish.systems: domain of nbacha59@gmail.com designates 209.85.215.177 as permitted sender) smtp.mailfrom=nbacha59@gmail.com;',
+    'dmarc=pass (policy=none) header.from=gmail.com; arc=pass ("google.com:s=arc-20260327:i=1")',
+  ].join(' ');
+
+  it('is trusted under the pinned id and passes for gmail.com', () => {
+    const trusted = trustedAuthHeaders([real], SPACEMAIL_AUTHSERV_ID);
+    expect(trusted).toEqual([real]);
+    expect(authVerdict(trusted, 'gmail.com')).toEqual({ kind: 'pass' });
+    expect(parseAuthenticationResults(real).map((r) => [r.method, r.result, r.domain])).toEqual([
+      ['dkim', 'pass', 'gmail.com'],
+      ['spf', 'pass', 'gmail.com'],
+      ['dmarc', 'pass', 'gmail.com'],
+      ['arc', 'pass', null],
+    ]);
+  });
+
+  it('a topmost header from another server is not ours: nothing is trusted', () => {
+    expect(
+      trustedAuthHeaders(['evil.example; dmarc=fail header.from=gmail.com', real], SPACEMAIL_AUTHSERV_ID),
+    ).toEqual([]);
+  });
+
+  it('routes by X-Original-To when Delivered-To is the shared mailbox itself', () => {
+    const r = routeForward(
+      {
+        'delivered-to': ['pilot@usemarsa.com'],
+        'x-original-to': ['<demo@usemarsa.com>'],
+        to: ['demo@usemarsa.com'],
+      },
+      new Map([['demo@usemarsa.com', A]]),
+    );
+    expect(r).toEqual({ kind: 'tenant', tenantId: A, alias: 'demo@usemarsa.com', header: 'x-original-to' });
   });
 });

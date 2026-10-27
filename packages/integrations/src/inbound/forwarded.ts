@@ -43,6 +43,7 @@ export function forwardExternalId(messageId: string | null, uidValidity: string,
 export async function parseForward(
   bytes: Uint8Array,
   ids: { uidValidity: string; uid: number },
+  options: { authServId?: string | null } = {},
 ): Promise<ParsedForward> {
   const { email, headerList } = await parseMimeWithHeaders(bytes, {
     externalId: 'pending',
@@ -59,7 +60,7 @@ export async function parseForward(
   return {
     envelope: {
       recipients,
-      authenticationResults: trustedAuthHeaders(all('authentication-results')),
+      authenticationResults: trustedAuthHeaders(all('authentication-results'), options.authServId),
       forwarder: email.from,
       messageId: email.internetMessageId,
       subject: email.subject,
