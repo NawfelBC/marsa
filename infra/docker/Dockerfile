@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Marsa's images (04-architecture §12): one build of the monorepo, three targets.
 #   web     the Next.js app (ingress)            docker build --target web .
 #   worker  the job runner (no ingress)          docker build --target worker .
@@ -30,24 +31,40 @@ ARG MARSA_VERSION=0.0.0
 ARG MARSA_COMMIT=unknown
 ENV MARSA_VERSION=$MARSA_VERSION MARSA_COMMIT=$MARSA_COMMIT
 # The build needs a valid environment to import the config; these values exist only in this stage.
-# One build at a time with a bounded heap: it fits a 2 GB Docker VM (a laptop's default).
-RUN APP_ENV=production APP_URL=https://build.invalid DATABASE_URL=postgres://build:build@localhost/build \
+# CPUs and heap fit a 6 GB Docker VM and a CI runner; pass BUILD_CPUS=1 BUILD_HEAP_MB=1536 for a 2 GB one.
+# Next's build cache lives in a cache mount: it speeds up the next build and never ships in an image.
+ARG BUILD_CPUS=2
+ARG BUILD_HEAP_MB=3072
+RUN --mount=type=cache,id=marsa-next-cache,target=/app/apps/web/.next/cache \
+    APP_ENV=production APP_URL=https://build.invalid DATABASE_URL=postgres://build:build@localhost/build \
     AUTH_SECRET=build-only-secret-not-used-at-runtime-000000 ENCRYPTION_KEY=YnVpbGQtb25seS1rZXktbm90LXVzZWQtcnVudGltZSE= \
-    AI_PROVIDER=fake NODE_OPTIONS=--max-old-space-size=1536 NEXT_BUILD_CPUS=1 \
+    AI_PROVIDER=fake NODE_OPTIONS=--max-old-space-size=$BUILD_HEAP_MB NEXT_BUILD_CPUS=$BUILD_CPUS \
     pnpm turbo build --filter=@marsa/web --filter=@marsa/worker --concurrency=1
 
-# The dependencies again, on the target platform, so native packages (argon2, esbuild, sharp) match it.
-FROM base AS deps
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
-RUN pnpm fetch --frozen-lockfile
-COPY --from=build /app /app
-# .next/node_modules stays: Turbopack's links to external packages, which resolve again after the install.
-RUN find . -name .next -prune -o -name node_modules -type d -prune -exec rm -rf {} + && \
-    pnpm install --frozen-lockfile --offline
+# The built app without dependencies. .next/node_modules stays: Turbopack's links to external packages,
+# which resolve against the dependencies layer.
+FROM build AS app
+RUN mkdir /out && tar -C /app --anchored --no-wildcards-match-slash --exclude=./node_modules \
+    --exclude='./apps/*/node_modules' --exclude='./packages/*/node_modules' -cf - . | tar -C /out -xf -
 
+# Only the manifests, so the install below is reused for as long as no dependency changes.
+FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-bookworm-slim AS manifests
+COPY . /src
+RUN cd /src && mkdir /out && \
+    find . -name node_modules -prune -o \( -name package.json -o -name pnpm-lock.yaml -o -name pnpm-workspace.yaml -o -name .npmrc \) -print | \
+    xargs -I{} cp --parents {} /out
+
+# The dependencies on the target platform, so native packages (argon2, esbuild, sharp) match it.
+FROM base AS deps
+COPY --from=manifests /out /app
+RUN pnpm fetch --frozen-lockfile && pnpm install --frozen-lockfile --offline
+
+# Two layers: the dependencies (about 1 GB, unchanged between most deploys, so neither pushed nor pulled
+# again) and the app (the part a code change replaces).
 FROM base AS runtime
 ENV NODE_ENV=production
 COPY --from=deps --chown=node:node /app /app
+COPY --from=app --chown=node:node /out /app
 USER node
 
 FROM runtime AS web

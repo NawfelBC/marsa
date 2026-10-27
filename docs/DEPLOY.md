@@ -344,8 +344,21 @@ It builds from a clean checkout of the commit (uncommitted edits never reach an 
 It needs Docker (4 GB of memory or more), `az` signed in, `terraform`, `gh` with the `write:packages` scope
 (`gh auth refresh -h github.com -s write:packages`), and the local `backend.demo.hcl` and `demo.tfvars`.
 There is no CI gate: run `pnpm lint typecheck test` and the affected e2e specs first. On an Apple Silicon
-Mac the Next.js build runs natively and only the dependency install is emulated, which takes about two
-minutes per image.
+Mac the Next.js build runs natively and only the dependency install is emulated.
+
+A small change deploys faster than a full one:
+
+- **Layers.** The images keep the dependencies (about 1 GB) in their own layer, installed from the
+  package manifests only. While `pnpm-lock.yaml` and the `package.json` files stay the same, that layer
+  is reused: nothing is reinstalled, pushed or pulled again, and only the app layer (about 450 MB) moves.
+- **Build cache.** Next.js keeps its build cache in a BuildKit cache mount on the laptop, never in the
+  image. `docker builder prune` clears it; the next build is then a full one.
+- **Fast path.** The script compares the commit with the one the web app serves now. With no new file
+  in `packages/db/migrations` it skips the migrations job. With no change under `infra/terraform` it
+  skips Terraform and moves each app and job to the new images with `az containerapp update` (and
+  `MARSA_VERSION`). Terraform's state then keeps the previous `image_tag` until the next full deploy, which
+  sets it again; a `terraform plan` in between shows the image as a change. `DEPLOY_FULL=1` runs every
+  step.
 
 ## Before a demo meeting
 
@@ -402,8 +415,9 @@ refuses `production` without the worker app or with zero web replicas), or flip 
 ## Local check of the images
 
 `pnpm demo:local` builds the same Dockerfile and starts Postgres, Mailpit, the web app and the worker,
-with the AI offline (09 §3.5). The build needs about 4 GB of memory for Docker. A 2 GB Docker VM (a
-laptop's default) is killed during `next build` (exit 137), and CI's runners build it instead.
+with the AI offline (09 §3.5). The build uses 2 CPUs and a 3 GB heap, which needs about 6 GB of memory
+for Docker. On a smaller VM pass `--build-arg BUILD_CPUS=1 --build-arg BUILD_HEAP_MB=1536` (4 GB at
+least: a 2 GB VM is killed during `next build` with exit 137).
 
 `infra/docker/smoke-web.sh [image]` runs the web image as the demo does and checks the host routing,
 `/api/health`, the worker inside the container and a clean stop on SIGTERM. CI runs it on every push.
