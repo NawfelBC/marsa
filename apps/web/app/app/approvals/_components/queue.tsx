@@ -3,6 +3,7 @@ import { ageLabel } from '@marsa/core/metrics';
 import { Card, EmptyState, FilterChips, ListRow, MobileList, MobileListItem, Segmented } from '@marsa/ui';
 import { Lock } from 'lucide-react';
 import { tile } from '../../_components/approvals';
+import { QueueScroll } from './workbench';
 import { queueHref, shownFilters, type Queue, type QueueItem } from '../_lib/load';
 
 // The queue (02 §2.5.1): department filter with counts, one row per approval, the selected one
@@ -62,38 +63,34 @@ export function DepartmentFilter({ queue, variant }: { queue: Queue; variant: 'd
 }
 
 export function QueueList({ queue, selectedId }: { queue: Queue; selectedId: string | null }) {
+  const n = queue.visible.length;
   return (
-    <Card
-      as="section"
-      aria-label="Queue"
-      padded={false}
-      style={{
-        flex: '1 1 340px',
-        maxWidth: 420,
-        minWidth: 0,
-        padding: 12,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 6,
-      }}
-    >
-      {queue.visible.length === 0 ? (
-        <EmptyState>Nothing is waiting here.</EmptyState>
-      ) : (
-        queue.visible.map((a) => (
-          <ListRow
-            key={a.id}
-            href={queueHref(queue.dept, a.id)}
-            selected={a.id === selectedId}
-            tile={tile(a)}
-            meta={meta(a, queue.now, a.id === selectedId)}
-            title={a.title}
-            desc={a.summary}
-            style={{ alignItems: 'flex-start' }}
-          />
-        ))
-      )}
-      <p className="m-desc" style={{ margin: '8px 4px 0' }} aria-hidden="true">
+    <Card as="section" aria-label="Queue" padded={false} className="ap-queue">
+      <div className="ap-queue-head">
+        <span className="m-meta">
+          {n} {n === 1 ? 'item' : 'items'}
+        </span>
+        <span className="m-meta">Newest first</span>
+      </div>
+      <div className="ap-queue-list" id="approval-queue-list">
+        {n === 0 ? (
+          <EmptyState>Nothing is waiting here.</EmptyState>
+        ) : (
+          queue.visible.map((a) => (
+            <ListRow
+              key={a.id}
+              href={queueHref(queue.dept, a.id)}
+              selected={a.id === selectedId}
+              tile={tile(a)}
+              meta={meta(a, queue.now, a.id === selectedId)}
+              title={a.title}
+              desc={a.summary}
+            />
+          ))
+        )}
+      </div>
+      <QueueScroll />
+      <p className="m-desc ap-queue-keys" aria-hidden="true">
         j / k next and previous · a approve · e edit · r reject · / filter
       </p>
     </Card>

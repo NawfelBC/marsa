@@ -47,12 +47,12 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
             actions={<DepartmentFilter queue={queue} variant="desktop" />}
           />
           {bulk}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+          <div className="ap-split">
             <QueueList queue={queue} selectedId={first?.id ?? null} />
             {detail ? (
               <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
             ) : (
-              <div style={{ flex: '999 1 560px' }}>
+              <div>
                 <EmptyState title="All clear">
                   When the crew prepares something, it waits here for you.
                 </EmptyState>
