@@ -2849,6 +2849,16 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.knowledgeRepo.getSource(b.scope, sourceId)).toBeNull();
       expect((await repos.knowledgeRepo.getSource(a.scope, sourceId))?.id).toBe(sourceId);
     },
+    sourceDetail: async () => {
+      const { sourceId } = await aSource();
+      expect(await repos.knowledgeRepo.sourceDetail(b.scope, sourceId)).toBeNull();
+      expect((await repos.knowledgeRepo.sourceDetail(a.scope, sourceId))?.source.id).toBe(sourceId);
+    },
+    sourceChunks: async () => {
+      const { sourceId, chunkId } = await aSource();
+      expect(await repos.knowledgeRepo.sourceChunks(b.scope, sourceId)).toEqual([]);
+      expect((await repos.knowledgeRepo.sourceChunks(a.scope, sourceId)).map((c) => c.id)).toEqual([chunkId]);
+    },
     setSourceStatus: async () => {
       const { sourceId } = await aSource();
       await repos.knowledgeRepo.setSourceStatus(b.scope, sourceId, { status: 'failed', now: new Date() });

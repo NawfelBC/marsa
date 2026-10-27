@@ -4,6 +4,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { KNOWLEDGE_SOURCE_KINDS } from '@marsa/core/enums';
 import { filesRepo, knowledgeRepo, organizationsRepo, writeAudit } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
@@ -13,6 +14,7 @@ import { requireAppUser } from '@/lib/session';
 // Settings › Knowledge (02 §3.13 ingest): the owner and managers add the company's procedures and
 // customer rules (typed, or a PDF, Word or text file), read them again, or remove them. Reading runs in
 // the worker (`knowledge.ingest`).
+// Paths are revalidated as a layout so each source's own page refreshes with the list.
 
 export interface KnowledgeState {
   error: string | null;
@@ -92,7 +94,7 @@ export const addSourceAction = tracedAction(
       subjectId: id,
     });
     await queue().send('knowledge.ingest', { sourceId: id }, { priority: 5 });
-    revalidatePath('/app/settings/knowledge');
+    revalidatePath('/app/settings/knowledge', 'layout');
     return { error: null, done: 'Added. The Knowledge Officer is reading it.' };
   },
 );
@@ -114,7 +116,9 @@ export const deleteSourceAction = tracedAction(
       subjectType: 'knowledge_source',
       subjectId: source.id,
     });
-    revalidatePath('/app/settings/knowledge');
+    revalidatePath('/app/settings/knowledge', 'layout');
+    // From the source's own page: that page no longer exists, so go to the list.
+    if (formData.get('afterRemove') === 'list') redirect('/app/settings/knowledge');
     return { error: null, done: 'Removed.' };
   },
 );
@@ -129,7 +133,7 @@ export const rereadSourceAction = tracedAction(
     if (!source) return { error: 'This source no longer exists.' };
     await knowledgeRepo.setSourceStatus(e.scope, source.id, { status: 'processing', now: new Date() });
     await queue().send('knowledge.ingest', { sourceId: source.id }, { priority: 5 });
-    revalidatePath('/app/settings/knowledge');
+    revalidatePath('/app/settings/knowledge', 'layout');
     return { error: null, done: 'Reading it again.' };
   },
 );

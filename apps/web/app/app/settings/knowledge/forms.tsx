@@ -105,10 +105,13 @@ export function SourceActions({
   sourceId,
   title,
   actingAs,
+  afterRemove,
 }: {
   sourceId: string;
   title: string;
   actingAs: string | null;
+  /** On the source's own page: once it is removed, go to the list. */
+  afterRemove?: 'list';
 }) {
   const [reread, rereadRun, rereading] = useActionState(rereadSourceAction, initial);
   const [removed, removeRun, removing] = useActionState(deleteSourceAction, initial);
@@ -131,6 +134,7 @@ export function SourceActions({
       </form>
       <form action={removeRun}>
         <input type="hidden" name="sourceId" value={sourceId} />
+        {afterRemove ? <input type="hidden" name="afterRemove" value={afterRemove} /> : null}
         {actingAs ? <input type="hidden" name="operatorConfirmed" value="true" /> : null}
         <ConfirmButton
           size="sm"
