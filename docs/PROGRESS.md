@@ -44,7 +44,7 @@ Plan: make the `demo` environment cost close to $0 by variables only (B93), then
 - the OIDC subject with numeric ids;
 - `terraform console` lock lines in the workflow.
 
-**Not verified:** signing in to the demo with `DEMO_PASSWORD`, which I don't know (it is in Key Vault), and the Azure cost view (my CLI session expired). Both are under "Needs Nawfel".
+**Not verified:** signing in to the demo with `DEMO_PASSWORD`, which I don't know (it is in Key Vault). It is under "Needs Nawfel". Cost: Free Trial with the spending limit on; spend USD 0.00 on 2026-10-27.
 
 ## M13 plan — Demo hardening, security, deployment, final QA
 
@@ -351,7 +351,7 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
   - In the Azure portal › Cost Management, check that the month's cost stays near zero. The Postgres B1ms server is the only resource that bills by the hour: free for the first 12 months on the Azure free-account offer, otherwise about USD 15–20 a month. The USD 5 budget emails nawfel@usemarsa.com.
   - Delete the Spaceship API key (no longer needed, `.env` lines `SPACESHIP_*`).
   - Set a calendar reminder before the `GHCR-TOKEN` expires: an expired token stops the app from starting after it scales to zero.
-  - Sign in again with `az login` (the CLI session expired during the deploy).
+  - **Azure Free Trial ends around 2026-11-26** (30 days, or when the USD 200 credit runs out). The subscription is `FreeTrial_2014-09-01` with the spending limit on, so the card cannot be charged. Azure disables the resources when the trial ends unless the subscription is upgraded to pay-as-you-go. Upgrade before that date: the 12-month free services (B1ms Postgres 750 h/month, 32 GB) carry over. Checked 2026-10-27: budget spend USD 0.00; Cost Management has no data yet for the new subscription (usually 24–48 h).
   - Before a demo meeting, see `docs/DEPLOY.md` › "Before a demo meeting".
 - **Nightly live checks (M13):** add the repository secret `GEMINI_API_KEY` so the Nightly workflow also runs the live evals and one live pass of the demo scenarios (without it those steps are skipped).
 - **Docker memory for `pnpm demo:local`:** Docker Desktop on this Mac has 2 GB, and on 2026-10-27 the image build was killed there (exit 137). Give Docker 4 GB (Docker Desktop › Settings › Resources). CI builds and smoke-tests the images either way.
