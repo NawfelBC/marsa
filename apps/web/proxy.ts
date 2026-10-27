@@ -22,8 +22,12 @@ export const proxy = auth((request) => {
   const { pathname, search } = request.nextUrl;
   // Next's own trailing-slash redirect is off for PostHog's /ingest (next.config.ts); keep it elsewhere.
   if (pathname.length > 1 && pathname.endsWith('/')) {
-    // A plain URL on the origin the sign-in redirect uses: a NextURL would put the slash back.
-    const target = new URL(`${pathname.replace(/\/+$/, '') || '/'}${search}`, request.nextUrl.origin);
+    // A plain URL (a NextURL would put the slash back) on the host the visitor asked for: behind
+    // Azure's ingress nextUrl's origin is the app host, which would send usemarsa.com/x/ to the app.
+    const proto = request.headers.get('x-forwarded-proto') ?? request.nextUrl.protocol.replace(/:$/, '');
+    const host =
+      request.headers.get('x-forwarded-host') ?? request.headers.get('host') ?? request.nextUrl.host;
+    const target = new URL(`${pathname.replace(/\/+$/, '') || '/'}${search}`, `${proto}://${host}`);
     return NextResponse.redirect(target, 308);
   }
   const hostInput = {
