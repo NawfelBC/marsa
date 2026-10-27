@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { parsePayload } from '@marsa/core/approval-kinds';
 import { requiredRoleFor } from '@marsa/core/approvals';
-import { at, type Anchor, type AnchorOffset } from '@marsa/core/anchor';
+import { anchorNow, at, atClock, type Anchor, type AnchorOffset } from '@marsa/core/anchor';
 import { crossCheck } from '@marsa/core/crosscheck';
 import { sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck-sources';
 import { normalizeOrganizationName } from '@marsa/core/names';
@@ -713,25 +713,32 @@ export async function insertDataset(
   }
 
   // ---- crew tasks (audit rows) ----
-  const taskRows = data.tasks.map((task) => ({
-    tenantId,
-    actorType: 'crew' as const,
-    actorUserId: null,
-    actorRoleKey: task.role,
-    action: task.action,
-    subjectType: task.subjectType ?? null,
-    subjectId: task.subjectRef
-      ? (shipments[task.subjectRef] ??
-        approvalIds.get(task.subjectRef) ??
-        quoteIds.get(task.subjectRef) ??
-        task.subjectRef)
-      : null,
-    summary: task.summary,
-    details: task.context ? { context: task.context } : {},
-    feed: task.feed ?? false,
-    traceId,
-    createdAt: t(task.at),
+  const now = anchorNow(ctx.anchor);
+  const placed = data.tasks.map((task) => ({
+    task,
+    at: task.clock ? atClock(ctx.anchor, task.at) : t(task.at),
   }));
+  const taskRows = placed
+    .filter(({ task, at: when }) => !task.clock || when <= now)
+    .map(({ task, at: when }) => ({
+      tenantId,
+      actorType: 'crew' as const,
+      actorUserId: null,
+      actorRoleKey: task.role,
+      action: task.action,
+      subjectType: task.subjectType ?? null,
+      subjectId: task.subjectRef
+        ? (shipments[task.subjectRef] ??
+          approvalIds.get(task.subjectRef) ??
+          quoteIds.get(task.subjectRef) ??
+          task.subjectRef)
+        : null,
+      summary: task.summary,
+      details: task.context ? { context: task.context } : {},
+      feed: task.feed ?? false,
+      traceId,
+      createdAt: when,
+    }));
   await insertMany(taskRows, (chunk) => tx.insert(s.auditLog).values(chunk));
 
   await resolveDrafts(tx, ctx, data, { organizations, shipments, quoteIds, approvalIds });

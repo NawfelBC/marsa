@@ -44,6 +44,15 @@ export function at(anchor: Anchor, offset: AnchorOffset): Date {
   return instant;
 }
 
+/**
+ * Resolves an offset by the clock instead: the local day and time it has at 09:46, on the anchor's date.
+ * The night's crew tasks use it so a reset at 14:24 keeps them before 07:00 (the 571 since 07:00 hold
+ * from 09:46 on); one still later than "now" has not happened yet, and the caller leaves it out.
+ */
+export function atClock(anchor: Anchor, offset: AnchorOffset): Date {
+  return at({ ...anchor, time: CANONICAL_ANCHOR.time }, offset);
+}
+
 /** The local date `days` from the anchor date, YYYY-MM-DD. */
 export function anchorDate(anchor: Anchor, days: number): string {
   return addDays(anchor.date, days);

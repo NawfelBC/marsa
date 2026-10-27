@@ -301,6 +301,8 @@ export interface SeedTask {
   context?: string;
   subjectType?: string;
   subjectRef?: string;
+  /** Today's tasks before 07:00: placed by the clock (atClock), and left out while later than "now". */
+  clock?: boolean;
 }
 
 /** A WhatsApp conversation today (09 §1.5 Customer Service Officer: 38 chats, 4 handed to staff). */
