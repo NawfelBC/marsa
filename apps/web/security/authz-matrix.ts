@@ -44,6 +44,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/crew/actions.ts#switchRuleAction': app('decider'),
   'app/app/crew/actions.ts#setCrewModeAction': app('canSwitchMode'),
   'app/app/customers/actions.ts#updateCustomerAction': app('canRecordQuoteOutcome'),
+  'app/app/customers/actions.ts#createCustomerAction': app('canRecordQuoteOutcome'),
   'app/app/inbox/[id]/actions.ts#linkEmailAction': app(),
   'app/app/inbox/[id]/actions.ts#dismissEmailAction': app(),
   'app/app/inbox/[id]/actions.ts#retryEmailAction': app(),

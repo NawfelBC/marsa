@@ -2,7 +2,20 @@ import { formatNumber } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
 import { localDateString } from '@marsa/core/time';
 import { customersRepo, tenantsRepo } from '@marsa/db';
-import { Card, Cell, Chip, DataTable, EmptyState, GroupedList, PageHead, SearchInput } from '@marsa/ui';
+import { canRecordQuoteOutcome } from '@marsa/core/roles';
+import {
+  Button,
+  Card,
+  Cell,
+  Chip,
+  DataTable,
+  EmptyState,
+  GroupedList,
+  MobileIconButton,
+  PageHead,
+  Plus,
+  SearchInput,
+} from '@marsa/ui';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
@@ -20,7 +33,8 @@ export default async function CustomersPage({
   searchParams: Promise<Record<string, string | undefined>>;
 }) {
   const query = await searchParams;
-  const { scope } = await requireAppUser('/app/customers');
+  const { user, scope } = await requireAppUser('/app/customers');
+  const canAdd = canRecordQuoteOutcome(user);
   const [tenant, now] = await Promise.all([tenantsRepo.getTenant(scope), businessNow(scope)]);
   const today = localDateString(now, tenant.timezone);
   const all = await customersRepo.listCustomers(scope, today);
@@ -54,7 +68,16 @@ export default async function CustomersPage({
             eyebrow="Customers"
             title="Customers"
             sub={`${formatNumber(all.length)} customers. What each one has moving, waiting for a reply and owing.`}
-            actions={search('md')}
+            actions={
+              <div className="m-cluster" style={{ gap: 10 }}>
+                {search('md')}
+                {canAdd ? (
+                  <Button href="/app/customers/new" variant="primary">
+                    New customer
+                  </Button>
+                ) : null}
+              </div>
+            }
           />
           <Card padded={false} className="m-pad">
             <DataTable
@@ -107,6 +130,18 @@ export default async function CustomersPage({
         subtitle: tenant.name,
         back: { href: '/app/more', label: 'More' },
         tabBar: true,
+        ...(canAdd
+          ? {
+              actions: (
+                <MobileIconButton
+                  label="New customer"
+                  href="/app/customers/new"
+                  className="mm-ib--accent"
+                  icon={<Plus size={18} strokeWidth={2.4} aria-hidden="true" />}
+                />
+              ),
+            }
+          : {}),
         body: (
           <>
             <h1 className="m-sr">Customers</h1>
