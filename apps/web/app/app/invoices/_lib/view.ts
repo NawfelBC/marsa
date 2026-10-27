@@ -15,6 +15,8 @@ export interface CheckRow {
 export interface InvoiceLine {
   description: string;
   qty: number | null;
+  /** As printed beside the quantity ("h"); absent on most lines. */
+  unit?: string | null;
   unitPriceMinor: number | null;
   amountMinor: number;
   chargeCode: string | null;
@@ -168,7 +170,7 @@ export function lineRows(
         : { text: 'Not in quote', tone: 'muted' };
     return {
       description: l.description,
-      qty: l.qty === null ? '' : String(l.qty),
+      qty: l.qty === null ? '' : l.unit ? `${l.qty} ${l.unit}` : String(l.qty),
       rate: amount(l.unitPriceMinor),
       amount: amount(l.amountMinor),
       verdict,

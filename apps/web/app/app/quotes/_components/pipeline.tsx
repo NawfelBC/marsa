@@ -64,11 +64,20 @@ export interface PipelineData {
   lost: { total: number; summary: string | null };
   /** Regular customers who stopped shipping, with their check-in drafted (02 §3.8, D8). */
   quiet: QuietRow[];
+  /** May request quotes and send check-ins (owner, management, sales); others only see the pipeline. */
+  canAct: boolean;
 }
 
 export async function loadPipeline(
   scope: TenantDb,
-  input: { kind: PipelineKind; now: Date; timeZone: string; country: string; rules: Rules },
+  input: {
+    kind: PipelineKind;
+    now: Date;
+    timeZone: string;
+    country: string;
+    rules: Rules;
+    canAct: boolean;
+  },
 ): Promise<PipelineData> {
   const period = pipelinePeriod(input.kind, input.now, input.timeZone);
   const [open, won, figures, previousFigures, stats, previousStats, checkins] = await Promise.all([
@@ -97,6 +106,7 @@ export async function loadPipeline(
     won: { total: won.total, cards: won.latest.map(view) },
     lost: { total: figures.lostReasons.length, summary: lostSummary(figures.lostReasons) },
     quiet: checkins.map((c) => quietRow(c, input.now, input.timeZone)),
+    canAct: input.canAct,
   };
 }
 
@@ -239,7 +249,7 @@ function quietText(n: number) {
 const draftChip = (r: QuietRow) =>
   r.ready ? <Chip tone="accent">Check-in ready</Chip> : <Chip tone="warn">Needs a contact email</Chip>;
 
-function QuietDesktop({ rows }: { rows: QuietRow[] }) {
+function QuietDesktop({ rows, canAct }: { rows: QuietRow[]; canAct: boolean }) {
   if (rows.length === 0) return null;
   return (
     <Card as="section" aria-label="Customers gone quiet" className="m-stack" style={{ gap: 12 }}>
@@ -248,9 +258,12 @@ function QuietDesktop({ rows }: { rows: QuietRow[] }) {
           <h2 className="m-h2">Customers gone quiet</h2>
           <span className="m-desc">{quietText(rows.length)}</span>
         </Stack>
-        <Button href="/app/quotes/checkins" variant="secondary">
-          Review check-ins
-        </Button>
+        {/* The check-ins page says who may send them; the button only shows to those who can. */}
+        {canAct ? (
+          <Button href="/app/quotes/checkins" variant="secondary">
+            Review check-ins
+          </Button>
+        ) : null}
       </div>
       <DataTable
         caption="Customers gone quiet"
@@ -260,6 +273,7 @@ function QuietDesktop({ rows }: { rows: QuietRow[] }) {
           {
             key: 'customer',
             header: 'Customer',
+            wrap: true,
             render: (r) => (
               <a href={`/app/customers/${r.organizationId}`} className="qp-plain">
                 {r.name}
@@ -292,7 +306,7 @@ function QuietDesktop({ rows }: { rows: QuietRow[] }) {
   );
 }
 
-function QuietMobile({ rows }: { rows: QuietRow[] }) {
+function QuietMobile({ rows, canAct }: { rows: QuietRow[]; canAct: boolean }) {
   if (rows.length === 0) return null;
   const ready = rows.filter((r) => r.ready).length;
   return (
@@ -325,11 +339,13 @@ function QuietMobile({ rows }: { rows: QuietRow[] }) {
           />
         ))}
       </GroupedList>
-      <div style={{ marginTop: 12 }}>
-        <Button href="/app/quotes/checkins" variant="secondary" size="lg" block>
-          Review check-ins
-        </Button>
-      </div>
+      {canAct ? (
+        <div style={{ marginTop: 12 }}>
+          <Button href="/app/quotes/checkins" variant="secondary" size="lg" block>
+            Review check-ins
+          </Button>
+        </div>
+      ) : null}
     </MobileSection>
   );
 }
@@ -354,9 +370,11 @@ export function DesktopPipeline({ data }: { data: PipelineData }) {
             All quotes
           </a>
           {periodSwitch(data)}
-          <Button href="/app/quotes/new" variant="primary" size="lg">
-            New quote
-          </Button>
+          {data.canAct ? (
+            <Button href="/app/quotes/new" variant="primary" size="lg">
+              New quote
+            </Button>
+          ) : null}
         </div>
       </div>
       <section aria-label={data.period.label} className="qp-grid">
@@ -422,7 +440,7 @@ export function DesktopPipeline({ data }: { data: PipelineData }) {
           <LostCard data={data} />
         </Column>
       </div>
-      <QuietDesktop rows={data.quiet} />
+      <QuietDesktop rows={data.quiet} canAct={data.canAct} />
     </>
   );
 }
@@ -596,7 +614,7 @@ export function MobilePipeline({ data, stage }: { data: PipelineData; stage: Sta
       ) : (
         <LostCard data={data} mobile />
       )}
-      <QuietMobile rows={data.quiet} />
+      <QuietMobile rows={data.quiet} canAct={data.canAct} />
     </>
   );
 }

@@ -66,8 +66,9 @@ export default async function CrewSettingsPage() {
                         {CREW[role].title}
                       </span>
                     </td>
-                    <td data-label="Package">{PACKAGE_LABEL[CREW[role].package]}</td>
-                    <td data-label="Mode">
+                    {/* "Core", not "Core package": the column (or the row's label) already says package. */}
+                    <td data-label="Package">{PACKAGE_LABEL[CREW[role].package].replace(/ package$/, '')}</td>
+                    <td>
                       {status === 'not_hired' || !row ? (
                         <Chip tone={chip.tone}>{chip.label}</Chip>
                       ) : (

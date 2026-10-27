@@ -179,6 +179,7 @@ export default async function DocumentCheckPage({
       key: c.id,
       header: c.label,
       mono: false,
+      wrap: true,
       render: (r: FieldRow) => {
         const cell = r.cells.get(c.id);
         const text = cell?.text ?? '—';
@@ -342,6 +343,9 @@ export default async function DocumentCheckPage({
                 display: 'grid',
                 gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
                 gap: 16,
+                // Each card keeps its own height: stretched to "Suggested fix", the source cards
+                // left their "Correct a value" button floating under empty space.
+                alignItems: 'start',
               }}
             >
               {previews}

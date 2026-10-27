@@ -117,7 +117,7 @@ describe('buildCheckView (KCS-10342)', () => {
   it('phone summaries read like the mockup', () => {
     const summary = (label: string) => view.rows.find((r) => r.label === label)!.summary;
     expect(summary('Shipper')).toBe('Gulf Steel Works LLC, on all 3');
-    expect(summary('Container / seal')).toBe('MSKU4821930 / 0094412 · B/L and packing list');
+    expect(summary('Container / seal')).toBe('MSKU 4821930 / 0094412 · B/L and packing list');
     expect(summary('Packages')).toBe('42 bundles, on all 3');
     expect(summary('Description')).toBe('Welded steel pipes (invoice adds "galvanised")');
     expect(summary('HS code')).toBe('7306.30 · B/L and invoice');

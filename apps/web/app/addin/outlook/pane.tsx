@@ -3,6 +3,7 @@
 import { Brand, Button, CheckLine, Chip, Dialog, EmptyState, Label, Select, Textarea } from '@marsa/ui';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AddinPanel } from '../../api/addin/_lib/panel';
+import { keepHyphenatedWords } from '../../../lib/text';
 
 // The Outlook task pane (02 §2.15, OutlookPanel mockup). The token lives in memory only (D24): on a 401
 // the Office dialog signs in again. Actions use the same decision engine as the web app; nothing is sent
@@ -327,7 +328,7 @@ export function Pane() {
                     whiteSpace: 'pre-line',
                   }}
                 >
-                  {quote.draft}
+                  {keepHyphenatedWords(quote.draft)}
                 </div>
               </>
             ) : null}
