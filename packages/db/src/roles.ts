@@ -16,11 +16,22 @@ export async function ensureAppRole(db: Database, password: string): Promise<voi
   const exists = await db.execute<{ found: boolean }>(
     sql`select exists (select 1 from pg_roles where rolname = ${APP_ROLE}) as found`,
   );
-  await db.execute(
-    exists.rows[0]?.found
-      ? sql`alter role ${role} with login password ${literal} nosuperuser nocreatedb nocreaterole`
-      : sql`create role ${role} with login password ${literal} nosuperuser nocreatedb nocreaterole`,
-  );
+  const found = exists.rows[0]?.found === true;
+  try {
+    // Only a superuser may restate SUPERUSER, and a managed server's administrator is not one: the
+    // attributes are set when the role is made; later runs refresh the password only.
+    await db.execute(
+      found
+        ? sql`alter role ${role} with login password ${literal}`
+        : sql`create role ${role} with login password ${literal} nosuperuser nocreatedb nocreaterole`,
+    );
+  } catch (err) {
+    // The failed statement carries the password: only the database's reason may reach the logs.
+    const reason = err instanceof Error && err.cause instanceof Error ? err.cause.message : 'unknown error';
+    throw new Error(
+      `Could not ${found ? 'update' : 'create'} the ${APP_ROLE} role: ${reason}`.replaceAll(password, '***'),
+    );
+  }
   const [{ name }] = (await db.execute<{ name: string }>(sql`select current_database() as name`)).rows as [
     { name: string },
   ];
