@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
+import { and, eq } from 'drizzle-orm';
 import { expect, test, type Page } from '@playwright/test';
 import ExcelJS from 'exceljs';
 import { E2E_NOW } from './env';
@@ -26,16 +27,17 @@ async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Pro
 }
 
 const password = 'pricing-password-123';
-async function company() {
+async function company({ withCarrier = true } = {}) {
   return withDb(async (db) => {
     const t = await createTestTenant(db, { name: 'Oasis Forwarding' });
     const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
-    await rawDb(db).insert(schema.organizations).values({
-      tenantId: t.id,
-      name: 'Lufthansa Cargo',
-      nameNormalized: 'lufthansa cargo',
-      kind: 'carrier',
-    });
+    if (withCarrier)
+      await rawDb(db).insert(schema.organizations).values({
+        tenantId: t.id,
+        name: 'Lufthansa Cargo',
+        nameNormalized: 'lufthansa cargo',
+        kind: 'carrier',
+      });
     return { owner: owner.email, tenantId: t.id };
   });
 }
@@ -200,6 +202,42 @@ test.describe('Settings › Pricing (M9)', () => {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 
+  test("a new company's first sheet adds the carriers it names, and its rates keep them", async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
+    const { owner, tenantId } = await company({ withCarrier: false });
+    await signedIn(page, owner, '/app/settings/rate-sheets', password);
+    const m = main(page);
+    await m.locator('input[type="file"]').setInputFiles({
+      name: 'air-nov.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: await airSheet(),
+    });
+    await m.getByRole('button', { name: 'Read the sheet' }).click();
+    await m.getByLabel('Name').fill('Air rates, November');
+    await m.getByLabel('Valid to').fill('2026-11-30');
+    await m.getByRole('button', { name: 'Import rates' }).click();
+    await expect(m.getByRole('status')).toContainText('4 rates imported on 4 lanes');
+    const linked = await withDb(async (db) => {
+      const carriers = await rawDb(db)
+        .select({ id: schema.organizations.id, name: schema.organizations.name })
+        .from(schema.organizations)
+        .where(and(eq(schema.organizations.tenantId, tenantId), eq(schema.organizations.kind, 'carrier')));
+      const rates = await rawDb(db)
+        .select({ carrierId: schema.rates.carrierId, notes: schema.rates.notes })
+        .from(schema.rates)
+        .where(eq(schema.rates.tenantId, tenantId));
+      return { carriers, rates };
+    });
+    expect(linked.carriers.map((c) => c.name)).toEqual(['Lufthansa Cargo']);
+    expect(linked.rates.length).toBeGreaterThan(0);
+    for (const r of linked.rates) {
+      expect(r.carrierId).toBe(linked.carriers[0]!.id);
+      expect(r.notes).toBeNull();
+    }
+  });
+
   test('import a sheet: the mapping proposed, four rows in, one reported with its row number', async ({
     page,
   }, info) => {
@@ -315,7 +353,9 @@ test.describe('Settings › Pricing (M9)', () => {
     );
     await page.context().clearCookies();
     await signedIn(page, teammate.email, '/app/settings/rate-sheets', password);
-    await expect(m).toContainText('Only the owner or a sales manager can import, replace or stop a rate sheet.');
+    await expect(m).toContainText(
+      'Only the owner or a sales manager can import, replace or stop a rate sheet.',
+    );
     await expect(m.getByRole('region', { name: 'Import a rate sheet' })).toHaveCount(0);
     await expect(m.getByRole('link', { name: /^Replace / })).toHaveCount(0);
   });
