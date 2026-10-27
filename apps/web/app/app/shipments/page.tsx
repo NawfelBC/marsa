@@ -174,7 +174,12 @@ export default async function ShipmentsPage({
               hideBelow: 1200,
               render: (r) => modeLabel(r.mode, r.containers, r.packageType),
             },
-            { key: 'route', header: 'Route', render: (r) => routeLabel(r.originName, r.destinationName) },
+            {
+              key: 'route',
+              header: 'Route',
+              wrap: true,
+              render: (r) => routeLabel(r.originName, r.destinationName),
+            },
             {
               key: 'date',
               header: 'Key date',

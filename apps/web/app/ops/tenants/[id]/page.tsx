@@ -101,7 +101,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
             rows={crew.filter((c) => isRoleInPackage(c.roleKey, tenant.package))}
             rowKey={(c) => c.roleKey}
             columns={[
-              { key: 'role', header: 'Crew member', render: (c) => CREW[c.roleKey].title },
+              { key: 'role', header: 'Crew member', wrap: true, render: (c) => CREW[c.roleKey].title },
               {
                 key: 'mode',
                 header: 'Mode',
