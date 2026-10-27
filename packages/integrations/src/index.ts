@@ -36,6 +36,23 @@ export {
 } from './inbound/graph-auth';
 export { createSubscription, renewSubscription, SUBSCRIPTION_LIFETIME_MS } from './inbound/graph';
 export { ingestEmail, type IngestDeps, type IngestTarget } from './inbound/ingest';
+export {
+  forwardExternalId,
+  MSG_NOTE,
+  NOT_UNWRAPPED_NOTE,
+  parseForward,
+  unwrapForwarded,
+  type ForwardEnvelope,
+  type ParsedForward,
+  type UnwrapKind,
+} from './inbound/forwarded';
+export {
+  ImapFlowMailbox,
+  MemoryForwardingMailbox,
+  type ForwardingFolder,
+  type ForwardingMailbox,
+  type ImapSettings,
+} from './inbound/imap';
 export { sanitizeEmailHtml } from './inbound/sanitize';
 export type { InboundAttachment, InboundEmail, MailboxPage, MailboxReader } from './inbound/types';
 export {

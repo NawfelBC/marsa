@@ -38,7 +38,7 @@ export async function ingestEmail(
   let bodyText = email.bodyText ?? htmlToText(email.bodyHtml);
   const attachments: InboundAttachment[] = [];
   // One attachment that cannot be downloaded never blocks the email, nor the mailbox behind it (B52).
-  const notes: string[] = [];
+  const notes: string[] = [...(email.notes ?? [])];
   const fetchBytes = async (a: InboundAttachment) => {
     try {
       return await bytesOf(deps, email, a);
@@ -115,6 +115,8 @@ export async function ingestEmail(
       headers: email.headers,
       rawStorageKey,
       ingestNotes: notes,
+      forwardedByAddress: email.forwardedBy?.address.toLowerCase() ?? null,
+      forwardedByName: email.forwardedBy?.name ?? null,
     },
     stored,
   );

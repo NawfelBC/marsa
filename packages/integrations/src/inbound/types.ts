@@ -31,6 +31,10 @@ export interface InboundEmail {
   attachments: InboundAttachment[];
   /** The provider's raw message (MIME or JSON), kept in storage for audits and re-processing. */
   raw: { contentType: string; extension: 'eml' | 'json'; bytes: Uint8Array } | null;
+  /** Forwarding intake (B102): the client's staff member who forwarded it; `from` is the original sender. */
+  forwardedBy?: { address: string; name: string | null } | null;
+  /** What ingestion should note on the message (an unwrapping that failed, a .msg nobody can open). */
+  notes?: string[];
 }
 
 export interface MailboxPage {

@@ -20,6 +20,7 @@
     "@marsa/db": "workspace:*",
     "@marsa/observability": "workspace:*",
     "exceljs": "4.4.0",
+    "imapflow": "2.4.0",
     "mailparser": "3.9.38",
     "mammoth": "1.13.0",
     "nodemailer": "8.0.11",

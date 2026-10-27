@@ -26,6 +26,8 @@ export const CONNECTION_KINDS = [
   'tms_mock',
   'demo_email',
   'whatsapp_simulator',
+  // Emails forwarded by the client's staff to their alias on Marsa's shared mailbox (B102).
+  'forwarding',
 ] as const;
 export type ConnectionKind = (typeof CONNECTION_KINDS)[number];
 export const CONNECTION_STATUSES = ['connected', 'error', 'disconnected'] as const;
