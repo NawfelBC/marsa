@@ -421,6 +421,50 @@ describe('the Pricing Officer (02 §3.6)', () => {
     expect(queued).toEqual([['rates.request', { quoteId: outcome.quoteId }]]);
   });
 
+  it('a lane rate that ends before the ready date: the note says it was not used, and why (02 §3.6 edge case 5)', async () => {
+    // Tbilisi gets one rate that ends Thu 29 Oct; this cargo is ready on Friday. Procurement is hired (above).
+    const [sheet] = await rawDb(db)
+      .select({ id: schema.rateSheets.id, carrierId: schema.rates.carrierId })
+      .from(schema.rateSheets)
+      .innerJoin(schema.rates, eq(schema.rates.rateSheetId, schema.rateSheets.id))
+      .where(eq(schema.rateSheets.tenantId, t.id))
+      .limit(1);
+    const r = Q1194_RATES[0]!;
+    await rawDb(db).insert(schema.rates).values({
+      tenantId: t.id,
+      rateSheetId: sheet!.id,
+      mode: 'air',
+      originCode: r.originCode,
+      destinationCode: 'GETBS',
+      viaCode: null,
+      carrierId: sheet!.carrierId,
+      service: r.service,
+      routing: r.routing,
+      transitDays: r.transitDays,
+      unit: r.unit,
+      breaks: r.breaks,
+      minChargeMinor: r.minChargeMinor,
+      currency: r.currency,
+      surcharges: r.surcharges,
+      validFrom: '2026-10-01',
+      validTo: '2026-10-29',
+    });
+    const id = await request(
+      'Air Tbilisi',
+      'Air DXB to Tbilisi, 4 cartons 55x45x40, 60 kg, ready on Friday.',
+    );
+    const outcome = await priceQuoteRequest({ ...deps(), send: async () => {} }, { messageId: id });
+    const why = "this lane's rate expires Thu 29 Oct, before the cargo is ready on Fri 30 Oct";
+    expect(outcome).toMatchObject({ kind: 'needs_rates', note: `No rate for the ready date: ${why}` });
+    const [feed] = await rawDb(db)
+      .select({ summary: schema.auditLog.summary })
+      .from(schema.auditLog)
+      .where(eq(schema.auditLog.subjectId, outcome.quoteId!));
+    expect(feed?.summary).toMatch(
+      new RegExp(`^Pricing Officer found no rate it could use for Q-\\d+: ${why}$`),
+    );
+  });
+
   it('an invoice is not a quote request', async () => {
     const id = await request(
       'Invoice October',

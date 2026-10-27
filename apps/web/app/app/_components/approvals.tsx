@@ -4,6 +4,7 @@ import type { ApprovalKind } from '@marsa/core/enums';
 import type { approvalsRepo, metrics } from '@marsa/db';
 import { Button, CrewIcon, IconTile, ListRow, MobileListItem, Timeline } from '@marsa/ui';
 import { TriangleAlert } from 'lucide-react';
+import { SendAllChases } from '../approvals/_components/bulk-chases';
 import { QuickApprove } from '../approvals/_components/quick-approve';
 
 type Pending = approvalsRepo.PendingApproval;
@@ -127,6 +128,104 @@ export function ApprovalItem({
       title={approval.title}
       desc={approval.summary}
       href={approvalHref(approval)}
+    />
+  );
+}
+
+/** One line of "Waiting for your decision": an approval, or every waiting chase as one group. */
+export type DecisionEntry = { approval: Pending } | { chases: Pending[] };
+
+/**
+ * Two or more chases read as one entry where the first of them stood ("3 shipments missing documents"):
+ * identical "Send chase" rows repeat themselves and fill the screen with send buttons.
+ */
+export function groupChases(pending: Pending[]): DecisionEntry[] {
+  const chases = pending.filter((a) => a.kind === 'send_chase');
+  if (chases.length < 2) return pending.map((approval) => ({ approval }));
+  return pending.flatMap((a): DecisionEntry[] =>
+    a.kind !== 'send_chase' ? [{ approval: a }] : a === chases[0] ? [{ chases }] : [],
+  );
+}
+
+function chaseGroupText(chases: Pending[], now: Date) {
+  // A chase without a shipment counts on its own.
+  const shipments = new Set(chases.map((c) => c.shipmentId ?? c.id)).size;
+  const what = [...new Set(chases.map((c) => c.title.replace(/^Chase:\s*/i, '')))];
+  const newest = chases.reduce((a, b) => (b.createdAt > a.createdAt ? b : a));
+  return {
+    title: `${shipments} ${shipments === 1 ? 'shipment' : 'shipments'} missing documents`,
+    desc: what.map((w, i) => (i === 0 ? w.charAt(0).toUpperCase() + w.slice(1) : w)).join(' · '),
+    meta: `${CREW[newest.crewRoleKey].title} · ${agoLabel(newest.createdAt, now)}`,
+  };
+}
+
+/**
+ * The grouped chases. "Send all chases" only where the queue's bulk approval would accept them
+ * (`canSendAll`); otherwise the row opens Approvals, where each chase is decided on its own.
+ */
+export function ChaseGroupRow({
+  chases,
+  now,
+  canSendAll,
+}: {
+  chases: Pending[];
+  now: Date;
+  canSendAll: boolean;
+}) {
+  const text = chaseGroupText(chases, now);
+  return (
+    <ListRow
+      tile={tile(chases[0]!)}
+      meta={text.meta}
+      title={text.title}
+      desc={text.desc}
+      actions={
+        <>
+          <Button href="/app/approvals">Review</Button>
+          {canSendAll ? <SendAllChases ids={chases.map((c) => c.id)} /> : null}
+        </>
+      }
+    />
+  );
+}
+
+export function ChaseGroupItem({
+  chases,
+  now,
+  first,
+  canSendAll,
+}: {
+  chases: Pending[];
+  now: Date;
+  first: boolean;
+  canSendAll: boolean;
+}) {
+  const text = chaseGroupText(chases, now);
+  if (first && canSendAll) {
+    return (
+      <MobileListItem
+        selected
+        metaAccent
+        tile={tile(chases[0]!)}
+        meta={text.meta}
+        title={text.title}
+        desc={text.desc}
+        actions={
+          <>
+            <Button href="/app/approvals">Review</Button>
+            <SendAllChases ids={chases.map((c) => c.id)} />
+          </>
+        }
+      />
+    );
+  }
+  return (
+    <MobileListItem
+      tile={tile(chases[0]!)}
+      meta={text.meta}
+      title={text.title}
+      desc={text.desc}
+      href="/app/approvals"
     />
   );
 }

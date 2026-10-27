@@ -371,11 +371,24 @@ export async function priceQuoteRequest(
     LOCATION_GROUPS,
   );
   if (lane.valid.length === 0) {
-    const ends = lane.expired
+    // Say why the lane's rates were not used, against the ready date: "expire Saturday" alone read as if
+    // a rate existed and should have been used.
+    const ended = lane.expired.filter((r) => r.validTo < req.readyDate);
+    const ends = ended
       .map((r) => r.validTo)
       .sort()
       .at(-1);
-    const note = ends ? `Rates for this lane expire ${dayText(ends)}` : null;
+    const starts = lane.expired
+      .filter((r) => r.validFrom > req.readyDate)
+      .map((r) => r.validFrom)
+      .sort()
+      .at(0);
+    const why = ends
+      ? `this lane's ${ended.length === 1 ? 'rate expires' : 'rates expire'} ${dayText(ends)}, before the cargo is ready on ${dayText(req.readyDate)}`
+      : starts
+        ? `this lane's rates start ${dayText(starts)}, after the cargo is ready on ${dayText(req.readyDate)}`
+        : null;
+    const note = why ? `No rate for the ready date: ${why}` : null;
     // Without a working Procurement Officer nobody asks partners: a person prices it (02 §3.6 step 7).
     const procurement = await tenantsRepo.crewMode(scope, 'procurement_officer');
     if (procurement !== 'normal' || !deps.send) {
@@ -389,7 +402,9 @@ export async function priceQuoteRequest(
     await deps.send('rates.request', { quoteId: quote.id });
     await writeAudit(scope, {
       action: 'quote.needs_rates',
-      summary: `Pricing Officer found no rate for ${quote.number}${note ? ` (${note})` : ''}`,
+      summary: why
+        ? `Pricing Officer found no rate it could use for ${quote.number}: ${why}`
+        : `Pricing Officer found no rate for ${quote.number}`,
       subjectType: 'quote',
       subjectId: quote.id,
       feed: true,

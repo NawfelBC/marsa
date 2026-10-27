@@ -46,6 +46,31 @@ export async function tasksHandled(scope: TenantDb, period: Period): Promise<num
   return rows[0]?.n ?? 0;
 }
 
+/**
+ * Staff hours the period's tasks saved, from the tenant's minutes-per-task table: the same estimate as
+ * the results report's "hours freed" (02 §2.12), so Mission Control can say what the task count means.
+ */
+export async function hoursSaved(
+  scope: TenantDb,
+  period: Period,
+  minutesPerTask: Partial<Record<string, number>>,
+): Promise<number> {
+  const rows = await unwrap(scope)
+    .select({ action: auditLog.action, n: count() })
+    .from(auditLog)
+    .where(
+      tenantWhere(
+        scope,
+        auditLog.tenantId,
+        eq(auditLog.actorType, 'crew'),
+        inArray(auditLog.action, [...TASK_ACTIONS]),
+        within(auditLog.createdAt, period),
+      ),
+    )
+    .groupBy(auditLog.action);
+  return hoursFreed(new Map(rows.map((r) => [r.action, r.n])), minutesPerTask);
+}
+
 /** Tasks per crew member in a period (crew cards, reports). */
 export async function tasksByCrew(scope: TenantDb, period: Period): Promise<Map<CrewRoleKey, number>> {
   const rows = await unwrap(scope)
