@@ -657,7 +657,7 @@ export function checkExpectedCost(
     );
   const pool = expected.map((e) => {
     const quoted = toBase(e.amountMinor, e.currency, t.fx);
-    return { ...e, quoted, left: quoted, billedOn: [] as string[], used: false };
+    return { ...e, quoted, left: quoted, billed: false, billedOn: [] as string[], used: false };
   });
   const sameCharge = (e: (typeof pool)[number], l: { chargeCode: string | null; description: string }) =>
     l.chargeCode !== null ? e.chargeCode === l.chargeCode : norm(e.description) === norm(l.description);
@@ -667,16 +667,17 @@ export function checkExpectedCost(
       pool.find((e) => e.left > 0 && norm(e.description) === norm(b.description));
     if (!match) continue;
     match.left -= toBase(b.amountMinor, b.currency, t.fx);
+    match.billed = true;
     if (b.invoiceNumber && !match.billedOn.includes(b.invoiceNumber)) match.billedOn.push(b.invoiceNumber);
   }
   // What is left within the tolerance is billed in full: a quote of 1,000 billed at 995 is not open for 5.
-  const open = (e: (typeof pool)[number]) => e.left > (e.billedOn.length ? allowedOn(e.quoted) : 0);
+  const open = (e: (typeof pool)[number]) => !e.billed || e.left > allowedOn(e.quoted);
   const lines = inv.lines.map((l, index) => {
     const match =
       pool.find((e) => !e.used && open(e) && l.chargeCode !== null && e.chargeCode === l.chargeCode) ??
       pool.find((e) => !e.used && open(e) && norm(e.description) === norm(l.description));
     if (!match) {
-      const paid = pool.find((e) => e.billedOn.length > 0 && !open(e) && sameCharge(e, l));
+      const paid = pool.find((e) => !open(e) && sameCharge(e, l));
       return paid
         ? {
             index,
@@ -720,7 +721,8 @@ export function checkExpectedCost(
   };
   if (again.length > 0) {
     const first = again[0]!;
-    const on = 'billedOn' in first && first.billedOn ? first.billedOn.join(', ') : 'an earlier invoice';
+    const numbers = 'billedOn' in first ? first.billedOn : [];
+    const on = numbers.length > 0 ? numbers.join(', ') : 'an earlier invoice';
     return {
       kind: 'invoice_vs_expected_cost',
       result: 'fail',

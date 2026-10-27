@@ -377,7 +377,7 @@ export function crossCheck(
               present.some((p) => !ARABIC.test(String(p.v.value)))
             ? `${FIELD_LABELS[field]} is in Arabic on one document — please verify`
             : field === 'packages'
-              ? `Packages counted in different units: ${present.map((p) => `${String(p.v.value)} ${p.v.unit ?? ''}`.trim()).join(', ')}`
+              ? `Packages counted in different units: ${present.map((p) => `${String(p.v.value)} ${p.v.unit!}`).join(', ')}`
               : `${FIELD_LABELS[field]} differs slightly`,
         values,
         suspect: null,

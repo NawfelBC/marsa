@@ -519,7 +519,9 @@ describe('package counts with their unit (B113)', () => {
     ['same unit in other words, different count', u(42, 'bundles'), u(41, 'bdls'), 'fail', null],
     ['one unit missing: compared as counts', u(42, 'bundles'), u(41), 'fail', null],
     ['a generic "packages" is no unit', u(3, 'pkgs'), u(120, 'cartons'), 'fail', null],
-    ['an unknown unit word is compared as it is', u(3, 'skids'), u(120, 'cartons'), 'warn', null],
+    ['an unknown unit word is compared as it is', u(3, 'drums'), u(120, 'cartons'), 'warn', null],
+    ['a unit of punctuation is no unit', u(3, '-'), u(120, 'cartons'), 'fail', null],
+    ['an unlisted word is its own unit', u(3, 'sacks'), u(120, 'cartons'), 'warn', null],
     ['the same count in different words', u(42, 'ctns'), u(42, 'cartons'), 'pass', 'Match'],
   ])('%s', (_name, a, b, result, message) => {
     const r = packages(a, b);
