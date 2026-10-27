@@ -5,7 +5,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FakeStorage } from '../storage/fake';
 import { deliverDemoEmail } from './demo';
-import { ingestEmail } from './ingest';
+import { ingestEmail, MAX_ATTACHMENTS_PER_MESSAGE } from './ingest';
 import type { InboundEmail } from './types';
 
 // Storing inbound mail (02 §3.1 step 1 and edge cases 1, 8, 10): once, with real attachments in storage,
@@ -222,6 +222,29 @@ describe('ingestEmail', () => {
     const [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, id));
     expect(m!.ingestNotes).toEqual([
       'Meeting.eml could not be downloaded: Attachment Meeting.eml: Graph refused the item (400)',
+    ]);
+  });
+
+  it('stores at most 25 attachments per email; the rest get a note for a person (B122)', async () => {
+    const pdf = (i: number) => ({
+      id: null,
+      filename: `doc-${i}.pdf`,
+      contentType: 'application/pdf',
+      sizeBytes: 5,
+      isInline: false,
+      contentId: null,
+      bytes: bytes(`%PDF${i}`),
+    });
+    const { id } = await ingestEmail(
+      { scope: t.scope, storage: new FakeStorage() },
+      { connectionId, mailboxId: null },
+      email({ attachments: Array.from({ length: 40 }, (_, i) => pdf(i)) }),
+    );
+    expect(MAX_ATTACHMENTS_PER_MESSAGE).toBe(25);
+    expect(await filesOf(id)).toHaveLength(25);
+    const [m] = await rawDb(db).select().from(schema.messages).where(eq(schema.messages.id, id));
+    expect(m!.ingestNotes).toEqual([
+      '15 more attachments were not read: Marsa reads up to 25 per email. A person needs to open the original email.',
     ]);
   });
 });
