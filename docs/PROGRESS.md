@@ -38,7 +38,7 @@ A pilot client's staff forward emails to their alias (`khaleej@usemarsa.com`) on
   - a mailto link uses CRLF line breaks;
   - the ready state lists the attachments to add by hand.
 - Left as known limits (written down in B102): a name-only Outlook `From:` is not unwrapped, and a demo reset restores the demo alias's senders.
-- Full e2e and `TZ=UTC pnpm demo:check`: see "Needs Nawfel" if they are not recorded as passing below.
+- Build passes. The full e2e suite passes (250 passed, 136 skipped by design), and `TZ=UTC pnpm demo:check` passes (7/7). Not deployed.
 
 ## Demo data and phone fixes (2026-10-27, B99–B100)
 
