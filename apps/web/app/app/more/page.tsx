@@ -1,5 +1,5 @@
 import { isRoleInPackage } from '@marsa/core/crew';
-import { calendarWeek } from '@marsa/core/metrics';
+import { calendarWeek, localDay } from '@marsa/core/metrics';
 import { isoWeek, localDateString } from '@marsa/core/time';
 import { metrics } from '@marsa/db';
 import { Card, Cell, Chip, GroupedList, IconTile, MobileCard, PageHead, Stack } from '@marsa/ui';
@@ -34,7 +34,7 @@ export default async function MorePage() {
   const thisWeek = calendarWeek(now, tenant.timezone);
   const lastWeek = { start: new Date(thisWeek.start.getTime() - 7 * 86_400_000), end: thisWeek.start };
   const [crew, lastWeekTasks] = await Promise.all([
-    metrics.crewWorking(scope, now),
+    metrics.crewWorking(scope, localDay(now, tenant.timezone)),
     metrics.tasksHandled(scope, lastWeek),
   ]);
   const week = isoWeek(localDateString(lastWeek.start, tenant.timezone)).week;

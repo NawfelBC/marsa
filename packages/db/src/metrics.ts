@@ -65,26 +65,25 @@ export async function tasksByCrew(scope: TenantDb, period: Period): Promise<Map<
 }
 
 /**
- * Crew members working (D12): hired (enabled, mode not off) with at least one task in the last 60
- * minutes before `now`.
+ * Crew members working (D12, B107): hired (enabled, mode not off) crew members with at least one task
+ * today, in the tenant's local day. Scheduled crew (the Chief of Staff) are hired but never counted
+ * as working: their one task a day is the brief, not ongoing work (B35).
  */
 export async function crewWorking(
   scope: TenantDb,
-  now: Date,
-): Promise<{ hired: number; working: number; continuous: number; continuousWorking: number }> {
+  today: Period,
+): Promise<{ hired: number; working: number; continuous: number }> {
   const hired = await unwrap(scope)
     .select({ role: tenantCrew.roleKey })
     .from(tenantCrew)
     .where(tenantWhere(scope, tenantCrew.tenantId, eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')));
-  if (hired.length === 0) return { hired: 0, working: 0, continuous: 0, continuousWorking: 0 };
-  const recent = await tasksByCrew(scope, { start: new Date(now.getTime() - 60 * 60_000), end: now });
+  if (hired.length === 0) return { hired: 0, working: 0, continuous: 0 };
+  const tasks = await tasksByCrew(scope, today);
+  const continuous = hired.filter((h) => !SCHEDULED_ROLES.includes(h.role));
   return {
     hired: hired.length,
-    working: hired.filter((h) => (recent.get(h.role) ?? 0) > 0).length,
-    // "All N working" compares with the crew that works continuously (scheduled roles excluded, B35).
-    continuous: hired.filter((h) => !SCHEDULED_ROLES.includes(h.role)).length,
-    continuousWorking: hired.filter((h) => !SCHEDULED_ROLES.includes(h.role) && (recent.get(h.role) ?? 0) > 0)
-      .length,
+    working: continuous.filter((h) => (tasks.get(h.role) ?? 0) > 0).length,
+    continuous: continuous.length,
   };
 }
 

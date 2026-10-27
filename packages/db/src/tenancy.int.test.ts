@@ -4223,18 +4223,9 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await metricsModule.tasksByCrew(a.scope, day)).get('operations_coordinator')).toBe(1);
     },
     crewWorking: async () => {
-      expect(await metricsModule.crewWorking(b.scope, new Date(Date.now() + 1000))).toEqual({
-        hired: 2,
-        working: 0,
-        continuous: 2,
-        continuousWorking: 0,
-      });
-      expect(await metricsModule.crewWorking(a.scope, new Date(Date.now() + 1000))).toEqual({
-        hired: 2,
-        working: 1,
-        continuous: 2,
-        continuousWorking: 1,
-      });
+      const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 1000) };
+      expect(await metricsModule.crewWorking(b.scope, day)).toEqual({ hired: 2, working: 0, continuous: 2 });
+      expect(await metricsModule.crewWorking(a.scope, day)).toEqual({ hired: 2, working: 1, continuous: 2 });
     },
     approvedWithoutEdits: async () =>
       expect(

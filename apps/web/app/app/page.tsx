@@ -92,7 +92,7 @@ export default async function MissionControlPage({
     metrics.tasksHandled(scope, outputPeriod),
     metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
     metrics.tasksHandled(scope, todayFromWorkday),
-    metrics.crewWorking(scope, now),
+    metrics.crewWorking(scope, day),
     metrics.approvedWithoutEdits(scope, period === 'today' ? day : outputPeriod),
     metrics.quoteRequestStats(scope, day),
     metrics.checkedStats(scope, day),
@@ -113,7 +113,7 @@ export default async function MissionControlPage({
     (pendingCount > 0
       ? `${countWord(pendingCount, { capitalize: true })} need your decision.`
       : 'Nothing needs your decision.');
-  const allWorking = crew.continuous > 0 && crew.continuousWorking === crew.continuous;
+  const allWorking = crew.continuous > 0 && crew.working === crew.continuous;
   const crewChip =
     crew.hired === 0
       ? null

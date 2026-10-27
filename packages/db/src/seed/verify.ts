@@ -101,7 +101,7 @@ export async function verifyDemoSeed(
   check('tasks since workday start', c.missionControl.tasksSinceWorkdayStart, tasks);
   check('tasks same window last week', c.missionControl.tasksSameWindowLastWeek, lastWeek);
   check('tasks delta %', c.missionControl.tasksDeltaPercent, deltaPercent(tasks, lastWeek));
-  const crew = await metrics.crewWorking(scope, now);
+  const crew = await metrics.crewWorking(scope, localDay(now, tz));
   check(
     'crew hired / working',
     [c.missionControl.crewHired, c.missionControl.crewWorking],
@@ -110,7 +110,7 @@ export async function verifyDemoSeed(
   check(
     '"All 8 crew members working" (continuous crew all working)',
     [8, 8],
-    [crew.continuous, crew.continuousWorking],
+    [crew.continuous, crew.working],
   );
   const day = localDay(now, tz);
   check(
