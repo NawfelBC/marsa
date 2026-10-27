@@ -161,6 +161,53 @@ const PACKING_WORDS = new Set(
 const goodsWords = (s: string) =>
   [...new Set(normText(s).split(' '))].filter((w) => w && !/^\d+$/.test(w) && !PACKING_WORDS.has(w));
 const normId = (s: string) => s.toUpperCase().replace(/[\s\-./]/g, '');
+
+// Package words in one form, so "CTNS" and "cartons" are one unit; "packages" says nothing about how the
+// goods are packed and counts as no unit (B156).
+const PACKAGE_UNITS: Record<string, string> = {
+  plt: 'pallet',
+  plts: 'pallet',
+  pallet: 'pallet',
+  pallets: 'pallet',
+  skid: 'pallet',
+  skids: 'pallet',
+  ctn: 'carton',
+  ctns: 'carton',
+  carton: 'carton',
+  cartons: 'carton',
+  box: 'carton',
+  boxes: 'carton',
+  bdl: 'bundle',
+  bdls: 'bundle',
+  bundle: 'bundle',
+  bundles: 'bundle',
+  pc: 'piece',
+  pcs: 'piece',
+  piece: 'piece',
+  pieces: 'piece',
+  bag: 'bag',
+  bags: 'bag',
+  drum: 'drum',
+  drums: 'drum',
+  roll: 'roll',
+  rolls: 'roll',
+  crate: 'crate',
+  crates: 'crate',
+  case: 'case',
+  cases: 'case',
+  pkg: '',
+  pkgs: '',
+  package: '',
+  packages: '',
+  unit: '',
+  units: '',
+};
+const packageUnit = (u: string | undefined): string | null => {
+  if (!u) return null;
+  const word = normText(u);
+  const known = PACKAGE_UNITS[word];
+  return known === undefined ? word || null : known || null;
+};
 const digitsOf = (n: number) => String(Math.round(n)).split('').sort().join('');
 
 // ---------- Comparison per field ----------
@@ -168,9 +215,11 @@ const digitsOf = (n: number) => String(Math.round(n)).split('').sort().join('');
 const numeric = (tolerance: (a: number, b: number) => number) => (a: unknown, b: unknown) =>
   Math.abs(Number(a) - Number(b)) <= tolerance(Number(a), Number(b));
 
+type Verdict = 'match' | 'warn' | 'differ';
+
 function comparators(
   t: Tolerances,
-): Record<CrossField, (a: unknown, b: unknown) => 'match' | 'warn' | 'differ'> {
+): Record<CrossField, (a: unknown, b: unknown, unitA?: string, unitB?: string) => Verdict> {
   const names = (a: unknown, b: unknown) => {
     // An Arabic name against a Latin one cannot be compared letter by letter: a person checks it.
     if (ARABIC.test(String(a)) !== ARABIC.test(String(b))) return 'warn';
@@ -192,7 +241,13 @@ function comparators(
     consignee: names,
     notify_party: names,
     containers: exact((v) => containerKey(v)),
-    packages: exact((v) => String(Math.round(Number(v)))),
+    // "3 PLT" and "120 CTNS" count the same goods two ways: exact only in the same unit (or without one).
+    packages: (a, b, unitA, unitB) => {
+      if (Math.round(Number(a)) === Math.round(Number(b))) return 'match';
+      const x = packageUnit(unitA);
+      const y = packageUnit(unitB);
+      return x !== null && y !== null && x !== y ? 'warn' : 'differ';
+    },
     gross_weight: (a, b) => (weight(a, b) ? 'match' : 'differ'),
     net_weight: (a, b) => (weight(a, b) ? 'match' : 'differ'),
     volume: (a, b) => (volume(a, b) ? 'match' : 'differ'),
@@ -281,7 +336,7 @@ export function crossCheck(
       for (const p of list) {
         const found = out.find((g) =>
           g.every((m) => {
-            const verdict = compare[field](m.v.value, p.v.value);
+            const verdict = compare[field](m.v.value, p.v.value, m.v.unit, p.v.unit);
             if (verdict === 'warn') warnPair = true;
             return verdict !== 'differ';
           }),
@@ -321,7 +376,9 @@ export function crossCheck(
               present.some((p) => ARABIC.test(String(p.v.value))) &&
               present.some((p) => !ARABIC.test(String(p.v.value)))
             ? `${FIELD_LABELS[field]} is in Arabic on one document — please verify`
-            : `${FIELD_LABELS[field]} differs slightly`,
+            : field === 'packages'
+              ? `Packages counted in different units: ${present.map((p) => `${String(p.v.value)} ${p.v.unit!}`).join(', ')}`
+              : `${FIELD_LABELS[field]} differs slightly`,
         values,
         suspect: null,
         majority: present[0]!.v.value,

@@ -146,4 +146,36 @@ describe('invoice view (02 §2.8)', () => {
     });
     expect(unbilledHint(lines, checks.slice(0, 4), 'AED', null)).toBeNull();
   });
+
+  it('a repeated per-container line is a muted "Line repeated" tile (B155)', () => {
+    const repeated: CheckRow = {
+      kind: 'invoice_arithmetic',
+      result: 'warn',
+      message: 'THC 40ft appears twice (AED 950.00): one per container or truck?',
+      details: { repeatedLine: 'THC 40ft' },
+    };
+    expect(checkTiles([repeated], 'AED', 5)[0]).toEqual({
+      label: 'Total vs lines',
+      value: 'Line repeated',
+      tone: 'muted',
+    });
+  });
+
+  it('a cost already billed on the shipment says so, not "above the quoted cost" (B152)', () => {
+    const again: CheckRow = {
+      kind: 'invoice_vs_expected_cost',
+      result: 'fail',
+      message: 'Haulage Jebel Ali → Al Quoz was already billed on INV-20930',
+      details: {
+        alreadyBilled: true,
+        amountAtStakeMinor: 240_000,
+        lines: [{ index: 0, verdict: 'already_billed', expectedMinor: null, differenceMinor: 240_000 }],
+      },
+    };
+    expect(issueOf([again], 'AED').text).toBe('Haulage Jebel Ali → Al Quoz was already billed on INV-20930');
+    expect(lineRows(lines.slice(0, 1), [again], 'AED', 'AED')[0]!.verdict).toEqual({
+      text: 'Already billed',
+      tone: 'warn',
+    });
+  });
 });

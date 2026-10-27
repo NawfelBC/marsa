@@ -41,6 +41,13 @@ export interface InvoiceInput {
   vatMinor: number | null;
   totalMinor: number | null;
   fileSha256: string | null;
+  /**
+   * The currency as printed, when it could not be read as a code (B154): "Dollars", or nothing at all.
+   * `currency` then holds the base currency only so amounts can be stored; the invoice goes to a person.
+   */
+  currencyUnread?: { printed: string | null } | null;
+  /** The shipment it was matched to, for the same-shipment duplicate warning (B152). */
+  shipmentId?: string | null;
 }
 
 export interface EarlierInvoice {
@@ -50,6 +57,7 @@ export interface EarlierInvoice {
   totalMinor: number | null;
   currency: string;
   fileSha256: string | null;
+  shipmentId?: string | null;
 }
 
 /** The cost the shipment expected (the quote's chosen option, 02 §3.4): one line per charge. */
@@ -60,7 +68,12 @@ export interface ExpectedCostLine {
   currency: string;
 }
 
-export type LineVerdict = 'as_quoted' | 'above_quote' | 'not_in_quote' | 'below_quote';
+/** A line of an earlier invoice of the shipment that is going to be or was paid (B152). */
+export interface BilledCostLine extends ExpectedCostLine {
+  invoiceNumber: string | null;
+}
+
+export type LineVerdict = 'as_quoted' | 'above_quote' | 'not_in_quote' | 'below_quote' | 'already_billed';
 
 export interface InvoiceCheck {
   kind: InvoiceCheckKind;
@@ -147,6 +160,20 @@ const norm = (s: string) =>
     .trim();
 
 /**
+ * Charges billed once per container, truck or day (03 §9): the same line twice is usually two containers,
+ * so it is a warning to look at, not a critical (B155). A delivery order is one per bill of lading.
+ */
+const PER_UNIT_CODES = new Set([
+  'FREIGHT',
+  'THC',
+  'INSPECTION',
+  'TRANSPORT_LOCAL',
+  'PORT_FEES',
+  'STORAGE',
+  'WAITING',
+]);
+
+/**
  * Totals: each line's quantity × unit price, the lines against the subtotal, and subtotal + VAT against
  * the printed total, within `arithmeticToleranceMinor` (a few fils of rounding pass, edge 35).
  */
@@ -157,7 +184,12 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
     .map((l, index) => {
       if (l.quantity === null || l.unitPriceMinor === null) return null;
       const expected = Math.round(l.quantity * l.unitPriceMinor);
-      return Math.abs(expected - l.amountMinor) > 1 ? { index, expected, printed: l.amountMinor } : null;
+      // A unit price printed finer than one fils (480 × 1.855) is stored rounded, so it may be off by half
+      // a fils per unit (B155).
+      const tolerance = Math.max(1, Math.ceil(Math.abs(l.quantity) * 0.5));
+      return Math.abs(expected - l.amountMinor) > tolerance
+        ? { index, expected, printed: l.amountMinor }
+        : null;
     })
     .filter((e): e is { index: number; expected: number; printed: number } => e !== null);
   const vat =
@@ -218,14 +250,28 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
     };
   }
   // The same charge twice on one invoice (same description and amount) asks for more than it should:
-  // a totals issue (INV-3307, the delivery order extension charged twice), whatever the quote says.
-  const seen = new Set<string>();
-  const twice = inv.lines.find((l) => {
+  // a totals issue (INV-3307, the delivery order extension charged twice), whatever the quote says. A
+  // charge billed per container or truck, or two lines with different quantities, may well be two real
+  // charges: a warning (B155).
+  const seen = new Map<string, InvoiceLineInput>();
+  let repeated: InvoiceLineInput | null = null;
+  let twice: InvoiceLineInput | null = null;
+  for (const l of inv.lines) {
     const key = `${norm(l.description)}|${l.amountMinor}`;
-    if (seen.has(key)) return true;
-    seen.add(key);
-    return false;
-  });
+    const first = seen.get(key);
+    if (!first) {
+      seen.set(key, l);
+      continue;
+    }
+    const perUnit =
+      (l.chargeCode !== null && PER_UNIT_CODES.has(l.chargeCode)) ||
+      (l.quantity !== null && first.quantity !== null && l.quantity !== first.quantity);
+    if (!perUnit) {
+      twice = l;
+      break;
+    }
+    repeated ??= l;
+  }
   if (twice) {
     return {
       kind: 'invoice_arithmetic',
@@ -268,6 +314,15 @@ export function checkArithmetic(inv: InvoiceInput, t: Tolerances): InvoiceCheck 
         printedTotalMinor: inv.totalMinor,
         amountAtStakeMinor: toBase(Math.abs(inv.subtotalMinor - lineSum), c, t.fx),
       },
+    };
+  }
+  if (repeated) {
+    return {
+      kind: 'invoice_arithmetic',
+      result: 'warn',
+      severity: 'warn',
+      message: `${repeated.description} appears twice (${money(repeated.amountMinor, c)}): one per container or truck?`,
+      details: { ...details, printedTotalMinor: inv.totalMinor, repeatedLine: repeated.description },
     };
   }
   return pass('invoice_arithmetic', 'Lines and VAT add up to the total', {
@@ -348,22 +403,43 @@ export function checkVat(inv: InvoiceInput, t: Tolerances): InvoiceCheck {
       });
     }
   });
-  // VAT only in the total: compare with the standard-rated lines (edge case "VAT at the total level").
+  // VAT only in the total: compare with the standard-rated lines (edge case "VAT at the total level"). A
+  // line without a known charge code may or may not be standard-rated (B155): the VAT may lie anywhere
+  // between the standard-rated lines alone and with the unknown ones, and outside it is only a warning.
+  let uncertain: string | null = null;
   if (inv.lines.every((l) => l.vatRate === null) && inv.vatMinor !== null) {
-    const known = inv.lines.every((l) => l.chargeCode && categories.has(l.chargeCode));
-    const base = inv.lines
-      .filter((l) => !known || categories.get(l.chargeCode!) === 'standard')
-      .reduce((s, l) => s + l.amountMinor, 0);
-    const expected = Math.round((base * standard) / 100);
-    if (Math.abs(expected - inv.vatMinor) > t.arithmeticToleranceMinor) {
-      problems.push({
-        index: -1,
-        expectedRate: standard,
-        printedRate: null,
-        message: `VAT should be ${money(expected, c)}, the invoice says ${money(inv.vatMinor, c)}`,
-        vatAtRiskMinor: Math.abs(expected - inv.vatMinor),
-      });
+    const known = (l: InvoiceLineInput) => l.chargeCode !== null && categories.has(l.chargeCode);
+    const sum = (ls: InvoiceLineInput[]) => ls.reduce((s, l) => s + l.amountMinor, 0);
+    const sure = sum(inv.lines.filter((l) => known(l) && categories.get(l.chargeCode!) === 'standard'));
+    const unsure = sum(inv.lines.filter((l) => !known(l)));
+    const low = Math.round((sure * standard) / 100);
+    const high = Math.round(((sure + unsure) * standard) / 100);
+    const tol = t.arithmeticToleranceMinor;
+    const printed = inv.vatMinor;
+    if (printed < Math.min(low, high) - tol || printed > Math.max(low, high) + tol) {
+      const message =
+        unsure === 0
+          ? `VAT should be ${money(low, c)}, the invoice says ${money(printed, c)}`
+          : `VAT ${money(printed, c)} does not fit the lines (${money(low, c)} to ${money(high, c)}): check the lines' VAT`;
+      if (unsure === 0)
+        problems.push({
+          index: -1,
+          expectedRate: standard,
+          printedRate: null,
+          message,
+          vatAtRiskMinor: Math.abs(low - printed),
+        });
+      else uncertain = message;
     }
+  }
+  if (problems.length === 0 && uncertain) {
+    return {
+      kind: 'invoice_vat',
+      result: 'warn',
+      severity: 'warn',
+      message: uncertain,
+      details: { uncertain: true },
+    };
   }
   if (problems.length > 0) {
     return {
@@ -471,6 +547,27 @@ export function checkDuplicate(inv: InvoiceInput, earlier: EarlierInvoice[], t: 
       details: { missingNumber: true },
     };
   }
+  // The same amount for the same shipment from the same supplier, whatever the number or the date: often
+  // a second bill for the same work, sometimes a second container. A person looks (B152).
+  const twin = hit
+    ? undefined
+    : earlier.find(
+        (e) =>
+          inv.shipmentId &&
+          e.shipmentId === inv.shipmentId &&
+          inv.totalMinor !== null &&
+          e.totalMinor === inv.totalMinor &&
+          e.currency === inv.currency,
+      );
+  if (twin) {
+    return {
+      kind: 'invoice_duplicate',
+      result: 'warn',
+      severity: 'warn',
+      message: `Same total as ${twin.invoiceNumber ?? 'an earlier invoice'} on this shipment: check it is not billed twice`,
+      details: { duplicateOf: twin.invoiceNumber, duplicateOfId: twin.id, sameShipment: true },
+    };
+  }
   if (!hit) return pass('invoice_duplicate', 'None found');
   return {
     kind: 'invoice_duplicate',
@@ -491,6 +588,19 @@ export function checkCurrency(
   expectedCurrency: string | null,
   fx?: Tolerances['fx'],
 ): InvoiceCheck | null {
+  // A currency that could not be read is never assumed (B154): a person reads it.
+  if (inv.currencyUnread) {
+    const printed = inv.currencyUnread.printed?.trim();
+    return {
+      kind: 'invoice_currency',
+      result: 'fail',
+      severity: 'warn',
+      message: printed
+        ? `Currency "${printed}" not recognised: check it on the invoice`
+        : 'No currency on the invoice: check it',
+      details: { currencyUnread: printed ?? null },
+    };
+  }
   // Without a rate, money at stake and approval limits cannot be worked out in the base currency.
   if (fx && !hasRate(inv.currency, fx)) {
     return {
@@ -527,35 +637,67 @@ export function checkCurrency(
  * Against the expected cost (02 §3.4): each line matched to the quote's cost lines by charge code (or the
  * same description): as quoted, above the quote beyond `expectedCostThreshold` (fail), not in the quote
  * (warn, with an unbilled-cost hint when rebillable). Without a quote there is nothing to compare.
+ * What the shipment's earlier invoices already billed is taken off the quote first (B152): a quoted cost
+ * is paid once, so the same freight billed again under another number is "already billed" (fail).
  */
 export function checkExpectedCost(
   inv: InvoiceInput,
   expected: ExpectedCostLine[] | null,
   t: Tolerances,
+  billed: BilledCostLine[] = [],
 ): InvoiceCheck | null {
   const c = inv.currency;
   const rebillable = new Set(t.chargeCodes.filter((cc) => cc.rebillable).map((cc) => cc.code));
   // A quote without cost lines says nothing about the cost either; a credit note gives money back.
   if (!expected || expected.length === 0 || inv.documentKind === 'credit_note') return null;
-  const pool = expected.map((e) => ({ ...e, used: false }));
-  const lines = inv.lines.map((l, index) => {
-    const match =
-      pool.find((e) => !e.used && l.chargeCode !== null && e.chargeCode === l.chargeCode) ??
-      pool.find((e) => !e.used && norm(e.description) === norm(l.description));
-    if (!match)
-      return { index, verdict: 'not_in_quote' as LineVerdict, expectedMinor: null, differenceMinor: null };
-    match.used = true;
-    const expectedMinor = toBase(match.amountMinor, match.currency, t.fx);
-    const actual = toBase(l.amountMinor, c, t.fx);
-    const difference = actual - expectedMinor;
-    const allowed = Math.max(
+  const allowedOn = (expectedMinor: number) =>
+    Math.max(
       t.expectedCostThreshold.amountMinor,
       Math.round((expectedMinor * t.expectedCostThreshold.percent) / 100),
     );
+  const pool = expected.map((e) => {
+    const quoted = toBase(e.amountMinor, e.currency, t.fx);
+    return { ...e, quoted, left: quoted, billed: false, billedOn: [] as string[], used: false };
+  });
+  const sameCharge = (e: (typeof pool)[number], l: { chargeCode: string | null; description: string }) =>
+    l.chargeCode !== null ? e.chargeCode === l.chargeCode : norm(e.description) === norm(l.description);
+  for (const b of billed) {
+    const match =
+      pool.find((e) => e.left > 0 && b.chargeCode !== null && e.chargeCode === b.chargeCode) ??
+      pool.find((e) => e.left > 0 && norm(e.description) === norm(b.description));
+    if (!match) continue;
+    match.left -= toBase(b.amountMinor, b.currency, t.fx);
+    match.billed = true;
+    if (b.invoiceNumber && !match.billedOn.includes(b.invoiceNumber)) match.billedOn.push(b.invoiceNumber);
+  }
+  // What is left within the tolerance is billed in full: a quote of 1,000 billed at 995 is not open for 5.
+  const open = (e: (typeof pool)[number]) => !e.billed || e.left > allowedOn(e.quoted);
+  const lines = inv.lines.map((l, index) => {
+    const match =
+      pool.find((e) => !e.used && open(e) && l.chargeCode !== null && e.chargeCode === l.chargeCode) ??
+      pool.find((e) => !e.used && open(e) && norm(e.description) === norm(l.description));
+    if (!match) {
+      const paid = pool.find((e) => !open(e) && sameCharge(e, l));
+      return paid
+        ? {
+            index,
+            verdict: 'already_billed' as LineVerdict,
+            expectedMinor: null,
+            differenceMinor: toBase(l.amountMinor, c, t.fx),
+            billedOn: paid.billedOn,
+          }
+        : { index, verdict: 'not_in_quote' as LineVerdict, expectedMinor: null, differenceMinor: null };
+    }
+    match.used = true;
+    const expectedMinor = match.left;
+    const actual = toBase(l.amountMinor, c, t.fx);
+    const difference = actual - expectedMinor;
+    const allowed = allowedOn(expectedMinor);
     const verdict: LineVerdict =
       difference > allowed ? 'above_quote' : difference < -allowed ? 'below_quote' : 'as_quoted';
     return { index, verdict, expectedMinor, differenceMinor: difference };
   });
+  const again = lines.filter((l) => l.verdict === 'already_billed');
   const above = lines.filter((l) => l.verdict === 'above_quote');
   const missing = lines.filter((l) => l.verdict === 'not_in_quote');
   const unbilled = missing.filter((l) => {
@@ -566,7 +708,7 @@ export function checkExpectedCost(
       toBase(line.amountMinor, c, t.fx) >= t.unbilledMinimumMinor
     );
   });
-  const atStake = above.reduce((s, l) => s + l.differenceMinor!, 0);
+  const atStake = [...again, ...above].reduce((s, l) => s + l.differenceMinor!, 0);
   const details = {
     lines,
     amountAtStakeMinor: atStake,
@@ -575,7 +717,20 @@ export function checkExpectedCost(
       amountMinor: inv.lines[l.index]!.amountMinor,
       chargeCode: inv.lines[l.index]!.chargeCode,
     })),
+    ...(again.length > 0 ? { alreadyBilled: true } : {}),
   };
+  if (again.length > 0) {
+    const first = again[0]!;
+    const numbers: string[] = ('billedOn' in first && first.billedOn) || [];
+    const on = numbers.length > 0 ? numbers.join(', ') : 'an earlier invoice';
+    return {
+      kind: 'invoice_vs_expected_cost',
+      result: 'fail',
+      severity: 'warn',
+      message: `${inv.lines[first.index]!.description} was already billed on ${on}`,
+      details,
+    };
+  }
   if (above.length > 0) {
     const total = above.reduce((s, l) => s + l.differenceMinor!, 0);
     return {
@@ -604,6 +759,8 @@ export function checkInvoice(input: {
   invoice: InvoiceInput;
   earlier: EarlierInvoice[];
   expected: ExpectedCostLine[] | null;
+  /** Lines of the shipment's earlier invoices that are paid or going to be (B152). */
+  billed?: BilledCostLine[];
   rules: Rules;
 }): InvoiceCheck[] {
   const t = input.rules.invoices;
@@ -614,7 +771,7 @@ export function checkInvoice(input: {
     checkTrn(invoice, t),
     checkDuplicate(invoice, input.earlier, t),
     checkCurrency(invoice, input.expected?.[0]?.currency ?? null, t.fx),
-    checkExpectedCost(invoice, input.expected, t),
+    checkExpectedCost(invoice, input.expected, t, input.billed ?? []),
   ].filter((c): c is InvoiceCheck => c !== null);
 }
 

@@ -612,3 +612,226 @@ describe('review fixes (M7)', () => {
     });
   });
 });
+
+describe('cost already billed on the shipment (B152)', () => {
+  const quote = [
+    { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000, currency: 'AED' },
+    { chargeCode: 'THC', description: 'THC', amountMinor: 95_000, currency: 'AED' },
+  ];
+  const freight = (n: string, aed: number) =>
+    invoice({ invoiceNumber: n, lines: [line('Ocean freight', 1, aed, 0, 'FREIGHT')] });
+  const verdicts = (v: ReturnType<typeof checkExpectedCost>) =>
+    (v!.details.lines as Array<{ verdict: string }>).map((l) => l.verdict);
+
+  it.each<
+    [string, Array<{ chargeCode: string | null; description: string; amountMinor: number }>, string, string]
+  >([
+    ['nothing billed yet: as quoted', [], 'pass', 'as_quoted'],
+    // The same freight re-billed under an unrelated number: not "As quoted" twice.
+    [
+      'the freight already billed in full',
+      [{ chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000 }],
+      'fail',
+      'already_billed',
+    ],
+    // Billed a little under the quote first: what is left is within tolerance, so it is still billed.
+    [
+      'billed just under the quote',
+      [{ chargeCode: 'FREIGHT', description: 'Sea freight', amountMinor: 995_000 }],
+      'fail',
+      'already_billed',
+    ],
+    // Half billed before: the other half is as quoted, a full amount again is above it.
+    [
+      'half billed before',
+      [{ chargeCode: null, description: 'ocean  FREIGHT', amountMinor: 500_000 }],
+      'fail',
+      'above_quote',
+    ],
+    [
+      'another charge billed: no effect',
+      [{ chargeCode: 'THC', description: 'THC', amountMinor: 95_000 }],
+      'pass',
+      'as_quoted',
+    ],
+  ])('%s', (_name, billed, result, verdict) => {
+    const v = checkExpectedCost(
+      freight('SI/26/0098', 10_000),
+      quote,
+      t,
+      billed.map((b) => ({ ...b, currency: 'AED', invoiceNumber: 'INV-5521' })),
+    );
+    expect(v?.result).toBe(result);
+    expect(verdicts(v)).toEqual([verdict]);
+  });
+
+  it('names the earlier invoice and puts the line at stake', () => {
+    const v = checkExpectedCost(freight('SI/26/0098', 10_000), quote, t, [
+      {
+        chargeCode: 'FREIGHT',
+        description: 'Ocean freight',
+        amountMinor: 1_000_000,
+        currency: 'AED',
+        invoiceNumber: 'INV-5521',
+      },
+    ])!;
+    expect(v).toMatchObject({
+      message: 'Ocean freight was already billed on INV-5521',
+      details: { amountAtStakeMinor: 1_000_000 },
+    });
+  });
+
+  it('a billed line without a number or a code is still billed; one matching nothing changes nothing', () => {
+    const uncoded = invoice({
+      invoiceNumber: 'SI-9',
+      lines: [{ ...line('Ocean freight', 1, 10_000, 0), chargeCode: null }],
+    });
+    const v = checkExpectedCost(uncoded, quote, t, [
+      {
+        chargeCode: null,
+        description: 'Ocean freight',
+        amountMinor: 1_000_000,
+        currency: 'AED',
+        invoiceNumber: null,
+      },
+      {
+        chargeCode: 'STORAGE',
+        description: 'Storage',
+        amountMinor: 50_000,
+        currency: 'AED',
+        invoiceNumber: 'X',
+      },
+    ])!;
+    expect(v.message).toBe('Ocean freight was already billed on an earlier invoice');
+  });
+
+  it('the remaining half of a split bill is as quoted', () => {
+    const v = checkExpectedCost(freight('SI-2', 5_000), quote, t, [
+      {
+        chargeCode: 'FREIGHT',
+        description: 'Ocean freight',
+        amountMinor: 500_000,
+        currency: 'AED',
+        invoiceNumber: 'SI-1',
+      },
+    ]);
+    expect(v?.result).toBe('pass');
+  });
+
+  it('same supplier, same total, same shipment: a warning whatever the number', () => {
+    const earlier = {
+      id: 'e',
+      invoiceNumber: 'INV-5521',
+      invoiceDate: '2026-09-01',
+      totalMinor: 1_000_000,
+      currency: 'AED',
+      fileSha256: null,
+      shipmentId: 'sh-1',
+    };
+    const inv = { ...freight('SI/26/0098', 10_000), shipmentId: 'sh-1' };
+    expect(checkDuplicate(inv, [earlier], t)).toMatchObject({
+      result: 'warn',
+      message: 'Same total as INV-5521 on this shipment: check it is not billed twice',
+      details: { duplicateOf: 'INV-5521', duplicateOfId: 'e' },
+    });
+    expect(checkDuplicate({ ...inv, shipmentId: 'sh-2' }, [earlier], t).result).toBe('pass');
+    expect(checkDuplicate(inv, [{ ...earlier, invoiceNumber: null }], t).message).toBe(
+      'Same total as an earlier invoice on this shipment: check it is not billed twice',
+    );
+    expect(checkDuplicate({ ...inv, totalMinor: 999_900 }, [earlier], t).result).toBe('pass');
+  });
+});
+
+describe('a currency that could not be read (B154)', () => {
+  it.each<[string | null, string]>([
+    ['Dollars', 'Currency "Dollars" not recognised: check it on the invoice'],
+    [null, 'No currency on the invoice: check it'],
+  ])('%s flags the invoice, never defaults to AED', (printed, message) => {
+    const inv = invoice({ currencyUnread: { printed } });
+    expect(checkCurrency(inv, null, t.fx)).toMatchObject({ result: 'fail', message });
+    expect(
+      invoiceStatus(inv, checkInvoice({ invoice: inv, earlier: [], expected: null, rules: DEFAULT_RULES })),
+    ).toBe('flagged');
+  });
+});
+
+describe('no false criticals (B155)', () => {
+  it.each<[string, InvoiceLineInput[], string, string]>([
+    // One haulage per container or truck is normal: a warning, not a critical totals issue.
+    [
+      'two identical haulage lines',
+      [
+        line('Haulage JEA to DIP', 1, 850, 5, 'TRANSPORT_LOCAL'),
+        line('Haulage JEA to DIP', 1, 850, 5, 'TRANSPORT_LOCAL'),
+      ],
+      'warn',
+      'Haulage JEA to DIP appears twice (AED 850.00): one per container or truck?',
+    ],
+    [
+      'two identical THC lines',
+      [line('THC 40ft', 1, 950, 0, 'THC'), line('THC 40ft', 1, 950, 0, 'THC')],
+      'warn',
+      'THC 40ft appears twice (AED 950.00): one per container or truck?',
+    ],
+    // The same amount with different quantities is two different charges.
+    [
+      'same amount, different quantities',
+      [
+        { ...line('Delivery order extension', 1, 970, 0, 'DO') },
+        { ...line('Delivery order extension', 2, 485, 0, 'DO') },
+      ],
+      'warn',
+      'Delivery order extension appears twice (AED 970.00): one per container or truck?',
+    ],
+    // INV-3307 stays a critical: a delivery order is one per bill of lading.
+    [
+      'the delivery order extension twice',
+      [line('Delivery order extension', 1, 970, 0, 'DO'), line('Delivery order extension', 1, 970, 0, 'DO')],
+      'fail',
+      'Delivery order extension charged twice (AED 970.00)',
+    ],
+  ])('%s', (_name, lines, result, message) => {
+    expect(checkArithmetic(invoice({ lines }), t)).toMatchObject({ result, message });
+  });
+
+  it('a repeated per-container line does not hide a real arithmetic error', () => {
+    const lines = [
+      line('THC 40ft', 1, 950, 0, 'THC'),
+      line('THC 40ft', 1, 950, 0, 'THC'),
+      { ...line('Inspection', 2, 300, 0, 'INSPECTION'), amountMinor: 90_000 },
+    ];
+    expect(checkArithmetic(invoice({ lines }), t).result).toBe('fail');
+  });
+
+  it.each<[string, number, number, number, string]>([
+    // 480 × AED 1.855 = 890.40, the unit price read as 1.86 (fils): within half a fils per unit.
+    ['a unit price finer than one fils', 480, 186, 89_040, 'pass'],
+    ['a real line error is still caught', 480, 186, 88_000, 'fail'],
+    ['a small quantity keeps one fils of tolerance', 1, 1_000, 1_001, 'pass'],
+  ])('%s', (_name, quantity, unitPriceMinor, amountMinor, result) => {
+    const l: InvoiceLineInput = {
+      description: 'Air freight',
+      quantity,
+      unitPriceMinor,
+      amountMinor,
+      vatRate: 0,
+      vatMinor: 0,
+      chargeCode: 'FREIGHT',
+    };
+    expect(checkArithmetic(invoice({ lines: [l] }), t).result).toBe(result);
+  });
+
+  it.each<[string, number, string]>([
+    // Freight (zero-rated) + an uncoded AED 200 line, VAT AED 10 at the total: 5% of the uncoded line.
+    ['VAT on the uncoded line only', 1_000, 'pass'],
+    // Nothing standard-rated is known for sure: a wrong-looking VAT is a warning, not a critical.
+    ['VAT that fits no reading', 7_700, 'warn'],
+    ['no VAT at all', 0, 'pass'],
+  ])('VAT only at the total with an uncoded line: %s', (_name, vatMinor, result) => {
+    const lines: InvoiceLineInput[] = [
+      { ...line('Ocean freight', 1, 10_000, null, 'FREIGHT'), vatRate: null, vatMinor: null },
+      { ...line('Misc', 1, 200, null, null), vatRate: null, vatMinor: null },
+    ];
+    expect(checkVat(invoice({ lines, vatMinor }), t).result).toBe(result);
+  });
+});

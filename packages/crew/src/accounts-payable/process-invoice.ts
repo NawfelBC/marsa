@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { callAi, invoiceConfidence, verifyEvidence, type AiRuntime, type LlmFile } from '@marsa/ai';
-import { currencyExponent, formatMoney } from '@marsa/core/format';
+import { currencyExponent, formatMoney, normalizeCurrency } from '@marsa/core/format';
 import {
   checkInvoice,
   invoiceStatus,
@@ -182,7 +182,11 @@ export async function processInvoiceFile(
   );
   const data = verified.data as Record<string, unknown>;
   const confidence = invoiceConfidence(data);
-  const currency = (value<string>(data.currency) ?? 'AED').toUpperCase().slice(0, 3);
+  // "Dhs", "US$", "ر.س" read as codes (B154). One that cannot be read is stored in the base currency only
+  // so the amounts have a unit, and the currency check sends the invoice to a person.
+  const printedCurrency = value<string>(data.currency);
+  const readCurrency = normalizeCurrency(printedCurrency);
+  const currency = readCurrency ?? deps.rules.invoices.fx.base;
   const trn = normalizeTrn(value<string>(data.supplierTrn));
   const name = value<string>(data.supplierName);
   const supplier = await supplierInvoicesRepo.findSupplier(scope, {
@@ -232,7 +236,12 @@ export async function processInvoiceFile(
   const documentKind = (value<string>(data.documentKind) ?? 'invoice') as InvoiceInput['documentKind'];
   const invoiceNumber = value<string>(data.invoiceNumber);
   const invoiceDate = isoDate(value(data.invoiceDate));
-  const expected = shipmentId ? await supplierInvoicesRepo.expectedCost(scope, shipmentId) : null;
+  const expected = shipmentId
+    ? await supplierInvoicesRepo.expectedCost(scope, shipmentId, {
+        chargeCodes: deps.rules.invoices.chargeCodes.map((c) => c.code),
+        baseCurrency: deps.rules.invoices.fx.base,
+      })
+    : null;
   const record = {
     fileId: file.id,
     documentId: null,
@@ -282,6 +291,8 @@ export async function processInvoiceFile(
     vatMinor: record.vatMinor,
     totalMinor: record.totalMinor,
     fileSha256: file.sha256,
+    shipmentId,
+    currencyUnread: readCurrency ? null : { printed: printedCurrency },
   };
   // A corrected copy of a flagged invoice replaces it instead of being flagged as its duplicate.
   if (supplier?.id && record.invoiceNumberNormalized) {
@@ -310,8 +321,20 @@ export async function processInvoiceFile(
     excludeId: invoiceId,
     since,
     fileSha256: file.sha256,
+    shipmentId,
   });
-  const checks = checkInvoice({ invoice, earlier, expected: expected?.lines ?? null, rules: deps.rules });
+  // A quoted cost is paid once: what the shipment's other invoices bill comes off the quote (B152).
+  const billed =
+    shipmentId && expected
+      ? await supplierInvoicesRepo.billedOnShipment(scope, { shipmentId, excludeId: invoiceId })
+      : [];
+  const checks = checkInvoice({
+    invoice,
+    earlier,
+    expected: expected?.lines ?? null,
+    billed,
+    rules: deps.rules,
+  });
   // A value read too unclearly to use (06 §8.3) means a person looks at it before anything is posted.
   const status =
     confidence < thresholds.review && documentKind !== 'proforma'
