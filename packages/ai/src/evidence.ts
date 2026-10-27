@@ -42,15 +42,88 @@ export function quoteFound(source: string, quote: string): boolean {
   return quoteTokens.filter((t) => sourceTokens.has(t)).length / quoteTokens.length >= 0.9;
 }
 
-/** Numbers written in a text ("18,400", "5,478.50", "٤٢٠"), as numbers. */
+/** Arabic-Indic digits and separators made Western; no-break spaces kept (they group thousands). */
+const westernDigits = (text: string) =>
+  text
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/٬/g, ',')
+    .replace(/٫/g, '.');
+
+// A number with its separators: dots, commas, apostrophes and no-break or narrow no-break spaces between
+// digits, or plain spaces grouping thousands before a decimal comma ("1 200,50").
+const NUMBER = /\d{1,3}(?: \d{3})+,\d{1,2}(?!\d)|\d+(?:[.,'’\u00a0\u202f]\d+)*/g;
+
+/**
+ * The readings of one written number (B110), the likeliest first. With both a dot and a comma, the last
+ * is the decimal ("1.200,50" and "1,200.50" are both 1,200.5); spaces and apostrophes group thousands; a
+ * separator used more than once groups thousands. A lone dot or comma before exactly three digits is
+ * ambiguous ("1,200" is 1,200 in English, "1.200" 1,200 in German): both readings, the comma as thousands
+ * and the dot as decimal first, as written in English.
+ */
+function readings(raw: string): number[][] {
+  const seps = [...raw.matchAll(/[^\d]/g)].map((m) => m[0]);
+  if (seps.length === 0) return [[Number(raw)]];
+  const groups = raw.split(/[^\d]/);
+  const last = seps.at(-1)!;
+  const tail = groups.at(-1)!;
+  const thousands = (sep: string[]) => sep.every((c) => !'.,'.includes(c)) || new Set(sep).size === 1;
+  const grouped = groups.slice(1).every((g) => g.length === 3) && groups[0]!.length <= 3;
+  const join = (decimal: boolean) => {
+    const int = (decimal ? groups.slice(0, -1) : groups).join('');
+    return Number(decimal ? `${int}.${tail}` : int);
+  };
+  const decimalMark = '.,'.includes(last) && seps.filter((c) => c === last).length === 1;
+  if (decimalMark && new Set(seps.filter((c) => '.,'.includes(c))).size === 2) {
+    // "1.200,50": the other separators must group thousands.
+    return groups.slice(1, -1).every((g) => g.length === 3) ? [[join(true)]] : plain(raw);
+  }
+  if (decimalMark && seps.length > 1) {
+    // "1 200,50", "1'200.5": thousands by space or apostrophe, then the decimal.
+    return groups.slice(1, -1).every((g) => g.length === 3) && thousands(seps.slice(0, -1))
+      ? [[join(true)]]
+      : plain(raw);
+  }
+  if (decimalMark) {
+    if (tail.length !== 3) return [[join(true)]];
+    return [last === ',' ? [join(false), join(true)] : [join(true), join(false)]];
+  }
+  // "1,234,567", "1.234.567", "1 234", "1'234": thousands, when the groups are of three.
+  return grouped && thousands(seps) ? [[join(false)]] : plain(raw);
+}
+
+/** Not one grouped number ("27.10.2026"): each run of digits, with at most one decimal part. */
+const plain = (raw: string) => [...raw.matchAll(/\d+(?:\.\d+)?/g)].map((m) => [Number(m[0])]);
+
+/** Each number written in a text, with its readings ("18,400" → [18400, 18.4]). */
+function writtenNumbers(text: string): number[][] {
+  return [...westernDigits(text).matchAll(NUMBER)].flatMap((m) => readings(m[0]));
+}
+
+/**
+ * Numbers written in a text ("18,400", "5,478.50", "1.200,50", "1 200,50", "٤٢٠"), as numbers: the
+ * likeliest reading of each.
+ */
 export function numbersIn(text: string): number[] {
-  return [...normalizeText(text).matchAll(/\d[\d,]*(?:\.\d+)?/g)]
-    .map((m) => Number(m[0].replace(/,/g, '')))
+  return writtenNumbers(text)
+    .map((r) => r[0]!)
     .filter((n) => Number.isFinite(n));
 }
 
-export function valueInQuote(value: unknown, quote: string): boolean {
-  if (typeof value === 'number') return numbersIn(quote).some((n) => Math.abs(n - value) <= 0.01);
+const LB_TO_KG = 0.45359237;
+
+/**
+ * Whether the value is in its quote. A number matches any reading of a number written there. A weight in
+ * kilograms (`kilograms`) quoted in pounds must hold the converted weight, rounded to the kilogram at
+ * most: "2,205 LBS" is not evidence for 2,205 kg (B110).
+ */
+export function valueInQuote(value: unknown, quote: string, options: { kilograms?: boolean } = {}): boolean {
+  if (typeof value === 'number') {
+    const all = writtenNumbers(quote).flat().filter(Number.isFinite);
+    if (options.kilograms && /\blbs?\b|\bpounds?\b/i.test(quote))
+      return all.some((n) => Math.abs(n * LB_TO_KG - value) <= 1);
+    return all.some((n) => Math.abs(n - value) <= 0.01);
+  }
   if (typeof value === 'string') {
     const v = normalizeText(value).replace(/[\s\-./]/g, '');
     return normalizeText(quote)
@@ -98,7 +171,7 @@ export interface CheckedField {
  */
 export function checkField(
   field: FieldEvidence,
-  options: { sourceText: string | null; validator?: Validator; now: Date },
+  options: { sourceText: string | null; validator?: Validator; now: Date; kilograms?: boolean },
 ): CheckedField {
   let confidence = field.confidence;
   const flags: CheckedField['flags'] = [];
@@ -110,7 +183,7 @@ export function checkField(
       flags.push('evidence_not_found');
     }
   }
-  if (quote && !valueInQuote(field.value, quote)) {
+  if (quote && !valueInQuote(field.value, quote, { kilograms: options.kilograms === true })) {
     confidence *= 0.7;
     flags.push('value_not_in_quote');
   }
