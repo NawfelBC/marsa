@@ -46,6 +46,13 @@ describe('checkChaseDraft', () => {
       ),
     ).toEqual({ ok: false, reason: 'Numbers not in the input: 30' });
   });
+  it('puts back a shipment reference the subject left out', () => {
+    const r = checkChaseDraft(
+      { subject: 'Signed commercial invoice needed', body: 'Dear Ms. Chen', tone: 'polite', notes: null },
+      chaseInput,
+    );
+    expect(r).toMatchObject({ ok: true, data: { subject: 'KCS-10318: Signed commercial invoice needed' } });
+  });
   it('WhatsApp: no subject, at most 700 characters', () => {
     const wa = { ...chaseInput, channel: 'whatsapp' as const };
     expect(

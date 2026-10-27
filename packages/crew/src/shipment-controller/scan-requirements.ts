@@ -1,6 +1,7 @@
 import { draftLanguage } from '@marsa/core/drafts';
 import { callAi, type AiRuntime } from '@marsa/ai';
 import {
+  chaseSubject,
   missingDocumentsFlag,
   neededBy,
   planChases,
@@ -240,7 +241,10 @@ async function draftChase(
   const channel = contact.email ? ('email' as const) : ('whatsapp' as const);
   const first = shipments[0]!;
   const docsText = [...new Set(shipments.flatMap((s) => s.missingDocs))].join(', ');
-  let subject: string | null = `${first.ref}: ${docsText} needed`;
+  let subject: string | null = chaseSubject(
+    `${docsText} needed`,
+    shipments.map((s) => s.ref),
+  );
   let body = fallbackBody({
     contact: contact.name,
     shipments,
