@@ -86,7 +86,26 @@ export const approveAction = tracedAction(
       return { error: result.message, fieldErrors: result.errors };
     }
     if (result.status === 'approved') await execute(id.data);
+    // B102: an email the person now sends from their own mailbox stays on screen with its send actions.
+    if (result.handSend) redirect(`/app/approvals/${id.data}`);
     redirect(nextPath.parse(formData.get('next')));
+  },
+);
+
+/** B102: the person sent an approved email from their own mailbox. */
+export const markSentAction = tracedAction(
+  async (_prev: DecisionState, formData: FormData): Promise<DecisionState> => {
+    const id = z.uuid().safeParse(formData.get('id'));
+    if (!id.success) return { error: 'This approval no longer exists.' };
+    const d = await decider();
+    const result = await approvalsRepo.markHandSent(d.scope, {
+      id: id.data,
+      user: { id: d.approving.id, name: d.approving.name },
+      now: d.now,
+    });
+    if (!result.ok) return { error: result.message };
+    revalidatePath(`/app/approvals/${id.data}`);
+    return { error: null };
   },
 );
 

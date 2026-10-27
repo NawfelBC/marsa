@@ -51,7 +51,7 @@ describe('demo seed v2', () => {
       shipments: 237,
       orgs: ALL_DEMO_ORGANIZATIONS.length,
       mailboxes: 3,
-      connections: 4,
+      connections: 5,
     });
   });
 

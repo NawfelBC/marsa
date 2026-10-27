@@ -3,7 +3,7 @@ import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
 import { ROLE_LABELS } from '@marsa/core/roles';
 import { debugLoggingActive } from '@marsa/core/rules';
 import { clockTime } from '@marsa/core/metrics';
-import { asOperator, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
+import { asOperator, forTenant, forwardingRepo, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import {
   Breadcrumbs,
@@ -27,6 +27,7 @@ import {
   disconnectAction,
   inviteTenantUserAction,
   saveConnectionAction,
+  saveForwardingAction,
   saveOperatorSettingsAction,
   setAiBudgetAction,
   setCrewModeOpsAction,
@@ -52,6 +53,8 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
     tenantsRepo.getRules(scope),
     tenantsRepo.listConnections(scope),
   ]);
+  const forwardingConn = connections.find((c) => c.kind === 'forwarding' && c.status === 'connected');
+  const forwarding = forwardingConn ? forwardingRepo.forwardingConfig(forwardingConn.config) : null;
   const ai = tenant.aiConfig as { monthlyBudgetUsd?: number; holdLiftedUntil?: string };
   const hidden = { tenantId: tenant.id };
   const metrics = rules.baseline.metrics as Record<string, unknown>;
@@ -305,6 +308,42 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
               },
             ]}
           />
+          <h3 className="m-label">Email forwarding (pilots)</h3>
+          <p style={{ margin: 0, color: 'var(--text-2)', fontSize: 13.5 }}>
+            Create the alias in Spacemail on pilot@usemarsa.com first. Only these senders may forward;
+            anything else goes to Rejected.
+          </p>
+          <OpsForm
+            action={saveForwardingAction}
+            hidden={hidden}
+            submit={forwarding ? 'Save forwarding' : 'Turn on forwarding'}
+          >
+            <div className="st-fields">
+              <Label label="Alias">
+                <Input
+                  name="address"
+                  type="email"
+                  required
+                  defaultValue={forwarding?.address ?? ''}
+                  placeholder="khaleej@usemarsa.com"
+                />
+              </Label>
+              <Label label="Allowed sender domains">
+                <Input
+                  name="allowedSenderDomains"
+                  defaultValue={forwarding?.allowedSenderDomains.join(', ') ?? ''}
+                  placeholder="khaleejcargo.ae"
+                />
+              </Label>
+              <Label label="Other allowed addresses">
+                <Input
+                  name="allowedSenderAddresses"
+                  defaultValue={forwarding?.allowedSenderAddresses.join(', ') ?? ''}
+                  placeholder="owner@gmail.com"
+                />
+              </Label>
+            </div>
+          </OpsForm>
           <h3 className="m-label">Zoho Books</h3>
           <OpsForm
             action={saveConnectionAction}

@@ -2,6 +2,7 @@ import { opsAlertsRepo, opsConsoleRepo } from '@marsa/db';
 import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
+import { ForwardingCard } from './_components/forwarding-card';
 import { opsContext } from './_lib/context';
 import { opsAgo, opsTime, percent, shortTrace, usd } from './_lib/format';
 import { LEVEL_LABEL, LEVEL_TONE, tenantCards, thresholds, type TenantCard } from './_lib/overview';
@@ -230,6 +231,7 @@ export default async function OpsOverview() {
           ]}
         />
       </Card>
+      <ForwardingCard op={op} now={now} />
       <Card as="section" aria-label="Workers" style={{ marginTop: 16 }}>
         <CardHeader title="Workers" subtitle="Heartbeats every 30 s" />
         <DataTable

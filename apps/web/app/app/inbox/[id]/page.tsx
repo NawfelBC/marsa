@@ -98,7 +98,7 @@ export default async function EmailPage({
           <PageHead
             eyebrow="Operations Coordinator"
             title={m.subject?.trim() || '(no subject)'}
-            sub={`From ${m.fromName ? `${m.fromName} <${m.fromAddress ?? ''}>` : (m.fromAddress ?? 'unknown sender')}${m.organizationName ? ` · ${m.organizationName}` : ''} · ${received}`}
+            sub={`From ${m.fromName ? `${m.fromName} <${m.fromAddress ?? ''}>` : (m.fromAddress ?? 'unknown sender')}${m.organizationName ? ` · ${m.organizationName}` : ''} · ${received}${m.forwardedByName || m.forwardedByAddress ? ` · Forwarded by ${m.forwardedByName ?? m.forwardedByAddress}` : ''}`}
           />
           <div className="m-cluster" style={{ gap: 8 }}>
             {placement}

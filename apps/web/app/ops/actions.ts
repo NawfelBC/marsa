@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { endImpersonation, IMPERSONATION_TTL_SECONDS, startImpersonation } from '@/lib/impersonation';
 import { requestIp, tracedAction } from '@/lib/request-context';
 import { clock, db, env } from '@/lib/server';
+import { queue } from '@/lib/queue';
 import { requireOperator } from '@/lib/session';
 import { OPS_TENANT_COOKIE } from './_lib/context';
 
@@ -58,3 +59,14 @@ export const setOpsTenantAction = tracedAction(async (formData: FormData) => {
     maxAge: 60 * 60 * 12,
   });
 });
+
+/** B102: reads the shared forwarding mailbox now (the demo environment sleeps between visits). */
+export const checkForwardingAction = tracedAction(
+  async (_prev: { error: string | null; done?: string }, _formData: FormData) => {
+    await requireOperator();
+    if (!env().FORWARDING_IMAP_USER || !env().FORWARDING_IMAP_PASSWORD)
+      return { error: 'Forwarding is not set up on this server (FORWARDING_IMAP_* variables).' };
+    await queue().send('forwarding.sync', {}, { singletonKey: 'forwarding.sync:now', singletonSeconds: 10 });
+    return { error: null, done: 'Checking now. New emails appear within a minute.' };
+  },
+);

@@ -192,6 +192,19 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
         config: { adapter: 'export', purpose: 'posting approved invoices' },
       },
       {
+        // B102: Nawfel forwards a real quote request or B/L from his phone during a meeting. The demo
+        // mailbox stays the outbound connection, so demo outbound safety is unchanged.
+        tenantId,
+        kind: 'forwarding',
+        status: 'connected',
+        displayName: 'Email forwarding',
+        config: {
+          address: 'demo@usemarsa.com',
+          allowedSenderDomains: [],
+          allowedSenderAddresses: ['nawfel@usemarsa.com', 'nbacha59@gmail.com'],
+        },
+      },
+      {
         tenantId,
         kind: 'tms_mock',
         status: 'disconnected',
