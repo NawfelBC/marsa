@@ -54,8 +54,13 @@ import type { DbHandle } from '../client';
 const CALENDAR_ITEM =
   /this month|last month|this week|this year|week \d+|October|September|weekly report|07:30 brief|VAT at risk|flagged by category/;
 
-/** Checks that count today's tasks so far: smaller when "now" is before 09:46. */
-const MORNING_ITEM = /^tasks (since workday start|same window last week|delta %)$/;
+/**
+ * Checks tied to the time of day: today's tasks so far are fewer when "now" is before 09:46, and just after
+ * midnight the morning's work and a quote sent "2 h ago" cannot fall before the day starts, so the feed's
+ * order and the relative time follow "now".
+ */
+const MORNING_ITEM =
+  /^(tasks (since workday start|same window last week|delta %)|live crew activity|quotes: Zenith card)$/;
 
 export interface VerifyDifference {
   item: string;
@@ -563,7 +568,8 @@ export async function verifyDemoSeed(
   // so on another day the values tied to a calendar period (this month, a named week or month, the
   // weekly report) change with the day of the month: they are listed apart, not counted as wrong.
   // Before 09:46 the morning's tasks, which move with "now", partly fall before 07:00, so the counts
-  // since 07:00 are smaller: listed apart too.
+  // since 07:00 are smaller, and just after midnight the feed's order and "Sent 2 h ago" change: listed
+  // apart too.
   const canonical = anchor.date === CANONICAL_ANCHOR.date && anchor.time === CANONICAL_ANCHOR.time;
   if (canonical) return { anchor, differences, dateDependent: [] };
   const early = anchor.time < CANONICAL_ANCHOR.time;
