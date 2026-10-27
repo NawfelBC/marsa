@@ -4,7 +4,7 @@ import type { Database } from './client';
 // The application's database role (04-architecture §12, B88): the apps read and write data in `public`
 // but cannot change tables, triggers or functions, so the audit trail's append-only rule holds even
 // against the app's own credentials. Migrations keep running as the administrator, who owns the tables.
-// pg-boss manages its own schema, so the role owns `pgboss`.
+// pg-boss manages its own schema: the role has every right in `pgboss` and creates its tables.
 
 export const APP_ROLE = 'marsa_app';
 
@@ -37,6 +37,9 @@ export async function ensureAppRole(db: Database, password: string): Promise<voi
     sql`alter default privileges in schema public grant usage, select on sequences to ${role}`,
   );
   await db.execute(sql`alter default privileges in schema public grant execute on functions to ${role}`);
+  // pg-boss starts with `create schema if not exists pgboss`, and Postgres checks the database's CREATE
+  // privilege before it looks for the schema, so the role needs it. It cannot alter `public`'s tables.
+  await db.execute(sql`grant create on database ${sql.identifier(name)} to ${role}`);
   await db.execute(sql`create schema if not exists pgboss`);
   await db.execute(sql`grant all on schema pgboss to ${role}`);
   await db.execute(sql`grant all on all tables in schema pgboss to ${role}`);

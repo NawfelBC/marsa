@@ -291,7 +291,8 @@ earlier code to accept the newer schema.
 1. Open `https://app.usemarsa.com` a minute early, so the web replica (and the worker inside it) is up.
 2. Reset the demo, either from `/ops/demo` › Reset and dates, or with
    `infra/scripts/run-job.sh caj-marsa-demo-seed-demo rg-marsa-demo`. This wipes and re-seeds the demo
-   tenant for today and checks it (`pnpm db:seed:demo` = seed + `seed:verify`). It is safe to re-run.
+   tenant for today (`pnpm db:seed:demo`). It is safe to re-run. It does not run `seed:verify`: that check
+matches the canonical values only for a seed at 09:46 on a Tuesday (09 §1.5), and CI runs it.
 
 ## Tearing the demo down
 
