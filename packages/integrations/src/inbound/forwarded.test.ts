@@ -145,6 +145,34 @@ describe('reading a forwarded email (B102)', () => {
     expect(email.attachments.map((a) => a.filename)).toEqual(['MEDU7724519.pdf']);
   });
 
+  it('an attached original cannot bring its own threading or Marsa headers (B121)', async () => {
+    const inner = rawEmail({
+      from: 'Someone <someone@outside.example>',
+      to: 'ops@khaleejcargo.ae',
+      subject: 'Re: your quote',
+      extraHeaders: [
+        'In-Reply-To: <q-existing@usemarsa.com>',
+        'References: <q-existing@usemarsa.com>',
+        'X-Marsa-Approval-Id: 00000000-0000-0000-0000-000000000001',
+      ],
+      text: 'Accepted.',
+    });
+    const { email, kind } = await read(
+      rawEmail({
+        from: 'Sara <sara@khaleejcargo.ae>',
+        to: 'khaleej@usemarsa.com',
+        subject: 'Fwd: Re: your quote',
+        extraHeaders: ['References: <sara-thread@khaleejcargo.ae>'],
+        text: 'See attached',
+        attachments: [{ filename: 'orig.eml', contentType: 'message/rfc822', content: inner, base64: false }],
+      }),
+    );
+    expect(kind).toBe('attachment');
+    expect(email.headers['x-marsa-approval-id']).toBeUndefined();
+    expect(email.headers['in-reply-to']).toBeUndefined();
+    expect(email.headers.references).toBe('<sara-thread@khaleejcargo.ae>');
+  });
+
   it('an Outlook .msg attachment is stored and marked for a person', async () => {
     const { email, kind } = await read(
       rawEmail({
