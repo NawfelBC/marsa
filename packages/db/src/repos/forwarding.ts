@@ -42,7 +42,7 @@ export async function activeForwardingConnections(system: SystemDb) {
 }
 
 export async function getMailboxState(system: SystemDb, account: string) {
-  // not tenant-owned: the shared mailbox's own cursor.
+  // cross-tenant: not tenant-owned; the shared mailbox's own cursor.
   const [row] = await unwrap(system)
     .select()
     .from(forwardingMailboxState)
@@ -56,7 +56,7 @@ export async function saveMailboxState(
   account: string,
   input: { uidValidity: string | null; lastUid: number; at: Date; error: string | null },
 ) {
-  // not tenant-owned: the shared mailbox's own cursor.
+  // cross-tenant: not tenant-owned; the shared mailbox's own cursor.
   const values = {
     uidValidity: input.uidValidity,
     lastUid: input.lastUid,
@@ -64,6 +64,7 @@ export async function saveMailboxState(
     lastError: input.error?.slice(0, 500) ?? null,
     updatedAt: input.at,
   };
+  // cross-tenant: the shared mailbox's own row / the operator's write for one named tenant.
   await unwrap(system)
     .insert(forwardingMailboxState)
     .values({ account, ...values })
@@ -72,7 +73,7 @@ export async function saveMailboxState(
 
 /** A failed run: the cursor stays where it was, the error is shown on /ops. */
 export async function saveMailboxError(system: SystemDb, account: string, error: string, at: Date) {
-  // not tenant-owned: the shared mailbox's own state.
+  // cross-tenant: not tenant-owned; the shared mailbox's own state.
   await unwrap(system)
     .insert(forwardingMailboxState)
     .values({ account, lastRunAt: at, lastError: error.slice(0, 500), updatedAt: at })
@@ -96,7 +97,7 @@ export async function recordRejection(
     alias: string | null;
   },
 ): Promise<boolean> {
-  // not tenant-owned: a rejected email belongs to no tenant.
+  // cross-tenant: not tenant-owned; a rejected email belongs to no tenant.
   const rows = await unwrap(system)
     .insert(forwardingRejections)
     .values({
@@ -258,12 +259,14 @@ export async function saveForwarding(
   let connectionId: string;
   try {
     if (existing) {
+      // cross-tenant: the shared mailbox's own row / the operator's write for one named tenant.
       await unwrap(op)
         .update(connections)
         .set({ ...values, updatedAt: new Date() })
         .where(and(eq(connections.tenantId, tenantId), eq(connections.id, existing.id)));
       connectionId = existing.id;
     } else {
+      // cross-tenant: the shared mailbox's own row / the operator's write for one named tenant.
       const [row] = await unwrap(op)
         .insert(connections)
         .values({ tenantId, kind: 'forwarding', ...values })
@@ -306,7 +309,7 @@ export async function rejectionsSince(
   system: SystemDb,
   input: { alias: string; reason: string; since: Date },
 ): Promise<number> {
-  // not tenant-owned: rejections belong to no tenant.
+  // cross-tenant: not tenant-owned; rejections belong to no tenant.
   const [row] = await unwrap(system)
     .select({ n: count() })
     .from(forwardingRejections)
