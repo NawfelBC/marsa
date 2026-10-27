@@ -48,6 +48,15 @@ export async function ensureAppRole(db: Database, password: string): Promise<voi
     sql`alter default privileges in schema public grant usage, select on sequences to ${role}`,
   );
   await db.execute(sql`alter default privileges in schema public grant execute on functions to ${role}`);
+  // Readiness reads the migration journal (readiness.ts): read-only, and only that table.
+  await db.execute(sql`create schema if not exists drizzle`);
+  await db.execute(sql`grant usage on schema drizzle to ${role}`);
+  const journal = await db.execute<{ found: boolean }>(
+    sql`select to_regclass('drizzle.__drizzle_migrations') is not null as found`,
+  );
+  if (journal.rows[0]?.found) {
+    await db.execute(sql`grant select on drizzle.__drizzle_migrations to ${role}`);
+  }
   // pg-boss starts with `create schema if not exists pgboss`, and Postgres checks the database's CREATE
   // privilege before it looks for the schema, so the role needs it. It cannot alter `public`'s tables.
   await db.execute(sql`grant create on database ${sql.identifier(name)} to ${role}`);

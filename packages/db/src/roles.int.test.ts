@@ -31,6 +31,12 @@ describe('the application database role', () => {
       expect(rows.rows).toHaveLength(1);
       await expect(app.db.execute(sql`alter table audit_log disable trigger all`)).rejects.toThrow();
       await expect(app.db.execute(sql`drop table audit_log`)).rejects.toThrow();
+      // The readiness probe's migration check, as the web app runs it.
+      const journal = await app.db.execute<{ latest: string | null }>(
+        sql`select max(created_at)::text as latest from drizzle.__drizzle_migrations`,
+      );
+      expect(journal.rows[0]?.latest).toBeTruthy();
+      await expect(app.db.execute(sql`delete from drizzle.__drizzle_migrations`)).rejects.toThrow();
       // pg-boss's start, as the worker runs it with the app role's credentials.
       await app.db.execute(sql`create schema if not exists pgboss`);
       await app.db.execute(sql`create table if not exists pgboss.role_check (id int)`);
