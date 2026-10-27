@@ -68,7 +68,7 @@ These are the numbers on the designs. The seed must reproduce every one of them 
 | Greeting line | "Tuesday, 27 October · Kanzara Cargo Services", "Good morning, Faisal" |
 | Tasks since 07:00 | 571, "+12% vs last Tuesday" (last Tuesday's snapshot: 510). Counts crew task audit rows since the tenant's `workdayStart` (07:00) — DECISIONS D11. |
 | Counting windows (D11) | Only the hero number counts from 07:00. "Quote requests today", "Checked today" and every Crew card "Today" figure count from 00:00 local, which is why the Crew card figures add up to more than 571 (overnight email linking, documents and WhatsApp chats). `seed:verify` checks each figure against its own window. |
-| Crew status chip | "All 8 crew members working". Definition (D12): hired crew (enabled, not `off`) with at least one task in the last 60 min. Chief of Staff (scheduled, last task 07:30) is hired but not "working" at 09:46, so 9 hired → 8 working. Mobile More screen also shows "8 working". |
+| Crew status chip | "All 8 crew members working". Definition (D12, B107): hired crew (enabled, not `off`) with at least one task today. Chief of Staff (scheduled, its one task is the 07:30 brief) is hired but never counted as "working", so 9 hired → 8 working. Mobile More screen also shows "8 working". |
 | Drafts approved without edits (today) | 86% |
 | Quote requests today | 23; median first reply 12 min; 17 of 23 answered within 30 min |
 | Checked today | 227 = 186 documents + 41 invoices; 4 mismatches; AED 3,120 flagged |

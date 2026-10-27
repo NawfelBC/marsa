@@ -99,6 +99,12 @@ describe('demo dataset (09 §1.5–1.6)', () => {
     expect(lastHour.some((t) => t.role === 'chief_of_staff')).toBe(false);
   });
 
+  it('has a task today from each of the 8 continuously working crew members (B107)', () => {
+    const roles = new Set(data.tasks.filter((t) => isTask(t.action) && today(t.at)).map((t) => t.role));
+    roles.delete('chief_of_staff');
+    expect(roles.size).toBe(8);
+  });
+
   it('decides 72 approvals today, 62 without edits (86 %), and keeps exactly 7 pending', () => {
     const decided = data.approvals.filter(
       (a) =>
