@@ -295,11 +295,17 @@ test.describe('Settings (M12)', () => {
   });
 });
 
+/** Ctrl K once the shortcut listens (it is attached after hydration). */
+async function openPalette(page: Page) {
+  await page.locator('form[aria-label="Search everywhere"][data-shortcut-ready]:visible').waitFor();
+  await page.keyboard.press('Control+k');
+}
+
 test.describe('Global search (M12)', () => {
   test('Ctrl K opens the palette; a shipment reference goes to its page', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the phone uses the search page (next test)');
     await signedIn(page, DEMO.faisal, '/app');
-    await page.keyboard.press('Control+k');
+    await openPalette(page);
     const dialog = page.getByRole('dialog', { name: 'Search' });
     const box = dialog.getByRole('combobox');
     await box.fill('Al Majid');
@@ -322,7 +328,7 @@ test.describe('Global search (M12)', () => {
   test('the palette jumps to screens and remembers what was opened', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the phone uses the search page');
     await signedIn(page, DEMO.faisal, '/app');
-    await page.keyboard.press('Control+k');
+    await openPalette(page);
     const dialog = page.getByRole('dialog', { name: 'Search' });
     await expect(dialog.getByRole('group', { name: 'Go to' })).toContainText('Approvals');
     const box = dialog.getByRole('combobox');
@@ -333,12 +339,12 @@ test.describe('Global search (M12)', () => {
     await dialog.getByRole('option', { name: 'Rate sheets', exact: true }).click();
     await page.waitForURL('**/app/settings/rate-sheets');
 
-    await page.keyboard.press('Control+k');
+    await openPalette(page);
     await dialog.getByRole('combobox').fill('KCS-10342');
     await expect(dialog.getByRole('group', { name: 'Shipments' })).toContainText('KCS-10342');
     await dialog.getByRole('combobox').press('Enter');
     await page.waitForURL('**/app/shipments/KCS-10342');
-    await page.keyboard.press('Control+k');
+    await openPalette(page);
     await expect(dialog.getByRole('group', { name: 'Recently opened' })).toContainText('KCS-10342');
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
@@ -347,7 +353,7 @@ test.describe('Global search (M12)', () => {
   test('hovering a row at the edge of the palette does not scroll the list', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'the phone uses the search page');
     await signedIn(page, DEMO.faisal, '/app');
-    await page.keyboard.press('Control+k');
+    await openPalette(page);
     const dialog = page.getByRole('dialog', { name: 'Search' });
     const list = dialog.getByRole('listbox', { name: 'Results' });
     await expect(dialog.getByRole('group', { name: 'Go to' })).toContainText('Approvals');
