@@ -10,6 +10,7 @@ import {
 import {
   applyMargin,
   buildOptions,
+  bundleCostLines,
   chargeSides,
   containerLegs,
   containerSizeKey,
@@ -1111,6 +1112,58 @@ describe('pilot review fixes (B107–B109)', () => {
         ],
       }),
     ).toThrow(PricingError);
+  });
+
+  it('mixed sizes: the newer row of a carrier wins, then the cheaper; a rate per kg goes to a person', () => {
+    const older: RateRow = { ...sea20, id: 'r-20-old', validFrom: '2026-09-01' };
+    const dearer: RateRow = { ...sea20, id: 'r-20-dear', breaks: [{ minQty: 0, priceMinor: 90_000 }] };
+    const inEur: RateRow = {
+      ...sea20,
+      id: 'r-20-eur',
+      currency: 'EUR',
+      breaks: [{ minQty: 0, priceMinor: 1 }],
+    };
+    const noCarrier: RateRow = { ...sea40hc, id: 'r-40-x', carrierName: null, transitDays: null };
+    const [option, ...rest] = optionsFor({
+      legs: [
+        { unit: 'per_20', count: 2, rates: [older, dearer, sea20, inEur] },
+        { unit: 'per_40hc', count: 1, rates: [sea40hc, noCarrier] },
+      ],
+    });
+    expect(option!.rateRefs).toEqual(['r-20', 'r-40hc']);
+    // A rate without a carrier is its own carrier, so it pairs with nothing.
+    expect(rest).toEqual([]);
+    const perKg: RateRow = {
+      ...sea40hc,
+      surcharges: [{ code: 'W', name: 'W', basis: 'per_kg', amountMinor: 1, currency: 'USD' }],
+    };
+    expect(() =>
+      optionsFor({
+        legs: [
+          { unit: 'per_20', count: 2, rates: [sea20] },
+          { unit: 'per_40hc', count: 1, rates: [perKg] },
+        ],
+      }),
+    ).toThrow('MSC charges per kg across several container sizes');
+    expect(() =>
+      bundleCostLines(
+        [
+          { rate: sea20, count: 2 },
+          { rate: { ...perKg, carrierName: null }, count: 1 },
+        ],
+        fclInput,
+      ),
+    ).toThrow('A rate charges per kg');
+  });
+
+  it('mixed sizes: a carrier without a transit time gives none for the option', () => {
+    const [option] = optionsFor({
+      legs: [
+        { unit: 'per_20', count: 2, rates: [{ ...sea20, transitDays: null }] },
+        { unit: 'per_40hc', count: 1, rates: [sea40hc] },
+      ],
+    });
+    expect(option!.transitDays).toBeNull();
   });
 
   it.each<[string, Partial<PricingInput>, RateRow, number]>([

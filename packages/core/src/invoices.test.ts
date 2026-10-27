@@ -681,6 +681,30 @@ describe('cost already billed on the shipment (B109)', () => {
     });
   });
 
+  it('a billed line without a number or a code is still billed; one matching nothing changes nothing', () => {
+    const uncoded = invoice({
+      invoiceNumber: 'SI-9',
+      lines: [{ ...line('Ocean freight', 1, 10_000, 0), chargeCode: null }],
+    });
+    const v = checkExpectedCost(uncoded, quote, t, [
+      {
+        chargeCode: null,
+        description: 'Ocean freight',
+        amountMinor: 1_000_000,
+        currency: 'AED',
+        invoiceNumber: null,
+      },
+      {
+        chargeCode: 'STORAGE',
+        description: 'Storage',
+        amountMinor: 50_000,
+        currency: 'AED',
+        invoiceNumber: 'X',
+      },
+    ])!;
+    expect(v.message).toBe('Ocean freight was already billed on an earlier invoice');
+  });
+
   it('the remaining half of a split bill is as quoted', () => {
     const v = checkExpectedCost(freight('SI-2', 5_000), quote, t, [
       {
@@ -711,6 +735,9 @@ describe('cost already billed on the shipment (B109)', () => {
       details: { duplicateOf: 'INV-5521', duplicateOfId: 'e' },
     });
     expect(checkDuplicate({ ...inv, shipmentId: 'sh-2' }, [earlier], t).result).toBe('pass');
+    expect(checkDuplicate(inv, [{ ...earlier, invoiceNumber: null }], t).message).toBe(
+      'Same total as an earlier invoice on this shipment: check it is not billed twice',
+    );
     expect(checkDuplicate({ ...inv, totalMinor: 999_900 }, [earlier], t).result).toBe('pass');
   });
 });

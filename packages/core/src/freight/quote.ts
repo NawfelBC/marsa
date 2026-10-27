@@ -149,7 +149,15 @@ export interface ContainerLeg {
   rates: RateRow[];
 }
 
-const SIZE_TEXT: Partial<Record<RateUnit, string>> = { per_20: '20′', per_40: '40′', per_40hc: '40′ HC' };
+const SIZE_TEXT: Record<RateUnit, string> = {
+  per_20: '20′',
+  per_40: '40′',
+  per_40hc: '40′ HC',
+  per_kg: 'kg',
+  per_cbm: 'cbm',
+  per_wm: 'W/M',
+  per_shipment: 'shipment',
+};
 
 /**
  * The FCL lane for each container size asked (B107): one leg per rate unit (20GP and 20DV are both 20′),
@@ -170,7 +178,7 @@ export function containerLegs(
   for (const [unit, count] of counts) {
     const lane = laneRates(rates, { ...q, unit }, groups);
     expired.push(...lane.expired);
-    if (lane.valid.length === 0) missing.push(SIZE_TEXT[unit] ?? unit);
+    if (lane.valid.length === 0) missing.push(SIZE_TEXT[unit]);
     else legs.push({ unit, count, rates: lane.valid });
   }
   return { legs, missing, expired };
