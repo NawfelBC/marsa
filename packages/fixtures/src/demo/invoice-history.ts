@@ -268,7 +268,10 @@ export function invoiceHistory(rng: Rng, fixed: SeedInvoice[], shipmentRefs: str
     const supplier = rng.pick(local);
     if (totals.has(`${supplier}|${total}`)) throw new Error('Duplicate total already used');
     totals.add(`${supplier}|${total}`);
-    const day = rng.pick(workdays(OCT_1, OCT_1 + 14));
+    // The AED 3,416.10 copy arrives yesterday (Monday) and is closed the same day: the seeded 07:30 brief's
+    // "flagged" line, outside week 43's money caught. The draw stays so the other amounts don't move.
+    const drawn = rng.pick(workdays(OCT_1, OCT_1 + 14));
+    const day = total === 341_610 ? -5 : drawn;
     const subtotal = subtotalFor(total);
     const [description, code] = linesFor(orgs.get(supplier)!)[0]!;
     const lines = [line(description, code, subtotal, 5)];
@@ -329,15 +332,16 @@ export function invoiceHistory(rng: Rng, fixed: SeedInvoice[], shipmentRefs: str
   }
 
   // The resolved flags were settled in week 43 (the report's AED 6,910 caught before payment), except the
-  // AED 3,416.10 duplicate, closed the week before.
+  // AED 3,416.10 duplicate, checked and closed yesterday, after its last check of the day.
   const settledDays = workdays(-8, -4);
   out
     .filter((i) => i.status === 'rejected')
     .forEach((inv, n) => {
-      const early = inv.totalMinor === 341_610;
-      const day = early
-        ? Math.max(wallClock(inv.checked).day + 1, -13)
-        : settledDays[n % settledDays.length]!;
+      if (inv.totalMinor === 341_610) {
+        inv.resolved = when(wallClock(inv.checked).day, '17:30');
+        return;
+      }
+      const day = settledDays[n % settledDays.length]!;
       inv.resolved = when(Math.max(day, wallClock(inv.checked).day), '15:00');
     });
 

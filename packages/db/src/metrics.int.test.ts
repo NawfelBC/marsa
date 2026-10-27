@@ -127,6 +127,42 @@ describe('metrics (02 §2.4)', () => {
     });
   });
 
+  it('quotes followed up: only quotes that went two business days without an answer count', async () => {
+    const t = await createTestTenant(db);
+    const quote = (n: number, sent: Date, outcome: Date | null, followupCount = 0) =>
+      unwrap(db)
+        .insert(quotes)
+        .values({
+          tenantId: t.id,
+          number: `Q-${n}`,
+          sourceChannel: 'email',
+          status: outcome ? 'won' : 'sent',
+          sentAt: sent,
+          outcomeAt: outcome,
+          followupCount,
+        });
+    // Weeks 43 and 44 (Mon 19 Oct – Sun 1 Nov 2026).
+    const weeks = { start: at('2026-10-19', '00:00'), end: at('2026-11-02', '00:00') };
+    // Friday → Monday is one business day: never due a follow-up, though three calendar days.
+    await quote(2, at('2026-10-23', '10:00'), at('2026-10-26', '11:00'));
+    // Won on the second business day: answered in time.
+    await quote(3, at('2026-10-19', '10:00'), at('2026-10-21', '16:00'));
+    // Three business days without an answer: due, one followed up, one not.
+    await quote(4, at('2026-10-20', '10:00'), at('2026-10-23', '10:00'), 1);
+    await quote(5, at('2026-10-20', '11:00'), null);
+    // Sent on the last Friday, still open: no business day has passed by the end of the period.
+    await quote(6, at('2026-10-30', '10:00'), null);
+    const r = await metrics.reportFigures(t.scope, weeks, {
+      timeZone: TZ,
+      minutesPerTask: {},
+      followUp: {
+        afterBusinessDays: 2,
+        calendar: { timeZone: TZ, workingDays: ['mon', 'tue', 'wed', 'thu', 'fri'], publicHolidays: [] },
+      },
+    });
+    expect(r.measures.followedUpPercent).toBe(50);
+  });
+
   it('keeps money flagged (totals, duplicates, overcharges) apart from VAT at risk, open checks only', async () => {
     const t = await createTestTenant(db);
     const check = (
@@ -157,6 +193,11 @@ describe('metrics (02 §2.4)', () => {
       moneyFlaggedMinor: 312_000,
       moneyFlaggedInvoices: 2,
       vatAtRiskMinor: 23_000,
+    });
+    // Looking back on the day (the brief, B56): the duplicate closed since still counts.
+    expect(await metrics.checkedStats(t.scope, day, { flagged: 'any' })).toMatchObject({
+      moneyFlaggedMinor: 362_000,
+      moneyFlaggedInvoices: 3,
     });
   });
 });

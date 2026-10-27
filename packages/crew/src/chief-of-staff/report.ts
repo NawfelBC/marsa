@@ -29,10 +29,21 @@ export async function composeReport(
   const { scope, rules } = deps;
   const tz = input.timeZone;
   const { period, previous, end } = reportPeriods(input.kind, input.start, tz);
-  const minutesPerTask = rules.timeSaved.minutesPerTask;
+  const options = {
+    timeZone: tz,
+    minutesPerTask: rules.timeSaved.minutesPerTask,
+    followUp: {
+      afterBusinessDays: rules.sales.followUpAfterBusinessDays,
+      calendar: {
+        timeZone: tz,
+        workingDays: rules.general.workingDays,
+        publicHolidays: rules.general.publicHolidays,
+      },
+    },
+  };
   const [figures, before] = await Promise.all([
-    metrics.reportFigures(scope, period, { timeZone: tz, minutesPerTask }),
-    metrics.reportFigures(scope, previous, { timeZone: tz, minutesPerTask }),
+    metrics.reportFigures(scope, period, options),
+    metrics.reportFigures(scope, previous, options),
   ]);
   const base = rules.invoices.fx.base;
   const record = reportMetrics(figures, rules.baseline, input.kind, input.start);

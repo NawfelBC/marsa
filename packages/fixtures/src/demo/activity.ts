@@ -602,12 +602,19 @@ export function referencedQuotes(): SeedQuote[] {
  * Al Majid Trading's earlier quotes this year, so "This customer" reads as 09 §1.5: 31 quotes this year
  * (with today's), 12 won (39%), usually picks the cheapest option. Numbered below the referenced quotes.
  */
+/** Monday to Friday at the canonical anchor (day 0 is a Tuesday). */
+const isWorkday = (day: number) => ![0, 6].includes((((2 + day) % 7) + 7) % 7);
+
 export function customerHistory(existing: SeedQuote[]): SeedQuote[] {
   const already = existing.filter((q) => q.customer === 'al_majid').length;
   const count = 31 - already;
   return Array.from({ length: count }, (_, i) => {
-    // From late September back to early January, about every nine days.
-    const days = -(30 + Math.floor((i * 262) / Math.max(1, count - 1)));
+    // From late September back to early January, about every nine days, on working days; the customer
+    // answers on the next working day.
+    let days = -(30 + Math.floor((i * 262) / Math.max(1, count - 1)));
+    while (!isWorkday(days)) days--;
+    let answered = days + 1;
+    while (!isWorkday(answered)) answered++;
     const lane = QUOTE_LANES[i % QUOTE_LANES.length]!;
     const status = i < 12 ? 'won' : i < 23 ? 'lost' : 'expired';
     const direct = 400_000 + ((i * 37_000) % 300_000);
@@ -630,7 +637,7 @@ export function customerHistory(existing: SeedQuote[]): SeedQuote[] {
         { id: 'B', label: 'Option B · via hub', transitDays: 3, totalMinor: viaHub, currency: 'AED' },
       ],
       // Won quotes: the customer took the cheaper option every time.
-      ...(status === 'won' ? { selectedOptionIndex: 1, outcomeAt: when(days + 1, '11:00') } : {}),
+      ...(status === 'won' ? { selectedOptionIndex: 1, outcomeAt: when(answered, '11:00') } : {}),
       ...(status !== 'won' ? { outcomeAt: when(days + 7, '09:00') } : {}),
       cargo: {},
     } satisfies SeedQuote;

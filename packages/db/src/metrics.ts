@@ -7,6 +7,7 @@ import { ACTIVE_STAGES } from '@marsa/core/shipments';
 import { addDays, zonedTime } from '@marsa/core/time';
 import { hoursFreed, type PeriodMeasures } from '@marsa/core/reports';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
+import { businessDaysBetween, type BusinessCalendar } from '@marsa/core/sales';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from './scope';
 import {
@@ -207,8 +208,16 @@ export interface CheckedStats {
 const MONEY_CHECKS = ['invoice_arithmetic', 'invoice_vs_expected_cost', 'invoice_duplicate'] as const;
 const VAT_CHECKS = ['invoice_vat', 'invoice_trn'] as const;
 
-/** "Checked today" (from 00:00 local, D11) with its mismatch and money-flagged chips. */
-export async function checkedStats(scope: TenantDb, period: Period): Promise<CheckedStats> {
+/**
+ * "Checked today" (from 00:00 local, D11) with its mismatch and money-flagged chips. Money flagged counts
+ * the checks still open (D14); `flagged: 'any'` counts every failed money check of the period, whatever
+ * happened next (a brief or report looking back on a day, as the month figures do, B56).
+ */
+export async function checkedStats(
+  scope: TenantDb,
+  period: Period,
+  opts: { flagged?: 'open' | 'any' } = {},
+): Promise<CheckedStats> {
   const database = unwrap(scope);
   const [docs] = await database
     .select({ n: count() })
@@ -256,7 +265,7 @@ export async function checkedStats(scope: TenantDb, period: Period): Promise<Che
         checks.tenantId,
         eq(checks.subjectType, 'supplier_invoice'),
         inArray(checks.kind, [...MONEY_CHECKS]),
-        eq(checks.status, 'open'),
+        opts.flagged === 'any' ? inArray(checks.result, ['fail', 'warn']) : eq(checks.status, 'open'),
         within(checks.createdAt, period),
       ),
     );
@@ -405,7 +414,7 @@ export async function briefFigures(
   }, 0);
   const [requests, checked] = await Promise.all([
     quoteRequestStats(scope, period),
-    checkedStats(scope, period),
+    checkedStats(scope, period, { flagged: 'any' }),
   ]);
   return {
     shipmentsMoved: moves?.moved ?? 0,
@@ -451,7 +460,12 @@ export interface ReportFigures {
 export async function reportFigures(
   scope: TenantDb,
   period: Period,
-  input: { timeZone: string; minutesPerTask: Partial<Record<string, number>> },
+  input: {
+    timeZone: string;
+    minutesPerTask: Partial<Record<string, number>>;
+    /** The Sales Coordinator's rule (02 §3.8): a quote is followed up after this many business days. */
+    followUp: { afterBusinessDays: number; calendar: BusinessCalendar };
+  },
 ): Promise<ReportFigures> {
   const database = unwrap(scope);
   const tz = input.timeZone;
@@ -498,23 +512,21 @@ export async function reportFigures(
     })
     .from(quotes)
     .where(tenantWhere(scope, quotes.tenantId, fromRequest, within(quotes.createdAt, period)));
-  // Quotes sent in the period that went two days without an answer, and how many of them were followed up.
-  const twoDays = sql`interval '2 days'`;
-  const [followed] = await database
-    .select({
-      eligible: count(),
-      followed: sql<number>`count(*) filter (where ${quotes.followupCount} >= 1)::int`,
-    })
+  // Quotes sent in the period that went the follow-up wait without an answer, and how many of them were
+  // followed up. Business days, as the Sales Coordinator counts them: a quote sent on Friday and won on
+  // Monday was never due a follow-up.
+  const sent = await database
+    .select({ sentAt: quotes.sentAt, outcomeAt: quotes.outcomeAt, followups: quotes.followupCount })
     .from(quotes)
-    .where(
-      tenantWhere(
-        scope,
-        quotes.tenantId,
-        within(quotes.sentAt, period),
-        sql`${quotes.sentAt} <= ${period.end}::timestamptz - ${twoDays}`,
-        sql`(${quotes.outcomeAt} is null or ${quotes.outcomeAt} > ${quotes.sentAt} + ${twoDays})`,
-      ),
-    );
+    .where(tenantWhere(scope, quotes.tenantId, isNotNull(quotes.sentAt), within(quotes.sentAt, period)));
+  const { afterBusinessDays: wait, calendar } = input.followUp;
+  const lastMoment = new Date(period.end.getTime() - 1);
+  const eligible = sent.filter(
+    (q) =>
+      businessDaysBetween(q.sentAt!, lastMoment, calendar) >= wait &&
+      (q.outcomeAt === null || businessDaysBetween(q.sentAt!, q.outcomeAt, calendar) > wait),
+  );
+  const followed = { eligible: eligible.length, followed: eligible.filter((q) => q.followups >= 1).length };
   const [docErrors] = await database
     .select({ n: count() })
     .from(checks)
@@ -545,7 +557,7 @@ export async function reportFigures(
     measures: {
       medianFirstReplySeconds: requests.medianFirstReplySeconds,
       answeredSameDayPercent: ratio(answered?.sameDay ?? 0, answered?.requests ?? 0),
-      followedUpPercent: ratio(followed?.followed ?? 0, followed?.eligible ?? 0),
+      followedUpPercent: ratio(followed.followed, followed.eligible),
       documentErrorsCaught: docErrors?.n ?? 0,
       invoicesCheckedPercent: ratio(invoices?.checked ?? 0, invoices?.received ?? 0),
     },

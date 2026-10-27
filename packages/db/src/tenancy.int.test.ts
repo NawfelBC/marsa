@@ -4075,6 +4075,14 @@ const CASES: Record<string, Record<string, Case>> = {
       const r = await metricsModule.reportFigures(b.scope, all, {
         timeZone: 'Asia/Dubai',
         minutesPerTask: DEFAULT_RULES.timeSaved.minutesPerTask,
+        followUp: {
+          afterBusinessDays: 2,
+          calendar: {
+            timeZone: 'Asia/Dubai',
+            workingDays: ['mon', 'tue', 'wed', 'thu', 'fri'],
+            publicHolidays: [],
+          },
+        },
       });
       expect(r).toMatchObject({ tasks: 0, errorsCaughtMinor: 0 });
     },

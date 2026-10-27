@@ -42,6 +42,19 @@ const month = (o: AnchorOffset) => {
   const d = wallClock(o).day;
   return d >= OCT_1 ? 'oct' : d >= SEP_1 ? 'sep' : 'before';
 };
+/**
+ * `n` working days after an offset, same time of day, and before today. Customers answer on working
+ * days: a calendar lag put Friday's wins on the weekend and left Monday (the seeded brief's day) with none,
+ * and today's wins are only the six of `wonToday`.
+ */
+const afterWorkdays = (o: AnchorOffset, n: number): AnchorOffset => {
+  const from = wallClock(o).day;
+  let day = from;
+  for (let i = 0; i < n; i++)
+    do day++;
+    while (!workday(day));
+  return { minutes: minutesOf(o) + (Math.min(day, -1) - from) * DAY };
+};
 const inWeek43 = (o: AnchorOffset) => {
   const d = wallClock(o).day;
   return d >= -8 && d <= -2;
@@ -329,7 +342,9 @@ export function quoteHistory(rng: Rng, existing: SeedQuote[]): SeedQuote[] {
         ? when(0, TODAY_TIMES[p.wonToday]!)
         : p.outcome === 'open'
           ? undefined
-          : { minutes: minutesOf(sent) + lag };
+          : p.outcome === 'expired'
+            ? { minutes: minutesOf(sent) + lag }
+            : afterWorkdays(sent, lag / DAY);
     const followed =
       p.wonToday !== undefined ? false : p.outcome === 'open' ? minutesOf(sent) < -2 * DAY : lag > 2 * DAY;
     // Sell totals are whole dirhams (D1).
