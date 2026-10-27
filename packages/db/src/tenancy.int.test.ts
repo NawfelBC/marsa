@@ -1628,7 +1628,12 @@ const CASES: Record<string, Record<string, Case>> = {
       );
     },
     expectedCost: async () => {
-      expect(await repos.supplierInvoicesRepo.expectedCost(b.scope, aShipmentId)).toBeNull();
+      expect(
+        await repos.supplierInvoicesRepo.expectedCost(b.scope, aShipmentId, {
+          chargeCodes: ['FREIGHT'],
+          baseCurrency: 'AED',
+        }),
+      ).toBeNull();
     },
     billedOnShipment: async () => {
       const { id } = await repos.supplierInvoicesRepo.createFromFile(a.scope, {

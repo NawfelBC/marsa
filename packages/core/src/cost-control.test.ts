@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  expectedCostOf,
   moneyReviewDue,
   quoteLineCode,
   reviewShipmentMoney,
@@ -171,5 +172,52 @@ describe('quote line codes', () => {
     expect(quoteLineCode('fsc', codes)).toBe('FREIGHT');
     expect(quoteLineCode('THC', codes)).toBe('THC');
     expect(quoteLineCode('XYZ', codes)).toBeNull();
+  });
+});
+
+describe('the expected cost of a quote option (B158)', () => {
+  const codes = ['FREIGHT', 'THC', 'DOC'];
+  const engine = {
+    currency: 'AED',
+    lines: [
+      { code: 'FRT', label: 'Sea freight', costMinor: 600_000, sellMinor: 690_000 },
+      { code: 'BAF', label: 'BAF', costMinor: 50_000, sellMinor: 57_500 },
+      { code: 'THC', label: 'Terminal handling', costMinor: 95_000, sellMinor: 109_250 },
+      { code: 'PARTNER', label: 'Delivery by Gulf Line', costMinor: 120_000, sellMinor: 138_000 },
+      { code: 'THC', label: 'Bad line', costMinor: 'x' },
+    ],
+  };
+
+  it.each<[string, Record<string, unknown> | null, ReturnType<typeof expectedCostOf>]>([
+    // Engine lines: freight and its surcharges summed as FREIGHT, local charges by code, the rest by label.
+    [
+      'an engine-priced option',
+      engine,
+      [
+        { chargeCode: 'FREIGHT', description: 'Sea freight', amountMinor: 650_000, currency: 'AED' },
+        { chargeCode: 'THC', description: 'Terminal handling', amountMinor: 95_000, currency: 'AED' },
+        { chargeCode: null, description: 'Delivery by Gulf Line', amountMinor: 120_000, currency: 'AED' },
+      ],
+    ],
+    // Cost lines, as imported or seeded, win over the engine's.
+    [
+      'an option with cost lines',
+      {
+        ...engine,
+        costLines: [
+          { chargeCode: 'TRANSPORT_LOCAL', description: 'Haulage', amountMinor: 240_000, currency: 'AED' },
+        ],
+      },
+      [{ chargeCode: 'TRANSPORT_LOCAL', description: 'Haulage', amountMinor: 240_000, currency: 'AED' }],
+    ],
+    [
+      'cost lines without a currency are in the base currency',
+      { costLines: [{ description: 'Gate pass', amountMinor: 17_000 }, { description: 'No amount' }] },
+      [{ chargeCode: null, description: 'Gate pass', amountMinor: 17_000, currency: 'AED' }],
+    ],
+    ['no lines at all', { label: 'Option A' }, []],
+    ['no option', null, []],
+  ])('%s', (_name, option, expected) => {
+    expect(expectedCostOf(option, codes, 'AED')).toEqual(expected);
   });
 });

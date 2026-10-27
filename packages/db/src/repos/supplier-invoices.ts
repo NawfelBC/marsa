@@ -1,3 +1,4 @@
+import { expectedCostOf } from '@marsa/core/cost-control';
 import type { BilledCostLine, EarlierInvoice, ExpectedCostLine, InvoiceCheck } from '@marsa/core/invoices';
 import type { SupplierInvoiceStatus } from '@marsa/core/enums';
 import { alias } from 'drizzle-orm/pg-core';
@@ -227,6 +228,8 @@ export async function billedOnShipment(
 export async function expectedCost(
   scope: TenantDb,
   shipmentId: string,
+  /** The tenant's charge codes, so an engine-priced option's lines map to them (B158). */
+  costOf: { chargeCodes: string[]; baseCurrency: string },
 ): Promise<{ quoteId: string; quoteNumber: string; lines: ExpectedCostLine[] } | null> {
   const [s] = await unwrap(scope)
     .select({ quoteId: shipments.quoteId })
@@ -255,15 +258,8 @@ export async function expectedCost(
   if (!q) return null;
   const recommended = q.options.findIndex((o) => o.recommended === true);
   const option = q.options[q.selected ?? (recommended >= 0 ? recommended : 0)];
-  const raw = Array.isArray(option?.costLines) ? (option.costLines as Array<Record<string, unknown>>) : [];
-  const lines = raw
-    .filter((l) => typeof l.amountMinor === 'number')
-    .map((l) => ({
-      chargeCode: typeof l.chargeCode === 'string' ? l.chargeCode : null,
-      description: String(l.description ?? ''),
-      amountMinor: l.amountMinor as number,
-      currency: typeof l.currency === 'string' ? l.currency : 'AED',
-    }));
+  // Cost lines when the option has them (seeded or imported), else the engine's own lines (B158).
+  const lines = expectedCostOf(option ?? null, costOf.chargeCodes, costOf.baseCurrency);
   return lines.length ? { quoteId: q.id, quoteNumber: q.number, lines } : null;
 }
 
