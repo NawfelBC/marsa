@@ -397,7 +397,7 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - **Product decisions for later (B90):**
   - Bilingual drafts (Arabic and English in one message) and instant WhatsApp prices on regular routes are refused by the settings until they are built. They need bilingual prompts, and an owner-approved list of lanes with prices.
   - Several routes in one email: the first is priced, the others wait for a person. A v2 extraction prompt could price them all.
-- **Private demo link (B94):** set `DEMO-LOGIN-KEY` in Key Vault and add it to `TF_VARS` (see "Website and login fixes" above). Then send `https://app.usemarsa.com/login?demo=<key>` only to the people you meet. Review `/privacy` and `/terms` with a UAE lawyer before the first client contract, and decide on the "Claims to verify". The legal pages give hello@usemarsa.com, as the brief asked. Check that this mailbox (or an alias) exists in Spacemail; the landing page's button still uses `SITE_CONTACT_EMAIL` (nawfel@).
+- **Private demo link (B94):** set `DEMO-LOGIN-KEY` in Key Vault and add it to `TF_VARS` (see "Website and login fixes" above). Then send `https://app.usemarsa.com/login?demo=<key>` only to the people you meet. Review `/privacy` and `/terms` with a UAE lawyer before the first client contract, and decide on the "Claims to verify".
 - **Gemini paid tier:** live calls work with the key in `.env`. Confirm the AI Studio project has billing enabled before any real client data, then set `GEMINI_PAID_TIER_CONFIRMED=true` (06 §3; until then non-demo tenants are refused in production).
 
 ## Milestone log

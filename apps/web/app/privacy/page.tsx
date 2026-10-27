@@ -10,8 +10,6 @@ import { env } from '@/lib/server';
 import { LEGAL_LAST_UPDATED } from '@/lib/site-pages';
 import { LegalPage } from '../_components/legal-page';
 
-const CONTACT = 'hello@usemarsa.com';
-
 export function generateMetadata(): Metadata {
   const e = env();
   return {
@@ -26,6 +24,8 @@ export function generateMetadata(): Metadata {
 export const dynamic = 'force-dynamic';
 
 export default function PrivacyPage() {
+  // The same address as the landing page (SITE_CONTACT_EMAIL, nawfel@usemarsa.com by default).
+  const CONTACT = env().SITE_CONTACT_EMAIL;
   return (
     <LegalPage title="Privacy Policy" lastUpdated={LEGAL_LAST_UPDATED}>
       <p>

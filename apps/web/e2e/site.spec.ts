@@ -23,7 +23,7 @@ test.describe('Privacy and terms (B94)', () => {
       await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
       await expect(page.getByText(/^Last updated /)).toBeVisible();
       await expect(page.locator('article')).toContainText(text);
-      await expect(page.locator('article')).toContainText('hello@usemarsa.com');
+      await expect(page.locator('article')).toContainText('nawfel@usemarsa.com');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${path}$`));
       await noSideScroll(page);
       await axe(page);
