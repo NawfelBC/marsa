@@ -168,6 +168,7 @@ export function SearchBox({ links }: { links: PaletteLink[] }) {
     () => (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'),
     () => 'Ctrl K',
   );
+  const searchForm = useRef<HTMLFormElement>(null);
   useEffect(() => {
     const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -176,11 +177,13 @@ export function SearchBox({ links }: { links: PaletteLink[] }) {
       }
     };
     window.addEventListener('keydown', onKey);
+    // Tests wait for this instead of racing hydration.
+    searchForm.current?.setAttribute('data-shortcut-ready', '');
     return () => window.removeEventListener('keydown', onKey);
   }, []);
   return (
     <>
-      <form action="/app/search" role="search" aria-label="Search everywhere">
+      <form ref={searchForm} action="/app/search" role="search" aria-label="Search everywhere">
         <SearchInput
           label="Search"
           name="q"
