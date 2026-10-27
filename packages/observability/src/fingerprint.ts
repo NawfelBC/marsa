@@ -51,10 +51,20 @@ export function errorFingerprint(input: FingerprintInput): string {
   return createHash('sha256').update(parts.join('\n')).digest('hex').slice(0, 16);
 }
 
-/** Type, message and stack of anything thrown. */
+/**
+ * Type, message and stack of anything thrown. Causes are folded in: a wrapper such as Drizzle's
+ * "Failed query" says nothing about why (a timeout, a refused password), and the cause does.
+ */
 export function describeError(err: unknown): { type: string; message: string; stack?: string } {
   if (err instanceof Error) {
-    return { type: err.name || err.constructor.name, message: err.message, stack: err.stack };
+    let message = err.message;
+    let stack = err.stack;
+    let cause: unknown = err.cause;
+    for (let depth = 0; cause instanceof Error && depth < 3; depth++, cause = cause.cause) {
+      message += `: ${cause.message}`;
+      if (cause.stack) stack = stack ? `${stack}\ncaused by: ${cause.stack}` : cause.stack;
+    }
+    return { type: err.name || err.constructor.name, message, stack };
   }
   return { type: typeof err, message: typeof err === 'string' ? err : (JSON.stringify(err) ?? String(err)) };
 }
