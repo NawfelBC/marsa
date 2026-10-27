@@ -801,10 +801,27 @@ Format: date · decision · reason · how to reverse.
     - Scene 2 "inbox filling up" uses Mission Control's "Waiting for your decision" list and the live crew activity, revealed row by row. `/app/inbox` is empty in the seed, because it lists only emails the crew could not place.
     - The Pricing Officer's "41 s" is a chip over the approval page. The page shows "received 09:41" but no draft time; the seed has Q-1194 received at 09:41:20 and drafted at 09:42:01.
     - The Procurement Officer uses the Horizon Foods quote (Q-1173) page with its partner rates table.
-    - The Customer Service Officer and the Chief of Staff use the operator's WhatsApp simulator (`/ops/demo/whatsapp`), the only web view of those chats. It shows the Marsa logo, not WhatsApp's. The brief is the seeded 07:30 brief to Mr. Khalid. "Send brief now" is not used: its recorded answer assumes demo scenario 1 has already run (24 quote requests, not 23).
-    - The Knowledge Officer shows `/app/ask` with the demo question typed in, but no answer. Its recorded answers were made after demo scenario 8, which adds a second "Al Fajr Building Materials" customer to the AI input, so a fresh seed has no matching recording.
+    - The Customer Service Officer and the Chief of Staff use the operator's WhatsApp simulator (`/ops/demo/whatsapp`), the only web view of those chats.
+      - It is shown from its 390 px phone layout, in a centred column in the landscape video. That keeps the contact list, with its demo phone numbers, out of frame. The simulator shows the Marsa logo, not WhatsApp's.
+      - The brief is the seeded 07:30 brief to Mr. Khalid, framed on "Needs a decision today" only. Its "Yesterday" lines read "0 quotes won, AED 0 of business" and "AED 0 flagged on 0 supplier invoices", which contradict the scenes before it.
+      - "Send brief now" is not used: its recorded answer assumes demo scenario 1 has already run (24 quote requests, not 23).
+    - The Sales Coordinator uses "Customers gone quiet" (`/app/quotes/checkins`), on the English Oasis Medical check-in. The first check-in is in Arabic, and the video makes no Arabic claim. The pending Bluewave follow-up was dropped: its draft says the quote was "sent on Saturday", but it was sent on Sunday 25 Oct.
+    - The Credit Controller uses Al Barsha Spices' customer page, on its Balance card (AED 93,000 overdue). The customer list shows 0 active shipments and 0 open quotes for every customer, even Al Majid Trading with Q-1194 open. The Credit Controller's own page shows AED 0 everywhere.
+    - The Knowledge Officer uses Settings › Knowledge (its sources), with no answer shown. Its recorded answers were made after demo scenario 8, which adds a second "Al Fajr Building Materials" customer to the AI input, so a fresh seed has no matching recording.
     - The Cost Controller, Credit Controller, Tender Analyst and Knowledge Officer are shot after "Show Full package" on `/ops/demo`.
   - **Captions.** The brief's second caption, "Your team copies, checks and chases all day", is 8 words. It became "Your team copies, checks, chases all day" to keep the 7-word limit. No caption claims data location, Arabic or setup time, and no third-party logo appears.
-  - **Sound.** Pixabay refuses automated downloads (403 and a bot check), so no music track was fetched. The render works without `public/music.mp3` and mixes it in when it is there. The three effects are synthesised with ffmpeg (`scripts/sfx.mjs`), not taken from Pixabay. Pixabay files with the same names replace them. Cuts are counted in beats at 120 BPM (`src/timeline.ts`); another tempo rescales the scenes. With music, `render.mjs` normalises to −14 LUFS in two passes; without it, the effects are only limited, because normalising a few quiet effects would make them loud.
-  - **Found on the way, not fixed (product code untouched).** Demo scenario 8 (tender by email) appears to leave a second customer named "Al Fajr Building Materials", which is visible in the recorded Knowledge Officer input.
+  - **Sound.** Pixabay refuses automated downloads (403 and a bot check), so nothing was fetched from it.
+    - **Music.** At Nawfel's request, the background music is our own: `scripts/music.mjs` composes it note by note. It is a 120 BPM Am–F–C–G bed with a pad, an arpeggio, a soft kick, off-beat bass and hats, and a lift for the montage. Beat 0 is at 0 s, so the cuts in `src/timeline.ts` land on the beat. No third-party audio and no AI.
+    - **Effects.** The three effects are synthesised with ffmpeg (`scripts/sfx.mjs`).
+    - **Replacing them.** A Pixabay track or effects dropped in with the same file names replace ours (`video/README.md`).
+    - **Mix.** `render.mjs` normalises the mix to −14 LUFS in two passes (AAC, 160 kb/s).
+  - **Found on the way, not fixed (product code untouched).**
+    - The seeded 07:30 brief says 0 quotes won and AED 0 flagged yesterday.
+    - The customer list counts 0 active shipments and 0 open quotes for every customer.
+    - The Credit Controller page shows AED 0.
+    - The Bluewave follow-up draft says "Saturday" for Sunday 25 Oct.
+    - Scenario 8 appears to leave a second "Al Fajr Building Materials" customer.
+    - On phones, the partner rates table on a quote is cut off inside its card, and the suggested questions on Ask run off the screen.
+    - The tender page shows "Send 7 gaps to partners" next to "12 gaps".
+    - The Knowledge settings use "batha" in lower case.
   - To reverse: delete `video/`. Nothing else depends on it.
