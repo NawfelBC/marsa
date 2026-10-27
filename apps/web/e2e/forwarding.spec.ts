@@ -164,7 +164,11 @@ test('an approved email is ready to send from your mailbox: copy, open in the em
   }
 });
 
-test('an operator viewing as the user confirms before marking an email sent (B125)', async ({ page }) => {
+test('an operator viewing as the user confirms before marking an email sent (B125)', async ({
+  page,
+}, testInfo) => {
+  // The ready-to-send form at 390 is covered above; impersonating is an operator desk task.
+  test.skip(testInfo.project.name !== 'desktop', 'one run is enough');
   const p = await pilot();
   try {
     const scope = forTenant(p.db, systemContext(p.tenantId, randomUUID(), 'operations_coordinator'));
@@ -194,6 +198,7 @@ test('an operator viewing as the user confirms before marking an email sent (B12
       .filter({ hasText: 'Khalid Test' })
       .getByRole('button', { name: /^View as/ })
       .click();
+    await expect(page.getByRole('region', { name: 'Operator view' })).toContainText('Khalid Test');
     await page.goto(`/app/approvals/${id}`);
     await main(page).getByRole('button', { name: 'Approve', exact: true }).click();
     await page.getByRole('button', { name: /^Approve as Khalid Test/ }).click();
