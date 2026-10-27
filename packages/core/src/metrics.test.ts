@@ -15,6 +15,7 @@ import {
   median,
   percentOf,
   periodSoFar,
+  untilReal,
   quarterSoFar,
   monthName,
   previousPeriod,
@@ -173,5 +174,27 @@ describe('numbers', () => {
     expect(deltaPercent(571, 510)).toBe(12);
     expect(deltaPercent(5, 0)).toBeNull();
     expect(deltaPercent(90, 100)).toBe(-10);
+  });
+});
+
+describe('untilReal', () => {
+  const start = new Date('2026-10-28T03:00:00Z');
+  const demoNow = new Date('2026-10-28T14:00:00Z');
+  it.each([
+    [
+      'a demo clock behind real time: the live rows count',
+      new Date('2026-10-28T16:05:00Z'),
+      '2026-10-28T16:05:00.000Z',
+    ],
+    ['the same clock (every client tenant): unchanged', demoNow, '2026-10-28T14:00:00.000Z'],
+    [
+      'a demo clock moved ahead ("Advance time"): unchanged',
+      new Date('2026-10-28T09:00:00Z'),
+      '2026-10-28T14:00:00.000Z',
+    ],
+  ])('%s', (_name, realNow, end) => {
+    const period = untilReal({ start, end: demoNow }, realNow);
+    expect(period.start).toEqual(start);
+    expect(period.end.toISOString()).toBe(end);
   });
 });

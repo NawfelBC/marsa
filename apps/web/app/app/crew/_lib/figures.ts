@@ -1,7 +1,8 @@
 import 'server-only';
-import { localDay, periodSoFar, shortMonthName } from '@marsa/core/metrics';
+import { localDay, periodSoFar, shortMonthName, untilReal } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { briefsRepo, conciergeRepo, crewStatsRepo, metrics, salesRepo, type TenantDb } from '@marsa/db';
+import { clock } from '@/lib/server';
 import type { CrewFigures } from './view';
 
 const DAY = 86_400_000;
@@ -17,8 +18,10 @@ export async function crewFigures(
   },
 ): Promise<CrewFigures> {
   const { now, timeZone } = input;
-  const today = localDay(now, timeZone);
-  const month = periodSoFar('month', now, timeZone, '00:00');
+  // Live rows of a demo whose clock runs behind real time count too (B159).
+  const realNow = clock.now();
+  const today = untilReal(localDay(now, timeZone), realNow);
+  const month = untilReal(periodSoFar('month', now, timeZone, '00:00'), realNow);
   const weekAgo = new Date(now.getTime() - 7 * DAY);
   const [
     linking,

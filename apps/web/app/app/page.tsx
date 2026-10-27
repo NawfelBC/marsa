@@ -9,6 +9,7 @@ import {
   longDate,
   periodSoFar,
   previousPeriod,
+  untilReal,
   weekdayName,
   type PeriodKind,
 } from '@marsa/core/metrics';
@@ -38,6 +39,7 @@ import {
 } from '@marsa/ui';
 import { Bell, Search } from 'lucide-react';
 import type { Metadata } from 'next';
+import { clock } from '@/lib/server';
 import { AutoRefresh } from '../_components/auto-refresh';
 import {
   ActivityTimeline,
@@ -81,9 +83,12 @@ export default async function MissionControlPage({
   const tz = tenant.timezone;
   const workdayStart = rules.general.workdayStart;
 
-  const outputPeriod = periodSoFar(period, now, tz, workdayStart);
-  const todayFromWorkday = periodSoFar('today', now, tz, workdayStart);
-  const day = localDay(now, tz);
+  // The comparison period keeps the demo clock's length; the counts so far also take in live rows (B159).
+  const elapsed = periodSoFar(period, now, tz, workdayStart);
+  const realNow = clock.now();
+  const outputPeriod = untilReal(elapsed, realNow);
+  const todayFromWorkday = untilReal(periodSoFar('today', now, tz, workdayStart), realNow);
+  const day = untilReal(localDay(now, tz), realNow);
   const [
     tasks,
     tasksBefore,
@@ -101,7 +106,7 @@ export default async function MissionControlPage({
     controllerMode,
   ] = await Promise.all([
     metrics.tasksHandled(scope, outputPeriod),
-    metrics.tasksHandled(scope, previousPeriod(period, outputPeriod, tz)),
+    metrics.tasksHandled(scope, previousPeriod(period, elapsed, tz)),
     metrics.tasksHandled(scope, todayFromWorkday),
     metrics.crewWorking(scope, day),
     metrics.approvedWithoutEdits(scope, period === 'today' ? day : outputPeriod),

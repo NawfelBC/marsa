@@ -1,5 +1,5 @@
 import { isRoleInPackage } from '@marsa/core/crew';
-import { calendarWeek, localDay } from '@marsa/core/metrics';
+import { calendarWeek, localDay, untilReal } from '@marsa/core/metrics';
 import { isoWeek, localDateString } from '@marsa/core/time';
 import { metrics } from '@marsa/db';
 import { Card, Cell, Chip, GroupedList, IconTile, MobileCard, PageHead, Stack } from '@marsa/ui';
@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { Metadata } from 'next';
+import { clock } from '@/lib/server';
 import { signOutAction } from '../../login/actions';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
@@ -34,7 +35,7 @@ export default async function MorePage() {
   const thisWeek = calendarWeek(now, tenant.timezone);
   const lastWeek = { start: new Date(thisWeek.start.getTime() - 7 * 86_400_000), end: thisWeek.start };
   const [crew, lastWeekTasks] = await Promise.all([
-    metrics.crewWorking(scope, localDay(now, tenant.timezone)),
+    metrics.crewWorking(scope, untilReal(localDay(now, tenant.timezone), clock.now())),
     metrics.tasksHandled(scope, lastWeek),
   ]);
   const week = isoWeek(localDateString(lastWeek.start, tenant.timezone)).week;
