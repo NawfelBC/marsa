@@ -36,7 +36,7 @@ export {
   type StructuredRequest,
   type Tier,
 } from './provider/types';
-export { createAiRuntime } from './runtime';
+export { createAiRuntime, paidTierRequired } from './runtime';
 export { SMOKE_CASES, type SmokeCase } from './smoke';
 export { replayAiCall, type ReplayOptions, type ReplayResult, type ReplaySource } from './replay';
 export { draftExpectation, Expected, goldenRoot, goldenSuites } from './eval/golden';

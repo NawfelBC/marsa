@@ -1,3 +1,4 @@
+import { paidTierRequired } from '@marsa/ai';
 import { opsAlertsRepo, opsConsoleRepo } from '@marsa/db';
 import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -139,7 +140,7 @@ export default async function OpsOverview() {
         title="Overview"
         sub={`${cards.length} ${cards.length === 1 ? 'tenant' : 'tenants'} · ${counts.bad} with problems · ${counts.warn} to look at`}
       />
-      {env().APP_ENV === 'production' && !env().GEMINI_PAID_TIER_CONFIRMED ? (
+      {paidTierRequired(env()) ? (
         <div className="m-ops-banner" role="alert" style={{ marginBottom: 16 }}>
           The Gemini paid tier is not confirmed (GEMINI_PAID_TIER_CONFIRMED). AI calls for client tenants are
           refused; demo tenants still work.
