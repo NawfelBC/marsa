@@ -6,8 +6,55 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 
 - **Current milestone:** none: M0–M13 are complete (see the final verification report).
 - **Last verified state:** 2026-10-26, commit `1bab857` and its CI run. Every local check is green: lint, typecheck, unit, integration, build, the full e2e suite at 1440 and 390, `pnpm demo:check` (live, offline, ±28 days, 15:30), and the live eval of all 32 suites.
-- **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app), deployed 2026-10-27 from commit `004c7b5` (see "Demo deployment" below).
-- **Next concrete step:** the items under "Needs Nawfel" (credentials, the checks only a person can do), including the email forwarding setup and live check (B102).
+- **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app). On 2026-10-27 at 18:30 UTC, `/api/health` reported commit `0d018a6`. The readiness-review fixes below are on `main` and **not deployed**.
+- **Next concrete step:** deploy the readiness-review fixes (ask Nawfel first). Then work through "Before the first pilot" under "Needs Nawfel", which starts with choosing the pilot environment.
+
+## Readiness review before office demos and the first pilot (2026-10-27)
+
+Seven independent reviewers each covered one area: pilot onboarding, security and send safety, the live demo, domain logic on messy real data, ops and infrastructure, and a visual pass of 361 screenshots at 1440, 1024, 768, 390 and 360. Each finding was checked in code before it was fixed. Decisions: B120–B125, B130–B133, B150–B158 (and B140+ for the UI pass).
+
+**Fixed (tests first):**
+
+- **Send safety and security (B120–B125):**
+  - Forwarding now needs an aligned DMARC, DKIM or SPF pass, and a missing header is rejected. Before, it failed open, so an allowlisted forwarder could be spoofed.
+  - An attached original no longer brings its threading or `X-Marsa` headers.
+  - At most 25 attachments per email, and a zip-bomb guard runs before Office files are opened.
+  - Sign-in lockout is counted per email and IP, plus a limit per IP.
+  - Rejecting needs the same authority as approving.
+  - "Mark sent" needs the operator's confirmation.
+- **Money and decisions on real data (B150–B158):**
+  - Mixed container sizes are priced per size.
+  - Per-kg sea charges use the gross weight; LCL per-cbm charges use W/M.
+  - Sell rounding never breaks the minimum margin, and KWD, BHD, OMR and JPY use their own decimals.
+  - Accounts Payable nets cost already billed on the shipment, and gets an expected cost from engine-priced quotes (before, only demo quotes had one).
+  - Evidence reads European decimals, and a value in pounds is never taken as kg.
+  - Currency aliases are recognised (US$, Dhs, €); an unknown currency is flagged, never assumed to be AED.
+  - Fewer false criticals on invoices.
+  - Package counts are compared with their units.
+  - "1.450" in a dot-decimal sheet is refused as ambiguous.
+- **Pilot onboarding (B130, B133):**
+  - The paid-tier Gemini check also applies on the `demo` environment.
+  - Forwarding counts as the connected mailbox.
+  - `/ops` gives an operator an invite link to hand over, and can run a company's golden test live. A golden test on recordings no longer counts.
+  - "New customer" adds a customer by hand.
+  - A rate-sheet import creates the carriers it names.
+- **Demo (B131, B132):**
+  - On phones a dropdown opens only the phone's own picker (Nawfel's report).
+  - A reset keeps everyone signed in and keeps Offline mode.
+  - The `DEPLOY.md` "Before a demo meeting" checklist is rewritten.
+
+**Verified:** lint, typecheck and unit tests pass. Integration: db 596, crew 153, worker 105, ai 24, integrations 15. Build passes, and `seed:verify` passes. On merged main (`cc7bfa8`) the full e2e suite passes: 268 passed, 140 skipped by design, 0 failed. `TZ=UTC pnpm demo:check` passes (7/7). The UI pass from the visual review is merged separately (below, when done).
+
+**Known and left open (documented):**
+- No VAT on quotes, and "all-in" wording even when lines are standard-rated.
+- An AE→AE move is treated as an export (zero-rated).
+- No FX staleness warning.
+- Per-container surcharges don't vary by size.
+- Public holidays start empty.
+- No demurrage counting.
+- Offline replay on a Monday or Friday anchor can miss recordings (B90).
+- The owner's free-text WhatsApp reply works offline only for the recorded sentences.
+- A reset doesn't stop a job that is already running.
 
 ## Email forwarding intake for pilots (2026-10-27, B102)
 
@@ -416,6 +463,26 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 - **Excel output and the Outlook add-in** need a person: open the tender output in Excel; sideload the add-in on an HTTPS deployment.
 
 ## Needs Nawfel
+
+### Before the first pilot (readiness review, 2026-10-27)
+
+The current `demo` deployment can show the product. It cannot run a client yet:
+- With `min_replicas = 0` and no worker app, no job runs while the app is idle: forwarded mail is read only after someone opens the app, and the 07:30 brief goes out late.
+- `MAILER_DRIVER=fake`, so invites, password resets, the brief and operator alerts are never sent. `/ops` now gives an invite link to hand over.
+- Nothing alerts anyone when the app is down.
+
+Nawfel chose to decide the pilot environment later. When deciding:
+
+- [ ] **Choose the environment.** Either upgrade `demo` (worker app on, web min 1 replica, SMTP through Spacemail, `use_acr = true` so no GHCR token can expire), or deploy the `production` Terraform, whose validations already require the worker and one replica. See DEPLOY.md › "Upgrade path".
+- [ ] **Upgrade the Azure Free Trial to pay-as-you-go before about 2026-11-20.** Azure disables everything when the trial ends, the marketing site included.
+- [ ] **Postgres:** turn storage auto-grow on (a full disk makes the server read-only), set a maintenance window outside Gulf hours, add a `CanNotDelete` lock, and do one test restore. The 14-day point-in-time restore is already on.
+- [ ] **Monitoring:** an availability test on `/api/health/ready`, plus alerts on restarts, failed image pulls and Postgres storage, CPU and connections, sent to email or SMS. Set `OPERATOR_ALERT_EMAIL`.
+- [ ] **Gemini:** confirm billing on the AI Studio project, then set `GEMINI_PAID_TIER_CONFIRMED=true`. Since B130 a pilot's AI calls are refused on `demo` too until then.
+- [ ] **Deploy script:** add a pre-flight check to `infra/scripts/deploy-local.sh`: a clean tree, on `main`, pushed, and `pnpm lint typecheck test` passing. Sync `TF_VARS` from `demo.tfvars` before Actions comes back.
+- [ ] **The client's email domain** must have DKIM or SPF set up for forwarding to work (B120). Check it with them before the first day.
+- [ ] **On `/ops` › the tenant:** create it, send the owner the invite link, add the forwarding alias and senders, add their customers and rate sheets, then press "Run the golden test (live)". Only raise crew modes after it passes.
+- [ ] **Delete `infra/terraform/deploy.tfplan`.** It is untracked and ignored, but it holds generated secrets in plain text.
+- [ ] **GitHub Actions:** jobs are refused for a failed payment or the spending limit, not only for used-up minutes. Fix the billing so CI runs again.
 
 ### Email forwarding (B102)
 
