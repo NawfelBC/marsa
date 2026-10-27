@@ -24,7 +24,9 @@ const base: PricingRequest = {
 };
 
 describe('chargeableFor: the weight per-kg charges use', () => {
-  it.each<[string, Partial<PricingRequest>, { qty: number; chargeableKg: number | null; chargeKg: number | null }]>([
+  it.each<
+    [string, Partial<PricingRequest>, { qty: number; chargeableKg: number | null; chargeKg: number | null }]
+  >([
     ['FCL: containers, gross kg', {}, { qty: 3, chargeableKg: null, chargeKg: 20_000 }],
     [
       'LCL: W/M, gross kg',

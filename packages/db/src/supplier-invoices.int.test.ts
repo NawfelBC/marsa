@@ -63,11 +63,14 @@ async function invoice(over: {
 
 beforeAll(async () => {
   t = await createTestTenant(db, { name: 'AP netting' });
-  supplierId = (await organizationsRepo.createOrganization(t.scope, { name: 'Gulf Line', kind: 'carrier' })).id;
-  const customerId = (await organizationsRepo.createOrganization(t.scope, { name: 'Oasis', kind: 'customer' }))
+  supplierId = (await organizationsRepo.createOrganization(t.scope, { name: 'Gulf Line', kind: 'carrier' }))
     .id;
-  shipmentId = (await shipmentsRepo.createShipment(t.scope, { mode: 'sea_fcl', direction: 'import', customerId }))
-    .id;
+  const customerId = (
+    await organizationsRepo.createOrganization(t.scope, { name: 'Oasis', kind: 'customer' })
+  ).id;
+  shipmentId = (
+    await shipmentsRepo.createShipment(t.scope, { mode: 'sea_fcl', direction: 'import', customerId })
+  ).id;
   // Two options, none chosen; B is the recommended one and costs AED 10,000 of freight.
   await unwrap(db)
     .insert(quotes)
@@ -80,12 +83,16 @@ beforeAll(async () => {
         {
           label: 'Option A',
           recommended: false,
-          costLines: [{ chargeCode: 'FREIGHT', description: 'Freight', amountMinor: 1_200_000, currency: 'AED' }],
+          costLines: [
+            { chargeCode: 'FREIGHT', description: 'Freight', amountMinor: 1_200_000, currency: 'AED' },
+          ],
         },
         {
           label: 'Option B',
           recommended: true,
-          costLines: [{ chargeCode: 'FREIGHT', description: 'Freight', amountMinor: 1_000_000, currency: 'AED' }],
+          costLines: [
+            { chargeCode: 'FREIGHT', description: 'Freight', amountMinor: 1_000_000, currency: 'AED' },
+          ],
         },
       ],
     });
