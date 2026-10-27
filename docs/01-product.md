@@ -86,4 +86,4 @@ A **finished, polished product that Nawfel can demo to forwarder owners in their
 
 ## 9. Sales motion (context only)
 
-Sold in person through walk-in visits: a free 20-minute assessment with a live demo, then a paid diagnostic (AED 15–20k, credited), a fixed-price build (AED 75k / 120k / 180k), and a monthly Run & Improve retainer (AED 11k / 18k / 25k). The demo is therefore the single most important deliverable: it must be fast, reliable (including offline), and impressive on both a laptop and a phone.
+Sold in person through walk-in visits: a free 20-minute assessment with a live demo, then a 30-day pilot (AED 7,500, one crew member on real emails against one agreed target, credited in full toward setup), then a package: Core AED 15,000 setup + 6,000/month, Growth AED 25,000 + 12,000/month, Full AED 40,000 + 20,000/month (excl. 5% VAT; 12-month contract; limits and terms in `docs/DECISIONS.md` B101). The demo is therefore the single most important deliverable: it must be fast, reliable (including offline), and impressive on both a laptop and a phone.
