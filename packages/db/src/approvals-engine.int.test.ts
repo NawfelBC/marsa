@@ -533,6 +533,25 @@ describe('rejectApproval and cancelApproval', () => {
     expect(await decide(id, manager)).toMatchObject({ ok: false, code: 'decided' });
   });
 
+  it('a user who cannot approve it cannot reject it either (B124)', async () => {
+    const { id } = await quoteApproval(30_000_000);
+    const base = { id, rules: DEFAULT_RULES, now, timeZone: TZ, reason: 'wrong_price' as const, note: null };
+    expect(await repo.rejectApproval(t.scope, { ...base, user: staff })).toMatchObject({
+      ok: false,
+      code: 'not_allowed',
+    });
+    expect((await repo.getApproval(t.scope, id))!.status).toBe('pending');
+    // Inside a personal limit a staff member may say no as well as yes.
+    const { id: small } = await quoteApproval(1000);
+    expect(
+      await repo.rejectApproval(t.scope, {
+        ...base,
+        id: small,
+        user: { ...staff, approvalLimitMinor: 5000 },
+      }),
+    ).toMatchObject({ ok: true, status: 'rejected' });
+  });
+
   it('withdraws a pending approval with a note, once', async () => {
     const { id } = await quoteApproval(1000);
     expect(await repo.cancelApproval(t.scope, id, 'The customer answered meanwhile', now)).toBe(true);

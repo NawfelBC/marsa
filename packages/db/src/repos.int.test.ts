@@ -506,6 +506,22 @@ describe('login attempts', () => {
     expect(await authRepo.countFailedLogins(system, email, new Date(Date.now() + 1000))).toBe(0);
   });
 
+  it('counts failures from one IP only when asked (B123: the lock is per email and IP)', async () => {
+    const system = asSystem(db);
+    const email = `lock-ip-${Date.now()}@test.marsa`;
+    const since = new Date(Date.now() - 15 * 60_000);
+    for (const ip of ['10.0.0.1', '10.0.0.1', '10.0.0.2', null])
+      await authRepo.recordLoginAttempt(system, { email, ip, succeeded: false });
+    expect(await authRepo.countFailedLogins(system, email, since)).toBe(4);
+    expect(await authRepo.countFailedLogins(system, email, since, { ip: '10.0.0.1' })).toBe(2);
+    expect(await authRepo.countFailedLogins(system, email, since, { ip: '10.0.0.3' })).toBe(0);
+    expect(await authRepo.countFailedLogins(system, email, since, { ip: null })).toBe(1);
+    expect(await authRepo.oldestFailedLoginSince(system, email, since, { ip: '10.0.0.3' })).toBeNull();
+    expect(await authRepo.oldestFailedLoginSince(system, email, since, { ip: '10.0.0.2' })).toBeInstanceOf(
+      Date,
+    );
+  });
+
   it('serialises attempts for one email, so parallel attempts each see the ones before them', async () => {
     const system = asSystem(db);
     const email = `parallel-${Date.now()}@test.marsa`;

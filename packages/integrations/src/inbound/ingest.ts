@@ -14,6 +14,12 @@ import type { InboundAttachment, InboundEmail, MailboxReader } from './types';
 /** The text kept in the database; the AI reads only the first 8,000 characters anyway (edge case 8). */
 const MAX_BODY_CHARS = 1_000_000;
 
+/**
+ * Files stored from one email (B122). Each becomes a document to read, so a message with thousands of
+ * tiny files would flood storage and the AI; past this a person opens the raw message, which is kept.
+ */
+export const MAX_ATTACHMENTS_PER_MESSAGE = 25;
+
 const sha256 = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex');
 
 export interface IngestDeps {
@@ -71,6 +77,14 @@ export async function ingestEmail(
       continue;
     }
     attachments.push(a);
+  }
+
+  const extra = attachments.length - MAX_ATTACHMENTS_PER_MESSAGE;
+  if (extra > 0) {
+    attachments.length = MAX_ATTACHMENTS_PER_MESSAGE;
+    notes.push(
+      `${extra} more attachment${extra === 1 ? ' was' : 's were'} not read: Marsa reads up to ${MAX_ATTACHMENTS_PER_MESSAGE} per email. A person needs to open the original email.`,
+    );
   }
 
   const stored: inboxRepo.StoredAttachment[] = [];

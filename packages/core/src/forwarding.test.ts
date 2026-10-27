@@ -118,27 +118,90 @@ describe('Authentication-Results (B102)', () => {
       'fail',
     ],
     [
-      'only SPF fails (DKIM passes): a relay, accepted',
+      'only SPF fails (aligned DKIM passes): a relay, accepted',
       'mx; dkim=pass header.d=khaleejcargo.ae; spf=fail smtp.mailfrom=x@khaleejcargo.ae',
       'khaleejcargo.ae',
       'pass',
     ],
+    // B120: nothing passed, so it is refused (these were accepted when only explicit failures counted).
     [
-      'SPF fails and there is no DKIM at all: not both failed',
+      'SPF fails and there is no DKIM at all',
       'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae',
       'khaleejcargo.ae',
-      'pass',
+      'fail',
     ],
     [
-      'softfail and none are not explicit failures',
+      'spf=fail; dkim=none',
+      'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae; dkim=none',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'softfail and none are not a pass',
       'mx; dkim=none; spf=softfail smtp.mailfrom=x@khaleejcargo.ae; dmarc=none header.from=khaleejcargo.ae',
       'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'temperror is not a pass',
+      'mx; spf=temperror smtp.mailfrom=x@khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'a failure about another domain does not count, aligned DKIM passes',
+      'mx; dmarc=fail header.from=other.com; dkim=pass header.d=khaleejcargo.ae',
+      'khaleejcargo.ae',
       'pass',
     ],
     [
-      'a failure about another domain does not count',
-      'mx; dmarc=fail header.from=other.com; dkim=pass header.d=khaleejcargo.ae',
+      'DKIM passes for an unrelated domain (an attacker signing as themselves)',
+      'mx; dkim=pass header.d=attacker.example; spf=pass smtp.mailfrom=bounce@attacker.example; dmarc=none header.from=khaleejcargo.ae',
       'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'DKIM passes for a subdomain of the From domain (relaxed alignment)',
+      'mx; dkim=pass header.d=mail.khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'pass',
+    ],
+    [
+      'SPF passes for an aligned envelope sender, no DKIM (Microsoft 365 without DKIM set up)',
+      'mx; spf=pass smtp.mailfrom=imran@khaleej.co.ae; dkim=none; dmarc=none header.from=khaleej.co.ae',
+      'khaleej.co.ae',
+      'pass',
+    ],
+    [
+      'two names under one public suffix are not aligned (co.ae is a suffix)',
+      'mx; dkim=pass header.d=other.co.ae; spf=pass smtp.mailfrom=x@other.co.ae',
+      'khaleej.co.ae',
+      'fail',
+    ],
+    [
+      'sibling subdomains are not aligned (strict without the public suffix list)',
+      'mx; dkim=pass header.d=bounce.khaleej.ae',
+      'sales.khaleej.ae',
+      'fail',
+    ],
+    ['a signature for a bare suffix never aligns', 'mx; dkim=pass header.d=ae', 'khaleej.ae', 'fail'],
+    [
+      'SPF checked only the HELO name',
+      'mx; spf=pass smtp.helo=mail.khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    ['a DMARC pass that names no domain', 'mx; dmarc=pass', 'khaleejcargo.ae', 'fail'],
+    [
+      'DMARC fails even though DKIM passes aligned',
+      'mx; dkim=pass header.d=khaleejcargo.ae; dmarc=fail header.from=khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'a real Outlook.com forward',
+      'mx; spf=pass (domain of imran@outlook.com designates 40.92.0.1 as permitted sender) smtp.mailfrom=imran@outlook.com; dkim=pass header.d=outlook.com header.s=selector1; dmarc=pass (p=NONE) header.from=outlook.com',
+      'outlook.com',
       'pass',
     ],
   ] as const)('%s', (_label, header, domain, verdict) => {
@@ -365,17 +428,21 @@ describe('unwrapping inline forwards (B102)', () => {
     expect(
       parseAuthenticationResults('mx; spf=fail smtp.helo=mail.x.test; dkim=fail header.i=@x.test'),
     ).toEqual([
-      { method: 'spf', result: 'fail', domain: 'mail.x.test' },
+      { method: 'spf', result: 'fail', domain: 'mail.x.test', fromHelo: true },
       { method: 'dkim', result: 'fail', domain: 'x.test' },
     ]);
     expect(authVerdict('mx; dmarc=fail', 'x.test').kind).toBe('fail');
-    expect(authVerdict('mx; dmarc=fail', null)).toEqual({
+    expect(authVerdict('mx; dmarc=fail', 'x.test')).toEqual({
       kind: 'fail',
-      reason: 'DMARC failed for the sender',
+      reason: 'DMARC failed for x.test',
     });
-    expect(authVerdict('mx; spf=fail; dkim=fail', null)).toEqual({
+    expect(authVerdict('mx; dmarc=pass header.from=x.test', null)).toEqual({
       kind: 'fail',
-      reason: 'SPF and DKIM both failed for the sender',
+      reason: 'The sender has no domain to authenticate',
+    });
+    expect(authVerdict('mx; spf=fail; dkim=fail', 'x.test')).toEqual({
+      kind: 'fail',
+      reason: 'No SPF, DKIM or DMARC pass for x.test',
     });
     expect(parseAuthenticationResults('mx; garbage; auth=pass')).toEqual([
       { method: 'auth', result: 'pass', domain: null },
@@ -429,7 +496,7 @@ describe('the real Spacemail header (delivery to demo@usemarsa.com, 2026-10-27)'
   it('is trusted under the pinned id and passes for gmail.com', () => {
     const trusted = trustedAuthHeaders([real], SPACEMAIL_AUTHSERV_ID);
     expect(trusted).toEqual([real]);
-    expect(authVerdict(trusted, 'gmail.com')).toEqual({ kind: 'pass' });
+    expect(authVerdict(trusted, 'gmail.com')).toEqual({ kind: 'pass', by: 'dmarc' });
     expect(parseAuthenticationResults(real).map((r) => [r.method, r.result, r.domain])).toEqual([
       ['dkim', 'pass', 'gmail.com'],
       ['spf', 'pass', 'gmail.com'],

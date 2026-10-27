@@ -26,6 +26,9 @@ export interface WorkbenchProps {
   primaryLabel: string;
   decidable: boolean;
   blockedReason: string | null;
+  /** Rejecting needs the same authority as approving (B124); an incomplete draft can still be rejected. */
+  rejectable: boolean;
+  rejectBlockedReason: string | null;
   crewMode: 'off' | 'draft_only' | 'normal' | null;
   message: MessageDraft | null;
   fromAddress: string | null;
@@ -217,6 +220,8 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           size="lg"
           aria-keyshortcuts="r"
           onClick={() => setRejecting(true)}
+          disabled={!props.rejectable}
+          disabledReason={props.rejectBlockedReason ?? undefined}
         >
           Reject
         </Button>
@@ -256,6 +261,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       <Chip tone="info" dot>
         Ready to send from your mailbox
       </Chip>
+      {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="sending" /> : null}
       <Button
         type="button"
         variant="secondary"
@@ -603,7 +609,12 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {draft}
         {pending ? (
           <div className="m-cluster" style={{ gap: 8 }}>
-            <Button variant="ghost" onClick={() => setRejecting(true)}>
+            <Button
+              variant="ghost"
+              onClick={() => setRejecting(true)}
+              disabled={!props.rejectable}
+              disabledReason={props.rejectBlockedReason ?? undefined}
+            >
               Reject
             </Button>
             {props.mobileExtraActions}

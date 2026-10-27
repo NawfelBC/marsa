@@ -3,7 +3,7 @@ import { emailDomain } from './inbound';
 // Email forwarding intake for pilots (B102): a client's staff forward emails to their alias on Marsa's
 // shared mailbox (khaleej@usemarsa.com). Everything here is pure: which tenant a message is for, whether
 // the person forwarding it is one of that client's people, whether their domain's authentication
-// explicitly failed, and the original email recovered from inside the forward.
+// positively passed, and the original email recovered from inside the forward.
 
 // ---------- routing ----------
 
@@ -77,6 +77,8 @@ export interface AuthResult {
   result: string;
   /** The domain the result is about: header.from (DMARC), header.d (DKIM), smtp.mailfrom (SPF). */
   domain: string | null;
+  /** SPF checked only the HELO name (no smtp.mailfrom): it says nothing about the From domain. */
+  fromHelo?: true;
 }
 
 /** The results of one Authentication-Results header, comments removed. */
@@ -106,7 +108,13 @@ export function parseAuthenticationResults(value: string): AuthResult[] {
             ? (props['smtp.mailfrom'] ?? props['smtp.helo'])
             : undefined;
     const domain = raw ? (raw.includes('@') ? emailDomain(raw) : normalizeDomain(raw)) : null;
-    out.push({ method, result: m[2]!.toLowerCase(), domain });
+    const fromHelo = method === 'spf' && !props['smtp.mailfrom'] && Boolean(props['smtp.helo']);
+    out.push({
+      method,
+      result: m[2]!.toLowerCase(),
+      domain,
+      ...(fromHelo ? { fromHelo: true as const } : {}),
+    });
   }
   return out;
 }
@@ -149,31 +157,63 @@ export function trustedAuthHeaders(
   return out;
 }
 
-export type AuthVerdict = { kind: 'pass' } | { kind: 'missing' } | { kind: 'fail'; reason: string };
+export type AuthVerdict =
+  | { kind: 'pass'; by: 'dmarc' | 'dkim' | 'spf' }
+  | { kind: 'missing'; reason: string }
+  | { kind: 'fail'; reason: string };
 
 /**
- * Whether the forwarder's domain explicitly failed: DMARC failed, or both SPF and DKIM failed, across the
- * headers our receiving server added (`trustedAuthHeaders`). A missing header is accepted (and logged by the caller); "none", "softfail" or
- * "temperror" are not explicit failures.
+ * Alignment of an authenticated domain with the From domain (B120): the same name, or one inside the
+ * other ("mail.khaleej.ae" signs for "khaleej.ae", and the other way round). This is DMARC's relaxed
+ * alignment without the public suffix list (core stays dependency-free): only a domain's own DNS can
+ * pass DKIM or SPF for it, and nobody can sign as a public suffix ("co.ae"), so a parent is safe.
+ * Two siblings ("sales.khaleej.ae" and "bounce.khaleej.ae") are not aligned: strict, never loose.
+ */
+export function domainsAligned(a: string | null, b: string | null): boolean {
+  if (a === null || b === null) return false;
+  const x = normalizeDomain(a).replace(/\.$/, '');
+  const y = normalizeDomain(b).replace(/\.$/, '');
+  if (!x.includes('.') || !y.includes('.')) return false;
+  return x === y || x.endsWith(`.${y}`) || y.endsWith(`.${x}`);
+}
+
+/**
+ * Whether the forwarder's domain positively authenticated, across the headers our receiving server
+ * added (`trustedAuthHeaders`). The allowlist checks the outer From and the alias is guessable, so a
+ * merely "not failed" message could be anyone (B120). It passes only on:
+ * - DMARC `pass` for the From domain; or, when DMARC did not fail,
+ * - DKIM `pass` with `header.d` aligned (same organisational domain) to the From domain; or
+ * - SPF `pass` with `smtp.mailfrom` aligned to the From domain.
+ * DMARC `fail` always rejects. No trusted header at all is `missing`, which is also refused.
  */
 export function authVerdict(
   trusted: string | readonly string[] | null | undefined,
   forwarderDomain: string | null,
 ): AuthVerdict {
   const headers = (typeof trusted === 'string' ? [trusted] : (trusted ?? [])).filter((h) => h.trim());
-  if (headers.length === 0) return { kind: 'missing' };
+  if (headers.length === 0)
+    return { kind: 'missing', reason: 'Our mail server added no authentication results to it' };
+  const who = forwarderDomain ?? 'the sender';
+  if (!forwarderDomain) return { kind: 'fail', reason: 'The sender has no domain to authenticate' };
   const results = headers.flatMap(parseAuthenticationResults);
-  const forDomain = (method: string) =>
-    results.filter((r) => r.method === method && (r.domain === null || r.domain === forwarderDomain));
-  if (forDomain('dmarc').some((r) => r.result === 'fail'))
-    return { kind: 'fail', reason: `DMARC failed for ${forwarderDomain ?? 'the sender'}` };
-  const spf = forDomain('spf');
-  const dkim = forDomain('dkim');
-  const spfFailed = spf.length > 0 && spf.every((r) => r.result === 'fail');
-  const dkimFailed = dkim.length > 0 && dkim.every((r) => r.result === 'fail');
-  if (spfFailed && dkimFailed)
-    return { kind: 'fail', reason: `SPF and DKIM both failed for ${forwarderDomain ?? 'the sender'}` };
-  return { kind: 'pass' };
+  const dmarc = results.filter(
+    (r) => r.method === 'dmarc' && (r.domain === null || r.domain === forwarderDomain),
+  );
+  if (dmarc.some((r) => r.result === 'fail')) return { kind: 'fail', reason: `DMARC failed for ${who}` };
+  // A DMARC pass must name the From domain: one without header.from could be about anything.
+  if (dmarc.some((r) => r.result === 'pass' && r.domain === forwarderDomain))
+    return { kind: 'pass', by: 'dmarc' };
+  const alignedPass = (method: 'dkim' | 'spf') =>
+    results.some(
+      (r) =>
+        r.method === method &&
+        r.result === 'pass' &&
+        !r.fromHelo &&
+        domainsAligned(r.domain, forwarderDomain),
+    );
+  if (alignedPass('dkim')) return { kind: 'pass', by: 'dkim' };
+  if (alignedPass('spf')) return { kind: 'pass', by: 'spf' };
+  return { kind: 'fail', reason: `No SPF, DKIM or DMARC pass for ${who}` };
 }
 
 // ---------- unwrapping an inline forward ----------

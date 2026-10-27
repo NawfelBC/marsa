@@ -172,6 +172,21 @@ describe('forwarding.sync (B102)', () => {
       (a: string) =>
         forward({ to: a, auth: 'mx.spacemail.com; dmarc=fail (p=REJECT) header.from=khaleej.test' }),
     ],
+    // B120: a spoofed allowlisted forwarder whose domain has no DMARC passes nothing; it is refused.
+    [
+      'auth_failed',
+      (a: string) =>
+        forward({ to: a, auth: 'mx.spacemail.com; spf=fail smtp.mailfrom=x@khaleej.test; dkim=none' }),
+    ],
+    [
+      'auth_failed',
+      (a: string) =>
+        forward({
+          to: a,
+          auth: 'mx.spacemail.com; dkim=pass header.d=evil.test; spf=softfail smtp.mailfrom=x@khaleej.test; dmarc=none header.from=khaleej.test',
+        }),
+    ],
+    ['auth_missing', (a: string) => forward({ to: a, auth: null })],
   ] as const)('%s → Rejected, nothing stored in any tenant, operator alerted once', async (reason, build) => {
     const a = await tenantWithAlias('khaleej.test');
     const box = new MemoryForwardingMailbox();
@@ -199,10 +214,16 @@ describe('forwarding.sync (B102)', () => {
     expect((await rejectionsOf(account))[0]?.reason).toBe('several_tenants');
   });
 
-  it('a missing Authentication-Results header is accepted; the allowed extra address may forward', async () => {
+  it('the allowed extra address may forward (aligned gmail.com DKIM)', async () => {
     const a = await tenantWithAlias('khaleej.test');
     const box = new MemoryForwardingMailbox();
-    box.deliver(forward({ to: a.alias, auth: null, from: 'Owner <owner@gmail.com>' }));
+    box.deliver(
+      forward({
+        to: a.alias,
+        auth: 'mx.spacemail.com; dkim=pass header.d=gmail.com; spf=pass smtp.mailfrom=owner@gmail.com',
+        from: 'Owner <owner@gmail.com>',
+      }),
+    );
     await deps(box).run();
     expect((await messagesOf(a.tenantId))[0]?.forwardedByAddress).toBe('owner@gmail.com');
   });
@@ -350,7 +371,8 @@ describe('forwarding.sync (B102)', () => {
     const box = new MemoryForwardingMailbox();
     box.deliver(forward({ to: a.alias, auth: 'evil.example; dmarc=fail header.from=khaleej.test' }));
     await deps(box).run();
-    // Not ours: treated as missing (accepted and logged), like a message without the header.
-    expect(await messagesOf(a.tenantId)).toHaveLength(1);
+    // Not ours: treated as missing, which is refused (B120), like a message without the header.
+    expect(await messagesOf(a.tenantId)).toHaveLength(0);
+    expect(box.folders.Rejected).toHaveLength(1);
   });
 });

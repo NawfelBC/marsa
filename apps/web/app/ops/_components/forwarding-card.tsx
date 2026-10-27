@@ -13,6 +13,7 @@ const REASONS: Record<string, string> = {
   several_tenants: 'Several clients',
   sender_not_allowed: 'Sender not allowed',
   auth_failed: 'Failed authentication',
+  auth_missing: 'No authentication results',
   rate_limited: 'Daily limit',
   too_large: 'Too large',
   unreadable: 'Unreadable',
