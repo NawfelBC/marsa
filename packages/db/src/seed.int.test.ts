@@ -230,4 +230,17 @@ describe('seed:verify (09 §1.6)', () => {
     expect(dateDependent.map((d) => d.item)).toContain('tasks since workday start');
     await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
   });
+
+  // A reset just after midnight (the default working-day anchor at 00:34) cannot place this morning's
+  // work or a quote sent "2 h ago" before midnight: the feed order and "Sent 34 min ago" follow "now".
+  it('reset just after midnight: the feed and relative times are listed as time-dependent', async () => {
+    const anchor = { ...CANONICAL_ANCHOR, time: '00:34' };
+    await seedDemo(handle.db, { anchor, password: 'demo-password-123' });
+    const { differences, dateDependent } = await verifyDemoSeed(handle);
+    expect(differences).toEqual([]);
+    expect(dateDependent.map((d) => d.item)).toEqual(
+      expect.arrayContaining(['live crew activity', 'quotes: Zenith card']),
+    );
+    await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+  });
 });
