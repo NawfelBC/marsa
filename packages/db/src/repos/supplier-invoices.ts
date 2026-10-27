@@ -1,4 +1,4 @@
-import type { EarlierInvoice, ExpectedCostLine, InvoiceCheck } from '@marsa/core/invoices';
+import type { BilledCostLine, EarlierInvoice, ExpectedCostLine, InvoiceCheck } from '@marsa/core/invoices';
 import type { SupplierInvoiceStatus } from '@marsa/core/enums';
 import { alias } from 'drizzle-orm/pg-core';
 import { and, arrayContains, asc, desc, eq, gte, inArray, like, ne, or, sql } from 'drizzle-orm';
@@ -124,10 +124,19 @@ export async function knownSuppliers(scope: TenantDb, emailDomain: string | null
   return rows;
 }
 
-/** The supplier's earlier invoices within the duplicate window (02 §3.4), this one excluded. */
+/**
+ * The supplier's earlier invoices within the duplicate window (02 §3.4), plus its earlier invoices for the
+ * same shipment whatever their date (B109), this one excluded.
+ */
 export async function earlierInvoices(
   scope: TenantDb,
-  input: { supplierId: string | null; excludeId: string | null; since: string; fileSha256: string | null },
+  input: {
+    supplierId: string | null;
+    excludeId: string | null;
+    since: string;
+    fileSha256: string | null;
+    shipmentId?: string | null;
+  },
 ): Promise<EarlierInvoice[]> {
   const rows = await unwrap(scope)
     .select({
@@ -137,6 +146,7 @@ export async function earlierInvoices(
       totalMinor: supplierInvoices.totalMinor,
       currency: supplierInvoices.currency,
       fileSha256: files.sha256,
+      shipmentId: supplierInvoices.shipmentId,
     })
     .from(supplierInvoices)
     .leftJoin(
@@ -157,6 +167,12 @@ export async function earlierInvoices(
               )
             : undefined,
           input.fileSha256 ? eq(files.sha256, input.fileSha256) : undefined,
+          input.supplierId && input.shipmentId
+            ? and(
+                eq(supplierInvoices.supplierId, input.supplierId),
+                eq(supplierInvoices.shipmentId, input.shipmentId),
+              )
+            : undefined,
         ),
       ),
     )
@@ -166,8 +182,47 @@ export async function earlierInvoices(
 }
 
 /**
- * The cost the shipment expected (02 §3.4): the cost lines of its quote's chosen option (the first
- * when none was chosen). Null when the shipment has no quote with cost lines.
+ * The lines the shipment's other supplier invoices bill (B109), by any supplier: those passed, waiting for
+ * posting or posted. Flagged, rejected and duplicate invoices are not paid, so they bill nothing yet;
+ * credit notes and proformas are left out.
+ */
+export async function billedOnShipment(
+  scope: TenantDb,
+  input: { shipmentId: string; excludeId: string },
+): Promise<BilledCostLine[]> {
+  const rows = await unwrap(scope)
+    .select({
+      invoiceNumber: supplierInvoices.invoiceNumber,
+      currency: supplierInvoices.currency,
+      lines: supplierInvoices.lines,
+    })
+    .from(supplierInvoices)
+    .where(
+      tenantWhere(
+        scope,
+        supplierInvoices.tenantId,
+        eq(supplierInvoices.shipmentId, input.shipmentId),
+        ne(supplierInvoices.id, input.excludeId),
+        eq(supplierInvoices.documentKind, 'invoice'),
+        inArray(supplierInvoices.status, ['ready_to_post', 'pending_approval', 'posted']),
+      ),
+    )
+    .orderBy(asc(supplierInvoices.createdAt))
+    .limit(200);
+  return rows.flatMap((r) =>
+    r.lines.map((l) => ({
+      chargeCode: l.chargeCode ?? null,
+      description: l.description,
+      amountMinor: l.amountMinor,
+      currency: r.currency,
+      invoiceNumber: r.invoiceNumber,
+    })),
+  );
+}
+
+/**
+ * The cost the shipment expected (02 §3.4): the cost lines of its quote's chosen option (the recommended
+ * one when none was chosen, else the first). Null when the shipment has no quote with cost lines.
  */
 export async function expectedCost(
   scope: TenantDb,
@@ -198,7 +253,8 @@ export async function expectedCost(
     .orderBy(desc(quotes.createdAt))
     .limit(1);
   if (!q) return null;
-  const option = q.options[q.selected ?? 0];
+  const recommended = q.options.findIndex((o) => o.recommended === true);
+  const option = q.options[q.selected ?? (recommended >= 0 ? recommended : 0)];
   const raw = Array.isArray(option?.costLines) ? (option.costLines as Array<Record<string, unknown>>) : [];
   const lines = raw
     .filter((l) => typeof l.amountMinor === 'number')

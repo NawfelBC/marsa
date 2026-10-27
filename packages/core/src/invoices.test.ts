@@ -612,3 +612,86 @@ describe('review fixes (M7)', () => {
     });
   });
 });
+
+describe('cost already billed on the shipment (B109)', () => {
+  const quote = [
+    { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000, currency: 'AED' },
+    { chargeCode: 'THC', description: 'THC', amountMinor: 95_000, currency: 'AED' },
+  ];
+  const freight = (n: string, aed: number) =>
+    invoice({ invoiceNumber: n, lines: [line('Ocean freight', 1, aed, 0, 'FREIGHT')] });
+  const verdicts = (v: ReturnType<typeof checkExpectedCost>) =>
+    (v!.details.lines as Array<{ verdict: string }>).map((l) => l.verdict);
+
+  it.each<[string, Array<{ chargeCode: string | null; description: string; amountMinor: number }>, string, string]>([
+    ['nothing billed yet: as quoted', [], 'pass', 'as_quoted'],
+    // The same freight re-billed under an unrelated number: not "As quoted" twice.
+    [
+      'the freight already billed in full',
+      [{ chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000 }],
+      'fail',
+      'already_billed',
+    ],
+    // Billed a little under the quote first: what is left is within tolerance, so it is still billed.
+    [
+      'billed just under the quote',
+      [{ chargeCode: 'FREIGHT', description: 'Sea freight', amountMinor: 995_000 }],
+      'fail',
+      'already_billed',
+    ],
+    // Half billed before: the other half is as quoted, a full amount again is above it.
+    [
+      'half billed before',
+      [{ chargeCode: null, description: 'ocean  FREIGHT', amountMinor: 500_000 }],
+      'fail',
+      'above_quote',
+    ],
+    ['another charge billed: no effect', [{ chargeCode: 'THC', description: 'THC', amountMinor: 95_000 }], 'pass', 'as_quoted'],
+  ])('%s', (_name, billed, result, verdict) => {
+    const v = checkExpectedCost(
+      freight('SI/26/0098', 10_000),
+      quote,
+      t,
+      billed.map((b) => ({ ...b, currency: 'AED', invoiceNumber: 'INV-5521' })),
+    );
+    expect(v?.result).toBe(result);
+    expect(verdicts(v)).toEqual([verdict]);
+  });
+
+  it('names the earlier invoice and puts the line at stake', () => {
+    const v = checkExpectedCost(freight('SI/26/0098', 10_000), quote, t, [
+      { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000, currency: 'AED', invoiceNumber: 'INV-5521' },
+    ])!;
+    expect(v).toMatchObject({
+      message: 'Ocean freight was already billed on INV-5521',
+      details: { amountAtStakeMinor: 1_000_000 },
+    });
+  });
+
+  it('the remaining half of a split bill is as quoted', () => {
+    const v = checkExpectedCost(freight('SI-2', 5_000), quote, t, [
+      { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 500_000, currency: 'AED', invoiceNumber: 'SI-1' },
+    ]);
+    expect(v?.result).toBe('pass');
+  });
+
+  it('same supplier, same total, same shipment: a warning whatever the number', () => {
+    const earlier = {
+      id: 'e',
+      invoiceNumber: 'INV-5521',
+      invoiceDate: '2026-09-01',
+      totalMinor: 1_000_000,
+      currency: 'AED',
+      fileSha256: null,
+      shipmentId: 'sh-1',
+    };
+    const inv = { ...freight('SI/26/0098', 10_000), shipmentId: 'sh-1' };
+    expect(checkDuplicate(inv, [earlier], t)).toMatchObject({
+      result: 'warn',
+      message: 'Same total as INV-5521 on this shipment: check it is not billed twice',
+      details: { duplicateOf: 'INV-5521', duplicateOfId: 'e' },
+    });
+    expect(checkDuplicate({ ...inv, shipmentId: 'sh-2' }, [earlier], t).result).toBe('pass');
+    expect(checkDuplicate({ ...inv, totalMinor: 999_900 }, [earlier], t).result).toBe('pass');
+  });
+});

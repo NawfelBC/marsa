@@ -282,6 +282,7 @@ export async function processInvoiceFile(
     vatMinor: record.vatMinor,
     totalMinor: record.totalMinor,
     fileSha256: file.sha256,
+    shipmentId,
   };
   // A corrected copy of a flagged invoice replaces it instead of being flagged as its duplicate.
   if (supplier?.id && record.invoiceNumberNormalized) {
@@ -310,8 +311,20 @@ export async function processInvoiceFile(
     excludeId: invoiceId,
     since,
     fileSha256: file.sha256,
+    shipmentId,
   });
-  const checks = checkInvoice({ invoice, earlier, expected: expected?.lines ?? null, rules: deps.rules });
+  // A quoted cost is paid once: what the shipment's other invoices bill comes off the quote (B109).
+  const billed =
+    shipmentId && expected
+      ? await supplierInvoicesRepo.billedOnShipment(scope, { shipmentId, excludeId: invoiceId })
+      : [];
+  const checks = checkInvoice({
+    invoice,
+    earlier,
+    expected: expected?.lines ?? null,
+    billed,
+    rules: deps.rules,
+  });
   // A value read too unclearly to use (06 §8.3) means a person looks at it before anything is posted.
   const status =
     confidence < thresholds.review && documentKind !== 'proforma'

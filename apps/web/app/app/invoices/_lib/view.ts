@@ -55,6 +55,8 @@ export function issueOf(
         category,
       };
     case 'above_quote': {
+      // A cost billed again on the shipment (B109) is not an amount above the quote: the check says what.
+      if (d.alreadyBilled === true) return { text: check.message, tone: 'warn', category };
       const over = num(d.amountAtStakeMinor);
       return {
         text: over !== null ? `${formatMoney(over, base)} above the quoted cost` : check.message,
@@ -162,6 +164,7 @@ export function lineRows(
     else if (v?.verdict === 'above_quote')
       verdict = { text: `${formatMoney(v.differenceMinor ?? 0, base)} above quote`, tone: 'warn' };
     else if (v?.verdict === 'below_quote') verdict = { text: 'Below quote', tone: 'muted' };
+    else if (v?.verdict === 'already_billed') verdict = { text: 'Already billed', tone: 'warn' };
     else if (v?.verdict === 'not_in_quote')
       verdict = unbilled.has(index)
         ? { text: 'Not in quote · bill to customer?', tone: 'info' }

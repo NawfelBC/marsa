@@ -1630,6 +1630,21 @@ const CASES: Record<string, Record<string, Case>> = {
     expectedCost: async () => {
       expect(await repos.supplierInvoicesRepo.expectedCost(b.scope, aShipmentId)).toBeNull();
     },
+    billedOnShipment: async () => {
+      const { id } = await repos.supplierInvoicesRepo.createFromFile(a.scope, {
+        ...invoiceRecord(),
+        shipmentId: aShipmentId,
+        lines: [
+          { description: 'Haulage', qty: 1, unitPriceMinor: 100, amountMinor: 100, vatRate: 5, vatMinor: 5 },
+        ],
+      });
+      await repos.supplierInvoicesRepo.setStatus(a.scope, [id], 'ready_to_post', new Date());
+      const probe = { shipmentId: aShipmentId, excludeId: '00000000-0000-4000-8000-000000000000' };
+      expect(await repos.supplierInvoicesRepo.billedOnShipment(b.scope, probe)).toEqual([]);
+      expect(
+        (await repos.supplierInvoicesRepo.billedOnShipment(a.scope, probe)).map((l) => l.description),
+      ).toContain('Haulage');
+    },
     cachedChargeCodes: async () => {
       await repos.supplierInvoicesRepo.saveChargeCodes(a.scope, {
         organizationId: aOrgId,
