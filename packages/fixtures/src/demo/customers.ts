@@ -5,7 +5,7 @@ import { ACTIVE_STAGES, STAGE_LABELS } from '@marsa/core/shipments';
 import type { ShipmentStage } from '@marsa/core/enums';
 import { ALL_DEMO_ORGANIZATIONS, BACKGROUND_CUSTOMER_KEYS } from './organizations';
 import type { Rng } from './rng';
-import { minutesOf, when } from './time';
+import { minutesOf, wallClock, when } from './time';
 import type {
   SeedApproval,
   SeedChat,
@@ -405,7 +405,41 @@ export function customerInvoices(rng: Rng): SeedCustomerInvoice[] {
       { description: 'Port gate pass', chargeCode: 'PORT_FEES', amountMinor: 19_000 },
     ],
   });
-  return generated;
+  return withReminders(generated);
+}
+
+/** The Credit Controller's default cadence (rules `collections.cadenceDaysOverdue`). */
+const REMINDER_STEPS = [3, 10, 20];
+/** The first working day on or after a day offset (day 0 is a Tuesday). */
+const onWorkday = (day: number) => {
+  let d = day;
+  while ([0, 6].includes((((2 + d) % 7) + 7) % 7)) d++;
+  return d;
+};
+
+/**
+ * The reminders sent before today (02 §3.11), so the Credit Controller has a history to show: every
+ * overdue or disputed invoice got one per cadence step it has passed, and every fourth invoice due in
+ * the last six weeks was paid two days after its first reminder.
+ */
+function withReminders(invoices: SeedCustomerInvoice[]): SeedCustomerInvoice[] {
+  let latePayers = 0;
+  return invoices.map((inv) => {
+    const due = wallClock(inv.issued).day + inv.dueDays;
+    if (inv.status === 'overdue' || inv.status === 'disputed') {
+      const passed = REMINDER_STEPS.filter((step) => due + step < 0);
+      if (passed.length === 0) return inv;
+      const last = Math.min(onWorkday(due + passed[passed.length - 1]!), -1);
+      return { ...inv, reminders: { count: passed.length, last: when(last, '09:30') } };
+    }
+    if (inv.status !== 'paid' || due < -42 || due > -8 || latePayers++ % 4 !== 0) return inv;
+    const reminded = onWorkday(due + REMINDER_STEPS[0]!);
+    return {
+      ...inv,
+      reminders: { count: 1, last: when(reminded, '09:30') },
+      paid: when(Math.min(onWorkday(reminded + 2), -1), '14:00'),
+    };
+  });
 }
 
 // ---------------------------------------------------------------------------------------------------
