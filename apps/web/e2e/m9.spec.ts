@@ -1,3 +1,7 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import AxeBuilder from '@axe-core/playwright';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
@@ -32,7 +36,32 @@ async function company() {
       nameNormalized: 'lufthansa cargo',
       kind: 'carrier',
     });
-    return { owner: owner.email };
+    return { owner: owner.email, tenantId: t.id };
+  });
+}
+
+// The web server's local storage (STORAGE_LOCAL_PATH defaults to ./storage at the repo root).
+const STORAGE = fileURLToPath(new URL('../../../storage/', import.meta.url));
+
+/** A spreadsheet that came by email and the Documentation Officer read as a rate sheet. */
+async function emailedSheet(tenantId: string, filename: string, bytes: Buffer) {
+  const storageKey = `e2e/${randomUUID()}/${filename}`;
+  await mkdir(dirname(`${STORAGE}${storageKey}`), { recursive: true });
+  await writeFile(`${STORAGE}${storageKey}`, bytes);
+  await withDb(async (db) => {
+    const [file] = await rawDb(db)
+      .insert(schema.files)
+      .values({
+        tenantId,
+        storageKey,
+        filename,
+        mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        sizeBytes: bytes.length,
+        sha256: randomUUID(),
+        source: 'email_attachment',
+      })
+      .returning({ id: schema.files.id });
+    await rawDb(db).insert(schema.documents).values({ tenantId, fileId: file!.id, docType: 'rate_sheet' });
   });
 }
 
@@ -222,6 +251,73 @@ test.describe('Settings › Pricing (M9)', () => {
     await mappings.getByRole('button', { name: 'Forget the mapping Air rates, November' }).click();
     await confirmDialog(page, 'Forget');
     await expect(m.getByRole('region', { name: 'Saved column mappings' })).toHaveCount(0);
+  });
+
+  test('a sheet from an email, replaced by a new version, then stopped; a teammate only reads', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
+    const { owner, tenantId } = await company();
+    await emailedSheet(tenantId, 'air-feb.xlsx', await airSheet());
+    await signedIn(page, owner, '/app/settings/rate-sheets', password);
+    const m = main(page);
+    await expect(m).toContainText('Or use a sheet that came by email');
+    await m.getByRole('button', { name: 'Use this: air-feb.xlsx' }).click();
+    await expect(m.getByLabel('Column Origin is')).toHaveValue('origin');
+    await m.getByLabel('Name').fill('Air rates, Feb');
+    await m.getByLabel('Valid to').fill('2026-12-31');
+    await m.getByRole('button', { name: 'Import rates' }).click();
+    await expect(m.getByRole('status')).toContainText('4 rates imported on 4 lanes');
+    await m.getByRole('button', { name: 'Done' }).click();
+    const sheets = m.getByRole('table', { name: 'Rate sheets' });
+    await expect(sheets.getByRole('row', { name: /Air rates, Feb/ })).toContainText('Current');
+
+    // Replace: the form starts from the old sheet, which stops when the new one starts (same day: now).
+    await sheets.getByRole('link', { name: 'Replace Air rates, Feb' }).click();
+    const replace = m.getByRole('region', { name: 'Replace Air rates, Feb' });
+    await expect(replace).toBeVisible();
+    await replace.locator('input[type="file"]').setInputFiles({
+      name: 'air-mar.xlsx',
+      mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      buffer: await airSheet(),
+    });
+    await replace.getByRole('button', { name: 'Read the sheet' }).click();
+    await expect(replace.getByLabel('Name')).toHaveValue('Air rates, Feb');
+    await expect(replace).toContainText('Air rates, Feb stops when this sheet starts.');
+    await replace.getByLabel('Name').fill('Air rates, Mar');
+    await replace.getByLabel('Valid to').fill('2026-12-31');
+    await replace.getByRole('button', { name: 'Import rates' }).click();
+    // The replaced sheet has stopped, so the card is a plain import again, still showing the result.
+    await expect(m.getByRole('status')).toContainText('4 rates imported');
+    await m.getByRole('button', { name: 'Done' }).click();
+    await expect(page).toHaveURL(/\/app\/settings\/rate-sheets$/);
+    await expect(m.getByRole('region', { name: 'Import a rate sheet' })).toBeVisible();
+    await expect(sheets.getByRole('row', { name: /Air rates, Feb/ })).toContainText('Expired');
+    await expect(sheets.getByRole('link', { name: 'Replace Air rates, Feb' })).toHaveCount(0);
+    await expect(sheets.getByRole('row', { name: /Air rates, Mar/ })).toContainText('Current');
+
+    // Stop using: asks first, then the sheet is expired and has no actions left.
+    await sheets.getByRole('button', { name: 'Stop using Air rates, Mar' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Stop using Air rates, Mar?');
+    await confirmDialog(page, 'Stop using');
+    await expect(sheets.getByRole('row', { name: /Air rates, Mar/ })).toContainText('Expired');
+    await expect(sheets.getByRole('button', { name: 'Stop using Air rates, Mar' })).toHaveCount(0);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+    // A teammate outside sales management sees the sheets and who can change them, and no actions.
+    const teammate = await withDb((db) =>
+      createTestUser(db, tenantId, {
+        role: 'staff',
+        department: 'operations',
+        email: uniqueEmail('ops'),
+        password,
+      }),
+    );
+    await page.context().clearCookies();
+    await signedIn(page, teammate.email, '/app/settings/rate-sheets', password);
+    await expect(m).toContainText('Only the owner or a sales manager can import, replace or stop a rate sheet.');
+    await expect(m.getByRole('region', { name: 'Import a rate sheet' })).toHaveCount(0);
+    await expect(m.getByRole('link', { name: /^Replace / })).toHaveCount(0);
   });
 
   test('change the margins and add a customer rule and a local charge', async ({ page }, info) => {

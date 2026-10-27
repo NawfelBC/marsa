@@ -1,12 +1,12 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { localDateString, addDays } from '@marsa/core/time';
-import { organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui';
+import { filesRepo, organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
+import { Button, Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
-import { deleteTemplateAction } from './actions';
+import { deleteTemplateAction, expireRateSheetAction } from './actions';
 import { ImportWizard } from './forms';
 
 export const metadata: Metadata = { title: 'Rate sheets' };
@@ -15,17 +15,26 @@ const MODE: Record<string, string> = { air: 'Air', sea_fcl: 'Sea FCL', sea_lcl: 
 const DAY = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
 const day = (d: string) => DAY.format(new Date(`${d}T00:00:00Z`));
 
-export default async function RateSheetsPage() {
+export default async function RateSheetsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
   const { user, scope } = await requireAppUser('/app/settings/rate-sheets');
-  const [sheets, templates, carriers, tenant, now] = await Promise.all([
+  const sp = await searchParams;
+  const canEdit = canEditSettings(user, 'sales');
+  const [sheets, templates, carriers, tenant, now, emailed] = await Promise.all([
     pricingRepo.listRateSheets(scope),
     pricingRepo.listTemplates(scope),
     organizationsRepo.listOrganizations(scope, { kind: 'carrier' }),
     tenantsRepo.getTenant(scope),
     businessNow(scope),
+    canEdit ? filesRepo.emailedRateSheets(scope) : Promise.resolve([]),
   ]);
   const today = localDateString(now, tenant.timezone);
-  const canEdit = canEditSettings(user, 'sales');
+  // Only an active sheet can be replaced or stopped; an old link to another one opens a plain import.
+  const live = (s: (typeof sheets)[number]) => s.status === 'active' && !(s.validTo && s.validTo < today);
+  const replacing = canEdit ? sheets.find((s) => s.id === sp.replace && live(s)) : undefined;
   const status = (s: (typeof sheets)[number]) => {
     if (s.status === 'expired' || (s.validTo && s.validTo < today)) return <Chip tone="muted">Expired</Chip>;
     if (s.status === 'importing') return <Chip tone="info">Importing</Chip>;
@@ -59,6 +68,11 @@ export default async function RateSheetsPage() {
                   <th scope="col">Routes</th>
                   <th scope="col">Valid</th>
                   <th scope="col">Status</th>
+                  {canEdit ? (
+                    <th scope="col">
+                      <span className="m-sr">Actions</span>
+                    </th>
+                  ) : null}
                 </tr>
               </thead>
               <tbody>
@@ -90,11 +104,47 @@ export default async function RateSheetsPage() {
                         : 'No expiry'}
                     </td>
                     <td>{status(s)}</td>
+                    {canEdit ? (
+                      <td>
+                        {live(s) ? (
+                          <span className="m-cluster" style={{ gap: 6, justifyContent: 'flex-end' }}>
+                            <Button
+                              href={`/app/settings/rate-sheets?replace=${s.id}#import`}
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Replace ${s.name}`}
+                            >
+                              Replace
+                            </Button>
+                            <form action={expireRateSheetAction}>
+                              <input type="hidden" name="id" value={s.id} />
+                              {user.operator ? (
+                                <input type="hidden" name="operatorConfirmed" value="true" />
+                              ) : null}
+                              <ConfirmButton
+                                variant="ghost"
+                                size="sm"
+                                aria-label={`Stop using ${s.name}`}
+                                title={`Stop using ${s.name}?`}
+                                description="The Pricing Officer stops quoting from it today. Quotes already drafted or sent keep their prices."
+                              >
+                                Stop using
+                              </ConfirmButton>
+                            </form>
+                          </span>
+                        ) : null}
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+        )}
+        {canEdit ? null : (
+          <p className="m-meta" style={{ margin: 0 }}>
+            Only the owner or a sales manager can import, replace or stop a rate sheet.
+          </p>
         )}
       </Card>
       {templates.length > 0 ? (
@@ -149,16 +199,51 @@ export default async function RateSheetsPage() {
         </Card>
       ) : null}
       {canEdit ? (
-        <Card as="section" aria-label="Import a rate sheet">
+        <Card
+          as="section"
+          id="import"
+          aria-label={replacing ? `Replace ${replacing.name}` : 'Import a rate sheet'}
+        >
           <CardHeader
-            title="Import a rate sheet"
-            subtitle="Each column is matched to a field; check it, then import. Rows that fail are listed with their row number."
+            title={replacing ? `Replace ${replacing.name}` : 'Import a rate sheet'}
+            subtitle={
+              replacing
+                ? 'Import the new version. The current sheet keeps quoting until the new one starts.'
+                : 'Each column is matched to a field; check it, then import. Rows that fail are listed with their row number.'
+            }
+            action={
+              replacing ? (
+                <Button href="/app/settings/rate-sheets" variant="ghost" size="sm">
+                  Cancel
+                </Button>
+              ) : undefined
+            }
           />
+          {/* Keyed by the link, not the sheet: once imported, the replaced sheet is no longer active
+              and the result must stay on screen. */}
           <ImportWizard
+            key={sp.replace ?? 'new'}
             carriers={carriers.map((c) => ({ id: c.id, name: c.name }))}
             currency={tenant.currency}
             today={today}
             actingAs={user.operator ? user.name : null}
+            emailed={emailed.map((f) => ({
+              fileId: f.fileId,
+              filename: f.filename,
+              from: f.fromName ?? f.fromAddress ?? 'Email',
+              received: day(localDateString(f.createdAt, tenant.timezone)),
+            }))}
+            replacing={
+              replacing
+                ? {
+                    id: replacing.id,
+                    name: replacing.name,
+                    carrierId: replacing.carrierId,
+                    mode: replacing.mode,
+                    currency: replacing.currency,
+                  }
+                : null
+            }
           />
         </Card>
       ) : null}

@@ -11,7 +11,7 @@ import {
 } from '@marsa/core/freight';
 import { normalizeOrganizationName } from '@marsa/core/names';
 import { canEditSettings } from '@marsa/core/roles';
-import { filesRepo, organizationsRepo, pricingRepo, writeAudit } from '@marsa/db';
+import { filesRepo, organizationsRepo, pricingRepo, writeAudit, type TenantDb } from '@marsa/db';
 import { headerRowIndex, readTables } from '@marsa/integrations';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -19,9 +19,10 @@ import { tracedAction } from '@/lib/request-context';
 import { logger, storage } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 
-// Rate sheet import (02 §2.11.2): upload, the column mapping proposed (or a saved template applied),
+// Rate sheet import (02 §2.11.2): upload (or a sheet that came by email), the column mapping proposed (or a saved template applied),
 // a person confirms it, then every row is parsed into rates with a row-by-row error report and the sheet
-// goes live. An older active sheet of the same carrier and mode expires from the new sheet's start.
+// goes live. An older active sheet of the same carrier and mode expires from the new sheet's start, and so
+// does the sheet a person chose to replace. A sheet can also be stopped by hand.
 
 export interface UploadState {
   error: string | null;
@@ -47,7 +48,7 @@ const MAX_BYTES = 10 * 1024 * 1024;
 async function editor(formData: FormData) {
   const { user, scope } = await requireAppUser('/app/settings/rate-sheets');
   if (!canEditSettings(user, 'sales'))
-    return { user, scope, denied: 'Only the owner or a sales manager can import rate sheets.' };
+    return { user, scope, denied: 'Only the owner or a sales manager can change rate sheets.' };
   if (user.operator && formData.get('operatorConfirmed') !== 'true')
     return { user, scope, denied: `Confirm that you are importing as ${user.name}.` };
   return { user, scope, denied: null };
@@ -65,37 +66,22 @@ export const uploadRateSheetAction = tracedAction(
   async (_prev: UploadState, formData: FormData): Promise<UploadState> => {
     const e = await editor(formData);
     if (e.denied) return { error: e.denied };
-    const file = formData.get('file');
-    if (!(file instanceof File) || file.size === 0) return { error: 'Choose a rate sheet (.xlsx or .csv).' };
-    if (file.size > MAX_BYTES) return { error: `${file.name} is larger than 10 MB.` };
-    if (!/\.(xlsx|csv)$/i.test(file.name)) return { error: 'Upload an .xlsx or .csv file.' };
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const tables = await readTables(bytes, file.name);
+    const source = await uploadedOrEmailed(e.scope, formData);
+    if ('error' in source) return { error: source.error };
+    const { bytes, filename } = source;
+    const tables = await readTables(bytes, filename);
     if (!tables.ok) return { error: tables.error.message };
     const table = mainTable(tables.value);
     const h = headerRowIndex(table.rows);
     const headers = table.rows[h] ?? [];
-    const safeName =
-      file.name
-        .replace(/[^A-Za-z0-9._-]+/g, '-')
-        .replace(/^[-.]+/, '')
-        .slice(0, 80) || 'rates.xlsx';
-    const storageKey = `uploads/${e.scope.tenantId}/${randomUUID()}/${safeName}`;
-    await storage().put(storageKey, bytes, file.type || 'application/octet-stream');
-    const fileId = await filesRepo.createUpload(e.scope, {
-      storageKey,
-      filename: file.name.slice(0, 200),
-      mimeType: file.type || 'application/octet-stream',
-      sizeBytes: file.size,
-      sha256: createHash('sha256').update(bytes).digest('hex'),
-    });
+    const fileId = source.fileId ?? (await storeUpload(e.scope, source.file, bytes));
     // A carrier's known format: its saved mapping, else a first guess from the headers.
     const template = await pricingRepo.templateBySignature(e.scope, headerSignature(headers));
     const mapping = template ? (template.mapping as ColumnMapping) : proposeMapping(headers);
     return {
       error: null,
       fileId,
-      filename: file.name,
+      filename,
       sheetName: table.name,
       headers,
       preview: table.rows.slice(h + 1, h + 11),
@@ -104,6 +90,48 @@ export const uploadRateSheetAction = tracedAction(
     };
   },
 );
+
+type Source =
+  | { error: string }
+  | { bytes: Uint8Array; filename: string; fileId: string; file?: undefined }
+  | { bytes: Uint8Array; filename: string; fileId?: undefined; file: File };
+
+/** The chosen email attachment (only one read as a rate sheet), else the uploaded file. */
+async function uploadedOrEmailed(scope: TenantDb, formData: FormData): Promise<Source> {
+  const emailed = formData.get('emailFileId');
+  if (emailed) {
+    const id = z.uuid().safeParse(emailed);
+    const file = id.success ? await filesRepo.getFile(scope, id.data) : null;
+    if (!file || file.docType !== 'rate_sheet' || !/\.(xlsx|csv)$/i.test(file.filename))
+      return { error: 'That attachment is not a rate sheet we can read. Upload the file instead.' };
+    if (file.sizeBytes > MAX_BYTES) return { error: `${file.filename} is larger than 10 MB.` };
+    const stored = await storage().get(file.storageKey);
+    if (!stored) return { error: 'The attachment is gone. Upload the file instead.' };
+    return { bytes: stored.bytes, filename: file.filename, fileId: file.id };
+  }
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size === 0) return { error: 'Choose a rate sheet (.xlsx or .csv).' };
+  if (file.size > MAX_BYTES) return { error: `${file.name} is larger than 10 MB.` };
+  if (!/\.(xlsx|csv)$/i.test(file.name)) return { error: 'Upload an .xlsx or .csv file.' };
+  return { bytes: new Uint8Array(await file.arrayBuffer()), filename: file.name, file };
+}
+
+async function storeUpload(scope: TenantDb, file: File, bytes: Uint8Array): Promise<string> {
+  const safeName =
+    file.name
+      .replace(/[^A-Za-z0-9._-]+/g, '-')
+      .replace(/^[-.]+/, '')
+      .slice(0, 80) || 'rates.xlsx';
+  const storageKey = `uploads/${scope.tenantId}/${randomUUID()}/${safeName}`;
+  await storage().put(storageKey, bytes, file.type || 'application/octet-stream');
+  return filesRepo.createUpload(scope, {
+    storageKey,
+    filename: file.name.slice(0, 200),
+    mimeType: file.type || 'application/octet-stream',
+    sizeBytes: file.size,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+  });
+}
 
 const FIELD = z
   .string()
@@ -125,6 +153,7 @@ const Import = z.object({
   validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick the first day'),
   validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Pick the last day'),
   saveTemplate: z.boolean(),
+  replacesId: z.uuid().nullable(),
 });
 
 export const importRateSheetAction = tracedAction(
@@ -148,6 +177,7 @@ export const importRateSheetAction = tracedAction(
       validFrom: formData.get('validFrom'),
       validTo: formData.get('validTo'),
       saveTemplate: formData.get('saveTemplate') === 'on',
+      replacesId: formData.get('replacesId') || null,
     });
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Some values need a look.' };
     const d = parsed.data;
@@ -159,6 +189,10 @@ export const importRateSheetAction = tracedAction(
       return { error: 'Map at least one price column.' };
     const twice = columns.filter((c, i) => c && columns.indexOf(c) !== i);
     if (twice.length) return { error: `Two columns are mapped to the same field (${twice[0]}). Pick one.` };
+
+    const replaces = d.replacesId ? await pricingRepo.getRateSheet(e.scope, d.replacesId) : null;
+    if (d.replacesId && replaces?.status !== 'active')
+      return { error: 'The sheet you are replacing is no longer active. Import this one as a new sheet.' };
 
     const file = await filesRepo.getFile(e.scope, d.fileId);
     const stored = file ? await storage().get(file.storageKey) : null;
@@ -235,6 +269,7 @@ export const importRateSheetAction = tracedAction(
         errors: result.errors,
         routeCount: result.lanes,
         mappingTemplateId: templateId,
+        replacesId: replaces?.id ?? null,
       })
       .catch(async (error: unknown) => {
         // Never a sheet left "importing": it is marked failed and the person told.
@@ -246,10 +281,10 @@ export const importRateSheetAction = tracedAction(
     const { expired } = activated;
     await writeAudit(e.scope, {
       action: 'rate_sheet.imported',
-      summary: `Imported ${d.name}: ${result.rates.length} rates on ${result.lanes} lanes${result.errors.length ? `, ${result.errors.length} rows failed` : ''}${expired ? `; ${expired} older sheet ends the day before it starts` : ''}`,
+      summary: `Imported ${d.name}: ${result.rates.length} rates on ${result.lanes} lanes${result.errors.length ? `, ${result.errors.length} rows failed` : ''}${replaces ? `; replaces ${replaces.name}` : ''}${expired ? `; ${expired} older sheet ends the day before it starts` : ''}`,
       subjectType: 'rate_sheet',
       subjectId: sheetId,
-      details: { failed: result.errors.length, expired },
+      details: { failed: result.errors.length, expired, replaces: replaces?.id ?? null },
     });
     revalidatePath('/app/settings/rate-sheets');
     return {
@@ -261,6 +296,24 @@ export const importRateSheetAction = tracedAction(
     };
   },
 );
+
+/** "Stop using" a sheet: the Pricing Officer no longer quotes from it. Quotes already sent are not changed. */
+export const expireRateSheetAction = tracedAction(async (formData: FormData): Promise<void> => {
+  const e = await editor(formData);
+  if (e.denied) return;
+  const id = z.uuid().safeParse(formData.get('id'));
+  if (!id.success) return;
+  const sheet = await pricingRepo.getRateSheet(e.scope, id.data);
+  if (sheet && (await pricingRepo.expireRateSheet(e.scope, id.data))) {
+    await writeAudit(e.scope, {
+      action: 'rate_sheet.expired',
+      summary: `Stopped using ${sheet.name}`,
+      subjectType: 'rate_sheet',
+      subjectId: id.data,
+    });
+  }
+  revalidatePath('/app/settings/rate-sheets');
+});
 
 /** "Forget" a saved column mapping: the next sheet in that format is mapped again by hand. */
 export const deleteTemplateAction = tracedAction(async (formData: FormData): Promise<void> => {

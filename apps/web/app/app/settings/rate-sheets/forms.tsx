@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Chip, FileDrop, Input, Label, Select } from '@marsa/ui';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useActionState, useState } from 'react';
 import { importRateSheetAction, uploadRateSheetAction, type ImportState, type UploadState } from './actions';
 
@@ -36,16 +37,40 @@ interface WizardProps {
   currency: string;
   today: string;
   actingAs: string | null;
+  /** Spreadsheets that came by email and were read as rate sheets. */
+  emailed: Array<{ fileId: string; filename: string; from: string; received: string }>;
+  /** The sheet being replaced: its details fill the form and it ends when the new one starts. */
+  replacing: { id: string; name: string; carrierId: string | null; mode: string; currency: string } | null;
 }
 
 /** Upload → check the mapping → import, with the row errors at the end (02 §2.11.2). */
 export function ImportWizard(props: WizardProps) {
   // A new key starts the next import from an empty wizard (the action states have no reset).
   const [round, setRound] = useState(0);
-  return <WizardSteps key={round} {...props} onDone={() => setRound((r) => r + 1)} />;
+  const router = useRouter();
+  const params = useSearchParams();
+  return (
+    <WizardSteps
+      key={round}
+      {...props}
+      onDone={() => {
+        setRound((r) => r + 1);
+        // A replacement is done once: the next import starts as a new sheet.
+        if (params.has('replace')) router.replace('/app/settings/rate-sheets');
+      }}
+    />
+  );
 }
 
-function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProps & { onDone: () => void }) {
+function WizardSteps({
+  carriers,
+  currency,
+  today,
+  actingAs,
+  emailed,
+  replacing,
+  onDone,
+}: WizardProps & { onDone: () => void }) {
   const [upload, uploadAction, uploading] = useActionState<UploadState, FormData>(uploadRateSheetAction, {
     error: null,
   });
@@ -124,6 +149,37 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
           }}
           onReject={setRejected}
         />
+        {emailed.length > 0 ? (
+          <div className="m-stack" style={{ gap: 6 }}>
+            <span className="m-meta">Or use a sheet that came by email</span>
+            <ul className="m-stack" style={{ gap: 6, margin: 0, padding: 0, listStyle: 'none' }}>
+              {emailed.map((f) => (
+                <li
+                  key={f.fileId}
+                  className="m-cluster"
+                  style={{ gap: 10, justifyContent: 'space-between', flexWrap: 'wrap' }}
+                >
+                  <span className="m-stack" style={{ gap: 2, minWidth: 0 }}>
+                    <span style={{ overflowWrap: 'anywhere' }}>{f.filename}</span>
+                    <span className="m-meta">
+                      {f.from} · {f.received}
+                    </span>
+                  </span>
+                  <Button
+                    type="submit"
+                    name="emailFileId"
+                    value={f.fileId}
+                    size="sm"
+                    disabled={uploading}
+                    aria-label={`Use this: ${f.filename}`}
+                  >
+                    Use this
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
           {confirm}
           {(rejected ?? upload.error) ? (
@@ -144,6 +200,7 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
     <form key="mapping" action={importAction} className="m-stack" style={{ gap: 14 }}>
       <input type="hidden" name="fileId" value={upload.fileId} />
       <input type="hidden" name="sheetName" value={upload.sheetName} />
+      {replacing ? <input type="hidden" name="replacesId" value={replacing.id} /> : null}
       <input
         type="hidden"
         name="mapping"
@@ -192,7 +249,7 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
         <Label label="Name">
           <Input
             name="name"
-            defaultValue={upload.filename?.replace(/\.(xlsx|csv)$/i, '')}
+            defaultValue={replacing?.name ?? upload.filename?.replace(/\.(xlsx|csv)$/i, '')}
             required
             maxLength={120}
           />
@@ -201,13 +258,14 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
           <Select
             name="carrierId"
             placeholder="Several carriers"
+            defaultValue={replacing?.carrierId ?? undefined}
             options={carriers.map((c) => ({ value: c.id, label: c.name }))}
           />
         </Label>
         <Label label="Mode">
           <Select
             name="mode"
-            defaultValue="air"
+            defaultValue={replacing?.mode ?? 'air'}
             options={[
               { value: 'air', label: 'Air' },
               { value: 'sea_fcl', label: 'Sea FCL' },
@@ -217,7 +275,7 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
           />
         </Label>
         <Label label="Currency">
-          <Input name="currency" defaultValue={currency} maxLength={3} required />
+          <Input name="currency" defaultValue={replacing?.currency ?? currency} maxLength={3} required />
         </Label>
         <Label label="Valid from">
           <Input type="date" name="validFrom" defaultValue={today} required />
@@ -230,6 +288,9 @@ function WizardSteps({ carriers, currency, today, actingAs, onDone }: WizardProp
         <input type="checkbox" name="saveTemplate" defaultChecked />
         Remember this mapping for this carrier’s sheets
       </label>
+      {replacing ? (
+        <span className="m-meta">{replacing.name} stops when this sheet starts.</span>
+      ) : null}
       <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
         {confirm}
         {result.error ? (

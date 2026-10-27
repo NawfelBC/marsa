@@ -1,6 +1,6 @@
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
-import { documents, files } from '../schema';
+import { documents, files, messages } from '../schema';
 
 /** A file's metadata (and its document type when it is a document), or null outside this tenant. */
 export async function getFile(scope: TenantDb, id: string) {
@@ -33,6 +33,35 @@ export async function filesOfMessage(scope: TenantDb, messageId: string) {
     .from(files)
     .where(tenantWhere(scope, files.tenantId, eq(files.messageId, messageId)))
     .orderBy(asc(files.createdAt));
+}
+
+/**
+ * Spreadsheets that came by email and were read as rate sheets, newest first: the files the rate sheet
+ * import can start from instead of an upload (02 §2.11.2 step 1).
+ */
+export async function emailedRateSheets(scope: TenantDb, limit = 8) {
+  return unwrap(scope)
+    .selectDistinct({
+      fileId: files.id,
+      filename: files.filename,
+      createdAt: files.createdAt,
+      fromName: messages.fromName,
+      fromAddress: messages.fromAddress,
+      subject: messages.subject,
+    })
+    .from(documents)
+    .innerJoin(files, and(eq(files.id, documents.fileId), eq(files.tenantId, documents.tenantId)))
+    .leftJoin(messages, and(eq(messages.id, files.messageId), eq(messages.tenantId, files.tenantId)))
+    .where(
+      tenantWhere(
+        scope,
+        documents.tenantId,
+        eq(documents.docType, 'rate_sheet'),
+        sql`${files.filename} ~* '\\.(xlsx|csv)$'`,
+      ),
+    )
+    .orderBy(desc(files.createdAt))
+    .limit(limit);
 }
 
 /** A file a person uploaded (an invoice on /app/invoices): the bytes are already in storage. */
