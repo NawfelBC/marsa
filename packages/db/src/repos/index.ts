@@ -45,3 +45,4 @@ export * as demoAdminRepo from './demo-admin';
 export * as retentionRepo from './retention';
 export * as whatsappSystemRepo from './whatsapp-system';
 export * as tenantAdminRepo from './tenant-admin';
+export * as forwardingRepo from './forwarding';

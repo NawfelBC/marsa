@@ -1,0 +1,327 @@
+import { describe, expect, it } from 'vitest';
+import {
+  addressesIn,
+  authVerdict,
+  parseAuthenticationResults,
+  parseForwardDate,
+  parseFromValue,
+  routeForward,
+  senderAllowed,
+  stripForwardPrefixes,
+  unwrapForwardChain,
+  unwrapInlineForward,
+} from './forwarding';
+
+const A = '00000000-0000-4000-8000-00000000000a';
+const B = '00000000-0000-4000-8000-00000000000b';
+const aliases = new Map([
+  ['khaleej@usemarsa.com', A],
+  ['acme@usemarsa.com', B],
+]);
+
+describe('routing by recipient (B102)', () => {
+  it.each([
+    ['Delivered-To', { 'delivered-to': ['khaleej@usemarsa.com'] }, 'delivered-to'],
+    ['X-Original-To', { 'x-original-to': ['<khaleej@usemarsa.com>'] }, 'x-original-to'],
+    ['To', { to: ['Khaleej Marsa <KHALEEJ@usemarsa.com>, ops@khaleejcargo.ae'] }, 'to'],
+    ['Cc', { to: ['imran@khaleejcargo.ae'], cc: ['khaleej@usemarsa.com'] }, 'cc'],
+  ] as const)('%s names the alias → that tenant', (_label, headers, header) => {
+    expect(routeForward(headers, aliases)).toEqual({
+      kind: 'tenant',
+      tenantId: A,
+      alias: 'khaleej@usemarsa.com',
+      header,
+    });
+  });
+
+  it('the envelope wins the order: Delivered-To is reported even when To names the alias too', () => {
+    const r = routeForward(
+      { 'delivered-to': ['khaleej@usemarsa.com'], to: ['khaleej@usemarsa.com'] },
+      aliases,
+    );
+    expect(r).toMatchObject({ kind: 'tenant', header: 'delivered-to' });
+  });
+
+  it('the shared mailbox itself, or no alias at all → none', () => {
+    expect(routeForward({ 'delivered-to': ['pilot@usemarsa.com'], to: ['someone@x.ae'] }, aliases)).toEqual({
+      kind: 'none',
+    });
+    expect(routeForward({}, aliases)).toEqual({ kind: 'none' });
+  });
+
+  it('two tenants anywhere → several, never guessed', () => {
+    expect(
+      routeForward({ 'delivered-to': ['khaleej@usemarsa.com'], cc: ['acme@usemarsa.com'] }, aliases),
+    ).toEqual({ kind: 'several', tenantIds: [A, B].sort() });
+    expect(routeForward({ to: ['khaleej@usemarsa.com, acme@usemarsa.com'] }, aliases).kind).toBe('several');
+  });
+
+  it('an alias that only looks like one (prefix, other domain) does not match', () => {
+    expect(routeForward({ to: ['xkhaleej@usemarsa.com', 'khaleej@usemarsa.co'] }, aliases).kind).toBe('none');
+  });
+
+  it('addressesIn reads names, angle brackets and lists', () => {
+    expect(addressesIn('"Qureshi, Imran" <Imran@KhaleejCargo.ae>, b@x.ae')).toEqual([
+      'imran@khaleejcargo.ae',
+      'b@x.ae',
+    ]);
+  });
+});
+
+describe('sender allowlist (B102)', () => {
+  const list = { allowedSenderDomains: ['khaleejcargo.ae', '@Khaleej.com '], allowedSenderAddresses: ['owner@gmail.com'] };
+  it.each([
+    ['imran@khaleejcargo.ae', true],
+    ['IMRAN@KHALEEJCARGO.AE', true],
+    ['sara@khaleej.com', true],
+    ['owner@gmail.com', true],
+    ['someone@gmail.com', false],
+    ['imran@sub.khaleejcargo.ae', false],
+    ['imran@khaleejcargo.ae.evil.com', false],
+    ['', false],
+    [null, false],
+  ])('%s → %s', (address, allowed) => expect(senderAllowed(address, list)).toBe(allowed));
+});
+
+describe('Authentication-Results (B102)', () => {
+  const gmailPass =
+    'mx.spacemail.com; dkim=pass header.i=@gmail.com header.s=20230601 header.b=abc; spf=pass (mx.spacemail.com: domain of imran@gmail.com designates 1.2.3.4 as permitted sender) smtp.mailfrom=imran@gmail.com; dmarc=pass (p=NONE sp=QUARANTINE dis=NONE) header.from=gmail.com';
+
+  it('parses each method with the domain it is about', () => {
+    expect(parseAuthenticationResults(gmailPass)).toEqual([
+      { method: 'dkim', result: 'pass', domain: 'gmail.com' },
+      { method: 'spf', result: 'pass', domain: 'gmail.com' },
+      { method: 'dmarc', result: 'pass', domain: 'gmail.com' },
+    ]);
+  });
+
+  it.each([
+    ['all pass', gmailPass, 'gmail.com', 'pass'],
+    ['missing header', undefined, 'gmail.com', 'missing'],
+    ['empty header', '  ', 'gmail.com', 'missing'],
+    [
+      'DMARC fails',
+      'mx; spf=pass smtp.mailfrom=x@khaleejcargo.ae; dmarc=fail (p=REJECT) header.from=khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'SPF and DKIM both fail',
+      'mx; dkim=fail header.d=khaleejcargo.ae; spf=fail smtp.mailfrom=x@khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'fail',
+    ],
+    [
+      'only SPF fails (DKIM passes): a relay, accepted',
+      'mx; dkim=pass header.d=khaleejcargo.ae; spf=fail smtp.mailfrom=x@khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'pass',
+    ],
+    [
+      'SPF fails and there is no DKIM at all: not both failed',
+      'mx; spf=fail smtp.mailfrom=x@khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'pass',
+    ],
+    [
+      'softfail and none are not explicit failures',
+      'mx; dkim=none; spf=softfail smtp.mailfrom=x@khaleejcargo.ae; dmarc=none header.from=khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'pass',
+    ],
+    [
+      'a failure about another domain does not count',
+      'mx; dmarc=fail header.from=other.com; dkim=pass header.d=khaleejcargo.ae',
+      'khaleejcargo.ae',
+      'pass',
+    ],
+  ] as const)('%s', (_label, header, domain, verdict) => {
+    expect(authVerdict(header, domain).kind).toBe(verdict);
+  });
+});
+
+describe('unwrapping inline forwards (B102)', () => {
+  it('Outlook desktop and web: the rule, From / Sent / To / Subject', () => {
+    const text = [
+      'Please price this one, urgent.',
+      '',
+      'Imran Qureshi',
+      'Operations, Khaleej Cargo',
+      '',
+      '________________________________',
+      'From: Hassan Al Majid <hassan@almajidtrading.ae>',
+      'Sent: Monday, October 26, 2026 9:41 AM',
+      'To: Quotes <quotes@khaleejcargo.ae>; Imran Qureshi',
+      '    <imran@khaleejcargo.ae>',
+      'Cc: Accounts <accounts@almajidtrading.ae>',
+      'Subject: RFQ: 480 kg DXB to FRA',
+      '',
+      'Dear team,',
+      'Kindly quote air freight for 3 pallets, 480 kg, Dubai to Frankfurt.',
+    ].join('\n');
+    const r = unwrapInlineForward(text)!;
+    expect(r.from).toEqual({ address: 'hassan@almajidtrading.ae', name: 'Hassan Al Majid' });
+    expect(r.subject).toBe('RFQ: 480 kg DXB to FRA');
+    expect(r.note).toContain('Please price this one');
+    expect(r.body.startsWith('Dear team,')).toBe(true);
+    expect(r.body).toContain('480 kg');
+    expect(parseForwardDate(r.dateText, new Date('2026-10-27T00:00:00Z'))?.toISOString()).toBe(
+      '2026-10-26T05:41:00.000Z',
+    );
+  });
+
+  it('Outlook with [mailto:] and no rule line (older desktop, plain text)', () => {
+    const r = unwrapInlineForward(
+      [
+        '-----Original Message-----',
+        'From: Hassan [mailto:hassan@almajidtrading.ae]',
+        'Sent: 26 October 2026 09:41',
+        'Subject: Booking KCS-10318',
+        '',
+        'See attached B/L.',
+      ].join('\n'),
+    )!;
+    expect(r.from).toEqual({ address: 'hassan@almajidtrading.ae', name: 'Hassan' });
+    expect(r.body).toBe('See attached B/L.');
+  });
+
+  it('Gmail: "---------- Forwarded message ---------"', () => {
+    const r = unwrapInlineForward(
+      [
+        'fyi',
+        '',
+        '---------- Forwarded message ---------',
+        'From: Lena Fischer <lena@horizonfoods.de>',
+        'Date: Mon, 26 Oct 2026 at 09:12',
+        'Subject: Rate request 2x40HC Jebel Ali - Hamburg',
+        'To: <sales@khaleejcargo.ae>',
+        '',
+        '',
+        'Hello, please send your best rate for 2x40HC.',
+      ].join('\n'),
+    )!;
+    expect(r.from.address).toBe('lena@horizonfoods.de');
+    expect(r.subject).toBe('Rate request 2x40HC Jebel Ali - Hamburg');
+    expect(r.note).toBe('fyi');
+    expect(r.body).toBe('Hello, please send your best rate for 2x40HC.');
+    expect(parseForwardDate(r.dateText, new Date('2026-10-27T00:00:00Z'))?.toISOString()).toBe(
+      '2026-10-26T05:12:00.000Z',
+    );
+  });
+
+  it('Apple Mail: "Begin forwarded message:" with Subject before Date', () => {
+    const r = unwrapInlineForward(
+      [
+        'Sent from my iPhone',
+        '',
+        'Begin forwarded message:',
+        '',
+        'From: "Zenith Electronics" <ops@zenith-elec.com>',
+        'Subject: Invoice INV-2207 for KCS-10322',
+        'Date: 26 October 2026 at 14:03:11 GST',
+        'To: accounts@khaleejcargo.ae',
+        '',
+        'Please find our invoice attached.',
+      ].join('\n'),
+    )!;
+    expect(r.from).toEqual({ address: 'ops@zenith-elec.com', name: 'Zenith Electronics' });
+    expect(r.subject).toBe('Invoice INV-2207 for KCS-10322');
+    expect(parseForwardDate(r.dateText, new Date('2026-10-27T00:00:00Z'))?.toISOString()).toBe(
+      '2026-10-26T10:03:11.000Z',
+    );
+  });
+
+  it('Arabic Outlook: من / تاريخ الإرسال / إلى / الموضوع', () => {
+    const r = unwrapInlineForward(
+      [
+        'يرجى التسعير',
+        '',
+        '________________________________',
+        'من: شركة الفجر لمواد البناء <info@alfajr-bm.ae>',
+        'تاريخ الإرسال: الاثنين، ٢٦ أكتوبر ٢٠٢٦ ٩:٤١ ص',
+        'إلى: quotes@khaleejcargo.ae',
+        'الموضوع: طلب عرض سعر شحن بحري',
+        '',
+        'السلام عليكم، نرجو تزويدنا بسعر شحن حاوية ٤٠ قدم من جبل علي إلى الدمام.',
+      ].join('\n'),
+    )!;
+    expect(r.from).toEqual({ address: 'info@alfajr-bm.ae', name: 'شركة الفجر لمواد البناء' });
+    expect(r.subject).toBe('طلب عرض سعر شحن بحري');
+    expect(r.note).toBe('يرجى التسعير');
+    expect(r.body).toContain('جبل علي');
+    expect(parseForwardDate(r.dateText, new Date('2026-10-27T00:00:00Z'))?.toISOString()).toBe(
+      '2026-10-26T05:41:00.000Z',
+    );
+  });
+
+  it('Arabic Gmail marker', () => {
+    const r = unwrapInlineForward(
+      [
+        '---------- الرسالة المعاد توجيهها ---------',
+        'من: Ahmed <ahmed@gulfsteel.ae>',
+        'Date: 26 Oct 2026 10:00',
+        'Subject: Booking',
+        '',
+        'body',
+      ].join('\n'),
+    )!;
+    expect(r.from.address).toBe('ahmed@gulfsteel.ae');
+  });
+
+  it('no forward inside → null (the caller keeps the email as it is)', () => {
+    expect(unwrapInlineForward('Hi, just checking on KCS-10318.\nThanks')).toBeNull();
+    // A header block without an address cannot name the original sender.
+    expect(
+      unwrapInlineForward('---------- Forwarded message ---------\nFrom: Hassan\nDate: today\n\nbody'),
+    ).toBeNull();
+  });
+
+  it('nested forwards: unwrapped while the sender is one of the client’s people', () => {
+    const inner = [
+      '---------- Forwarded message ---------',
+      'From: Hassan <hassan@almajidtrading.ae>',
+      'Date: Mon, 26 Oct 2026 at 08:00',
+      'Subject: RFQ',
+      '',
+      'Please quote 480 kg.',
+    ].join('\n');
+    const text = [
+      'Can Marsa price this?',
+      '',
+      '---------- Forwarded message ---------',
+      'From: Sara <sara@khaleejcargo.ae>',
+      'Date: Mon, 26 Oct 2026 at 09:00',
+      'Subject: Fwd: RFQ',
+      '',
+      'Imran, this one is yours.',
+      '',
+      inner,
+    ].join('\n');
+    const internal = (a: string) => a.endsWith('@khaleejcargo.ae');
+    const r = unwrapForwardChain(text, internal)!;
+    expect(r.from.address).toBe('hassan@almajidtrading.ae');
+    expect(r.depth).toBe(2);
+    expect(r.subject).toBe('RFQ');
+    expect(r.note).toBe('Can Marsa price this?\n\nImran, this one is yours.');
+    expect(r.body).toBe('Please quote 480 kg.');
+    // A customer's own forward inside is their content, not unwrapped further.
+    const fromCustomer = unwrapForwardChain(inner.replace('Hassan <hassan', 'Ops <ops'), () => false)!;
+    expect(fromCustomer.depth).toBe(1);
+  });
+
+  it('parseFromValue and subject prefixes', () => {
+    expect(parseFromValue('hassan@x.ae')).toEqual({ address: 'hassan@x.ae', name: null });
+    expect(parseFromValue('Hassan')).toBeNull();
+    expect(stripForwardPrefixes('Fwd: FW: RE: RFQ DXB-FRA')).toBe('RFQ DXB-FRA');
+    expect(stripForwardPrefixes('TR: Booking')).toBe('Booking');
+    expect(stripForwardPrefixes('Fwd:')).toBe('Fwd:');
+  });
+
+  it('dates that cannot be trusted are dropped', () => {
+    const now = new Date('2026-10-27T00:00:00Z');
+    expect(parseForwardDate('yesterday', now)).toBeNull();
+    expect(parseForwardDate(null, now)).toBeNull();
+    // After the forward itself: never a date in the future.
+    expect(parseForwardDate('Mon, 30 Nov 2026 at 09:00', now)).toBeNull();
+  });
+});

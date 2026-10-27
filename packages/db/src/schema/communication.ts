@@ -89,6 +89,9 @@ export const messages = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     rawStorageKey: text(),
+    /** Forwarding intake (B102): the client's staff member who forwarded it; `from` is the original sender. */
+    forwardedByAddress: text(),
+    forwardedByName: text(),
     aiCallIds: uuid()
       .array()
       .notNull()

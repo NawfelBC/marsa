@@ -177,6 +177,10 @@ export const connections = pgTable(
     uniqueIndex('connections_outlook_directory_uq')
       .on(sql`(${t.config}->>'directoryId')`)
       .where(sql`${t.kind} = 'outlook' and ${t.config} ? 'directoryId'`),
+    // One forwarding alias belongs to one tenant: routing never has two candidates for it (B102).
+    uniqueIndex('connections_forwarding_address_uq')
+      .on(sql`lower(${t.config}->>'address')`)
+      .where(sql`${t.kind} = 'forwarding'`),
     enumCheck('connections_kind_check', t.kind, CONNECTION_KINDS),
     enumCheck('connections_status_check', t.status, CONNECTION_STATUSES),
   ],

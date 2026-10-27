@@ -13,6 +13,14 @@ export async function parseMime(
   bytes: Uint8Array,
   ids: { externalId: string; threadExternalId: string | null },
 ): Promise<InboundEmail> {
+  return (await parseMimeWithHeaders(bytes, ids)).email;
+}
+
+/** The message and every header line in order (the forwarding reader reads Delivered-To, Authentication-Results). */
+export async function parseMimeWithHeaders(
+  bytes: Uint8Array,
+  ids: { externalId: string; threadExternalId: string | null },
+): Promise<{ email: InboundEmail; headerList: Array<{ name: string; value: string }> }> {
   const mail = await simpleParser(Buffer.from(bytes), { skipImageLinks: true, skipTextToHtml: true });
   const from = mail.from?.value[0];
   const headerList = mail.headerLines.map((h) => ({
@@ -28,7 +36,7 @@ export async function parseMime(
     contentId: a.cid ?? null,
     bytes: new Uint8Array(a.content),
   }));
-  return {
+  const email: InboundEmail = {
     externalId: ids.externalId,
     internetMessageId: mail.messageId ?? null,
     threadExternalId: ids.threadExternalId,
@@ -43,4 +51,5 @@ export async function parseMime(
     attachments,
     raw: { contentType: 'message/rfc822', extension: 'eml', bytes },
   };
+  return { email, headerList };
 }

@@ -49,6 +49,9 @@ export interface InboundMessageInput {
   rawStorageKey: string | null;
   /** What ingestion could not do (an attachment that failed to download). */
   ingestNotes?: string[];
+  /** Forwarding intake (B102): the staff member who forwarded it; `from*` is the original sender. */
+  forwardedByAddress?: string | null;
+  forwardedByName?: string | null;
 }
 
 /** An attachment already put in storage, under a key derived from the message and the file, so a retried sync puts the same key. */
