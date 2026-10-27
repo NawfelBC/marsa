@@ -9,6 +9,18 @@ This file is the resume point. A fresh session reads it top to bottom and contin
 - **Deployed:** the demo environment is live at https://usemarsa.com (marketing) and https://app.usemarsa.com (app), deployed 2026-10-27 from commit `004c7b5` (see "Demo deployment" below).
 - **Next concrete step:** the items under "Needs Nawfel" (credentials, the checks only a person can do).
 
+## Demo data and phone fixes (2026-10-27, B99–B100)
+
+| # | Reported | Fix | Test |
+|---|---|---|---|
+| 1 | Seeded 07:30 brief: "0 quotes won, AED 0", "AED 0 flagged" | Wins and losses on working days; the brief counts every money flag of its period (B56); the AED 3,416.10 duplicate is closed yesterday; "quotes followed up" uses business days | `metrics.int.test.ts` (both), `build.test.ts` (working days, week 43), `seed:verify` |
+| 2 | Customer list: 0 active shipments, 0 open quotes | Select-list subqueries bound to the inner table; the ops tenant list's user count had the same bug | `repos.int.test.ts` "list figures counted per row" (fails without the fix) |
+| 3 | Credit Controller at AED 0 | Seeded reminder history on customer invoices | `customers.test.ts` |
+| 4 | Bluewave draft "sent on Saturday" for Sunday | "sent two days ago"; the brief's "ship arrives Thursday" is named from the anchor | Seeded at a Thursday anchor: "arrives Saturday" |
+| 5 | Phone: partner rates cut off, Ask suggestions off screen | Partner rates as a list on phones; suggestions wrap | `m9.spec.ts`, `m11.spec.ts` (both fail without the fix); `/app/ask` added to the 360 px sweep |
+
+**Verified (2026-10-27):** lint, typecheck, unit tests and integration tests all pass. The skipped Azure suite no longer fails without Azurite. `seed:verify` passes, `TZ=UTC pnpm demo:check` passes (7/7), and the full e2e suite passes (243 passed, 135 skipped by design). Not deployed.
+
 ## Website and login fixes before the first sales meetings (2026-10-27, B94)
 
 | # | Task | Status |
