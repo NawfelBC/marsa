@@ -4077,6 +4077,27 @@ const CASES: Record<string, Record<string, Case>> = {
       await repos.approvalsRepo.markCopiedAtExecution(b.scope, aApprovalId, new Date());
       expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
     },
+    HAND_SEND_READY: async () => {
+      // A constant: no database.
+      expect(repos.approvalsRepo.HAND_SEND_READY.handSend.sentAt).toBeNull();
+    },
+    handSendOf: async () => {
+      // Pure: reads one approval's execution result.
+      expect(repos.approvalsRepo.handSendOf(null)).toBeNull();
+    },
+    markReadyForHandSend: async () => {
+      await repos.approvalsRepo.markReadyForHandSend(b.scope, aApprovalId, new Date());
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
+    markHandSent: async () => {
+      const result = await repos.approvalsRepo.markHandSent(b.scope, {
+        id: aApprovalId,
+        user: { id: b.owner.id, name: 'B' },
+        now: new Date(),
+      });
+      expect(result.ok).toBe(false);
+      expect((await repos.approvalsRepo.getApproval(a.scope, aApprovalId))?.status).toBe('pending');
+    },
     failedChecksOf: async () => {
       const approval = await repos.approvalsRepo.getApproval(a.scope, aApprovalId);
       expect(await repos.approvalsRepo.failedChecksOf(b.scope, approval!)).toEqual([]);
