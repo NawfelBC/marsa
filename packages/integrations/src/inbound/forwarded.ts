@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   parseForwardDate,
   stripForwardPrefixes,
+  trustedAuthHeaders,
   unwrapForwardChain,
   type RecipientHeader,
 } from '@marsa/core/forwarding';
@@ -17,8 +18,8 @@ import type { InboundAttachment, InboundEmail } from './types';
 
 export interface ForwardEnvelope {
   recipients: Record<RecipientHeader, string[]>;
-  /** The topmost Authentication-Results header: the one our receiving server added. */
-  authenticationResults: string | null;
+  /** The Authentication-Results headers our receiving server added (`trustedAuthHeaders`). */
+  authenticationResults: string[];
   forwarder: { address: string | null; name: string | null };
   messageId: string | null;
   subject: string | null;
@@ -58,7 +59,7 @@ export async function parseForward(
   return {
     envelope: {
       recipients,
-      authenticationResults: all('authentication-results')[0] ?? null,
+      authenticationResults: trustedAuthHeaders(all('authentication-results')),
       forwarder: email.from,
       messageId: email.internetMessageId,
       subject: email.subject,

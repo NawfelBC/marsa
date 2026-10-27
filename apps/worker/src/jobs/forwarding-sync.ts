@@ -37,6 +37,12 @@ export const FORWARDING_JOB = 'forwarding.sync' satisfies JobName;
 export const DAILY_FORWARD_LIMIT = 300;
 /** Larger messages are refused before they are downloaded (the provider's own limit is about 25 MB). */
 export const MAX_FORWARD_BYTES = 30 * 1024 * 1024;
+/** Runs in a row one message may fail before it is moved to Rejected, so it cannot block the mailbox. */
+export const MAX_MESSAGE_ATTEMPTS = 3;
+
+/** The mailbox itself failed (connection, fetch): every message is waiting, none is to blame. */
+class MailboxUnavailable extends Error {}
+
 /** Messages per run; a longer INBOX queues the next run at once. */
 const BATCH = 50;
 
@@ -139,7 +145,24 @@ async function readInbox(
   const aliases = new Map(conns.map((c) => [c.address, c.tenantId]));
   const batches = new Map<string, { tenantId: string; ids: string[]; traceId: string }>();
   for (const ref of refs.slice(0, BATCH)) {
-    const folder = await handleOne(deps, { mailbox, account, uidValidity, ref, conns, aliases, batches });
+    let folder: 'Processed' | 'Rejected' | null;
+    try {
+      folder = await handleOne(deps, { mailbox, account, uidValidity, ref, conns, aliases, batches });
+    } catch (error) {
+      if (error instanceof MailboxUnavailable) throw error;
+      // One message that always fails (a storage or database error on its content) must not stop every
+      // client's intake: retried on the next runs, then moved to Rejected with the reason.
+      const attempts = await forwardingRepo.noteMessageFailure(system, account, ref.uid, deps.clock.now());
+      if (attempts < MAX_MESSAGE_ATTEMPTS) throw error;
+      const message = error instanceof Error ? error.message : String(error);
+      folder = await rejected(deps, {
+        account,
+        uidValidity,
+        uid: ref.uid,
+        reason: 'unreadable',
+        detail: `It failed ${attempts} times: ${message}`,
+      });
+    }
     if (folder) await mailbox.moveTo(ref.uid, folder);
     lastUid = ref.uid;
     // After every message: a restart resumes at the next one.
@@ -203,7 +226,12 @@ async function handleOne(
     });
 
   if (ref.sizeBytes > MAX_FORWARD_BYTES) return reject('too_large');
-  const raw = await input.mailbox.fetchRaw(ref.uid);
+  let raw: Uint8Array | null;
+  try {
+    raw = await input.mailbox.fetchRaw(ref.uid);
+  } catch (error) {
+    throw new MailboxUnavailable(error instanceof Error ? error.message : String(error));
+  }
   // Moved or removed by someone in webmail since it was listed: nothing to do.
   if (!raw) return null;
   let parsed: Awaited<ReturnType<typeof parseForward>>;
@@ -221,7 +249,7 @@ async function handleOne(
     const names = input.conns.filter((c) => route.tenantIds.includes(c.tenantId)).map((c) => c.address);
     return reject('several_tenants', { ...meta, detail: names.join(', ') });
   }
-  const conn = input.conns.find((c) => c.tenantId === route.tenantId)!;
+  const conn = input.conns.find((c) => c.address === route.alias)!;
   const withAlias = { ...meta, alias: conn.address };
 
   if (!senderAllowed(envelope.forwarder.address, conn)) return reject('sender_not_allowed', withAlias);

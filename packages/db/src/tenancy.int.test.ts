@@ -2009,6 +2009,13 @@ const CASES: Record<string, Record<string, Case>> = {
         .where(eq(messages.subject, 'A secret'));
       expect(leaked).toEqual([]);
     },
+    noteMessageFailure: async () => {
+      // Not tenant-owned: the shared mailbox's own state.
+      const account = `acct-${newTraceId()}`;
+      expect(await repos.forwardingRepo.noteMessageFailure(asSystem(db), account, 5, new Date())).toBe(1);
+      expect(await repos.forwardingRepo.noteMessageFailure(asSystem(db), account, 5, new Date())).toBe(2);
+      expect(await repos.forwardingRepo.noteMessageFailure(asSystem(db), account, 6, new Date())).toBe(1);
+    },
     rejectionsSince: async () => {
       const alias = `r-${newTraceId()}@usemarsa.test`;
       expect(

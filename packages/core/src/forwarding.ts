@@ -82,7 +82,10 @@ export interface AuthResult {
 /** The results of one Authentication-Results header, comments removed. */
 export function parseAuthenticationResults(value: string): AuthResult[] {
   const clean = value.replace(/\([^()]*\)/g, ' ');
-  const parts = clean.split(';').slice(1);
+  const segments = clean.split(';');
+  // The first segment is the server's id ("mx.spacemail.com"), unless the header has none (Microsoft
+  // 365's internal style starts with "spf=pass").
+  const parts = /^\s*[a-z0-9-]+\s*=/i.test(segments[0] ?? '') ? segments : segments.slice(1);
   const out: AuthResult[] = [];
   for (const part of parts) {
     const m = /^\s*([a-z0-9-]+)\s*=\s*([a-z]+)/i.exec(part);
@@ -108,20 +111,47 @@ export function parseAuthenticationResults(value: string): AuthResult[] {
   return out;
 }
 
-export type AuthVerdict =
-  | { kind: 'pass' }
-  | { kind: 'missing' }
-  | { kind: 'fail'; reason: string };
+/** The server id a header starts with ("mx.spacemail.com"), or null when it has none. */
+export function authServId(value: string): string | null {
+  const first =
+    value
+      .replace(/\([^()]*\)/g, ' ')
+      .split(';')[0]
+      ?.trim() ?? '';
+  return first && !first.includes('=') ? first.split(/\s+/)[0]!.toLowerCase() : null;
+}
 
 /**
- * Whether the forwarder's domain explicitly failed: DMARC failed, or both SPF and DKIM failed. Only the
- * topmost header counts: it is the one our receiving server added, anything below came with the message
- * and could be forged. A missing header is accepted (and logged by the caller); "none", "softfail" or
+ * The headers our receiving server added: the topmost one and every one directly below it with the same
+ * server id (Postfix with OpenDKIM and OpenDMARC adds one per check). The first header from another
+ * server ends them: it came with the message and could be forged.
+ */
+export function trustedAuthHeaders(headersTopFirst: readonly string[]): string[] {
+  const [top, ...rest] = headersTopFirst;
+  if (!top?.trim()) return [];
+  const id = authServId(top);
+  const out = [top];
+  for (const h of rest) {
+    if (id === null || authServId(h) !== id) break;
+    out.push(h);
+  }
+  return out;
+}
+
+export type AuthVerdict = { kind: 'pass' } | { kind: 'missing' } | { kind: 'fail'; reason: string };
+
+/**
+ * Whether the forwarder's domain explicitly failed: DMARC failed, or both SPF and DKIM failed, across the
+ * headers our receiving server added (`trustedAuthHeaders`). A missing header is accepted (and logged by the caller); "none", "softfail" or
  * "temperror" are not explicit failures.
  */
-export function authVerdict(topmostHeader: string | null | undefined, forwarderDomain: string | null): AuthVerdict {
-  if (!topmostHeader?.trim()) return { kind: 'missing' };
-  const results = parseAuthenticationResults(topmostHeader);
+export function authVerdict(
+  trusted: string | readonly string[] | null | undefined,
+  forwarderDomain: string | null,
+): AuthVerdict {
+  const headers = (typeof trusted === 'string' ? [trusted] : (trusted ?? [])).filter((h) => h.trim());
+  if (headers.length === 0) return { kind: 'missing' };
+  const results = headers.flatMap(parseAuthenticationResults);
   const forDomain = (method: string) =>
     results.filter((r) => r.method === method && (r.domain === null || r.domain === forwarderDomain));
   if (forDomain('dmarc').some((r) => r.result === 'fail'))

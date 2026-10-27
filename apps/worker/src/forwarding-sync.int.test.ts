@@ -9,7 +9,12 @@ import type { JobName } from '@marsa/jobs';
 import { createLogger } from '@marsa/observability';
 import { eq } from 'drizzle-orm';
 import { afterAll, describe, expect, it } from 'vitest';
-import { DAILY_FORWARD_LIMIT, forwardingSyncJob, type ForwardingDeps } from './jobs/forwarding-sync';
+import {
+  DAILY_FORWARD_LIMIT,
+  forwardingSyncJob,
+  MAX_MESSAGE_ATTEMPTS,
+  type ForwardingDeps,
+} from './jobs/forwarding-sync';
 
 // forwarding.sync (B102) against an in-memory mailbox with the IMAP client's interface: never the real
 // Spacemail server. Routing, the sender allowlist, anti-spoofing, unwrapping, duplicates, the cursor
@@ -87,7 +92,10 @@ function forward(input: {
   ].join('\r\n');
 }
 
-function deps(mailbox: MemoryForwardingMailbox, account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`) {
+function deps(
+  mailbox: MemoryForwardingMailbox,
+  account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`,
+) {
   const sent: Array<{ name: JobName; payload: Record<string, unknown> }> = [];
   const notified: InternalMessage[] = [];
   const notifier: Notifier = { notify: async (m) => (notified.push(m), { emailed: [], notified: [] }) };
@@ -113,7 +121,10 @@ function deps(mailbox: MemoryForwardingMailbox, account = `pilot-${newTraceId().
 const messagesOf = (tenantId: string) =>
   rawDb(db).select().from(schema.messages).where(eq(schema.messages.tenantId, tenantId));
 const rejectionsOf = (account: string) =>
-  rawDb(db).select().from(schema.forwardingRejections).where(eq(schema.forwardingRejections.account, account));
+  rawDb(db)
+    .select()
+    .from(schema.forwardingRejections)
+    .where(eq(schema.forwardingRejections.account, account));
 
 describe('forwarding.sync (B102)', () => {
   it('routes to the alias’s tenant, unwraps the original, keeps who forwarded it, files it in Processed', async () => {
@@ -141,9 +152,14 @@ describe('forwarding.sync (B102)', () => {
     expect(await messagesOf(b.tenantId)).toHaveLength(0);
     expect(box.inbox).toHaveLength(0);
     expect(box.folders.Processed).toHaveLength(1);
-    expect(sent.filter((s) => s.name === 'message.received').map((s) => s.payload.tenantId)).toEqual([a.tenantId]);
+    expect(sent.filter((s) => s.name === 'message.received').map((s) => s.payload.tenantId)).toEqual([
+      a.tenantId,
+    ]);
     expect(notified).toHaveLength(0);
-    const [conn] = await rawDb(db).select().from(schema.connections).where(eq(schema.connections.id, a.connectionId));
+    const [conn] = await rawDb(db)
+      .select()
+      .from(schema.connections)
+      .where(eq(schema.connections.id, a.connectionId));
     expect(conn!.lastSyncAt).not.toBeNull();
   });
 
@@ -279,5 +295,52 @@ describe('forwarding.sync (B102)', () => {
     const { d } = deps(box);
     await forwardingSyncJob({ ...d, env: { FORWARDING_IMAP_PORT: 993 } })();
     expect(box.opened).toBe(0);
+  });
+
+  it(`a message that fails ${MAX_MESSAGE_ATTEMPTS} runs in a row is moved to Rejected and the mailbox goes on`, async () => {
+    const a = await tenantWithAlias('khaleej.test');
+    const box = new MemoryForwardingMailbox();
+    box.deliver(
+      forward({
+        to: a.alias,
+        subject: 'Poison',
+        body: 'see file',
+      }).replace('Content-Type: text/plain; charset=utf-8', 'Content-Type: multipart/mixed; boundary="B"') +
+        '\r\n--B\r\nContent-Type: application/pdf; name="x.pdf"\r\nContent-Disposition: attachment; filename="x.pdf"\r\n\r\n%PDF\r\n--B--',
+    );
+    box.deliver(forward({ to: a.alias }));
+    const account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`;
+    const { d, notified } = deps(box, account);
+    // Storage refuses the poison message's attachment every time.
+    const storage = new FakeStorage();
+    const put = storage.put.bind(storage);
+    storage.put = async (key, bytes, type) => {
+      if (type === 'application/pdf') throw new Error('storage refused the file');
+      return put(key, bytes, type);
+    };
+    const run = forwardingSyncJob({ ...d, storage });
+    for (let i = 1; i < MAX_MESSAGE_ATTEMPTS; i++) await expect(run()).rejects.toThrow('storage refused');
+    expect(await messagesOf(a.tenantId)).toHaveLength(0);
+    await run();
+    expect(box.folders.Rejected).toHaveLength(1);
+    expect((await rejectionsOf(account))[0]).toMatchObject({ reason: 'unreadable' });
+    expect(notified).toHaveLength(1);
+    // The next message is not held up.
+    expect(await messagesOf(a.tenantId)).toHaveLength(1);
+    expect(box.folders.Processed).toHaveLength(1);
+  });
+
+  it('an IMAP failure is the mailbox’s, not the message’s: never quarantined', async () => {
+    const a = await tenantWithAlias('khaleej.test');
+    const box = new MemoryForwardingMailbox();
+    box.deliver(forward({ to: a.alias }));
+    const account = `pilot-${newTraceId().slice(-8).toLowerCase()}@usemarsa.test`;
+    for (let i = 0; i < MAX_MESSAGE_ATTEMPTS + 1; i++) {
+      box.failNextFetch = true;
+      await expect(deps(box, account).run()).rejects.toThrow('connection reset');
+    }
+    expect(box.folders.Rejected).toHaveLength(0);
+    await deps(box, account).run();
+    expect(await messagesOf(a.tenantId)).toHaveLength(1);
   });
 });

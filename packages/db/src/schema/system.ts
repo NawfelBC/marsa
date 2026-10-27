@@ -1,4 +1,4 @@
-import { bigint, index, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import { bigint, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 // Not tenant-owned: one row per running worker process (07-observability §6).
 export const workerHeartbeats = pgTable('worker_heartbeats', {
@@ -17,6 +17,9 @@ export const forwardingMailboxState = pgTable('forwarding_mailbox_state', {
   lastUid: bigint('last_uid', { mode: 'number' }).notNull().default(0),
   lastRunAt: timestamp('last_run_at', { withTimezone: true }),
   lastError: text('last_error'),
+  /** A message that failed to process, and how many runs in a row it failed (quarantined at 3). */
+  failedUid: bigint('failed_uid', { mode: 'number' }),
+  failedAttempts: integer('failed_attempts').notNull().default(0),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

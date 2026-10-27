@@ -59,8 +59,8 @@ export interface WorkbenchProps {
   batch?: Array<{ id: string; label: string }>;
   /** The draft goes out signed by whoever approves it (general.signatureByUser). */
   signedByApprover?: boolean;
-  /** B102: approved, waiting for a person to send it from their own mailbox. */
-  handSendReady?: boolean;
+  /** B102: approved, the email a person now sends from their own mailbox. */
+  handSendMessage?: MessageDraft | null;
 }
 
 /** "mailto:" with the recipients, subject and body of an approved email (B102). */
@@ -68,7 +68,8 @@ export function mailtoHref(message: Extract<MessageDraft, { channel: 'email' }>)
   const params = [
     ...(message.cc.length ? [`cc=${encodeURIComponent(message.cc.map((r) => r.email).join(','))}`] : []),
     `subject=${encodeURIComponent(message.subject)}`,
-    `body=${encodeURIComponent(message.body)}`,
+    // RFC 6068: line breaks in a mailto body are CRLF.
+    `body=${encodeURIComponent(message.body.replace(/\r?\n/g, '\r\n'))}`,
   ];
   return `mailto:${message.to.map((r) => encodeURIComponent(r.email)).join(',')}?${params.join('&')}`;
 }
@@ -101,6 +102,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     error: null,
   });
   const [copiedText, setCopiedText] = useState(false);
+  const hand = props.handSendMessage?.channel === 'email' ? props.handSendMessage : null;
   const approveForm = useRef<HTMLFormElement>(null);
   const confirmed = useRef<HTMLInputElement>(null);
   const checksConfirmed = useRef<HTMLInputElement>(null);
@@ -230,7 +232,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {retryState.confirmChecks ? 'Retry anyway' : 'Retry'}
       </Button>
     </form>
-  ) : props.handSendReady && message?.channel === 'email' ? (
+  ) : hand ? (
     <form action={markSent} className="m-cluster" style={{ gap: 8 }} aria-label="Send it from your mailbox">
       <input type="hidden" name="id" value={props.id} />
       <Chip tone="info" dot>
@@ -242,7 +244,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         size="lg"
         onClick={async () => {
           try {
-            await navigator.clipboard.writeText(`${message.subject}\n\n${message.body}`);
+            await navigator.clipboard.writeText(`${hand.subject}\n\n${hand.body}`);
             setCopiedText(true);
           } catch {
             // The browser refused: the text is on the page to select by hand.
@@ -251,12 +253,18 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       >
         {copiedText ? 'Copied' : 'Copy text'}
       </Button>
-      <Button href={mailtoHref(message)} variant="secondary" size="lg">
+      <Button href={mailtoHref(hand)} variant="secondary" size="lg">
         Open in email app
       </Button>
       <Button type="submit" variant="primary" size="lg" loading={markingSent}>
         Mark as sent
       </Button>
+      {hand.attachments.length > 0 ? (
+        <span style={{ fontSize: 13, color: 'var(--text-2)', flexBasis: '100%' }}>
+          Attach before sending: {hand.attachments.map((a) => a.filename).join(', ')} (an email app link
+          cannot carry files).
+        </span>
+      ) : null}
     </form>
   ) : props.statusText ? (
     <Chip

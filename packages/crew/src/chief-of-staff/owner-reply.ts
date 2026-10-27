@@ -170,7 +170,9 @@ export async function handleOwnerReply(
         kind: 'approved',
         approvalId: found.id,
         reply: await say(
-          'Approved, but nothing was sent: this crew member works in draft-only mode. The draft is ready to copy in Marsa.',
+          decided.handSend
+            ? 'Approved. Marsa cannot send from your mailbox: the email is ready in Marsa to send from your own email, then mark it sent.'
+            : 'Approved, but nothing was sent: this crew member works in draft-only mode. The draft is ready to copy in Marsa.',
         ),
       };
     }

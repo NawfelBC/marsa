@@ -196,6 +196,8 @@ export async function loadDetail(queue: Queue, id: string) {
     payload,
     payloadValid: parsed.ok,
     message,
+    // B102: the email a person sends by hand (an approval may also hold a WhatsApp part).
+    handSendMessage: messages.find((m) => m.channel === 'email') ?? null,
     fromAddress,
     crewTitle: CREW[approval.crewRoleKey].title,
     crewAssists: CREW[approval.crewRoleKey].assists,
