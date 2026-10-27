@@ -3,6 +3,7 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  type CSSProperties,
   type InputHTMLAttributes,
   type ReactElement,
   type ReactNode,
@@ -68,7 +69,9 @@ export interface InputWithSuffixProps extends InputHTMLAttributes<HTMLInputEleme
 
 export function InputWithSuffix({ suffix, className, ...props }: InputWithSuffixProps) {
   return (
-    <span className={cx('m-suffix', className)}>
+    // The input covers the whole box (the unit sits over its right padding), so a tap anywhere in the
+    // field focuses it; the unit's length sets that padding.
+    <span className={cx('m-suffix', className)} style={{ '--m-suffix-ch': suffix.length } as CSSProperties}>
       <input {...props} />
       <span aria-hidden="true">{suffix}</span>
     </span>

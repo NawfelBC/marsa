@@ -28,7 +28,11 @@ export function OpsForm({
 }) {
   const [state, run, pending] = useActionState(action, { error: null });
   return (
-    <form action={run} className={inline ? 'm-cluster' : 'm-stack'} style={{ gap: inline ? 8 : 12 }}>
+    <form
+      action={run}
+      className={inline ? 'm-cluster ops-inline' : 'm-stack'}
+      style={{ gap: inline ? 8 : 12 }}
+    >
       {Object.entries(hidden).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
       ))}
