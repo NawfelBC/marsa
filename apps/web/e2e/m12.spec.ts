@@ -566,8 +566,9 @@ test.describe('Landing page (M12)', () => {
     await expect(
       page.getByRole('heading', { level: 1, name: 'Your team, with an AI crew working beside it.' }),
     ).toBeVisible();
-    for (const id of ['crew', 'how', 'packages', 'trust', 'about', 'visit'])
+    for (const id of ['crew', 'how', 'packages', 'trust', 'visit'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
+    await expect(page.locator('#about')).toHaveCount(0);
     await expect(page.getByText('Data stored in the UAE')).toBeVisible();
     await expect(page.locator('#trust')).toContainText('Your data is stored in the UAE.');
     await expect(page.getByText('Hosted in the UAE')).toHaveCount(0);

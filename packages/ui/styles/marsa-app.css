@@ -2001,14 +2001,6 @@ a.qp-card:hover {
   background: radial-gradient(120% 90% at 50% 0, rgba(242, 107, 58, 0.22), var(--surface) 65%);
   box-shadow: 0 30px 70px -30px rgba(242, 107, 58, 0.35);
 }
-.l-photo {
-  flex: 0 0 280px;
-  height: 320px;
-  border-radius: 28px;
-  background: linear-gradient(160deg, var(--surface-3), var(--surface));
-  border: 1px solid var(--line-2);
-  object-fit: cover;
-}
 .l-cta {
   padding: 56px 48px;
   border-radius: 32px;
@@ -2098,9 +2090,5 @@ a.qp-card:hover {
   .l-cta {
     padding: 28px 22px;
     border-radius: 24px;
-  }
-  .l-photo {
-    flex-basis: 100%;
-    height: 260px;
   }
 }

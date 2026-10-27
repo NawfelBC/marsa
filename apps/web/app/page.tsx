@@ -32,7 +32,6 @@ const LINKS: Array<[string, string]> = [
   ['#how', 'How it works'],
   ['#packages', 'Packages'],
   ['#trust', 'Security'],
-  ['#about', 'About'],
 ];
 
 export default function HomePage() {
@@ -43,7 +42,6 @@ export default function HomePage() {
       )}`
     : null;
   const contactEmail = e.SITE_CONTACT_EMAIL;
-  const founderPhoto = e.SITE_FOUNDER_PHOTO_URL ?? null;
   const year = new Date().getFullYear();
   return (
     <div className="l-page">
@@ -1266,48 +1264,6 @@ export default function HomePage() {
                 Your data is not used to train AI models, and leaves with you if you go.
               </span>
             </div>
-          </div>
-        </section>
-
-        <section
-          id="about"
-          className="l-sec"
-          aria-label="About"
-          style={{ display: 'flex', flexWrap: 'wrap', gap: '40px', alignItems: 'center' }}
-        >
-          {founderPhoto ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a configurable outside URL, below the fold
-            <img
-              className="l-photo"
-              src={founderPhoto}
-              alt="Nawfel Bacha, founder of Marsa"
-              width={280}
-              height={320}
-            />
-          ) : (
-            <div className="l-photo" role="img" aria-label="Nawfel Bacha, founder of Marsa" />
-          )}
-          <div
-            style={{
-              flex: '1 1 420px',
-              minWidth: '0',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: '16px',
-            }}
-          >
-            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
-              Who’s behind Marsa
-            </span>
-            <h2 className="l-h2">Based in Dubai. We come to your office.</h2>
-            <p className="l-lead">
-              Marsa was founded by Nawfel Bacha, an engineer who builds AI document systems for freight
-              forwarders and a Google Cloud certified architect. Every Marsa client has a named person to
-              call, not a support ticket.
-            </p>
-            <span style={{ fontSize: '13.5px', color: 'var(--muted)' }}>
-              Marsa is a service of Altys Enterprise L.L.C-FZ, Dubai.
-            </span>
           </div>
         </section>
 
