@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { callAi, invoiceConfidence, verifyEvidence, type AiRuntime, type LlmFile } from '@marsa/ai';
-import { currencyExponent, formatMoney } from '@marsa/core/format';
+import { currencyExponent, formatMoney, normalizeCurrency } from '@marsa/core/format';
 import {
   checkInvoice,
   invoiceStatus,
@@ -182,7 +182,11 @@ export async function processInvoiceFile(
   );
   const data = verified.data as Record<string, unknown>;
   const confidence = invoiceConfidence(data);
-  const currency = (value<string>(data.currency) ?? 'AED').toUpperCase().slice(0, 3);
+  // "Dhs", "US$", "ر.س" read as codes (B111). One that cannot be read is stored in the base currency only
+  // so the amounts have a unit, and the currency check sends the invoice to a person.
+  const printedCurrency = value<string>(data.currency);
+  const readCurrency = normalizeCurrency(printedCurrency);
+  const currency = readCurrency ?? deps.rules.invoices.fx.base;
   const trn = normalizeTrn(value<string>(data.supplierTrn));
   const name = value<string>(data.supplierName);
   const supplier = await supplierInvoicesRepo.findSupplier(scope, {
@@ -283,6 +287,7 @@ export async function processInvoiceFile(
     totalMinor: record.totalMinor,
     fileSha256: file.sha256,
     shipmentId,
+    currencyUnread: readCurrency ? null : { printed: printedCurrency },
   };
   // A corrected copy of a flagged invoice replaces it instead of being flagged as its duplicate.
   if (supplier?.id && record.invoiceNumberNormalized) {
