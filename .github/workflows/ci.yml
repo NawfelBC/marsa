@@ -1,9 +1,19 @@
 name: CI
 
+# Three jobs instead of eight (B95 in docs/DECISIONS.md): every job pays for its own runner,
+# install and rounding to the minute, so checks that share a setup share a job. The Docker images build in
+# images.yml when what they depend on changes, and nightly. Docs-only pushes don't run CI at all; the deploy
+# accepts them when the last code commit passed.
+
 on:
   push:
     branches: [main]
+    paths-ignore: &docs-only
+      - 'docs/**'
+      - 'design/**'
+      - '**/*.md'
   pull_request:
+    paths-ignore: *docs-only
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -23,11 +33,8 @@ env:
   NEXT_TELEMETRY_DISABLED: '1'
 
 jobs:
-  # Independent jobs run side by side; each one installs what it needs. The wall-clock time is the
-  # slowest job (end to end, desktop) instead of the sum of every step.
-
   static:
-    name: Format, lint, typecheck, unit tests
+    name: Format, lint, typecheck, unit tests, Terraform
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -51,10 +58,20 @@ jobs:
       - name: Dependency audit (fail on critical)
         run: pnpm audit --prod --audit-level critical
 
-  integration:
-    name: Integration tests
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.14.1
+      - name: Terraform format, then validate without a backend
+        working-directory: infra/terraform
+        run: |
+          terraform fmt -check -recursive -diff
+          terraform init -backend=false -input=false
+          terraform validate
+
+  backend:
+    name: Integration tests and AI evals
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     services:
       postgres: &postgres
         image: pgvector/pgvector:0.8.7-pg16
@@ -73,7 +90,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
-          cache-name: integration
+          cache-name: backend
 
       - name: Migrate test database
         run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
@@ -87,35 +104,20 @@ jobs:
           AZURITE_CONNECTION_STRING: DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1;
         run: pnpm test:integration
 
-  evals:
-    name: AI evals (recorded answers)
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      postgres: *postgres
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-        with:
-          cache-name: evals
-
-      - name: Migrate test database
-        run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
-
+      # Some integration tests drop the schema, so it is migrated again for the evals.
       - name: AI evals with recorded answers (wiring and scorers, 06 §14)
-        run: pnpm eval --provider fake --report-dir "$RUNNER_TEMP/evals"
+        run: |
+          pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
+          pnpm eval --provider fake --report-dir "$RUNNER_TEMP/evals"
 
-  e2e:
-    name: End to end (${{ matrix.project }})
+  browser:
+    # One Next.js build for both widths and the demo scenarios (they have their own database and server).
+    name: End to end and demo scenarios
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        project: [desktop, mobile]
+    timeout-minutes: 40
     services:
       postgres: *postgres
-      mailpit: &mailpit # Catches invite and password-reset emails for the E2E suite.
+      mailpit: # Catches invite and password-reset emails for the E2E suite.
         image: axllent/mailpit:v1.32.0
         env:
           MP_SMTP_DISABLE_RDNS: 'true'
@@ -126,14 +128,14 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
         with:
-          cache-name: e2e-${{ matrix.project }}
+          cache-name: browser
 
       - name: Restore the Next.js build cache
         uses: actions/cache@v6
         with:
           path: apps/web/.next/cache
-          key: next-${{ runner.os }}-e2e-${{ matrix.project }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-${{ runner.os }}-e2e-${{ matrix.project }}-${{ hashFiles('pnpm-lock.yaml') }}-
+          key: next-${{ runner.os }}-browser-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: next-${{ runner.os }}-browser-${{ hashFiles('pnpm-lock.yaml') }}-
 
       - name: Build
         run: pnpm build
@@ -154,91 +156,23 @@ jobs:
       - name: Migrate test database
         run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
 
-      - name: End-to-end tests (${{ matrix.project }})
-        run: pnpm e2e --project ${{ matrix.project }}
+      - name: End-to-end tests (desktop and mobile)
+        run: pnpm e2e
 
       - name: Seed verify (09 §1.5 canonical values, seeded by the E2E setup)
         run: pnpm seed:verify
 
-      - name: Upload Playwright report
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report-${{ matrix.project }}
-          path: apps/web/playwright-report
-          retention-days: 7
-
-  demo:
-    name: Demo scenarios offline
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    services:
-      postgres: *postgres
-      mailpit: *mailpit
-    steps:
-      - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
-        with:
-          cache-name: demo
-
-      - name: Restore the Next.js build cache
-        uses: actions/cache@v6
-        with:
-          path: apps/web/.next/cache
-          key: next-${{ runner.os }}-demo-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
-          restore-keys: next-${{ runner.os }}-demo-${{ hashFiles('pnpm-lock.yaml') }}-
-
-      - name: Build
-        run: pnpm build
-
-      - uses: ./.github/actions/playwright
-
       - name: Demo scenarios offline (09 §3.3, §5; the 20-minute walk)
+        # Runs even when an e2e test failed, so one push reports both.
+        if: success() || failure()
         run: pnpm demo:check
 
-      - name: Upload scenario results
+      - name: Upload Playwright reports
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: demo-scenarios
-          path: apps/web/test-results-scenarios
+          name: playwright-reports
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results-scenarios
           retention-days: 7
-
-  images:
-    # The Docker images build (04 §12) and the worker's native modules load inside them (sharp reads TIFF
-    # scans). A laptop's 2 GB Docker VM is too small for this build; the runner is not.
-    name: Docker images
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - name: Build the web and worker images
-        run: |
-          docker build -f infra/docker/Dockerfile --target web -t marsa-web:ci .
-          docker build -f infra/docker/Dockerfile --target worker -t marsa-worker:ci .
-      - name: The web image as the demo runs it (hosts, health, worker inside, SIGTERM)
-        run: infra/docker/smoke-web.sh marsa-web:ci
-      - name: The worker image reads a TIFF
-        run: |
-          docker run --rm --entrypoint node -w /app/packages/integrations marsa-worker:ci -e "
-            const sharp = require('sharp');
-            sharp({ create: { width: 2, height: 2, channels: 3, background: '#fff' } }).tiff().toBuffer()
-              .then((tiff) => sharp(tiff).png().toBuffer())
-              .then((png) => console.log('sharp converts TIFF to PNG:', png.length, 'bytes'));
-          "
-
-  terraform:
-    name: Terraform format and validate
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-      - uses: hashicorp/setup-terraform@v3
-        with:
-          terraform_version: 1.14.1
-      - name: Format, then validate without a backend
-        working-directory: infra/terraform
-        run: |
-          terraform fmt -check -recursive -diff
-          terraform init -backend=false -input=false
-          terraform validate

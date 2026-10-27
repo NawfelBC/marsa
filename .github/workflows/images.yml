@@ -1,0 +1,49 @@
+name: Images
+
+# The Docker images build (04 §12) and the worker's native modules load inside them (sharp reads TIFF
+# scans). Only when something the images depend on changes (B95): a break from application code
+# alone still shows up at the deploy, which builds the images before it migrates or changes anything.
+
+on:
+  push:
+    branches: [main]
+    paths: &image-inputs
+      - 'infra/docker/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.nvmrc'
+      - 'apps/*/package.json'
+      - 'packages/*/package.json'
+      - 'apps/web/next.config.ts'
+      - '.dockerignore'
+      - '.github/workflows/images.yml'
+  pull_request:
+    paths: *image-inputs
+  workflow_dispatch:
+
+concurrency:
+  group: images-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  images:
+    name: Docker images
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the web and worker images
+        run: |
+          docker build -f infra/docker/Dockerfile --target web -t marsa-web:ci .
+          docker build -f infra/docker/Dockerfile --target worker -t marsa-worker:ci .
+      - name: The web image as the demo runs it (hosts, health, worker inside, SIGTERM)
+        run: infra/docker/smoke-web.sh marsa-web:ci
+      - name: The worker image reads a TIFF
+        run: |
+          docker run --rm --entrypoint node -w /app/packages/integrations marsa-worker:ci -e "
+            const sharp = require('sharp');
+            sharp({ create: { width: 2, height: 2, channels: 3, background: '#fff' } }).tiff().toBuffer()
+              .then((tiff) => sharp(tiff).png().toBuffer())
+              .then((png) => console.log('sharp converts TIFF to PNG:', png.length, 'bytes'));
+          "
