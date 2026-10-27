@@ -10,6 +10,15 @@ import { ProviderSet } from './provider/factory';
 import { findRecordingsDir } from './provider/recordings-dir';
 import type { FixtureStore } from './provider/fake';
 
+/**
+ * 06 §3: client data reaches Gemini only once the paid tier is confirmed. Every deployed environment holds
+ * client tenants (a pilot may run on `demo` before production exists), so only local development and tests
+ * skip the check; demo tenants are exempt inside `callAi()`.
+ */
+export function paidTierRequired(env: Pick<Env, 'APP_ENV' | 'GEMINI_PAID_TIER_CONFIRMED'>): boolean {
+  return (env.APP_ENV === 'production' || env.APP_ENV === 'demo') && !env.GEMINI_PAID_TIER_CONFIRMED;
+}
+
 // One AI runtime per process (web, worker, scripts), built from the validated env so every entry point
 // resolves providers, prices and timeouts the same way.
 
@@ -53,7 +62,7 @@ export function createAiRuntime(options: {
     log: options.log,
     now: () => options.clock.now(),
     spendCache: new SpendCache(),
-    requirePaidTier: env.APP_ENV === 'production' && !env.GEMINI_PAID_TIER_CONFIRMED,
+    requirePaidTier: paidTierRequired(env),
     demoDailyCallLimit: env.DEMO_DAILY_AI_CALL_LIMIT,
   };
 }
