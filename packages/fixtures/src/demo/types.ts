@@ -346,6 +346,10 @@ export interface SeedCustomerInvoice {
   status: 'open' | 'partially_paid' | 'paid' | 'overdue' | 'disputed';
   /** The billed lines, when the demo needs them (the Cost Controller compares them with the costs). */
   lines?: Array<{ description: string; chargeCode: string | null; amountMinor: number }>;
+  /** Payment reminders the Credit Controller sent before today: how many, and the last one. */
+  reminders?: { count: number; last: AnchorOffset };
+  /** When a paid invoice was paid (its last update), when the demo needs it. */
+  paid?: AnchorOffset;
 }
 
 /** What the crew learnt (09 §1.6 memory items): examples from edits, rules confirmed by a manager. */

@@ -77,6 +77,28 @@ describe('receivables (09 §1.6: ~450, ~40 overdue)', () => {
     // Every customer we invoice (Mundra Pipe Traders is a consignee abroad, not invoiced by us).
     expect(new Set(inv.map((i) => i.customer)).size).toBe(29);
   });
+
+  it('the Credit Controller has a history: overdue invoices reminded, some paid after a reminder', () => {
+    const inv = data.customerInvoices;
+    const due = (i: (typeof inv)[number]) => minutesOf(i.issued) + i.dueDays * 1440;
+    const overdue = inv.filter((i) => i.status === 'overdue');
+    // Reminded once 3 days overdue, after the due date and before today.
+    for (const i of overdue.filter((i) => due(i) < -4 * 1440)) {
+      expect(i.reminders?.count).toBeGreaterThanOrEqual(1);
+      expect(minutesOf(i.reminders!.last)).toBeGreaterThan(due(i));
+      expect(minutesOf(i.reminders!.last)).toBeLessThan(0);
+    }
+    expect(overdue.some((i) => i.reminders?.count === 3)).toBe(true);
+    const late = inv.filter((i) => i.paid);
+    expect(late.length).toBeGreaterThan(0);
+    for (const i of late) {
+      expect(i.status).toBe('paid');
+      expect(minutesOf(i.paid!)).toBeGreaterThan(minutesOf(i.reminders!.last));
+      expect(minutesOf(i.paid!)).toBeLessThan(0);
+    }
+    // Open invoices are not due yet: no reminder.
+    expect(inv.filter((i) => i.status === 'open').every((i) => !i.reminders)).toBe(true);
+  });
 });
 
 describe('memory (09 §1.5 Pricing Officer page)', () => {

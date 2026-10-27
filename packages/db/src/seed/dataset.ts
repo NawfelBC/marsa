@@ -537,7 +537,10 @@ export async function insertDataset(
           balanceMinor: i.balanceMinor,
           status: i.status,
           lines: i.lines ?? [],
+          reminderCount: i.reminders?.count ?? 0,
+          lastReminderAt: i.reminders ? t(i.reminders.last) : null,
           createdAt: issued,
+          ...(i.paid ? { updatedAt: t(i.paid) } : {}),
         };
       }),
     ),
