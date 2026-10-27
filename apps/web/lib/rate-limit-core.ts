@@ -1,5 +1,5 @@
 // A fixed-window rate limiter (10-testing §6.4) for the requests that cost AI or sit behind a link:
-// Ask, the kiosk phone, the Outlook add-in. In memory per web process: enough for one instance, and a
+// Ask, the kiosk phone, the Outlook add-in, the demo sign-in. In memory per web process: enough for one instance, and a
 // restart only forgives early. Sign-in has its own lock in the database (login_attempts).
 
 export interface Limit {
@@ -42,4 +42,8 @@ export const LIMITS = {
   kiosk: { max: 30, windowMs: 60_000 },
   /** The Outlook add-in reads, approves and inserts. */
   addin: { max: 120, windowMs: 60_000 },
+  /** The private demo link signs in without a password and its crew spends AI (per IP). */
+  demoLogin: { max: 10, windowMs: 60 * 60_000 },
+  /** Opening the login page with a `?demo=` key checks it: no guessing the key through the page. */
+  demoLink: { max: 30, windowMs: 60 * 60_000 },
 } satisfies Record<string, Limit>;

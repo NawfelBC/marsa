@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 // E2E runs against the production build (`next start`) on its own port, with the test database
 // (10-testing §3.4). Every spec runs at desktop 1440×900 and mobile 390×844 unless marked otherwise.
-import { E2E_AUTH_SECRET, E2E_NOW, E2E_PASSWORD, TEST_DATABASE_URL } from './e2e/env';
+import { E2E_AUTH_SECRET, E2E_DEMO_LOGIN_KEY, E2E_NOW, E2E_PASSWORD, TEST_DATABASE_URL } from './e2e/env';
 
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const WORKER_PORT = Number(process.env.E2E_WORKER_PORT ?? 3102);
@@ -48,6 +48,7 @@ export default defineConfig({
         AUTH_SECRET: E2E_AUTH_SECRET,
         APP_URL: `http://localhost:${PORT}`,
         DEMO_PASSWORD: E2E_PASSWORD,
+        DEMO_LOGIN_KEY: E2E_DEMO_LOGIN_KEY,
         APP_NOW: E2E_NOW,
         // A fictional number for the landing page's WhatsApp button (never a real person).
         SITE_WHATSAPP_NUMBER: '+971500000000',

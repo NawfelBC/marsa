@@ -39,7 +39,7 @@ The domain `kanzaracargo.ae` and all company names in the demo are fictional. Th
 | Joseph D'Souza | joseph@kanzaracargo.ae | `staff` | finance | Accounts |
 | Nawfel Bacha | (operator account) | `operator` | — | Sees `/ops` |
 
-Demo password for all demo users: set from env `DEMO_PASSWORD`, never hard-coded. The login page in the demo environment shows a "Sign in as Faisal (demo)" button when `APP_ENV=demo`.
+Demo password for all demo users: set from env `DEMO_PASSWORD`, never hard-coded. The login page shows a "Sign in as Faisal (demo)" button only on the private demo link `/login?demo=<DEMO_LOGIN_KEY>`, never in production (B94).
 
 ### 1.3 The "today" anchor
 

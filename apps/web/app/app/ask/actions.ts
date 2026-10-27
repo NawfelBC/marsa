@@ -1,7 +1,8 @@
 'use server';
 
+import { DEMO_AI_LIMIT_REACHED } from '@marsa/core/copy';
 import { isRoleInPackage } from '@marsa/core/crew';
-import { askQuestion } from '@marsa/crew';
+import { AiUnavailable, askQuestion } from '@marsa/crew';
 import { knowledgeRepo, tenantsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
@@ -41,18 +42,25 @@ export const askAction = tracedAction(async (prev: AskState, formData: FormData)
   // Only a hired, working Knowledge Officer answers (and spends AI on it).
   if (!isRoleInPackage('knowledge_officer', tenant.package) || mode === null || mode === 'off')
     return { error: 'The Knowledge Officer is not working for your company.' };
-  await askQuestion(
-    {
-      scope,
-      ai: aiRuntime(),
-      rules,
-      now,
-      refPrefix: tenant.refPrefix,
-      userId: user.id,
-      userRole: [user.role, user.department].filter(Boolean).join(', '),
-    },
-    parsed.data,
-  );
+  try {
+    await askQuestion(
+      {
+        scope,
+        ai: aiRuntime(),
+        rules,
+        now,
+        refPrefix: tenant.refPrefix,
+        userId: user.id,
+        userRole: [user.role, user.department].filter(Boolean).join(', '),
+      },
+      parsed.data,
+    );
+  } catch (error) {
+    // The demo's daily AI cap (B94) is expected, not a fault: say so instead of the error page.
+    if (error instanceof AiUnavailable && error.message === DEMO_AI_LIMIT_REACHED)
+      return { error: DEMO_AI_LIMIT_REACHED };
+    throw error;
+  }
   revalidatePath('/app/ask');
   return { error: null, asked: (prev.asked ?? 0) + 1 };
 });

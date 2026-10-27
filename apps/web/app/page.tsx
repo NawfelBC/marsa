@@ -3,6 +3,7 @@ import { LogoMark } from '@marsa/ui';
 import { Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
+import { SiteFooter } from './_components/site-footer';
 
 // The landing page (02 §2.18, design/screens/site): static and server-rendered. Copy follows the mockup
 // with 02's corrections (data stored in the UAE, DATA_LOCATION_STATEMENT); the hero's approval cards are an
@@ -12,6 +13,9 @@ export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(env().APP_URL),
     title: { absolute: 'Marsa · AI crew for Gulf freight forwarders' },
+    // The one public site (B94): indexable, and canonical on the marketing host.
+    alternates: { canonical: `${new URL(env().MARKETING_URL ?? env().APP_URL).origin}/` },
+    robots: { index: true, follow: true },
     description:
       'Marsa reads your emails, documents and invoices, prices quotes from your own rates, and catches mistakes before they cost you. Your staff approve.',
     openGraph: {
@@ -42,7 +46,6 @@ export default function HomePage() {
       )}`
     : null;
   const contactEmail = e.SITE_CONTACT_EMAIL;
-  const year = new Date().getFullYear();
   return (
     <div className="l-page">
       <header className="l-sec l-header">
@@ -1350,51 +1353,7 @@ export default function HomePage() {
           </div>
         </section>
       </main>
-      <footer
-        className="l-sec"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '16px',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          fontSize: '13px',
-          color: 'var(--faint)',
-          paddingTop: '8px',
-        }}
-      >
-        <span className="m-brand" style={{ fontSize: '17px' }}>
-          <span className="m-logo" style={{ width: '28px', height: '28px', boxShadow: 'none' }}>
-            <svg
-              width="15"
-              height="15"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="#16171A"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M3 12c3 0 3-3 6-3s3 3 6 3 3-3 6-3" />
-              <path d="M3 17c3 0 3-3 6-3s3 3 6 3 3-3 6-3" opacity=".55" />
-            </svg>
-          </span>
-          Marsa
-        </span>
-        <span>© {year} Altys Enterprise L.L.C-FZ · Dubai, United Arab Emirates</span>
-        <div style={{ display: 'flex', gap: '18px' }}>
-          <a className="l-navlink" href="#trust" style={{ fontSize: '13px' }}>
-            Privacy
-          </a>
-          <a className="l-navlink" href="#trust" style={{ fontSize: '13px' }}>
-            Terms
-          </a>
-          {/* Not in the mockup: the way in for client teams and operators. */}
-          <a className="l-navlink" href="/login" style={{ fontSize: '13px' }}>
-            Sign in
-          </a>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

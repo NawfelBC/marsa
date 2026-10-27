@@ -1,5 +1,5 @@
 import { newTraceId } from '@marsa/core/trace';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, gte, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, dbErrorText, testDb, type TestTenant } from '../test/factories';
 import * as audit from './audit';
@@ -673,6 +673,31 @@ const CASES: Record<string, Record<string, Case>> = {
         .from(aiCalls)
         .where(eq(aiCalls.tenantId, b.id));
       expect(ofB).toBe(Number(own!.usd));
+    },
+    liveCallsSince: async () => {
+      const since = new Date(Date.now() - 3_600_000);
+      await unwrap(db)
+        .insert(aiCalls)
+        .values({ ...aiRecord(newTraceId()), tenantId: a.id, provider: 'gemini' });
+      // Each tenant counts only its own live calls.
+      const own = async (tenantId: string) => {
+        const [row] = await unwrap(db)
+          .select({ n: sql<number>`count(*)::int` })
+          .from(aiCalls)
+          .where(
+            and(
+              eq(aiCalls.tenantId, tenantId),
+              gte(aiCalls.createdAt, since),
+              sql`${aiCalls.provider} not like 'fake%'`,
+              sql`${aiCalls.errorKind} is distinct from 'budget_hold'`,
+            ),
+          );
+        return row!.n;
+      };
+      const ofA = await repos.aiCallsRepo.liveCallsSince(a.scope, since);
+      expect(ofA).toBeGreaterThanOrEqual(1);
+      expect(ofA).toBe(await own(a.id));
+      expect(await repos.aiCallsRepo.liveCallsSince(b.scope, since)).toBe(await own(b.id));
     },
     getAiCall: async () => {
       expect(await repos.aiCallsRepo.getAiCall(b.scope, aAiCallId)).toBeNull();

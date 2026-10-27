@@ -65,6 +65,28 @@ export async function spendSince(scope: TenantDb, since: Date): Promise<number> 
   return Number(row?.usd ?? 0);
 }
 
+/**
+ * Calls this tenant made to a real provider since `since` (the demo's daily cap, B94). Replays cost
+ * nothing and budget holds never reached the provider, so neither counts.
+ */
+export async function liveCallsSince(scope: TenantDb, since: Date): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(aiCalls)
+    .where(
+      tenantWhere(
+        scope,
+        aiCalls.tenantId,
+        and(
+          gte(aiCalls.createdAt, since),
+          sql`${aiCalls.provider} not like 'fake%'`,
+          sql`${aiCalls.errorKind} is distinct from 'budget_hold'`,
+        ),
+      ),
+    );
+  return row?.n ?? 0;
+}
+
 /** One call of this tenant (callAi results, replay sources). */
 export async function getAiCall(scope: TenantDb, id: string) {
   const [row] = await unwrap(scope)
