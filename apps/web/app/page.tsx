@@ -17,11 +17,11 @@ export function generateMetadata(): Metadata {
     alternates: { canonical: `${new URL(env().MARKETING_URL ?? env().APP_URL).origin}/` },
     robots: { index: true, follow: true },
     description:
-      'Marsa reads your emails, documents and invoices, prices quotes from your own rates, and catches mistakes before they cost you. Your staff approve.',
+      'Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step.',
     openGraph: {
       title: 'Marsa · AI crew for Gulf freight forwarders',
       description:
-        'Your team, with an AI crew working beside it. Data stored in the UAE; nothing leaves without your approval.',
+        'Send quotes in minutes. Catch costly mistakes before they happen. Data stored in the UAE; nothing leaves without your approval.',
       type: 'website',
       images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Marsa' }],
     },
@@ -112,11 +112,11 @@ export default function HomePage() {
             <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
               AI operations for Gulf freight forwarders
             </span>
-            <h1 className="l-h1">Your team, with an AI crew working beside it.</h1>
+            <h1 className="l-h1">Send quotes in minutes. Catch costly mistakes before they happen.</h1>
             <p className="l-lead">
-              Marsa reads your emails, documents and invoices, prices quotes from your own rates, and catches
-              mistakes before they cost you. Your staff approve. We build it, run it and improve it every
-              month.
+              Marsa is the AI back office for Gulf freight forwarders. It reads your emails, documents and
+              invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step.
+              We set it up and run it for you.
             </p>
             <div className="l-ctas">
               <a className="m-btn m-btn--primary m-btn--lg" href="#visit">

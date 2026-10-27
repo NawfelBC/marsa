@@ -36,7 +36,7 @@ await page.setContent(`<!doctype html><html><body style="margin:0">
     <div style="display:flex;align-items:center;gap:18px;font-size:40px;font-weight:700">
       <div style="width:64px;height:64px;border-radius:50%;background:${ACCENT};display:flex;align-items:center;justify-content:center">${mark(36)}</div>Marsa
     </div>
-    <div style="font-size:68px;font-weight:700;letter-spacing:-0.03em;line-height:1.05;max-width:960px">Your team, with an AI crew working beside it.</div>
+    <div style="font-size:60px;font-weight:700;letter-spacing:-0.03em;line-height:1.08;max-width:1000px">Send quotes in minutes. Catch costly mistakes before they happen.</div>
     <div style="font-size:26px;color:#D2D4D8">AI operations for Gulf freight forwarders · Data stored in the UAE</div>
   </div></body></html>`);
 await page.screenshot({ path: new URL('../public/og.png', import.meta.url).pathname });
