@@ -230,10 +230,11 @@ test.describe('Settings › Pricing (M9)', () => {
         .where(eq(schema.rates.tenantId, tenantId));
       return { carriers, rates };
     });
-    expect(linked.carriers.map((c) => c.name)).toEqual(['Lufthansa Cargo']);
+    expect(linked.carriers.map((c) => c.name).sort()).toEqual(['Kenya Airways', 'Lufthansa Cargo']);
+    const ids = new Set(linked.carriers.map((c) => c.id));
     expect(linked.rates.length).toBeGreaterThan(0);
     for (const r of linked.rates) {
-      expect(r.carrierId).toBe(linked.carriers[0]!.id);
+      expect(ids.has(r.carrierId!)).toBe(true);
       expect(r.notes).toBeNull();
     }
   });
