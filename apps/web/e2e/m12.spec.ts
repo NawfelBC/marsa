@@ -50,9 +50,10 @@ test.describe('Crew page (M12)', () => {
         'href',
         /^https:\/\/wa\.me\/\d+\?text=/,
       );
-      await expect(m.getByText('Working', { exact: true })).toHaveCount(9);
+      await expect(m.getByText('Working', { exact: true })).toHaveCount(8);
+      await expect(card(m, 'Chief of Staff').getByText('Scheduled', { exact: true })).toBeVisible();
     } else {
-      await expect(m.getByLabel('Crew summary')).toContainText('9');
+      await expect(m.getByLabel('Crew summary')).toContainText('9crew members hired · 8 working today');
       await expect(m.getByRole('list', { name: 'Operations crew' })).toContainText(
         '312 emails linked today · 99.1% accuracy',
       );

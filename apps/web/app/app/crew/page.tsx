@@ -1,5 +1,5 @@
 import { CREW, type CrewRoleKey, type Package } from '@marsa/core/crew';
-import { weekdaysLabel } from '@marsa/core/metrics';
+import { localDay, untilReal, weekdaysLabel } from '@marsa/core/metrics';
 import { crewOfJob } from '@marsa/jobs';
 import { memoryRepo, metrics, tenantsRepo } from '@marsa/db';
 import {
@@ -19,6 +19,7 @@ import {
 } from '@marsa/ui';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
+import { clock } from '@/lib/server';
 import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
 import {
@@ -27,6 +28,7 @@ import {
   STATUS_CHIP,
   assistLine,
   crewStatus,
+  hiredLine,
   operatorLine,
   pitchSentence,
   roleLine,
@@ -132,10 +134,12 @@ function NotHiredCard({ role, figures }: { role: CrewRoleKey; figures: CrewFigur
 export default async function CrewPage() {
   const { scope, tenant, rules, now } = await shellData();
   const tz = tenant.timezone;
-  const [crewRows, attention, pendingRules, figures] = await Promise.all([
+  const [crewRows, attention, pendingRules, crewToday, figures] = await Promise.all([
     tenantsRepo.listCrew(scope),
     metrics.crewNeedingAttention(scope, now, crewOfJob),
     memoryRepo.proposals(scope),
+    // The same "working today" as Mission Control's chip, so the two screens agree.
+    metrics.crewWorking(scope, untilReal(localDay(now, tz), clock.now())),
     crewFigures(scope, {
       now,
       timeZone: tz,
@@ -256,7 +260,7 @@ export default async function CrewPage() {
             {hired.length}
           </span>
           <span style={{ fontSize: 14, color: 'var(--text-2)' }}>
-            {hired.length === 1 ? 'crew member working today' : 'crew members working today'}
+            {hiredLine(hired.length, crewToday.working)}
           </span>
         </div>
         <p className="mm-sub" style={{ fontSize: 13, color: 'var(--text-2)' }}>
