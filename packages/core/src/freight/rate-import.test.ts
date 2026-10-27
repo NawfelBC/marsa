@@ -281,3 +281,24 @@ describe('rate sheet import (02 §2.11.2)', () => {
     });
   });
 });
+
+describe('a dot before three digits (B114)', () => {
+  const map = { 0: 'origin', 1: 'destination', 2: 'per_40', 3: 'currency' } as const;
+  const fcl = { ...sheet, mode: 'sea_fcl' as const };
+
+  it.each<[string, string, boolean, number | string]>([
+    // 1.45 or 1,450? A person confirms.
+    ['1.450', 'USD', false, 'Price 1.450 is unclear: 1,450 or 1.45? Write it as 1450 or 1.45'],
+    // Three decimals are normal in KWD.
+    ['1.450', 'KWD', false, 1_450],
+    // A semicolon file writes thousands with a dot.
+    ['1.450', 'USD', true, 145_000],
+    ['0.125', 'USD', false, 13],
+    ['1,450', 'USD', false, 145_000],
+    ['1.45', 'USD', false, 145],
+  ])('%s %s (decimal comma %s)', (price, currency, decimalComma, expected) => {
+    const r = parseRateRows([['Jebel Ali', 'Mombasa', price, currency]], map, { ...fcl, decimalComma });
+    if (typeof expected === 'string') expect(r.errors).toEqual([{ row: 3, message: expected }]);
+    else expect(r.rates[0]?.breaks[0]?.priceMinor).toBe(expected);
+  });
+});
