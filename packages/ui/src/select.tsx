@@ -29,8 +29,18 @@ export type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
 // and works before hydration or without JavaScript. Once hydrated, the browser's own popup is suppressed and a
 // kit-styled listbox opens in its place. The listbox is a popover so it sits in the top layer, above modal
 // <dialog>s and outside any overflow clipping.
+//
+// Touch devices keep the native picker: a tap on the field's <label>, or focusing the select during a tap,
+// opens the phone's own wheel or sheet whatever the CSS says, so enhancing there showed both lists at once.
+// The phone picker is also the better control on a small screen.
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const FINE_POINTER = '(hover: hover) and (pointer: fine)';
+
+function prefersNativePicker(): boolean {
+  // jsdom and old browsers have no matchMedia; they get the kit list.
+  return typeof window.matchMedia === 'function' && !window.matchMedia(FINE_POINTER).matches;
+}
 const GAP = 6;
 const MAX_HEIGHT = 288;
 
@@ -48,6 +58,7 @@ export function Select({ options, placeholder, className, ...props }: SelectProp
   const items: SelectOption[] = placeholder ? [{ value: '', label: placeholder }, ...options] : options;
 
   useEffect(() => {
+    if (prefersNativePicker()) return;
     setEnhanced(true);
     // Without the Popover API the list falls back to a fixed layer with a high z-index.
     setPopover(typeof HTMLElement.prototype.showPopover === 'function');

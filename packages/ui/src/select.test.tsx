@@ -166,4 +166,24 @@ describe('Select', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(onSubmit).toHaveBeenCalledWith('air');
   });
+
+  it('leaves touch devices on the native picker, so only one list opens', () => {
+    const matchMedia = vi.fn((query: string) => ({ matches: false, media: query }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      render(
+        <label>
+          Mode
+          <Select options={MODES} defaultValue="air" />
+        </label>,
+      );
+      expect(matchMedia).toHaveBeenCalledWith('(hover: hover) and (pointer: fine)');
+      expect(box().parentElement!.hasAttribute('data-enhanced')).toBe(false);
+      fireEvent.mouseDown(box().parentElement!);
+      expect(document.querySelector('.m-select-list')).toBeNull();
+      expect(box().getAttribute('aria-expanded')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
