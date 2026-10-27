@@ -46,3 +46,8 @@ export function VisuallyHidden({ className, ...props }: TextProps) {
 export function Evidence({ className, ...props }: TextProps) {
   return <mark className={className} {...props} />;
 }
+
+/** A key as the keyboard shows it ("Esc", "↵"), in keyboard hints. */
+export function Kbd({ className, ...props }: HTMLAttributes<HTMLElement>) {
+  return <kbd className={cx('m-kbd', className)} {...props} />;
+}

@@ -12,14 +12,8 @@ export interface DialogProps {
   actions?: ReactNode;
 }
 
-/**
- * Modal dialog on the native <dialog> element: focus is trapped, Escape closes, the page behind is inert.
- * Styled as a surface card on a rgba(0,0,0,.6) backdrop.
- */
-export function Dialog({ open, onClose, title, description, children, actions }: DialogProps) {
+function useModal(open: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
-  const base = useId().replace(/:/g, '');
-
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
@@ -31,6 +25,16 @@ export function Dialog({ open, onClose, title, description, children, actions }:
       else el.removeAttribute('open');
     }
   }, [open]);
+  return ref;
+}
+
+/**
+ * Modal dialog on the native <dialog> element: focus is trapped, Escape closes, the page behind is inert.
+ * Styled as a surface card on a rgba(0,0,0,.6) backdrop.
+ */
+export function Dialog({ open, onClose, title, description, children, actions }: DialogProps) {
+  const ref = useModal(open);
+  const base = useId().replace(/:/g, '');
 
   return (
     <dialog
@@ -61,6 +65,39 @@ export function Dialog({ open, onClose, title, description, children, actions }:
           {actions ? <div className="m-dialog-actions">{actions}</div> : null}
         </div>
       ) : null}
+    </dialog>
+  );
+}
+
+export interface PaletteDialogProps {
+  open: boolean;
+  onClose: () => void;
+  /** The accessible name; a palette has no visible heading. */
+  label: string;
+  children?: ReactNode;
+}
+
+/**
+ * A command palette's frame: the same modal <dialog> as Dialog, wider, near the top of the screen and
+ * without a heading or padding, so the field and the list run edge to edge. Children mount only while
+ * open, so each opening starts fresh.
+ */
+export function PaletteDialog({ open, onClose, label, children }: PaletteDialogProps) {
+  const ref = useModal(open);
+  return (
+    <dialog
+      ref={ref}
+      className="m-dialog m-palette"
+      aria-label={label}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      {open ? children : null}
     </dialog>
   );
 }
