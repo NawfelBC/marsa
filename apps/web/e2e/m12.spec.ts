@@ -564,7 +564,7 @@ test.describe('Landing page (M12)', () => {
   }, info) => {
     await page.goto('/');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Your team, with an AI crew working beside it.' }),
+      page.getByRole('heading', { level: 1, name: 'Send quotes in minutes. Catch costly mistakes before they happen.' }),
     ).toBeVisible();
     for (const id of ['crew', 'how', 'packages', 'trust', 'visit'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
