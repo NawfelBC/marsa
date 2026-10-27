@@ -721,7 +721,7 @@ export function checkExpectedCost(
   };
   if (again.length > 0) {
     const first = again[0]!;
-    const numbers = 'billedOn' in first ? first.billedOn : [];
+    const numbers: string[] = ('billedOn' in first && first.billedOn) || [];
     const on = numbers.length > 0 ? numbers.join(', ') : 'an earlier invoice';
     return {
       kind: 'invoice_vs_expected_cost',
