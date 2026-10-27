@@ -188,6 +188,74 @@ a.mm-ib:hover {
 }
 
 /* ---------- top bar extras ---------- */
+/* The bar stays pinned while the page scrolls. Its background is a layer behind it whose shadows
+   reach the viewport edges past the 1320px column without widening the page; only that layer is
+   clipped, so the menus that open from the bar are not. The padding is taken back from the page's
+   20px top padding so the resting layout matches the mockup. */
+.m-top {
+  position: sticky;
+  top: var(--m-sticky-top, 0px);
+  z-index: 30;
+  margin-top: -12px;
+  padding: 12px 0;
+}
+.m-top::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg);
+  box-shadow:
+    0 0 0 100vmax var(--bg),
+    0 1px 0 100vmax var(--m-top-rule, transparent);
+  clip-path: inset(0 -100vmax -1px);
+  pointer-events: none;
+}
+/* The rule under the bar appears once the page has scrolled, where the browser supports it. */
+@supports (animation-timeline: scroll()) {
+  .m-top {
+    animation: m-top-rule linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 24px;
+  }
+  /* The landing header is clear over the hero glow at rest and fills in as the page scrolls. */
+  .l-header::before {
+    animation: l-header-fill linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 48px;
+  }
+}
+@keyframes l-header-fill {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m-top-rule {
+  to {
+    --m-top-rule: var(--line);
+  }
+}
+@property --m-top-rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+/* The operator's banner (impersonation) sticks above the bar. */
+:root:has(.m-opbar) {
+  --m-sticky-top: 48px;
+}
+/* The responsive wrappers would otherwise be the bar's only scroll range (shared pages). */
+.only-desktop:has(> .m-top) {
+  display: contents;
+}
+@media (max-width: 767px) {
+  .only-mobile:has(> .mm-top) {
+    display: contents !important;
+  }
+  .mm-top {
+    top: var(--m-sticky-top, 0px);
+  }
+}
 /* The tools wrap instead of overflowing on narrow desktop widths (08-design-system §4). */
 .m-tools {
   flex-wrap: wrap;
@@ -2015,7 +2083,8 @@ a.qp-card:hover {
   display: flex;
   flex-direction: column;
   padding-bottom: 48px;
-  overflow: hidden;
+  /* clip, not hidden: hidden makes the page a scroll container and the header could not stick. */
+  overflow: clip;
 }
 .l-main {
   display: flex;
@@ -2038,6 +2107,26 @@ a.qp-card:hover {
   justify-content: space-between;
   padding-top: 24px;
   padding-bottom: 24px;
+  /* Pinned while scrolling, on a blurred layer edge to edge. */
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+/* Edge to edge past the 1200px column; the page's overflow clip keeps it from widening the page. */
+.l-header::before {
+  content: '';
+  position: absolute;
+  inset: 0 -100vmax;
+  z-index: -1;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+  pointer-events: none;
+}
+/* Section links land below the pinned header. */
+html:has(.l-header) {
+  scroll-padding-top: 96px;
 }
 .l-nav {
   display: flex;
@@ -2250,6 +2339,9 @@ a.qp-card:hover {
     gap: 10px;
     padding-top: 10px;
     padding-bottom: 12px;
+  }
+  html:has(.l-header) {
+    scroll-padding-top: 72px;
   }
   .l-header .m-brand {
     flex: 1;
