@@ -5,7 +5,21 @@ import { displayOrganizationName } from '@marsa/core/names';
 import { cardState, laneText, weightText } from '@marsa/core/pipeline';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { quotesRepo, rateRequestsRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, Chip, DataTable, EmptyState, Field, FieldGrid, Stack, Timeline } from '@marsa/ui';
+import {
+  Button,
+  Card,
+  Chip,
+  DataTable,
+  DesktopOnly,
+  EmptyState,
+  Field,
+  FieldGrid,
+  MobileList,
+  MobileListItem,
+  MobileOnly,
+  Stack,
+  Timeline,
+} from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
@@ -174,6 +188,29 @@ export default async function QuotePage({
     </Card>
   );
 
+  // One row per partner asked: its reply (rate, transit) and where it stands.
+  const partnerRows = recipients.map((r) => {
+    const reply = responses.find((x) => x.partnerId === r.partnerId);
+    return {
+      partnerId: r.partnerId,
+      name: displayOrganizationName(r.name),
+      rate:
+        reply?.totalMinor !== null && reply?.totalMinor !== undefined && reply.currency
+          ? formatMoney(reply.totalMinor, reply.currency)
+          : '—',
+      transit: reply?.transitDays ? `${reply.transitDays} days` : '—',
+      status: reply?.isBest ? (
+        <Chip tone="ok">Best</Chip>
+      ) : r.status === 'replied' ? (
+        <Chip tone="muted">Replied</Chip>
+      ) : r.status === 'declined' ? (
+        <Chip tone="muted">Declined</Chip>
+      ) : (
+        <Chip tone="warn">Waiting</Chip>
+      ),
+      priced: reply?.totalMinor !== null && reply?.totalMinor !== undefined,
+    };
+  });
   const ratesCard = rateRequest ? (
     <Card as="section" aria-label="Partner rates">
       <Stack gap={10}>
@@ -185,47 +222,32 @@ export default async function QuotePage({
             {rateRequest.deadlineAt ? ` · deadline ${when(rateRequest.deadlineAt)}` : ''}
           </span>
         </div>
-        <DataTable
-          caption="Partner rates"
-          rows={recipients}
-          rowKey={(r) => r.partnerId}
-          columns={[
-            { key: 'partner', header: 'Partner', render: (r) => displayOrganizationName(r.name) },
-            {
-              key: 'rate',
-              header: 'Rate',
-              align: 'right',
-              render: (r) => {
-                const reply = responses.find((x) => x.partnerId === r.partnerId);
-                return reply?.totalMinor !== null && reply?.totalMinor !== undefined && reply.currency
-                  ? formatMoney(reply.totalMinor, reply.currency)
-                  : '—';
-              },
-            },
-            {
-              key: 'transit',
-              header: 'Transit',
-              render: (r) => {
-                const days = responses.find((x) => x.partnerId === r.partnerId)?.transitDays;
-                return days ? `${days} days` : '—';
-              },
-            },
-            {
-              key: 'status',
-              header: 'Status',
-              render: (r) =>
-                responses.find((x) => x.partnerId === r.partnerId)?.isBest ? (
-                  <Chip tone="ok">Best</Chip>
-                ) : r.status === 'replied' ? (
-                  <Chip tone="muted">Replied</Chip>
-                ) : r.status === 'declined' ? (
-                  <Chip tone="muted">Declined</Chip>
-                ) : (
-                  <Chip tone="warn">Waiting</Chip>
-                ),
-            },
-          ]}
-        />
+        <DesktopOnly>
+          <DataTable
+            caption="Partner rates"
+            rows={partnerRows}
+            rowKey={(r) => r.partnerId}
+            columns={[
+              { key: 'partner', header: 'Partner', render: (r) => r.name },
+              { key: 'rate', header: 'Rate', align: 'right', render: (r) => r.rate },
+              { key: 'transit', header: 'Transit', render: (r) => r.transit },
+              { key: 'status', header: 'Status', render: (r) => r.status },
+            ]}
+          />
+        </DesktopOnly>
+        {/* Four columns don't fit a phone: one card per partner, the status opposite its name. */}
+        <MobileOnly>
+          <MobileList label="Partner rates">
+            {partnerRows.map((r) => (
+              <MobileListItem
+                key={r.partnerId}
+                title={r.name}
+                badge={r.status}
+                desc={r.priced ? `${r.rate} · ${r.transit}` : 'No rate'}
+              />
+            ))}
+          </MobileList>
+        </MobileOnly>
       </Stack>
     </Card>
   ) : null;

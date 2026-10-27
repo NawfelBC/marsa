@@ -451,6 +451,12 @@ async function knowledgeCompany() {
     const raw = rawDb(db);
     const t = await createTestTenant(db, { name: 'Dhow Logistics', package: 'full' });
     const owner = await createTestUser(db, t.id, { role: 'owner', email: uniqueEmail('owner'), password });
+    // Someone who hasn't asked anything yet: the box offers suggestions.
+    const newcomer = await createTestUser(db, t.id, {
+      role: 'manager',
+      email: uniqueEmail('newcomer'),
+      password,
+    });
     await raw
       .insert(schema.tenantCrew)
       .values({ tenantId: t.id, roleKey: 'knowledge_officer', enabled: true, mode: 'normal' });
@@ -502,13 +508,33 @@ async function knowledgeCompany() {
         createdAt: new Date(now - 1_800_000),
       },
     ]);
-    return { owner: owner.email };
+    return { owner: owner.email, newcomer: newcomer.email };
   } finally {
     await db.close();
   }
 }
 
 test.describe('Knowledge Officer (M11)', () => {
+  test('suggested questions wrap inside the screen and fill the box', async ({ page }) => {
+    const c = await knowledgeCompany();
+    await signedIn(page, c.newcomer, '/app/ask', password);
+    const m = main(page);
+    const suggestion = m.getByRole('button', {
+      name: 'What is our procedure for delivery order release at Jebel Ali?',
+    });
+    await expect(suggestion).toBeVisible();
+    const width = page.viewportSize()!.width;
+    for (const button of await m.getByRole('button', { name: /^What / }).all()) {
+      const box = (await button.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+    await suggestion.click();
+    await expect(m.getByRole('textbox', { name: 'Your question' })).toHaveValue(
+      'What is our procedure for delivery order release at Jebel Ali?',
+    );
+    await noSideScroll(page);
+  });
+
   test('the conversation with numbered sources, thumbs, and the questions not answered', async ({ page }) => {
     const c = await knowledgeCompany();
     await signedIn(page, c.owner, '/app/ask?q=Does%20Oasis%20need%20a%20CO%3F', password);

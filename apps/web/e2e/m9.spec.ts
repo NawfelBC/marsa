@@ -451,6 +451,32 @@ test.describe('Quotes (M9)', () => {
     await expect(rates.getByRole('row', { name: /Rift Valley Forwarders/ })).toContainText('Waiting');
   });
 
+  test('on a phone, the partner rates are a list that fits the screen', async ({ page }, info) => {
+    test.skip(info.project.name !== 'mobile', 'the phone layout');
+    await signedIn(page, DEMO.khalid, '/app/quotes/all?q=Horizon&filter=drafted');
+    const m = main(page);
+    await m
+      .getByRole('link', { name: /Horizon Foods Q-/ })
+      .first()
+      .click();
+    const list = m.getByRole('list', { name: 'Partner rates' });
+    await expect(list.getByRole('listitem').filter({ hasText: 'Nairobi Freight Partners' })).toContainText(
+      'USD 2,840',
+    );
+    await expect(list.getByRole('listitem').filter({ hasText: 'Nairobi Freight Partners' })).toContainText(
+      'Best',
+    );
+    await expect(list.getByRole('listitem').filter({ hasText: 'Rift Valley Forwarders' })).toContainText(
+      'Waiting',
+    );
+    // Every chip inside the screen, not behind a sideways scroll.
+    const width = page.viewportSize()!.width;
+    for (const chip of await list.locator('.m-chip').all()) {
+      const box = (await chip.boundingBox())!;
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+  });
+
   test('mark won opens a booking; mark lost records the reason', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'one width is enough for the flow');
     const c = await salesCompany();
