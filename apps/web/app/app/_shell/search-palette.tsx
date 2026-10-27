@@ -184,6 +184,7 @@ export function SearchBox({ links }: { links: PaletteLink[] }) {
         <SearchInput
           label="Search"
           name="q"
+          className="m-search--palette"
           placeholder="Search anything"
           shortcut={shortcut}
           onFocus={(e) => {

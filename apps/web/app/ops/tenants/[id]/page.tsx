@@ -38,7 +38,19 @@ import { OpsForm } from '../forms';
 
 const MODE_LABELS = { off: 'Off', draft_only: 'Draft only', normal: 'Normal' } as const;
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
-const baselineText = (v: unknown) => (v === undefined ? '' : String(v));
+// The baseline's two words in plain text; the action reads them back either way.
+const BASELINE_WORDS: Record<string, string> = { not_measured: 'Not measured', spot_checks: 'Spot checks' };
+const baselineText = (v: unknown) => (v === undefined ? '' : (BASELINE_WORDS[String(v)] ?? String(v)));
+const DAY_LABELS: Record<(typeof DAYS)[number], string> = {
+  mon: 'Monday',
+  tue: 'Tuesday',
+  wed: 'Wednesday',
+  thu: 'Thursday',
+  fri: 'Friday',
+  sat: 'Saturday',
+  sun: 'Sunday',
+};
+const capitalised = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export default async function TenantDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const operator = await requireOperator();
@@ -66,7 +78,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
       <PageHead
         eyebrow="Marsa operator"
         title={tenant.name}
-        sub={`${tenant.slug} · ${tenant.package} package${tenant.isDemo ? ' · demo' : ''}`}
+        sub={`${tenant.slug} · ${capitalised(tenant.package)} package${tenant.isDemo ? ' · demo' : ''}`}
       />
       <Card as="section" aria-label="Package and crew">
         <Stack gap={12}>
@@ -169,7 +181,7 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                 <Select
                   name="qualityReviewDay"
                   defaultValue={rules.operator.qualityReviewDay}
-                  options={DAYS.map((d) => ({ value: d, label: d }))}
+                  options={DAYS.map((d) => ({ value: d, label: DAY_LABELS[d] }))}
                 />
               </Label>
               <Label label="AI inputs kept (days)">
@@ -218,14 +230,14 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                 <Input
                   name="documentErrorsCaught"
                   defaultValue={baselineText(metrics.documentErrorsCaught)}
-                  placeholder="not_measured"
+                  placeholder="A number, or Not measured"
                 />
               </Label>
               <Label label="Invoices checked (%)">
                 <Input
                   name="invoicesCheckedPercent"
                   defaultValue={baselineText(metrics.invoicesCheckedPercent)}
-                  placeholder="spot_checks"
+                  placeholder="A number, or Spot checks"
                 />
               </Label>
             </div>
@@ -326,14 +338,14 @@ export default async function TenantDetailPage({ params }: { params: Promise<{ i
                   type="email"
                   required
                   defaultValue={forwarding?.address ?? ''}
-                  placeholder="khaleej@usemarsa.com"
+                  placeholder="company@usemarsa.com"
                 />
               </Label>
               <Label label="Allowed sender domains">
                 <Input
                   name="allowedSenderDomains"
                   defaultValue={forwarding?.allowedSenderDomains.join(', ') ?? ''}
-                  placeholder="khaleejcargo.ae"
+                  placeholder="company.ae"
                 />
               </Label>
               <Label label="Other allowed addresses">

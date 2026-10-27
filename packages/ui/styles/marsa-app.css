@@ -185,6 +185,29 @@ a.mm-ib:hover {
   button.m-toggle::before {
     inset: -11px -2px; /* 42×24 with border → 44×44 */
   }
+  /* Text links that stand alone on a line (breadcrumbs, footer links, the name links in rows and
+     timelines): the same invisible extension to about 44px tall. */
+  .m-crumbs a,
+  footer .l-navlink,
+  .qp-plain,
+  .m-tl-title a,
+  .m-table a,
+  .mm-list a.m-mono,
+  .m-field-value a {
+    position: relative;
+  }
+  .m-crumbs a::before,
+  footer .l-navlink::before,
+  .rp-tip-btn::before,
+  .qp-plain::before,
+  .m-tl-title a::before,
+  .m-table a::before,
+  .mm-list a.m-mono::before,
+  .m-field-value a::before {
+    content: '';
+    position: absolute;
+    inset: -13px -6px;
+  }
 }
 
 /* ---------- top bar extras ---------- */
@@ -277,29 +300,30 @@ a.mm-ib:hover {
    tools take the first row and the nav the full second row, instead of the tools wrapping under the
    logo. The Full package's nine pills need that second row up to 1280px. */
 @media (max-width: 1199px) {
-  .m-top .m-search {
+  .m-top .m-search--palette {
+    position: relative;
     width: 42px;
     padding: 0;
     justify-content: center;
     cursor: pointer;
   }
-  .m-top .m-search input {
+  .m-top .m-search--palette input {
     position: absolute;
     width: 1px;
     height: 1px;
     opacity: 0;
     pointer-events: none;
   }
-  .m-top .m-search .m-kbd {
+  .m-top .m-search--palette .m-kbd {
     display: none;
   }
-  .m-top .m-search svg {
+  .m-top .m-search--palette svg {
     color: var(--text) !important;
   }
   .m-top .m-pill {
     padding: 0 12px;
   }
-  .m-top {
+  .m-top:not(:has(.m-opsnav)) {
     flex-wrap: nowrap;
   }
 }
@@ -321,6 +345,46 @@ a.mm-ib:hover {
     order: 3;
     flex: 1 0 100%;
     justify-content: space-between;
+  }
+}
+/* The operator console's bar: twelve sections never share a row with the brand, its chips and the
+   tools, so the sections always take the second row, full width (B145). On a phone the search takes
+   its own line and the tenant, avatar and Sign out share the next. */
+.m-top:has(.m-opsnav) {
+  flex-wrap: wrap;
+}
+.m-top > .m-opsnav {
+  order: 3;
+  flex: 1 0 100%;
+}
+.m-opsnav .m-pill {
+  padding: 0 11px;
+}
+.m-top:has(.m-opsnav) .m-tools {
+  margin-left: auto;
+}
+@media (max-width: 1199px) {
+  .m-top:has(.m-opsnav) .m-search {
+    width: 200px;
+  }
+  .m-opsnav .m-pill {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 767px) {
+  .m-top:has(.m-opsnav) .m-tools {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .m-top:has(.m-opsnav) .m-tools > form[role='search'] {
+    flex: 1 1 100%;
+  }
+  .m-top:has(.m-opsnav) .m-tools > form[role='search'] .m-search {
+    width: 100%;
+  }
+  .m-top:has(.m-opsnav) .m-tools > :nth-child(2) {
+    flex: 1 1 0;
+    min-width: 0;
   }
 }
 .m-brand:hover {
@@ -661,7 +725,9 @@ a.m-row {
   }
 }
 @supports (animation-timeline: scroll()) {
-  .m-tablewrap {
+  .m-tablewrap,
+  .mm-scroll,
+  .m-opsnav {
     mask-image: linear-gradient(
       to right,
       transparent,
@@ -745,6 +811,22 @@ a.m-row {
 .m-select[aria-invalid='true'],
 .m-textarea[aria-invalid='true'] {
   border-color: var(--crit);
+}
+.m-suffix {
+  position: relative;
+  padding: 0;
+}
+.m-suffix input {
+  align-self: stretch;
+  min-height: 40px;
+  padding: 0 calc(22px + var(--m-suffix-ch, 3) * 1ch) 0 14px;
+}
+.m-suffix > span {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 .m-suffix:focus-within {
   outline: 2px solid rgba(242, 107, 58, 0.55);
@@ -1618,6 +1700,14 @@ a.m-row {
 .m-grid {
   display: grid;
 }
+/* A long value in a table cell: one line, cut with an ellipsis at a readable width. */
+.m-clip {
+  display: block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* A group that must not break across lines (an amount and its unit, "AED 213,210 open"). */
 .m-nowrap {
   white-space: nowrap;
@@ -1791,6 +1881,28 @@ a.m-row {
   text-align: right;
   min-width: 0;
 }
+/* An inline operator form (a select and its Set button): the select keeps a fixed width beside the
+   button instead of filling the row and pushing the button below it (B145). */
+.ops-inline > .m-select-wrap {
+  flex: 0 1 220px;
+  min-width: 140px;
+}
+.ops-inline:has(> .m-label) {
+  align-items: flex-end;
+}
+.m-table .ops-inline {
+  flex-wrap: nowrap;
+}
+/* Demo scenarios on a phone: the status and Run sit under the description, not squeezing it. */
+@media (max-width: 767px) {
+  li.m-row[data-scenario] {
+    flex-wrap: wrap;
+  }
+  li.m-row[data-scenario] > .m-row-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+  }
+}
 .m-head .m-mono.m-title-mono {
   font-size: inherit;
   letter-spacing: -0.01em;
@@ -1809,6 +1921,16 @@ a.m-row {
   gap: 6px;
   flex: 0 1 260px;
   min-width: 0;
+}
+/* Beside the phone the contact list scrolls on its own, as tall as the phone, so 35 contacts no
+   longer stretch the page far below it (B145). */
+@media (min-width: 721px) {
+  .wa-contacts {
+    max-height: min(844px, calc(100vh - 160px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
+  }
 }
 .wa-contact {
   display: flex;
@@ -2567,8 +2689,9 @@ html:has(.l-header) {
   flex-direction: column;
   gap: 8px;
 }
-/* The privacy and terms pages (B94): one readable column. */
+/* The privacy and terms pages (B94): one readable column, clear of the pinned header. */
 .l-legal {
+  padding-top: 24px;
   max-width: 760px;
   display: flex;
   flex-direction: column;

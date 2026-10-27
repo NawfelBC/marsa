@@ -100,6 +100,8 @@ export default async function SearchPage({
         title: 'Search',
         back: { href: '/app', label: 'Home' },
         tabBar: true,
+        // The search field is right below; the top bar's search button would only repeat it.
+        actions: false,
         body: (
           <>
             <h1 className="m-sr">{q ? `Results for “${q}”` : 'Search'}</h1>

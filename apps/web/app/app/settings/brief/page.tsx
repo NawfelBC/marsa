@@ -1,3 +1,4 @@
+import { shortDate } from '@marsa/core/metrics';
 import { canEditSettings } from '@marsa/core/roles';
 import { briefsRepo, tenantsRepo, usersRepo } from '@marsa/db';
 import { Card, CardHeader, Stack } from '@marsa/ui';
@@ -52,7 +53,11 @@ export default async function BriefSettingsPage() {
         <Stack gap={12}>
           <CardHeader
             title="The last brief"
-            subtitle={last?.sentAt ? `As sent on ${last.forDate}` : 'No brief has gone out yet.'}
+            subtitle={
+              last?.sentAt
+                ? `As sent on ${shortDate(new Date(`${last.forDate}T12:00:00Z`), 'UTC')}`
+                : 'No brief has gone out yet.'
+            }
           />
           {last ? (
             <pre className="st-brief" tabIndex={0} aria-label="The last brief's text">
