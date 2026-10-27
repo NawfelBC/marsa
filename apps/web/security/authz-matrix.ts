@@ -30,6 +30,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/approvals/actions.ts#approveAction': app('decider'),
   'app/app/approvals/actions.ts#rejectAction': app('decider'),
   'app/app/approvals/actions.ts#retryAction': app('decider'),
+  'app/app/approvals/actions.ts#markSentAction': app('decider'),
   // Several chases at once, each through the same engine decision as one (02 §2.5.3).
   'app/app/approvals/actions.ts#bulkApproveAction': app('decider'),
   // Drafts a question for approval; nothing is sent by it.
@@ -126,6 +127,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/actions.ts#startImpersonationAction': operator,
   'app/ops/actions.ts#stopImpersonationAction': operator,
   'app/ops/actions.ts#setOpsTenantAction': operator,
+  'app/ops/actions.ts#checkForwardingAction': operator,
   'app/ops/ai-calls/[id]/actions.ts#replayAction': operator,
   'app/ops/ai-calls/[id]/actions.ts#addToGoldenSetAction': operator,
   'app/ops/demo/actions.ts#showFullPackageAction': operator,
@@ -150,6 +152,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/tenants/actions.ts#saveOperatorSettingsAction': operator,
   'app/ops/tenants/actions.ts#setAiBudgetAction': operator,
   'app/ops/tenants/actions.ts#saveConnectionAction': operator,
+  'app/ops/tenants/actions.ts#saveForwardingAction': operator,
   'app/ops/tenants/actions.ts#disconnectAction': operator,
   'app/ops/tenants/actions.ts#inviteTenantUserAction': operator,
   'app/ops/traces/actions.ts#pinTraceAction': operator,

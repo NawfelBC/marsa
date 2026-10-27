@@ -29,7 +29,7 @@ export function addressesIn(value: string): string[] {
  * lower-case alias to its tenant.
  */
 export function routeForward(
-  headers: Partial<Record<RecipientHeader, string[]>>,
+  headers: Partial<Record<RecipientHeader, readonly string[]>>,
   aliases: ReadonlyMap<string, string>,
 ): ForwardRoute {
   let first: { tenantId: string; alias: string; header: RecipientHeader } | null = null;
@@ -152,8 +152,8 @@ export interface ForwardedOriginal {
 const FORWARD_MARKERS = [
   /^\s*-{2,}\s*forwarded message\s*-{2,}\s*$/i,
   /^\s*begin forwarded message\s*:\s*$/i,
-  /^\s*-{2,}\s*الرسالة\s+(?:ال)?م[ُ]?عاد[ةُ]?\s+توجيهها\s*-{2,}\s*$/,
-  /^\s*بداية\s+الرسالة\s+(?:ال)?م[ُ]?عاد[ةُ]?\s+توجيهها\s*:?\s*$/,
+  /^\s*-{2,}\s*الرسالة\s+(?:ال)?م\u064F?عاد(?:\u0629|\u064F)?\s+توجيهها\s*-{2,}\s*$/,
+  /^\s*بداية\s+الرسالة\s+(?:ال)?م\u064F?عاد(?:\u0629|\u064F)?\s+توجيهها\s*:?\s*$/,
   /^\s*-{2,}\s*original message\s*-{2,}\s*$/i,
 ];
 /** Outlook's separator line above its "From: … Sent: …" block. */
@@ -161,7 +161,7 @@ const OUTLOOK_RULE = /^\s*_{8,}\s*$/;
 
 const FIELD: Record<'from' | 'date' | 'subject' | 'to' | 'cc', RegExp> = {
   from: /^\s*\*?(?:From|من)\*?\s*:\s*(.*)$/i,
-  date: /^\s*\*?(?:Sent|Date|التاريخ|تاريخ الإرسال|أ[ُ]?رسل(?:ت)?(?:\s+في)?)\*?\s*:\s*(.*)$/i,
+  date: /^\s*\*?(?:Sent|Date|التاريخ|تاريخ الإرسال|أ\u064F?رسل(?:ت)?(?:\s+في)?)\*?\s*:\s*(.*)$/i,
   subject: /^\s*\*?(?:Subject|الموضوع)\*?\s*:\s*(.*)$/i,
   to: /^\s*\*?(?:To|إلى)\*?\s*:\s*(.*)$/i,
   cc: /^\s*\*?(?:Cc|نسخة(?:\s+إلى)?)\*?\s*:\s*(.*)$/i,
