@@ -9,8 +9,8 @@ import { requestIp } from '@/lib/request-context';
 import { env } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
 import { AuthCard, AuthNotice } from '../_components/auth-card';
-import { demoLoginAction, microsoftLoginAction } from './actions';
-import { LoginForm } from './login-form';
+import { microsoftLoginAction } from './actions';
+import { DemoLoginForm, LoginForm } from './login-form';
 
 export const metadata: Metadata = { title: 'Sign in' };
 export const dynamic = 'force-dynamic';
@@ -70,12 +70,7 @@ export default async function LoginPage({
             </form>
           ) : null}
           {demoKey ? (
-            <form action={demoLoginAction}>
-              <input type="hidden" name="key" value={demoKey} />
-              <Button type="submit" variant="secondary" size="lg" block>
-                Sign in as Faisal (demo)
-              </Button>
-            </form>
+            <DemoLoginForm demoKey={demoKey} />
           ) : null}
         </>
       ) : null}
