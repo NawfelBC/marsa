@@ -101,5 +101,11 @@ test.describe('Visitor analytics (B164)', () => {
     // Next sends same-origin redirects as relative URLs.
     const location = new URL(res.headers()['location'] ?? '', 'http://localhost');
     expect(`${location.pathname}${location.search}`).toBe('/privacy?a=1');
+    // The host asked for, not APP_URL's (on Azure the two differ).
+    const other = await request.get('/privacy/', {
+      maxRedirects: 0,
+      headers: { 'x-forwarded-host': 'usemarsa.test', 'x-forwarded-proto': 'https' },
+    });
+    expect(other.headers()['location']).toBe('https://usemarsa.test/privacy');
   });
 });
