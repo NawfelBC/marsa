@@ -3,10 +3,12 @@ import { newTraceId } from '@marsa/core/trace';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, createTestUser, testDb, type TestTenant } from '../test/factories';
-import { approvalsRepo, pricingRepo, quotesRepo, rateRequestsRepo } from './repos';
+import { approvalsRepo, filesRepo, pricingRepo, quotesRepo, rateRequestsRepo } from './repos';
 import { unwrap } from './scope';
 import {
   connections,
+  documents,
+  files,
   messages,
   organizations,
   quotes,
@@ -212,11 +214,16 @@ describe('one pricing run at a time', () => {
 });
 
 describe('a new rate sheet and the older one', () => {
-  const sheet = async (name: string, validFrom: string, validTo: string) => {
+  const sheet = async (
+    name: string,
+    validFrom: string,
+    validTo: string,
+    opts: { carrierId?: string | null; mode?: 'air' | 'road'; replacesId?: string } = {},
+  ) => {
     const id = await pricingRepo.createRateSheet(t.scope, {
       name,
-      carrierId: partners[0]!,
-      mode: 'air',
+      carrierId: opts.carrierId === undefined ? partners[0]! : opts.carrierId,
+      mode: opts.mode ?? 'air',
       currency: 'AED',
       validFrom,
       validTo,
@@ -246,6 +253,7 @@ describe('a new rate sheet and the older one', () => {
       errors: [],
       routeCount: 1,
       mappingTemplateId: null,
+      replacesId: opts.replacesId ?? null,
     });
     return id;
   };
@@ -276,6 +284,65 @@ describe('a new rate sheet and the older one', () => {
     await sheet('September', '2026-09-01', '2026-09-30');
     expect((await read(mid)).validTo).toBe('2026-11-14');
     expect((await read(october)).validTo).toBe('2026-10-14');
+  });
+
+  it('replacing a sheet with no carrier ends it the day before; a same-day correction stops it now', async () => {
+    const road = { carrierId: null, mode: 'road' as const };
+    const tariff = await sheet('Tariff', '2026-10-01', '2026-12-31', road);
+    // Without a carrier nothing links two sheets: only the person's choice ends the old one.
+    const other = await sheet('Other tariff', '2026-10-01', '2026-12-31', road);
+    const next = await sheet('Tariff v2', '2026-11-01', '2026-12-31', { ...road, replacesId: tariff });
+    expect(await read(tariff)).toEqual({ status: 'active', validTo: '2026-10-31', rateValidTo: '2026-10-31' });
+    expect((await read(other)).validTo).toBe('2026-12-31');
+    await sheet('Tariff v2, corrected', '2026-11-01', '2026-12-31', { ...road, replacesId: next });
+    expect((await read(next)).status).toBe('expired');
+    // A sheet that is no longer active is left as it is.
+    await sheet('Tariff v3', '2026-12-01', '2026-12-31', { ...road, replacesId: next });
+    expect(await read(next)).toMatchObject({ status: 'expired', validTo: '2026-12-31' });
+  });
+
+  it('a stopped sheet is no longer quoted from, and stopping it twice changes nothing', async () => {
+    const id = await sheet('Spot', '2026-10-01', '2026-12-31', { carrierId: null, mode: 'road' });
+    const lane = { mode: 'road' as const, origins: ['AEDXB'], destinations: ['DEFRA'] };
+    const own = await unwrap(db).select({ id: rates.id }).from(rates).where(eq(rates.rateSheetId, id));
+    const quoted = async () =>
+      (await pricingRepo.ratesForLane(t.scope, lane)).some((r) => own.some((o) => o.id === r.id));
+    expect(await quoted()).toBe(true);
+    expect(await pricingRepo.expireRateSheet(t.scope, id)).toBe(true);
+    expect((await read(id)).status).toBe('expired');
+    expect(await quoted()).toBe(false);
+    expect(await pricingRepo.expireRateSheet(t.scope, id)).toBe(false);
+    const other = await createTestTenant(db);
+    const elsewhere = await sheet('Elsewhere', '2026-10-01', '2026-12-31', { carrierId: null, mode: 'road' });
+    expect(await pricingRepo.expireRateSheet(other.scope, elsewhere)).toBe(false);
+    expect((await read(elsewhere)).status).toBe('active');
+  });
+
+  it('sheets that came by email: spreadsheets read as rate sheets, of this company only', async () => {
+    const attach = async (tenantId: string, filename: string, docType: 'rate_sheet' | 'commercial_invoice') => {
+      const [f] = await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId,
+          storageKey: `test/${newTraceId()}/${filename}`,
+          filename,
+          mimeType: 'application/octet-stream',
+          sizeBytes: 100,
+          sha256: newTraceId(),
+          source: 'email_attachment',
+        })
+        .returning({ id: files.id });
+      await unwrap(db).insert(documents).values({ tenantId, fileId: f!.id, docType });
+      return f!.id;
+    };
+    const xlsx = await attach(t.id, 'MSC Q1.xlsx', 'rate_sheet');
+    const csv = await attach(t.id, 'trucking.CSV', 'rate_sheet');
+    await attach(t.id, 'rates.pdf', 'rate_sheet');
+    await attach(t.id, 'invoice.xlsx', 'commercial_invoice');
+    const other = await createTestTenant(db);
+    await attach(other.id, 'theirs.xlsx', 'rate_sheet');
+    const found = await filesRepo.emailedRateSheets(t.scope);
+    expect(found.map((f) => f.fileId).sort()).toEqual([xlsx, csv].sort());
   });
 
   it('a sheet that could not be saved shows as failed', async () => {

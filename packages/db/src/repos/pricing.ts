@@ -153,6 +153,7 @@ export async function listRateSheets(scope: TenantDb) {
       rowCount: rateSheets.rowCount,
       routeCount: rateSheets.routeCount,
       importErrors: rateSheets.importErrors,
+      carrierId: rateSheets.carrierId,
       carrierName: organizations.name,
       createdAt: rateSheets.createdAt,
     })
@@ -198,7 +199,8 @@ export async function createRateSheet(
 /**
  * The parsed rows go live (02 §2.11.2 steps 5–6): rates written, the row errors kept, the sheet active,
  * and an older active sheet of the same carrier and mode expires when the new one starts. Importing a
- * sheet twice replaces its rates.
+ * sheet twice replaces its rates. `replacesId` names the sheet a person chose to replace: it ends the day
+ * before the new one starts (or right away when it starts on the same day or later), whatever its carrier.
  */
 export async function activateRateSheet(
   scope: TenantDb,
@@ -231,6 +233,7 @@ export async function activateRateSheet(
     errors: Array<{ row: number; message: string }>;
     routeCount: number;
     mappingTemplateId: string | null;
+    replacesId?: string | null;
   },
 ): Promise<{ expired: number }> {
   return inTransaction(scope, async (tx) => {
@@ -266,7 +269,30 @@ export async function activateRateSheet(
         mappingTemplateId: input.mappingTemplateId,
       })
       .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, sheetId)));
-    if (!sheet.carrierId || !sheet.validFrom) return { expired: 0 };
+    const replacesId = input.replacesId && input.replacesId !== sheetId ? input.replacesId : null;
+    let replaced = 0;
+    if (replacesId) {
+      const [old] = await unwrap(tx)
+        .select({ validFrom: rateSheets.validFrom })
+        .from(rateSheets)
+        .where(
+          tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, replacesId), eq(rateSheets.status, 'active')),
+        )
+        .limit(1);
+      if (old) {
+        replaced = 1;
+        if (sheet.validFrom && (old.validFrom ?? '0001-01-01') < sheet.validFrom) {
+          await endBefore(tx, [replacesId], sheet.validFrom);
+        } else {
+          // A corrected version of a sheet from the same day: the old one stops now.
+          await unwrap(tx)
+            .update(rateSheets)
+            .set({ status: 'expired' })
+            .where(tenantWhere(tx, rateSheets.tenantId, eq(rateSheets.id, replacesId)));
+        }
+      }
+    }
+    if (!sheet.carrierId || !sheet.validFrom) return { expired: replaced };
     // Older sheets of the carrier and mode (started before this one) end the day before it starts: they
     // stay active until then, so a sheet starting next week leaves no gap today (02 §2.11.2 step 6). A
     // sheet that starts on or after this one is never touched (a backdated import cannot shorten it).
@@ -281,22 +307,43 @@ export async function activateRateSheet(
           eq(rateSheets.mode, sheet.mode),
           eq(rateSheets.status, 'active'),
           ne(rateSheets.id, sheetId),
+          ...(replacesId ? [ne(rateSheets.id, replacesId)] : []),
           sql`coalesce(${rateSheets.validFrom}, '0001-01-01'::date) < ${sheet.validFrom}::date`,
         ),
       );
-    if (older.length === 0) return { expired: 0 };
-    const ids = older.map((o) => o.id);
-    const dayBefore = sql`(${sheet.validFrom}::date - 1)`;
-    await unwrap(tx)
-      .update(rateSheets)
-      .set({ validTo: sql`least(coalesce(${rateSheets.validTo}, ${dayBefore}), ${dayBefore})` })
-      .where(tenantWhere(tx, rateSheets.tenantId, inArray(rateSheets.id, ids)));
-    await unwrap(tx)
-      .update(rates)
-      .set({ validTo: sql`least(${rates.validTo}, ${dayBefore})` })
-      .where(tenantWhere(tx, rates.tenantId, inArray(rates.rateSheetId, ids)));
-    return { expired: older.length };
+    if (older.length === 0) return { expired: replaced };
+    await endBefore(
+      tx,
+      older.map((o) => o.id),
+      sheet.validFrom,
+    );
+    return { expired: older.length + replaced };
   });
+}
+
+/** Sheets (and their rates) end the day before `validFrom`, never later than they already did. */
+async function endBefore(tx: TenantDb, ids: string[], validFrom: string): Promise<void> {
+  const dayBefore = sql`(${validFrom}::date - 1)`;
+  await unwrap(tx)
+    .update(rateSheets)
+    .set({ validTo: sql`least(coalesce(${rateSheets.validTo}, ${dayBefore}), ${dayBefore})` })
+    .where(tenantWhere(tx, rateSheets.tenantId, inArray(rateSheets.id, ids)));
+  await unwrap(tx)
+    .update(rates)
+    .set({ validTo: sql`least(${rates.validTo}, ${dayBefore})` })
+    .where(tenantWhere(tx, rates.tenantId, inArray(rates.rateSheetId, ids)));
+}
+
+/** A person stops an active sheet: its rates are no longer quoted from. False when it was not active. */
+export async function expireRateSheet(scope: TenantDb, sheetId: string): Promise<boolean> {
+  const rows = await unwrap(scope)
+    .update(rateSheets)
+    .set({ status: 'expired' })
+    .where(
+      tenantWhere(scope, rateSheets.tenantId, eq(rateSheets.id, sheetId), eq(rateSheets.status, 'active')),
+    )
+    .returning({ id: rateSheets.id });
+  return rows.length > 0;
 }
 
 /** An import that could not be saved: the sheet is shown as failed, never left "importing". */

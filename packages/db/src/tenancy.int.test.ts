@@ -623,6 +623,23 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.filesRepo.filesOfMessage(b.scope, m!.id)).toEqual([]);
       expect(await repos.filesRepo.filesOfMessage(a.scope, m!.id)).toHaveLength(1);
     },
+    emailedRateSheets: async () => {
+      const [f] = await unwrap(db)
+        .insert(files)
+        .values({
+          tenantId: a.id,
+          storageKey: `a/${crypto.randomUUID()}.xlsx`,
+          filename: 'A emailed rates.xlsx',
+          mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+          sizeBytes: 10,
+          sha256: crypto.randomUUID(),
+          source: 'email_attachment',
+        })
+        .returning({ id: files.id });
+      await unwrap(db).insert(documents).values({ tenantId: a.id, fileId: f!.id, docType: 'rate_sheet' });
+      expect((await repos.filesRepo.emailedRateSheets(b.scope)).map((r) => r.fileId)).not.toContain(f!.id);
+      expect((await repos.filesRepo.emailedRateSheets(a.scope)).map((r) => r.fileId)).toContain(f!.id);
+    },
     getFile: async () => {
       expect(await repos.filesRepo.getFile(b.scope, aFileId)).toBeNull();
       expect((await repos.filesRepo.getFile(a.scope, aFileId))?.filename).toBe('a.pdf');
@@ -3792,6 +3809,28 @@ const CASES: Record<string, Record<string, Case>> = {
       expect((await repos.pricingRepo.templateBySignature(a.scope, 'a-only|signature'))?.name).toBe(
         'A format',
       );
+    },
+    expireRateSheet: async () => {
+      const sheet = (scope: typeof a.scope, name: string) =>
+        repos.pricingRepo.createRateSheet(scope, {
+          name,
+          carrierId: null,
+          mode: 'road',
+          currency: 'AED',
+          validFrom: '2026-10-01',
+          validTo: null,
+          fileId: null,
+          uploadedBy: null,
+        });
+      const input = { rates: [], errors: [], routeCount: 0, mappingTemplateId: null };
+      const id = await sheet(a.scope, 'A live');
+      await repos.pricingRepo.activateRateSheet(a.scope, id, input);
+      expect(await repos.pricingRepo.expireRateSheet(b.scope, id)).toBe(false);
+      // B naming A's sheet as the one it replaces leaves it alone.
+      const bs = await sheet(b.scope, 'B replacing');
+      await repos.pricingRepo.activateRateSheet(b.scope, bs, { ...input, replacesId: id });
+      expect((await repos.pricingRepo.getRateSheet(a.scope, id))?.status).toBe('active');
+      expect(await repos.pricingRepo.expireRateSheet(a.scope, id)).toBe(true);
     },
     markRateSheetFailed: async () => {
       const id = await repos.pricingRepo.createRateSheet(a.scope, {

@@ -86,6 +86,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/app/settings/rate-sheets/actions.ts#uploadRateSheetAction': app('canEditSettings'),
   'app/app/settings/rate-sheets/actions.ts#importRateSheetAction': app('canEditSettings'),
   'app/app/settings/rate-sheets/actions.ts#deleteTemplateAction': app('canEditSettings'),
+  'app/app/settings/rate-sheets/actions.ts#expireRateSheetAction': app('canEditSettings'),
   'app/app/settings/team/actions.ts#inviteUserAction': app('canManageTeam'),
   'app/app/settings/team/actions.ts#resendInviteAction': app('canManageTeam'),
   'app/app/settings/team/actions.ts#updateUserAction': app('canManageTeam'),
