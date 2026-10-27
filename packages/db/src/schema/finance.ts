@@ -32,6 +32,8 @@ export interface SupplierInvoiceLine {
   description: string;
   /** Null when the line prints no quantity or rate (a lump sum). */
   qty: number | null;
+  /** The unit printed beside the quantity ("h", "kg"), when there is one. */
+  unit?: string | null;
   unitPriceMinor: number | null;
   amountMinor: number;
   vatRate: number | null;

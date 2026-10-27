@@ -898,6 +898,7 @@ function fromFixture(
     lines: doc.lines.map((l) => ({
       description: l.description,
       quantity: l.quantity,
+      unit: l.unit,
       unitPriceMinor: minor(l.unitPrice),
       amountMinor: minor(l.amount),
       vatRate: l.vatRate,

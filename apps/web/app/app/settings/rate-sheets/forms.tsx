@@ -187,7 +187,13 @@ function WizardSteps({
               {rejected ?? upload.error}
             </span>
           ) : null}
-          <Button type="submit" variant="primary" loading={uploading} disabled={!chosen}>
+          <Button
+            type="submit"
+            variant="primary"
+            loading={uploading}
+            disabled={!chosen}
+            disabledReason="Choose a spreadsheet first"
+          >
             Read the sheet
           </Button>
         </div>
@@ -288,9 +294,7 @@ function WizardSteps({
         <input type="checkbox" name="saveTemplate" defaultChecked />
         Remember this mapping for this carrier’s sheets
       </label>
-      {replacing ? (
-        <span className="m-meta">{replacing.name} stops when this sheet starts.</span>
-      ) : null}
+      {replacing ? <span className="m-meta">{replacing.name} stops when this sheet starts.</span> : null}
       <div className="m-cluster" style={{ gap: 10, justifyContent: 'flex-end' }}>
         {confirm}
         {result.error ? (

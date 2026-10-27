@@ -1,6 +1,6 @@
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { auditRepo, type TenantDb } from '@marsa/db';
-import { Card, EmptyState, MobileCard, MobileSection, Timeline } from '@marsa/ui';
+import { Card, MobileCard, MobileSection, Timeline } from '@marsa/ui';
 
 // "History" on a subject's page (02 §2.13): its audit entries, newest first, in the same words as the
 // audit log. The full log, with filters and export, is in Settings › Data and security.
@@ -39,12 +39,10 @@ export async function HistorySection({
   variant: 'desktop' | 'mobile';
 }) {
   const items = await entries(scope, subjectType, subjectIds, timeZone);
-  const body =
-    items.length === 0 ? (
-      <EmptyState>Nothing recorded yet.</EmptyState>
-    ) : (
-      <Timeline label="History" items={items} />
-    );
+  // An empty card at the foot of the page reads as something missing; the section appears with its
+  // first entry (B143).
+  if (items.length === 0) return null;
+  const body = <Timeline label="History" items={items} />;
   if (variant === 'mobile')
     return (
       <MobileSection title="History">

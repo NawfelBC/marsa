@@ -63,7 +63,7 @@ export function ShipmentFilters(props: Props) {
       </div>
       <form
         role="search"
-        style={{ width: 300, maxWidth: '100%' }}
+        style={{ width: 340, maxWidth: '100%' }}
         onSubmit={(e) => {
           e.preventDefault();
           go(props.hrefFor.q, 'q', String(new FormData(e.currentTarget).get('q') ?? '').trim());

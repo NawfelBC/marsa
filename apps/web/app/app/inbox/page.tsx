@@ -5,6 +5,7 @@ import {
   CardHeader,
   Chip,
   EmptyState,
+  MobileCard,
   ListRow,
   MobileList,
   MobileListItem,
@@ -82,7 +83,7 @@ export default async function InboxPage() {
         back: { href: '/app', label: 'Back' },
         body:
           rows.length === 0 ? (
-            empty
+            <MobileCard>{empty}</MobileCard>
           ) : (
             <MobileList label="Emails to sort">
               {rows.map((m) => {

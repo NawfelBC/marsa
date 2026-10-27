@@ -142,7 +142,9 @@ export const setCrewModeOpsAction = tracedAction(
 const optionalNumber = (v: FormDataEntryValue | null) => (v === null || v === '' ? undefined : Number(v));
 const baselineValue = (v: FormDataEntryValue | null): number | 'not_measured' | 'spot_checks' | undefined => {
   if (v === null || v === '') return undefined;
-  if (v === 'not_measured' || v === 'spot_checks') return v;
+  // The form shows "Not measured" / "Spot checks"; the stored values are the snake_case words.
+  const word = String(v).trim().toLowerCase().replace(/\s+/g, '_');
+  if (word === 'not_measured' || word === 'spot_checks') return word;
   const n = Number(v);
   return Number.isFinite(n) && n >= 0 ? n : undefined;
 };
@@ -301,10 +303,10 @@ const Forwarding = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .email('The alias, like khaleej@usemarsa.com.')
+    .email('The alias, like company@usemarsa.com.')
     .refine((a) => a.endsWith('@usemarsa.com'), 'The alias is on usemarsa.com (created in Spacemail first).'),
   allowedSenderDomains: z
-    .array(z.string().regex(/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domains like khaleejcargo.ae.'))
+    .array(z.string().regex(/^@?[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'Domains like company.ae.'))
     .max(20),
   allowedSenderAddresses: z.array(z.email('Addresses like owner@gmail.com.')).max(50),
 });

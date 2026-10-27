@@ -157,6 +157,7 @@ export async function loadDetail(
   const lines = invoice.lines.map((l) => ({
     description: l.description,
     qty: l.qty,
+    unit: l.unit ?? null,
     unitPriceMinor: l.unitPriceMinor,
     amountMinor: l.amountMinor,
     chargeCode: l.chargeCode ?? null,
@@ -262,10 +263,7 @@ function postedPercent(stats: metrics.InvoiceStats) {
 export function DesktopStats({ data }: { data: InvoicesData }) {
   const { stats } = data;
   return (
-    <section
-      aria-label="Figures for the period"
-      style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}
-    >
+    <section aria-label="Figures for the period" className="m-kpis">
       <Card className="m-stat">
         <span className="m-stat-label">Invoices checked</span>
         <span className="m-stat-value">{fmtCount(stats.checked)}</span>
@@ -368,9 +366,9 @@ export function ReviewList({
       as="section"
       aria-label="Needs review"
       padded={false}
+      className="iv-queue"
       style={{
         flex: '1 1 340px',
-        maxWidth: 420,
         minWidth: 0,
         padding: 12,
         display: 'flex',
@@ -417,14 +415,7 @@ export function ReviewList({
 
 function TileGrid({ tiles, compact }: { tiles: Tile[]; compact?: boolean }) {
   return (
-    <div
-      className={compact ? 'mm-grid2' : undefined}
-      style={
-        compact
-          ? undefined
-          : { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }
-      }
-    >
+    <div className={compact ? 'mm-grid2' : 'iv-tiles'}>
       {tiles.map((t) => (
         <div
           key={t.label}
@@ -495,7 +486,7 @@ function LinesTable({ detail }: { detail: InvoiceDetail }) {
       : []),
   ];
   const columns: Column<TableRow>[] = [
-    { key: 'line', header: 'Line', render: (r) => r.label },
+    { key: 'line', header: 'Line', wrap: true, render: (r) => r.label },
     { key: 'qty', header: 'Qty', align: 'right', render: (r) => r.line?.qty ?? '' },
     { key: 'rate', header: 'Rate', align: 'right', render: (r) => r.line?.rate ?? '' },
     {

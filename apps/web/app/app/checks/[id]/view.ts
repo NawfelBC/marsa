@@ -1,5 +1,6 @@
 import { FIELD_LABELS, shortType, type CrossField } from '@marsa/core/crosscheck';
 import { documentLabel, unclearPaths } from '@marsa/core/crosscheck-sources';
+import { formatContainerNumber } from '@marsa/core/shipments';
 
 // The Document cross-check screen's content (02 §2.7), built only from stored `checks` rows and the
 // compared documents: results come from code, never from the AI.
@@ -205,7 +206,8 @@ export function readable(field: string, text: string): string {
   );
 }
 
-/** How a value reads in a cell: "18,400 kg", "42 bundles", "MSKU4821930 / 0094412". */
+/** How a value reads in a cell: "18,400 kg", "42 bundles", "MSKU 4821930 / 0094412" (container numbers
+ * in the one display format used everywhere else, D27). */
 export function cellText(field: string, v: StoredValue): string {
   const value = v.value;
   if (value === null || value === undefined) return '—';
@@ -215,9 +217,10 @@ export function cellText(field: string, v: StoredValue): string {
       .map((c) => {
         if (c && typeof c === 'object') {
           const o = c as { number?: unknown; seal?: unknown };
-          return o.seal ? `${String(o.number)} / ${String(o.seal)}` : String(o.number ?? '');
+          const number = formatContainerNumber(String(o.number ?? ''));
+          return o.seal ? `${number} / ${String(o.seal)}` : number;
         }
-        return String(c);
+        return formatContainerNumber(String(c));
       })
       .join(', ');
   }

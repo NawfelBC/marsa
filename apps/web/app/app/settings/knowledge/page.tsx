@@ -61,7 +61,7 @@ export default async function KnowledgeSettingsPage() {
               <tbody>
                 {sources.map(({ source, organizationName }) => (
                   <tr key={source.id}>
-                    <td>{source.title}</td>
+                    <td className="m-cell-wrap">{source.title}</td>
                     <td>{KIND[source.kind] ?? source.kind}</td>
                     <td>{organizationName ? displayOrganizationName(organizationName) : '—'}</td>
                     <td className="m-num">{formatNumber(source.chunkCount)}</td>

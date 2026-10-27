@@ -82,6 +82,24 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         <div className="m-stack" style={{ gap: 8 }}>
           {detail.quotes.map((q) => {
             const status = QUOTE_STATUS[q.status] ?? { label: q.status, tone: 'muted' as const };
+            // The lane and the price that counts: the option taken, else the recommended, else the first.
+            const opts = (q.options ?? []) as Array<{
+              totalMinor?: unknown;
+              currency?: unknown;
+              recommended?: unknown;
+            }>;
+            const shown =
+              (q.selectedOptionIndex !== null ? opts[q.selectedOptionIndex] : undefined) ??
+              opts.find((o) => o.recommended === true) ??
+              opts[0];
+            const price =
+              shown && typeof shown.totalMinor === 'number'
+                ? formatMoney(
+                    shown.totalMinor,
+                    typeof shown.currency === 'string' ? shown.currency : tenant.currency,
+                  )
+                : null;
+            const lane = q.originCode && q.destinationCode ? `${q.originCode} → ${q.destinationCode}` : null;
             return (
               <a key={q.id} className="m-inset qp-card" href={`/app/quotes/${q.id}`}>
                 <span className="m-cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
@@ -89,7 +107,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   <Chip tone={status.tone}>{status.label}</Chip>
                 </span>
                 <span className="qp-line">
-                  {shortDate(q.createdAt, tz)}
+                  {[lane, price, shortDate(q.createdAt, tz)].filter(Boolean).join(' · ')}
                   {q.outcomeReason ? ` · ${q.outcomeReason.replace(/_/g, ' ')}` : ''}
                 </span>
               </a>

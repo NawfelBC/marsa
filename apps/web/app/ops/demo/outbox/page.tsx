@@ -72,7 +72,16 @@ export default async function DemoOutboxPage({ searchParams }: { searchParams: S
               {
                 key: 'subject',
                 header: 'Subject',
-                render: (m) => m.subject ?? m.bodyText?.slice(0, 60) ?? '',
+                // One line ending in an ellipsis; dir="auto" keeps an Arabic subject with Latin
+                // names in reading order.
+                render: (m) => {
+                  const text = m.subject ?? m.bodyText?.slice(0, 120) ?? '';
+                  return (
+                    <span className="m-clip" dir="auto" title={text}>
+                      {text}
+                    </span>
+                  );
+                },
               },
             ]}
           />

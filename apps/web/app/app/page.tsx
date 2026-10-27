@@ -213,10 +213,7 @@ export default async function MissionControlPage({
           </EmptyState>
         </Card>
       ) : null}
-      <section
-        aria-label="Today at a glance"
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 16 }}
-      >
+      <section aria-label="Today at a glance" className="mc-glance">
         <Card glow className="m-span-2" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           <CardHeader
             title={PERIOD_WORDS[period].title}
@@ -383,7 +380,12 @@ export default async function MissionControlPage({
                 </a>
               ),
             },
-            { key: 'mode', header: 'Mode', render: (r) => modeLabel(r.mode, r.containers, r.packageType) },
+            {
+              key: 'mode',
+              header: 'Mode',
+              hideBelow: 1200,
+              render: (r) => modeLabel(r.mode, r.containers, r.packageType),
+            },
             { key: 'route', header: 'Route', render: (r) => routeLabel(r.originName, r.destinationName) },
             {
               key: 'date',
@@ -403,7 +405,12 @@ export default async function MissionControlPage({
                 </Chip>
               ),
             },
-            { key: 'who', header: 'Handled by', render: (r) => CREW[r.state.handledBy].title },
+            {
+              key: 'who',
+              header: 'Handled by',
+              hideBelow: 1200,
+              render: (r) => CREW[r.state.handledBy].title,
+            },
           ]}
         />
       </Card>

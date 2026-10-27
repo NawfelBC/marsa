@@ -15,6 +15,7 @@ import {
   EmptyState,
   Field,
   FieldGrid,
+  KeyValue,
   MobileList,
   MobileListItem,
   MobileOnly,
@@ -165,33 +166,90 @@ export default async function QuotePage({
             {rateRequest ? 'The price comes from the partners’ rates once they answer.' : 'No price yet.'}
           </EmptyState>
         ) : (
-          <DataTable
-            caption="Options and breakdown"
-            rows={rows}
-            rowKey={(r) => r.key}
-            columns={[
-              {
-                key: 'line',
-                header: 'Line',
-                render: (r) => (r.strong ? <strong>{r.label}</strong> : r.label),
-              },
-              ...options.map((o, i) => ({
-                key: `o${i}`,
-                header: (
-                  <span>
-                    {o.label ?? `Option ${i + 1}`}
-                    {o.recommended ? ' · recommended' : ''}
-                    {quote.selectedOptionIndex === i ? ' · taken' : ''}
-                  </span>
-                ),
-                align: 'right' as const,
-                highlight:
-                  quote.selectedOptionIndex === i ||
-                  (quote.selectedOptionIndex === null && o.recommended === true),
-                render: (r: Row) => r.values[i] ?? '—',
-              })),
-            ]}
-          />
+          <>
+            <DesktopOnly>
+              <DataTable
+                caption="Options and breakdown"
+                rows={rows}
+                rowKey={(r) => r.key}
+                columns={[
+                  {
+                    key: 'line',
+                    header: 'Line',
+                    render: (r) => (r.strong ? <strong>{r.label}</strong> : r.label),
+                  },
+                  ...options.map((o, i) => ({
+                    key: `o${i}`,
+                    // Name over routing, as on the approval (B140): one long line per option made the
+                    // table wider than its card at 1024px.
+                    header: (() => {
+                      const [name, ...rest] = (o.label ?? `Option ${i + 1}`).split(' · ');
+                      const tags = [
+                        ...rest,
+                        o.recommended ? 'recommended' : null,
+                        quote.selectedOptionIndex === i ? 'taken' : null,
+                      ].filter(Boolean);
+                      return (
+                        <span className="ap-opt">
+                          <span>{name}</span>
+                          {tags.length > 0 ? (
+                            <>
+                              {/* Read as one name: "Option B · via Doha · taken". */}
+                              <span className="m-sr"> · </span>
+                              <span className="ap-opt-detail">{tags.join(' · ')}</span>
+                            </>
+                          ) : null}
+                        </span>
+                      );
+                    })(),
+                    align: 'right' as const,
+                    highlight:
+                      quote.selectedOptionIndex === i ||
+                      (quote.selectedOptionIndex === null && o.recommended === true),
+                    render: (r: Row) => r.values[i] ?? '—',
+                  })),
+                ]}
+              />
+            </DesktopOnly>
+            {/* A column per option is wider than a phone: one block per option, its lines below it. */}
+            <MobileOnly>
+              <Stack gap={10}>
+                {options.map((o, i) => {
+                  const taken = quote.selectedOptionIndex === i;
+                  const picked = taken || (quote.selectedOptionIndex === null && o.recommended === true);
+                  return (
+                    <section
+                      key={o.id ?? i}
+                      className={picked ? 'm-inset qp-option is-on' : 'm-inset qp-option'}
+                      aria-label={o.label ?? `Option ${i + 1}`}
+                    >
+                      <div className="qp-option-head">
+                        <span className="m-h3">{o.label ?? `Option ${i + 1}`}</span>
+                        {taken ? (
+                          <Chip tone="ok">Taken</Chip>
+                        ) : o.recommended ? (
+                          <Chip tone="accent">Recommended</Chip>
+                        ) : null}
+                      </div>
+                      {rows.map((r) => (
+                        <KeyValue
+                          key={r.key}
+                          label={r.label}
+                          value={
+                            r.strong ? (
+                              <span style={{ color: 'var(--accent-text)' }}>{r.values[i] ?? '—'}</span>
+                            ) : (
+                              (r.values[i] ?? '—')
+                            )
+                          }
+                        />
+                      ))}
+                    </section>
+                  );
+                })}
+              </Stack>
+            </MobileOnly>
+          </>
         )}
       </Stack>
     </Card>
