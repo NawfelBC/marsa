@@ -130,7 +130,7 @@ const EnvSchema = z.object({
     .string()
     .regex(/^\+\d{8,15}$/, 'must be an international number like +971501234567')
     .optional(),
-  SITE_CONTACT_EMAIL: z.email().default('hello@usemarsa.com'),
+  SITE_CONTACT_EMAIL: z.email().default('nawfel@usemarsa.com'),
   SITE_FOUNDER_PHOTO_URL: httpUrl.optional(),
   OPERATOR_ALERT_WHATSAPP: z.string().optional(),
 
