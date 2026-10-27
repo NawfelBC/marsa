@@ -157,6 +157,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/tenants/actions.ts#disconnectAction': operator,
   'app/ops/tenants/actions.ts#inviteTenantUserAction': operator,
   'app/ops/tenants/actions.ts#inviteLinkAction': operator,
+  'app/ops/tenants/actions.ts#runGoldenTestAction': operator,
   'app/ops/traces/actions.ts#pinTraceAction': operator,
   'app/ops/traces/actions.ts#rerunJobAction': operator,
 };

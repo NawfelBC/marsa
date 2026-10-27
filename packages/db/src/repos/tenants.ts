@@ -10,7 +10,7 @@ import {
 import { anchorNow, type Anchor } from '@marsa/core/anchor';
 import type { CrewRoleKey, Package } from '@marsa/core/crew';
 import type { CrewMode, MailboxPurpose } from '@marsa/core/enums';
-import { and, asc, desc, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, notLike, sql } from 'drizzle-orm';
 import { withAudit, writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import { auditLog, connections, evalRuns, mailboxes, tenantCrew, tenants, users } from '../schema';
@@ -328,6 +328,8 @@ export async function goldenTestPassed(
         scope,
         evalRuns.tenantId,
         inArray(evalRuns.suite, [...input.suites]),
+        // A run on recorded answers proves the recordings, not the live model the company will get (D9).
+        notLike(evalRuns.provider, 'fake%'),
         isNotNull(evalRuns.finishedAt),
         gte(evalRuns.finishedAt, input.since),
       ),

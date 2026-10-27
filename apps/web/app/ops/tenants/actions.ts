@@ -1,6 +1,8 @@
 'use server';
 
-import { PACKAGES, CREW_ROLE_KEYS } from '@marsa/core/crew';
+import { findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
+import { PACKAGES, CREW_ROLE_KEYS, isRoleInPackage } from '@marsa/core/crew';
+import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { CLIENT_ROLES, CREW_MODES } from '@marsa/core/enums';
 import { debugLoggingActive, POLICY_KEYS } from '@marsa/core/rules';
 import {
@@ -14,12 +16,13 @@ import {
   usersRepo,
 } from '@marsa/db';
 import { encryptCredentials } from '@marsa/integrations';
-import { currentTraceId } from '@marsa/observability';
+import { currentTraceId, runWithContext } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { sendInviteEmail } from '@/lib/invite-email';
 import { appUrl } from '@/lib/notify';
+import { queue } from '@/lib/queue';
 import { tracedAction } from '@/lib/request-context';
 import { clock, db, env } from '@/lib/server';
 import { requireOperator } from '@/lib/session';
@@ -387,6 +390,54 @@ export const inviteLinkAction = tracedAction(
       error: null,
       done: 'Valid for 7 days. Earlier links no longer work.',
       link: appUrl(`/invite/${issued.rawToken}`),
+    };
+  },
+);
+
+/**
+ * The company's golden test (D9): every golden suite of its hired crew, on the live model and recorded
+ * under the company, so the Crew page's "Active" switch and the Setup checklist can see it. Costs money.
+ */
+export const runGoldenTestAction = tracedAction(
+  async (_prev: OpsFormState, formData: FormData): Promise<OpsFormState> => {
+    const ctx = await operatorFor(formData.get('tenantId'));
+    if (!ctx) return { error: 'This tenant no longer exists.' };
+    if (ctx.tenant.isDemo) return { error: 'The demo company does not need a golden test.' };
+    if (!env().GEMINI_API_KEY) return { error: 'A live run needs GEMINI_API_KEY on this server.' };
+    const recordings = findRecordingsDir();
+    const available = new Set(recordings ? goldenSuites(goldenRoot(recordings)) : []);
+    const crew = await tenantsRepo.listCrew(ctx.scope);
+    const suites = [
+      ...new Set(
+        crew
+          .filter((c) => c.enabled && isRoleInPackage(c.roleKey, ctx.tenant.package))
+          .flatMap((c) => CREW_PROMPTS[c.roleKey])
+          .filter((suite) => available.has(suite)),
+      ),
+    ];
+    if (suites.length === 0) return { error: 'No hired crew member has a golden set.' };
+    // The queue takes the tenant from the context, never from the payload.
+    await runWithContext({ tenantId: ctx.tenant.id }, () =>
+      Promise.all(
+        suites.map((suite) =>
+          queue().send(
+            'eval.run',
+            { suite, provider: 'gemini' },
+            { singletonKey: `eval:${ctx.tenant.id}:${suite}`, singletonSeconds: 60 },
+          ),
+        ),
+      ),
+    );
+    await opsRepo.writeOperatorAudit(ctx.op, {
+      tenantId: ctx.tenant.id,
+      action: 'operator.eval_started',
+      summary: `${ctx.operator.name} started the golden test of ${ctx.tenant.name} (${suites.length} suites, live)`,
+      details: { suites, provider: 'gemini' },
+    });
+    revalidatePath(`/ops/tenants/${ctx.tenant.id}`);
+    return {
+      error: null,
+      done: `Started ${suites.length} suites on the live model. Results appear on Evals and on the client's Setup page.`,
     };
   },
 );
