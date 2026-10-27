@@ -147,7 +147,7 @@ describe('invoice view (02 §2.8)', () => {
     expect(unbilledHint(lines, checks.slice(0, 4), 'AED', null)).toBeNull();
   });
 
-  it('a repeated per-container line is a muted "Line repeated" tile (B112)', () => {
+  it('a repeated per-container line is a muted "Line repeated" tile (B155)', () => {
     const repeated: CheckRow = {
       kind: 'invoice_arithmetic',
       result: 'warn',
@@ -161,7 +161,7 @@ describe('invoice view (02 §2.8)', () => {
     });
   });
 
-  it('a cost already billed on the shipment says so, not "above the quoted cost" (B109)', () => {
+  it('a cost already billed on the shipment says so, not "above the quoted cost" (B152)', () => {
     const again: CheckRow = {
       kind: 'invoice_vs_expected_cost',
       result: 'fail',

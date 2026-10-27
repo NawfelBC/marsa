@@ -122,7 +122,7 @@ export interface PricingInput {
   chargeableQty: number;
   /**
    * Kilograms for per-kg charges whatever the mode: the chargeable kg by air and road, the gross kg by sea
-   * (B107). Null when unknown: a per-kg charge then goes to a person.
+   * (B150). Null when unknown: a per-kg charge then goes to a person.
    */
   chargeableKg?: number | null;
   containers: number;
@@ -160,7 +160,7 @@ const SIZE_TEXT: Record<RateUnit, string> = {
 };
 
 /**
- * The FCL lane for each container size asked (B107): one leg per rate unit (20GP and 20DV are both 20′),
+ * The FCL lane for each container size asked (B150): one leg per rate unit (20GP and 20DV are both 20′),
  * with the sizes that have no rate valid on the ready date named, so the quote goes to a person instead of
  * pricing a size at another size's rate.
  */
@@ -185,7 +185,7 @@ export function containerLegs(
 }
 
 /**
- * Several container sizes (B107): each size at its own rate of one carrier and routing, freight and
+ * Several container sizes (B150): each size at its own rate of one carrier and routing, freight and
  * surcharges per size, a per-shipment surcharge once, then the local charges once.
  */
 export function bundleCostLines(
@@ -266,7 +266,7 @@ export function localChargeLines(mode: Mode, input: PricingInput): CostLine[] {
       if (kg === null) throw new PricingError(`${c.name} is charged per kg and the weight is not known`);
       return kg;
     }
-    // LCL is billed on the revenue ton (03 §5.2): a per-cbm local charge is per W/M (B107).
+    // LCL is billed on the revenue ton (03 §5.2): a per-cbm local charge is per W/M (B150).
     if (c.basis === 'per_cbm') return mode === 'sea_lcl' ? input.chargeableQty : input.volumeCbm;
     return 1;
   };
@@ -371,7 +371,7 @@ export function marginFloor(
  * Sell lines in fractional fils, then the option total rounded to the nearest `roundSellTo` (major units),
  * half up; the difference goes into the freight line so the lines add up to the total (D1). When the
  * nearest step would fall under the minimum margin or the floor that the exact price meets, it rounds up
- * instead (B108).
+ * instead (B151).
  */
 export function applyMargin(
   lines: CostLine[],
@@ -460,7 +460,7 @@ export interface BuildOptionsInput extends PricingInput {
   rates: RateRow[];
   /** FCL with several container sizes: the rates of each size (then `rates` is not used). */
   legs?: ContainerLeg[];
-  /** The margin floor (percent on cost) the rounding must not cross (B108). */
+  /** The margin floor (percent on cost) the rounding must not cross (B151). */
   floorPercent?: number | null;
   marginRules: MarginRule[];
   defaultMarkupPercent: number;

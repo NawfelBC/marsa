@@ -613,7 +613,7 @@ describe('review fixes (M7)', () => {
   });
 });
 
-describe('cost already billed on the shipment (B109)', () => {
+describe('cost already billed on the shipment (B152)', () => {
   const quote = [
     { chargeCode: 'FREIGHT', description: 'Ocean freight', amountMinor: 1_000_000, currency: 'AED' },
     { chargeCode: 'THC', description: 'THC', amountMinor: 95_000, currency: 'AED' },
@@ -742,7 +742,7 @@ describe('cost already billed on the shipment (B109)', () => {
   });
 });
 
-describe('a currency that could not be read (B111)', () => {
+describe('a currency that could not be read (B154)', () => {
   it.each<[string | null, string]>([
     ['Dollars', 'Currency "Dollars" not recognised: check it on the invoice'],
     [null, 'No currency on the invoice: check it'],
@@ -755,7 +755,7 @@ describe('a currency that could not be read (B111)', () => {
   });
 });
 
-describe('no false criticals (B112)', () => {
+describe('no false criticals (B155)', () => {
   it.each<[string, InvoiceLineInput[], string, string]>([
     // One haulage per container or truck is normal: a warning, not a critical totals issue.
     [

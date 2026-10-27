@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { normalizeCurrency } from './currency';
 import { currencyExponent } from './money';
 
-describe('normalizeCurrency (B111)', () => {
+describe('normalizeCurrency (B154)', () => {
   it.each<[string | null, string | null]>([
     ['AED', 'AED'],
     ['aed', 'AED'],

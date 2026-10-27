@@ -3,7 +3,7 @@ import { DEFAULT_RULES } from '@marsa/core/rules';
 import { describe, expect, it } from 'vitest';
 import { chargeableFor } from './price-quote';
 
-// The kilograms per-kg charges are priced on (B107): the chargeable kg by air, the gross kg by sea, never
+// The kilograms per-kg charges are priced on (B150): the chargeable kg by air, the gross kg by sea, never
 // the W/M or the number of containers.
 
 const base: PricingRequest = {

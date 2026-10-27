@@ -126,7 +126,7 @@ export async function priceFromPartnerRates(
     },
     rules.pricing.minimumMarginPercent,
   );
-  // By sea per-kg local charges are on the gross kg (B107); no weight, no per-kg charge.
+  // By sea per-kg local charges are on the gross kg (B150); no weight, no per-kg charge.
   const kg =
     quote.chargeableWeightKg !== null
       ? Number(quote.chargeableWeightKg)

@@ -126,7 +126,7 @@ export async function knownSuppliers(scope: TenantDb, emailDomain: string | null
 
 /**
  * The supplier's earlier invoices within the duplicate window (02 §3.4), plus its earlier invoices for the
- * same shipment whatever their date (B109), this one excluded.
+ * same shipment whatever their date (B152), this one excluded.
  */
 export async function earlierInvoices(
   scope: TenantDb,
@@ -182,7 +182,7 @@ export async function earlierInvoices(
 }
 
 /**
- * The lines the shipment's other supplier invoices bill (B109), by any supplier: those passed, waiting for
+ * The lines the shipment's other supplier invoices bill (B152), by any supplier: those passed, waiting for
  * posting or posted. Flagged, rejected and duplicate invoices are not paid, so they bill nothing yet;
  * credit notes and proformas are left out.
  */

@@ -499,7 +499,7 @@ describe('crossCheck: review fixes', () => {
   });
 });
 
-describe('package counts with their unit (B113)', () => {
+describe('package counts with their unit (B156)', () => {
   const packages = (a: SourceValue, b: SourceValue) =>
     crossCheck(
       [src('bl', 'bill_of_lading', { packages: a }), src('pl', 'packing_list', { packages: b })],

@@ -55,7 +55,7 @@ const westernDigits = (text: string) =>
 const NUMBER = /\d{1,3}(?: \d{3})+,\d{1,2}(?!\d)|\d+(?:[.,'’\u00a0\u202f]\d+)*/g;
 
 /**
- * The readings of one written number (B110), the likeliest first. With both a dot and a comma, the last
+ * The readings of one written number (B153), the likeliest first. With both a dot and a comma, the last
  * is the decimal ("1.200,50" and "1,200.50" are both 1,200.5); spaces and apostrophes group thousands; a
  * separator used more than once groups thousands. A lone dot or comma before exactly three digits is
  * ambiguous ("1,200" is 1,200 in English, "1.200" 1,200 in German): both readings, the comma as thousands
@@ -115,7 +115,7 @@ const LB_TO_KG = 0.45359237;
 /**
  * Whether the value is in its quote. A number matches any reading of a number written there. A weight in
  * kilograms (`kilograms`) quoted in pounds must hold the converted weight, rounded to the kilogram at
- * most: "2,205 LBS" is not evidence for 2,205 kg (B110).
+ * most: "2,205 LBS" is not evidence for 2,205 kg (B153).
  */
 export function valueInQuote(value: unknown, quote: string, options: { kilograms?: boolean } = {}): boolean {
   if (typeof value === 'number') {

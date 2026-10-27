@@ -174,7 +174,7 @@ export function chargeableFor(
   volumeCbm: number;
   formula: string;
   chargeableKg: number | null;
-  /** The kilograms per-kg charges are priced on: chargeable by air and road, gross by sea (B107). */
+  /** The kilograms per-kg charges are priced on: chargeable by air and road, gross by sea (B150). */
   chargeKg: number | null;
 } {
   if (req.mode === 'sea_fcl') {
@@ -375,7 +375,7 @@ export async function priceQuoteRequest(
     destinationCode: req.destinationCode,
     readyDate: req.readyDate,
   };
-  // Several container sizes: each size is priced at its own rate (B107); a size without one is never
+  // Several container sizes: each size is priced at its own rate (B150); a size without one is never
   // priced at another size's rate.
   const fcl =
     req.mode === 'sea_fcl' && new Set(req.containers.map((c) => c.unit)).size > 1

@@ -106,7 +106,7 @@ const cleanCell = (cell: string) => cell.replace(/\s/g, '').replace(/^[A-Z]{3}(?
 
 /**
  * "1.450" in a file that writes decimals with a dot: 1.45, or 1,450 written the European way? Only a
- * currency with three decimals (KWD, BHD, OMR) makes it plainly 1.450 (B114).
+ * currency with three decimals (KWD, BHD, OMR) makes it plainly 1.450 (B157).
  */
 const ambiguousDot = (cell: string | undefined, decimalComma: boolean, threeDecimals: boolean) =>
   cell !== undefined && !decimalComma && !threeDecimals && /^-?[1-9]\d{0,2}\.\d{3}$/.test(cleanCell(cell));
@@ -114,7 +114,7 @@ const ambiguousDot = (cell: string | undefined, decimalComma: boolean, threeDeci
 /**
  * A price cell as a number: a currency code in front ("USD 42") is dropped, thousands commas are fine
  * ("1,450.00"), a decimal comma only in a semicolon file ("9,20"); "9,20" in a comma file is ambiguous
- * and fails the row instead of becoming 920, as does "1.450" outside a three-decimal currency (B114).
+ * and fails the row instead of becoming 920, as does "1.450" outside a three-decimal currency (B157).
  * Words ("TBA") fail too.
  */
 const amount = (cell: string | undefined, decimalComma = false, threeDecimals = false): number | null => {
@@ -210,7 +210,7 @@ export function parseRateRows(
     const minor = (v: number) => Math.round(v * 10 ** currencyExponent(currency));
     const threeDecimals = currencyExponent(currency) === 3;
     const money = (c: string | undefined) => amount(c, decimalComma, threeDecimals);
-    // "1.450": ask instead of guessing 1.45 or 1,450 (B114).
+    // "1.450": ask instead of guessing 1.45 or 1,450 (B157).
     const unclear = (c: string | undefined) =>
       ambiguousDot(c, decimalComma, threeDecimals)
         ? `Price ${c!.trim()} is unclear: 1,450 or 1.45? Write it as 1450 or 1.45`

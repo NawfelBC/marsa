@@ -55,7 +55,7 @@ export function issueOf(
         category,
       };
     case 'above_quote': {
-      // A cost billed again on the shipment (B109) is not an amount above the quote: the check says what.
+      // A cost billed again on the shipment (B152) is not an amount above the quote: the check says what.
       if (d.alreadyBilled === true) return { text: check.message, tone: 'warn', category };
       const over = num(d.amountAtStakeMinor);
       return {
