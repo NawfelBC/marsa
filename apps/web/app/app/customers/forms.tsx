@@ -2,15 +2,16 @@
 
 import { Button, Chip, Input, Label, Select, Textarea } from '@marsa/ui';
 import { useActionState } from 'react';
-import { updateCustomerAction, type CustomerFormState } from './actions';
+import { createCustomerAction, updateCustomerAction, type CustomerFormState } from './actions';
 
 /** The customer’s basic fields; React resets a form after its action, so a refused save re-keys it with what was typed. */
 export function CustomerForm({
   customer,
   actingAs,
 }: {
+  /** Without an id, the form adds a new customer. */
   customer: {
-    id: string;
+    id?: string;
     name: string;
     emails: string[];
     phones: string[];
@@ -19,9 +20,11 @@ export function CustomerForm({
   };
   actingAs: string | null;
 }) {
-  const [state, action, pending] = useActionState<CustomerFormState, FormData>(updateCustomerAction, {
-    error: null,
-  });
+  const creating = customer.id === undefined;
+  const [state, action, pending] = useActionState<CustomerFormState, FormData>(
+    creating ? createCustomerAction : updateCustomerAction,
+    { error: null },
+  );
   const v = state.submitted ?? {
     name: customer.name,
     emails: customer.emails.join(', '),
@@ -31,7 +34,7 @@ export function CustomerForm({
   };
   return (
     <form action={action} className="m-stack" style={{ gap: 12 }} key={JSON.stringify(v)}>
-      <input type="hidden" name="id" value={customer.id} />
+      {creating ? null : <input type="hidden" name="id" value={customer.id} />}
       <Label label="Name">
         <Input name="name" defaultValue={v.name} required maxLength={200} />
       </Label>
@@ -72,8 +75,8 @@ export function CustomerForm({
             {state.done}
           </Chip>
         ) : null}
-        <Button type="submit" variant="secondary" loading={pending}>
-          Save
+        <Button type="submit" variant={creating ? 'primary' : 'secondary'} loading={pending}>
+          {creating ? 'Add the customer' : 'Save'}
         </Button>
       </div>
     </form>
