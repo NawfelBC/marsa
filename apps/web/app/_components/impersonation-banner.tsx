@@ -13,6 +13,8 @@ export function ImpersonationBanner({
     <div
       role="region"
       aria-label="Operator view"
+      // The fixed height is what the pinned top bars offset by (--m-sticky-top in marsa-app.css).
+      className="m-opbar"
       style={{
         position: 'sticky',
         top: 0,
@@ -20,16 +22,17 @@ export function ImpersonationBanner({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        flexWrap: 'wrap',
         gap: 12,
-        padding: '8px 16px',
+        height: 48,
+        boxSizing: 'border-box',
+        padding: '0 16px',
         background: 'var(--accent)',
         color: 'var(--on-accent)',
         fontSize: 13.5,
         fontWeight: 700,
       }}
     >
-      <span>
+      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
         Viewing as {userName}
         {tenantName ? ` · ${tenantName}` : ''}
       </span>
