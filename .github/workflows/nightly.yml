@@ -58,6 +58,11 @@ jobs:
       - run: pnpm build
       - uses: ./.github/actions/playwright
 
+      # Playwright starts the worker before its global setup resets the database, and the worker needs
+      # the schema to boot (same step as the CI e2e job).
+      - name: Migrate test database
+        run: pnpm --filter @marsa/db exec tsx src/scripts/migrate.ts
+
       - name: Performance budgets (10-testing §6.1)
         run: PERF=1 pnpm --filter @marsa/web exec playwright test perf
 
