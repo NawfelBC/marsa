@@ -102,16 +102,27 @@ export interface ImportResult {
   lanes: number;
 }
 
+const cleanCell = (cell: string) => cell.replace(/\s/g, '').replace(/^[A-Z]{3}(?=[\d.,-])/i, '');
+
+/**
+ * "1.450" in a file that writes decimals with a dot: 1.45, or 1,450 written the European way? Only a
+ * currency with three decimals (KWD, BHD, OMR) makes it plainly 1.450 (B114).
+ */
+const ambiguousDot = (cell: string | undefined, decimalComma: boolean, threeDecimals: boolean) =>
+  cell !== undefined && !decimalComma && !threeDecimals && /^-?[1-9]\d{0,2}\.\d{3}$/.test(cleanCell(cell));
+
 /**
  * A price cell as a number: a currency code in front ("USD 42") is dropped, thousands commas are fine
  * ("1,450.00"), a decimal comma only in a semicolon file ("9,20"); "9,20" in a comma file is ambiguous
- * and fails the row instead of becoming 920. Words ("TBA") fail too.
+ * and fails the row instead of becoming 920, as does "1.450" outside a three-decimal currency (B114).
+ * Words ("TBA") fail too.
  */
-const amount = (cell: string | undefined, decimalComma = false): number | null => {
+const amount = (cell: string | undefined, decimalComma = false, threeDecimals = false): number | null => {
   if (cell === undefined) return null;
-  let t = cell.replace(/\s/g, '').replace(/^[A-Z]{3}(?=[\d.,-])/i, '');
+  let t = cleanCell(cell);
   // "n/a", "-" and the like mean no price in this column.
   if (t === '' || /^(-|–|—|n\/?a|nil|none)$/i.test(t)) return null;
+  if (ambiguousDot(cell, decimalComma, threeDecimals)) return Number.NaN;
   if (decimalComma) t = t.replace(/\.(?=\d{3}\b)/g, '').replace(',', '.');
   else if (/^-?\d+,\d{1,2}$/.test(t)) return Number.NaN;
   else t = t.replace(/,(?=\d{3}\b)/g, '');
@@ -161,7 +172,7 @@ export function parseRateRows(
     decimalComma?: boolean;
   },
 ): ImportResult {
-  const money = (cell: string | undefined) => amount(cell, sheet.decimalComma ?? false);
+  const decimalComma = sheet.decimalComma ?? false;
   const col = (field: RateField) => Object.entries(mapping).find(([, f]) => f === field)?.[0];
   const cell = (row: string[], field: RateField) => {
     const c = col(field);
@@ -197,6 +208,13 @@ export function parseRateRows(
       return;
     }
     const minor = (v: number) => Math.round(v * 10 ** currencyExponent(currency));
+    const threeDecimals = currencyExponent(currency) === 3;
+    const money = (c: string | undefined) => amount(c, decimalComma, threeDecimals);
+    // "1.450": ask instead of guessing 1.45 or 1,450 (B114).
+    const unclear = (c: string | undefined) =>
+      ambiguousDot(c, decimalComma, threeDecimals)
+        ? `Price ${c!.trim()} is unclear: 1,450 or 1.45? Write it as 1450 or 1.45`
+        : null;
     const from = isoDate(cell(row, 'validFrom'));
     const to = isoDate(cell(row, 'validTo'));
     if (from === false || to === false) {
@@ -251,7 +269,8 @@ export function parseRateRows(
       for (const b of breakCols) {
         const v = money(row[b.c]);
         if (v === null) continue;
-        if (Number.isNaN(v) || v < 0) bad = `Price not a positive number at +${b.minQty}`;
+        if (Number.isNaN(v) || v < 0)
+          bad = unclear(row[b.c]) ?? `Price not a positive number at +${b.minQty}`;
         else breaks.push({ minQty: b.minQty, priceMinor: minor(v) });
       }
       if (!bad && breaks.some((b, k) => k > 0 && b.priceMinor > breaks[k - 1]!.priceMinor)) {
@@ -280,7 +299,10 @@ export function parseRateRows(
       const v = money(cell(row, u));
       if (v === null) continue;
       if (Number.isNaN(v) || v < 0) {
-        errors.push({ row: line, message: `Price not a positive number (${u.replace('per_', '')})` });
+        errors.push({
+          row: line,
+          message: unclear(cell(row, u)) ?? `Price not a positive number (${u.replace('per_', '')})`,
+        });
         return;
       }
       made.push({
