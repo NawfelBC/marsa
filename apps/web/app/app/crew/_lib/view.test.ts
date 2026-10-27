@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   assistLine,
   crewStatus,
+  hiredLine,
   operatorLine,
   pitchSentence,
   roleLine,
@@ -152,6 +153,21 @@ describe('crew page', () => {
         attention: none,
       }),
     ).toBe('working');
+    // Scheduled crew are hired but not "working" (B35); a failure still needs attention.
+    const cos = { roleKey: 'chief_of_staff', enabled: true, mode: 'normal' } as const;
+    expect(crewStatus('chief_of_staff', { package: 'core', row: cos, attention: none })).toBe('scheduled');
+    expect(
+      crewStatus('chief_of_staff', { package: 'core', row: cos, attention: new Set(['chief_of_staff']) }),
+    ).toBe('attention');
+    expect(
+      crewStatus('chief_of_staff', { package: 'core', row: { ...cos, mode: 'off' }, attention: none }),
+    ).toBe('paused');
+  });
+
+  it('the phone header says how many are hired and how many work today, as Mission Control counts', () => {
+    expect(hiredLine(9, 8)).toBe('crew members hired · 8 working today');
+    expect(hiredLine(1, 1)).toBe('crew member hired · 1 working today');
+    expect(hiredLine(9, 0)).toBe('crew members hired');
   });
 
   it('the header counts the crew that assist', () => {

@@ -1,4 +1,11 @@
-import { CREW, CREW_ROLE_KEYS, isRoleInPackage, type CrewRoleKey, type Package } from '@marsa/core/crew';
+import {
+  CREW,
+  CREW_ROLE_KEYS,
+  SCHEDULED_ROLES,
+  isRoleInPackage,
+  type CrewRoleKey,
+  type Package,
+} from '@marsa/core/crew';
 import type { CrewMode } from '@marsa/core/enums';
 import { formatMoney } from '@marsa/core/format';
 import { clockTime, countWord, formatDuration, weekdaysLabel } from '@marsa/core/metrics';
@@ -6,10 +13,11 @@ import { clockTime, countWord, formatDuration, weekdaysLabel } from '@marsa/core
 // The Crew page's words (02 §2.10): groups, status chips and each role's two figures. Pure, so the
 // figures' wording is tested without a database.
 
-export type CrewStatus = 'working' | 'paused' | 'attention' | 'not_hired';
+export type CrewStatus = 'working' | 'scheduled' | 'paused' | 'attention' | 'not_hired';
 
 export const STATUS_CHIP: Record<CrewStatus, { label: string; tone: 'ok' | 'muted' | 'warn' }> = {
   working: { label: 'Working', tone: 'ok' },
+  scheduled: { label: 'Scheduled', tone: 'ok' },
   paused: { label: 'Paused', tone: 'muted' },
   attention: { label: 'Needs attention', tone: 'warn' },
   not_hired: { label: 'Not hired', tone: 'muted' },
@@ -38,14 +46,24 @@ export interface CrewRow {
   mode: CrewMode;
 }
 
-/** A card's chip: hired members work unless paused; a failed job in the last 30 minutes needs attention. */
+/**
+ * A card's chip: hired members work unless paused; a failed job in the last 30 minutes needs attention.
+ * Scheduled crew (the Chief of Staff) read "Scheduled", as Mission Control leaves them out of "working" (B35).
+ */
 export function crewStatus(
   role: CrewRoleKey,
   input: { package: Package; row: CrewRow | undefined; attention: ReadonlySet<CrewRoleKey> },
 ): CrewStatus {
   if (!isRoleInPackage(role, input.package) || !input.row?.enabled) return 'not_hired';
   if (input.row.mode === 'off') return 'paused';
-  return input.attention.has(role) ? 'attention' : 'working';
+  if (input.attention.has(role)) return 'attention';
+  return SCHEDULED_ROLES.includes(role) ? 'scheduled' : 'working';
+}
+
+/** The phone header beside the hired count: "crew members hired · 8 working today", as Mission Control counts. */
+export function hiredLine(hired: number, workingToday: number): string {
+  const noun = hired === 1 ? 'crew member hired' : 'crew members hired';
+  return workingToday > 0 ? `${noun} · ${workingToday} working today` : noun;
 }
 
 /** "Nine crew members assist your teams today." */
