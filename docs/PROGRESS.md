@@ -375,6 +375,7 @@ Marsa is built from M0 to M13. Every milestone gate passed and was recorded in t
 ## Needs Nawfel
 
 - Nothing blocking. Pushing to GitHub is authorised (B8).
+- **Demo video (B98):** `video/out/` has both formats, with our own generated music and effects. To use a Pixabay track instead, put it at `video/public/music.mp3` and run `cd video && pnpm render`. `docs/DECISIONS.md` B98 lists the app issues found while making it: seed figures that read 0, phone layout overflows and a weekday mismatch.
 - **Operator alerts:** set `OPERATOR_ALERT_EMAIL` (and later `OPERATOR_ALERT_WHATSAPP`) in production; without it alerts are stored and shown on /ops but not sent.
 - **Microsoft 365 mail (B50):** in the Entra app registration (the one behind `MS_CLIENT_ID`), make it multi-tenant, add the application permissions `Mail.ReadWrite` and `Mail.Send` (Microsoft Graph), and add the redirect URI `{APP_URL}/api/connect/microsoft/callback`. Webhooks need a public https `APP_URL` (production); until then the 2-minute poll reads mail. Live check pending credentials.
 - **Microsoft 365 hardening (B52):** consider an Exchange `ApplicationAccessPolicy` per client, restricting the app to the shared mailboxes Marsa reads; without it, the app's permissions cover every mailbox in the client's directory, although Marsa only reads the mailboxes added in Settings, on verified domains.

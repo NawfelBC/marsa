@@ -1,0 +1,432 @@
+// Captures every screen the video uses from the real app, on the seeded demo tenant, and records the
+// boxes the scenes zoom to. Usage (from video/): node scripts/capture.mjs [--skip-build] [--keep-server]
+//
+// 1. Builds the committed app (HEAD) in its own git worktree, so a half-edited working tree or another
+//    build running in apps/web cannot leak into the screenshots.
+// 2. Resets a dedicated database (marsa_video) and seeds the canonical demo (27 Oct 2026, 09:46 Dubai).
+// 3. Serves the build with the clock pinned to the anchor and AI answered from recordings only.
+// 4. Walks the screens at 1440×810 (DPR 2) and 390×844 (DPR 3), writes PNGs and public/screens/manifest.json.
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+
+const VIDEO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const REPO = resolve(VIDEO, '..');
+const OUT = join(VIDEO, 'public/screens');
+const args = new Set(process.argv.slice(2));
+
+const APP_DIR = process.env.VIDEO_APP_DIR ?? join(tmpdir(), 'marsa-video-app');
+const PG = process.env.VIDEO_PG_URL ?? 'postgres://marsa:marsa@localhost:5433';
+const DB_NAME = 'marsa_video';
+const DATABASE_URL = `${PG}/${DB_NAME}`;
+const PORT = Number(process.env.VIDEO_PORT ?? 3300);
+const BASE = `http://localhost:${PORT}`;
+// Local-only values for a throwaway database; never used anywhere real.
+const PASSWORD = 'video-demo-password-2026';
+const ANCHOR = '2026-10-27';
+const APP_NOW = '2026-10-27T05:46:00.000Z'; // 09:46 Asia/Dubai, the canonical anchor (09 §1.3)
+
+const USERS = { faisal: 'faisal@kanzaracargo.ae', operator: 'nawfel@marsa.local' };
+
+const appEnv = {
+  ...process.env,
+  APP_ENV: 'test',
+  DATABASE_URL,
+  AUTH_SECRET: 'video-capture-local-secret-000000000000000',
+  APP_URL: BASE,
+  DEMO_PASSWORD: PASSWORD,
+  APP_NOW,
+  AI_PROVIDER: 'fake',
+  AI_OFFLINE_MODE: 'true',
+  GEMINI_API_KEY: '',
+  MAILER_DRIVER: 'smtp',
+  SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  LOG_LEVEL: 'warn',
+};
+
+function run(cmd, argv, opts = {}) {
+  const res = spawnSync(cmd, argv, { stdio: 'inherit', ...opts });
+  if (res.status !== 0) throw new Error(`${cmd} ${argv.join(' ')} failed (${res.status})`);
+}
+
+function prepareApp() {
+  const head = spawnSync('git', ['-C', REPO, 'rev-parse', '--short', 'HEAD'], {
+    encoding: 'utf8',
+  }).stdout.trim();
+  const shot = () =>
+    spawnSync('git', ['-C', APP_DIR, 'rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout.trim();
+  if (!existsSync(APP_DIR)) {
+    run('git', ['-C', REPO, 'worktree', 'add', '--detach', APP_DIR, 'HEAD']);
+  } else if (!args.has('--skip-build')) {
+    run('git', ['-C', APP_DIR, 'checkout', '--detach', '--force', head]);
+  }
+  const built = existsSync(join(APP_DIR, 'apps/web/.next/BUILD_ID'));
+  if (args.has('--skip-build') && built) return shot();
+  run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], { cwd: APP_DIR });
+  run('pnpm', ['--filter', '@marsa/web', 'build'], {
+    cwd: APP_DIR,
+    env: { ...process.env, APP_ENV: 'test' },
+  });
+  return head;
+}
+
+function resetDatabase() {
+  const admin = `${PG}/postgres`;
+  run('psql', [
+    admin,
+    '-q',
+    '-c',
+    `drop database if exists ${DB_NAME} with (force)`,
+    '-c',
+    `create database ${DB_NAME}`,
+  ]);
+  run('psql', [DATABASE_URL, '-q', '-c', 'create extension if not exists vector']);
+  run('pnpm', ['--filter', '@marsa/db', 'migrate'], { cwd: APP_DIR, env: appEnv });
+  run('pnpm', ['--filter', '@marsa/db', 'seed', `--anchor=${ANCHOR}`], { cwd: APP_DIR, env: appEnv });
+}
+
+async function startProcess(cwd, argv, health, env = appEnv) {
+  const child = spawn('pnpm', argv, { cwd, env, stdio: ['ignore', 'ignore', 'inherit'], detached: true });
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
+    try {
+      if ((await fetch(health)).ok) return child;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  throw new Error(`${argv.join(' ')} did not start`);
+}
+
+const startServer = () =>
+  startProcess(
+    join(APP_DIR, 'apps/web'),
+    ['exec', 'next', 'start', '--port', String(PORT)],
+    `${BASE}/api/health`,
+  );
+
+// The worker runs queued jobs (the brief, the approval executor). It starts only for the last steps, so
+// its scheduled scans cannot change what the earlier screens show.
+const WORKER_PORT = PORT + 2;
+const startWorker = () =>
+  // From source (as `pnpm dev` does): the bundled dist cannot find sharp's native package in a fresh worktree.
+  startProcess(
+    join(APP_DIR, 'apps/worker'),
+    ['exec', 'tsx', 'src/index.ts'],
+    `http://localhost:${WORKER_PORT}/health`,
+    {
+      ...appEnv,
+      WORKER_HEALTH_PORT: String(WORKER_PORT),
+    },
+  );
+
+// ---- Boxes -------------------------------------------------------------------------------------
+
+/**
+ * Finds the deepest visible element whose text contains `text` (text split over several nodes is fine),
+ * optionally widened to its closest ancestor matching `closest`. Returns page CSS pixels.
+ */
+async function findBox(page, spec) {
+  return page.evaluate(({ text, closest, last }) => {
+    const visible = (e) => {
+      const r = e.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
+    };
+    const matches = [...document.querySelectorAll('body *')].filter(
+      (e) => !['SCRIPT', 'STYLE'].includes(e.tagName) && e.textContent?.includes(text) && visible(e),
+    );
+    // Deepest = no visible child also matches.
+    const deepest = matches.filter((e) => !matches.some((m) => m !== e && e.contains(m)));
+    let el = last ? deepest[deepest.length - 1] : deepest[0];
+    if (!el) return null;
+    if (closest) el = el.closest(closest) ?? el;
+    const r = el.getBoundingClientRect();
+    return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
+  }, spec);
+}
+
+// Desktop uses the kit's m-* classes; the phone layout mm-* (a heading there sits in .mm-section).
+const card = (text) => ({ text, closest: '.m-card, .mm-card, .mm-section' });
+const row = (text) => ({ text, closest: '.m-row, .mm-item, tr, li, .m-tl-item' });
+const btn = (text) => ({ text, closest: 'button, a' });
+
+// ---- Capture -----------------------------------------------------------------------------------
+
+const VIEWPORTS = {
+  desktop: { viewport: { width: 1440, height: 810 }, deviceScaleFactor: 2 },
+  // DPR 3 so the 390 px phone layout is 1170 px wide: sharp at the 1080 px portrait output.
+  phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true },
+};
+
+const manifest = { desktop: {}, phone: {} };
+
+async function signIn(page, email) {
+  await page.goto(`${BASE}/login`);
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.waitForURL((u) => !u.pathname.startsWith('/login'));
+}
+
+async function settle(page) {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(400);
+}
+
+/** Shoots the current page in one context; `boxes` maps names to finder specs (a "?" suffix = optional). */
+async function shoot(page, kind, name, boxes) {
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const file = `${name}-${kind}.png`;
+  // A viewport as tall as the page (not fullPage): fixed bars then sit at the page's real top and bottom
+  // instead of being painted over the middle of the content.
+  const viewport = page.viewportSize();
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+  await page.setViewportSize({ width: viewport.width, height: Math.max(viewport.height, tall) });
+  await settle(page);
+  const size = { w: viewport.width, h: Math.max(viewport.height, tall) };
+  await page.screenshot({ path: join(OUT, file), animations: 'disabled', caret: 'hide' });
+  const found = {};
+  for (const [key, spec] of Object.entries(boxes)) {
+    const optional = key.endsWith('?');
+    const id = optional ? key.slice(0, -1) : key;
+    const b = await findBox(page, spec);
+    if (b) found[id] = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
+    else if (!optional && !args.has('--lenient'))
+      throw new Error(`${file}: no element for box "${id}" (${JSON.stringify(spec)})`);
+    else console.warn(`  ${file}: optional box "${id}" not found`);
+  }
+  await page.setViewportSize(viewport);
+  manifest[kind][name] = {
+    file,
+    width: size.w,
+    height: size.h,
+    dpr: VIEWPORTS[kind].deviceScaleFactor,
+    boxes: found,
+  };
+  console.log(`  ${file} ${size.w}×${size.h} · ${Object.keys(found).length} boxes`);
+}
+
+/** The href of the first visible link in `main` whose text contains `text`, on page `from`. */
+async function linkFrom(page, from, text) {
+  await page.goto(`${BASE}${from}`);
+  await settle(page);
+  const href = await page.evaluate((t) => {
+    const a = [...document.querySelectorAll('a[href]')].find(
+      (l) => l.textContent?.includes(t) && l.getBoundingClientRect().width > 0,
+    );
+    return a?.getAttribute('href') ?? null;
+  }, text);
+  if (!href) throw new Error(`No link "${text}" on ${from}`);
+  return href;
+}
+
+/** The same screen in both widths. `path` may be a function of the page (to follow a link). */
+async function both(pages, name, path, boxes) {
+  // Links are followed on the desktop layout (some phone rows are buttons); the URL is the same.
+  const target = typeof path === 'function' ? await path(pages.desktop) : path;
+  for (const [kind, page] of Object.entries(pages)) {
+    await page.goto(`${BASE}${target}`);
+    await shoot(page, kind, name, typeof boxes === 'function' ? boxes(kind) : boxes);
+  }
+}
+
+async function main() {
+  mkdirSync(OUT, { recursive: true });
+  const commit = prepareApp();
+  resetDatabase();
+  const server = await startServer();
+  let worker = null;
+  const browser = await chromium.launch();
+  try {
+    const ctx = {};
+    const app = {};
+    for (const kind of Object.keys(VIEWPORTS)) {
+      ctx[kind] = await browser.newContext({
+        ...VIEWPORTS[kind],
+        reducedMotion: 'reduce',
+        colorScheme: 'dark',
+      });
+      app[kind] = await ctx[kind].newPage();
+      await signIn(app[kind], USERS.faisal);
+    }
+
+    console.log('Growth package');
+    await both(app, 'mission', '/app', {
+      'decisions?': card('Waiting for your decision'),
+      'activity?': card('Live crew activity'),
+      d0: row('Quote ready: Air DXB'),
+      d1: row('Weight mismatch on draft B/L'),
+      d2: row("Invoice total doesn't match lines"),
+      d3: row('Chase: commercial invoice missing'),
+      'd4?': row('VAT check: tax number missing'),
+      'a0?': row('Pricing Officer drafted Q-1194'),
+      'a1?': row('Operations Coordinator linked'),
+      'a2?': row('Documentation Officer flagged'),
+      'a3?': row('Accounts Payable Officer posted'),
+      'a4?': row('Procurement Officer requested'),
+      'a5?': row('Chief of Staff sent'),
+    });
+
+    let pricingHref = '';
+    await both(
+      app,
+      'pricing',
+      async (page) => (pricingHref = await linkFrom(page, '/app/approvals', 'Quote ready: Air DXB')),
+      {
+        header: card('Air freight, Dubai'),
+        title: { text: 'Air freight, Dubai' },
+        received: { text: 'received 09:41' },
+        request: card('Original request'),
+        breakdown: card('Price breakdown'),
+        'total?': row('Price to customer'),
+        checks: card('Checks passed'),
+        reply: card('Draft reply'),
+        options: { text: 'Option B, via Doha' },
+        approve: btn('Approve & send'),
+      },
+    );
+
+    await both(app, 'check', (page) => linkFrom(page, '/app/shipments/KCS-10342', 'Document cross-check'), {
+      title: { text: '1 mismatch before the B/L is final' },
+      table: card('Compared across 3 documents'),
+      weight: row('Gross weight'),
+      blWeight: { text: '18,400 kg' },
+      flag: { text: 'Digits swapped' },
+      bl: { ...card('Draft Bill of Lading'), last: true },
+      pl: { ...card('Packing list'), last: true },
+      fix: card('Suggested fix'),
+    });
+
+    await both(app, 'invoice', (page) => linkFrom(page, '/app/invoices', 'Gulf Line Haulage'), {
+      'header?': card('Gulf Line Haulage · INV-20931'),
+      gap: { text: 'AED 2,150 gap', closest: '.m-card, .m-stat, [class*="tile"], div' },
+      lines: card('Invoice lines'),
+      subtotal: row('Lines subtotal'),
+      correct: row('Correct total'),
+      printed: row('Total printed on invoice'),
+    });
+
+    await both(app, 'shipment', '/app/shipments/KCS-10318', {
+      emails: card('Linked emails'),
+      'chase?': card('drafted a chase'),
+      'chaseText?': card('Dear Ms. Chen'),
+      docs: card('Documents'),
+    });
+
+    await both(app, 'procurement', (page) => linkFrom(page, '/app/quotes/all', 'Q-1173'), {
+      header: card('Horizon Foods'),
+      partners: { text: 'Partner rates', closest: '.m-card, .mm-card, .mm-section, table' },
+    });
+
+    // The Sales Coordinator's check-ins for customers gone quiet (the follow-up approval's draft says
+    // "sent on Saturday" for a quote sent on Sunday 25 Oct, see DECISIONS B98).
+    // The English check-in (the first one is in Arabic, and the video makes no claim about Arabic).
+    await both(app, 'sales', '/app/quotes/checkins', { checkin: card('Oasis Medical Supplies') });
+
+    await both(app, 'crew', '/app/crew', {
+      'title?': { text: 'Nine crew members' },
+      'ops?': card('Operations Coordinator'),
+    });
+
+    console.log('Operator: Customer Service Officer chat and the morning brief');
+    const opsPages = {};
+    for (const kind of Object.keys(VIEWPORTS)) {
+      const c = await browser.newContext({
+        ...VIEWPORTS[kind],
+        reducedMotion: 'reduce',
+        colorScheme: 'dark',
+      });
+      opsPages[kind] = await c.newPage();
+      await signIn(opsPages[kind], USERS.operator);
+    }
+    const ops = opsPages.desktop;
+    // The simulator is the only web view of these chats. Of the first customer conversations (the
+    // owner's, with the brief, is listed first), the one with the most messages fills the phone best.
+    await ops.goto(`${BASE}/ops/demo/whatsapp`);
+    await settle(ops);
+    const contacts = await ops.evaluate(() =>
+      [...document.querySelectorAll('a.wa-contact')]
+        .filter((a) => !a.querySelector('.wa-contact-sub')?.textContent?.startsWith('Morning brief'))
+        .map((a) => a.getAttribute('href'))
+        .filter(Boolean)
+        .slice(0, 10),
+    );
+    let customer = null;
+    let most = -1;
+    for (const href of contacts) {
+      await ops.goto(`${BASE}${href}`);
+      await settle(ops);
+      const n = await ops.locator('.wa-items > *').count();
+      if (n > most) [customer, most] = [href, n];
+    }
+    if (!customer) throw new Error('No customer conversation in the WhatsApp simulator');
+    await both(opsPages, 'service', customer, {
+      phone: { text: 'Marsa · Customer Service', closest: '.wa-phone' },
+      chat: { text: 'Marsa · Customer Service', closest: '.wa-phone' },
+    });
+
+    // The brief the Chief of Staff sent at 07:30 today (seeded, 09 §1.5 "Owner brief"): the owner's
+    // conversation is the simulator's default. "Send brief now" is not used: its recorded answer assumes
+    // demo scenario 1 has already run.
+    await both(opsPages, 'brief', '/ops/demo/whatsapp', {
+      phone: { text: 'Marsa · Chief of Staff', closest: '.wa-phone' },
+      brief: { text: 'Good morning', closest: '.wa-brief', last: true },
+      decide: { text: 'Needs a decision today', last: true },
+    });
+
+    // Approve Q-1194 before the Full switch, so the nav and the queue counts stay the same through the
+    // approve scene. The worker runs the executor; it starts only now so its scans can't touch the rest.
+    console.log('Approve Q-1194');
+    worker = await startWorker();
+    const desk = app.desktop;
+    await desk.goto(`${BASE}${pricingHref}`);
+    await settle(desk);
+    await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
+    // Approving moves the queue on to the next item; the approved quote is then shown by its own link.
+    await desk
+      .waitForURL((u) => !u.pathname.endsWith(pricingHref.split('/').pop() ?? ''), { timeout: 15_000 })
+      .catch(() => {});
+    await both(app, 'approved', pricingHref, { header: card('Air freight, Dubai') });
+    process.kill(-worker.pid);
+    worker = null;
+
+    console.log('Full package');
+    await ops.goto(`${BASE}/ops/demo`);
+    await ops.getByRole('button', { name: 'Show Full package' }).click();
+    await ops.getByRole('button', { name: 'Back to Growth' }).waitFor({ timeout: 120_000 });
+    await both(app, 'cost', (page) => linkFrom(page, '/app/approvals', 'Cost Controller'), {
+      header: { ...card('Bill AED 600 of waiting time'), last: true },
+      approve: btn('Approve & bill'),
+    });
+    await both(app, 'credit', (page) => linkFrom(page, '/app/customers', 'Al Barsha Spices'), {
+      balance: card('Balance'),
+    });
+    await both(app, 'tender', (page) => linkFrom(page, '/app/tenders', 'Annual sea freight tender 2027'), {
+      title: { text: 'Annual sea freight tender 2027' },
+      'priced?': card('lanes priced'),
+    });
+    // The Knowledge Officer's recorded answers were made after the demo scenarios had run (their input
+    // includes the customer list), so a fresh seed has none: show what it answers from instead.
+    await both(app, 'ask', '/app/settings/knowledge', {});
+
+    writeFileSync(
+      join(OUT, 'manifest.json'),
+      `${JSON.stringify({ commit, anchor: APP_NOW, ...manifest }, null, 2)}\n`,
+    );
+    console.log(`Wrote ${join(OUT, 'manifest.json')} (app commit ${commit})`);
+  } finally {
+    await browser.close();
+    if (worker) process.kill(-worker.pid);
+    if (!args.has('--keep-server')) process.kill(-server.pid);
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

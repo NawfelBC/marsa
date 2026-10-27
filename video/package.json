@@ -1,0 +1,35 @@
+{
+  "name": "marsa-video",
+  "private": true,
+  "type": "module",
+  "description": "The 50-second Marsa demo video, built with Remotion from real screenshots of the seeded demo.",
+  "scripts": {
+    "capture": "node scripts/capture.mjs",
+    "studio": "remotion studio src/index.ts",
+    "render": "node scripts/render.mjs",
+    "stills": "node scripts/stills.mjs",
+    "all": "node scripts/capture.mjs && node scripts/render.mjs",
+    "typecheck": "tsc --noEmit",
+    "music": "node scripts/music.mjs --force"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/manrope": "5.3.0",
+    "@remotion/cli": "4.0.539",
+    "@remotion/renderer": "4.0.539",
+    "@remotion/bundler": "4.0.539",
+    "playwright": "1.64.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.539"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "typescript": "6.0.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

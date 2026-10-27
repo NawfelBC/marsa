@@ -16,3 +16,6 @@ README.md
 **/next-env.d.ts
 packages/ai/src/prompts/catalog.gen.ts
 packages/ai/prompts/
+video/pnpm-lock.yaml
+video/public/
+video/out/
