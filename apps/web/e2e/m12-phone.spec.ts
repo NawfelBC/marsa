@@ -40,6 +40,7 @@ const PATHS = [
   '/app/settings/audit',
   '/app/search?q=KCS',
   '/app/settings/profile',
+  '/app/ask',
 ];
 
 test('every screen fits a 360 px phone', async ({ page }, info) => {

@@ -68,9 +68,16 @@ function AskForm({
         }}
       />
       <div className="m-cluster" style={{ gap: 8, justifyContent: 'space-between', flexWrap: 'wrap' }}>
-        <div className="m-cluster" style={{ gap: 6, flexWrap: 'wrap' }}>
+        <div className="m-cluster" style={{ gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
           {suggestions.map((s) => (
-            <Button key={s} size="sm" variant="ghost" onClick={() => setText(s)}>
+            // A suggestion longer than a phone is wide wraps instead of running off the screen.
+            <Button
+              key={s}
+              size="sm"
+              variant="ghost"
+              onClick={() => setText(s)}
+              style={{ whiteSpace: 'normal', textAlign: 'left', maxWidth: '100%', paddingBlock: 6 }}
+            >
               {s}
             </Button>
           ))}
