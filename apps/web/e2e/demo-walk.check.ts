@@ -93,7 +93,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
 
   const laptop = await as(browser, DEMO.faisal, '/app');
   const main = laptop.locator('main:visible');
-  // 2:00 Mission Control.
+  // 2:00 Home.
   await expect(main).toContainText('571');
 
   // 4:00 Scenario 1 from the hidden window; the Pricing Officer drafts Q-1195.

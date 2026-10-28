@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cx } from './cx';
 import { LogoMark } from './shell';
@@ -104,3 +105,82 @@ export function StickyActionBar({ children }: { children: ReactNode }) {
 export const TAB_ICON_PROPS = { size: 21, strokeWidth: 1.8, 'aria-hidden': true } as const;
 /** Phone top-bar buttons (search, notifications). */
 export const TOP_ICON_PROPS = { size: 19, strokeWidth: 1.8, 'aria-hidden': true } as const;
+
+/** A phone list: rows in one 12 px panel (design/screens/PhoneHome). */
+export function MobileList({ children, label }: { children: ReactNode; label?: string }) {
+  return (
+    <div className="group" role={label ? 'list' : undefined} aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
+/** A phone row: icon square, title and meta, and a value or age on the right. */
+export function MobileListItem({
+  tile,
+  title,
+  meta,
+  aside,
+  href,
+  tall = false,
+}: {
+  tile?: ReactNode;
+  title: ReactNode;
+  meta?: ReactNode;
+  aside?: ReactNode;
+  href?: string;
+  /** Top-aligned 72 px rows with a second meta line (PhoneApprovals). */
+  tall?: boolean;
+}) {
+  const body = (
+    <>
+      {tile}
+      <span className="row-main">
+        <span className="item-title">{title}</span>
+        {meta ? <span className="meta">{meta}</span> : null}
+      </span>
+      {aside ? <span className="meta num item-aside">{aside}</span> : null}
+    </>
+  );
+  const cls = cx('item', tall && 'tall');
+  return href ? (
+    <a href={href} className={cls}>
+      {body}
+    </a>
+  ) : (
+    <div className={cls}>{body}</div>
+  );
+}
+
+/** A settings-style row: label, value and a chevron (design/screens/PhoneSettings, PhoneMore). */
+export function Cell({
+  icon,
+  label,
+  value,
+  href,
+  chevron = true,
+}: {
+  icon?: ReactNode;
+  label: ReactNode;
+  value?: ReactNode;
+  href?: string;
+  chevron?: boolean;
+}) {
+  const body = (
+    <>
+      {icon}
+      <span style={{ flex: 1, minWidth: 0 }}>{label}</span>
+      {value ? <span className="val">{value}</span> : null}
+      {href && chevron ? (
+        <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" className="chev" />
+      ) : null}
+    </>
+  );
+  return href ? (
+    <a href={href} className="cell">
+      {body}
+    </a>
+  ) : (
+    <div className="cell">{body}</div>
+  );
+}

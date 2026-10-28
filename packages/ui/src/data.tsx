@@ -15,7 +15,8 @@ export function Stat({
 }: {
   label: ReactNode;
   value: ReactNode;
-  delta?: { text: string; direction: 'up' | 'down' };
+  /** `good` colours it green, `bad` red (fewer errors is good news, so direction alone cannot say). */
+  delta?: { text: string; tone: 'good' | 'bad' | 'neutral' };
   note?: ReactNode;
   /** `lg` 30 px (Home), `md` 22 px (phone tiles, crew member). */
   size?: 'lg' | 'md';
@@ -27,7 +28,12 @@ export function Stat({
       <div className="stat-line">
         <span className={cx('stat-value num', size)}>{value}</span>
         {delta ? (
-          <span className={cx('num stat-delta', delta.direction === 'up' ? 'c-ok' : 'c-crit')}>
+          <span
+            className={cx(
+              'num stat-delta',
+              delta.tone === 'good' ? 'c-ok' : delta.tone === 'bad' ? 'c-crit' : 'c-muted',
+            )}
+          >
             {delta.text}
           </span>
         ) : null}
@@ -141,6 +147,23 @@ export function ListRow({
     </>
   );
   const classes = cx('row', selected && 'sel', className);
+  if (href && actions) {
+    // The title is the link and covers the row; the action stays its own button above it.
+    return (
+      <div className={cx(classes, 'row-linked')} {...props}>
+        {tile}
+        <div className="row-main">
+          {eyebrow ? <span className="meta">{eyebrow}</span> : null}
+          <a href={href} className="row-title row-link" aria-current={selected ? 'true' : undefined}>
+            {title}
+          </a>
+          {meta ? <span className="meta">{meta}</span> : null}
+        </div>
+        {age ? <span className="meta num row-age">{age}</span> : null}
+        <div className="row-actions">{actions}</div>
+      </div>
+    );
+  }
   if (href) {
     return (
       <a className={classes} href={href} aria-current={selected ? 'true' : undefined} {...props}>
@@ -170,8 +193,10 @@ export interface Column<Row> {
   hideBelow?: 1200 | 1024;
   /** Long text wraps instead of widening the table. */
   wrap?: boolean;
-  /** The cell's label when rows turn into cards on a phone. */
-  label?: string;
+  /** Secondary text colour (a mode, a date). */
+  muted?: boolean;
+  /** A fixed width, e.g. '120px' or '22%'. */
+  width?: string;
 }
 
 export interface DataTableProps<Row> {
@@ -186,6 +211,12 @@ export interface DataTableProps<Row> {
   empty?: ReactNode;
   /** Header cells stay at the top of a scrolling box. */
   stickyHeader?: boolean;
+  /** The whole row opens this page (the first cell's text is the link, stretched over the row). */
+  rowHref?: (row: Row) => string | null;
+  /** A totals row. */
+  footer?: ReactNode;
+  /** `roomy` 36/46 (Shipments), `compact` 40 rows with 14 px sides (Approvals, Settings). */
+  density?: 'default' | 'roomy' | 'compact';
   className?: string;
 }
 
@@ -199,13 +230,16 @@ export function DataTable<Row>({
   rowClassName,
   empty,
   stickyHeader,
+  rowHref,
+  footer,
+  density = 'default',
   className,
 }: DataTableProps<Row>) {
   const hide = (col: Column<Row>) => (col.hideBelow ? `hide-lt-${col.hideBelow}` : undefined);
   return (
     // Focusable, so a table that scrolls sideways can be scrolled with the keyboard (WCAG 2.1.1).
     <div className={cx('tbl-wrap', className)} tabIndex={0}>
-      <table className={cx('tbl', stickyHeader && 'sticky')}>
+      <table className={cx('tbl', stickyHeader && 'sticky', density !== 'default' && density)}>
         <caption className="sr-only">{caption}</caption>
         <thead>
           <tr>
@@ -228,23 +262,35 @@ export function DataTable<Row>({
           ) : (
             rows.map((row) => {
               const key = rowKey(row);
+              const href = rowHref?.(row) ?? null;
               return (
-                <tr key={key} className={cx(selectedKey === key && 'sel', rowClassName?.(row)) || undefined}>
-                  {columns.map((col) => (
+                <tr
+                  key={key}
+                  className={
+                    cx(selectedKey === key && 'sel', href && 'linked', rowClassName?.(row)) || undefined
+                  }
+                >
+                  {columns.map((col, i) => (
                     <td
                       key={col.key}
-                      data-label={col.label}
                       className={
                         cx(
                           col.align === 'right' && 'r num',
                           col.mono && 'mono',
                           col.strong && 'strong',
+                          col.muted && 'muted',
                           col.wrap && 'wrap',
                           hide(col),
                         ) || undefined
                       }
                     >
-                      {col.render(row)}
+                      {href && i === 0 ? (
+                        <a href={href} className="row-link">
+                          {col.render(row)}
+                        </a>
+                      ) : (
+                        col.render(row)
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -252,6 +298,7 @@ export function DataTable<Row>({
             })
           )}
         </tbody>
+        {footer ? <tfoot>{footer}</tfoot> : null}
       </table>
     </div>
   );
@@ -330,6 +377,12 @@ export function KeyValue({
 
 // ---------- Progress steps and timeline ----------
 
+const STEP_WORD: Record<'done' | 'now' | 'todo', string> = {
+  done: ', done',
+  now: ', current',
+  todo: ', to come',
+};
+
 export interface Step {
   key: Key;
   label: ReactNode;
@@ -348,6 +401,7 @@ export function ProgressSteps({ steps, label }: { steps: Step[]; label: string }
           aria-current={s.state === 'now' ? 'step' : undefined}
         >
           <b>{s.label}</b>
+          <span className="sr-only">{STEP_WORD[s.state]}</span>
           {s.meta ? <span>{s.meta}</span> : null}
         </li>
       ))}
@@ -375,7 +429,10 @@ export function Timeline({ items, label }: { items: TimelineItem[]; label?: stri
             aria-hidden="true"
           />
           <div className="tl-body">
-            <span className="tl-title">{item.title}</span>
+            <span className="tl-title">
+              {item.title}
+              {item.state ? <span className="sr-only">{STEP_WORD[item.state]}</span> : null}
+            </span>
             {item.meta ? <span className="meta">{item.meta}</span> : null}
           </div>
           {item.aside ? <span className="meta num">{item.aside}</span> : null}

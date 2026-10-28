@@ -19,6 +19,8 @@ export interface TabsProps {
   label: string;
   /** Prefix for tab/panel ids so TabPanel can reference them (button tabs only). Must be unique per page. */
   idBase?: string;
+  /** `sm`: the console's denser tabs. */
+  size?: 'md' | 'sm';
   className?: string;
 }
 
@@ -26,7 +28,8 @@ export interface TabsProps {
  * Page-level tabs. Link tabs render a nav with `aria-current`; button tabs implement the WAI-ARIA
  * tablist pattern (arrow keys, Home/End, roving tabindex).
  */
-export function Tabs({ items, value, onChange, label, idBase, className }: TabsProps) {
+export function Tabs({ items, value, onChange, label, idBase, size = 'md', className: extra }: TabsProps) {
+  const className = cx(size === 'sm' && 'sm', extra);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const generated = `tabs-${useId().replace(/:/g, '')}`;
   const base = idBase ?? generated;

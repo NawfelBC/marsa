@@ -24,7 +24,6 @@ import { requireAppUser } from '@/lib/session';
 // goes live. An older active sheet of the same carrier and mode expires from the new sheet's start, and so
 // does the sheet a person chose to replace. A sheet can also be stopped by hand.
 
-
 /** More new carrier names than this in one sheet is a wrong mapping, not a carrier list. */
 const MAX_NEW_CARRIERS = 30;
 export interface UploadState {

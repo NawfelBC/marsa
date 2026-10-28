@@ -1,6 +1,20 @@
 'use client';
 
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react';
+
+/** Closes on a click that both starts and ends on the backdrop (a text drag out of a field does not). */
+function useBackdropClose(onClose: () => void) {
+  const downOnBackdrop = useRef(false);
+  return {
+    onMouseDown: (event: MouseEvent<HTMLDialogElement>) => {
+      downOnBackdrop.current = event.target === event.currentTarget;
+    },
+    onClick: (event: MouseEvent<HTMLDialogElement>) => {
+      if (downOnBackdrop.current && event.target === event.currentTarget) onClose();
+      downOnBackdrop.current = false;
+    },
+  };
+}
 
 function useModal(open: boolean) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -31,6 +45,7 @@ export interface DialogProps {
 /** A modal on the native <dialog>: focus is trapped, Escape closes, the page behind is inert. */
 export function Dialog({ open, onClose, title, description, children, actions }: DialogProps) {
   const ref = useModal(open);
+  const backdrop = useBackdropClose(onClose);
   const base = useId().replace(/:/g, '');
   return (
     <dialog
@@ -42,10 +57,7 @@ export function Dialog({ open, onClose, title, description, children, actions }:
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        // A click on the backdrop targets the <dialog> element itself.
-        if (event.target === event.currentTarget) onClose();
-      }}
+      {...backdrop}
     >
       {open ? (
         <div className="dlg-body">
@@ -79,6 +91,7 @@ export interface PaletteDialogProps {
  */
 export function PaletteDialog({ open, onClose, label, children }: PaletteDialogProps) {
   const ref = useModal(open);
+  const backdrop = useBackdropClose(onClose);
   return (
     <dialog
       ref={ref}
@@ -88,9 +101,7 @@ export function PaletteDialog({ open, onClose, label, children }: PaletteDialogP
         event.preventDefault();
         onClose();
       }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      {...backdrop}
     >
       {open ? children : null}
     </dialog>

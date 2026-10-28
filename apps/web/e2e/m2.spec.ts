@@ -31,14 +31,17 @@ async function noSeriousA11yIssues(page: Page) {
   ).toEqual([]);
 }
 
-test.describe('Mission Control (09 §1.5)', () => {
+test.describe('Home (09 §1.5)', () => {
   test('shows the canonical numbers, decisions, activity and shipments', async ({ page }) => {
     await signedIn(page, DEMO.faisal);
     await expect(page).toHaveURL(/\/app$/);
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('Good morning, Faisal');
-    await expect(m).toContainText('Your crew handled 571 tasks since 07:00. Seven need your decision.');
-    await expect(m.getByRole('link', { name: 'Review 7 approvals' })).toBeVisible();
+    await expect(m).toContainText(
+      isMobile(page)
+        ? '571 tasks handled since 07:00. 7 need your decision.'
+        : 'Your crew handled 571 tasks since 07:00. 7 need your decision.',
+    );
     await expect(m).toContainText('571');
     await expect(m).toContainText('+12% vs last');
     await expect(m).toContainText('86%');
@@ -46,21 +49,27 @@ test.describe('Mission Control (09 §1.5)', () => {
     await expect(m).toContainText('227');
     await expect(m).toContainText('AED 3,120 flagged');
     if (isMobile(page)) {
-      await expect(m).toContainText('8 working');
-      await expect(m).toContainText('typical reply 12 min');
-      await expect(m.getByRole('link', { name: 'See all 7' })).toBeVisible();
-      for (const ref of ['KCS-10318', 'KCS-10342', 'KCS-10291'])
-        await expect(m.getByText(ref, { exact: true })).toBeVisible();
+      await expect(m.getByRole('link', { name: 'Review 7 approvals' })).toBeVisible();
+      await expect(m).toContainText('12 min median reply');
+      await expect(m.getByRole('link', { name: 'See all' })).toHaveAttribute('href', '/app/approvals');
+      const waiting = m.getByRole('region', { name: 'Waiting for you' });
+      for (const title of DEMO_CANONICAL.missionControl.waitingForDecision.slice(0, 3))
+        await expect(waiting).toContainText(title);
       await expect(
         page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Approvals/ }),
       ).toContainText('7');
     } else {
-      await expect(m).toContainText('All 8 crew members working');
-      await expect(m).toContainText('Typical reply time 12 min');
-      await expect(m).toContainText('17 of 23 answered within 30 min');
+      await expect(m.getByRole('link', { name: 'Start reviewing' })).toHaveAttribute(
+        'href',
+        '/app/approvals',
+      );
+      await expect(
+        page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /^Crew/ }),
+      ).toContainText('8 working');
+      await expect(m).toContainText('Median first reply 12 min · 17 within 30 min');
       await expect(m).toContainText('186 documents · 41 invoices');
       await expect(m).toContainText('4 mismatches');
-      const decisions = m.getByRole('region', { name: 'Waiting for your decision' });
+      const decisions = m.getByRole('region', { name: 'Waiting for you' });
       for (const title of DEMO_CANONICAL.missionControl.waitingForDecision)
         await expect(decisions).toContainText(title);
       const activity = m.getByRole('region', { name: 'Crew activity' });
@@ -82,7 +91,7 @@ test.describe('Mission Control (09 §1.5)', () => {
     await signedIn(page, DEMO.faisal);
     await page.getByRole('group', { name: 'Period' }).getByRole('link', { name: 'Week' }).click();
     await expect(page).toHaveURL(/period=week/);
-    await expect(main(page)).toContainText('Crew output this week');
+    await expect(main(page)).toContainText('Tasks handled this week');
     await expect(main(page)).toContainText('vs last week');
   });
 });

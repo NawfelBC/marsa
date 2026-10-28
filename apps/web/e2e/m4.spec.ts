@@ -302,7 +302,7 @@ test.describe('Decisions (M4 gate)', () => {
 });
 
 test.describe('Review fixes (M4)', () => {
-  test('a failed check asks "Approve anyway?" before sending; quick approve sends to the detail', async ({
+  test('a failed check asks "Approve anyway?" before sending, from Home to the decision', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', 'one run is enough');
@@ -310,16 +310,10 @@ test.describe('Review fixes (M4)', () => {
     await c.failCheck('Below the 10% minimum margin');
     const id = await c.create('Quote with a thin margin', 100_000, 'send_quote');
     await signedIn(page, c.owner.email, '/app', c.password);
-    // The company's only approval, on Mission Control.
-    const row = main(page);
+    // The company's only approval, on Home: its one action opens the decision.
+    const row = main(page).getByRole('region', { name: 'Waiting for you' });
     await expect(row).toContainText('Quote with a thin margin');
-    await row.getByRole('button', { name: 'Approve & send' }).click();
-    await page
-      .getByRole('dialog', { name: 'Approve & send?' })
-      .getByRole('button', { name: 'Approve & send' })
-      .click();
-    await expect(row.getByRole('alert')).toContainText('Below the 10% minimum margin. Approve anyway?');
-    await row.getByRole('link', { name: 'Open to decide' }).click();
+    await row.getByRole('link', { name: 'Review quote' }).click();
     await expect(page).toHaveURL(new RegExp(id));
     await main(page).getByRole('button', { name: 'Approve & send' }).click();
     const dialog = page.getByRole('dialog', { name: 'Approve anyway?' });

@@ -22,7 +22,6 @@ export function Section({
   action,
   children,
   className,
-  titleId,
 }: {
   title: ReactNode;
   /** A quiet number after the title. */
@@ -31,18 +30,13 @@ export function Section({
   action?: ReactNode;
   children: ReactNode;
   className?: string;
-  titleId?: string;
 }) {
-  const id =
-    titleId ??
-    (typeof title === 'string' ? `sec-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined);
+  // Named by its title, without ids: a route renders the desktop and phone layouts at once.
   return (
-    <section className={cx('sec', className)} aria-labelledby={id}>
+    <section className={cx('sec', className)} aria-label={typeof title === 'string' ? title : undefined}>
       <div className="sec-head">
         <div>
-          <h2 className="h2" id={id}>
-            {title}
-          </h2>
+          <h2 className="h2">{title}</h2>
           {count !== undefined ? <span className="meta num">{count}</span> : null}
         </div>
         {action}
