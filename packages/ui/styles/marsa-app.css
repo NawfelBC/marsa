@@ -2624,7 +2624,7 @@ html:has(.l-header) {
 }
 .l-nav {
   display: flex;
-  gap: 8px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 .l-header-actions {
@@ -2691,45 +2691,6 @@ html:has(.l-header) {
 .l-navlink:hover {
   color: var(--text);
 }
-/* Header links: corner brackets close in around the hovered link, an open frame rather than a box. */
-.l-nav .l-navlink {
-  position: relative;
-  padding: 8px 12px;
-  transition: color 0.15s ease;
-}
-.l-nav .l-navlink::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid var(--accent);
-  border-radius: 4px;
-  /* Only the four corners of the border show (the mask reads alpha; any opaque token works). */
-  -webkit-mask:
-    linear-gradient(var(--bg) 0 0) top left / 9px 9px no-repeat,
-    linear-gradient(var(--bg) 0 0) top right / 9px 9px no-repeat,
-    linear-gradient(var(--bg) 0 0) bottom left / 9px 9px no-repeat,
-    linear-gradient(var(--bg) 0 0) bottom right / 9px 9px no-repeat;
-  mask:
-    linear-gradient(var(--bg) 0 0) top left / 9px 9px no-repeat,
-    linear-gradient(var(--bg) 0 0) top right / 9px 9px no-repeat,
-    linear-gradient(var(--bg) 0 0) bottom left / 9px 9px no-repeat,
-    linear-gradient(var(--bg) 0 0) bottom right / 9px 9px no-repeat;
-  opacity: 0;
-  transform: scale(1.18, 1.35);
-  transition:
-    opacity 0.18s ease,
-    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  pointer-events: none;
-}
-.l-nav .l-navlink:hover::after,
-.l-nav .l-navlink:focus-visible::after {
-  opacity: 1;
-  transform: none;
-}
-.l-nav .l-navlink:focus-visible {
-  outline: none;
-  color: var(--text);
-}
 /* Sign in: a quiet outlined pill, distinct from the primary call to action beside it. */
 .l-signin {
   background: transparent;
@@ -2755,7 +2716,7 @@ html:has(.l-header) {
   color: var(--accent-text);
   transform: translateX(2px);
 }
-/* App screenshots: one wide, two side by side; one column on the phone. */
+/* App clips: one wide, two side by side; one column on the phone. */
 .l-shots {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2778,10 +2739,11 @@ html:has(.l-header) {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-.l-shot img {
+.l-shot video {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 10;
 }
 .l-shot figcaption {
   font-size: 14px;
