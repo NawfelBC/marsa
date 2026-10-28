@@ -1,10 +1,12 @@
 import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { USUAL_PICK_LABEL } from '@marsa/core/quotes';
 import { formatAmount, formatMoney } from '@marsa/core/format';
-import { clockTime, shortDate } from '@marsa/core/metrics';
-import { Card, CheckLine, DataTable, Field, FieldGrid, Stack } from '@marsa/ui/legacy';
+import { clockTime, percentOf, shortDate } from '@marsa/core/metrics';
+import { Badge, CheckLine, CheckList, DataTable, Fact, FactsStrip, Panel, Section } from '@marsa/ui';
+import { Check, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { Detail } from '../_lib/load';
+import { PricePanel, type PriceOption } from './price-panel';
 
 // The evidence beside a decision (02 §2.5.2): every number on screen comes from a record (the quote's
 // options, the invoice, the checks), and extracted values point back to the words they came from.
@@ -47,7 +49,8 @@ function evidenceValue(detail: Detail, key: string): string | null {
   return typeof e?.value === 'string' ? e.value : null;
 }
 
-export function QuoteFields({ detail }: { detail: Detail }) {
+/** The quote's facts; `compact`: the phone's four (pieces, chargeable, commodity, ready). */
+export function QuoteFields({ detail, compact = false }: { detail: Detail; compact?: boolean }) {
   const q = detail.quote;
   if (!q) return null;
   const cargo = q.cargo as {
@@ -57,312 +60,223 @@ export function QuoteFields({ detail }: { detail: Detail }) {
     commodity?: string;
   };
   return (
-    <FieldGrid>
-      <Field
-        label="Route"
-        value={evidenceValue(detail, 'route') ?? `${airport(q.originCode)} → ${airport(q.destinationCode)}`}
-      />
-      <Field
+    <FactsStrip variant="text" min={130}>
+      {compact ? null : (
+        <Fact
+          label="Route"
+          value={evidenceValue(detail, 'route') ?? `${airport(q.originCode)} → ${airport(q.destinationCode)}`}
+        />
+      )}
+      <Fact
         label="Pieces"
         value={
           evidenceValue(detail, 'pieces') ??
           (cargo.pieces ? `${cargo.pieces} ${cargo.packageType ?? 'pieces'}` : '—')
         }
       />
-      <Field label="Gross weight" value={cargo.grossWeightKg ? `${cargo.grossWeightKg} kg` : '—'} />
-      <Field
+      {compact ? null : (
+        <Fact label="Gross weight" value={cargo.grossWeightKg ? `${cargo.grossWeightKg} kg` : '—'} />
+      )}
+      <Fact
         label="Chargeable"
         value={q.chargeableWeightKg !== null ? `${Number(q.chargeableWeightKg)} kg` : '—'}
-        tone="accent"
       />
-      <Field label="Commodity" value={evidenceValue(detail, 'commodity') ?? cargo.commodity ?? '—'} />
-      <Field label="Ready" value={evidenceValue(detail, 'readyDate') ?? '—'} />
-    </FieldGrid>
+      <Fact label="Commodity" value={evidenceValue(detail, 'commodity') ?? cargo.commodity ?? '—'} />
+      <Fact label="Ready" value={evidenceValue(detail, 'readyDate') ?? '—'} />
+    </FactsStrip>
   );
 }
 
-/** Every cost line across the options, in order of first appearance: options may differ in lines. */
-function lineLabels(options: Option[]): Array<{ label: string; basis: string }> {
-  const seen = new Map<string, string>();
-  for (const o of options) for (const l of o.lines ?? []) if (!seen.has(l.label)) seen.set(l.label, l.basis);
-  return [...seen].map(([label, basis]) => ({ label, basis }));
-}
-
-export function PriceBreakdown({ detail, timeZone }: { detail: Detail; timeZone: string }) {
+/** The quote's options as the price panel shows them; every figure comes from the stored options. */
+export function PriceBreakdown({
+  detail,
+  timeZone,
+  variant = 'desktop',
+}: {
+  detail: Detail;
+  timeZone: string;
+  variant?: 'desktop' | 'mobile';
+}) {
   const options = (detail.quote?.options ?? []) as Option[];
   if (options.length === 0 || !options[0]?.lines) return null;
   const currency = options[0].currency ?? 'AED';
   const sheet = detail.approval.evidence.rateSheet as { name?: string; validTo?: string } | undefined;
   const rule = detail.approval.evidence.marginRule as { name?: string } | undefined;
+  const recommended = detail.payload?.recommendedOptionId;
+  const amount = (v: number | undefined) => (v === undefined ? '—' : formatAmount(v, currency));
+  const shaped: PriceOption[] = options.map((o, i) => {
+    const id = o.id ?? String.fromCharCode(65 + i);
+    const label = o.label ?? `Option ${id}`;
+    const [name = label, ...rest] = label.split(' · ');
+    const pct = o.marginMinor !== undefined && o.costMinor ? percentOf(o.marginMinor, o.costMinor) : null;
+    return {
+      id,
+      label,
+      // "A · Direct, 1 day": the phone's segments start each part with a capital.
+      short: [name.replace(/^Option /, ''), ...rest]
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' · '),
+      lines: (o.lines ?? []).map((l) => ({ label: l.label, basis: l.basis, amount: amount(l.costMinor) })),
+      cost: amount(o.costMinor),
+      margin: amount(o.marginMinor),
+      // The rule's name already says its percentage ("margin rule 14%"); otherwise the margin on cost.
+      marginBasis: rule?.name ?? (pct === null ? '' : `${pct}% of cost`),
+      total: amount(o.totalMinor),
+      summary: [
+        `Cost ${amount(o.costMinor)}`,
+        `margin ${amount(o.marginMinor)}${pct === null ? '' : ` (${pct}%)`}`,
+        sheet?.name,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    };
+  });
+  const initial = shaped.find((o) => o.id === recommended)?.id ?? shaped[0]!.id;
+  const others = options
+    .map((o, i) => ({ o, id: shaped[i]!.id }))
+    .filter(({ id }) => id !== initial && shaped.length > 1)
+    .map(
+      ({ o, id }) =>
+        `Option ${id} is ${o.totalMinor === undefined ? '—' : formatMoney(o.totalMinor, currency)}`,
+    );
   const source = [
-    sheet?.name,
+    sheet?.name ? `From ${sheet.name}` : null,
     sheet?.validTo ? `valid to ${shortDate(new Date(`${sheet.validTo}T12:00:00Z`), timeZone)}` : null,
-    rule?.name,
+    ...others,
   ]
     .filter(Boolean)
     .join(' · ');
-  type Row = {
-    key: string;
-    label: string;
-    basis: string;
-    values: Array<number | null>;
-    kind: 'line' | 'cost' | 'price';
-  };
-  const rows: Row[] = [
-    ...lineLabels(options).map((line, i): Row => ({
-      key: `l${i}`,
-      label: line.label,
-      basis: line.basis,
-      values: options.map((o) => o.lines?.find((l) => l.label === line.label)?.costMinor ?? null),
-      kind: 'line',
-    })),
-    { key: 'cost', label: 'Cost', basis: '', values: options.map((o) => o.costMinor ?? null), kind: 'cost' },
-    {
-      key: 'price',
-      label: `Price to customer (${currency})`,
-      basis: `margin ${options.map((o) => (o.marginMinor !== undefined ? formatAmount(o.marginMinor, currency) : '—')).join(' / ')}`,
-      values: options.map((o) => o.totalMinor ?? null),
-      kind: 'price',
-    },
-  ];
-  const recommended = detail.payload?.recommendedOptionId;
   return (
-    <Card as="section" aria-label="Price breakdown">
-      <Stack gap={10}>
-        <div className="m-head">
-          <h3 className="m-h3">Price breakdown</h3>
-          {source ? <span className="m-desc">{source}</span> : null}
-        </div>
-        <DataTable
-          className="ap-breakdown"
-          caption="Price breakdown"
-          rows={rows}
-          rowKey={(r) => r.key}
-          columns={[
-            {
-              key: 'line',
-              header: 'Line',
-              // The basis sits under the line, not in a column of its own: with two options the
-              // five columns were wider than the card, hiding the recommended option (B140).
-              render: (r) => (
-                <span className="ap-line">
-                  <span style={r.kind === 'cost' ? { color: 'var(--muted)', fontWeight: 500 } : undefined}>
-                    {r.label}
-                  </span>
-                  {r.basis ? <span className="ap-basis">{r.basis}</span> : null}
-                </span>
-              ),
-            },
-            ...options.map((o, i) => {
-              const [name, ...rest] = (o.label ?? `Option ${i + 1}`).split(' · ');
-              return {
-                key: `o${i}`,
-                header: (
-                  <span className="ap-opt">
-                    <span>{name}</span>
-                    {rest.length > 0 ? (
-                      <>
-                        <span className="m-sr"> · </span>
-                        <span className="ap-opt-detail">{rest.join(' · ')}</span>
-                      </>
-                    ) : null}
-                    {recommended && o.id === recommended ? (
-                      <span className="m-sr"> (recommended)</span>
-                    ) : null}
-                  </span>
-                ),
-                align: 'right' as const,
-                highlight: Boolean(recommended && o.id === recommended),
-                render: (r: Row) => {
-                  const v = r.values[i];
-                  const text = v === null || v === undefined ? '—' : formatAmount(v, currency);
-                  return r.kind === 'price' ? (
-                    <span style={{ color: 'var(--accent-text)', fontWeight: 800 }}>{text}</span>
-                  ) : (
-                    text
-                  );
-                },
-              };
-            }),
-          ]}
-        />
-      </Stack>
-    </Card>
+    <PricePanel options={shaped} currency={currency} initial={initial} source={source} variant={variant} />
   );
 }
 
-/** Phone: the breakdown as compact rows, "A / B" per line (02 §2.5.2 mobile). */
-export function CompactBreakdown({ detail, timeZone }: { detail: Detail; timeZone: string }) {
-  const options = (detail.quote?.options ?? []) as Option[];
-  if (options.length === 0 || !options[0]?.lines) return null;
-  const currency = options[0].currency ?? 'AED';
-  const ids = options.map((o, i) => o.id ?? String.fromCharCode(65 + i)).join(' / ');
-  const joined = (values: Array<number | undefined>) =>
-    values.map((v) => (v === undefined ? '—' : formatAmount(v, currency))).join(' / ');
-  const sheet = detail.approval.evidence.rateSheet as { name?: string; validTo?: string } | undefined;
-  const row = (label: ReactNode, value: string, strong = false) => (
-    <div
-      key={String(label)}
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        gap: 12,
-        padding: '10px 0',
-        borderTop: '1px solid var(--line)',
-        fontSize: 13.5,
-      }}
-    >
-      <span style={{ color: strong ? 'var(--text)' : 'var(--text-2)', fontWeight: strong ? 700 : 400 }}>
-        {label}
-      </span>
-      <span
-        className="m-num"
-        style={{ fontWeight: 700, color: strong ? 'var(--accent-text)' : 'var(--text)' }}
-      >
-        {value}
-      </span>
-    </div>
-  );
-  return (
-    <section aria-label="Price breakdown">
-      <div className="m-head" style={{ marginBottom: 8 }}>
-        <h2 className="m-h3">Price breakdown</h2>
-        <span className="m-desc">
-          {ids}, in {currency}
-        </span>
-      </div>
-      <Card>
-        {lineLabels(options).map((line) =>
-          row(
-            `${line.label} · ${line.basis}`,
-            joined(options.map((o) => o.lines?.find((l) => l.label === line.label)?.costMinor)),
-          ),
-        )}
-        {row('Cost', joined(options.map((o) => o.costMinor)))}
-        {row('Price to customer', joined(options.map((o) => o.totalMinor)), true)}
-      </Card>
-      {sheet?.name ? (
-        <p className="m-desc" style={{ margin: '8px 2px 0' }}>
-          {sheet.name}
-          {sheet.validTo ? ` · valid to ${shortDate(new Date(`${sheet.validTo}T12:00:00Z`), timeZone)}` : ''}
-        </p>
-      ) : null}
-    </section>
-  );
-}
-
-/** Phone: the options as cards, recommended first (02 §2.5.2). */
-export function OptionCards({ detail, usuallyPicks }: { detail: Detail; usuallyPicks: string | null }) {
-  const options = (detail.quote?.options ?? []) as Option[];
-  const recommended = detail.payload?.recommendedOptionId;
-  const ordered = [...options].sort((a, b) => Number(b.id === recommended) - Number(a.id === recommended));
-  return (
-    <Stack gap={10}>
-      {ordered.map((o) => {
-        const isRec = o.id === recommended;
-        const currency = o.currency ?? 'AED';
-        return (
-          <Card key={o.id ?? o.label} glow={isRec}>
-            <div
-              className="m-row"
-              style={{
-                justifyContent: 'space-between',
-                alignItems: 'flex-start',
-                padding: 0,
-                background: 'none',
-              }}
-            >
-              <div className="m-row-main">
-                {isRec ? (
-                  <span className="m-meta" style={{ color: 'var(--accent-text)' }}>
-                    Recommended{usuallyPicks ? ` · customer usually picks ${usuallyPicks.toLowerCase()}` : ''}
-                  </span>
-                ) : null}
-                <span className="m-title">{(o.label ?? '').replace(/^Option /, '')}</span>
-                <span className="m-desc">
-                  cost {o.costMinor !== undefined ? formatAmount(o.costMinor, currency) : '—'} · margin{' '}
-                  {o.marginMinor !== undefined ? formatMoney(o.marginMinor, currency) : '—'}
-                </span>
-              </div>
-              <span
-                className="m-num"
-                style={{ fontWeight: 800, color: isRec ? 'var(--accent-text)' : undefined }}
-              >
-                {o.totalMinor !== undefined ? formatMoney(o.totalMinor, currency) : '—'}
-              </span>
-            </div>
-          </Card>
-        );
-      })}
-    </Stack>
-  );
-}
-
-export function OriginalRequest({ detail, timeZone }: { detail: Detail; timeZone: string }) {
+export function OriginalRequest({
+  detail,
+  timeZone,
+  variant = 'desktop',
+}: {
+  detail: Detail;
+  timeZone: string;
+  variant?: 'desktop' | 'mobile';
+}) {
   const r = detail.quote?.request;
   if (!r) return null;
   const quotes = Object.values((detail.quote?.extractedEvidence ?? {}) as Record<string, { quote?: string }>)
     .map((e) => e.quote)
     .filter((q): q is string => typeof q === 'string');
+  const who = [
+    r.fromName ?? r.fromAddress,
+    r.receivedAt ? clockTime(r.receivedAt, timeZone) : null,
+    r.channel,
+    forwardedSenderNote(r),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const text = (
+    <p className="evidence-text" dir="auto">
+      {highlight(r.bodyText ?? '', quotes)}
+    </p>
+  );
+  if (variant === 'mobile') {
+    return (
+      <section className="sec evidence-m" aria-label="Original request">
+        <span className="meta">Original request</span>
+        {text}
+      </section>
+    );
+  }
   return (
-    <Card as="section" aria-label="Original request">
-      <Stack gap={10}>
-        <h3 className="m-h3">Original request</h3>
-        <span className="m-meta">
-          {[
-            r.fromName ?? r.fromAddress,
-            r.receivedAt ? clockTime(r.receivedAt, timeZone) : null,
-            r.channel,
-            forwardedSenderNote(r),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
-        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.75, whiteSpace: 'pre-line' }} dir="auto">
-          {highlight(r.bodyText ?? '', quotes)}
-        </p>
-      </Stack>
-    </Card>
+    <Section title="Original request" level="h3">
+      <div className="panel evidence-box">
+        <span className="meta">{who}</span>
+        {text}
+      </div>
+      {quotes.length > 0 ? <span className="meta">Highlighted words are what the crew used.</span> : null}
+    </Section>
   );
 }
 
-export function ChecksCard({ checks }: { checks: Array<{ id: string; result: string; message: string }> }) {
+export function ChecksCard({
+  checks,
+  folded = false,
+}: {
+  checks: Array<{ id: string; result: string; message: string }>;
+  /** The phone: one row ("4 checks passed") that opens the list. */
+  folded?: boolean;
+}) {
   if (checks.length === 0) return null;
-  const failed = checks.some((c) => c.result !== 'pass');
+  const open = checks.filter((c) => c.result !== 'pass').length;
+  const list = (
+    <CheckList label="Checks">
+      {checks.map((c) => (
+        <CheckLine key={c.id} status={c.result === 'pass' ? 'pass' : c.result === 'warn' ? 'warn' : 'fail'}>
+          {c.message}
+        </CheckLine>
+      ))}
+    </CheckList>
+  );
+  if (folded)
+    return (
+      <section aria-label="Checks">
+        <details className="fold" open={open > 0 || undefined}>
+          <summary>
+            <span className={open === 0 ? 'fold-disc ok' : 'fold-disc warn'} aria-hidden="true">
+              {open === 0 ? (
+                <Check size={13} strokeWidth={2.4} />
+              ) : (
+                <TriangleAlert size={13} strokeWidth={2.2} />
+              )}
+            </span>
+            <span className="fold-main">
+              <span className="item-title">
+                {open === 0
+                  ? `${checks.length} checks passed`
+                  : `${open} of ${checks.length} checks to look at`}
+              </span>
+            </span>
+          </summary>
+          <div className="fold-body">{list}</div>
+        </details>
+      </section>
+    );
   return (
-    <Card as="section" aria-label="Checks">
-      <Stack gap={12}>
-        <h3 className="m-h3">{failed ? 'Checks' : 'Checks passed'}</h3>
+    <Section
+      title="Checks"
+      level="h3"
+      action={
+        open === 0 ? (
+          <Badge tone="ok">{checks.length} passed</Badge>
+        ) : (
+          <Badge tone={checks.some((c) => c.result === 'fail') ? 'crit' : 'warn'}>{open} to look at</Badge>
+        )
+      }
+    >
+      <CheckList label="Checks">
         {checks.map((c) => (
           <CheckLine key={c.id} status={c.result === 'pass' ? 'pass' : c.result === 'warn' ? 'warn' : 'fail'}>
             {c.message}
           </CheckLine>
         ))}
-      </Stack>
-    </Card>
+      </CheckList>
+    </Section>
   );
 }
 
 export function CustomerCard({ detail }: { detail: Detail }) {
   const c = detail.customer;
   if (!c) return null;
-  const row = (label: string, value: string) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13.5, color: 'var(--text-2)' }}>
-      <span>{label}</span>
-      <span className="m-num" style={{ color: 'var(--text)', fontWeight: 700 }}>
-        {value}
-      </span>
-    </div>
-  );
   return (
-    <Card as="section" aria-label="This customer">
-      <Stack gap={8}>
-        <h3 className="m-h3">This customer</h3>
-        {row('Quotes this year', String(c.quotesThisYear))}
-        {row('Won', c.wonPercent === null ? String(c.won) : `${c.won} (${c.wonPercent}%)`)}
-        {row('Usually picks', USUAL_PICK_LABEL[c.usuallyPicks])}
-      </Stack>
-    </Card>
+    <Section title={detail.quote?.customerName ?? 'This customer'} level="h3">
+      <dl className="kv-grid">
+        <dt>Quotes this year</dt>
+        <dd className="num">{c.quotesThisYear}</dd>
+        <dt>Won</dt>
+        <dd className="num">{c.wonPercent === null ? c.won : `${c.won} (${c.wonPercent}%)`}</dd>
+        <dt>Usually picks</dt>
+        <dd>{USUAL_PICK_LABEL[c.usuallyPicks]}</dd>
+      </dl>
+    </Section>
   );
 }
 
@@ -372,9 +286,8 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
   if (approval.kind === 'resolve_mismatch') {
     const values = (approval.evidence.values ?? []) as Array<{ document: string; value: string }>;
     return (
-      <Card as="section" aria-label="What does not match">
-        <Stack gap={10}>
-          <h3 className="m-h3">{String(approval.evidence.field ?? 'Values')} across the documents</h3>
+      <Section title={`${String(approval.evidence.field ?? 'Values')} across the documents`} level="h3">
+        <Panel>
           <DataTable
             caption="Values compared"
             rows={values}
@@ -384,23 +297,27 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
               { key: 'value', header: 'Value', align: 'right', render: (v) => v.value },
             ]}
           />
-          <div className="m-cluster" style={{ gap: 12 }}>
-            <a href={`/app/checks/${approval.id}`}>Compare all fields</a>
-            {detail.shipment ? (
-              <a href={`/app/shipments/${detail.shipment.ref}`}>Open shipment {detail.shipment.ref}</a>
-            ) : null}
-          </div>
-        </Stack>
-      </Card>
+        </Panel>
+        <div className="cluster" style={{ gap: 12 }}>
+          <a className="lnk" href={`/app/checks/${approval.id}`}>
+            Compare all fields
+          </a>
+          {detail.shipment ? (
+            <a className="lnk" href={`/app/shipments/${detail.shipment.ref}`}>
+              Open shipment {detail.shipment.ref}
+            </a>
+          ) : null}
+        </div>
+      </Section>
     );
   }
   if (approval.kind === 'post_supplier_invoice') {
     return (
-      <Card as="section" aria-label="Invoices">
-        <Stack gap={10}>
-          <h3 className="m-h3">
-            {detail.invoices.length === 1 ? 'Invoice' : `${detail.invoices.length} invoices`}
-          </h3>
+      <Section
+        title={detail.invoices.length === 1 ? 'Invoice' : `${detail.invoices.length} invoices`}
+        level="h3"
+      >
+        <Panel>
           <DataTable
             caption="Invoices to post"
             rows={detail.invoices}
@@ -423,19 +340,19 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
               },
             ]}
           />
-        </Stack>
-      </Card>
+        </Panel>
+      </Section>
     );
   }
   if (approval.kind === 'send_chase' && detail.requirement) {
     const r = detail.requirement;
     return (
-      <FieldGrid>
-        <Field label="Missing" value={r.label} />
-        <Field label="Shipment" value={<a href={`/app/shipments/${r.shipmentRef}`}>{r.shipmentRef}</a>} />
-        <Field label="Arrives" value={r.eta ? shortDate(r.eta, timeZone) : '—'} />
-        <Field label="Chased before" value={r.chaseCount === 0 ? 'Never' : `${r.chaseCount} times`} />
-      </FieldGrid>
+      <FactsStrip variant="text" min={130}>
+        <Fact label="Missing" value={r.label} />
+        <Fact label="Shipment" value={<a href={`/app/shipments/${r.shipmentRef}`}>{r.shipmentRef}</a>} />
+        <Fact label="Arrives" value={r.eta ? shortDate(r.eta, timeZone) : '—'} />
+        <Fact label="Chased before" value={r.chaseCount === 0 ? 'Never' : `${r.chaseCount} times`} />
+      </FactsStrip>
     );
   }
   if (approval.kind === 'send_followup' && detail.quote) {
@@ -445,12 +362,12 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
       null,
     );
     return (
-      <FieldGrid>
-        <Field label="Quote" value={q.number} />
-        <Field label="Customer" value={q.customerName ?? '—'} />
-        <Field label="Sent" value={q.sentAt ? shortDate(q.sentAt, timeZone) : '—'} />
-        <Field label="Price" value={best === null ? '—' : formatMoney(best, q.currency)} />
-      </FieldGrid>
+      <FactsStrip variant="text" min={130}>
+        <Fact label="Quote" value={q.number} />
+        <Fact label="Customer" value={q.customerName ?? '—'} />
+        <Fact label="Sent" value={q.sentAt ? shortDate(q.sentAt, timeZone) : '—'} />
+        <Fact label="Price" value={best === null ? '—' : formatMoney(best, q.currency)} />
+      </FactsStrip>
     );
   }
   if (approval.kind === 'send_payment_reminder') {
@@ -464,12 +381,11 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
       currency: string;
     }>;
     return (
-      <Card as="section" aria-label="Overdue invoices">
-        <Stack gap={10}>
-          <h3 className="m-h3">
-            {rows.length === 1 ? '1 overdue invoice' : `${rows.length} overdue invoices`}
-            {typeof e.step === 'string' ? ` · ${e.step} reminder` : ''}
-          </h3>
+      <Section
+        title={`${rows.length === 1 ? '1 overdue invoice' : `${rows.length} overdue invoices`}${typeof e.step === 'string' ? ` · ${e.step} reminder` : ''}`}
+        level="h3"
+      >
+        <Panel>
           <DataTable
             caption="Overdue invoices in this reminder"
             rows={rows}
@@ -486,11 +402,11 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
               },
             ]}
           />
-          {e.overCreditLimit === true ? (
-            <span className="m-meta">The account is over its credit limit.</span>
-          ) : null}
-        </Stack>
-      </Card>
+        </Panel>
+        {e.overCreditLimit === true ? (
+          <span className="meta">The account is over its credit limit.</span>
+        ) : null}
+      </Section>
     );
   }
   if (approval.kind === 'bill_unbilled_cost') {
@@ -505,22 +421,21 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
     const currency = typeof p.currency === 'string' ? p.currency : 'AED';
     const amount = (v: unknown) => (typeof v === 'number' ? formatMoney(v, currency) : '—');
     return (
-      <FieldGrid>
-        <Field label="Charge" value={typeof p.description === 'string' ? p.description : '—'} />
-        <Field label="To bill" value={amount(p.amountMinor)} />
-        <Field label="Costs on the shipment" value={amount(e.costTotalMinor)} />
-        <Field label="Billed so far" value={amount(e.billedTotalMinor)} />
-        <Field label="Markup" value={typeof e.markupPercent === 'number' ? `${e.markupPercent}%` : '—'} />
-        <Field label="Quote" value={typeof e.quoteNumber === 'string' ? e.quoteNumber : 'None'} />
-      </FieldGrid>
+      <FactsStrip variant="text" min={130}>
+        <Fact label="Charge" value={typeof p.description === 'string' ? p.description : '—'} />
+        <Fact label="To bill" value={amount(p.amountMinor)} />
+        <Fact label="Costs on the shipment" value={amount(e.costTotalMinor)} />
+        <Fact label="Billed so far" value={amount(e.billedTotalMinor)} />
+        <Fact label="Markup" value={typeof e.markupPercent === 'number' ? `${e.markupPercent}%` : '—'} />
+        <Fact label="Quote" value={typeof e.quoteNumber === 'string' ? e.quoteNumber : 'None'} />
+      </FactsStrip>
     );
   }
   if (approval.kind === 'link_message' && detail.linkMessage) {
     return (
-      <Card as="section" aria-label="The email">
-        <Stack gap={8}>
-          <h3 className="m-h3">{detail.linkMessage.subject ?? '(no subject)'}</h3>
-          <span className="m-meta">
+      <Section title={detail.linkMessage.subject ?? '(no subject)'} level="h3">
+        <div className="panel evidence-box">
+          <span className="meta">
             {[
               detail.linkMessage.fromName ?? detail.linkMessage.fromAddress,
               forwardedSenderNote(detail.linkMessage),
@@ -528,11 +443,11 @@ export function KindFacts({ detail, timeZone }: { detail: Detail; timeZone: stri
               .filter(Boolean)
               .join(' · ')}
           </span>
-          <p style={{ margin: 0, whiteSpace: 'pre-line' }} dir="auto">
+          <p className="evidence-text" dir="auto">
             {detail.linkMessage.bodyText ?? ''}
           </p>
-        </Stack>
-      </Card>
+        </div>
+      </Section>
     );
   }
   return null;

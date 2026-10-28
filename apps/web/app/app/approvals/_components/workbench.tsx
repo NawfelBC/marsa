@@ -1,7 +1,8 @@
 'use client';
 
 import type { MessageDraft } from '@marsa/core/approval-kinds';
-import { Button, Card, Chip, Dialog, Input, Label, Stack, StickyActionBar, Textarea } from '@marsa/ui/legacy';
+import { Badge, Button, Dialog, Input, Kbd, Label, StatusDot, StickyActionBar, Textarea } from '@marsa/ui';
+import { Mail, MessageCircle } from 'lucide-react';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { approveAction, markSentAction, rejectAction, retryAction, type DecisionState } from '../actions';
 import { keepHyphenatedWords } from '../../../../lib/text';
@@ -22,7 +23,12 @@ export interface WorkbenchProps {
   id: string;
   status: string;
   title: string;
+  /** "Drafted by Pricing Officer · 4 min ago". */
   crewLabel: string;
+  /** The phone's shorter context line ("Al Majid Trading · received 09:41"). */
+  contextShort?: ReactNode;
+  /** The kind's word in the header badge ("Quote", "Chase"). */
+  kindLabel: string;
   context: ReactNode;
   primaryLabel: string;
   decidable: boolean;
@@ -41,14 +47,18 @@ export interface WorkbenchProps {
   statusText: string | null;
   executionError: string | null;
   variant: 'desktop' | 'mobile';
-  /** Desktop: fields and breakdown above the draft, extra cards below it, and the right column. */
+  /** Desktop: the facts strip under the header, then the main column, extra cards below the draft, and the right column. */
+  facts?: ReactNode;
   main?: ReactNode;
   afterDraft?: ReactNode;
   aside?: ReactNode;
   /** Phone: everything between the header and the draft, then after it (02 §2.5.2 mobile order). */
   mobileBefore?: ReactNode;
   mobileAfter?: ReactNode;
-  headerChips?: ReactNode;
+  /** Phone: the folded checks row, in one card with the folded draft (design/screens/PhoneApproval). */
+  mobileChecks?: ReactNode;
+  /** Phone: below that card (the original request). */
+  mobileAfterDraft?: ReactNode;
   /** Secondary actions before the decision buttons ("Ask customer"). */
   extraActions?: ReactNode;
   /** A warning for the decider (the customer wrote again since the draft). */
@@ -197,28 +207,57 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     approveForm.current?.requestSubmit();
   };
 
-  const decision = pending ? (
-    <>
-      {props.variant === 'desktop' ? props.extraActions : null}
-      {message ? (
-        <Button
-          id={idOf('approval-edit')}
-          variant={props.variant === 'mobile' ? 'secondary' : 'secondary'}
-          size="lg"
-          aria-keyshortcuts="e"
-          aria-pressed={editing}
-          onClick={() => setEditing((e) => !e)}
-          disabled={!props.decidable}
-          disabledReason={props.blockedReason ?? undefined}
-        >
-          {editing ? 'Done editing' : props.variant === 'mobile' ? 'Edit' : 'Edit draft'}
-        </Button>
-      ) : null}
+  const editButton = message ? (
+    <Button
+      id={idOf('approval-edit')}
+      variant="secondary"
+      aria-keyshortcuts="e"
+      aria-pressed={editing}
+      onClick={() => setEditing((e) => !e)}
+      disabled={!props.decidable}
+      disabledReason={props.blockedReason ?? undefined}
+      className={props.variant === 'mobile' ? 'bar-side' : undefined}
+    >
+      {editing ? 'Done editing' : props.variant === 'mobile' ? 'Edit' : 'Edit draft'}
+    </Button>
+  ) : null;
+  const approveButton = (
+    <Button
+      id={idOf('approval-approve')}
+      variant="primary"
+      aria-keyshortcuts="a"
+      loading={approving}
+      disabled={!props.decidable || needsChoice || emptyBatch}
+      disabledReason={
+        props.blockedReason ??
+        (needsChoice
+          ? 'Pick the shipment this email belongs to.'
+          : emptyBatch
+            ? 'Keep at least one invoice, or reject the batch.'
+            : undefined)
+      }
+      onClick={onPrimary}
+      className={props.variant === 'mobile' ? 'bar-main' : undefined}
+    >
+      {label}
       {props.variant === 'desktop' ? (
+        <span aria-hidden="true">
+          <Kbd>A</Kbd>
+        </span>
+      ) : null}
+    </Button>
+  );
+  const decision = pending ? (
+    props.variant === 'mobile' ? (
+      <>
+        {editButton}
+        {approveButton}
+      </>
+    ) : (
+      <>
         <Button
           id={idOf('approval-reject')}
           variant="ghost"
-          size="lg"
           aria-keyshortcuts="r"
           onClick={() => setRejecting(true)}
           disabled={!props.rejectable}
@@ -226,47 +265,28 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         >
           Reject
         </Button>
-      ) : null}
-      <Button
-        id={idOf('approval-approve')}
-        variant="primary"
-        size="lg"
-        aria-keyshortcuts="a"
-        loading={approving}
-        disabled={!props.decidable || needsChoice || emptyBatch}
-        disabledReason={
-          props.blockedReason ??
-          (needsChoice
-            ? 'Pick the shipment this email belongs to.'
-            : emptyBatch
-              ? 'Keep at least one invoice, or reject the batch.'
-              : undefined)
-        }
-        onClick={onPrimary}
-      >
-        {label}
-      </Button>
-    </>
+        {props.extraActions}
+        {editButton}
+        {approveButton}
+      </>
+    )
   ) : props.status === 'failed' ? (
-    <form action={retry} className="m-cluster" style={{ gap: 8 }}>
+    <form action={retry} className="cluster" style={{ gap: 8 }}>
       <input type="hidden" name="id" value={props.id} />
       <input type="hidden" name="checksConfirmed" value={retryState.confirmChecks ? 'true' : 'false'} />
       {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="sending" /> : null}
-      <Button type="submit" variant="primary" size="lg" loading={retrying}>
+      <Button type="submit" variant="primary" loading={retrying}>
         {retryState.confirmChecks ? 'Retry anyway' : 'Retry'}
       </Button>
     </form>
   ) : hand ? (
-    <form action={markSent} className="m-cluster" style={{ gap: 8 }} aria-label="Send it from your mailbox">
+    <form action={markSent} className="cluster" style={{ gap: 8 }} aria-label="Send it from your mailbox">
       <input type="hidden" name="id" value={props.id} />
-      <Chip tone="info" dot>
-        Ready to send from your mailbox
-      </Chip>
+      <StatusDot tone="info">Ready to send from your mailbox</StatusDot>
       {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="sending" /> : null}
       <Button
         type="button"
         variant="secondary"
-        size="lg"
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(`${hand.subject}\n\n${hand.body}`);
@@ -278,21 +298,21 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
       >
         {copiedText ? 'Copied' : 'Copy text'}
       </Button>
-      <Button href={mailtoHref(hand)} variant="secondary" size="lg">
+      <Button href={mailtoHref(hand)} variant="secondary">
         Open in email app
       </Button>
-      <Button type="submit" variant="primary" size="lg" loading={markingSent}>
+      <Button type="submit" variant="primary" loading={markingSent}>
         Mark as sent
       </Button>
       {hand.attachments.length > 0 ? (
-        <span style={{ fontSize: 13, color: 'var(--text-2)', flexBasis: '100%' }}>
+        <span className="meta" style={{ flexBasis: '100%' }}>
           Attach before sending: {hand.attachments.map((a) => a.filename).join(', ')} (an email app link
           cannot carry files).
         </span>
       ) : null}
     </form>
   ) : props.statusText ? (
-    <Chip
+    <StatusDot
       tone={
         props.status === 'executed' || props.status === 'copied'
           ? 'ok'
@@ -300,10 +320,9 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             ? 'muted'
             : 'info'
       }
-      dot
     >
-      {props.statusText}
-    </Chip>
+      <span role="status">{props.statusText}</span>
+    </StatusDot>
   ) : null;
 
   const errors = [
@@ -313,64 +332,57 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
     retryState.confirmChecks,
     sentState.error,
   ].filter(Boolean);
-  const header = (
-    <Card glow className="m-pad" as="section" aria-label={props.title}>
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 14,
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-2)' }}>{props.crewLabel}</span>
-          <h2 className="m-h2" style={{ margin: 0, fontSize: props.variant === 'mobile' ? 22 : 26 }}>
-            {props.title}
-          </h2>
-          <span style={{ fontSize: 13.5, color: 'var(--text-2)' }}>{props.context}</span>
-          {props.headerChips ? (
-            <div className="m-cluster" style={{ gap: 8, marginTop: 4 }}>
-              {props.headerChips}
-            </div>
-          ) : null}
-        </div>
-        {props.variant === 'desktop' ? (
-          <div className="m-cluster" style={{ gap: 8 }}>
-            {decision}
-          </div>
-        ) : null}
-      </div>
-      {props.variant === 'mobile' && !pending ? <div style={{ marginTop: 12 }}>{decision}</div> : null}
+  const problems = (
+    <>
       {props.notice ? (
-        <p role="status" style={{ marginTop: 10 }}>
-          <Chip tone="warn" dot>
-            {props.notice}
-          </Chip>
+        <p role="status" className="ap-note">
+          <StatusDot tone="warn">{props.notice}</StatusDot>
         </p>
       ) : null}
       {props.executionError ? (
-        <p className="m-field-error" role="alert" style={{ marginTop: 10 }}>
+        <p className="ap-err" role="alert">
           Could not send: {props.executionError}
         </p>
       ) : null}
       {errors.map((e) => (
-        <p key={e} className="m-field-error" role="alert" style={{ marginTop: 10 }}>
+        <p key={e} className="ap-err" role="alert">
           {e}
         </p>
       ))}
-    </Card>
+    </>
   );
+  const header =
+    props.variant === 'mobile' ? (
+      <section className="ap-head-m" aria-label={props.title}>
+        <span className="meta">{props.crewLabel}</span>
+        <h2 className="ap-title-m">{props.title}</h2>
+        <span className="meta">{props.contextShort ?? props.context}</span>
+        {!pending && decision ? <div className="ap-state">{decision}</div> : null}
+        {problems}
+      </section>
+    ) : (
+      <section className="ap-head" aria-label={props.title}>
+        <div className="ap-head-row">
+          <div className="ap-head-text">
+            <div className="cluster" style={{ gap: 8 }}>
+              <Badge tone="accent">{props.kindLabel}</Badge>
+              <span className="meta">{props.crewLabel}</span>
+            </div>
+            <h2 className="ap-title">{props.title}</h2>
+            <span className="meta">{props.context}</span>
+          </div>
+          <div className="ap-actions">{decision}</div>
+        </div>
+        {problems}
+      </section>
+    );
 
   const picker = props.linkChoices ? (
-    <Card as="section" aria-label="Which shipment">
-      <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-        <legend className="m-h3" style={{ marginBottom: 6 }}>
-          Which shipment is this email about?
-        </legend>
+    <section className="panel pad" aria-label="Which shipment">
+      <fieldset className="ap-fieldset">
+        <legend className="h2">Which shipment is this email about?</legend>
         {props.linkChoices.map((c) => (
-          <label key={c.id} className="m-cluster" style={{ gap: 8 }}>
+          <label key={c.id} className="check">
             <input
               type="radio"
               name={`link-${props.variant}`}
@@ -379,23 +391,21 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
               disabled={!pending || !props.decidable}
               onChange={() => setChosen(c.id)}
             />
-            <span className="m-mono">{c.label}</span>
+            <span className="mono">{c.label}</span>
           </label>
         ))}
       </fieldset>
-    </Card>
+    </section>
   ) : null;
 
   const batchPicker =
     props.batch && pending ? (
-      <Card as="section" aria-label="In this batch">
-        <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: 0 }}>
-          <legend className="m-h3" style={{ marginBottom: 6 }}>
-            In this batch
-          </legend>
-          <span className="m-desc">Untick an invoice to leave it for the next batch.</span>
+      <section className="panel pad" aria-label="In this batch">
+        <fieldset className="ap-fieldset">
+          <legend className="h2">In this batch</legend>
+          <span className="meta">Untick an invoice to leave it for the next batch.</span>
           {props.batch.map((i) => (
-            <label key={i.id} className="m-cluster" style={{ gap: 8 }}>
+            <label key={i.id} className="check">
               <input
                 type="checkbox"
                 checked={kept.includes(i.id)}
@@ -408,67 +418,84 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             </label>
           ))}
         </fieldset>
-      </Card>
+      </section>
     ) : null;
 
   const draft = message ? (
-    <Card as="section" aria-label="Draft">
-      <Stack gap={10}>
-        <div className="m-head">
-          <h3 className="m-h3">{message.channel === 'whatsapp' ? 'Draft message' : 'Draft reply'}</h3>
-          <Chip tone="muted">
-            {LANGUAGE[message.language]}
-            {message.channel === 'email' && props.fromAddress ? ` · sends from ${props.fromAddress}` : ''}
-            {message.channel === 'whatsapp' ? ` · WhatsApp to ${message.to}` : ''}
-          </Chip>
-        </div>
+    <section className="sec" aria-label={props.variant === 'desktop' ? 'Draft' : undefined}>
+      <div className="sec-head">
+        <h3 className="h2">{message.channel === 'whatsapp' ? 'Draft message' : 'Draft reply'}</h3>
+        <span className="meta">
+          {LANGUAGE[message.language]}
+          {message.channel === 'email' && props.fromAddress ? ` · sends from ${props.fromAddress}` : ''}
+          {message.channel === 'whatsapp' ? ` · WhatsApp to ${message.to}` : ''}
+        </span>
+      </div>
+      <div className="panel">
         {message.channel === 'email' ? (
-          <span className="m-meta">
-            To {message.to.map((r) => (r.name ? `${r.name} <${r.email}>` : r.email)).join(', ')}
-          </span>
-        ) : null}
-        {editing ? (
-          <Stack gap={10}>
-            {message.channel === 'email' ? (
-              <Label label="Subject">
-                <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
-              </Label>
-            ) : null}
-            <Label label="Message">
-              <Textarea value={body} rows={14} onChange={(e) => setBody(e.target.value)} />
-            </Label>
-            {approveState.fieldErrors?.map((f) => (
-              <p key={f.path} className="m-field-error" role="alert">
-                {f.message}
-              </p>
-            ))}
-          </Stack>
-        ) : (
-          <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-line' }} dir="auto">
-            {keepHyphenatedWords(body)}
-          </p>
-        )}
-        {message.attachments.length > 0 ? (
-          <span className="m-meta">
-            Attached:{' '}
-            {message.attachments.map((a, i) => (
-              <span key={a.fileId}>
+          <div className="ap-to">
+            To{' '}
+            {message.to.map((r, i) => (
+              <span key={r.email}>
                 {i > 0 ? ', ' : ''}
-                <a href={`/api/files/${a.fileId}`} target="_blank" rel="noreferrer">
-                  {a.filename}
-                </a>
+                {r.name ? (
+                  <>
+                    <span className="ap-to-name">{r.name}</span> &lt;{r.email}&gt;
+                  </>
+                ) : (
+                  <span className="ap-to-name">{r.email}</span>
+                )}
               </span>
             ))}
-          </span>
+          </div>
         ) : null}
-        {changed && !editing ? (
-          <span className="m-desc">Edited · your changes are sent and remembered.</span>
-        ) : null}
-        {props.signedByApprover && pending ? (
-          <span className="m-desc">Signed with your name when you approve.</span>
-        ) : null}
-      </Stack>
-    </Card>
+        <div className="ap-body">
+          {editing ? (
+            <>
+              {message.channel === 'email' ? (
+                <Label label="Subject">
+                  <Input value={subject} onChange={(e) => setSubject(e.target.value)} />
+                </Label>
+              ) : null}
+              <Label label="Message">
+                <Textarea value={body} rows={14} onChange={(e) => setBody(e.target.value)} />
+              </Label>
+              {approveState.fieldErrors?.map((f) => (
+                <p key={f.path} className="ap-err" role="alert">
+                  {f.message}
+                </p>
+              ))}
+            </>
+          ) : (
+            // One paragraph per block of the draft, spaced like the design's letter.
+            body.split(/\n\s*\n/).map((paragraph, i) => (
+              <p key={i} className="ap-text" dir="auto">
+                {keepHyphenatedWords(paragraph)}
+              </p>
+            ))
+          )}
+        </div>
+      </div>
+      {message.attachments.length > 0 ? (
+        <span className="meta">
+          Attached:{' '}
+          {message.attachments.map((a, i) => (
+            <span key={a.fileId}>
+              {i > 0 ? ', ' : ''}
+              <a className="lnk" href={`/api/files/${a.fileId}`} target="_blank" rel="noreferrer">
+                {a.filename}
+              </a>
+            </span>
+          ))}
+        </span>
+      ) : null}
+      {changed && !editing ? (
+        <span className="meta">Edited · your changes are sent and remembered.</span>
+      ) : null}
+      {props.signedByApprover && pending ? (
+        <span className="meta">Signed with your name when you approve.</span>
+      ) : null}
+    </section>
   ) : null;
 
   const forms = (
@@ -535,10 +562,10 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           <input type="hidden" name="id" value={props.id} />
           <input type="hidden" name="next" value={props.nextHref} />
           {props.actingAs ? <OperatorConfirm name={props.actingAs} verb="deciding" /> : null}
-          <fieldset className="m-stack" style={{ gap: 8, border: 0, padding: 0, margin: '0 0 12px' }}>
-            <legend className="m-sr">Reason</legend>
+          <fieldset className="ap-fieldset" style={{ margin: '0 0 12px' }}>
+            <legend className="sr-only">Reason</legend>
             {REASONS.map((r) => (
-              <label key={r.key} className="m-cluster" style={{ gap: 8 }}>
+              <label key={r.key} className="check">
                 <input
                   type="radio"
                   name="reason"
@@ -560,11 +587,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             />
           </Label>
           {rejectState.error ? (
-            <p className="m-field-error" role="alert">
+            <p className="ap-err" role="alert">
               {rejectState.error}
             </p>
           ) : null}
-          <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
+          <div className="dlg-actions">
             <Button variant="ghost" onClick={() => setRejecting(false)}>
               Cancel
             </Button>
@@ -607,9 +634,41 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
         {props.mobileBefore}
         {picker}
         {batchPicker}
-        {draft}
+        {props.mobileChecks || (draft && message) ? (
+          <div className="group folds">
+            {props.mobileChecks}
+            {draft && message ? (
+              // The draft folds into one row on the phone (design/screens/PhoneApproval); editing opens it.
+              <section aria-label="Draft">
+                <details className="fold" open={editing || undefined}>
+                  <summary>
+                    <span className="fold-ico-m" aria-hidden="true">
+                      {message.channel === 'whatsapp' ? (
+                        <MessageCircle size={18} strokeWidth={1.8} />
+                      ) : (
+                        <Mail size={18} strokeWidth={1.8} />
+                      )}
+                    </span>
+                    <span className="fold-main">
+                      <span className="item-title">
+                        {message.channel === 'whatsapp' ? 'Draft message' : 'Draft reply'}
+                      </span>
+                      <span className="meta">
+                        {message.channel === 'email'
+                          ? `To ${message.to.map((r) => r.name ?? r.email).join(', ')} · ${LANGUAGE[message.language]}`
+                          : `WhatsApp · ${LANGUAGE[message.language]}`}
+                      </span>
+                    </span>
+                  </summary>
+                  <div className="fold-body">{draft}</div>
+                </details>
+              </section>
+            ) : null}
+          </div>
+        ) : null}
+        {props.mobileAfterDraft}
         {pending ? (
-          <div className="m-cluster" style={{ gap: 8 }}>
+          <div className="cluster" style={{ gap: 8 }}>
             <Button
               variant="ghost"
               onClick={() => setRejecting(true)}
@@ -622,19 +681,17 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           </div>
         ) : null}
         {props.mobileAfter}
-        {pending ? <StickyActionBar label="Decision">{decision}</StickyActionBar> : null}
+        {pending ? <StickyActionBar>{decision}</StickyActionBar> : null}
         {forms}
       </>
     );
   }
   return (
-    <section
-      aria-label={`${props.title} detail`}
-      style={{ flex: '999 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}
-    >
+    <section aria-label={`${props.title} detail`} className="ap-detail">
       {header}
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        <div style={{ flex: '3 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {props.facts}
+      <div className="ap-cols">
+        <div className="ap-main">
           {props.main}
           {picker}
           {batchPicker}
@@ -642,10 +699,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           {props.afterDraft}
         </div>
         {props.aside ? (
-          <aside
-            aria-label="Source and checks"
-            style={{ flex: '2 1 280px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}
-          >
+          <aside aria-label="Source and checks" className="ap-aside">
             {props.aside}
           </aside>
         ) : null}
@@ -658,8 +712,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
 /** An operator acting as a user ticks this before a decision or a send is accepted (07 §4.8). */
 function OperatorConfirm({ name, verb }: { name: string; verb: 'deciding' | 'sending' }) {
   return (
-    <label className="m-cluster" style={{ gap: 8, fontSize: 13 }}>
-      <input type="checkbox" name="operatorConfirmed" value="true" required />I am {verb} as {name}
+    <label className="check">
+      <input type="checkbox" name="operatorConfirmed" value="true" required />
+      <span>
+        I am {verb} as {name}
+      </span>
     </label>
   );
 }

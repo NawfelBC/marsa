@@ -1,6 +1,6 @@
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { auditRepo, type TenantDb } from '@marsa/db';
-import { Card, MobileCard, MobileSection, Timeline } from '@marsa/ui/legacy';
+import { Section, Timeline } from '@marsa/ui';
 
 // "History" on a subject's page (02 §2.13): its audit entries, newest first, in the same words as the
 // audit log. The full log, with filters and export, is in Settings › Data and security.
@@ -42,17 +42,16 @@ export async function HistorySection({
   // An empty card at the foot of the page reads as something missing; the section appears with its
   // first entry (B143).
   if (items.length === 0) return null;
-  const body = <Timeline label="History" items={items} />;
-  if (variant === 'mobile')
-    return (
-      <MobileSection title="History">
-        <MobileCard>{body}</MobileCard>
-      </MobileSection>
-    );
+  // Both layouts render the same list; the phone puts it in a 12 px panel.
   return (
-    <Card as="section" aria-label="History" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <h2 className="m-h2">History</h2>
-      {body}
-    </Card>
+    <Section title="History">
+      {variant === 'mobile' ? (
+        <div className="group pad-m">
+          <Timeline label="History" items={items} />
+        </div>
+      ) : (
+        <Timeline label="History" items={items} />
+      )}
+    </Section>
   );
 }

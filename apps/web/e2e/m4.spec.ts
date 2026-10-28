@@ -118,17 +118,16 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
     await signedIn(page, DEMO.faisal, '/app/approvals');
     const m = main(page);
     if (isMobile(page)) {
-      await expect(m).toContainText('7 things need your decision');
+      await expect(m).toContainText("Nothing leaves Marsa without a person's approval.");
       await expect(m.getByRole('link', { name: /Quote ready: Air DXB → FRA/ })).toBeVisible();
       await m.getByRole('link', { name: /Quote ready: Air DXB → FRA/ }).click();
-      await expect(page.getByText('Approval 1 of 7')).toBeVisible();
-      await expect(page.getByText('Recommended · customer usually picks cheapest')).toBeVisible();
+      await expect(page.getByText('1 of 7', { exact: true })).toBeVisible();
       await expect(
-        page.getByRole('group', { name: 'Decision' }).getByRole('button', { name: 'Approve & send' }),
+        page.getByRole('group', { name: 'Actions' }).getByRole('button', { name: 'Approve & send' }),
       ).toBeVisible();
     } else {
-      await expect(m.getByRole('heading', { level: 1 })).toHaveText('7 things need your decision');
-      const filter = m.getByRole('group', { name: 'Department' });
+      await expect(m.getByRole('heading', { level: 1 })).toHaveText('Approvals');
+      const filter = m.getByRole('navigation', { name: 'Filter by team' });
       await expect(filter).toContainText('All 7');
       await expect(filter).toContainText('Sales 3');
       await expect(filter).toContainText('Operations 2');
@@ -138,15 +137,20 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
     await expect(m.getByRole('heading', { name: 'Air freight, Dubai → Frankfurt' })).toBeVisible();
     await expect(m).toContainText('480 kg');
     const breakdown = m.getByRole('region', { name: 'Price breakdown' });
+    // Both options' figures are on the page; the option switch shows one at a time.
+    for (const value of ['4,416', '3,648', '5,870', '5,102', '6,692', '5,816', '822', '714'])
+      await expect(breakdown).toContainText(value);
     if (isMobile(page)) {
-      for (const value of ['4,416 / 3,648', '5,870 / 5,102', '6,692 / 5,816'])
-        await expect(breakdown).toContainText(value);
-      await expect(breakdown).toContainText('Air rate sheet Oct v3 · valid to 31 Oct');
+      // The recommended option opens first.
+      await expect(breakdown).toContainText(
+        /Cost (5,870 · margin 822|5,102 · margin 714) \(14%\) · Air rate sheet Oct v3/,
+      );
     } else {
-      for (const value of ['4,416', '3,648', '5,870', '5,102', '6,692', '5,816', 'margin 822 / 714']) {
-        await expect(breakdown).toContainText(value);
-      }
-      await expect(breakdown).toContainText('Air rate sheet Oct v3 · valid to 31 Oct · margin rule 14%');
+      await expect(breakdown).toContainText('margin rule 14%');
+      // The recommended option opens first; the line names the other option's price.
+      await expect(breakdown).toContainText(
+        /From Air rate sheet Oct v3 · valid to 31 Oct · Option (A is AED 6,692|B is AED 5,816)/,
+      );
     }
     const request = m.getByRole('region', { name: 'Original request' });
     await expect(request.locator('mark')).toHaveText([
@@ -157,8 +161,8 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
       'spare parts',
       'Thursday',
     ]);
-    await expect(m.getByRole('region', { name: 'Checks' }).locator('.m-check')).toHaveCount(4);
-    const customer = m.getByRole('region', { name: 'This customer' });
+    await expect(m.getByRole('region', { name: 'Checks' }).locator('.chk')).toHaveCount(4);
+    const customer = m.getByRole('region', { name: 'Al Majid Trading' });
     await expect(customer).toContainText('31');
     await expect(customer).toContainText('12 (39%)');
     await expect(customer).toContainText('Cheapest option');

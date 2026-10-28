@@ -1,4 +1,4 @@
-import { MobileIconButton, PageHead } from '@marsa/ui/legacy';
+import { IconButton, TOP_ICON_PROPS } from '@marsa/ui';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -9,7 +9,7 @@ import { ApprovalDetail } from '../_components/detail';
 import { DepartmentFilter, QueueList } from '../_components/queue';
 import { ApprovalKeys } from '../_components/workbench';
 import { loadDetail, loadQueue, queueHref } from '../_lib/load';
-import { headline, SUB } from '../_lib/copy';
+import { SUB } from '../_lib/copy';
 
 export const metadata: Metadata = { title: 'Approval' };
 
@@ -29,29 +29,33 @@ export default async function ApprovalPage({
   const detail = await loadDetail(queue, id);
   if (!detail) notFound();
   const { position, prev, next, approval, quote } = detail;
-  const kindLine = quote ? `Quote ${quote.number} · ${detail.crewTitle}` : detail.crewTitle;
+  const mobileTitle = quote ? `Quote ${quote.number}` : detail.crewTitle;
   return (
     <AppScreen
       active="approvals"
+      mainClassName="flush"
       desktop={
         <>
-          <PageHead
-            eyebrow="Approvals"
-            title={headline(queue.decidableCount)}
-            sub={SUB}
-            actions={<DepartmentFilter queue={queue} variant="desktop" />}
-          />
-          <div className="ap-split">
+          <header className="ap-page-head">
+            <div className="page-head-text" style={{ gap: 2 }}>
+              <h1 className="h1 sm">Approvals</h1>
+              <span className="meta">{SUB}</span>
+            </div>
+            <DepartmentFilter queue={queue} variant="desktop" />
+          </header>
+          <div className="aq-split">
             <QueueList queue={queue} selectedId={approval.id} />
-            <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
+            <div className="ap-pane">
+              <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
+              <HistorySection
+                scope={queue.scope}
+                subjectType="approval"
+                subjectIds={[approval.id]}
+                timeZone={queue.tenant.timezone}
+                variant="desktop"
+              />
+            </div>
           </div>
-          <HistorySection
-            scope={queue.scope}
-            subjectType="approval"
-            subjectIds={[approval.id]}
-            timeZone={queue.tenant.timezone}
-            variant="desktop"
-          />
           <ApprovalKeys
             prevHref={prev ? queueHref(queue.dept, prev.id) : null}
             nextHref={next ? queueHref(queue.dept, next.id) : null}
@@ -59,28 +63,31 @@ export default async function ApprovalPage({
         </>
       }
       mobile={{
-        title: position >= 0 ? `Approval ${position + 1} of ${queue.visible.length}` : 'Approval',
-        subtitle: kindLine,
+        title: mobileTitle,
+        subtitle: position >= 0 ? `${position + 1} of ${queue.visible.length}` : undefined,
         back: { href: queueHref(queue.dept), label: 'Back to approvals' },
         actions: (
           <>
-            <MobileIconButton
+            <IconButton
+              touch
               label="Previous approval"
               href={prev ? queueHref(queue.dept, prev.id) : undefined}
-              icon={<ChevronUp size={20} aria-hidden="true" />}
+              disabled={!prev}
+              icon={<ChevronUp {...TOP_ICON_PROPS} />}
             />
-            <MobileIconButton
+            <IconButton
+              touch
               label="Next approval"
               href={next ? queueHref(queue.dept, next.id) : undefined}
-              icon={<ChevronDown size={20} aria-hidden="true" />}
+              disabled={!next}
+              icon={<ChevronDown {...TOP_ICON_PROPS} />}
             />
           </>
         ),
         body: (
           <>
             {/* The top bar's title is not a heading: the page's h1 for screen readers. */}
-            <h1 className="m-sr">{headline(queue.decidableCount)}</h1>
-            <DepartmentFilter queue={queue} variant="mobile" />
+            <h1 className="sr-only">Approvals</h1>
             <ApprovalDetail detail={detail} queue={queue} variant="mobile" />
             <HistorySection
               scope={queue.scope}

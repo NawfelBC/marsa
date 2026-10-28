@@ -165,7 +165,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
   await expect(main).toContainText(/staff time freed/i);
 });
 
-test('the phone (09 §5 #6): Mission Control, approvals, a decision, the tab bar', async ({ browser }) => {
+test('the phone (09 §5 #6): Home, approvals, a decision, the tab bar', async ({ browser }) => {
   const phone = await as(browser, DEMO.faisal, '/app', true);
   const main = phone.locator('main:visible');
   await expect(main).toContainText(/need your decision/);
@@ -179,7 +179,7 @@ test('the phone (09 §5 #6): Mission Control, approvals, a decision, the tab bar
     .filter({ hasText: /Q-|Quote|invoice|chase|WhatsApp/i })
     .first()
     .click();
-  const decision = phone.getByRole('group', { name: 'Decision' });
+  const decision = phone.getByRole('group', { name: 'Actions' });
   await expect(decision).toBeVisible();
   // An approval's own screen has the decision bar instead of the tab bar: back to the list first.
   await phone.getByRole('link', { name: 'Back to approvals' }).first().click();

@@ -43,15 +43,25 @@ export function MobileTopBar({
     <header className="mob-top">
       <div className="mob-brand">
         {brand ? <LogoMark size={26} /> : null}
-        <span className="mob-h">{title}</span>
+        <span className={brand ? 'mob-h brand' : 'mob-h'}>{title}</span>
+        {subtitle ? <span className="meta num">{subtitle}</span> : null}
       </div>
       <div className="mob-actions">{actions}</div>
     </header>
   );
 }
 
-export function MobileBody({ children, detail = false }: { children: ReactNode; detail?: boolean }) {
-  return <main className={cx('mob-body', detail && 'detail')}>{children}</main>;
+export function MobileBody({
+  children,
+  detail = false,
+  dense = false,
+}: {
+  children: ReactNode;
+  detail?: boolean;
+  /** Lists that start with filters: 14 px rhythm (PhoneApprovals). */
+  dense?: boolean;
+}) {
+  return <main className={cx('mob-body', detail && 'detail', dense && 'dense')}>{children}</main>;
 }
 
 export interface TabBarItem {
