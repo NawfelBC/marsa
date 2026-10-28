@@ -62,9 +62,10 @@ export interface TabBarItem {
   badge?: number;
 }
 
-export function TabBar({ items }: { items: TabBarItem[] }) {
+/** The phone's main navigation; `label` only changes for a sample drawn inside another page. */
+export function TabBar({ items, label = 'Main' }: { items: TabBarItem[]; label?: string }) {
   return (
-    <nav className="tabbar" aria-label="Main">
+    <nav className="tabbar" aria-label={label}>
       {items.map((t) => (
         <a
           key={t.key}

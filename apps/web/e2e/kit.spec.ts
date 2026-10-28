@@ -4,18 +4,17 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const SECTIONS = [
-  'Colour tokens',
-  'Typography',
-  'Buttons',
-  'Chips, dots and checks',
-  'Icon tiles and crew icons',
-  'List rows',
-  'Data table',
-  'Fields and insets',
-  'Timeline',
+  'Colour · light',
+  'Colour · dark',
+  'Type',
+  'Actions',
+  'Rules',
+  'Buttons and status',
+  'Lists and tables',
+  'Facts, steps and timeline',
   'Forms',
-  'Segmented controls, tabs and switches',
-  'App frame pieces',
+  'Tabs, segments and switches',
+  'Shell pieces',
   'Dialog and toasts',
   'Empty, error and loading states',
   'Phone shell',
@@ -29,7 +28,7 @@ test.describe('/dev/kit', () => {
   });
 
   test('renders every component section', async ({ page }) => {
-    await expect(page.getByRole('heading', { level: 1, name: 'Marsa UI kit' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Marsa UI foundations' })).toBeVisible();
     for (const name of SECTIONS) {
       await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
     }
@@ -37,22 +36,21 @@ test.describe('/dev/kit', () => {
 
   test('renders the components themselves, not just the section titles', async ({ page }) => {
     await expect(page.getByRole('navigation', { name: 'Main' }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Mission Control', exact: true })).toHaveAttribute(
-      'aria-current',
-      'page',
-    );
+    await expect(
+      page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Home', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
     await expect(
       page.getByRole('progressbar', { name: 'Drafts approved without edits' }).first(),
     ).toBeVisible();
     await expect(page.getByRole('table', { name: 'Sample shipments' })).toBeVisible();
     await expect(page.getByRole('combobox', { name: 'Mode' })).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Draft reply' })).toBeVisible();
-    await expect(page.getByRole('switch')).toHaveCount(5);
+    await expect(page.getByRole('switch')).toHaveCount(4);
     await expect(page.getByRole('tablist', { name: 'Crew member sections' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Breadcrumb' })).toBeVisible();
     await expect(page.getByRole('figure', { name: 'Top-level phone screen' })).toBeVisible();
     await expect(page.getByRole('group', { name: 'Actions' })).toBeVisible();
-    await expect(page.getByText('Reference: MR-')).toBeVisible();
+    await expect(page.getByText(/^Trace MR-[0-9A-Z]{4}-[0-9A-Z]{4}$/)).toBeVisible();
   });
 
   test('a disabled control with a reason stays focusable and announces why', async ({ page }) => {
@@ -135,12 +133,12 @@ test.describe('/dev/kit', () => {
     test.skip(testInfo.project.name !== 'mobile', 'phone-only rule');
     const phone = page.getByRole('figure', { name: 'Top-level phone screen' });
     const targets = [
-      phone.getByRole('button', { name: 'Search' }),
-      phone.getByRole('link', { name: /Needs attention/ }),
-      phone.getByRole('link', { name: 'See all 7' }),
-      phone.getByRole('switch', { name: 'Require supplier TRN' }),
-      phone.getByRole('link', { name: 'Weekly' }),
-      phone.getByRole('button', { name: 'Approve & send' }),
+      phone.getByRole('button', { name: 'Notifications' }),
+      phone.getByRole('link', { name: 'Home' }),
+      phone.getByRole('link', { name: /Approvals/ }),
+      phone.getByRole('link', { name: 'More' }),
+      phone.getByRole('button', { name: 'Edit' }),
+      phone.getByRole('button', { name: 'Approve and send' }),
     ];
     for (const target of targets) {
       // Centre it, so sticky bars inside the phone frame cannot cover it.

@@ -108,7 +108,7 @@ export function LoadingRows({ rows = 4, label = 'Loading' }: { rows?: number; la
     [55, 35],
   ];
   return (
-    <div aria-busy="true" aria-label={label} className="loading-rows">
+    <div role="status" aria-busy="true" aria-label={label} className="loading-rows">
       {Array.from({ length: rows }, (_, i) => {
         const [a, b] = widths[i % widths.length] ?? [60, 40];
         return (

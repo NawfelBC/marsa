@@ -4,7 +4,8 @@
 
 /* ---------- tokens ---------- */
 :root,
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.theme-dark {
   --bg: #0f1012;
   --surface: #16171a;
   --subtle: #1a1b1e;
@@ -48,7 +49,8 @@
   --r-md: 8px;
   --r-sm: 6px;
 }
-:root[data-theme='light'] {
+:root[data-theme='light'],
+.theme-light {
   --bg: #f6f6f4;
   --surface: #ffffff;
   --subtle: #f8f8f6;
@@ -845,8 +847,9 @@ textarea.inp {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.facts span {
+.facts dd.note {
   font-size: 12px;
+  font-weight: 400;
   color: var(--muted);
 }
 /* Facts that are words (a draft's route, a customer's terms) rather than metrics. */
@@ -1142,12 +1145,19 @@ pre.code {
 }
 .skip {
   position: absolute;
-  left: -9999px;
+  left: 8px;
   top: 8px;
   z-index: 50;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .skip:focus {
-  left: 8px;
+  width: auto;
+  height: auto;
+  clip: auto;
   padding: 6px 10px;
   border-radius: 6px;
   background: var(--surface);
@@ -2546,5 +2556,164 @@ button.side-user-row:hover {
     height: 44px;
     border-radius: 10px;
     font-size: 16px;
+  }
+}
+
+/* ---------- breadcrumbs ---------- */
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.app .crumbs a {
+  color: var(--muted);
+}
+.app .crumbs a:hover {
+  color: var(--text);
+}
+.crumb [aria-current='page'] {
+  color: var(--text-2);
+}
+
+/* ---------- the kit page (/dev/kit, design/screens/Foundations) ---------- */
+.kit {
+  min-height: 100vh;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+.kit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.kit-grid {
+  display: grid;
+  gap: 20px;
+}
+.kit-grid-3 {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+.kit-grid-2 {
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+}
+.kit-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  color: var(--text);
+  background: var(--surface);
+}
+.kit-swatches {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+.kit-sw {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+.kit-sw i {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--line-2);
+  flex: none;
+}
+.kit-hex {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.kit-badges {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.kit-type {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kit-type > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.kit-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kit-rules li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.kit-rules li > span:first-child {
+  font-size: 12px;
+  color: var(--muted);
+  padding-top: 1px;
+}
+.kit-rules b {
+  color: var(--text);
+  font-weight: 550;
+}
+.kit-part {
+  margin-top: 16px;
+}
+.kit-block {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+.kit-block-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.kit-side {
+  width: 236px;
+}
+.kit-phone {
+  margin: 0;
+}
+.kit-phone-frame {
+  width: 390px;
+  max-width: 100%;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.kit-phone-frame .mob-top,
+.kit-phone-frame .tabbar,
+.kit-phone-frame .actionbar {
+  position: static;
+}
+@media (max-width: 767px) {
+  .kit {
+    padding: 20px 16px;
   }
 }
