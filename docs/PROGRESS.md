@@ -20,17 +20,33 @@ R4 rest of the app · R5 operator console · R6 landing · R7 QA. Each stage end
 reviewer subagent on the diff, and a note here.
 
 - [x] Step 0: `scripts/design-render.ts` (`pnpm design:render`), 118 reference PNGs, Geist fonts.
-- [ ] **R0 Foundations (current).** Plan:
-  - [x] Geist + Geist Mono via `next/font/local` (Manrope / JetBrains Mono deleted).
-  - [x] `packages/ui/styles/marsa.css`: §4 tokens on `:root[data-theme]`, base styles and the shared classes
-    copied from the design files' common CSS; old kit moved to `styles/legacy/` (temporary).
-  - [ ] Theme: cookie `marsa-theme`, read in the root layout with the route default (dark; light for `/`,
-    `/privacy`, `/terms`), `<html data-theme>` server-rendered (no flash), `generateViewport` theme colour.
-    Profile persistence: `users.theme` (migration 0024), saved by the toggle; sign-in copies it to the cookie.
-  - [ ] `ThemeToggle` in `packages/ui` (icon button + segmented variant), unit tests.
-  - [ ] `/dev/kit` rebuilt to match `Foundations`.
-  - [ ] Visual tooling: `scripts/design-shots.ts` (screenshots of a real route at 1440/390 × both themes,
-    pixelmatch against the references).
+- [x] **R0 Foundations.**
+  - Geist + Geist Mono via `next/font/local` (Manrope / JetBrains Mono deleted).
+  - `packages/ui/styles/marsa.css`: tokens on `:root[data-theme]`, base and shared classes from the design
+    files' common CSS. Old kit CSS parked in `styles/legacy/`, old components in `src/legacy/`
+    (`@marsa/ui/legacy`); every screen imports from there until it moves.
+  - Theme: cookie `marsa-theme` (`THEME_COOKIE` in `@marsa/core/enums`), resolved in the root layout
+    (`lib/theme.ts`, route default light for `/`, `/privacy`, `/terms`, dark elsewhere), `<html data-theme>`
+    server-rendered, `generateViewport` theme colour. `users.theme` (migration 0024) saved by the toggle
+    (`saveThemeAction`), copied to the cookie at sign-in. `ThemeToggle` (icon + segmented) with tests.
+  - `/dev/kit` moves to the end of R2 (it shows the components R2 builds).
+  - Tooling: `pnpm design:serve [--seed]` (next dev on :3200, seeded E2E database, canonical clock, dev badge
+    off), `pnpm design:shots --route … --desktop Ref --phone Ref [--theme] [--viewport]` (pixelmatch).
+    Gotcha: running the web `typecheck` (it runs `next typegen`) while design:serve runs sends the dev
+    server into a reload loop; use `npx tsc --noEmit -p apps/web/tsconfig.json` instead, or restart it.
+  - Fixed on the way: `tenancy.int.test.ts` did not classify `platformSettingsRepo` (failing on main).
+- [ ] **R1 Shells (current).** Plan and state:
+  - [x] AppShell sidebar (company menu → settings/team/connections, bell link with unread dot, Search
+    button + palette, one `nav "Main"` with Today / Work / Your crew groups, approvals count, active
+    shipments, crew working, Settings, Help → WhatsApp support when set, account menu with profile and
+    sign out, theme switch). Tenders and Ask (package-dependent) sit in Work and Your crew.
+  - [x] MobileShell: 56 px top bar (logo + company on Home, search + bell), back + centred title on
+    details, 84 px tab bar (`nav "Main"`), sticky action bar; body is a `<main>`.
+  - [x] OpsShell: Marsa Ops sidebar; environment badge in place of the design's "Operator" badge (the user
+    row says Operator), search field, tenant switcher, version, offline-demo flag, account menu, theme.
+  - [x] CommandPalette: grouped records, recents, Go to with counts, Actions (New quote / New shipment with
+    N‑Q / N‑S shortcuts), ↑/↓/↵/esc.
+  - [ ] Checks + reviewer.
 
 ## Current state
 
