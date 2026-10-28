@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, ConfirmButton } from '@marsa/ui';
-import { useActionState } from 'react';
+import { useActionState, type ReactNode } from 'react';
 import { approveAction, type DecisionState } from '../actions';
 
 /**
@@ -14,11 +14,14 @@ export function QuickApprove({
   label,
   next,
   className,
+  icon,
 }: {
   id: string;
   label: string;
   next: string;
   className?: string;
+  /** Drawn before the label. */
+  icon?: ReactNode;
 }) {
   const [state, approve, pending] = useActionState<DecisionState, FormData>(approveAction, { error: null });
   const problem = state.confirmChecks ?? state.error;
@@ -44,6 +47,7 @@ export function QuickApprove({
           title={`${label}?`}
           description="It goes out as drafted as soon as you confirm. Open it first to read or edit it."
         >
+          {icon}
           {label}
         </ConfirmButton>
       )}

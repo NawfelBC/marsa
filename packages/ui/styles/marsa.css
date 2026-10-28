@@ -3816,3 +3816,20 @@ button.side-user-row:hover {
   margin: 0;
   overflow-wrap: anywhere;
 }
+.icon-btn.btn-secondary {
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .app a.doc,
+  .doc {
+    padding: 8px 14px;
+  }
+}

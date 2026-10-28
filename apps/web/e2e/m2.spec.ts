@@ -231,7 +231,7 @@ test.describe('Shipments list (09 §1.5)', () => {
     const total = Number(
       /of (\d+)/.exec(
         (await main(page)
-          .getByText(/^Showing /)
+          .getByText(/^\d+–\d+ of \d+$/)
           .innerText()) ?? '',
       )?.[1],
     );
@@ -273,7 +273,6 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
     await expect(m).toContainText('AED 2,270 · 15.9%');
     await expect(m).toContainText('23 linked');
     await expect(m).toContainText('Draft: chase for commercial invoice');
-    await expect(m).toContainText('needs invoice');
     if (isMobile(page)) {
       await expect(
         page.getByRole('group', { name: 'Actions' }).getByRole('link', { name: 'Edit chase' }),
@@ -282,6 +281,8 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
       await expect(
         m.getByRole('region', { name: 'Next step' }).getByRole('button', { name: 'Approve & send chase' }),
       ).toBeVisible();
+      // The blocked step's caption (the phone shows the steps as a bar).
+      await expect(m.getByRole('list', { name: 'Progress' })).toContainText('needs invoice');
       await expect(m.getByRole('button', { name: 'Open in CargoWise' })).toHaveAttribute(
         'aria-disabled',
         'true',
@@ -459,9 +460,7 @@ test.describe('Empty tenant', () => {
     await expect(main(page)).toContainText('Your crew starts working as soon as your mailbox is connected');
     await expect(main(page)).toContainText('Nothing is waiting for your decision.');
     await page.goto('/app/shipments');
-    await expect(main(page)).toContainText(
-      isMobile(page) ? 'No shipment needs attention right now.' : 'No active shipments yet',
-    );
+    await expect(main(page)).toContainText('No shipments yet');
     await expect(page.locator('body')).toContainText('0 active');
   });
 });
