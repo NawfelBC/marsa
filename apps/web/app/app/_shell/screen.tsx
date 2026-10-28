@@ -203,9 +203,11 @@ export async function AppScreen(
         />
       </div>
       <SearchButton links={links} actions={actions} />
-      <SideNav label="Main" items={group('main')} />
-      <SideNav label="Work" title="Work" items={group('work')} />
-      <SideNav label="Crew" title="Your crew" items={group('crew')} />
+      <nav className="side-groups" aria-label="Main">
+        <SideNav grouped label="Today" items={group('main')} />
+        <SideNav grouped label="Work" title="Work" items={group('work')} />
+        <SideNav grouped label="Your crew" title="Your crew" items={group('crew')} />
+      </nav>
       <div className="side-foot">
         <SideNav label="Account" items={footLinks} />
         <SideUser

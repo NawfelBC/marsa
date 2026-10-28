@@ -298,7 +298,7 @@ test.describe('Settings (M12)', () => {
 
 /** Ctrl K once the shortcut listens (it is attached after hydration). */
 async function openPalette(page: Page) {
-  await page.locator('form[aria-label="Search everywhere"][data-shortcut-ready]:visible').waitFor();
+  await page.locator('a.search-btn[data-shortcut-ready]:visible').waitFor();
   await page.keyboard.press('Control+k');
 }
 

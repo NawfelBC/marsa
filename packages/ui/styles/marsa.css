@@ -1844,6 +1844,10 @@ button.side-user-row:hover {
 .pal-r .pal-enter {
   visibility: hidden;
 }
+/* Drawn by CSS so the option's text stays its title (and its accessible name). */
+.pal-r .pal-enter::after {
+  content: '↵';
+}
 .pal-r[aria-selected='true'] .pal-enter {
   visibility: visible;
 }
@@ -1931,4 +1935,9 @@ button.side-user-row:hover {
     margin: 0 8px 8px;
     min-height: 0;
   }
+}
+.side-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
