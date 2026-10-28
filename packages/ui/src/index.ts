@@ -4,6 +4,7 @@ export * from './cx';
 export * from './data';
 export * from './dialog';
 export * from './file-drop';
+export * from './filters';
 export * from './forms';
 export * from './icons';
 export * from './layout';

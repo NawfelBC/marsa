@@ -1,6 +1,14 @@
 import { CREW } from '@marsa/core/crew';
 import { ageLabel } from '@marsa/core/metrics';
-import { Card, EmptyState, FilterChips, ListRow, MobileList, MobileListItem, Segmented } from '@marsa/ui/legacy';
+import {
+  Card,
+  EmptyState,
+  FilterChips,
+  ListRow,
+  MobileList,
+  MobileListItem,
+  Segmented,
+} from '@marsa/ui/legacy';
 import { Lock } from 'lucide-react';
 import { tile } from '../../_components/approvals';
 import { QueueScroll } from './workbench';

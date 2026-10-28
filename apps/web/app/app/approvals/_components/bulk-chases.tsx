@@ -1,5 +1,6 @@
 'use client';
 
+import { Badge, ConfirmButton as KitConfirmButton } from '@marsa/ui';
 import { Card, Chip, ConfirmButton } from '@marsa/ui/legacy';
 import { useActionState, useState } from 'react';
 import { bulkApproveAction, type BulkState } from '../actions';
@@ -89,23 +90,25 @@ export function SendAllChases({ ids }: { ids: string[] }) {
         <input key={id} type="hidden" name="id" value={id} />
       ))}
       {state.done ? (
-        <Chip tone="ok" role="status">
-          {state.done}
-        </Chip>
+        <Badge tone="ok">
+          <span role="status">{state.done}</span>
+        </Badge>
       ) : null}
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="c-crit meta" role="alert">
           {state.error}
         </span>
       ) : null}
-      <ConfirmButton
+      <KitConfirmButton
+        size="sm"
+        className="decision-action"
         loading={pending}
         title={`Send ${ids.length} chases now?`}
         description="Each one goes to its recipient as written. Open Approvals first to read or edit them."
         confirmLabel={`Send ${ids.length}`}
       >
         Send all chases
-      </ConfirmButton>
+      </KitConfirmButton>
     </form>
   );
 }

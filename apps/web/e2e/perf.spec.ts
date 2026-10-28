@@ -37,7 +37,7 @@ test.describe('Performance budgets (10-testing §6.1)', () => {
       .goto('/app/approvals')
       .then(() => page.locator('main:visible a[href^="/app/approvals/"]').first().getAttribute('href'));
     const budgets: Array<[string, string, number]> = [
-      ['Mission Control', '/app', 1500],
+      ['Home', '/app', 1500],
       ['Approvals list', '/app/approvals', 1000],
       ['Approval detail', approval ?? '/app/approvals', 1000],
       ['Shipments list', '/app/shipments', 1000],

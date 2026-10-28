@@ -362,7 +362,7 @@ export default async function KitPage() {
           <Stat
             label="Tasks handled since 07:00"
             value="571"
-            delta={{ text: '+12% vs last Tuesday', direction: 'up' }}
+            delta={{ text: '+12% vs last Tuesday', tone: 'good' }}
           />
         </div>
         <Progress value={86} label="Drafts approved without edits" />

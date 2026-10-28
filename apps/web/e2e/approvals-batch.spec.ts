@@ -169,7 +169,10 @@ test('several chases approved together, each its own decision', async ({ page })
   }
 });
 
-test('Mission Control shows waiting chases as one row and sends them all at once (B108)', async ({ page }) => {
+test('Home shows waiting chases as one row and sends them all at once (B108)', async ({ page }, info) => {
+  // The phone Home lists decisions as links (design/screens/PhoneHome); there, chases go together from
+  // Approvals ("Chases to send", tested above).
+  test.skip(info.project.name !== 'desktop', 'the send-all button is on the desktop row');
   const c = await company({ approvals: { bulkApproveKinds: ['send_chase'] } });
   await rawDb(c.db)
     .insert(schema.tenantCrew)
@@ -216,9 +219,9 @@ test('Mission Control shows waiting chases as one row and sends them all at once
   // What is missing, once each (the order follows the queue's).
   for (const what of [/packing list missing/i, /commercial invoice missing/i, /customs papers/i])
     await expect(m).toContainText(what);
-  // One send button for the group, none per chase; "Review 3 approvals" is still the primary button.
+  // One send button for the group, none per chase; "Start reviewing" is still the primary button.
   await expect(page.locator('button:visible', { hasText: 'Send chase' })).toHaveCount(0);
-  await expect(m.getByRole('link', { name: 'Review 3 approvals' })).toBeVisible();
+  await expect(m.getByRole('link', { name: 'Start reviewing' })).toBeVisible();
   await page.locator('button:visible', { hasText: 'Send all chases' }).click();
   await confirmDialog(page, 'Send 3');
   await expect(m.getByText('3 shipments missing documents')).toHaveCount(0);

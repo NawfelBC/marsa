@@ -191,15 +191,15 @@ async function open(page: Page, width: number, height: number, path: string) {
   await page.mouse.move(width * 0.62, height * 0.55);
 }
 
-test('clip: a quote from Mission Control to sent', async ({ page }) => {
+test('clip: a quote from Home to sent', async ({ page }) => {
   await signInAt(page, 1440, 900);
   await open(page, 1440, 900, '/app');
   const main = page.locator('main:visible');
   const rec = await record(page, 'clip-quote');
   await pause(page, 1200);
-  // The first decision on the seeded Mission Control is the Air DXB → FRA quote.
+  // The first decision on the seeded Home is the Air DXB → FRA quote.
   await expect(main.getByText('Quote ready: Air DXB').first()).toBeVisible();
-  await press(page, main.getByRole('link', { name: 'Review', exact: true }).first());
+  await press(page, main.getByRole('link', { name: 'Review quote', exact: true }).first());
   await page.waitForURL(/\/app\/approvals\/./);
   await page.waitForLoadState('networkidle');
   await pause(page, 900);
