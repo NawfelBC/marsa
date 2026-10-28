@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
 export const dynamic = 'force-dynamic';
 
 export default function TermsPage() {
-  // The same address as the landing page (SITE_CONTACT_EMAIL, nawfel@usemarsa.com by default).
+  // The same address as the landing page (SITE_CONTACT_EMAIL, contact@usemarsa.com by default).
   const CONTACT = env().SITE_CONTACT_EMAIL;
   return (
     <LegalPage title="Terms of Use" lastUpdated={LEGAL_LAST_UPDATED}>

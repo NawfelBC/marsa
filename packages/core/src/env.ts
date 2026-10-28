@@ -139,7 +139,7 @@ const EnvSchema = z.object({
     .string()
     .regex(/^\+\d{8,15}$/, 'must be an international number like +971501234567')
     .optional(),
-  SITE_CONTACT_EMAIL: z.email().default('nawfel@usemarsa.com'),
+  SITE_CONTACT_EMAIL: z.email().default('contact@usemarsa.com'),
   SITE_FOUNDER_PHOTO_URL: httpUrl.optional(),
   /** PostHog project key (public, `phc_…`) for the marketing pages' visitor analytics. Unset: none. */
   POSTHOG_KEY: z
