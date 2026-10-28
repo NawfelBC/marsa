@@ -3412,3 +3412,100 @@ button.side-user-row:hover {
 .mob-top.detail .mob-actions {
   justify-self: end;
 }
+
+/* ---------- Shipments (design/screens/Shipments, PhoneShipments) ---------- */
+.sh-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px 0;
+}
+.sh-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+}
+.sh-tabs {
+  padding: 0 28px;
+  margin-top: 14px;
+}
+.sh-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+}
+.sh-search {
+  width: 300px;
+  max-width: 100%;
+}
+.sh-search.lg {
+  width: auto;
+}
+.sh-docs {
+  margin-left: auto;
+}
+.sh-docs strong {
+  color: var(--text);
+  font-weight: 550;
+}
+.sh-table {
+  border-top: 1px solid var(--line);
+}
+.sh-table .tbl th:first-child,
+.sh-table .tbl td:first-child {
+  padding-left: 28px;
+}
+.sh-table .tbl th:last-child,
+.sh-table .tbl td:last-child {
+  padding-right: 28px;
+}
+.sh-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 12px 28px 16px;
+  border-top: 1px solid var(--line);
+}
+.docbar {
+  display: inline-block;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hover);
+  vertical-align: middle;
+  margin-right: 8px;
+  overflow: hidden;
+}
+.docbar b {
+  display: block;
+  height: 4px;
+  background: var(--text-2);
+}
+.docbar b.crit {
+  background: var(--crit);
+}
+.item.sh-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  padding: 12px 14px;
+}
+.sh-item-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sh-item-top > .num {
+  font-weight: 600;
+}
+.sh-item-route {
+  font-size: 14px;
+  color: var(--text-2);
+}

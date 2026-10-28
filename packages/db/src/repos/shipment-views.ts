@@ -21,9 +21,11 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
   isNull,
+  lt,
   max,
   ne,
   or,
@@ -70,6 +72,8 @@ export interface ShipmentFilter {
   attention?: boolean;
   /** Ref, B/L, container, AWB or customer name. */
   q?: string;
+  /** This calendar week's arrivals (ETA) or departures (ETD): the same window as the counts in `kpis`. */
+  week?: 'arriving' | 'departing';
 }
 
 export interface ShipmentRow {
@@ -249,7 +253,7 @@ function likeEscape(value: string): string {
   return value.replace(/[\\%_]/g, (c) => `\\${c}`);
 }
 
-function filterWhere(filter: ShipmentFilter) {
+function filterWhere(filter: ShipmentFilter, week?: { start: Date; end: Date }) {
   const q = filter.q?.trim();
   const customer = aliasedTable(organizations, 'customer');
   const ref = q ? normalizeRef(q) : '';
@@ -258,6 +262,12 @@ function filterWhere(filter: ShipmentFilter) {
     filter.mode ? inArray(shipments.mode, FAMILY_MODES[filter.mode]) : undefined,
     filter.stage ? eq(shipments.stage, filter.stage) : undefined,
     filter.customerId ? eq(shipments.customerId, filter.customerId) : undefined,
+    filter.week && week
+      ? and(
+          gte(filter.week === 'arriving' ? shipments.eta : shipments.etd, week.start),
+          lt(filter.week === 'arriving' ? shipments.eta : shipments.etd, week.end),
+        )
+      : undefined,
     q
       ? or(
           ilike(shipments.ref, `%${likeEscape(q)}%`),
@@ -286,7 +296,10 @@ export async function listRows(
 ): Promise<ShipmentPage> {
   const filter = options.filter ?? {};
   const pageSize = options.pageSize ?? PAGE_SIZE;
-  const bases = await baseRows(scope, filterWhere(filter));
+  const bases = await baseRows(
+    scope,
+    filterWhere(filter, filter.week ? calendarWeek(options.now, options.timeZone) : undefined),
+  );
   const f = await facts(
     scope,
     bases.map((b) => b.id),

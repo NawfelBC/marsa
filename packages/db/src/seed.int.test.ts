@@ -5,7 +5,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { TEST_DATABASE_URL } from '../test/db';
 import { createDb } from './client';
 import { verifyPassword } from './passwords';
-import { tenantsRepo } from './repos';
+import { shipmentViewsRepo, tenantsRepo } from './repos';
 import { forTenant } from './scope';
 import { fromHandle } from './scope';
 import * as s from './schema';
@@ -167,6 +167,25 @@ describe('demo seed v2', () => {
     );
     const missing = withTenant.rows.map((r) => r.table_name).filter((t) => !covered.has(t));
     expect(missing).toEqual([]);
+  });
+});
+
+describe('shipment views on the demo', () => {
+  it('the week views list exactly the shipments the week counts count', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const scope = forTenant(fromHandle(handle), {
+      tenantId: result.tenantId,
+      traceId: newTraceId(),
+      actor: { type: 'system', userId: null, role: null },
+    });
+    const now = anchorNow(CANONICAL_ANCHOR);
+    const timeZone = DEMO_TENANT.timezone;
+    const k = await shipmentViewsRepo.kpis(scope, { now, timeZone });
+    const arriving = await shipmentViewsRepo.listRows(scope, { filter: { week: 'arriving' }, now, timeZone });
+    const departing = await shipmentViewsRepo.listRows(scope, { filter: { week: 'departing' }, now, timeZone });
+    expect(arriving.total).toBe(k.arriving.total);
+    expect(departing.total).toBe(k.departing);
+    expect(arriving.total).toBeGreaterThan(0);
   });
 });
 
