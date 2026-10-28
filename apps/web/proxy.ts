@@ -2,6 +2,7 @@ import { acceptTraceId } from '@marsa/core/trace';
 import NextAuth from 'next-auth';
 import { NextResponse } from 'next/server';
 import { authConfig } from './auth.config';
+import { isActionFollowUp } from './lib/action-follow-up';
 import { containerAppHosts, hostKind, routeByHost } from './lib/host-routing';
 import { contentSecurityPolicy, originOf } from './lib/security-headers';
 
@@ -55,7 +56,15 @@ export const proxy = auth((request) => {
   });
 
   let response: NextResponse;
-  if (protectedPath && !request.auth) {
+  if (protectedPath && !request.auth && isActionFollowUp(request.method, request.headers)) {
+    // Not a redirect: Next follows it and would show the sign-in page under this URL (lib/action-follow-up.ts).
+    // A plain 401 makes Next load the URL as a new page in the browser, where the redirect below sends a
+    // really signed-out visitor to the sign-in page.
+    response = new NextResponse('Unauthorized', {
+      status: 401,
+      headers: { 'content-type': 'text/plain', 'cache-control': 'no-store' },
+    });
+  } else if (protectedPath && !request.auth) {
     const login = new URL('/login', request.nextUrl);
     login.searchParams.set('next', `${pathname}${search}`);
     response = NextResponse.redirect(login);
