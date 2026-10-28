@@ -59,18 +59,23 @@ test.describe('Document cross-check (KCS-10342)', () => {
       m.getByRole('heading', { level: 1, name: '1 mismatch before the B/L is final' }),
     ).toBeVisible();
     await expect(m.getByText('Fix before 30 Oct sailing')).toBeVisible();
-    await expect(m.getByText('KCS-10342 · Gulf Steel Works')).toBeVisible();
-    await expect(m.locator('p.m-sub')).toContainText('container MSKU 4821930');
-    await expect(m.getByRole('heading', { name: 'Compared across 3 documents' })).toBeVisible();
-    await expect(m.getByText('11 of 12')).toBeVisible();
+    const ids = m.locator('.sd-ids');
+    await expect(ids).toContainText('KCS-10342');
+    await expect(ids).toContainText('Gulf Steel Works');
+    await expect(ids).toContainText('Container MSKU 4821930');
+    await expect(m.getByRole('heading', { name: 'Compared fields' })).toBeVisible();
+    await expect(m.getByText('11 of 12 match')).toBeVisible();
     const table = m.getByRole('table', { name: 'Fields compared across the documents' });
-    await expect(table.getByRole('columnheader')).toHaveText([
+    const headers = table.getByRole('columnheader');
+    await expect(headers).toHaveCount(5);
+    for (const [i, name] of [
       'Field',
       'Draft Bill of Lading',
       'Packing list',
       'Commercial invoice',
       'Result',
-    ]);
+    ].entries())
+      await expect(headers.nth(i)).toContainText(name);
     const weight = table.getByRole('row').nth(1);
     await expect(weight).toContainText('Gross weight');
     await expect(weight).toContainText('18,400 kg');
@@ -80,23 +85,25 @@ test.describe('Document cross-check (KCS-10342)', () => {
     );
     await expect(table.getByRole('row', { name: /Packages/ })).toContainText('42 bundles');
     await expect(
-      m.getByText('4 more fields match: notify party, vessel, port of loading, Incoterm (CFR).'),
+      m.getByText('4 more matching fields: notify party, vessel, port of loading, Incoterm (CFR)'),
     ).toBeVisible();
     // The evidence: the B/L's own line, the mismatching value marked.
-    await expect(m.getByRole('region', { name: 'Draft Bill of Lading' }).locator('mark')).toHaveText(
+    await expect(m.getByRole('group', { name: 'Draft Bill of Lading' }).locator('mark')).toHaveText(
       '18,400.000 KGS',
     );
-    await expect(m.getByRole('region', { name: 'Packing list' }).locator('mark')).toHaveText('18,040 KGS');
+    await expect(m.getByRole('group', { name: 'Packing list' }).locator('mark')).toHaveText('18,040 KGS');
     const fix = m.getByRole('region', { name: 'Suggested fix' });
     await expect(fix).toContainText(
       'The packing list and invoice agree on 18,040 kg. The draft B/L looks like a typing error.',
     );
     await expect(fix).toContainText('amendment fee once it is final');
-    await expect(fix.getByRole('button', { name: 'Send correction request' })).toBeVisible();
-    await expect(m.getByRole('link', { name: 'Ask carrier to correct B/L' })).toHaveAttribute(
+    // The header carries the decision: send the drafted request, edit it, or mark the B/L as correct.
+    await expect(m.getByRole('button', { name: 'Send correction request' })).toBeVisible();
+    await expect(m.getByRole('link', { name: 'Edit request' })).toHaveAttribute(
       'href',
       `/app/approvals/${approvalId}`,
     );
+    await expect(m.getByRole('button', { name: 'Mark B/L as correct' })).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),
@@ -133,18 +140,21 @@ test.describe('Document cross-check (KCS-10342)', () => {
     await expect(
       m.getByRole('heading', { level: 1, name: '1 mismatch before the B/L is final' }),
     ).toBeVisible();
-    const hero = m.getByRole('region', { name: 'Mismatch' });
-    await expect(hero).toContainText('Draft B/L');
-    await expect(hero).toContainText('18,400 kg');
-    await expect(hero).toContainText('18,040 kg');
-    await expect(hero).toContainText('Looks like swapped digits on the B/L.');
-    await expect(m.getByText('11 of 12 match')).toBeVisible();
+    // The mismatch first: each document's value, the odd one out marked (design/screens/PhoneDocumentCheck).
+    const mismatch = m.getByRole('region', { name: 'Gross weight' });
+    await expect(mismatch).toContainText('Draft Bill of Lading');
+    await expect(mismatch).toContainText('18,400 kg');
+    await expect(mismatch).toContainText('18,040 kg');
+    await expect(mismatch).toContainText('Digits swapped on B/L');
+    // The matching fields fold into one row that opens the list.
+    await expect(m.getByText('11 of 12 fields match')).toBeVisible();
+    await m.getByText('11 of 12 fields match').click();
     await expect(m.getByText('Gulf Steel Works LLC, on all 3')).toBeVisible();
     await expect(m.getByText('Welded steel pipes (invoice adds "galvanised")')).toBeVisible();
-    await expect(m.getByRole('heading', { name: 'Source documents' })).toBeVisible();
+    await expect(m.locator('summary', { hasText: 'Where the numbers come from' })).toBeVisible();
     const bar = page.getByRole('group', { name: 'Actions' });
     await expect(bar.getByRole('button', { name: 'B/L is correct' })).toBeVisible();
-    await expect(bar.getByRole('link', { name: 'Ask carrier to fix' })).toBeVisible();
+    await expect(bar.getByRole('button', { name: 'Send correction request' })).toBeVisible();
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
     expect(width).toBeLessThanOrEqual(390);
     const results = await new AxeBuilder({ page }).analyze();
@@ -288,7 +298,7 @@ test.describe('Correct a value (02 §3.2 edge case 12)', () => {
     const setup = await company();
     await signedIn(page, setup.email, `/app/checks/${setup.checkId}`, setup.password);
     const m = main(page);
-    const packing = m.getByRole('region', { name: 'Packing list' });
+    const packing = m.getByRole('group', { name: 'Packing list' });
     await packing.getByRole('button', { name: 'Correct a value' }).click();
     const dialog = page.getByRole('dialog', { name: 'Correct a value on the packing list' });
     await dialog.getByLabel('Field').selectOption({ label: 'Gross weight (read: 18,040 kg)' });

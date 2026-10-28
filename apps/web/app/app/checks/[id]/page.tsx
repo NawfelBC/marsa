@@ -3,17 +3,8 @@ import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { documentDeadline, formatContainerNumber } from '@marsa/core/shipments';
 import { approvalsRepo, documentsRepo, organizationsRepo, shipmentsRepo, tenantsRepo } from '@marsa/db';
-import {
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  DataTable,
-  Inset,
-  MobileSection,
-  Stack,
-  type Column,
-} from '@marsa/ui/legacy';
+import { Badge, Breadcrumbs, Button, Section, StatusDot } from '@marsa/ui';
+import { Check, TriangleAlert } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -22,11 +13,11 @@ import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
 import { CorrectValueButton, MarkCorrectButton, SendCorrectionButton } from './forms';
-import { buildCheckView, type CheckView, type FieldRow } from './view';
+import { buildCheckView, type FieldRow } from './view';
 
 export const metadata: Metadata = { title: 'Document cross-check' };
 
-// The Document cross-check (02 §2.7, DocumentCheck mockup): every compared field across the shipment's
+// The Document cross-check (02 §2.7, design/screens/DocumentCheck, PhoneDocumentCheck): every compared field across the shipment's
 // documents, the evidence lines from each document, and the fix in one click. The `[id]` is the
 // `resolve_mismatch` approval or one of the check rows. Results come only from `checks` rows.
 
@@ -51,13 +42,15 @@ const SHORT_DOC: Record<string, string> = {
   delivery_order: 'delivery order',
 };
 
-function chipFor(row: FieldRow) {
-  const tone =
-    row.state === 'match' || row.state === 'corrected' ? 'ok' : row.state === 'accepted' ? 'muted' : 'warn';
+/** The Result column: "Match" in green, a problem in amber with its icon. */
+function Result({ row }: { row: FieldRow }) {
+  const ok = row.state === 'match' || row.state === 'corrected';
+  const muted = row.state === 'accepted';
   return (
-    <Chip tone={tone} dot>
+    <span className={`res ${ok ? 'c-ok' : muted ? 'c-muted' : 'c-warn'}`}>
+      {ok || muted ? null : <TriangleAlert size={13} strokeWidth={2} aria-hidden />}
       {row.chip}
-    </Chip>
+    </span>
   );
 }
 
@@ -141,13 +134,15 @@ export default async function DocumentCheckPage({
   const self = `/app/checks/${id}`;
   const actingAs = user.operator ? user.name : null;
   const notice = query.corrected ? (
-    <Chip tone="ok" role="status">
-      Saved. The crew will remember it, and the documents are being checked again.
-    </Chip>
+    <p className="ap-note" role="status">
+      <StatusDot tone="ok">
+        Saved. The crew will remember it, and the documents are being checked again.
+      </StatusDot>
+    </p>
   ) : query.accepted ? (
-    <Chip tone="ok" role="status">
-      Marked as correct. The correction request was withdrawn.
-    </Chip>
+    <p className="ap-note" role="status">
+      <StatusDot tone="ok">Marked as correct. The correction request was withdrawn.</StatusDot>
+    </p>
   ) : null;
 
   const fixText = view.fix ? (
@@ -167,105 +162,158 @@ export default async function DocumentCheckPage({
         href={`/app/approvals/${approval.id}`}
         variant="primary"
         size={size === 'lg' ? 'lg' : 'md'}
-        style={size === 'md' ? { flex: 1.6 } : undefined}
+        className={size === 'md' ? 'bar-main' : undefined}
       >
         {label}
       </Button>
     ) : null;
 
-  const columns: Column<FieldRow>[] = [
-    { key: 'field', header: 'Field', render: (r) => r.label },
-    ...view.columns.map((c) => ({
-      key: c.id,
-      header: c.label,
-      mono: false,
-      wrap: true,
-      render: (r: FieldRow) => {
-        const cell = r.cells.get(c.id);
-        const text = cell?.text ?? '—';
-        return (
-          <span
-            className={[r.mono ? 'm-mono' : 'm-num', cell?.odd ? 'dc-odd' : ''].filter(Boolean).join(' ')}
-          >
-            {text}
+  // Mismatches first, then what needs a check, then the matches (design: "the mismatch row first").
+  const rank = (r: FieldRow) => (r.state === 'mismatch' ? 0 : r.state === 'check' ? 1 : 2);
+  const fieldRows = [...view.rows].sort((a, b) => rank(a) - rank(b));
+  const columnMeta = (c: (typeof view.columns)[number]) =>
+    [c.from ? `From ${c.from}` : null, c.dated ? shortDate(new Date(`${c.dated}T12:00:00Z`), timeZone) : null]
+      .filter(Boolean)
+      .join(' · ');
+
+  const comparison = (
+    <section className="sec" aria-label="Field comparison">
+      <div className="sec-head">
+        <div>
+          <h2 className="h2">Compared fields</h2>
+          <span className="meta num">
+            {view.matchCount} of {view.fieldCount} match
           </span>
-        );
-      },
-    })),
-    { key: 'result', header: 'Result', render: chipFor },
-  ];
+        </div>
+        <span className="meta">Checked by Documentation Officer</span>
+      </div>
+      <div className="panel tbl-wrap" tabIndex={0}>
+        <table className="cmp">
+          <caption className="sr-only">Fields compared across the documents</caption>
+          <thead>
+            <tr>
+              <th scope="col" style={{ width: '18%' }}>
+                Field
+              </th>
+              {view.columns.map((c) => (
+                <th scope="col" key={c.id}>
+                  <b>{c.label}</b>
+                  {columnMeta(c)}
+                </th>
+              ))}
+              <th scope="col" style={{ width: '18%' }}>
+                Result
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {fieldRows.length === 0 ? (
+              <tr>
+                <td colSpan={view.columns.length + 2} className="meta">
+                  No field appears on two documents yet.
+                </td>
+              </tr>
+            ) : (
+              fieldRows.map((r) => (
+                <tr key={r.id} className={r.state === 'mismatch' ? 'bad' : undefined}>
+                  <td>{r.label}</td>
+                  {view.columns.map((c) => {
+                    const cell = r.cells.get(c.id);
+                    return (
+                      <td
+                        key={c.id}
+                        className={[
+                          cell ? (r.mono ? 'mono' : 'num') : 'c-muted',
+                          cell?.odd ? 'c-warn odd' : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' ')}
+                      >
+                        {cell?.text ?? 'Not on document'}
+                      </td>
+                    );
+                  })}
+                  <td>
+                    <Result row={r} />
+                  </td>
+                </tr>
+              ))
+            )}
+            {view.moreMatches.length ? (
+              <tr>
+                <td colSpan={view.columns.length + 2} className="cmp-more">
+                  {view.moreMatches.length} more matching {view.moreMatches.length === 1 ? 'field' : 'fields'}
+                  : {view.moreMatches.join(', ')}
+                </td>
+              </tr>
+            ) : null}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 
-  const previews = view.previews.map((p) => (
-    <Card as="section" key={p.column.id} aria-label={p.column.label}>
-      <Stack gap={12}>
-        <CardHeader
-          title={p.column.label}
-          titleAs="h3"
-          action={
-            <Chip tone="muted">
-              {[
-                p.column.from ? `from ${p.column.from}` : null,
-                p.column.dated
-                  ? shortDate(new Date(`${p.column.dated}T12:00:00Z`), timeZone)
-                  : shortDate(p.column.received, timeZone),
-              ]
-                .filter(Boolean)
-                .join(' · ')}
-            </Chip>
-          }
-        />
-        <Inset className="dc-lines" style={{ padding: 16 }}>
-          {p.lines.map((l) => (
-            <Line key={l.text} text={l.text} marks={l.marks} />
-          ))}
-        </Inset>
-        {p.correctable.length ? (
-          <div>
-            <CorrectValueButton
-              id={id}
-              documentId={p.column.id}
-              docLabel={p.column.label}
-              fields={p.correctable}
-              actingAs={actingAs}
-            />
-          </div>
-        ) : null}
-      </Stack>
-    </Card>
-  ));
+  const letter = message?.body ? (
+    <div className="panel">
+      {toLine ? <div className="ap-to">{toLine}</div> : null}
+      <p className="ap-text" style={{ padding: 16 }}>
+        {message.body}
+      </p>
+    </div>
+  ) : approval?.evidence.missingRecipient ? (
+    <p className="meta" style={{ margin: 0 }}>
+      No contact address for the {issuer}: open the request to add one.
+    </p>
+  ) : null;
 
-  const suggestion = fixText ? (
-    <Card as="section" glow aria-label="Suggested fix">
-      <Stack gap={12}>
-        <h3 className="m-h3">Suggested fix</h3>
-        <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7 }}>{fixText}</p>
-        {message?.body ? (
-          <Inset style={{ fontSize: 13, lineHeight: 1.6, whiteSpace: 'pre-line' }}>
-            {toLine ? `${toLine}\n` : ''}
-            {message.body}
-          </Inset>
-        ) : approval?.evidence.missingRecipient ? (
-          <p className="m-meta" style={{ margin: 0 }}>
-            No contact address for the {issuer}: open the request to add one.
+  const correction = fixText ? (
+    <section className="sec dc-col" aria-label="Suggested fix">
+      <h2 className="h2">Correction request</h2>
+      <p className="dc-why">{fixText}</p>
+      {letter}
+    </section>
+  ) : null;
+
+  const sources = view.previews.length ? (
+    <section className="sec dc-col" aria-label="Where the numbers come from">
+      <h2 className="h2">Where the numbers come from</h2>
+      {view.previews.map((p) => (
+        <div key={p.column.id} className="panel evidence-box" aria-label={p.column.label} role="group">
+          <span className="meta">{[p.column.label, columnMeta(p.column)].filter(Boolean).join(' · ')}</span>
+          <p className="dc-lines mono">
+            {p.lines.map((l) => (
+              <Line key={l.text} text={l.text} marks={l.marks} />
+            ))}
           </p>
-        ) : null}
-        {approval && message?.body ? <SendCorrectionButton approvalId={approval.id} next={self} /> : null}
-      </Stack>
-    </Card>
+          {p.correctable.length ? (
+            <div>
+              <CorrectValueButton
+                id={id}
+                documentId={p.column.id}
+                docLabel={p.column.label}
+                fields={p.correctable}
+                actingAs={actingAs}
+              />
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </section>
   ) : null;
 
   const review = view.needsReview.length ? (
-    <Card as="section" aria-label="Needs a person">
-      <Stack gap={10}>
-        <CardHeader title="Needs a person" titleAs="h3" />
-        <p className="m-meta" style={{ margin: 0 }}>
-          These values were too unclear to use in the comparison. Confirm or correct them from the document.
-        </p>
+    <Section title="Needs a person">
+      <p className="meta" style={{ margin: 0 }}>
+        These values were too unclear to use in the comparison. Confirm or correct them from the document.
+      </p>
+      <div className="panel">
         {view.needsReview.map((d) => (
-          <div key={d.id} className="m-head" style={{ gap: 12 }}>
-            <span style={{ fontSize: 13.5 }}>
-              <strong>{d.label}</strong>:{' '}
-              {d.fields.map((f) => `${f.label.toLowerCase()} (read: ${f.current})`).join(', ')}
+          <div key={d.id} className="doc">
+            <span className="doc-main">
+              <span className="doc-name">{d.label}</span>
+              <span className="meta">
+                {d.fields.map((f) => `${f.label.toLowerCase()} (read: ${f.current})`).join(', ')}
+              </span>
             </span>
             <CorrectValueButton
               id={id}
@@ -276,256 +324,192 @@ export default async function DocumentCheckPage({
             />
           </div>
         ))}
-      </Stack>
-    </Card>
+      </div>
+    </Section>
   ) : null;
 
-  const comparedHead = `Compared across ${view.columns.length} document${view.columns.length === 1 ? '' : 's'}`;
-  const more = view.moreMatches.length
-    ? `${view.moreMatches.length} more field${view.moreMatches.length === 1 ? '' : 's'} match: ${view.moreMatches.join(', ')}.`
-    : null;
+  const shipmentHref = `/app/shipments/${encodeURIComponent(shipment.ref)}`;
+  const markCorrect = (variant: 'ghost' | 'secondary', label: string) => (
+    <MarkCorrectButton
+      id={id}
+      checkIds={view.openMismatches.map((r) => r.id)}
+      label={label}
+      docLabel={`${draft ? 'draft ' : ''}${docWord}`}
+      actingAs={actingAs}
+      variant={variant}
+    />
+  );
+
+  const first = view.openMismatches[0];
+  const mobileFirst = first ? (
+    <section className="sec" aria-label={first.label}>
+      <div className="sec-head">
+        <h2 className="h2">{first.label}</h2>
+        <span className="res c-warn">{first.chip}</span>
+      </div>
+      <div className="group">
+        {view.columns
+          .filter((c) => first.cells.has(c.id))
+          .map((c) => {
+            const cell = first.cells.get(c.id)!;
+            return (
+              <div key={c.id} className={cell.odd ? 'cmp-m odd' : 'cmp-m'}>
+                <span className="doc-main">
+                  <span className="cmp-m-doc">{c.label}</span>
+                  {columnMeta(c) ? <span className="meta">{columnMeta(c)}</span> : null}
+                </span>
+                <span className={first.mono ? 'mono cmp-m-val' : 'num cmp-m-val'}>{cell.text}</span>
+              </div>
+            );
+          })}
+      </div>
+    </section>
+  ) : null;
 
   return (
     <AppScreen
       active="approvals"
+      mainClassName="sd"
       desktop={
         <>
-          <Stack gap={10}>
-            <nav className="m-crumbs" aria-label="Breadcrumb">
-              <a href="/app/approvals">Approvals</a>
-              <span aria-hidden="true">/</span>
-              <span>Document cross-check</span>
-            </nav>
-            <div className="m-head" style={{ alignItems: 'flex-end' }}>
-              <Stack gap={8}>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--text-2)' }}>
-                  Documentation Officer · assists your documentation team
-                </span>
-                <div className="m-cluster" style={{ gap: 10 }}>
-                  <h1 className="m-h1">{title}</h1>
-                  {urgency ? (
-                    <Chip tone="warn" dot>
-                      {urgency}
-                    </Chip>
+          <header className="sd-head">
+            <Breadcrumbs
+              items={[{ label: 'Approvals', href: '/app/approvals' }, { label: 'Document check' }]}
+            />
+            <div className="sd-head-row">
+              <div className="sd-head-text">
+                <div className="page-head-title">
+                  <h1 className="h1 sd-title">{title}</h1>
+                  {urgency ? <Badge tone="warn">{urgency}</Badge> : null}
+                </div>
+                <div className="sd-ids">
+                  <a href={shipmentHref} className="num sd-ref">
+                    {shipment.ref}
+                  </a>
+                  {customer ? <span>{displayOrganizationName(customer.name)}</span> : null}
+                  {route ? <span className="c-muted">{route}</span> : null}
+                  {container ? (
+                    <span>
+                      <span className="c-muted">Container</span>{' '}
+                      <span className="mono">{formatContainerNumber(container)}</span>
+                    </span>
                   ) : null}
                 </div>
-                <p className="m-sub">
-                  {context}
-                  {container ? (
-                    <>
-                      {' · container '}
-                      <span className="m-mono">{formatContainerNumber(container)}</span>
-                    </>
-                  ) : null}
-                </p>
-              </Stack>
+              </div>
               {open > 0 ? (
-                <div className="m-cluster" style={{ gap: 8 }}>
-                  <MarkCorrectButton
-                    id={id}
-                    checkIds={view.openMismatches.map((r) => r.id)}
-                    label={`Mark ${docWord} as correct`}
-                    docLabel={`${draft ? 'draft ' : ''}${docWord}`}
-                    actingAs={actingAs}
-                    variant="ghost"
-                  />
-                  {askButton('lg', `Ask ${issuer} to correct ${docWord}`)}
+                <div className="cluster" style={{ gap: 8 }}>
+                  {markCorrect('ghost', `Mark ${docWord} as correct`)}
+                  {approval ? <Button href={`/app/approvals/${approval.id}`}>Edit request</Button> : null}
+                  {approval && message?.body ? (
+                    <SendCorrectionButton approvalId={approval.id} next={self} />
+                  ) : (
+                    askButton('md', `Ask ${issuer} to correct ${docWord}`)
+                  )}
                 </div>
               ) : null}
             </div>
             {notice}
-          </Stack>
+          </header>
           {review}
-          <ComparisonCard view={view} head={comparedHead} more={more} columns={columns} />
-          {previews.length || suggestion ? (
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-                gap: 16,
-                // Each card keeps its own height: stretched to "Suggested fix", the source cards
-                // left their "Correct a value" button floating under empty space.
-                alignItems: 'start',
-              }}
-            >
-              {previews}
-              {suggestion}
+          {comparison}
+          {correction || sources ? (
+            <div className="dc-cols">
+              {correction}
+              {sources}
             </div>
           ) : null}
         </>
       }
       mobile={{
-        title: 'Document cross-check',
-        subtitle: `${shipment.ref} · Documentation Officer`,
-        back: { href: approval ? `/app/approvals/${approval.id}` : '/app/approvals', label: 'Back' },
+        title: 'Document check',
+        subtitle: shipment.ref,
+        back: {
+          href: approval ? `/app/approvals/${approval.id}` : '/app/approvals',
+          label: 'Back to approvals',
+        },
         body: (
           <>
             {notice}
-            <MobileHero
-              view={view}
-              title={title}
-              urgency={urgency}
-              context={[customer ? displayOrganizationName(customer.name) : null, route]
-                .filter(Boolean)
-                .join(' · ')}
-              container={container ? formatContainerNumber(container) : null}
-              docWord={docWord}
-            />
-            {suggestion}
-            <MobileSection
-              title={comparedHead}
-              aside={
-                <span className="mm-meta">
-                  {view.matchCount} of {view.fieldCount} match
+            <div className="stack" style={{ gap: 8 }}>
+              <span className="meta">{context}</span>
+              <h1 className="ap-title-m">{title}</h1>
+              {urgency ? (
+                <div>
+                  <Badge tone="warn" className="lg">
+                    {urgency}
+                  </Badge>
+                </div>
+              ) : null}
+            </div>
+            {review}
+            {mobileFirst}
+            <details className="group fold dc-matches">
+              <summary>
+                <span className="fold-disc ok" aria-hidden="true">
+                  <Check size={13} strokeWidth={2.4} />
                 </span>
-              }
-            >
-              <div className="mm-list">
-                {view.rows.map((r) => (
-                  <div key={r.id} className="mm-item" style={{ flexDirection: 'column', gap: 0 }}>
-                    <div className="mm-item-top" style={{ width: '100%' }}>
-                      <span className="mm-title">{r.label}</span>
-                      {chipFor(r)}
-                    </div>
-                    {r.state === 'mismatch' || r.state === 'check' ? (
-                      <div className="dc-vals" style={{ width: '100%' }}>
-                        {view.columns
-                          .filter((c) => r.cells.has(c.id))
-                          .map((c) => (
-                            <div key={c.id} className={`dc-val${r.cells.get(c.id)!.odd ? ' is-odd' : ''}`}>
-                              <span>{c.short}</span>
-                              <b>{r.cells.get(c.id)!.text}</b>
-                            </div>
-                          ))}
-                      </div>
-                    ) : (
-                      <span className={`mm-desc${r.mono ? ' m-mono' : ''}`} style={{ marginTop: 4 }}>
-                        {r.summary}
-                      </span>
-                    )}
+                <span className="fold-main">
+                  <span className="item-title num">
+                    {view.matchCount} of {view.fieldCount} fields match
+                  </span>
+                  <span className="meta">
+                    {fieldRows
+                      .filter((r) => r.state === 'match')
+                      .slice(0, 4)
+                      .map((r) => r.label)
+                      .join(', ')}
+                    {view.matchCount > 4 ? '…' : ''}
+                  </span>
+                </span>
+              </summary>
+              <div className="fold-body">
+                {fieldRows.map((r) => (
+                  <div key={r.id} className="cmp-m">
+                    <span className="doc-main">
+                      <span className="cmp-m-doc">{r.label}</span>
+                      <span className={r.mono ? 'meta mono' : 'meta'}>{r.summary}</span>
+                    </span>
+                    <Result row={r} />
                   </div>
                 ))}
               </div>
-              {more ? <span style={{ fontSize: 12.5, color: 'var(--faint)' }}>{more}</span> : null}
-            </MobileSection>
-            {previews.length ? <MobileSection title="Source documents">{previews}</MobileSection> : null}
+            </details>
+            {fixText ? (
+              <section className="sec" aria-label="Suggested fix">
+                <h2 className="h2">Correction request</h2>
+                {letter}
+                <span className="meta">{fixText}</span>
+              </section>
+            ) : null}
+            {sources ? (
+              // The phone folds the source lines away; "Correct a value" lives there.
+              <details className="group fold">
+                <summary>
+                  <span className="fold-main">
+                    <span className="item-title">Where the numbers come from</span>
+                    <span className="meta">{view.previews.map((p) => p.column.label).join(', ')}</span>
+                  </span>
+                </summary>
+                <div className="fold-body">{sources}</div>
+              </details>
+            ) : null}
           </>
         ),
         ...(open > 0
           ? {
               actionBar: (
                 <>
-                  <MarkCorrectButton
-                    id={id}
-                    checkIds={view.openMismatches.map((r) => r.id)}
-                    label={`${docWord === 'B/L' ? 'B/L' : 'It'} is correct`}
-                    docLabel={`${draft ? 'draft ' : ''}${docWord}`}
-                    actingAs={actingAs}
-                    variant="secondary"
-                  />
-                  {askButton('md', `Ask ${issuer} to fix`)}
+                  {markCorrect('secondary', `${docWord === 'B/L' ? 'B/L' : 'It'} is correct`)}
+                  {approval && message?.body ? (
+                    <SendCorrectionButton approvalId={approval.id} next={self} className="bar-main" />
+                  ) : (
+                    askButton('md', `Ask ${issuer} to fix`)
+                  )}
                 </>
               ),
             }
           : {}),
       }}
     />
-  );
-}
-
-function ComparisonCard({
-  view,
-  head,
-  more,
-  columns,
-}: {
-  view: CheckView;
-  head: string;
-  more: string | null;
-  columns: Column<FieldRow>[];
-}) {
-  return (
-    <Card as="section" aria-label="Field comparison">
-      <Stack gap={12}>
-        <div className="m-head">
-          <h2 className="m-h2">{head}</h2>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-            <span className="m-num" style={{ color: 'var(--text)', fontWeight: 700 }}>
-              {view.matchCount} of {view.fieldCount}
-            </span>{' '}
-            fields match
-          </span>
-        </div>
-        <DataTable
-          caption="Fields compared across the documents"
-          rows={view.rows}
-          rowKey={(r) => r.id}
-          columns={columns}
-          rowClassName={(r) => (r.state === 'mismatch' ? 'is-mismatch' : undefined)}
-          empty={<span className="m-meta">No field appears on two documents yet.</span>}
-        />
-        {more ? <span style={{ fontSize: 12.5, color: 'var(--faint)' }}>{more}</span> : null}
-      </Stack>
-    </Card>
-  );
-}
-
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-function MobileHero({
-  view,
-  title,
-  urgency,
-  context,
-  container,
-  docWord,
-}: {
-  view: CheckView;
-  title: string;
-  urgency: string | null;
-  context: string;
-  container: string | null;
-  docWord: string;
-}) {
-  const first = view.openMismatches[0];
-  const suspect = view.fix?.suspect ?? null;
-  const odd = first && suspect ? first.cells.get(suspect.id) : undefined;
-  return (
-    <section
-      className="mm-card dc-hero"
-      aria-label="Mismatch"
-      style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-    >
-      {urgency ? (
-        <Chip tone="warn" dot style={{ alignSelf: 'flex-start' }}>
-          {urgency}
-        </Chip>
-      ) : null}
-      <h1 className="mm-h1" style={{ fontSize: 23 }}>
-        {title}
-      </h1>
-      {first && odd && view.fix ? (
-        <div style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
-          <div className="dc-val is-odd dc-big">
-            <span>{capital(suspect!.prose)}</span>
-            <b>{odd.text}</b>
-          </div>
-          <div className="dc-val dc-big">
-            <span>{capital(view.fix.agreeing.join(', '))}</span>
-            <b>{view.fix.value}</b>
-          </div>
-        </div>
-      ) : null}
-      <span style={{ fontSize: 13, color: 'var(--text-2)', lineHeight: 1.5 }}>
-        {view.fix?.swapped ? `Looks like swapped digits on the ${docWord}. ` : ''}
-        {context}
-        {container ? (
-          <>
-            {' · '}
-            <span className="m-mono">{container}</span>
-          </>
-        ) : null}
-      </span>
-    </section>
   );
 }
