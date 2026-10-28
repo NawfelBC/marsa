@@ -4578,6 +4578,8 @@ const NOT_TENANT_SCOPED = [
   'opsRepo',
   'PASSWORD_MIN_LENGTH',
   'passwordProblems',
+  // Platform-wide switches the operator flips in /ops (no tenant data).
+  'platformSettingsRepo',
   'pruneHeartbeats',
   'recordErrorEvent',
   'recordHeartbeat',
