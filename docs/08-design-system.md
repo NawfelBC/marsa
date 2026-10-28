@@ -1,278 +1,120 @@
-# 08 · Design system ("Harbour dark")
+# 08 · Design system
 
-Marsa's look is **calm, dark graphite with one orange accent**. It should feel like a quiet operations room: premium and trustworthy, never flashy. The users are owners, operations managers, pricing staff and accountants at Gulf freight forwarders. Many of them are on screens all day, and many approve things from their phone. Every design decision serves fast scanning and confident approving.
+The design is in `design/screens/*.dc.html` (rendered into `design/reference/`), and `design/IMPLEMENTATION.md`
+is its contract. This document is the working summary: tokens, type, shape, the components in `packages/ui`,
+light and dark, and the rules every screen follows. Decision B169 records the change from the earlier look.
 
-The source of truth is `design/css/marsa.css` (tokens + desktop components) and `design/css/marsa-mobile.css` (phone shell). The mockups in `design/screens/` show how the pieces combine.
+Five rules (design/screens/Foundations):
+
+1. **The next action is always obvious.** Every screen opens with what needs a person, and one dark button to do it.
+2. **Lines, not boxes.** Rows are divided by 1 px lines. A panel border only when content needs grouping.
+3. **Say it once.** No duplicated titles, no KPI cards repeating what a tab count already says.
+4. **Numbers line up.** Tabular figures, right-aligned money, units always shown.
+5. **Evidence beside the decision.** The source text and the checks sit next to the draft, never on another page.
 
 ---
 
 ## 1. Tokens
 
-All tokens are CSS custom properties on `:root` in `marsa.css`. Never hard-code a colour that is not on this list. If a new shade seems necessary, it is almost always one of these at a different opacity.
+All in `packages/ui/styles/marsa.css` on `:root[data-theme="light"]` and `:root[data-theme="dark"]`. Every
+colour in the product comes from one of these; a test (`kit-css.test.ts`) fails on any literal colour outside
+the token blocks.
 
-### Colours
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#F6F6F4` | `#0F1012` | App background, sidebar |
+| `--surface` | `#FFFFFF` | `#16171A` | Main panel, panels, inputs |
+| `--subtle` | `#F8F8F6` | `#1A1B1E` | Row hover, evidence boxes |
+| `--hover` | `#EDEDE9` | `#232428` | Active nav item, segmented track, avatar |
+| `--line` | `#E8E7E3` | `#25262B` | Dividers, panel borders |
+| `--line-2` | `#D9D8D3` | `#323339` | Input and secondary button borders |
+| `--text` | `#18191B` | `#EDEDEB` | Primary text |
+| `--text-2` | `#3E4045` | `#C9CACE` | Body text, table cells, status words |
+| `--muted` | `#686B73` | `#8F929A` | Meta, labels, table headers |
+| `--ink` / `--on-ink` | `#18191B` / `#FFFFFF` | `#EDEDEB` / `#121315` | Primary button |
+| `--accent` | `#EE6A35` | `#F2753F` | Logo, count badges, "needs you" dots, progress |
+| `--accent-text` | `#B9470F` | `#FF9466` | Links, accent text, focus ring |
+| `--accent-tint` | `#FDF0E9` | `#2B1B13` | Accent badge background |
+| `--crit` / `--crit-tint` | `#B42318` / `#FDEEEC` | `#F98A80` / `#2B1716` | Blocking problems |
+| `--warn` / `--warn-tint` | `#B54708` / `#FEF0E6` | `#FF9C5B` / `#2B1A10` | Needs a check (amber-orange, never yellow) |
+| `--ok` / `--ok-tint` | `#16794A` / `#EAF6EF` | `#5FD39A` / `#13251C` | Done, passed |
+| `--info` / `--info-tint` | `#1F5BC4` / `#EDF3FE` | `#8FB4FF` / `#152034` | Waiting, neutral info |
+| `--mark` | `#FCE1D2` | `#4A2A1A` | `<mark>` evidence highlight |
+| `--shadow` | `0 1px 2px rgba(16,17,19,.05)` | `none` | Secondary buttons only |
+| `--scrim` | `rgba(0,0,0,.45)` | `rgba(0,0,0,.6)` | Dialog and palette backdrop |
+| `--pop` | `0 24px 64px -16px rgba(16,17,19,.35)` | `0 24px 64px -16px rgba(0,0,0,.7)` | Palette, menus, dialogs, toasts |
+| `--on-accent`, `--on-logo`, `--knob` | `#1A0E08`, `#FFFFFF`, `#FFFFFF` | same | Count text on accent, logo waves, switch knob |
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#16171A` | Page background (body, app shell) |
-| `--surface` | `#1E1F23` | Cards, nav pill bar, inputs on bg |
-| `--surface-2` | `#25272C` | Rows inside cards, insets, fields, secondary buttons |
-| `--surface-3` | `#2D2F35` | Hover on surface-2, muted chips, toggle track, selected segment |
-| `--line` | `#2A2C31` | Card borders, dividers |
-| `--line-2` | `#34373D` | Stronger borders (inputs, secondary buttons, avatar ring) |
-| `--text` | `#F3F2EF` | Primary text |
-| `--text-2` | `#D2D4D8` | Secondary text on dark surfaces, table cells |
-| `--muted` | `#AEB1B8` | Descriptions, labels |
-| `--faint` | `#9A9EA6` | Meta lines, timestamps, placeholders, table headers |
-| `--accent` | `#F26B3A` | Primary buttons, fills, active dot, logo |
-| `--accent-text` | `#FF8F63` | Accent-coloured text and links (higher contrast than `--accent` on dark) |
-| `--accent-tint` | `#3A2418` | Background of accent chips, active pill, selected row |
-| `--accent-line` | `#5E3523` | Border of selected/highlighted accent elements |
-| `--on-accent` | `#1A0E08` | Text and icons on orange fills |
-| `--warn` / `--warn-tint` | `#EBBE52` / `#342C17` | Mismatch, needs a check |
-| `--crit` / `--crit-tint` | `#F4838A` / `#3B1F22` | Blocking, failed, missing |
-| `--ok` / `--ok-tint` | `#6BD196` / `#1B2B22` | Passed, done, healthy |
-| `--info` / `--info-tint` | `#93B6FF` / `#1D2539` | Neutral information (rare) |
-
-Other fixed values in the mockups:
-
-- `<mark>` highlight: `rgba(242,107,58,.24)` background, text `#FFE3D6`
-- Accent glow (`.m-glow`, `.mm-card--glow`): radial gradient of `rgba(242,107,58,.26)` into `--surface`, from the top-left corner. Use it on **at most one card per screen**: the most important number or the item that needs action.
-- Avatar gradient: `linear-gradient(145deg, #3A3D44, #2A2C31)`
-- Text on tinted accent (e.g. the owner's WhatsApp bubble): `#FFE3D6` on `#3A2418`
-
-### Radii
-
-| Token | Value | Use |
-|---|---|---|
-| `--r-lg` | 20px | Cards |
-| `--r-md` | 14px | Rows, insets |
-| `--r-sm` | 10px | Small elements |
-| — | 12px | Inputs, fields, tiles (40px), table row ends |
-| — | 16px | Large tiles (52px), phone list items |
-| — | 999px | Buttons, chips, pills, search, segmented controls |
-
-### Shadow
-
-`--shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 10px 30px -12px rgba(0,0,0,.55)` on cards. Primary buttons add an orange glow: `0 6px 18px -8px rgba(242,107,58,.7)` plus a top inner highlight. No other shadows.
-
-### Spacing
-
-The layout uses an informal 2/4-px scale. Common values:
-
-- Desktop page padding `20px 28px 48px`; gap between page sections `24px`
-- Card padding `22px` (`.m-pad`); phone card padding `16px`
-- Row padding `14px 16px`; row gap `14px`
-- Phone body padding `18px 16px 28px`; gap between phone sections `22px`
-- Gaps inside groups: 6 / 8 / 10 / 12 / 16px
-
----
+The landing page adds its own tokens (hero gradient, grid lines, waves, glow, band, call to action) and
+slightly different neutrals; they are copied from `design/screens/Landing.dc.html`.
 
 ## 2. Typography
 
-**Manrope** (400, 500, 600, 700, 800) for everything. **JetBrains Mono** (400, 500) only for identifiers where character-exact reading matters: container numbers, B/L numbers, raw email addresses in technical views, and anything in the operator console. Shipment refs (KCS-10318) and quote numbers (Q-1194) use Manrope with tabular numerals in normal screens. Load both fonts from Google Fonts (or self-host via `@fontsource`).
+- **Geist** (400, 500, 550, 600, 700) for everything; **Geist Mono** only for identifiers: container and B/L
+  numbers, trace codes, prompt keys, job names, keyboard hints (`.mono`). Both self-hosted (`apps/web/app/fonts`).
+- `.num` (tabular figures) on every number that lines up or changes.
+- App scale: page title 20–24 / 600 / −0.02em (`.h1`); section title 14.5 / 600 (`.h2`); body and tables
+  13.5–14; meta 12.5 `--muted` (`.meta`); table header 12 / 500 `--muted`; big metric 30 / 600 / −0.03em.
+- Phone: body 15, titles 22–24, tab labels 11, meta 13.
+- Operator console: one step denser (body 13, buttons 30 px, table rows 36 px), under `.ops`.
+- Landing: h1 58 / 600 / −0.04em (40 on phones), h2 38 / 600 / −0.032em, lead 18.
 
-Body uses `-webkit-font-smoothing: antialiased`. All numbers that line up in columns or change live use `font-variant-numeric: tabular-nums` (`.m-num`).
+## 3. Shape and spacing
 
-| Role | Desktop | Phone |
-|---|---|---|
-| Page title (`.m-h1` / `.mm-h1`) | 32px / 600 / -0.025em | 27px / 650 / -0.03em, line-height 1.12 |
-| Section title (`.m-h2` / `.mm-sectitle`) | 18px / 650 | 16.5px / 700 |
-| Card title (`.m-h3`) | 14.5px / 700 | 14.5px / 700 |
-| Hero number (Mission Control "571") | 60px / 600 / -0.035em | 50px |
-| Stat value (`.m-stat-value` / `.mm-stat-value`) | 34px / 600 | 26px / 650 |
-| Body / row title | 14–14.5px / 650 for titles | same |
-| Description (`.m-desc`) | 13px, `--muted` | 12.5px |
-| Meta (`.m-meta`) | 12px / 600, `--faint` | 11.5px / 700 |
-| Eyebrow (`.m-eyebrow`) | 12.5px / 600, `--faint` | same |
-| Field label (`.m-field-label`) | 11.5px / 700, uppercase, 0.05em | same |
-| Chip | 12px / 700 | same |
-| Landing hero h1 | 64px / 700 / -0.04em | about 40px |
-| Landing section h2 | 42px / 650 / -0.03em | about 30px |
+- Radii: 6 px controls (buttons, inputs, nav items), 8 px panels, 10 px the main panel, 4 px badges, 9 px count
+  badges; phone panels 12 px, phone buttons 10 px. No pill-shaped buttons.
+- Heights: desktop buttons 32 (sm 28, lg 36), nav items 32, table rows 44–46, table header 34–36; phone touch
+  targets at least 44, primary buttons 48.
+- App shell: sidebar 236 px on `--bg`; the main panel is `--surface` with a 1 px `--line` border, 10 px radius
+  and 8 px from the window edges; content padding 32 × 40 px (20–32 × 28–40 on denser pages).
+- Structure comes from 1 px dividers and spacing. No card shadows: only `--shadow` on secondary buttons and
+  `--pop` on overlays.
 
----
+## 4. Components (`packages/ui`)
 
-## 3. Component catalogue
-
-Each kit class maps to one component in `packages/ui`. Components render the kit classes; they do not restyle them. Props below are proposals: keep them small and typed.
-
-### App frame (desktop)
-
-| Class | Component | Props / notes |
-|---|---|---|
-| `.m-page`, `.m-wrap` | `<AppPage>` | Page padding and the 1320px max-width column with a 24px gap |
-| `.m-top` | `<TopBar>` | Brand, nav, tools; wraps on narrow desktop |
-| `.m-brand`, `.m-logo` | `<Brand size="md\|sm">` | Orange circle with the two-wave mark, plus the "Marsa" wordmark. The SVG is in every mockup. |
-| `.m-pillnav`, `.m-pill`, `.is-on` | `<PillNav items active>` | Mission Control, Approvals (count), Shipments, Quotes, Invoices, Crew, Reports. Active = accent tint + inset accent line. |
-| `.m-count` | `<CountBadge n>` | Orange pill; hidden when 0 |
-| `.m-tools`, `.m-search`, `.m-kbd` | `<GlobalSearch>` | Ctrl K / ⌘K opens command search (shipments, quotes, invoices, customers) |
-| `.m-iconbtn` | `<IconButton label icon badge?>` | 42px circle; `aria-label` required; optional orange dot |
-| `.m-avatar` | `<Avatar initials>` | Initials, 42px |
-| `.m-crumbs` | `<Breadcrumbs items>` | On detail pages |
-
-### Headings and text
-
-| Class | Component | Notes |
-|---|---|---|
-| `.m-eyebrow` | `<Eyebrow>` | Date · company line above titles |
-| `.m-h1`, `.m-h2`, `.m-h3`, `.m-sub` | `<H1> <H2> <H3> <Sub>` | Use real heading levels in order |
-| `.m-num` | `<Num>` / `formatNumber()` | Tabular numerals |
-| `.m-mono` | `<Mono>` | IDs, containers |
-| `.m-sr` | `<VisuallyHidden>` | Screen-reader-only labels |
-| `mark` | `<Evidence>` | Highlighted source words the AI used (email text, document text) |
-
-### Surfaces
-
-| Class | Component | Props |
-|---|---|---|
-| `.m-card` + `.m-pad` | `<Card padded glow?>` | `glow` adds `.m-glow` (one per screen max) |
-| `.m-head` | `<CardHeader title action?>` | Title left, link/button right |
-| `.m-inset` | `<Inset>` | Surface-2 block inside a card (e.g. draft reply) |
-| `.m-divider` | `<Divider>` | `<hr>` |
-
-### Actions
-
-| Class | Component | Props |
-|---|---|---|
-| `.m-btn` + `--primary / --secondary / --ghost` + `--lg / --sm` | `<Button variant size loading? disabled? asChild?>` | Primary = one per area, the main decision ("Approve & send"). Secondary for "Review", "Edit". Ghost for low-emphasis actions. Loading shows a spinner and keeps the width. |
-| `.m-seg` + `button.is-on` | `<Segmented options value onChange>` | Period pickers (Today / Week / Month), small filters |
-| `.m-tabs`, `.m-tab`, `.is-on` | `<Tabs>` | Page-level tabs (crew member, settings sections) |
-| `.m-toggle`, `.is-on` | `<Switch checked onChange label>` | Must be a real `button role="switch"` with `aria-checked` |
-
-### Status
-
-| Class | Component | Props |
-|---|---|---|
-| `.m-chip` + `--accent / --warn / --crit / --ok / --info / --muted`, child `<i>` dot | `<Chip tone dot?>` | See status semantics in section 6 |
-| `.m-tile` + tones, `--lg` | `<IconTile tone size icon>` | 40px (52px large) rounded square holding a crew-role or object icon |
-| `.m-dot` | `<Dot tone>` | 8px status dot |
-| `.m-check` | `<CheckLine status text>` | Tick, warning or cross icon plus text (checks passed/failed) |
-
-### Data display
-
-| Class | Component | Props |
-|---|---|---|
-| `.m-stat`, `.m-stat-label`, `.m-stat-value`, `.m-delta-up/down` | `<Stat label value delta? note?>` | KPI tile. The delta shows its comparison ("+12% vs last Tuesday"). |
-| `.m-track`, `.m-fill`, `--thin` | `<Progress value thin?>` | The striped track is the default; thin is plain |
-| `.m-row`, `.m-row-main`, `.m-meta`, `.m-title`, `.m-desc`, `.is-on` | `<ListRow tile meta title desc actions selected?>` | Core pattern for approvals, activity, invoices |
-| `.m-tablewrap`, `.m-table`, `.m-right` | `<DataTable columns rows>` | "Pill row" table: rows are surface-2 capsules with 6px spacing. First column bold. Horizontal scroll inside the wrapper, never the page. |
-| `.m-fields`, `.m-field`, `.m-field-label`, `.m-field-value` | `<FieldGrid>` / `<Field label value tone?>` | Extracted values. Auto-fit grid, min 140px. |
-| `.m-tl`, `.m-tl-item`, `.m-tl-dot` (`.is-done / .is-now`), `.m-tl-line` | `<Timeline items>` | Shipment timelines and crew activity. Last item has no line. |
-
-### Forms
-
-| Class | Component | Notes |
-|---|---|---|
-| `.m-label` | `<Label>` | Wraps label text plus control |
-| `.m-input` | `<Input>` | 42px, focus ring `2px rgba(242,107,58,.55)` |
-| `.m-suffix` | `<InputWithSuffix suffix>` | e.g. "%", "kg", "AED" |
-| `.m-search` input | `<SearchInput>` | Pill search field |
-
-Also needed but not in the kit: `<Select>`, `<Textarea>` (draft editing), `<FileDrop>` (rate sheets, documents), `<Dialog>`, `<Toast>` and `<Skeleton>`. Build them from the same tokens: surface-2 fields, line-2 borders, 12px radius, the same focus ring, and dialogs as `--surface` cards on a `rgba(0,0,0,.6)` backdrop.
-
-### Phone shell (`marsa-mobile.css`)
-
-| Class | Component | Props / notes |
-|---|---|---|
-| `.mm-screen` | `<MobileShell>` | 390px design width; in production it is fluid (100% wide, up to 767px) |
-| `.mm-status` | (mockup only) | Do not render: it is the fake iOS status bar |
-| `.mm-top`, `.mm-toptitle` (`strong` + `span`) | `<MobileTopBar title subtitle back? actions>` | Sticky with a blurred background. Top-level screens show the logo on the left; detail screens show a back button. |
-| `.mm-ib`, `.mm-ib--plain`, `.mm-pip` | `<MobileIconButton>` | 40px; pip = orange notification dot |
-| `.mm-avatar` | `<Avatar size="sm">` | 36px |
-| `.mm-body` | `<MobileBody>` | Padding plus 22px section gap |
-| `.mm-hello`, `.mm-h1`, `.mm-sub` | `<MobileHello>` | Greeting block on Home |
-| `.mm-section`, `.mm-sechead`, `.mm-sectitle`, `.mm-seclink`, `.mm-label` | `<MobileSection title link?>` | |
-| `.mm-card`, `.mm-card--glow` | `<Card variant="mobile">` | |
-| `.mm-grid2`, `.mm-stat*` | `<StatGrid>` / `<Stat compact>` | 2-column KPI grid |
-| `.mm-scroll`, `.mm-filter`, `.is-on` | `<FilterChips>` | Horizontal scroller that bleeds to the screen edges |
-| `.mm-search` | `<SearchInput size="lg">` | 46px |
-| `.mm-list`, `.mm-item` (`.is-on`), `.mm-item-main`, `.mm-item-top`, `.mm-meta`, `.mm-title`, `.mm-desc`, `.mm-amount`, `.mm-chevron` | `<MobileListItem>` | Tappable card row; whole item is a link |
-| `.mm-actions` | `<MobileItemActions>` | Inline buttons inside an item (Review / Approve) |
-| `.mm-group`, `.mm-cell*` | `<GroupedList>` / `<Cell title desc value chevron>` | Settings-style grouped list |
-| `.mm-kv` | `<KeyValue label value>` | Detail rows |
-| `.mm-seg` | `<Segmented fullWidth>` | |
-| `.mm-actionbar` | `<StickyActionBar>` | Detail screens only; replaces the tab bar; buttons 48px tall |
-| `.mm-tabbar`, `.mm-tabbtn`, `.is-on`, `.mm-badge` | `<TabBar>` | Home, Approvals (count), Shipments, Invoices, More |
-| `.mm-home` | (mockup only) | Fake iOS home indicator. Do not render; use `env(safe-area-inset-bottom)` padding instead. |
-
-### Landing page only
-
-The landing mockups add a few page-local classes (`l-sec`, `l-eyebrow`, `l-h2`, `l-lead`, `l-crew`, `l-step`, `l-stepnum`, `l-faq`, `l-li`, and `lm-*` on phones). Implement them as a marketing-only CSS module in the web app's `(marketing)` route group, not in `packages/ui`.
-
----
-
-## 4. Layout rules
-
-### Desktop (768px and wider)
-
-- One column, max width 1320px, centred. The top bar holds the brand, pill nav, search, notifications, settings and avatar.
-- Content is made of cards on `--bg`. Grids use `repeat(auto-fit, minmax(…, 1fr))` so they reflow without breakpoints.
-- Wide tables scroll horizontally inside their card; the page itself must never scroll sideways.
-- Detail pages show breadcrumbs above the title, then a two-column body where it helps: evidence/content on the left, decision panel on the right (see Approvals and Document check).
-
-### Phone (below 768px)
-
-- The same routes render the phone layout. No separate mobile site.
-- Top-level screens (Home, Approvals list, Shipments, Invoices, More, Quotes, Crew, Reports, Settings) have a top bar with the logo and the bottom tab bar: **Home · Approvals (count) · Shipments · Invoices · More**. Quotes, Crew, Reports and Settings highlight "More".
-- Detail screens (approval detail, shipment detail, document check, crew member) show a back button in the top bar and a sticky action bar with the main decision, and **no tab bar**.
-- Tables become stacked list items or grouped cells. Side-by-side panels stack: summary first, then evidence, then the decision.
-- Apply `env(safe-area-inset-top/bottom)` padding to the sticky bars.
-- Touch targets are at least 44px.
-
-### Breakpoint
-
-Use one breakpoint at **768px**. Between 768 and about 1100px the desktop layout must still work (the nav wraps and grids reflow). Test at 390, 768, 1024, 1280 and 1440.
-
----
-
-## 5. Icons
-
-Mockups use inline stroke icons: 24px viewBox, `stroke-width` 1.8 (2–2.6 for small marks), round caps, `fill="none"`, `currentColor`. In code use **lucide-react** with `strokeWidth={1.8}` at 16–22px. Suggested mapping:
-
-| Crew role / concept | lucide icon |
+| Area | Components |
 |---|---|
-| Operations Coordinator | `Inbox` |
-| Documentation Officer | `FileText` |
-| Shipment Controller | `Send` |
-| Accounts Payable Officer | `Receipt` |
-| Chief of Staff | `Briefcase` |
-| Pricing Officer | `Tag` |
-| Procurement Officer | `ArrowLeftRight` |
-| Sales Coordinator | `Repeat` |
-| Customer Service Officer | `MessageCircle` |
-| Cost Controller | `DollarSign` / `Coins` |
-| Credit Controller | `CalendarClock` |
-| Tender Analyst | `Table` |
-| Knowledge Officer | `BookOpen` |
-| Warning / mismatch | `TriangleAlert` |
-| Passed check | `Check` |
-| Search, Bell, Settings | `Search`, `Bell`, `SlidersHorizontal` |
-| Tabs: Home, Approvals, Shipments, Invoices, More | `Home`, `CircleCheck`, `Package`, `Receipt`, `Ellipsis` |
+| Shells | `AppShell` (sidebar + main panel; `variant="ops"`), `SideNav`, `SideUser`, `LogoMark`, `DesktopOnly` / `MobileOnly`, `MobileShell`, `MobileTopBar`, `MobileBody`, `TabBar`, `StickyActionBar` |
+| Actions | `Button` (primary · secondary · ghost · danger; sm · md · lg; `href`; `disabledReason`), `IconButton` (label required), `Kbd`, `ConfirmButton`, `Menu` / `MenuLink` / `MenuButton`, `ThemeToggle` |
+| Status | `StatusDot` (dot + neutral word; only `crit` colours the word), `Badge` (the one key status of a page header), `CountBadge` |
+| Structure | `PageHeader`, `Section` (titled, count, action), `Panel`, `Divider`, `Stack`, `Cluster`, `Grid` |
+| Data | `ListRow` (icon square, title, meta, age, one action), `IconTile`, `Avatar`, `DataTable` (hairline rows, right-aligned money, scroll in its box, sticky header option), `FactsStrip` / `Fact`, `KeyValue`, `ProgressSteps`, `Timeline`, `CheckList` / `CheckLine`, `Stat`, `Progress`, `Evidence`, `Num`, `Mono` |
+| Controls | `Tabs` (view tabs with counts, or the tablist pattern), `Segmented`, `Switch`, `Select` (native control, kit list on fine pointers), `Label`, `Input`, `InputWithSuffix`, `Textarea`, `SearchField`, `Checkbox`, `FileDrop` |
+| Overlays | `Dialog`, `PaletteDialog` (the ⌘K / Ctrl K command palette), `ToastProvider` / `useToast` |
+| States | `EmptyState`, `ErrorState` (plain words, trace code, Retry), `Notice` (inline integration problem), `Skeleton`, `LoadingRows` |
 
-Keep one icon per crew role, used consistently everywhere: list rows, crew pages, activity, approvals. Store the mapping once in the crew catalogue (`packages/core`). Decorative icons get `aria-hidden="true"`.
+Screens use these components and the classes in `marsa.css`; page-specific layout stays in the page.
+
+## 5. Light and dark
+
+- One preference for the whole product: the `marsa-theme` cookie and `users.theme`. The root layout reads the
+  cookie on the server and renders `<html data-theme>`, so a page never flashes the other theme.
+- Without a choice, the app, console, Outlook panel and sign-in open dark; the landing and legal pages open light.
+- Switches: the sidebar foot (app and console), the Outlook panel header, the sign-in header, the landing
+  header, phone More and phone Settings ("Appearance: Light / Dark"). A switch changes the page in place,
+  sets the cookie, and saves the choice to the profile; every sign-in copies the saved choice to the cookie.
+- Both themes meet WCAG AA: 4.5:1 for text, 3:1 for the focus ring and control borders.
+
+## 6. Layout
+
+- Each route renders the desktop layout from 768 px and the phone layout below, on the same URL (`/app/more`
+  is the only phone-only route). Forms render once for both widths (the sidebar hides below 768 px).
+- Desktop: the sidebar is sticky; pages scroll inside the window. Tables scroll sideways inside their own box;
+  the page never does.
+- Phone: 56 px top bar (logo and company on Home, search and the bell on top-level screens, back and a
+  centred title on details), 84 px tab bar (Home, Approvals with its count, Shipments, Invoices, More), and a
+  sticky action bar on detail screens instead of the tab bar.
+
+## 7. Icons
+
+`lucide-react` only, 1.7–1.8 stroke: 15–16 px on desktop, 19–21 px on phones. Sidebar: House (Home),
+CircleCheck (Approvals), Inbox, Package (Shipments), Tag (Quotes), FileStack (Tenders), ReceiptText (Invoices),
+Users (Customers), LayoutGrid (Crew), MessageCircleQuestion (Ask), ChartColumn (Reports), SlidersHorizontal
+(Settings), CircleHelp (Help). Crew members keep their own icons (`CrewIcon`).
 
 ---
 
-## 6. Status and colour semantics
-
-| Tone | Meaning | Examples |
-|---|---|---|
-| **accent** (orange) | The AI prepared something that waits for a person; the primary action; "AI did this" | "Quote awaiting approval", "drafted in 41 s", approve buttons, active nav |
-| **warn** (amber) | A mismatch or something to check; not yet blocking | "Weight mismatch on B/L", "AED 3,120 flagged", "4 mismatches" |
-| **crit** (rose) | Blocking, missing, failed, overdue | "Commercial invoice missing", "VAT check failed", AI call failed |
-| **ok** (green) | Passed, done, healthy | "4 checks passed", "All 8 crew members working", posted |
-| **info** (blue) | Neutral information; use rarely | "Synced", informational notes |
-| **muted** | Inactive, not in package, archived, filters | "Not in your package", tool name pills |
-
-Rules:
-
-- Status is never shown by colour alone: every chip has text, and checks have an icon.
-- Orange is reserved for action and AI. Do not use it for decoration.
-- One primary (orange) button per decision area.
-
----
-
-## 7. Formatting
+## 8. Formatting
 
 | Thing | Format | Example |
 |---|---|---|
@@ -287,67 +129,37 @@ Rules:
 | Durations | Short | `41 s`, `12 min`, `3 h 20 min` |
 | Percentages | Integer unless precision matters | `86%`, `14%` |
 | Routes | Arrow → between places; city names, or IATA/UN codes in compact places | `Dubai → Frankfurt`, `DXB → FRA` |
-| References | As issued, never re-formatted | `KCS-10318`, `Q-1194`, `INV-20931`, `MSKU 4821930` (mockups show 4821937, which fails the ISO 6346 check digit; use 4821930) |
+| References | As issued, never re-formatted | `KCS-10318`, `Q-1194`, `INV-20931`, `MSKU 4821930`  |
 
 Implement all formatting in shared helpers (`packages/core/format`) with unit tests. Never format inline in components. Default locale `en-AE`; the tenant's time zone (Asia/Dubai for the demo) is used for every displayed time.
 
 ---
 
-## 8. Copy tone
+## 9. Copy tone
 
 - **Role titles, not features.** Say "Pricing Officer drafted a quote", not "the quote module generated output".
 - **Crew members assist people; they never replace them.** Each role's description says what it assists: "assists your pricing team". Never use human first names for crew members.
 - **Plain English.** Short sentences; explain freight terms in tooltips or helper text where a manager might not know them.
 - **Specific.** "B/L says 18,400 kg, packing list 18,040 kg" beats "Discrepancy detected".
 - **The human decides.** Use verbs like "Approve & send", "Send chase", "Mark as resolved". Never imply something was sent without approval.
-- **No emoji, no exclamation marks, no hype words** ("magic", "revolutionary"). No gradient washes, glassy blobs, neon or other gimmicks. The single orange glow on one card is the only decoration.
+- **No emoji, no exclamation marks, no hype words** ("magic", "revolutionary"). No gradient washes, glassy blobs, neon or other gimmicks. In the app nothing is decorative; only the landing page's hero, waves and call to action use gradients.
 - **Empty states** state the fact and the next step: "No approvals waiting. Your crew will post new drafts here."
 
 ---
 
-## 9. Accessibility
+## 10. Accessibility
 
-- Colour contrast was checked for the text tokens on their surfaces. Do not put `--faint` text on `--surface-3`, and never use `--accent` (not `--accent-text`) for small text.
-- Keyboard: every interactive element is focusable, with a visible focus ring (`outline: 2px solid rgba(242,107,58,.55); outline-offset: 2px`). Add this globally for `:focus-visible`.
-- Icon-only buttons need an `aria-label`. Form fields need labels (visible, or `.m-sr`).
-- Switches use `role="switch"` and `aria-checked`. Tabs use the tablist pattern. The active nav item gets `aria-current="page"`.
-- Live-updating regions (activity feed, approval count) use `aria-live="polite"` sparingly.
-- Phone touch targets are at least 44×44px.
-- Respect `prefers-reduced-motion`: disable transitions and skeleton shimmer.
+- Text tokens meet 4.5:1 on their surfaces in both themes; the focus ring (`--accent-text`) and input borders 3:1.
+- Every interactive element is a real button or link with a visible focus ring; icon-only buttons have an
+  `aria-label`; form fields have labels (visible, or `.sr-only`).
+- Landmarks: the sidebar is a labelled `aside` with one `nav "Main"`; the phone tab bar is the phone's `nav "Main"`;
+  the page body is the `main`. A skip link leads to it.
+- Switches use `role="switch"` and `aria-checked`; tabs the tablist pattern or `aria-current` links; the
+  current nav item `aria-current="page"`; counts are read as words ("7 waiting for you").
+- Phone touch targets are at least 44×44 px. `prefers-reduced-motion` stops the skeleton pulse.
 
----
+## 11. States
 
-## 10. States the mockups do not show
-
-Every data view needs these four states:
-
-1. **Loading.** Skeleton blocks in `--surface-2` with the same shapes as the content (rows, stats). A subtle shimmer is allowed (off with reduced motion). Show it only after 150ms, so fast loads don't flash.
-2. **Empty.** A short sentence plus the next step, inside the normal card. Optionally a muted icon tile. No illustrations.
-3. **Error.** An inline message in the card with a crit-tone icon, what failed in plain words, and a "Try again" secondary button. The technical detail (trace id) goes in a small `--faint` line, so staff can send it to Marsa support.
-4. **Partial / AI unsure.** When an extracted value has low confidence, show it in a warn-tone field with "Check this value", plus the evidence.
-
-Other states:
-
-- Disabled buttons: 50% opacity, `cursor: not-allowed`, plus a tooltip saying why.
-- Toasts: bottom-right on desktop and above the tab bar on phones. `--surface` card with a tone icon. Auto-dismiss after 5s; errors stay until dismissed.
-- Optimistic approve: show an instant "Approved, sending…" state, then "Sent 09:44" or an error with a retry.
-
----
-
-## 11. Designing the undesigned screens
-
-Use only existing components and tokens. The patterns to copy:
-
-- **List screens** (tenders, customers): copy Shipments. Page head (eyebrow, H1, sub, primary action right), filter chips or segmented control, then a pill-row `DataTable` on desktop and `MobileListItem`s on phones.
-- **Detail screens**: copy Shipment detail and Approvals. Breadcrumbs, a summary card, and a two-column body (evidence left, decision right), stacked on phones with a sticky action bar.
-- **Knowledge Officer chat** (`/app/ask`): one column, max width about 760px. Questions as right-aligned accent-tint bubbles; answers as `--surface` cards with numbered source chips that open the source document or SOP. Input pinned at the bottom (pill input plus orange send button, like the WhatsApp brief).
-- **Tender detail**: summary stats (lanes, priced, gaps) on top, a lanes `DataTable` with status chips (priced = ok, gap = warn, needs partner rate = accent), and actions "Request partner rates for gaps" and "Download priced file".
-- **Login**: centred 400px card on `--bg` with the Brand, H1 "Sign in", email and password fields, a primary button, a divider and a secondary "Sign in with Microsoft" button. No background art.
-- **Onboarding checklist** (Settings → Setup): a vertical `Timeline` of the onboarding steps (connect mailbox, upload rate sheets, set rules, golden test, training, go-live mode), each with a status chip and an action button.
-- **Operator console** (`/ops`): the same kit, denser. Desktop only is fine. A different eyebrow ("Marsa operator") and a muted top-bar label make it obvious this is the internal console, not a client's app. Use JetBrains Mono for IDs, prompts and JSON. Main views:
-  - Tenants
-  - AI calls (table, then a detail view with prompt, input, output, tokens, cost and latency)
-  - Jobs (queued, running, failed, with retry)
-  - Errors
-  - Evals (scores per prompt version)
-  - Demo controls (reset demo, inject scenario emails, WhatsApp simulator)
+Every screen has the same three (design/screens/States): **empty** says what will appear and the one thing to
+do; **loading** keeps the layout still with grey blocks; **errors** say what failed in plain words, give the
+short trace code and offer Retry. Integration problems appear inline as a `Notice` where the work is affected.
