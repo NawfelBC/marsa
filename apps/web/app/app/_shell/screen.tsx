@@ -82,6 +82,8 @@ export interface MobileScreen {
   body: ReactNode;
   /** Detail screens: the main decision, sticky at the bottom (replaces the tab bar). */
   actionBar?: ReactNode;
+  /** A 14 px rhythm for lists that open with filters. */
+  dense?: boolean;
 }
 
 /**
@@ -315,7 +317,9 @@ export async function AppScreen(
       <MobileOnly>
         <MobileShell>
           {mobileTop}
-          <MobileBody detail={detail}>{fullMobile.body}</MobileBody>
+          <MobileBody detail={detail} dense={fullMobile.dense}>
+            {fullMobile.body}
+          </MobileBody>
           {fullMobile.actionBar ? (
             <StickyActionBar>{fullMobile.actionBar}</StickyActionBar>
           ) : detail ? null : (

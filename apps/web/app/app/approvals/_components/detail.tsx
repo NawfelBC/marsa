@@ -1,15 +1,12 @@
-import { clockTime } from '@marsa/core/metrics';
+import { agoLabel, clockTime } from '@marsa/core/metrics';
 import { AskCustomer } from './ask-customer';
 import { formatMoney } from '@marsa/core/format';
-import { Chip } from '@marsa/ui/legacy';
 import { AutoRefresh } from '../../../_components/auto-refresh';
 import { queueHref, type Detail, type Queue } from '../_lib/load';
 import {
   ChecksCard,
-  CompactBreakdown,
   CustomerCard,
   KindFacts,
-  OptionCards,
   OriginalRequest,
   PriceBreakdown,
   QuoteFields,
@@ -20,6 +17,22 @@ import { ApprovalWorkbench } from './workbench';
 // (02 §2.5.2; send_quote is the designed example, Q-1194).
 
 const MODE_WORD: Record<string, string> = { air: 'Air', sea_fcl: 'Sea', sea_lcl: 'Sea', road: 'Road' };
+
+/** The header badge: what kind of decision this is. */
+const KIND_WORD: Record<string, string> = {
+  send_quote: 'Quote',
+  send_email: 'Email',
+  send_whatsapp: 'WhatsApp',
+  send_chase: 'Chase',
+  send_followup: 'Follow-up',
+  send_payment_reminder: 'Reminder',
+  send_rate_requests: 'Rate request',
+  post_supplier_invoice: 'Invoice',
+  resolve_mismatch: 'Mismatch',
+  bill_unbilled_cost: 'Billing',
+  submit_tender: 'Tender',
+  link_message: 'Email to file',
+};
 
 const PRIMARY: Partial<Record<string, string>> = {
   post_supplier_invoice: 'Approve & post',
@@ -72,18 +85,16 @@ export function ApprovalDetail({
     : approval.title;
   const context = isQuote ? (
     <>
-      {quote.customerName ?? '—'}
-      {quote.request?.receivedAt ? ` · received ${clockTime(quote.request.receivedAt, tz)}` : ''} ·{' '}
-      <span className="m-mono">{quote.number}</span>
+      {quote.customerName ?? '—'} · {quote.number}
       {quote.shipmentRef ? (
         <>
           {' '}
-          · shipment{' '}
-          <a className="m-mono" href={`/app/shipments/${quote.shipmentRef}`} style={{ color: 'inherit' }}>
-            {quote.shipmentRef}
-          </a>
+          · shipment <a href={`/app/shipments/${quote.shipmentRef}`}>{quote.shipmentRef}</a>
         </>
       ) : null}
+      {quote.request?.receivedAt
+        ? ` · received ${clockTime(quote.request.receivedAt, tz)}${quote.request.channel ? ` by ${quote.request.channel}` : ''}`
+        : ''}
     </>
   ) : (
     <>
@@ -91,28 +102,24 @@ export function ApprovalDetail({
       {detail.shipment ? (
         <>
           {' '}
-          · shipment{' '}
-          <a className="m-mono" href={`/app/shipments/${detail.shipment.ref}`}>
-            {detail.shipment.ref}
-          </a>
+          · shipment <a href={`/app/shipments/${detail.shipment.ref}`}>{detail.shipment.ref}</a>
         </>
       ) : null}
     </>
   );
+  const contextShort = isQuote ? (
+    <>
+      {quote.customerName ?? '—'}
+      {quote.request?.receivedAt ? ` · received ${clockTime(quote.request.receivedAt, tz)}` : ''}
+    </>
+  ) : undefined;
   const checks = isQuote
     ? detail.quoteChecks
     : approval.kind === 'post_supplier_invoice'
       ? detail.invoiceChecks
       : detail.mismatchChecks;
-  const options = (quote?.options ?? []) as Array<{ totalMinor?: number; currency?: string }>;
-  const best = options.reduce<number | null>(
-    (min, o) => (o.totalMinor !== undefined && (min === null || o.totalMinor < min) ? o.totalMinor : min),
-    null,
-  );
-  const passed = checks.filter((c) => c.result === 'pass').length;
   const sending = approval.status === 'approved' || approval.status === 'executing';
   const next = detail.next ?? null;
-  const usual = detail.customer ? detail.customer.usuallyPicks : null;
 
   return (
     <>
@@ -121,7 +128,9 @@ export function ApprovalDetail({
         id={approval.id}
         status={approval.status}
         title={title}
-        crewLabel={`${detail.crewTitle} · ${detail.crewAssists}`}
+        crewLabel={`Drafted by ${detail.crewTitle} · ${agoLabel(approval.createdAt, queue.now)}`}
+        kindLabel={KIND_WORD[approval.kind] ?? 'Decision'}
+        contextShort={contextShort}
         context={context}
         primaryLabel={
           detail.forwardingOnly
@@ -190,27 +199,11 @@ export function ApprovalDetail({
             .filter(Boolean)
             .join(' ') || null
         }
-        extraActions={isQuote ? <AskCustomer approvalId={detail.approval.id} size="lg" /> : null}
-        headerChips={
-          variant === 'mobile' && isQuote ? (
-            <>
-              {passed > 0 ? (
-                <Chip tone="ok" dot>
-                  {passed} checks passed
-                </Chip>
-              ) : null}
-              {best !== null ? (
-                <Chip tone="accent">Best {formatMoney(best, options[0]?.currency ?? 'AED')}</Chip>
-              ) : null}
-            </>
-          ) : null
-        }
+        extraActions={isQuote ? <AskCustomer approvalId={detail.approval.id} /> : null}
+        facts={isQuote ? <QuoteFields detail={detail} /> : null}
         main={
           isQuote ? (
-            <>
-              <QuoteFields detail={detail} />
-              <PriceBreakdown detail={detail} timeZone={tz} />
-            </>
+            <PriceBreakdown detail={detail} timeZone={tz} />
           ) : (
             <KindFacts detail={detail} timeZone={tz} />
           )
@@ -229,25 +222,15 @@ export function ApprovalDetail({
         mobileBefore={
           isQuote ? (
             <>
-              <QuoteFields detail={detail} />
-              <OriginalRequest detail={detail} timeZone={tz} />
-              <h2 className="m-h3" style={{ margin: '4px 0 0' }}>
-                Options
-              </h2>
-              <OptionCards
-                detail={detail}
-                usuallyPicks={usual === 'cheapest' ? 'cheapest' : usual === 'fastest' ? 'fastest' : null}
-              />
-              <CompactBreakdown detail={detail} timeZone={tz} />
-              <ChecksCard checks={checks} />
+              <QuoteFields detail={detail} compact />
+              <PriceBreakdown detail={detail} timeZone={tz} variant="mobile" />
             </>
           ) : (
-            <>
-              <KindFacts detail={detail} timeZone={tz} />
-              <ChecksCard checks={checks} />
-            </>
+            <KindFacts detail={detail} timeZone={tz} />
           )
         }
+        mobileChecks={<ChecksCard checks={checks} folded />}
+        mobileAfterDraft={isQuote ? <OriginalRequest detail={detail} timeZone={tz} variant="mobile" /> : null}
         mobileAfter={isQuote ? <CustomerCard detail={detail} /> : null}
         mobileExtraActions={
           isQuote ? <AskCustomer approvalId={detail.approval.id} label="Ask customer a question" /> : null

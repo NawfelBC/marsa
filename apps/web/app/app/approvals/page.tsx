@@ -1,5 +1,6 @@
 import { tenantsRepo } from '@marsa/db';
-import { EmptyState, MobileHello, PageHead } from '@marsa/ui/legacy';
+import { EmptyState } from '@marsa/ui';
+import { CircleCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AppScreen } from '../_shell/screen';
@@ -7,7 +8,7 @@ import { BulkChases } from './_components/bulk-chases';
 import { ApprovalDetail } from './_components/detail';
 import { DepartmentFilter, QueueItems, QueueList } from './_components/queue';
 import { ApprovalKeys } from './_components/workbench';
-import { headline, SUB } from './_lib/copy';
+import { SUB } from './_lib/copy';
 import { loadDetail, loadQueue, queueHref } from './_lib/load';
 
 export const metadata: Metadata = { title: 'Approvals' };
@@ -38,26 +39,33 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   return (
     <AppScreen
       active="approvals"
+      mainClassName="flush"
       desktop={
         <>
-          <PageHead
-            eyebrow="Approvals"
-            title={headline(queue.decidableCount)}
-            sub={SUB}
-            actions={<DepartmentFilter queue={queue} variant="desktop" />}
-          />
-          {bulk}
-          <div className="ap-split">
+          <header className="ap-page-head">
+            <div className="page-head-text" style={{ gap: 2 }}>
+              <h1 className="h1 sm">Approvals</h1>
+              <span className="meta">{SUB}</span>
+            </div>
+            <DepartmentFilter queue={queue} variant="desktop" />
+          </header>
+          <div className="aq-split">
             <QueueList queue={queue} selectedId={first?.id ?? null} />
-            {detail ? (
-              <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
-            ) : (
-              <div>
-                <EmptyState title="All clear">
-                  When the crew prepares something, it waits here for you.
+            <div className="ap-pane">
+              {bulk}
+              {detail ? (
+                <ApprovalDetail detail={detail} queue={queue} variant="desktop" />
+              ) : (
+                <EmptyState
+                  icon={<CircleCheck size={18} strokeWidth={1.8} aria-hidden />}
+                  tone="ok"
+                  title="All caught up"
+                >
+                  Nothing is waiting for your decision. New drafts appear here the moment the crew finishes
+                  them.
                 </EmptyState>
-              </div>
-            )}
+              )}
+            </div>
           </div>
           {detail ? (
             <ApprovalKeys
@@ -69,11 +77,15 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
       }
       mobile={{
         title: 'Approvals',
-        subtitle: `${queue.decidableCount} waiting`,
+        subtitle: queue.decidableCount > 0 ? `${queue.decidableCount} waiting` : undefined,
+        dense: true,
         body: (
           <>
-            <MobileHello title={headline(queue.decidableCount)} sub={SUB} />
+            <h1 className="sr-only">Approvals</h1>
             <DepartmentFilter queue={queue} variant="mobile" />
+            <p className="meta" style={{ margin: 0 }}>
+              {SUB}
+            </p>
             {bulk}
             <QueueItems queue={queue} />
           </>
