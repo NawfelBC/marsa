@@ -35,7 +35,7 @@ reviewer subagent on the diff, and a note here.
     Gotcha: running the web `typecheck` (it runs `next typegen`) while design:serve runs sends the dev
     server into a reload loop; use `npx tsc --noEmit -p apps/web/tsconfig.json` instead, or restart it.
   - Fixed on the way: `tenancy.int.test.ts` did not classify `platformSettingsRepo` (failing on main).
-- [ ] **R1 Shells (current).** Plan and state:
+- [x] **R1 Shells.**
   - [x] AppShell sidebar (company menu → settings/team/connections, bell link with unread dot, Search
     button + palette, one `nav "Main"` with Today / Work / Your crew groups, approvals count, active
     shipments, crew working, Settings, Help → WhatsApp support when set, account menu with profile and
@@ -46,7 +46,24 @@ reviewer subagent on the diff, and a note here.
     row says Operator), search field, tenant switcher, version, offline-demo flag, account menu, theme.
   - [x] CommandPalette: grouped records, recents, Go to with counts, Actions (New quote / New shipment with
     N‑Q / N‑S shortcuts), ↑/↓/↵/esc.
-  - [ ] Checks + reviewer.
+  - [x] Checks + reviewer. Reviewer findings fixed: palette opens only when its button is visible, recents
+    scoped per user and tenant (app links only), shortcut edge cases; theme copied at every sign-in (password,
+    demo link, Microsoft); focus ring on --accent-text (3:1 in light); fixed colours as tokens; counts read as
+    words; labelled sidebar landmark; skip link in the form layout; arrow keys on Light/Dark; e2e
+    `theme.spec.ts`. Also fixed: "End" of View as landed on /ops (B170, failing on main too).
+    Open: the Outlook panel runs in a third-party iframe, where a `SameSite=Lax` cookie is not stored, so
+    its theme switch cannot persist there (R4: decide SameSite=None; Secure for the add-in, or local state).
+- [x] **R2 Core components.** `packages/ui`: Button/IconButton/Kbd, StatusDot/Badge/CountBadge, Panel/Section/
+  PageHeader/Breadcrumbs/Divider, Stack/Cluster/Grid, ListRow/IconTile/Avatar, DataTable, FactsStrip/Fact,
+  KeyValue, ProgressSteps, Timeline, CheckList/CheckLine, Stat/Progress, Tabs (counts)/Segmented/Switch/
+  Select/Label/Input/InputWithSuffix/Textarea/SearchField/Checkbox/FileDrop, Dialog/PaletteDialog/Toast,
+  EmptyState/ErrorState/Notice/Skeleton/LoadingRows, Menu, shells, ThemeToggle; unit tests (`kit.test.tsx`,
+  98 ui tests). `/dev/kit` rebuilt from Foundations (colour cards read live tokens). `docs/08-design-system.md`
+  rewritten. Last full run (after R1 fixes): 278 passed, 7 failed (kit spec ahead of its page, skip link at
+  360 px) → fixed and re-run green. Reviewer: pending.
+- [ ] **R3 Daily work (current).** Home → Approvals (+detail) → Shipments → Shipment detail (+activity,
+  documents) → Document check; desktop and phone; each compared with design:shots.
+
 
 ## Current state
 
