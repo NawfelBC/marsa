@@ -80,7 +80,25 @@ reviewer subagent on the diff, and a note here.
     Changed: the price shows one option at a time (recommended first) with an option switch; the phone's
     checks and draft fold into rows (editing opens the draft). Dot colour: accent when it waits for you.
     Removed from Home rows: the inline Approve (QuickApprove stays on the shipment page for now).
-  - [ ] Shipments — next.
+  - [x] Shipments (`/app/shipments`): Shipments 2.3%, PhoneShipments 5.8% (data rows; the design's frame
+    shrinks its 56 px phone header, we keep 56). View tabs need `listRows` `week` filter (added, with an
+    integration test that the lists match the counts); Delivered = the existing stage filter. Omitted:
+    the "Handled by" filter (no backend filter). Dropped per design: the KPI cards' sea/air/road split and
+    missing/mismatch split (tab counts say it once); the phone's "needs attention first" mode (chips now).
+  - [x] Shipment detail (`/[ref]`, `/activity`, `/documents/[id]`): ShipmentDetail 3.4%, PhoneShipmentDetail
+    5.8% + extra sections. Next-step panel from the drafted chase; missing documents first. Omitted: the
+    "All emails" link (no per-shipment email list) and inline mono IDs in email subjects (plain text data).
+    "More actions" holds "All activity and notes" (the only extra action).
+  - [x] Document check (`/app/checks/[id]`): DocumentCheck 2.1–2.4%, PhoneDocumentCheck 4%. The header
+    carries the decision; phone folds matches and sources. "Show N more matching fields" stays a line of
+    text (nothing to expand: the fields are listed).
+  - [ ] R3 checks + reviewer.
+
+Working notes (redesign):
+- After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build
+  rewrites `next-env.d.ts` and the dev server reload-loops; e2e resets the DB, so use `--seed`.
+- Server pages cannot pass render props to client components (the `Menu` trigger): wrap such menus in a
+  small `'use client'` component (see `shipments/[ref]/more-menu.tsx`).
 
 
 ### Needs Nawfel (redesign)
