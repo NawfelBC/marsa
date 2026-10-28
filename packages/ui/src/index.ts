@@ -1,5 +1,6 @@
 export * from './button';
 export * from './cx';
+export * from './dialog';
 export * from './menu';
 export * from './mobile';
 export * from './shell';
