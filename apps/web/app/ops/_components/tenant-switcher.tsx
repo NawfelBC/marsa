@@ -1,6 +1,5 @@
 'use client';
 
-import { Button, Select } from '@marsa/ui/legacy';
 import { useRef } from 'react';
 
 // "All tenants" or one: submits as soon as the operator picks, and works without JavaScript through the
@@ -16,23 +15,27 @@ export function TenantSwitcher({
 }) {
   const form = useRef<HTMLFormElement>(null);
   return (
-    <form ref={form} action={action} className="m-cluster" style={{ gap: 6 }}>
-      <label className="m-sr" htmlFor="ops-tenant">
+    <form ref={form} action={action} className="side-select">
+      <label className="sr-only" htmlFor="ops-tenant">
         Tenant
       </label>
-      <Select
+      <select
         id="ops-tenant"
         name="tenantId"
-        className="m-select--chip"
         defaultValue={value ?? ''}
         onChange={() => form.current?.requestSubmit()}
-        placeholder="All tenants"
-        options={tenants.map((t) => ({ value: t.id, label: t.name }))}
-      />
+      >
+        <option value="">All tenants</option>
+        {tenants.map((t) => (
+          <option key={t.id} value={t.id}>
+            {t.name}
+          </option>
+        ))}
+      </select>
       <noscript>
-        <Button type="submit" variant="ghost">
+        <button type="submit" className="btn btn-ghost btn-sm">
           Apply
-        </Button>
+        </button>
       </noscript>
     </form>
   );
