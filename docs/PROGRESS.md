@@ -60,10 +60,27 @@ reviewer subagent on the diff, and a note here.
   EmptyState/ErrorState/Notice/Skeleton/LoadingRows, Menu, shells, ThemeToggle; unit tests (`kit.test.tsx`,
   98 ui tests). `/dev/kit` rebuilt from Foundations (colour cards read live tokens). `docs/08-design-system.md`
   rewritten. Last full run (after R1 fixes): 278 passed, 7 failed (kit spec ahead of its page, skip link at
-  360 px) → fixed and re-run green. Reviewer: pending.
+  360 px) → fixed and re-run green. Reviewer findings fixed (stretched-link rows, FileDrop focus, Section
+  ids, step/timeline states in words, dialog drag-close, DataTable rowHref/footer/density/muted/width, Tabs
+  size, Stat delta tone, badge sizes, FilterButton/FilterMenu/FilterChips, MobileList/MobileListItem/Cell,
+  phone field sizes, shadow tokens). Not done (low): toasts as one persistent live region; menus closing on
+  focus-out; plain `<a>` navigation (full page loads, as before).
 - [ ] **R3 Daily work (current).** Home → Approvals (+detail) → Shipments → Shipment detail (+activity,
   documents) → Document check; desktop and phone; each compared with design:shots.
+  - [x] Home (`/app`): Main 1.5% / PhoneHome 0.9% differing pixels. Remaining: data (company name, row
+    texts), the shipments table's column widths (data), lucide icons vs the design's hand-drawn ones (invoice
+    receipt edge), no bell dot (the seed has no notifications for Faisal: Needs Nawfel). Kept beyond the
+    design: "≈ N staff hours saved" in the Today meta line (02 §2.12); crew problems and unsure emails as
+    notices. Dropped per design: inline "Approve & send" on Home rows (one action per row; the decision page
+    has it) and the phone's shipments-to-watch and activity lists (Shipments and Crew tabs have them).
+  - [ ] Approvals (+ detail) — next.
 
+
+### Needs Nawfel (redesign)
+
+- The demo seed has no notifications for Faisal, so the bell's unread dot and the Notifications screen are
+  empty where the design shows "3 unread" (`design/screens/Notifications` is illustrative). Seeding a few
+  would need new canonical values in `docs/09-demo.md` and `seed:verify`.
 
 ## Current state
 
