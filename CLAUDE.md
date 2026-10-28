@@ -9,7 +9,7 @@ You are building **Marsa**, an AI operations platform for Gulf freight forwarder
 3. `docs/03-freight-domain.md` — freight concepts. You must understand these to build correct logic.
 4. `docs/04-architecture.md` and `docs/05-data-model.md` — binding technical decisions.
 5. `docs/11-milestones.md` — the build order and gates.
-6. Then, per milestone, the relevant sections of `docs/02-features.md`, `docs/06-ai-layer.md`, `docs/07-observability.md`, `docs/08-design-system.md`, `docs/09-demo.md`, `docs/10-testing.md`, and the mockups in `design/` (open the PNGs and HTML; `design/README.md` maps every screen to a route).
+6. Then, per milestone, the relevant sections of `docs/02-features.md`, `docs/06-ai-layer.md`, `docs/07-observability.md`, `docs/08-design-system.md`, `docs/09-demo.md`, `docs/10-testing.md`, and the designs in `design/` (`design/IMPLEMENTATION.md` is the contract and maps every screen to a route; reference PNGs in `design/reference/`).
 
 If two documents disagree, the priority is: `docs/DECISIONS.md` > `01-product.md` principles > `04-architecture.md` / `05-data-model.md` > `02-features.md` > other docs > mockups for behaviour (mockups win for visual design). Record how you resolved it in `docs/DECISIONS.md`.
 
@@ -50,7 +50,7 @@ Nawfel runs this build unattended (often overnight) and is not there to answer. 
 6. **No hard-coded demo data in UI code.** The mockups' numbers come from the seed.
 7. **Secrets never in code or logs.** Use env + encrypted `connections.credentials_encrypted`; pino redaction on.
 8. **Do not build** an HS-code classifier, customs filing, e-invoice transmission, or a TMS replacement.
-9. **Design fidelity.** Use the Marsa CSS kit through `packages/ui` components. Do not introduce another UI library or Tailwind. No emoji, no decorative gradients beyond those in the kit, no gimmicks.
+9. **Design fidelity.** Build every screen from `design/screens` (contract: `design/IMPLEMENTATION.md`) with the kit in `packages/ui` (`styles/marsa.css` + its components). Plain CSS only: no Tailwind, no other UI library. Every colour from a token, in both light and dark. No emoji, no gimmicks; decorative gradients only on the landing page where its design uses them (hero, waves, call to action), never in the app.
 
 ## Conventions
 
@@ -76,7 +76,10 @@ pnpm fixtures:record     # record live AI responses for offline demo mode (AI_FA
 pnpm seed:verify         # assert the seeded demo matches every canonical value in docs/09-demo.md
 pnpm demo:reset          # reset the demo tenant (same as the /ops/demo button)
 pnpm demo:check          # demo readiness checks (offline replay of every scenario, key screens render)
-pnpm demo:screenshots    # Playwright screenshots of key screens at 1440 and 390 for comparison with design/png
+pnpm demo:screenshots    # Playwright screenshots of key screens at 1440 and 390 for comparison with design/reference
+pnpm design:render       # render design/screens into design/reference (both themes)
+pnpm design:serve        # the app on the seeded E2E database at the canonical clock, for design comparison (port 3200)
+pnpm design:shots        # screenshot a route at 1440/390 in both themes and pixelmatch it against design/reference
 ```
 
 ## Environment notes
@@ -86,4 +89,4 @@ pnpm demo:screenshots    # Playwright screenshots of key screens at 1440 and 390
 
 ## Definition of done (whole project)
 
-All milestones' gates pass; every screen in `design/README.md` is implemented at desktop and mobile widths; all 13 crew members work end to end on the demo tenant in live and offline modes; the 20-minute demo in `09-demo.md` runs without touching a terminal; the operator console gives full visibility; tests, evals and docs are complete; `docs/PROGRESS.md` ends with an honest final verification report.
+All milestones' gates pass; every screen in `design/IMPLEMENTATION.md` §3 is implemented at desktop and mobile widths; all 13 crew members work end to end on the demo tenant in live and offline modes; the 20-minute demo in `09-demo.md` runs without touching a terminal; the operator console gives full visibility; tests, evals and docs are complete; `docs/PROGRESS.md` ends with an honest final verification report.
