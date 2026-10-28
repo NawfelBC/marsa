@@ -27,7 +27,7 @@ describe('clock', () => {
 describe('copy', () => {
   it('keeps the data location statement exactly as decided (D29)', () => {
     expect(DATA_LOCATION_STATEMENT).toBe(
-      "Your data is stored in the UAE. The AI providers we use don't keep it for training.",
+      "Your data is stored in the UAE. We use paid AI services that don't train on your data.",
     );
   });
 });

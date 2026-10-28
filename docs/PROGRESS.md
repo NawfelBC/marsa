@@ -132,7 +132,7 @@ A pilot client's staff forward emails to their alias (`khaleej@usemarsa.com`) on
 
 ### Claims to verify
 
-These claims on the landing page are flagged, not changed:
+Resolved on 2026-10-28 (B166): the integration row, the system FAQ, the training sentence and the Arabic answer were rewritten to match the product, and "leaves with you" is backed by Export all data. The notes below are the original audit:
 
 - **"Data stored in the UAE" (hero, Open Graph text, Trust card, `DATA_LOCATION_STATEMENT`).** True for what Marsa stores: Terraform `location = uaenorth` holds the database, files and logs. But the page does not say that AI processing goes to Google's Gemini API, whose servers may be outside the UAE. The privacy page says so. Consider adding that to the Trust card.
 - **"The AI providers we use don't keep it for training" / "Never used for training".**
