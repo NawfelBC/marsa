@@ -50,8 +50,8 @@ export default defineConfig({
         DEMO_PASSWORD: E2E_PASSWORD,
         DEMO_LOGIN_KEY: E2E_DEMO_LOGIN_KEY,
         APP_NOW: E2E_NOW,
-        // A fictional number for the landing page's WhatsApp button (never a real person).
-        SITE_WHATSAPP_NUMBER: '+971500000000',
+        // The landing page's WhatsApp button number (same as the demo seed's support number).
+        SITE_WHATSAPP_NUMBER: '+971558077451',
         MAILER_DRIVER: 'smtp',
         SMTP_HOST: process.env.SMTP_HOST ?? 'localhost',
         SMTP_PORT: process.env.SMTP_PORT ?? '1025',

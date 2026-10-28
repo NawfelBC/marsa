@@ -148,7 +148,7 @@ export async function seedDemo(db: Database, options: SeedOptions): Promise<Seed
           concierge: { handoverUserIds: [users.faisal], faq: DEMO_FAQ },
           operator: {
             qualityReviewDay: 'thu',
-            whatsappSupportNumber: '+971500000000',
+            whatsappSupportNumber: '+971558077451',
             name: DEMO_OPERATOR.name,
           },
           timeSaved: { minutesPerTask: DEMO_TIME_SAVED },

@@ -642,7 +642,7 @@ test.describe('Landing page (M12)', () => {
     await expect(page.getByText('Hosted in the UAE')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Book a visit on WhatsApp' })).toHaveAttribute(
       'href',
-      /^https:\/\/wa\.me\/971500000000\?text=/,
+      /^https:\/\/wa\.me\/971558077451\?text=/,
     );
     await expect(page.getByRole('link', { name: /^contact@/ })).toHaveAttribute('href', /^mailto:contact@/);
     if (info.project.name === 'mobile') {
