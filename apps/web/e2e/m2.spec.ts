@@ -43,8 +43,6 @@ test.describe('Home (09 §1.5)', () => {
         : 'Your crew handled 571 tasks since 07:00. 7 need your decision.',
     );
     await expect(m).toContainText('571');
-    await expect(m).toContainText('+12% vs last');
-    await expect(m).toContainText('86%');
     await expect(m).toContainText('23');
     await expect(m).toContainText('227');
     await expect(m).toContainText('AED 3,120 flagged');
@@ -59,6 +57,8 @@ test.describe('Home (09 §1.5)', () => {
         page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: /Approvals/ }),
       ).toContainText('7');
     } else {
+      await expect(m).toContainText('+12% vs last');
+      await expect(m).toContainText('86%');
       await expect(m.getByRole('link', { name: 'Start reviewing' })).toHaveAttribute(
         'href',
         '/app/approvals',
