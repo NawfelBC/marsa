@@ -48,7 +48,8 @@ const RULES: Array<[RegExp, RateField]> = [
   [/^(min|minimum|m|min charge|minimum charge)$/, 'min'],
   [/^(valid from|from date|effective|effective from)$/, 'validFrom'],
   [/^(valid to|valid until|validity|expiry|until)$/, 'validTo'],
-  [/^(fsc|fuel|fuel surcharge|myc)$/, 'fsc'],
+  // BAF/bunker is sea freight's fuel surcharge, charged per container on FCL sheets.
+  [/^(fsc|fuel|fuel surcharge|myc|baf|bunker|bunker surcharge|bunker adjustment factor)$/, 'fsc'],
   [/^(ssc|security|security surcharge|xray)$/, 'ssc'],
   [/^(20|20gp|20ft|20 dv|20dv)$/, 'per_20'],
   [/^(40|40gp|40ft|40 dv|40dv)$/, 'per_40'],

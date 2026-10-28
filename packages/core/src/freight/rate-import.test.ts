@@ -318,3 +318,15 @@ describe('proposeMapping with unit notes in headers', () => {
     ).toEqual({ 0: 'origin', 1: 'destination', 2: 'per_wm', 3: 'min', 4: 'fsc', 5: 'ssc', 6: null });
   });
 });
+
+describe('proposeMapping for sea fuel surcharges', () => {
+  it('reads BAF and bunker columns as the fuel surcharge', () => {
+    expect(proposeMapping(['POL', 'POD', '40HC', 'BAF (per box)'])).toEqual({
+      0: 'origin',
+      1: 'destination',
+      2: 'per_40hc',
+      3: 'fsc',
+    });
+    expect(proposeMapping(['Bunker surcharge'])).toEqual({ 0: 'fsc' });
+  });
+});
