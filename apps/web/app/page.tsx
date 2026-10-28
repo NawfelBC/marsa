@@ -3,6 +3,7 @@ import { LogoMark } from '@marsa/ui';
 import { ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
+import { SiteClip } from './_components/site-clip';
 import { SiteFooter } from './_components/site-footer';
 
 // The landing page (02 §2.18, design/screens/site): static and server-rendered. Copy follows the mockup
@@ -38,24 +39,28 @@ const LINKS: Array<[string, string]> = [
   ['#trust', 'Security'],
 ];
 
-const SHOTS = [
+const CLIPS = [
   {
-    name: 'mission-control',
-    alt: 'Mission Control: tasks handled today, quote requests, documents checked, and the decisions waiting for the team.',
-    title: 'Mission Control.',
-    caption: 'The day at a glance, and the few decisions that need a person.',
-  },
-  {
-    name: 'approval',
-    alt: 'A quote waiting for approval: the customer email with its details highlighted, the price breakdown from the rate sheet, and the checks that passed.',
+    name: 'clip-quote',
+    label:
+      'From Mission Control to a sent quote: the team opens the quote the Pricing Officer drafted, checks the highlighted email and the price breakdown, and approves it.',
     title: 'Quotes.',
-    caption: 'Priced from your rate sheet, with the email it came from beside it.',
+    caption:
+      'Drafted from the customer’s email and your rate sheet. A person checks it and approves it in one click.',
   },
   {
-    name: 'document-check',
-    alt: 'A document cross-check: the draft bill of lading, packing list and commercial invoice compared field by field, with one weight mismatch flagged.',
+    name: 'clip-check',
+    label:
+      'A document check: the draft bill of lading shows 18,400 kg against 18,040 kg on the packing list and invoice, and the team sends the drafted correction request to the carrier.',
     title: 'Document checks.',
-    caption: 'Mismatches caught before the bill of lading is final.',
+    caption: 'A typo on the B/L caught before sailing, with the correction email already written.',
+  },
+  {
+    name: 'clip-invoice',
+    label:
+      'A supplier invoice whose total is AED 2,150 more than its lines: the team asks the supplier to correct it instead of paying.',
+    title: 'Supplier invoices.',
+    caption: 'An overcharge flagged before payment, and the supplier asked to fix it.',
   },
 ];
 
@@ -1051,29 +1056,19 @@ export default function HomePage() {
             </span>
             <h2 className="l-h2">What your team sees every day.</h2>
             <p className="l-lead">
-              Screens from our demo company. Every draft waits for a person, and every number shows where it
-              came from.
+              Real flows from our demo company. Every draft waits for a person, and every number shows where
+              it came from.
             </p>
           </div>
-          {/* Taken from the seeded demo by e2e/site-shots.spec.ts, so they match the product. */}
+          {/* Recorded on the seeded demo by e2e/site-clips.spec.ts, so they match the product. */}
           <div className="l-shots">
-            {SHOTS.map((shot, i) => (
-              <figure key={shot.name} className="l-shot">
+            {CLIPS.map((clip) => (
+              <figure key={clip.name} className="l-shot">
                 <div className="l-shot-frame">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP with srcset; the image optimizer isn't in the container */}
-                  <img
-                    src={`/site/${shot.name}.webp`}
-                    srcSet={`/site/${shot.name}-1200.webp 1200w, /site/${shot.name}.webp 2400w`}
-                    sizes={i === 0 ? '(max-width: 767px) 100vw, 1144px' : '(max-width: 767px) 100vw, 562px'}
-                    alt={shot.alt}
-                    width={2400}
-                    height={1500}
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <SiteClip name={clip.name} label={clip.label} />
                 </div>
                 <figcaption>
-                  <strong>{shot.title}</strong> {shot.caption}
+                  <strong>{clip.title}</strong> {clip.caption}
                 </figcaption>
               </figure>
             ))}
