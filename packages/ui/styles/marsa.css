@@ -1615,30 +1615,6 @@ button.side-user-row:hover {
   background: var(--surface);
   border-top: 1px solid var(--line);
 }
-.mob .meta {
-  font-size: 13px;
-}
-.mob .ico {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-}
-.mob .btn {
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 10px;
-  font-size: 15px;
-}
-.mob .btn-primary {
-  font-weight: 550;
-}
-.mob .btn-sm {
-  height: 36px;
-  padding: 0 12px;
-  border-radius: 8px;
-  font-size: 14px;
-}
-.mob .panel,
 .group {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1666,29 +1642,79 @@ button.side-user-row:hover {
 .cell:last-child {
   border-bottom: 0;
 }
-.mob .seg {
-  display: flex;
-  border-radius: 8px;
-}
-.mob .seg a,
-.mob .seg button {
-  flex: 1;
-  height: 32px;
-  border-radius: 6px;
-  justify-content: center;
-  font-size: 13px;
-}
-.mob .seg .on {
-  font-weight: 550;
-}
-.mob .theme-seg button {
-  height: 40px;
-  border-radius: 8px;
-  font-size: 14px;
-  gap: 8px;
-}
-.mob .theme-seg .on {
-  font-weight: 600;
+/* Phone scale: below 768 px only the phone layout is visible, so these apply to the whole page. */
+@media (max-width: 767px) {
+  .app {
+    font-size: 15px;
+  }
+  .app .meta {
+    font-size: 13px;
+  }
+  .app .ico {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+  .app .btn {
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 15px;
+  }
+  .app .btn-primary {
+    font-weight: 550;
+  }
+  .app .btn-sm {
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .app .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .app .seg {
+    display: flex;
+    border-radius: 8px;
+  }
+  .app .seg a,
+  .app .seg button {
+    flex: 1;
+    height: 32px;
+    border-radius: 6px;
+    justify-content: center;
+    font-size: 13px;
+  }
+  .app .seg .on {
+    font-weight: 550;
+  }
+  .app .theme-seg button {
+    height: 40px;
+    border-radius: 8px;
+    font-size: 14px;
+    gap: 8px;
+  }
+  .app .theme-seg .on {
+    font-weight: 600;
+  }
+  /* A form screen rendered once for both widths: no sidebar, no panel frame. */
+  .shell.shared {
+    display: block;
+  }
+  .shell .side {
+    display: none;
+  }
+  .shell.shared .main-panel {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    min-height: 0;
+    background: transparent;
+    padding: 20px 16px 100px;
+    gap: 22px;
+  }
 }
 
 /* ---------- dialogs and the command palette (design/screens/SearchPalette) ---------- */
@@ -1857,4 +1883,12 @@ button.side-user-row:hover {
   .pal-foot .pal-keys {
     display: none;
   }
+}
+.offline-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+  margin-right: 6px;
 }

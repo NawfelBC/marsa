@@ -33,6 +33,7 @@ async function main(): Promise<void> {
       SMTP_HOST: 'localhost',
       SMTP_PORT: '1025',
       LOG_LEVEL: 'warn',
+      NEXT_DEV_INDICATORS: 'off',
     },
   });
   child.on('exit', (code) => process.exit(code ?? 0));

@@ -583,6 +583,13 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(ofB.documentsCompletePercent).toBeNull();
       expect(ofA.documentsCompletePercent).toBe(100);
     },
+    activeCount: async () => {
+      const ofB = await repos.shipmentViewsRepo.activeCount(b.scope);
+      const ofA = await repos.shipmentViewsRepo.activeCount(a.scope);
+      const kpisOfA = await repos.shipmentViewsRepo.kpis(a.scope, { now: new Date(), timeZone: TZ });
+      expect(ofA).toBe(kpisOfA.active);
+      expect(ofA - ofB).not.toBe(0);
+    },
     customerOptions: async () =>
       expect((await repos.shipmentViewsRepo.customerOptions(b.scope)).map((o) => o.id)).not.toContain(aOrgId),
     detail: async () => {

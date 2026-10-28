@@ -356,6 +356,15 @@ export interface ShipmentKpis {
   needAttention: { total: number; missingDocuments: number; mismatches: number };
 }
 
+/** Shipments still moving: the count beside Shipments in the app's sidebar. */
+export async function activeCount(scope: TenantDb): Promise<number> {
+  const [row] = await unwrap(scope)
+    .select({ n: count() })
+    .from(shipments)
+    .where(tenantWhere(scope, shipments.tenantId, inArray(shipments.stage, ACTIVE_STAGES)));
+  return row?.n ?? 0;
+}
+
 /** The four stat cards of the Shipments page (02 §2.6). */
 export async function kpis(scope: TenantDb, options: { now: Date; timeZone: string }): Promise<ShipmentKpis> {
   const database = unwrap(scope);
