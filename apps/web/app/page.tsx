@@ -1,6 +1,6 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { LogoMark } from '@marsa/ui';
-import { ChevronDown, Menu } from 'lucide-react';
+import { ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
 import { SiteFooter } from './_components/site-footer';
@@ -38,6 +38,27 @@ const LINKS: Array<[string, string]> = [
   ['#trust', 'Security'],
 ];
 
+const SHOTS = [
+  {
+    name: 'mission-control',
+    alt: 'Mission Control: tasks handled today, quote requests, documents checked, and the decisions waiting for the team.',
+    title: 'Mission Control.',
+    caption: 'The day at a glance, and the few decisions that need a person.',
+  },
+  {
+    name: 'approval',
+    alt: 'A quote waiting for approval: the customer email with its details highlighted, the price breakdown from the rate sheet, and the checks that passed.',
+    title: 'Quotes.',
+    caption: 'Priced from your rate sheet, with the email it came from beside it.',
+  },
+  {
+    name: 'document-check',
+    alt: 'A document cross-check: the draft bill of lading, packing list and commercial invoice compared field by field, with one weight mismatch flagged.',
+    title: 'Document checks.',
+    caption: 'Mismatches caught before the bill of lading is final.',
+  },
+];
+
 export default function HomePage() {
   const e = env();
   const whatsappHref = e.SITE_WHATSAPP_NUMBER
@@ -62,8 +83,9 @@ export default function HomePage() {
         </nav>
         {/* Not in the mockup: the way in for client teams and operators (on the phone it sits in the menu). */}
         <div className="l-header-actions">
-          <a className="m-btn m-btn--ghost l-d" href="/login">
+          <a className="m-btn l-signin l-d" href="/login">
             Sign in
+            <ArrowRight size={15} strokeWidth={2.25} aria-hidden="true" />
           </a>
           <a className="m-btn m-btn--primary l-header-cta" href="#visit">
             <span className="l-d">Book a 20-minute visit</span>
@@ -1014,6 +1036,47 @@ export default function HomePage() {
                 quarter.
               </p>
             </div>
+          </div>
+        </section>
+
+        <section
+          id="inside"
+          className="l-sec"
+          aria-label="Inside Marsa"
+          style={{ display: 'flex', flexDirection: 'column', gap: '36px' }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', maxWidth: '760px' }}>
+            <span className="l-eyebrow" style={{ alignSelf: 'flex-start' }}>
+              Inside Marsa
+            </span>
+            <h2 className="l-h2">What your team sees every day.</h2>
+            <p className="l-lead">
+              Screens from our demo company. Every draft waits for a person, and every number shows where it
+              came from.
+            </p>
+          </div>
+          {/* Taken from the seeded demo by e2e/site-shots.spec.ts, so they match the product. */}
+          <div className="l-shots">
+            {SHOTS.map((shot, i) => (
+              <figure key={shot.name} className="l-shot">
+                <div className="l-shot-frame">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- pre-sized WebP with srcset; the image optimizer isn't in the container */}
+                  <img
+                    src={`/site/${shot.name}.webp`}
+                    srcSet={`/site/${shot.name}-1200.webp 1200w, /site/${shot.name}.webp 2400w`}
+                    sizes={i === 0 ? '(max-width: 767px) 100vw, 1144px' : '(max-width: 767px) 100vw, 562px'}
+                    alt={shot.alt}
+                    width={2400}
+                    height={1500}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <figcaption>
+                  <strong>{shot.title}</strong> {shot.caption}
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </section>
 
