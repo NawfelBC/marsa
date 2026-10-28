@@ -130,6 +130,7 @@ export const ACTIONS: Record<string, Guard> = {
   'app/ops/actions.ts#stopImpersonationAction': operator,
   'app/ops/actions.ts#setOpsTenantAction': operator,
   'app/ops/actions.ts#checkForwardingAction': operator,
+  'app/ops/actions.ts#setGeminiPaidTierAction': operator,
   'app/ops/ai-calls/[id]/actions.ts#replayAction': operator,
   'app/ops/ai-calls/[id]/actions.ts#addToGoldenSetAction': operator,
   'app/ops/demo/actions.ts#showFullPackageAction': operator,

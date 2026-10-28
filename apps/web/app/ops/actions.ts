@@ -1,7 +1,8 @@
 'use server';
 
-import { asOperator, asSystem, authRepo, opsRepo } from '@marsa/db';
+import { asOperator, asSystem, authRepo, opsRepo, platformSettingsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
+import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
@@ -76,5 +77,31 @@ export const checkForwardingAction = tracedAction(
     // No singleton key, like the cron's: the stately queue then never runs two readers at once.
     await queue().send('forwarding.sync', {});
     return { error: null, done: 'Checking now. New emails appear within a minute.' };
+  },
+);
+
+/** 06 §3: the operator confirms (or withdraws) the Gemini paid tier; overrides GEMINI_PAID_TIER_CONFIRMED. */
+export const setGeminiPaidTierAction = tracedAction(
+  async (_prev: { error: string | null; done?: string }, formData: FormData) => {
+    const operator = await requireOperator();
+    const parsed = z.enum(['on', 'off']).safeParse(formData.get('confirmed'));
+    if (!parsed.success) return { error: 'Choose on or off.' };
+    const confirmed = parsed.data === 'on';
+    const op = asOperator(db(), { userId: operator.id, role: operator.role }, currentTraceId());
+    await platformSettingsRepo.setSetting(op, 'gemini_paid_tier_confirmed', confirmed, clock.now());
+    await opsRepo.writeOperatorAudit(op, {
+      tenantId: null,
+      action: 'operator.gemini_paid_tier_set',
+      summary: `${operator.name} turned the Gemini paid tier confirmation ${parsed.data}`,
+      details: { confirmed },
+      ip: await requestIp(),
+    });
+    revalidatePath('/ops');
+    return {
+      error: null,
+      done: confirmed
+        ? 'Confirmed. Client tenants can use Gemini within 30 seconds.'
+        : 'Withdrawn. Client tenants are refused Gemini within 30 seconds.',
+    };
   },
 );

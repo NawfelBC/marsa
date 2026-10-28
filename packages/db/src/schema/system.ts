@@ -1,4 +1,14 @@
-import { bigint, index, integer, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
+import {
+  bigint,
+  boolean,
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
 
 // Not tenant-owned: one row per running worker process (07-observability §6).
 export const workerHeartbeats = pgTable('worker_heartbeats', {
@@ -44,3 +54,11 @@ export const forwardingRejections = pgTable(
     index('forwarding_rejections_created_idx').on(t.createdAt),
   ],
 );
+
+// Not tenant-owned: platform switches the operator flips in /ops. A missing row means "use the env default".
+export const platformSettings = pgTable('platform_settings', {
+  key: text('key').primaryKey(),
+  enabled: boolean('enabled').notNull(),
+  updatedBy: uuid('updated_by'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});

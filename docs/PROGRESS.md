@@ -488,7 +488,7 @@ Nawfel chose to decide the pilot environment later. When deciding:
 - [ ] **Upgrade the Azure Free Trial to pay-as-you-go before about 2026-11-20.** Azure disables everything when the trial ends, the marketing site included.
 - [ ] **Postgres:** turn storage auto-grow on (a full disk makes the server read-only), set a maintenance window outside Gulf hours, add a `CanNotDelete` lock, and do one test restore. The 14-day point-in-time restore is already on.
 - [ ] **Monitoring:** an availability test on `/api/health/ready`, plus alerts on restarts, failed image pulls and Postgres storage, CPU and connections, sent to email or SMS. Set `OPERATOR_ALERT_EMAIL`.
-- [ ] **Gemini:** confirm billing on the AI Studio project, then set `GEMINI_PAID_TIER_CONFIRMED=true`. Since B130 a pilot's AI calls are refused on `demo` too until then.
+- [ ] **Gemini:** confirm billing on the AI Studio project, then turn on "Gemini paid tier" on `/ops` (or set `GEMINI_PAID_TIER_CONFIRMED=true`). Since B130 a pilot's AI calls are refused on `demo` too until then.
 - [ ] **Deploy script:** add a pre-flight check to `infra/scripts/deploy-local.sh`: a clean tree, on `main`, pushed, and `pnpm lint typecheck test` passing. Sync `TF_VARS` from `demo.tfvars` before Actions comes back.
 - [ ] **The client's email domain** must have DKIM or SPF set up for forwarding to work (B120). Check it with them before the first day.
 - [ ] **On `/ops` › the tenant:** create it, send the owner the invite link, add the forwarding alias and senders, add their customers and rate sheets, then press "Run the golden test (live)". Only raise crew modes after it passes.

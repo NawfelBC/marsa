@@ -26,3 +26,15 @@ describe('paidTierRequired', () => {
     expect(paidTierRequired({ APP_ENV, GEMINI_PAID_TIER_CONFIRMED })).toBe(expected),
   );
 });
+
+describe('paidTierRequired with the /ops switch', () => {
+  it.each([
+    ['production', false, true, false],
+    ['production', true, false, true],
+    ['demo', false, null, true],
+    ['demo', true, null, false],
+    ['development', false, false, false],
+  ] as const)('APP_ENV=%s, env=%s, ops=%s → %s', (APP_ENV, GEMINI_PAID_TIER_CONFIRMED, ops, expected) =>
+    expect(paidTierRequired({ APP_ENV, GEMINI_PAID_TIER_CONFIRMED }, ops)).toBe(expected),
+  );
+});
