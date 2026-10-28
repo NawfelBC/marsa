@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Empty, loading and error states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.light{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--mark:#FCE1D2;--shadow:0 1px 2px rgba(16,17,19,.05)}
+.dark{--bg:#0F1012;--surface:#16171A;--subtle:#1A1B1E;--hover:#232428;--line:#25262B;--line-2:#323339;--text:#EDEDEB;--text-2:#C9CACE;--muted:#8F929A;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--crit:#F98A80;--crit-tint:#2B1716;--warn:#FF9C5B;--warn-tint:#2B1A10;--ok:#5FD39A;--ok-tint:#13251C;--info:#8FB4FF;--info-tint:#152034;--mark:#4A2A1A;--shadow:none}
+.app{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.app *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.mono{font-family:'Geist Mono',ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:-.01em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.btn-sm{height:28px;padding:0 10px;font-size:12.5px}
+.icon-btn{width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:6px;color:var(--text-2);cursor:pointer;flex:none}
+.icon-btn:hover{background:var(--hover);color:var(--text)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.h2{margin:0;font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+.lbl{font-size:12px;font-weight:500;color:var(--muted)}
+.meta{font-size:12.5px;color:var(--muted)}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 12px;height:34px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:0 12px;height:44px;border-bottom:1px solid var(--line)}
+.tbl tr:last-child td{border-bottom:0}
+.sk{display:block;height:10px;border-radius:3px;background:var(--hover)}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:40px 24px}
+.eico{width:40px;height:40px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;background:var(--hover);color:var(--text-2)}
+.eico.ok{background:var(--ok-tint);color:var(--ok)}
+.eico.crit{background:var(--crit-tint);color:var(--crit)}
+</style>
+</helmet>
+<div class="{{themeClass}}" style="width: 1240px; min-height: 1400px; padding: 40px; display: flex; flex-direction: column; gap: 28px">
+
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Empty, loading and error states</h1>
+      <p style="margin: 0; color: var(--text-2); max-width: 72ch">Every screen has the same three. Empty says what will appear and the one thing to do. Loading keeps the layout still with grey blocks. Errors say what failed in plain words, give a short trace code, and offer Retry.</p>
+    </div>
+    <button class="icon-btn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+  </header>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="h2">Table · Shipments</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Empty</span>
+        <div class="panel" style="min-height: 280px">
+          <div class="empty" style="min-height: 280px">
+            <span class="eico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"></path><path d="m3 8 9 5 9-5M12 13v8"></path></svg></span>
+            <strong style="font-size: 14px; font-weight: 600">No shipments yet</strong>
+            <span class="meta" style="max-width: 30ch">They appear here as soon as your inbox is connected and the first booking email arrives.</span>
+            <button class="btn btn-primary btn-sm" type="button" style="margin-top: 4px">Connect inbox</button>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Empty after filtering</span>
+        <div class="panel" style="min-height: 280px">
+          <div class="empty" style="min-height: 280px">
+            <span class="eico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+            <strong style="font-size: 14px; font-weight: 600">No shipment matches "KCS-99"</strong>
+            <span class="meta" style="max-width: 30ch">Search looks in shipment, B/L and container numbers and customer names.</span>
+            <button class="btn btn-secondary btn-sm" type="button" style="margin-top: 4px">Clear filters</button>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Loading</span>
+        <div class="panel" style="min-height: 280px; overflow: hidden" aria-busy="true" aria-label="Loading shipments">
+          <table class="tbl">
+            <thead><tr><th>Shipment</th><th>Route</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><span class="sk" style="width: 72px"></span></td><td><span class="sk" style="width: 120px"></span></td><td><span class="sk" style="width: 80px"></span></td></tr>
+              <tr><td><span class="sk" style="width: 64px"></span></td><td><span class="sk" style="width: 100px"></span></td><td><span class="sk" style="width: 60px"></span></td></tr>
+              <tr><td><span class="sk" style="width: 72px"></span></td><td><span class="sk" style="width: 132px"></span></td><td><span class="sk" style="width: 88px"></span></td></tr>
+              <tr><td><span class="sk" style="width: 68px"></span></td><td><span class="sk" style="width: 110px"></span></td><td><span class="sk" style="width: 70px"></span></td></tr>
+              <tr><td><span class="sk" style="width: 72px"></span></td><td><span class="sk" style="width: 96px"></span></td><td><span class="sk" style="width: 84px"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="h2">Approvals queue</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Empty · all caught up</span>
+        <div class="panel" style="min-height: 260px">
+          <div class="empty" style="min-height: 260px">
+            <span class="eico ok"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></span>
+            <strong style="font-size: 14px; font-weight: 600">All caught up</strong>
+            <span class="meta" style="max-width: 30ch">Nothing is waiting for your decision. New drafts appear here the moment the crew finishes them.</span>
+            <a href="Main.dc.html" class="btn btn-secondary btn-sm" style="margin-top: 4px">Back to Home</a>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Loading</span>
+        <div class="panel" style="min-height: 260px; overflow: hidden" aria-busy="true" aria-label="Loading approvals">
+          <div style="display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line)"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--hover); margin-top: 4px"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 70%"></span><span class="sk" style="width: 45%"></span></div></div>
+          <div style="display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line)"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--hover); margin-top: 4px"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 60%"></span><span class="sk" style="width: 50%"></span></div></div>
+          <div style="display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--line)"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--hover); margin-top: 4px"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 75%"></span><span class="sk" style="width: 40%"></span></div></div>
+          <div style="display: flex; gap: 12px; padding: 14px 16px"><span style="width: 7px; height: 7px; border-radius: 50%; background: var(--hover); margin-top: 4px"></span><div style="flex: 1; display: flex; flex-direction: column; gap: 8px"><span class="sk" style="width: 55%"></span><span class="sk" style="width: 35%"></span></div></div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Approval failed to send</span>
+        <div class="panel" style="min-height: 260px; padding: 18px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 550; color: var(--crit)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v4M12 16h.01"></path></svg>Not sent</div>
+          <strong style="font-size: 14px; font-weight: 600">Approved, but the email could not be sent</strong>
+          <span style="font-size: 13px; color: var(--text-2)">The mailbox refused the message. Nothing reached the customer. Your approval is kept, so Retry sends exactly the same draft.</span>
+          <span class="mono" style="color: var(--muted)">Trace 7F3A-21C9</span>
+          <div style="display: flex; gap: 8px; margin-top: auto"><button class="btn btn-primary btn-sm" type="button">Retry</button><button class="btn btn-ghost btn-sm" type="button">Copy trace</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 12px">
+    <h2 class="h2">Detail page and integrations</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Detail · loading</span>
+        <div class="panel" style="min-height: 300px; padding: 20px; display: flex; flex-direction: column; gap: 14px" aria-busy="true" aria-label="Loading shipment">
+          <span class="sk" style="width: 30%"></span>
+          <span class="sk" style="width: 60%; height: 18px"></span>
+          <span class="sk" style="width: 45%"></span>
+          <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 8px"><span class="sk" style="height: 3px"></span><span class="sk" style="height: 3px"></span><span class="sk" style="height: 3px"></span></div>
+          <span class="sk" style="width: 90%; margin-top: 10px"></span>
+          <span class="sk" style="width: 80%"></span>
+          <span class="sk" style="width: 85%"></span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Detail · error</span>
+        <div class="panel" style="min-height: 300px">
+          <div class="empty" style="min-height: 300px">
+            <span class="eico crit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><path d="M12 9v4M12 17h.01"></path></svg></span>
+            <strong style="font-size: 14px; font-weight: 600">This shipment didn't load</strong>
+            <span class="meta" style="max-width: 32ch">Something went wrong on our side. Your data is safe. Try again, or send the trace code to your Marsa operator.</span>
+            <span class="mono" style="color: var(--muted)">Trace 7F3A-21C9</span>
+            <div style="display: flex; gap: 8px; margin-top: 4px"><button class="btn btn-primary btn-sm" type="button">Retry</button><a href="Shipments.dc.html" class="btn btn-ghost btn-sm">Back to shipments</a></div>
+          </div>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span class="lbl">Integration error · inline</span>
+        <div style="display: flex; flex-direction: column; gap: 12px">
+          <div class="panel" style="padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px">
+            <span style="width: 28px; height: 28px; border-radius: 6px; background: var(--warn-tint); color: var(--warn); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m22 7-10 6L2 7"></path></svg></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <strong style="font-size: 13.5px; font-weight: 600">Outlook connection expired</strong>
+              <span style="font-size: 13px; color: var(--text-2)">New emails to ops@kanzaracargo.ae aren't being read since 06:40. Reconnect to catch up; nothing is lost.</span>
+              <div style="display: flex; gap: 8px; margin-top: 6px"><button class="btn btn-primary btn-sm" type="button">Reconnect</button><button class="btn btn-ghost btn-sm" type="button">Details</button></div>
+            </div>
+          </div>
+          <div class="panel" style="padding: 14px 16px; display: flex; align-items: flex-start; gap: 12px">
+            <span style="width: 28px; height: 28px; border-radius: 6px; background: var(--hover); color: var(--text-2); display: inline-flex; align-items: center; justify-content: center; flex: none"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg></span>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <strong style="font-size: 13.5px; font-weight: 600">The crew is slower than usual</strong>
+              <span style="font-size: 13px; color: var(--text-2)">The AI service is busy. Drafts keep coming, a few minutes later than normal.</span>
+              <span class="mono" style="color: var(--muted)">Trace 2B9D-04E1</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"dark","section":"Theme"},"$preview":{"width":1240,"height":1400}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { dark: null };
+  }
+  renderVals() {
+    const dark = this.state && this.state.dark !== null ? this.state.dark : this.props.theme !== 'light';
+    return {
+      themeClass: 'app ' + (dark ? 'dark' : 'light'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark })
+    };
+  }
+}
+</script>
+</body>
+</html>

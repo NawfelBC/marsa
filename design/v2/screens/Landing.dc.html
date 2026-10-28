@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · AI operations for Gulf freight forwarders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.site{font-family:'Geist',ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--text);background:var(--bg);font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;transition:background-color .2s}
+.lt{--bg:#FBFBFA;--surface:#FFFFFF;--subtle:#F5F5F2;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--ok:#16794A;--ok-tint:#EAF6EF;--warn:#B54708;--warn-tint:#FEF0E6;--mark:#FCE1D2;--hero-a:#FBFBFA;--hero-b:#F7F4EF;--gridline:rgba(24,25,27,.055);--wave:rgba(24,25,27,.08);--wave-accent:rgba(238,106,53,.24);--hairline:rgba(24,25,27,.08);--glow:rgba(238,106,53,.17);--glow2:rgba(238,106,53,.05);--band:#F4F2EE;--cta-bg:#111214;--cta-line:#111214}
+.dk{--bg:#111214;--surface:#18191C;--subtle:#1E1F23;--hover:#26272C;--line:#2A2B30;--line-2:#36373D;--text:#EDEDEB;--text-2:#C9CACE;--muted:#9A9DA4;--ink:#EDEDEB;--on-ink:#121315;--accent:#F2753F;--accent-text:#FF9466;--accent-tint:#2B1B13;--ok:#5FD39A;--ok-tint:#13251C;--warn:#FF9C5B;--warn-tint:#2B1A10;--mark:#4A2A1A;--hero-a:#111214;--hero-b:#121316;--gridline:rgba(255,255,255,.05);--wave:rgba(255,255,255,.08);--wave-accent:rgba(242,117,63,.38);--hairline:rgba(255,255,255,.08);--glow:rgba(242,117,63,.18);--glow2:rgba(242,117,63,.05);--band:#151619;--cta-bg:#1A1B1F;--cta-line:#2A2B30}
+.tbtn{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:8px;color:var(--text-2);cursor:pointer}
+.tbtn:hover{background:var(--hover);color:var(--text)}
+.wv{stroke:var(--wave)}
+.wva{stroke:var(--wave-accent)}
+.site *{box-sizing:border-box}
+a{color:inherit;text-decoration:none}
+a:hover{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:8px;font:inherit;font-size:15px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-primary:hover{opacity:.86;color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2)}
+.btn-secondary:hover{background:var(--subtle)}
+.btn-sm{height:36px;padding:0 14px;font-size:14px}
+.navlink{font-size:14px;color:var(--text-2)}
+.navlink:hover{color:var(--text)}
+.eyebrow{font-size:13px;font-weight:500;color:var(--accent-text);letter-spacing:.01em}
+.h2{margin:0;font-size:38px;font-weight:600;letter-spacing:-0.032em;line-height:1.1;max-width:22ch;text-wrap:balance}
+.lead{margin:0;font-size:18px;color:var(--text-2);max-width:56ch;text-wrap:pretty}
+.sec{padding:112px 0 0}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:0}
+.cell{padding:28px 28px 28px 0;border-top:1px solid var(--line-2)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:15px;color:var(--text-2)}
+.ck svg{color:var(--ok);flex:none;margin-top:4px}
+.role{display:flex;flex-direction:column;gap:2px;padding:14px 0;border-bottom:1px solid var(--line)}
+.role b{font-size:15px;font-weight:550}
+.role span{font-size:14px;color:var(--muted)}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500;background:var(--hover);color:var(--text-2)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.dot{width:7px;height:7px;border-radius:50%;flex:none}
+.tabbtn{display:flex;flex-direction:column;gap:4px;text-align:left;padding:18px 0 18px 0;border:0;border-top:2px solid var(--line);background:transparent;font:inherit;color:var(--muted);cursor:pointer}
+.tabbtn b{font-size:15px;font-weight:550;color:var(--text-2)}
+.tabbtn.on{border-top-color:var(--ink);color:var(--text-2)}
+.tabbtn.on b{color:var(--text)}
+.faq{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:0;border:0;background:transparent;font:inherit;font-size:17px;font-weight:500;color:var(--text);cursor:pointer;text-align:left}
+.pm{width:28px;height:28px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted);flex:none;font-size:18px}
+mark{background:var(--mark);color:inherit;border-radius:3px;padding:0 2px}
+.hero-bg{position:relative;overflow:hidden;padding-bottom:150px;background:linear-gradient(180deg,var(--hero-a) 0%,var(--hero-b) 100%)}
+.grid-layer{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--gridline) 1px,transparent 1px),linear-gradient(to bottom,var(--gridline) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 75% 65% at 62% 28%,#000 25%,transparent 72%);mask-image:radial-gradient(ellipse 75% 65% at 62% 28%,#000 25%,transparent 72%)}
+.glow{position:absolute;width:1000px;height:1000px;right:-260px;top:-380px;pointer-events:none;background:radial-gradient(closest-side,var(--glow),var(--glow2) 55%,rgba(238,106,53,0))}
+.waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:150px;pointer-events:none}
+.grid-dark{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,var(--gridline) 1px,transparent 1px),linear-gradient(to bottom,var(--gridline) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 75% 50%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 75% 50%,#000 20%,transparent 75%)}
+.grid-cta{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 75% 50%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 75% 50%,#000 20%,transparent 75%)}
+.glow-dark{position:absolute;width:900px;height:900px;right:-200px;top:0;pointer-events:none;background:radial-gradient(closest-side,var(--glow),rgba(242,117,63,0))}
+.glow-cta{position:absolute;width:700px;height:700px;right:-220px;bottom:-420px;pointer-events:none;background:radial-gradient(closest-side,rgba(242,117,63,.28),rgba(242,117,63,0))}
+.lt .band-sand{--subtle:#FFFFFF}
+.band-sand{background:var(--band);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media (max-width:760px){
+  .float{position:static !important;width:auto !important;margin-top:12px}
+  .h1{font-size:40px !important}
+  .h2{font-size:30px}
+  .navlinks{display:none !important}
+  .cell{padding-right:0}
+}
+</style>
+</helmet>
+<div class="{{siteClass}}" style="min-height: 100vh; padding-bottom: 0">
+
+  <div class="hero-bg">
+  <div class="grid-layer" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <svg class="waves" viewBox="0 0 1440 150" preserveAspectRatio="none" fill="none" aria-hidden="true"><path d="M0 40 C 180 10, 360 70, 540 40 S 900 10, 1080 40 S 1300 70, 1440 40" class="wv" stroke-width="1"></path><path d="M0 70 C 200 42, 380 98, 580 70 S 940 42, 1120 70 S 1320 98, 1440 70" class="wv" stroke-width="1"></path><path d="M0 100 C 220 74, 400 126, 620 100 S 980 74, 1160 100 S 1340 126, 1440 100" class="wva" stroke-width="1.2"></path><path d="M0 128 C 240 106, 420 150, 660 128 S 1020 106, 1200 128 S 1360 150, 1440 128" class="wv" stroke-width="1"></path></svg>
+  <header style="position: relative; z-index: 2; border-bottom: 1px solid var(--hairline)">
+    <div class="wrap" style="display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 68px">
+      <a href="#top" style="display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em">
+        <span style="width: 28px; height: 28px; border-radius: 7px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>Marsa
+      </a>
+      <nav class="navlinks" aria-label="Sections" style="display: flex; gap: 32px">
+        <a href="#crew" class="navlink">The crew</a>
+        <a href="#how" class="navlink">How it works</a>
+        <a href="#packages" class="navlink">Packages</a>
+        <a href="#security" class="navlink">Security</a>
+      </nav>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <button class="tbtn" type="button" aria-label="{{themeLabel}}" title="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{false}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{true}}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></sc-if></button>
+        <a href="Login.dc.html" class="btn btn-sm" style="color: var(--text-2)">Sign in</a>
+        <a href="#visit" class="btn btn-primary btn-sm">Book a visit</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="top" class="wrap" style="position: relative; padding-top: 88px; display: flex; flex-wrap: wrap; align-items: center; gap: 64px">
+    <div style="flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+      <span class="eyebrow">AI operations for Gulf freight forwarders</span>
+      <h1 class="h1" style="margin: 0; font-size: 58px; font-weight: 600; letter-spacing: -0.04em; line-height: 1.02; text-wrap: balance">Send quotes in minutes. Catch costly mistakes before they happen.</h1>
+      <p class="lead">Marsa reads your emails, documents and invoices, prices quotes from your own rate sheets and flags errors. Your team approves every step. We set it up and run it for you.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px">
+        <a href="#visit" class="btn btn-primary">Book a 20-minute visit</a>
+        <a href="#crew" class="btn btn-secondary">Meet the crew</a>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 14px; color: var(--muted)">
+        <span style="display: inline-flex; align-items: center; gap: 7px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--ok)"><path d="M20 6 9 17l-5-5"></path></svg>Data stored in the UAE</span>
+        <span style="display: inline-flex; align-items: center; gap: 7px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--ok)"><path d="M20 6 9 17l-5-5"></path></svg>Nothing sent without your approval</span>
+        <span style="display: inline-flex; align-items: center; gap: 7px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--ok)"><path d="M20 6 9 17l-5-5"></path></svg>Keeps your current systems</span>
+      </div>
+    </div>
+
+    <div style="flex: 1 1 440px; min-width: 0; position: relative; padding-bottom: 56px">
+      <div class="panel" style="box-shadow: 0 1px 2px rgba(16,17,19,.04), 0 24px 48px -24px rgba(16,17,19,.18)">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line)">
+          <span style="font-size: 14px; font-weight: 600">Waiting for your decision</span>
+          <span style="min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--accent); color: #1A0E08; font-size: 11.5px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center">3</span>
+        </div>
+        <div class="prow">
+          <span class="dot" style="background: var(--accent)"></span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12.5px; color: var(--muted)">Pricing Officer · drafted in 41 s</span><span style="font-size: 14.5px; font-weight: 550">Air, Dubai → Frankfurt · <span class="num">AED 5,816</span></span></div>
+          <span class="btn btn-primary" style="height: 32px; padding: 0 12px; font-size: 13px">Approve</span>
+        </div>
+        <div class="prow">
+          <span class="dot" style="background: var(--accent)"></span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12.5px; color: var(--muted)">Documentation Officer</span><span style="font-size: 14.5px; font-weight: 550">B/L says <span class="num">18,400 kg</span>, packing list <span class="num">18,040 kg</span></span></div>
+        </div>
+        <div class="prow">
+          <span class="dot" style="background: var(--accent)"></span>
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px"><span style="font-size: 12.5px; color: var(--muted)">Accounts Payable Officer</span><span style="font-size: 14.5px; font-weight: 550">Invoice total <span class="num">AED 2,150</span> above its lines</span></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted)"><span>Median first reply to a quote request <strong class="num" style="color: var(--text); font-weight: 600">14 min</strong></span><span>Sample data</span></div>
+      </div>
+      <div class="panel float" style="position: absolute; left: -36px; bottom: 0; width: 300px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 16px 32px -16px rgba(16,17,19,.22)">
+        <span style="display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: var(--ok)"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.5L3 21l2-5.7A8.4 8.4 0 1 1 21 11.5z"></path></svg>07:30 · WhatsApp to the owner</span>
+        <span style="font-size: 14px; color: var(--text-2)">Yesterday: <span class="num">41</span> shipments moved, <span class="num">23</span> quote requests, <span class="num">6</span> won. 3 decisions need you today.</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" style="position: relative; padding-top: 72px">
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 28px; padding: 22px 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); font-size: 14px; color: var(--muted)">
+      <span>Runs alongside the tools your team already uses</span>
+      <span style="font-weight: 600; color: var(--text-2)">Outlook</span>
+      <span style="font-weight: 600; color: var(--text-2)">WhatsApp</span>
+      <span style="font-weight: 600; color: var(--text-2)">Excel</span>
+    </div>
+  </section>
+  </div>
+
+  <section class="wrap" style="padding-top: 72px" aria-labelledby="problem-h">
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 48px">
+      <span class="eyebrow">The problem</span>
+      <h2 id="problem-h" class="h2">Your best people spend their day copying, checking and chasing.</h2>
+    </div>
+    <div class="grid3">
+      <div class="cell"><h3 style="margin: 0 0 8px; font-size: 17px; font-weight: 600">Quotes go out hours later</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">Someone reads the email, opens the rate sheet, asks overseas partners, builds the price. The fastest forwarder often wins the job.</p></div>
+      <div class="cell"><h3 style="margin: 0 0 8px; font-size: 17px; font-weight: 600">Documents are checked by eye</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">One swapped digit between the B/L and the packing list means amendment fees, customs holds and storage costs.</p></div>
+      <div class="cell"><h3 style="margin: 0 0 8px; font-size: 17px; font-weight: 600">Supplier invoices are paid on trust</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">Totals that don't add up, missing tax numbers, charges never billed to the customer. Nobody has time to check every line.</p></div>
+    </div>
+  </section>
+
+  <section id="crew" class="wrap sec" aria-labelledby="crew-h">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 40px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <span class="eyebrow">Meet the crew</span>
+        <h2 id="crew-h" class="h2">Thirteen AI crew members, each with one clear job.</h2>
+      </div>
+      <p style="margin: 0; font-size: 16px; color: var(--text-2); max-width: 40ch">Every crew member assists one of your teams. They draft and check; your people decide.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 0 40px">
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line-2)"><span style="font-size: 14px; font-weight: 600">Operations</span><span class="tag">Core</span></div>
+        <div class="role"><b>Operations Coordinator</b><span>Links every email and file to the right shipment</span></div>
+        <div class="role"><b>Documentation Officer</b><span>Cross-checks B/Ls, invoices and packing lists</span></div>
+        <div class="role"><b>Shipment Controller</b><span>Chases missing documents before they cause delays</span></div>
+        <div class="role"><b>Accounts Payable Officer</b><span>Checks supplier invoices and VAT, posts them</span></div>
+        <div class="role"><b>Chief of Staff</b><span>Sends the owner a brief every morning</span></div>
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line-2)"><span style="font-size: 14px; font-weight: 600">Sales</span><span class="tag">Growth</span></div>
+        <div class="role"><b>Pricing Officer</b><span>Prices quote requests from your own rate sheets</span></div>
+        <div class="role"><b>Procurement Officer</b><span>Gets and compares rates from overseas partners</span></div>
+        <div class="role"><b>Sales Coordinator</b><span>Follows up every quote and quiet customer</span></div>
+        <div class="role"><b>Customer Service Officer</b><span>Answers your customers on WhatsApp, day and night</span></div>
+      </div>
+      <div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid var(--line-2)"><span style="font-size: 14px; font-weight: 600">Finance and more</span><span class="tag">Full</span></div>
+        <div class="role"><b>Cost Controller</b><span>Finds costs never billed to customers</span></div>
+        <div class="role"><b>Credit Controller</b><span>Politely chases overdue customer invoices</span></div>
+        <div class="role"><b>Tender Analyst</b><span>Prices big Excel tenders in hours, not weeks</span></div>
+        <div class="role"><b>Knowledge Officer</b><span>Answers your staff's process questions</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div style="padding-top: 112px; position: relative; overflow: hidden">
+  <div class="grid-dark" aria-hidden="true"></div>
+  <div class="glow-dark" aria-hidden="true"></div>
+  <section class="wrap" style="position: relative" aria-labelledby="trust-h">
+    <div style="display: flex; flex-wrap: wrap; gap: 64px; align-items: center">
+      <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+        <span class="eyebrow">Trust, built in</span>
+        <h2 id="trust-h" class="h2">Every number shows where it came from.</h2>
+        <p class="lead" style="font-size: 17px">The AI reads and writes. Prices come from your rate sheets through your margin rules, never invented. Your team sees the source of every field before approving.</p>
+        <div style="display: flex; flex-direction: column; gap: 10px">
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>The original email, with the words it used highlighted</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>A price breakdown line by line, with rate sheet and validity</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Automatic checks: hazardous cargo, expired rates, margin floor</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Every correction your team makes teaches the crew</div>
+        </div>
+      </div>
+      <div style="flex: 1 1 440px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+        <div class="panel" style="padding: 16px 18px; background: var(--subtle); display: flex; flex-direction: column; gap: 6px">
+          <span style="font-size: 12.5px; color: var(--muted)">Original request · 09:38</span>
+          <p style="margin: 0; font-size: 15px; line-height: 1.65; color: var(--text-2)">Hi, pls quote air freight <mark>DXB to Frankfurt</mark>, <mark>3 pallets</mark> <mark>120x80x100 cm</mark>, total <mark>420 kg</mark>, <mark>spare parts</mark>, ready <mark>Thursday</mark>. Thanks</p>
+        </div>
+        <div class="panel" style="box-shadow: 0 24px 48px -28px rgba(16,17,19,.2)">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--line)"><span style="font-size: 14px; font-weight: 600">Priced draft · 41 seconds later</span><span style="display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: var(--ok-tint); color: var(--ok)">4 checks passed</span></div>
+          <div style="padding: 6px 18px">
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px"><span style="color: var(--text-2)">Chargeable weight</span><span class="num" style="font-weight: 550">480 kg</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14.5px"><span style="color: var(--text-2)">Option A · direct, 1 day</span><span class="num" style="font-weight: 550">AED 6,692</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 0; font-size: 14.5px"><span style="color: var(--text-2)">Option B · via Doha, 2 days</span><span class="num" style="font-weight: 550">AED 5,816</span></div>
+          </div>
+          <div style="display: flex; gap: 8px; padding: 12px 18px 16px">
+            <span class="btn btn-primary" style="height: 36px; font-size: 14px">Approve and send</span>
+            <span class="btn btn-secondary" style="height: 36px; font-size: 14px">Edit</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <section id="how" class="wrap sec" aria-labelledby="how-h">
+    <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 40px">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <span class="eyebrow">How it works</span>
+        <h2 id="how-h" class="h2">We build it, run it, and keep improving it.</h2>
+      </div>
+      <p style="margin: 0; font-size: 16px; color: var(--text-2); max-width: 40ch">No software to learn, no system to replace. The first crew member is live within 7 days.</p>
+    </div>
+    <ol style="list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 24px">
+      <li style="display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 2px solid var(--ink)"><span class="num" style="font-size: 13px; color: var(--muted)">01 · 20 minutes, in your office</span><h3 style="margin: 0; font-size: 17px; font-weight: 600">Free assessment</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">A live demo on your own emails, and where AI would save you most.</p></li>
+      <li style="display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 2px solid var(--line-2)"><span class="num" style="font-size: 13px; color: var(--muted)">02 · Within 7 days</span><h3 style="margin: 0; font-size: 17px; font-weight: 600">First crew member live</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">We start with the Documentation Officer. Forward your B/Ls, invoices and packing lists to one address. No IT approval, no system to connect.</p></li>
+      <li style="display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 2px solid var(--line-2)"><span class="num" style="font-size: 13px; color: var(--muted)">03 · One by one</span><h3 style="margin: 0; font-size: 17px; font-weight: 600">Add the rest of the crew</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">We import your rate sheets and connect your inbox. Each crew member is tested on last month's real requests before it drafts live work.</p></li>
+      <li style="display: flex; flex-direction: column; gap: 8px; padding-top: 18px; border-top: 2px solid var(--line-2)"><span class="num" style="font-size: 13px; color: var(--muted)">04 · Every month</span><h3 style="margin: 0; font-size: 17px; font-weight: 600">Run and improve</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">We watch quality every week, send you a results report every month, and add improvements every quarter.</p></li>
+    </ol>
+  </section>
+
+  <div class="band-sand" style="margin-top: 112px; padding: 96px 0">
+  <section class="wrap" aria-labelledby="inside-h">
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 32px">
+      <span class="eyebrow">Inside Marsa</span>
+      <h2 id="inside-h" class="h2">What your team sees every day.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 24px">
+      <button type="button" class="{{clipA}}" onClick="{{showA}}"><b>Quotes</b><span style="font-size: 14px">Drafted from the customer's email and your rate sheet. Approved in one click.</span></button>
+      <button type="button" class="{{clipB}}" onClick="{{showB}}"><b>Document checks</b><span style="font-size: 14px">A typo on the B/L caught before sailing, with the correction email written.</span></button>
+      <button type="button" class="{{clipC}}" onClick="{{showC}}"><b>Supplier invoices</b><span style="font-size: 14px">An overcharge flagged before payment, and the supplier asked to fix it.</span></button>
+    </div>
+    <div style="margin-top: 20px; aspect-ratio: 16 / 9; border-radius: 12px; border: 1px solid var(--line); background: var(--subtle); display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--muted)">{{clipLabel}}</div>
+  </section>
+  </div>
+
+  <section id="packages" class="wrap sec" aria-labelledby="pk-h">
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px">
+      <span class="eyebrow">Packages</span>
+      <h2 id="pk-h" class="h2">Start with operations. Grow from there.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 16px; align-items: stretch">
+      <div class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 20px; font-weight: 600">Core</h3><span style="font-size: 14.5px; color: var(--muted)">Operations, documents and invoices</span></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1">
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Operations Coordinator</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Documentation Officer</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Shipment Controller</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Accounts Payable Officer</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Chief of Staff</div>
+        </div>
+        <a href="#visit" class="btn btn-secondary">Talk to us</a>
+      </div>
+      <div class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 20px; border: 1.5px solid var(--ink)">
+        <div style="display: flex; flex-direction: column; gap: 4px"><div style="display: flex; align-items: center; justify-content: space-between"><h3 style="margin: 0; font-size: 20px; font-weight: 600">Growth</h3><span class="tag" style="background: var(--accent-tint); color: var(--accent-text)">Recommended</span></div><span style="font-size: 14.5px; color: var(--muted)">Everything in Core, plus sales</span></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1">
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>All 5 Core crew members</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Pricing Officer</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Procurement Officer</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Sales Coordinator</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Customer Service Officer</div>
+        </div>
+        <a href="#visit" class="btn btn-primary">Book a visit</a>
+      </div>
+      <div class="panel" style="padding: 28px; display: flex; flex-direction: column; gap: 20px">
+        <div style="display: flex; flex-direction: column; gap: 4px"><h3 style="margin: 0; font-size: 20px; font-weight: 600">Full</h3><span style="font-size: 14.5px; color: var(--muted)">The whole crew, including finance</span></div>
+        <div style="display: flex; flex-direction: column; gap: 10px; flex: 1">
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>All 9 Growth crew members</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Cost Controller</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Credit Controller</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Tender Analyst</div>
+          <div class="ck"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>Knowledge Officer and system connection</div>
+        </div>
+        <a href="#visit" class="btn btn-secondary">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="security" class="wrap sec" aria-labelledby="sec-h">
+    <div style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 40px">
+      <span class="eyebrow">Your data</span>
+      <h2 id="sec-h" class="h2">Built for how Gulf businesses handle data.</h2>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 0 32px">
+      <div class="cell" style="padding-right: 0"><h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Stored in the UAE</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">Your data is stored in the UAE. We use paid AI services that don't train on your data.</p></div>
+      <div class="cell" style="padding-right: 0"><h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">You approve everything</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">Nothing reaches a customer, carrier or your accounts without a person's OK.</p></div>
+      <div class="cell" style="padding-right: 0"><h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Every action logged</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">Who or what did each step, when, and from which document.</p></div>
+      <div class="cell" style="padding-right: 0"><h3 style="margin: 0 0 8px; font-size: 16px; font-weight: 600">Not used for AI training</h3><p style="margin: 0; font-size: 15px; color: var(--text-2)">Your data is not used to train AI models, and leaves with you if you go.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap sec" aria-labelledby="faq-h" style="display: flex; flex-wrap: wrap; gap: 48px">
+    <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
+      <span class="eyebrow">Questions</span>
+      <h2 id="faq-h" class="h2" style="font-size: 32px">Questions owners ask us</h2>
+    </div>
+    <div style="flex: 2 1 520px; min-width: 0; border-top: 1px solid var(--line-2)">
+      <div style="border-bottom: 1px solid var(--line)">
+        <button type="button" class="faq" onClick="{{t0}}" aria-expanded="{{o0}}">Do we have to change our system?<span class="pm" aria-hidden="true">{{s0}}</span></button>
+        <sc-if value="{{o0}}" hint-placeholder-val="{{true}}"><p style="margin: 0; padding: 0 40px 20px 0; font-size: 15px; color: var(--text-2)">No. Marsa runs alongside whatever you use today, whether that's CargoWise, Logi-Sys, Zoho Books or Excel. Approved work comes back as a file your system imports in one click, and where your system allows it, we connect it directly during setup.</p></sc-if>
+      </div>
+      <div style="border-bottom: 1px solid var(--line)">
+        <button type="button" class="faq" onClick="{{t1}}" aria-expanded="{{o1}}">What if the AI makes a mistake?<span class="pm" aria-hidden="true">{{s1}}</span></button>
+        <sc-if value="{{o1}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 0 40px 20px 0; font-size: 15px; color: var(--text-2)">Your team approves every draft and sees its sources. Prices are calculated from your rates, never made up.</p></sc-if>
+      </div>
+      <div style="border-bottom: 1px solid var(--line)">
+        <button type="button" class="faq" onClick="{{t2}}" aria-expanded="{{o2}}">How fast will we see results?<span class="pm" aria-hidden="true">{{s2}}</span></button>
+        <sc-if value="{{o2}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 0 40px 20px 0; font-size: 15px; color: var(--text-2)">The first crew member goes live within 7 days, and you get a results report every month.</p></sc-if>
+      </div>
+      <div style="border-bottom: 1px solid var(--line)">
+        <button type="button" class="faq" onClick="{{t3}}" aria-expanded="{{o3}}">Does it understand Arabic?<span class="pm" aria-hidden="true">{{s3}}</span></button>
+        <sc-if value="{{o3}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 0 40px 20px 0; font-size: 15px; color: var(--text-2)">Yes. The crew reads Arabic emails and documents. Arabic replies to customers are available on request. The screens are in English.</p></sc-if>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit" class="wrap" style="padding-top: 112px; padding-bottom: 72px">
+    <div style="background: var(--cta-bg); border: 1px solid var(--cta-line); color: #FFFFFF; border-radius: 14px; padding: 64px 56px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 32px; position: relative; overflow: hidden">
+      <div class="grid-cta" aria-hidden="true"></div>
+      <div class="glow-cta" aria-hidden="true"></div>
+      <div style="position: relative; flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px">
+        <h2 style="margin: 0; font-size: 36px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; max-width: 20ch; text-wrap: balance">See your own emails turned into quotes, in 20 minutes.</h2>
+        <p style="margin: 0; font-size: 16px; color: #C9CACE; max-width: 52ch">We come to your office in Dubai, run a live demo on your real requests, and show you where your crew would save the most.</p>
+      </div>
+      <div style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 12px">
+        <a href="#" class="btn" style="background: #FFFFFF; color: #18191B">Book a 20-minute visit</a>
+        <a href="#" style="font-size: 14px; color: #C9CACE">contact@usemarsa.com</a>
+      </div>
+    </div>
+  </section>
+
+  <footer style="border-top: 1px solid var(--line)">
+    <div class="wrap" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 24px; padding-bottom: 32px; font-size: 13.5px; color: var(--muted)">
+      <span style="display: flex; align-items: center; gap: 10px"><span style="width: 20px; height: 20px; border-radius: 5px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>© 2026 Altys Enterprise L.L.C-FZ · Dubai, United Arab Emirates</span>
+      <span style="display: flex; gap: 20px"><a href="#">Privacy</a><a href="#">Terms</a><a href="Login.dc.html">Sign in</a></span>
+    </div>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"Theme"},"$preview":{"width":1440,"height":6300}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: [true, false, false, false], clip: 0, dark: null };
+  }
+  renderVals() {
+    const open = (this.state && this.state.open) || [true, false, false, false];
+    const clip = (this.state && typeof this.state.clip === 'number') ? this.state.clip : 0;
+    const toggle = (i) => () => {
+      const next = open.slice();
+      next[i] = !next[i];
+      this.setState({ open: next });
+    };
+    const labels = [
+      'Clip: a quote request turned into a priced draft and approved',
+      'Clip: a weight mismatch caught on a draft B/L',
+      'Clip: a supplier overcharge flagged before payment'
+    ];
+    const tab = (i) => (clip === i ? 'tabbtn on' : 'tabbtn');
+    const dark = this.state && this.state.dark !== null && this.state.dark !== undefined ? this.state.dark : this.props.theme === 'dark';
+    return {
+      siteClass: 'site ' + (dark ? 'dk' : 'lt'),
+      isDark: dark,
+      isLight: !dark,
+      themeLabel: dark ? 'Switch to light mode' : 'Switch to dark mode',
+      toggleTheme: () => this.setState({ dark: !dark }),
+      o0: open[0], o1: open[1], o2: open[2], o3: open[3],
+      s0: open[0] ? '−' : '+', s1: open[1] ? '−' : '+', s2: open[2] ? '−' : '+', s3: open[3] ? '−' : '+',
+      t0: toggle(0), t1: toggle(1), t2: toggle(2), t3: toggle(3),
+      clipA: tab(0), clipB: tab(1), clipC: tab(2),
+      showA: () => this.setState({ clip: 0 }),
+      showB: () => this.setState({ clip: 1 }),
+      showC: () => this.setState({ clip: 2 }),
+      clipLabel: labels[clip]
+    };
+  }
+}
+</script>
+</body>
+</html>
