@@ -17,6 +17,7 @@ import { lockState, LOCK_WINDOW_MS } from './lib/auth-policy';
 import { allow, spent } from './lib/rate-limit';
 import { requestIp } from './lib/request-context';
 import { clock, db, env, logger } from './lib/server';
+import { rememberThemeAtSignIn } from './lib/theme';
 import { currentTraceId, hashIdentifier } from '@marsa/observability';
 
 // Authentication (02 §2.1, D23): email + password (argon2id) and optional Microsoft Entra ID, JWT
@@ -211,6 +212,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
       }
       await authRepo.markLoggedIn(system, dbUser.id, clock.now());
       await auditLogin(dbUser, ip, 'microsoft');
+      await rememberThemeAtSignIn(dbUser.theme);
       user.id = dbUser.id;
       user.sessionVersion = dbUser.sessionVersion;
       return true;

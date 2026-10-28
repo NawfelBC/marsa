@@ -27,7 +27,7 @@ export function LogoMark({ size = 24 }: { size?: number }) {
         height={glyph}
         viewBox="0 0 24 24"
         fill="none"
-        stroke="#ffffff"
+        stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"
       >
@@ -76,9 +76,12 @@ export function SideNav({
       {item.icon}
       {item.label}
       {item.count ? (
-        <span className="count" aria-label={item.countLabel}>
-          {item.count > 99 ? '99+' : item.count}
-        </span>
+        <>
+          <span className="count" aria-hidden="true">
+            {item.count > 99 ? '99+' : item.count}
+          </span>
+          {item.countLabel ? <span className="sr-only">, {item.countLabel}</span> : null}
+        </>
       ) : item.note ? (
         <span className="count-m">{item.note}</span>
       ) : null}
@@ -153,7 +156,9 @@ export function AppShell({
       <a className="skip" href="#main">
         Skip to content
       </a>
-      <aside className="side">{sidebar}</aside>
+      <aside className="side" aria-label="Sidebar">
+        {sidebar}
+      </aside>
       <main id="main" className={cx('main-panel', mainClassName)}>
         {children}
       </main>

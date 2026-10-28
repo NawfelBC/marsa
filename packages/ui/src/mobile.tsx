@@ -53,7 +53,7 @@ export function MobileBody({ children, detail = false }: { children: ReactNode; 
   return <main className={cx('mob-body', detail && 'detail')}>{children}</main>;
 }
 
-export interface TabItem {
+export interface TabBarItem {
   key: string;
   label: string;
   href: string;
@@ -62,7 +62,7 @@ export interface TabItem {
   badge?: number;
 }
 
-export function TabBar({ items }: { items: TabItem[] }) {
+export function TabBar({ items }: { items: TabBarItem[] }) {
   return (
     <nav className="tabbar" aria-label="Main">
       {items.map((t) => (
@@ -75,9 +75,12 @@ export function TabBar({ items }: { items: TabItem[] }) {
           <span className="tab-icon">
             {t.icon}
             {t.badge ? (
-              <span className="tab-badge" aria-label={`${t.badge} waiting`}>
-                {t.badge > 99 ? '99+' : t.badge}
-              </span>
+              <>
+                <span className="tab-badge" aria-hidden="true">
+                  {t.badge > 99 ? '99+' : t.badge}
+                </span>
+                <span className="sr-only">, {t.badge} waiting</span>
+              </>
             ) : null}
           </span>
           {t.label}
@@ -89,7 +92,11 @@ export function TabBar({ items }: { items: TabItem[] }) {
 
 /** The detail screen's decision, pinned above the home indicator (replaces the tab bar). */
 export function StickyActionBar({ children }: { children: ReactNode }) {
-  return <div className="actionbar">{children}</div>;
+  return (
+    <div className="actionbar" role="group" aria-label="Actions">
+      {children}
+    </div>
+  );
 }
 
 /** Icon size and stroke for phone tabs and top-bar buttons. */

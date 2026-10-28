@@ -202,7 +202,7 @@ export async function AppScreen(
           dot={unread > 0}
         />
       </div>
-      <SearchButton links={links} actions={actions} />
+      <SearchButton links={links} actions={actions} scope={`${user.id}:${tenant.id}`} />
       <nav className="side-groups" aria-label="Main">
         <SideNav grouped label="Today" items={group('main')} />
         <SideNav grouped label="Work" title="Work" items={group('work')} />
@@ -283,7 +283,12 @@ export async function AppScreen(
   if (props.shared !== undefined) {
     return (
       <div className="app shell shared">
-        <aside className="side">{sidebar}</aside>
+        <a className="skip" href="#main">
+          Skip to content
+        </a>
+        <aside className="side" aria-label="Sidebar">
+          {sidebar}
+        </aside>
         <div style={{ flex: 1, minWidth: 0 }}>
           <MobileOnly>{mobileTop}</MobileOnly>
           <main id="main" className={['main-panel', props.mainClassName].filter(Boolean).join(' ')}>

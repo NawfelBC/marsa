@@ -112,13 +112,15 @@ const PAGE_ICON: Record<string, LucideIcon> = {
 };
 const GROUPS: SearchGroup[] = ['shipments', 'quotes', 'invoices', 'organizations', 'messages'];
 
-const RECENT_KEY = 'marsa.search.recent';
 const RECENT_MAX = 5;
 
+/** Recents are kept per person and company, so a shared browser or "View as" never shows another's. */
+const recentKey = (scope: string) => `marsa.search.recent:${scope}`;
+
 /** What this person opened from the palette lately; per browser, and only a convenience. */
-function readRecent(): SearchItem[] {
+function readRecent(scope: string): SearchItem[] {
   try {
-    const raw = window.localStorage.getItem(RECENT_KEY);
+    const raw = window.localStorage.getItem(recentKey(scope));
     const list: unknown = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(list)) return [];
     return list
@@ -128,6 +130,8 @@ function readRecent(): SearchItem[] {
           i !== null &&
           typeof (i as SearchItem).title === 'string' &&
           typeof (i as SearchItem).href === 'string' &&
+          // Only the app's own pages: a stored value is never trusted to be a safe address.
+          (i as SearchItem).href!.startsWith('/app/') &&
           GROUPS.includes((i as SearchItem).group),
       )
       .slice(0, RECENT_MAX);
@@ -136,10 +140,10 @@ function readRecent(): SearchItem[] {
   }
 }
 
-function remember(item: SearchItem) {
+function remember(scope: string, item: SearchItem) {
   try {
-    const rest = readRecent().filter((i) => i.href !== item.href);
-    window.localStorage.setItem(RECENT_KEY, JSON.stringify([item, ...rest].slice(0, RECENT_MAX)));
+    const rest = readRecent(scope).filter((i) => i.href !== item.href);
+    window.localStorage.setItem(recentKey(scope), JSON.stringify([item, ...rest].slice(0, RECENT_MAX)));
   } catch {
     // Private windows and blocked storage simply have no recents.
   }
@@ -172,10 +176,24 @@ const noSubscription = () => () => {};
 /** True while focus is in a field, where letters are typing, not shortcuts. */
 function typing(target: EventTarget | null) {
   const el = target as HTMLElement | null;
-  return Boolean(el?.closest('input, textarea, select, [contenteditable="true"]'));
+  return Boolean(el?.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])'));
 }
 
-export function SearchButton({ links, actions }: { links: PaletteLink[]; actions: PaletteAction[] }) {
+/** Another layer is open (a dialog or a menu): shortcuts wait until it closes. */
+function layerOpen() {
+  return Boolean(document.querySelector('dialog[open]:not(.pal), .menu-panel:not([hidden])'));
+}
+
+export function SearchButton({
+  links,
+  actions,
+  scope,
+}: {
+  links: PaletteLink[];
+  actions: PaletteAction[];
+  /** Who and which company the recents belong to. */
+  scope: string;
+}) {
   const [open, setOpen] = useState(false);
   // The hint matches the keyboard: ⌘K on a Mac, Ctrl K elsewhere (and on the server).
   const shortcut = useSyncExternalStore(
@@ -187,13 +205,16 @@ export function SearchButton({ links, actions }: { links: PaletteLink[]; actions
   useEffect(() => {
     let chord = 0;
     const onKey = (e: globalThis.KeyboardEvent) => {
+      // The button lives in the desktop sidebar; below 768 px it is hidden and the phone uses /app/search.
+      const visible = Boolean(button.current && button.current.getClientRects().length > 0);
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        if (!visible || (layerOpen() && !open)) return;
         e.preventDefault();
         setOpen((o) => !o);
         return;
       }
-      if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]'))
-        return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.isComposing || !visible) return;
+      if (typing(e.target) || layerOpen() || document.querySelector('dialog[open]')) return;
       const key = e.key.toLowerCase();
       if (key === 'n') {
         chord = Date.now();
@@ -210,7 +231,7 @@ export function SearchButton({ links, actions }: { links: PaletteLink[]; actions
     // Tests wait for this instead of racing hydration.
     button.current?.setAttribute('data-shortcut-ready', '');
     return () => window.removeEventListener('keydown', onKey);
-  }, [actions]);
+  }, [actions, open]);
   return (
     <>
       <a
@@ -228,7 +249,7 @@ export function SearchButton({ links, actions }: { links: PaletteLink[]; actions
         <Kbd>{shortcut}</Kbd>
       </a>
       <PaletteDialog open={open} onClose={() => setOpen(false)} label="Search">
-        <SearchPalette links={links} actions={actions} onClose={() => setOpen(false)} />
+        <SearchPalette links={links} actions={actions} scope={scope} onClose={() => setOpen(false)} />
       </PaletteDialog>
     </>
   );
@@ -237,10 +258,12 @@ export function SearchButton({ links, actions }: { links: PaletteLink[]; actions
 function SearchPalette({
   links,
   actions,
+  scope,
   onClose,
 }: {
   links: PaletteLink[];
   actions: PaletteAction[];
+  scope: string;
   onClose: () => void;
 }) {
   const [q, setQ] = useState('');
@@ -248,7 +271,7 @@ function SearchPalette({
   /** The text the shown results answer: Enter never opens a result of an earlier query. */
   const [answered, setAnswered] = useState('');
   const [loading, setLoading] = useState(false);
-  const [recent] = useState(readRecent);
+  const [recent] = useState(() => readRecent(scope));
   /** The chosen row, for the list it was chosen in: a new list chooses its first row again, as Linear does. */
   const [choice, setChoice] = useState({ list: '', index: 0 });
   const base = useId().replace(/:/g, '');
@@ -380,7 +403,7 @@ function SearchPalette({
   const open = (row: Row) => {
     if (!row.href) return;
     if (row.stale) return go(`/app/search?q=${encodeURIComponent(text)}`);
-    if (row.recent) remember(row.recent);
+    if (row.recent) remember(scope, row.recent);
     go(row.href);
   };
   const go = (href: string) => {

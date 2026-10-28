@@ -1,6 +1,6 @@
 # Fonts
 
-Self-hosted variable fonts (decision B5; redesign v2), both under the SIL Open Font License (`OFL-Geist.txt`):
+Self-hosted variable fonts (decisions B5 and B169), both under the SIL Open Font License (`OFL-Geist.txt`):
 
 - `geist-wght.woff2`: Geist, weights 100–900 (the app uses 400, 500, 550, 600 and 700).
 - `geist-mono-wght.woff2`: Geist Mono, weights 100–900, for identifiers only (container and B/L numbers,

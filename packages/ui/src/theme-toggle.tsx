@@ -1,12 +1,11 @@
 'use client';
 
-import { THEME_COOKIE, type Theme } from '@marsa/core/enums';
+import { THEME_COLOR, THEME_COOKIE, type Theme } from '@marsa/core/enums';
 import { Moon, Sun } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
 import { cx } from './cx';
 
 const YEAR = 60 * 60 * 24 * 365;
-const BG: Record<Theme, string> = { light: '#F6F6F4', dark: '#0F1012' };
 
 function subscribe(onChange: () => void): () => void {
   const observer = new MutationObserver(onChange);
@@ -23,7 +22,7 @@ export function applyTheme(theme: Theme): void {
   const root = document.documentElement;
   root.dataset.theme = theme;
   root.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', BG[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[theme]);
   document.cookie = `${THEME_COOKIE}=${theme}; path=/; max-age=${YEAR}; samesite=lax`;
 }
 
@@ -53,13 +52,27 @@ export function ThemeToggle({ initial, onChange, variant = 'icon', className }: 
 
   if (variant === 'segmented') {
     return (
-      <div role="radiogroup" aria-label="Appearance" className={cx('seg theme-seg', className)}>
+      <div
+        role="radiogroup"
+        aria-label="Appearance"
+        className={cx('seg theme-seg', className)}
+        onKeyDown={(e) => {
+          // A radio group moves with the arrow keys (the two options swap).
+          if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) return;
+          e.preventDefault();
+          const next = current() === 'dark' ? 'light' : 'dark';
+          choose(next);
+          e.currentTarget.querySelector<HTMLButtonElement>(`[data-theme-option="${next}"]`)?.focus();
+        }}
+      >
         {(['light', 'dark'] as const).map((t) => (
           <button
             key={t}
             type="button"
             role="radio"
             aria-checked={theme === t}
+            tabIndex={(theme ?? 'dark') === t ? 0 : -1}
+            data-theme-option={t}
             className={theme === t ? 'on' : undefined}
             onClick={() => choose(t)}
           >

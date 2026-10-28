@@ -26,8 +26,41 @@ describe('marsa.css', () => {
     const hexes = new Set(
       (rulesOutsideTokens().match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).map((h) => h.toLowerCase()),
     );
-    // The count badge's text on --accent is fixed in both themes (§4), and a switch knob is always white.
-    expect([...hexes].sort()).toEqual(['#1a0e08', '#ffffff']);
+    expect([...hexes]).toEqual([]);
+  });
+
+  it('has the §4 values in both themes', () => {
+    const value = (theme: string, token: string) =>
+      new RegExp(`:root\\[data-theme='${theme}'\\][^{]*\\{[^}]*?${token}: ([^;]+);`).exec(css)?.[1];
+    const expected: Record<string, [string, string]> = {
+      '--bg': ['#f6f6f4', '#0f1012'],
+      '--surface': ['#ffffff', '#16171a'],
+      '--subtle': ['#f8f8f6', '#1a1b1e'],
+      '--hover': ['#edede9', '#232428'],
+      '--line': ['#e8e7e3', '#25262b'],
+      '--line-2': ['#d9d8d3', '#323339'],
+      '--text': ['#18191b', '#ededeb'],
+      '--text-2': ['#3e4045', '#c9cace'],
+      '--muted': ['#686b73', '#8f929a'],
+      '--ink': ['#18191b', '#ededeb'],
+      '--on-ink': ['#ffffff', '#121315'],
+      '--accent': ['#ee6a35', '#f2753f'],
+      '--accent-text': ['#b9470f', '#ff9466'],
+      '--accent-tint': ['#fdf0e9', '#2b1b13'],
+      '--crit': ['#b42318', '#f98a80'],
+      '--crit-tint': ['#fdeeec', '#2b1716'],
+      '--warn-tint': ['#fef0e6', '#2b1a10'],
+      '--ok': ['#16794a', '#5fd39a'],
+      '--ok-tint': ['#eaf6ef', '#13251c'],
+      '--info': ['#1f5bc4', '#8fb4ff'],
+      '--info-tint': ['#edf3fe', '#152034'],
+      '--mark': ['#fce1d2', '#4a2a1a'],
+      '--on-accent': ['#1a0e08', '#1a0e08'],
+    };
+    for (const [token, [light, dark]] of Object.entries(expected)) {
+      expect([token, (value('light', token) ?? '').toLowerCase()]).toEqual([token, light.toLowerCase()]);
+      expect([token, (value('dark', token) ?? '').toLowerCase()]).toEqual([token, dark.toLowerCase()]);
+    }
   });
 
   it('keeps warnings amber-orange, never yellow', () => {
