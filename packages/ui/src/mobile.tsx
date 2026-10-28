@@ -50,7 +50,7 @@ export function MobileTopBar({
 }
 
 export function MobileBody({ children, detail = false }: { children: ReactNode; detail?: boolean }) {
-  return <div className={cx('mob-body', detail && 'detail')}>{children}</div>;
+  return <main className={cx('mob-body', detail && 'detail')}>{children}</main>;
 }
 
 export interface TabItem {
@@ -64,7 +64,7 @@ export interface TabItem {
 
 export function TabBar({ items }: { items: TabItem[] }) {
   return (
-    <nav className="tabbar" aria-label="Tabs">
+    <nav className="tabbar" aria-label="Main">
       {items.map((t) => (
         <a
           key={t.key}

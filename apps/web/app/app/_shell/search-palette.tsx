@@ -481,7 +481,7 @@ function SearchPalette({
                       ))}
                     </span>
                   ) : r.href ? (
-                    <Kbd className="pal-enter">↵</Kbd>
+                    <span className="kbd pal-enter" aria-hidden="true" />
                   ) : (
                     <span className="meta">No page</span>
                   )}

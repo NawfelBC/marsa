@@ -51,36 +51,55 @@ export interface NavItem {
   note?: string;
 }
 
-export function SideNav({ label, title, items }: { label: string; title?: string; items: NavItem[] }) {
-  const nav = (
+/**
+ * A group of sidebar links. Inside a `<nav>` (the app's Main navigation holds several groups) it is a
+ * labelled group; on its own it is the navigation landmark itself.
+ */
+export function SideNav({
+  label,
+  title,
+  items,
+  grouped = false,
+}: {
+  label: string;
+  title?: string;
+  items: NavItem[];
+  grouped?: boolean;
+}) {
+  const links = items.map((item) => (
+    <a
+      key={item.key}
+      href={item.href}
+      className={item.active ? 'on' : undefined}
+      aria-current={item.active ? 'page' : undefined}
+    >
+      {item.icon}
+      {item.label}
+      {item.count ? (
+        <span className="count" aria-label={item.countLabel}>
+          {item.count > 99 ? '99+' : item.count}
+        </span>
+      ) : item.note ? (
+        <span className="count-m">{item.note}</span>
+      ) : null}
+    </a>
+  ));
+  const list = grouped ? (
+    <div className="nav" role="group" aria-label={label}>
+      {links}
+    </div>
+  ) : (
     <nav className="nav" aria-label={label}>
-      {items.map((item) => (
-        <a
-          key={item.key}
-          href={item.href}
-          className={item.active ? 'on' : undefined}
-          aria-current={item.active ? 'page' : undefined}
-        >
-          {item.icon}
-          {item.label}
-          {item.count ? (
-            <span className="count" aria-label={item.countLabel}>
-              {item.count > 99 ? '99+' : item.count}
-            </span>
-          ) : item.note ? (
-            <span className="count-m">{item.note}</span>
-          ) : null}
-        </a>
-      ))}
+      {links}
     </nav>
   );
-  if (!title) return nav;
+  if (!title) return list;
   return (
     <div>
       <div className="grp" aria-hidden="true">
         {title}
       </div>
-      {nav}
+      {list}
     </div>
   );
 }

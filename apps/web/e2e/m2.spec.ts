@@ -88,7 +88,7 @@ test.describe('Mission Control (09 §1.5)', () => {
 });
 
 test.describe('Navigation', () => {
-  test('moves between the screens with the pill nav or the tab bar', async ({ page }) => {
+  test('moves between the screens with the sidebar or the tab bar', async ({ page }) => {
     await signedIn(page, DEMO.faisal);
     const nav = page.getByRole('navigation', { name: 'Main' });
     await nav.getByRole('link', { name: 'Shipments' }).click();
@@ -103,7 +103,7 @@ test.describe('Navigation', () => {
       await expect(main(page)).toContainText('Week 43 · 3,412 tasks');
       await nav.getByRole('link', { name: 'Home' }).click();
     } else {
-      await nav.getByRole('link', { name: 'Mission Control' }).click();
+      await nav.getByRole('link', { name: 'Home' }).click();
     }
     await expect(page).toHaveURL(/\/app$/);
   });
