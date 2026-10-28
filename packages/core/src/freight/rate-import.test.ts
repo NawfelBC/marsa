@@ -302,3 +302,19 @@ describe('a dot before three digits (B157)', () => {
     else expect(r.rates[0]?.breaks[0]?.priceMinor).toBe(expected);
   });
 });
+
+describe('proposeMapping with unit notes in headers', () => {
+  it('maps LCL, minimum and surcharge headers that carry a unit', () => {
+    expect(
+      proposeMapping([
+        'POL',
+        'POD',
+        'Rate per W/M',
+        'Min charge (W/M)',
+        'Fuel surcharge /kg',
+        'Security /kg',
+        'Min charge (AED)',
+      ]),
+    ).toEqual({ 0: 'origin', 1: 'destination', 2: 'per_wm', 3: 'min', 4: 'fsc', 5: 'ssc', 6: null });
+  });
+});

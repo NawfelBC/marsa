@@ -54,9 +54,12 @@ const RULES: Array<[RegExp, RateField]> = [
   [/^(40|40gp|40ft|40 dv|40dv)$/, 'per_40'],
   [/^(40hc|40 hc|40hq|40 high cube)$/, 'per_40hc'],
   [/^(per truck|truck rate|rate per truck|price)$/, 'per_shipment'],
-  [/^(per wm|w m|wm|rate per wm)$/, 'per_wm'],
+  [/^(per wm|w m|wm|rate per wm|rate per w m|per w m)$/, 'per_wm'],
   [/^(n|normal|-45|45|under 45)$/, 'break:0'],
 ];
+
+const stripUnitNote = (header: string) =>
+  header.replace(/\([^)]*\)/g, ' ').replace(/\s*\/\s*[a-z]+\s*$/i, '');
 
 /** A first guess for each column from its header (the person confirms it in the grid). */
 export function proposeMapping(headers: string[]): ColumnMapping {
@@ -64,7 +67,9 @@ export function proposeMapping(headers: string[]): ColumnMapping {
   const used = new Set<RateField>();
   headers.forEach((raw, i) => {
     const h = norm(raw);
-    let field: RateField | null = RULES.find(([re]) => re.test(h))?.[1] ?? null;
+    const find = (text: string) => RULES.find(([re]) => re.test(text))?.[1] ?? null;
+    // "Min charge (AED)", "Fuel surcharge /kg": the unit note is not part of the field's name.
+    let field: RateField | null = find(h) ?? find(norm(stripUnitNote(raw)));
     const brk = /^\+?\s*(\d{2,4})\s*(kg)?$/.exec(h);
     if (!field && brk && h.startsWith('+')) field = `break:${Number(brk[1])}`;
     if (field && used.has(field)) field = null;
