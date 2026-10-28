@@ -3149,6 +3149,15 @@ button.side-user-row:hover {
   margin: 10px 0 0;
   font-size: 13px;
 }
+/* A notice is a sentence, not a status label: it wraps (a phone is narrower than most of them). */
+.ap-note .st {
+  white-space: normal;
+  align-items: baseline;
+}
+.ap-note .st i {
+  flex: none;
+  transform: translateY(-1px);
+}
 .ap-err {
   color: var(--crit);
 }

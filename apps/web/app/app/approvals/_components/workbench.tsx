@@ -133,6 +133,11 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
   const approveForm = useRef<HTMLFormElement>(null);
   const confirmed = useRef<HTMLInputElement>(null);
   const checksConfirmed = useRef<HTMLInputElement>(null);
+  // Editing opens the phone's folded draft; leaving edit mode leaves it as the person last set it.
+  const draftFold = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (editing && draftFold.current) draftFold.current.open = true;
+  }, [editing]);
   // The server asks too (the checks may have changed since the page loaded): its answer opens the
   // dialog until the user closes it.
   const serverAsks = approveState.confirmChecks ?? null;
@@ -640,7 +645,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
             {draft && message ? (
               // The draft folds into one row on the phone (design/screens/PhoneApproval); editing opens it.
               <section aria-label="Draft">
-                <details className="fold" open={editing || undefined}>
+                <details className="fold" ref={draftFold}>
                   <summary>
                     <span className="fold-ico-m" aria-hidden="true">
                       {message.channel === 'whatsapp' ? (

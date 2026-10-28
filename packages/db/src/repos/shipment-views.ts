@@ -317,6 +317,38 @@ export async function listRows(
   };
 }
 
+export interface ViewCounts {
+  active: number;
+  attention: number;
+  arriving: number;
+  departing: number;
+}
+
+/**
+ * The counts on the Shipments view tabs, under the mode, customer and search being looked at: each is the
+ * total of the list its tab opens (`listRows` with the same filter), so a tab never promises a different
+ * number than it shows.
+ */
+export async function viewCounts(
+  scope: TenantDb,
+  options: { filter?: ShipmentFilter; now: Date; timeZone: string },
+): Promise<ViewCounts> {
+  const { mode, customerId, q } = options.filter ?? {};
+  const bases = await baseRows(scope, filterWhere({ mode, customerId, q }));
+  const f = await facts(
+    scope,
+    bases.map((b) => b.id),
+  );
+  const week = calendarWeek(options.now, options.timeZone);
+  const inWeek = (at: Date | null) => at !== null && at >= week.start && at < week.end;
+  return {
+    active: bases.length,
+    attention: bases.filter((b) => needsAttention(toRow(b, f, options.now, options.timeZone).state)).length,
+    arriving: bases.filter((b) => inWeek(b.eta)).length,
+    departing: bases.filter((b) => inWeek(b.etd)).length,
+  };
+}
+
 /** Every active row matching a filter (export to Excel). */
 export async function allRows(
   scope: TenantDb,

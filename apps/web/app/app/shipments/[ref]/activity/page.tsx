@@ -129,6 +129,7 @@ export default async function ShipmentActivityPage({
         back: { href: base, label: `Back to ${shipment.ref}` },
         body: (
           <>
+            <h1 className="sr-only">{`All activity, ${shipment.ref}`}</h1>
             <div className="group pad-m">
               <NoteForm shipmentRef={shipment.ref} />
             </div>

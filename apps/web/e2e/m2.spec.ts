@@ -274,9 +274,12 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
     await expect(m).toContainText('23 linked');
     await expect(m).toContainText('Draft: chase for commercial invoice');
     if (isMobile(page)) {
-      await expect(
-        page.getByRole('group', { name: 'Actions' }).getByRole('link', { name: 'Edit chase' }),
-      ).toBeVisible();
+      const bar = page.getByRole('group', { name: 'Actions' });
+      await expect(bar.getByRole('link', { name: 'Edit chase' })).toBeVisible();
+      await expect(bar.getByRole('button', { name: 'Approve & send chase' })).toBeVisible();
+      // The current step and the key date under the progress bar.
+      await expect(m.getByRole('region', { name: 'Progress' })).toContainText('At sea · on time');
+      await expect(m.getByRole('region', { name: 'Progress' })).toContainText('ETA 29 Oct');
     } else {
       await expect(
         m.getByRole('region', { name: 'Next step' }).getByRole('button', { name: 'Approve & send chase' }),

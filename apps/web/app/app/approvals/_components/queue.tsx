@@ -130,7 +130,7 @@ export function QueueItems({ queue }: { queue: Queue }) {
       </div>
     );
   return (
-    <nav className="group" aria-label="Approvals">
+    <section className="group" aria-label="Waiting for approval">
       {queue.visible.map((a) => (
         <a key={a.id} href={queueHref(queue.dept, a.id)} className="item tall">
           <span className={needsYou(a) ? 'q-dot accent' : 'q-dot'} aria-hidden="true" />
@@ -143,6 +143,6 @@ export function QueueItems({ queue }: { queue: Queue }) {
           </span>
         </a>
       ))}
-    </nav>
+    </section>
   );
 }

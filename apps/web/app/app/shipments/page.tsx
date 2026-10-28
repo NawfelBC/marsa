@@ -54,8 +54,9 @@ export default async function ShipmentsPage({
   const { filter, page } = parseListQuery(await searchParams);
   const { scope, tenant, now } = await shellData();
   const tz = tenant.timezone;
-  const [list, k, customers] = await Promise.all([
+  const [list, counts, k, customers] = await Promise.all([
     shipmentViewsRepo.listRows(scope, { filter, page, now, timeZone: tz }),
+    shipmentViewsRepo.viewCounts(scope, { filter, now, timeZone: tz }),
     shipmentViewsRepo.kpis(scope, { now, timeZone: tz }),
     shipmentViewsRepo.customerOptions(scope),
   ]);
@@ -67,21 +68,22 @@ export default async function ShipmentsPage({
       ? 'No shipments'
       : `${first.toLocaleString('en-US')}–${last.toLocaleString('en-US')} of ${list.total.toLocaleString('en-US')}`;
 
-  // The views: each keeps the mode, customer and search, and replaces the others.
+  // The views: each keeps the mode, customer and search, and replaces the others (Delivered is itself a
+  // status). Their counts are the totals of the lists they open, under the same mode, customer and search.
   const viewBase = { attention: undefined, week: undefined, stage: undefined };
   const delivered = filter.stage === 'delivered';
   const views = [
     {
       key: 'active',
       label: 'Active',
-      count: k.active,
+      count: counts.active,
       href: listHref(filter, viewBase),
       active: !filter.attention && !filter.week && !delivered,
     },
     {
       key: 'attention',
       label: 'Needs attention',
-      count: k.needAttention.total,
+      count: counts.attention,
       href: listHref(filter, { ...viewBase, attention: true }),
       active: Boolean(filter.attention),
     },
@@ -89,7 +91,7 @@ export default async function ShipmentsPage({
       key: 'arriving',
       label: 'Arriving this week',
       short: 'Arriving',
-      count: k.arriving.total,
+      count: counts.arriving,
       href: listHref(filter, { ...viewBase, week: 'arriving' }),
       active: filter.week === 'arriving',
     },
@@ -97,7 +99,7 @@ export default async function ShipmentsPage({
       key: 'departing',
       label: 'Departing this week',
       short: 'Departing',
-      count: k.departing,
+      count: counts.departing,
       href: listHref(filter, { ...viewBase, week: 'departing' }),
       active: filter.week === 'departing',
     },
@@ -150,6 +152,42 @@ export default async function ShipmentsPage({
       {filter.attention ? <input type="hidden" name="attention" value="1" /> : null}
       {filter.week ? <input type="hidden" name="week" value={filter.week} /> : null}
     </form>
+  );
+
+  const filterMenus = (
+    <>
+      <FilterMenu
+        label="Mode"
+        options={[
+          { label: 'Any mode', href: listHref(filter, { mode: undefined }), active: false },
+          { label: 'Sea', href: listHref(filter, { mode: 'sea' }), active: filter.mode === 'sea' },
+          { label: 'Air', href: listHref(filter, { mode: 'air' }), active: filter.mode === 'air' },
+          { label: 'Road', href: listHref(filter, { mode: 'road' }), active: filter.mode === 'road' },
+        ]}
+      />
+      <FilterMenu
+        label="Status"
+        options={[
+          { label: 'Any status', href: listHref(filter, { stage: undefined }), active: false },
+          ...ACTIVE_STAGES.map((s) => ({
+            label: STAGE_LABELS[s],
+            href: listHref(filter, { stage: s }),
+            active: filter.stage === s,
+          })),
+        ]}
+      />
+      <FilterMenu
+        label="Customer"
+        options={[
+          { label: 'Any customer', href: listHref(filter, { customerId: undefined }), active: false },
+          ...customers.map((c) => ({
+            label: displayOrganizationName(c.name),
+            href: listHref(filter, { customerId: c.id }),
+            active: filter.customerId === c.id,
+          })),
+        ]}
+      />
+    </>
   );
 
   const pager = (
@@ -214,37 +252,7 @@ export default async function ShipmentsPage({
       </nav>
       <div className="sh-bar">
         {searchForm(false)}
-        <FilterMenu
-          label="Mode"
-          options={[
-            { label: 'Any mode', href: listHref(filter, { mode: undefined }), active: false },
-            { label: 'Sea', href: listHref(filter, { mode: 'sea' }), active: filter.mode === 'sea' },
-            { label: 'Air', href: listHref(filter, { mode: 'air' }), active: filter.mode === 'air' },
-            { label: 'Road', href: listHref(filter, { mode: 'road' }), active: filter.mode === 'road' },
-          ]}
-        />
-        <FilterMenu
-          label="Status"
-          options={[
-            { label: 'Any status', href: listHref(filter, { stage: undefined }), active: false },
-            ...ACTIVE_STAGES.map((s) => ({
-              label: STAGE_LABELS[s],
-              href: listHref(filter, { stage: s }),
-              active: filter.stage === s,
-            })),
-          ]}
-        />
-        <FilterMenu
-          label="Customer"
-          options={[
-            { label: 'Any customer', href: listHref(filter, { customerId: undefined }), active: false },
-            ...customers.map((c) => ({
-              label: displayOrganizationName(c.name),
-              href: listHref(filter, { customerId: c.id }),
-              active: filter.customerId === c.id,
-            })),
-          ]}
-        />
+        {filterMenus}
         {k.documentsCompletePercent !== null ? (
           <span className="meta sh-docs">
             Documents complete <strong className="num">{k.documentsCompletePercent}%</strong>
@@ -302,23 +310,25 @@ export default async function ShipmentsPage({
 
   const mobileBody = (
     <>
+      <h1 className="sr-only">Shipments</h1>
       {searchForm(true)}
       <FilterChips
         label="Views"
-        items={views
-          .filter((v) => v.count !== undefined)
-          .map((v) => ({
-            key: v.key,
-            label: v.short ?? v.label,
-            count: v.count,
-            href: v.href,
-            active: v.active,
-          }))}
+        items={views.map((v) => ({
+          key: v.key,
+          label: v.short ?? v.label,
+          count: v.count,
+          href: v.href,
+          active: v.active,
+        }))}
       />
+      <div className="cluster" style={{ gap: 8 }}>
+        {filterMenus}
+      </div>
       {list.rows.length === 0 ? (
         <div className="group">{empty}</div>
       ) : (
-        <nav className="group" aria-label="Shipments">
+        <section className="group" aria-label="Shipment list">
           {list.rows.map((r) => (
             <a key={r.id} href={`/app/shipments/${r.ref}`} className="item sh-item">
               <span className="sh-item-top">
@@ -334,7 +344,7 @@ export default async function ShipmentsPage({
               </span>
             </a>
           ))}
-        </nav>
+        </section>
       )}
       {list.page < list.pageCount ? (
         <Button href={listHref(filter, { page: list.page + 1 })} block>

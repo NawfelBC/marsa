@@ -26,21 +26,32 @@ export function PricePanel({
   options,
   currency,
   initial,
+  recommended,
   source,
   variant,
 }: {
   options: PriceOption[];
   currency: string;
   initial: string;
+  /** The option the crew recommends, and why ("Recommended · customer usually picks cheapest"). */
+  recommended?: { id: string; note: string };
   /** Where the rates came from, and the other options' prices. */
   source: string;
   variant: 'desktop' | 'mobile';
 }) {
   const [chosen, setChosen] = useState(initial);
+  // The switch only shows an option; the quote sends every option to the customer.
+  const note = recommended ? (
+    <span className="meta c-accent">
+      {chosen === recommended.id
+        ? recommended.note
+        : `${options.find((o) => o.id === recommended.id)?.label ?? 'Another option'} is recommended`}
+    </span>
+  ) : null;
   const switcher =
     options.length > 1 ? (
       <Segmented
-        label="Option"
+        label="Show option"
         fullWidth={variant === 'mobile'}
         value={chosen}
         onChange={setChosen}
@@ -95,6 +106,7 @@ export function PricePanel({
     return (
       <section className="group price-card" aria-label="Price breakdown">
         {switcher}
+        {note}
         <details className="price-details">
           <summary className="price-big">
             <span className="num">{`${currency} ${o.total}`}</span>
@@ -112,6 +124,7 @@ export function PricePanel({
         <h3 className="h2">Price</h3>
         {switcher}
       </div>
+      {note}
       {tables}
       {source ? <span className="meta">{source}</span> : null}
     </section>

@@ -43,7 +43,8 @@ test('the sidebar and the phone top bar stay pinned, and the account menu opens 
   page,
   isMobile,
 }) => {
-  await signedIn(page, DEMO.faisal, '/app/shipments');
+  // A long page at both widths: the canonical shipment (the list is ten rows, which fits a 1440 screen).
+  await signedIn(page, DEMO.faisal, '/app/shipments/KCS-10318');
   await scrollDown(page);
   await noSideScroll(page);
   if (isMobile) {
