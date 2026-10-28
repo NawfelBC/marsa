@@ -282,9 +282,11 @@ test.describe('Emails to sort (M5)', () => {
     const subject = `Lunch on Thursday ${newTraceId().slice(-5)}`;
     const id = await c.message(subject);
     await signedIn(page, c.owner.email, '/app', c.password);
-    await expect(
-      main(page).getByRole('link', { name: 'Operations Coordinator is unsure about 1 email' }),
-    ).toBeVisible();
+    await expect(main(page).getByText('Operations Coordinator is unsure about 1 email')).toBeVisible();
+    await expect(main(page).getByRole('link', { name: 'Sort them in Inbox' })).toHaveAttribute(
+      'href',
+      '/app/inbox',
+    );
     await page.goto(`/app/inbox/${id}`);
     await main(page).getByLabel('Or type the shipment reference').fill('SRT-00000');
     await main(page).getByRole('button', { name: 'Link to shipment' }).click();

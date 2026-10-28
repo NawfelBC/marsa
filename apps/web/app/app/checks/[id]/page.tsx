@@ -1,3 +1,4 @@
+import { CREW } from '@marsa/core/crew';
 import { AE } from '@marsa/core/country';
 import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
@@ -185,7 +186,7 @@ export default async function DocumentCheckPage({
             {view.matchCount} of {view.fieldCount} match
           </span>
         </div>
-        <span className="meta">Checked by Documentation Officer</span>
+        <span className="meta">{`Checked by ${CREW.documentation_officer.title}`}</span>
       </div>
       <div className="panel tbl-wrap" tabIndex={0}>
         <table className="cmp">
@@ -479,6 +480,13 @@ export default async function DocumentCheckPage({
                 <h2 className="h2">Correction request</h2>
                 {letter}
                 <span className="meta">{fixText}</span>
+                {approval ? (
+                  <div>
+                    <Button size="sm" href={`/app/approvals/${approval.id}`}>
+                      Edit request
+                    </Button>
+                  </div>
+                ) : null}
               </section>
             ) : null}
             {sources ? (

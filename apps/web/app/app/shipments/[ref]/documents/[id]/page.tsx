@@ -206,6 +206,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
         back: { href: base, label: `Back to ${shipment.ref}` },
         body: (
           <>
+            <h1 className="sr-only">{title}</h1>
             <div className="group pad-m stack" style={{ gap: 10 }}>
               <div>{state}</div>
               <span className="meta">{sub}</span>

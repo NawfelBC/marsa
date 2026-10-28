@@ -1,5 +1,5 @@
 import { forwardedSenderNote } from '@marsa/core/forwarding';
-import { USUAL_PICK_LABEL } from '@marsa/core/quotes';
+import { USUAL_PICK_LABEL, type UsualPick } from '@marsa/core/quotes';
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { clockTime, percentOf, shortDate } from '@marsa/core/metrics';
 import { Badge, CheckLine, CheckList, DataTable, Fact, FactsStrip, Panel, Section } from '@marsa/ui';
@@ -88,6 +88,12 @@ export function QuoteFields({ detail, compact = false }: { detail: Detail; compa
 }
 
 /** The quote's options as the price panel shows them; every figure comes from the stored options. */
+/** "Recommended · customer usually picks cheapest" (02 §2.5.2), when the customer has a clear habit. */
+function recommendedNote(usual: UsualPick | undefined): string {
+  const habit = usual === 'cheapest' || usual === 'fastest' ? usual : usual === 'direct' ? 'direct routing' : null;
+  return habit ? `Recommended · customer usually picks ${habit}` : 'Recommended';
+}
+
 export function PriceBreakdown({
   detail,
   timeZone,
@@ -147,7 +153,18 @@ export function PriceBreakdown({
     .filter(Boolean)
     .join(' · ');
   return (
-    <PricePanel options={shaped} currency={currency} initial={initial} source={source} variant={variant} />
+    <PricePanel
+      options={shaped}
+      currency={currency}
+      initial={initial}
+      recommended={
+        shaped.some((o) => o.id === recommended)
+          ? { id: initial, note: recommendedNote(detail.customer?.usuallyPicks) }
+          : undefined
+      }
+      source={source}
+      variant={variant}
+    />
   );
 }
 

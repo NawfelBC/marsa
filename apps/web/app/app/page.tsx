@@ -58,6 +58,8 @@ const PERIOD: Record<PeriodKind, { title: string; tasks: (start: string) => stri
 
 /** How many decision rows Home shows before "N more". */
 const WAITING_ROWS = 5;
+/** How many of the rest "N more" names, so the link stays one line however long the queue gets. */
+const MORE_NAMED = 2;
 
 function money(minor: number, currency: string) {
   return formatMoney(minor, currency, { decimals: 'auto' });
@@ -197,7 +199,9 @@ export default async function HomePage({
         {firstDecision ? (
           <Button variant="primary" size="lg" href={firstDecision} aria-keyshortcuts="R">
             Start reviewing
-            <Kbd>R</Kbd>
+            <span aria-hidden="true">
+              <Kbd>R</Kbd>
+            </span>
           </Button>
         ) : null}
       </header>
@@ -234,9 +238,11 @@ export default async function HomePage({
                   <a href="/app/approvals" className="panel-more">
                     {count(more.length)} more ·{' '}
                     {more
+                      .slice(0, MORE_NAMED)
                       .map((e) => ('chases' in e ? `${e.chases.length} chases` : e.approval.title))
                       .map((t) => t.charAt(0).toLowerCase() + t.slice(1))
                       .join(', ')}
+                    {more.length > MORE_NAMED ? ', …' : null}
                   </a>
                 ) : null}
               </div>

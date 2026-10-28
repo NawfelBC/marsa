@@ -92,7 +92,31 @@ reviewer subagent on the diff, and a note here.
   - [x] Document check (`/app/checks/[id]`): DocumentCheck 2.1–2.4%, PhoneDocumentCheck 4%. The header
     carries the decision; phone folds matches and sources. "Show N more matching fields" stays a line of
     text (nothing to expand: the fields are listed).
-  - [ ] R3 checks + reviewer.
+  - [ ] R3 checks + reviewer. Full suite: 5 e2e failures, fixed (a long phone notice that would not wrap
+    and widened the phone layout to 682 px; specs still on old select classes, Home's unsure-email link,
+    and a sidebar test whose Shipments page no longer scrolls at 1440, now on a shipment page). Reviewer
+    fixes: tab counts are the totals of the lists they open under the current mode/customer/search
+    (`viewCounts`, integration test); the recommended option is marked again ("Recommended · customer
+    usually picks cheapest", e2e at both widths); the phone Shipments has Mode/Status/Customer and
+    Delivered; the phone draft fold no longer closes after editing; Home's "N more" names two; sr-only h1s
+    on three phone pages; record lists are regions, not navs; phone document check has "Edit request";
+    a new e2e covers QuickApprove refused on the shipment page. Kept: the view tabs replace the status
+    filter (Delivered is itself a status).
+- [ ] **R4 Rest of the app (plan).** One screen at a time, each from its `design/screens` file, desktop and
+  phone, compared with `pnpm design:shots`, its e2e specs moved off old classes/copy (never weaker), committed:
+  1. Quotes (`/app/quotes` list with view tabs + October rail, `/all`, `/checkins`; Quotes, PhoneQuotes),
+     QuoteNew, QuoteDetail. Specs: m9, m10.
+  2. Invoices (+`/all`), InvoiceDetail (Invoices, PhoneInvoices, InvoiceDetail, PhoneInvoiceDetail). m7, m11.
+  3. Customers (+`/new`), CustomerDetail. m10, m11.
+  4. Crew, CrewMember (+ phone). m12.
+  5. Reports (+`[period]`, OwnerBrief, PhoneReports). m8.
+  6. Inbox (+`[id]`, PhoneInbox), Notifications (+ phone). m5.
+  7. Search page (SearchPalette, PhoneSearch), Ask, More (PhoneMore with theme segmented).
+  8. Settings (every section, Settings + PhoneSettings; auto-send switches locked, D7), Setup (Onboarding).
+  9. Tenders (+`[id]`). m11.
+  10. Login family (Login, PhoneLogin: `/login`, forgot, reset, invite), Outlook panel (+ sign-in; the
+      theme in the add-in iframe), WhatsApp simulator (`/demo/whatsapp`, `/ops/demo/whatsapp`), States.
+  Then every check, a reviewer subagent on the R4 diff, and a note here.
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build

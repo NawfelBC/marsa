@@ -187,6 +187,32 @@ describe('shipment views on the demo', () => {
     expect(departing.total).toBe(k.departing);
     expect(arriving.total).toBeGreaterThan(0);
   });
+
+  it('every view tab counts exactly the list it opens, with and without a mode or search', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const scope = forTenant(fromHandle(handle), {
+      tenantId: result.tenantId,
+      traceId: newTraceId(),
+      actor: { type: 'system', userId: null, role: null },
+    });
+    const now = anchorNow(CANONICAL_ANCHOR);
+    const timeZone = DEMO_TENANT.timezone;
+    for (const base of [{}, { mode: 'air' as const }, { mode: 'sea' as const, q: 'KCS-10' }]) {
+      const c = await shipmentViewsRepo.viewCounts(scope, { filter: base, now, timeZone });
+      const total = async (view: shipmentViewsRepo.ShipmentFilter) =>
+        (await shipmentViewsRepo.listRows(scope, { filter: { ...base, ...view }, now, timeZone })).total;
+      expect(c.active).toBe(await total({}));
+      expect(c.attention).toBe(await total({ attention: true }));
+      expect(c.arriving).toBe(await total({ week: 'arriving' }));
+      expect(c.departing).toBe(await total({ week: 'departing' }));
+    }
+    // Unfiltered, the tabs agree with the sidebar and the week counts.
+    const all = await shipmentViewsRepo.viewCounts(scope, { now, timeZone });
+    const k = await shipmentViewsRepo.kpis(scope, { now, timeZone });
+    expect(all.active).toBe(k.active);
+    expect(all.arriving).toBe(k.arriving.total);
+    expect(all.attention).toBeGreaterThan(0);
+  });
 });
 
 describe('demo clock (09 §1.3)', () => {

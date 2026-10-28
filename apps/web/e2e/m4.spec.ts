@@ -140,6 +140,8 @@ test.describe('Approval Q-1194 as designed (09 §1.5)', () => {
     // Both options' figures are on the page; the option switch shows one at a time.
     for (const value of ['4,416', '3,648', '5,870', '5,102', '6,692', '5,816', '822', '714'])
       await expect(breakdown).toContainText(value);
+    // The recommended option opens first, and says so (02 §2.5.2).
+    await expect(breakdown).toContainText('Recommended · customer usually picks cheapest');
     if (isMobile(page)) {
       // The recommended option opens first.
       await expect(breakdown).toContainText(
@@ -306,6 +308,82 @@ test.describe('Decisions (M4 gate)', () => {
 });
 
 test.describe('Review fixes (M4)', () => {
+  test('a chase that can no longer be approved is refused on the shipment page, with a way to the decision', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'one run is enough');
+    const c = await company();
+    const ref = `SD-${newTraceId().slice(-4).toUpperCase()}`;
+    const id = await withDb(async (db) => {
+      const [shipment] = await rawDb(db)
+        .insert(schema.shipments)
+        .values({
+          tenantId: c.tenantId,
+          ref,
+          mode: 'sea_fcl',
+          direction: 'import',
+          stage: 'documents_pending',
+          originName: 'Ningbo',
+          destinationName: 'Jebel Ali',
+        })
+        .returning({ id: schema.shipments.id });
+      const [requirement] = await rawDb(db)
+        .insert(schema.documentRequirements)
+        .values({
+          tenantId: c.tenantId,
+          shipmentId: shipment!.id,
+          docType: 'packing_list',
+          label: 'Packing list',
+          requiredForStage: 'customs',
+          status: 'missing',
+        })
+        .returning({ id: schema.documentRequirements.id });
+      const created = await approvalsRepo.createApproval(
+        forTenant(db, systemContext(c.tenantId, newTraceId(), 'operations_coordinator')),
+        {
+          crewRoleKey: 'operations_coordinator',
+          kind: 'send_chase',
+          title: `Chase the packing list for ${ref}`,
+          summary: `Bluewave Textiles · ${ref}`,
+          shipmentId: shipment!.id,
+          payload: {
+            requirementId: requirement!.id,
+            message: {
+              channel: 'email',
+              to: [{ email: 'sana@bluewave-logistics.in', name: 'Sana Iyer' }],
+              subject: `Packing list for ${ref}`,
+              body: 'Hi Sana, could you send the packing list today?',
+            },
+          },
+          idempotencyKey: newTraceId(),
+        },
+        { rules: DEFAULT_RULES, now: new Date() },
+      );
+      return created.id;
+    });
+    await signedIn(page, c.owner.email, `/app/shipments/${ref}`, c.password);
+    const next = main(page).getByRole('region', { name: 'Next step' });
+    await expect(next).toContainText('Hi Sana, could you send the packing list today?');
+    // It expires while the page is open (still pending until the worker's sweep).
+    await withDb((db) =>
+      rawDb(db)
+        .update(schema.approvals)
+        .set({ expiresAt: new Date('2000-01-01T00:00:00Z') })
+        .where(eq(schema.approvals.id, id)),
+    );
+    await next.getByRole('button', { name: 'Approve & send chase' }).click();
+    await page
+      .getByRole('dialog', { name: 'Approve & send chase?' })
+      .getByRole('button', { name: 'Approve & send chase' })
+      .click();
+    await expect(next.getByRole('alert')).toHaveText('This approval has expired.');
+    await expect(next.getByRole('link', { name: 'Open to decide' })).toHaveAttribute(
+      'href',
+      `/app/approvals/${id}`,
+    );
+    expect(await outbound(id)).toEqual([]);
+  });
+
   test('a failed check asks "Approve anyway?" before sending, from Home to the decision', async ({
     page,
   }, info) => {
