@@ -20,3 +20,4 @@ packages/fixtures/generated/
 next-env.d.ts
 .demo-local.env
 test-results-scenarios/
+design/shots/
