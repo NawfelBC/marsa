@@ -300,7 +300,7 @@ export function Fact({
     <div>
       <dt>{label}</dt>
       <dd className={cx(tone && `c-${tone}`, mono && 'mono')}>{value}</dd>
-      {note ? <span>{note}</span> : null}
+      {note ? <dd className="note">{note}</dd> : null}
     </div>
   );
 }

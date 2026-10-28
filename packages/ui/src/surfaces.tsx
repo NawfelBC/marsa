@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { cx } from './cx';
 
@@ -85,4 +86,25 @@ export function PageHeader({
 
 export function Divider({ className }: { className?: string }) {
   return <hr className={cx('divider', className)} />;
+}
+
+/** Where a detail page sits: "Shipments › KCS-10318" (the last item is the page itself). */
+export function Breadcrumbs({ items }: { items: Array<{ label: ReactNode; href?: string }> }) {
+  return (
+    <nav aria-label="Breadcrumb" className="crumbs">
+      {items.map((item, i) => {
+        const last = i === items.length - 1;
+        return (
+          <span key={i} className="crumb">
+            {item.href && !last ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current={last ? 'page' : undefined}>{item.label}</span>
+            )}
+            {last ? null : <ChevronRight size={12} strokeWidth={2} aria-hidden="true" />}
+          </span>
+        );
+      })}
+    </nav>
+  );
 }

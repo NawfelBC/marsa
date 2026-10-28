@@ -1,7 +1,7 @@
 'use client';
 
-import { Button, Cluster, Dialog, FileDrop, Segmented, Switch, TabPanel, Tabs, useToast } from '@marsa/ui/legacy';
-import { useState } from 'react';
+import { Button, Cluster, Dialog, FileDrop, Segmented, Switch, TabPanel, Tabs, useToast } from '@marsa/ui';
+import { useEffect, useRef, useState } from 'react';
 
 // Client-side demos for the kit page: components whose state changes on interaction.
 
@@ -35,7 +35,7 @@ export function TabsDemo() {
       <Tabs label="Crew member sections" items={items} value={tab} onChange={setTab} idBase="kit-tabs" />
       {items.map((item) => (
         <TabPanel key={item.id} idBase="kit-tabs" id={item.id} active={tab === item.id}>
-          <p className="m-desc" style={{ padding: '12px 2px 0' }}>
+          <p className="meta" style={{ margin: 0, padding: '12px 2px 0' }}>
             {item.label} panel
           </p>
         </TabPanel>
@@ -116,7 +116,7 @@ export function ToastDemo() {
 export function FileDropDemo() {
   const [message, setMessage] = useState<string | null>(null);
   return (
-    <div className="m-stack" style={{ gap: 8 }}>
+    <div className="stack" style={{ gap: 8 }}>
       <FileDrop
         label="Upload a rate sheet"
         hint="Excel or CSV, up to 25 MB"
@@ -125,10 +125,25 @@ export function FileDropDemo() {
         onReject={setMessage}
       />
       {message ? (
-        <span className="m-desc" role="status">
+        <span className="meta" role="status">
           {message}
         </span>
       ) : null}
     </div>
+  );
+}
+
+/** A token's value in the theme around it, read from the live stylesheet (the kit never repeats hexes). */
+export function TokenHex({ name }: { name: string }) {
+  const ref = useRef<HTMLElement>(null);
+  const [value, setValue] = useState('');
+  useEffect(() => {
+    if (!ref.current) return;
+    setValue(getComputedStyle(ref.current).getPropertyValue(name).trim().toUpperCase());
+  }, [name]);
+  return (
+    <code ref={ref} className="kit-hex">
+      {value || name}
+    </code>
   );
 }
