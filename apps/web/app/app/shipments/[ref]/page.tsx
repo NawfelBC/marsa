@@ -16,49 +16,62 @@ import {
 import { costControlRepo, documentsRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import { tmsDeepLink } from '@marsa/integrations';
 import {
+  Badge,
   Breadcrumbs,
   Button,
-  Card,
-  CardHeader,
-  Chip,
-  CrewIcon,
-  Divider,
   EmptyState,
-  IconTile,
-  KeyValue,
-  ListRow,
-  MobileCard,
-  MobileSection,
-  Progress,
+  IconButton,
+  ProgressSteps,
+  Section,
+  StatusDot,
   Timeline,
-} from '@marsa/ui/legacy';
-import { Check, CircleAlert, Clock, FileText, Minus } from 'lucide-react';
+  TOP_ICON_PROPS,
+} from '@marsa/ui';
+import {
+  Check,
+  CircleAlert,
+  Clock,
+  ExternalLink,
+  FileText,
+  Minus,
+  NotebookPen,
+  Send,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { approvalHref } from '../../_components/approvals';
+import { approvalHref } from '../../_components/decisions';
+import { dotTone } from '../../_components/tones';
 import { shellData } from '../../_shell/data';
 import { QuickApprove } from '../../approvals/_components/quick-approve';
 import { AppScreen } from '../../_shell/screen';
 import { CheckMoneyButton } from './money-check';
+import { ShipmentMoreMenu } from './more-menu';
 
 export const metadata: Metadata = { title: 'Shipment' };
 
-/** The text of an approval's (first) message draft. */
-const draftBody = (a: { payload: Record<string, unknown>; title: string }) => {
-  const message = a.payload.message as { body?: unknown } | undefined;
-  return typeof message?.body === 'string' ? message.body : a.title;
+// One shipment (02 §2.6, design/screens/ShipmentDetail, PhoneShipmentDetail): the next step first (the
+// drafted chase and what it says), the journey, then documents, emails, parties, money and activity.
+
+/** The text of an approval's (first) message draft, and who it goes to. */
+const draftOf = (a: { payload: Record<string, unknown>; title: string }) => {
+  const message = a.payload.message as { body?: unknown; to?: unknown } | undefined;
+  const to = Array.isArray(message?.to)
+    ? (message.to as Array<{ name?: string; email?: string }>)[0]
+    : undefined;
+  return {
+    body: typeof message?.body === 'string' ? message.body : a.title,
+    to: to?.name ?? to?.email ?? null,
+  };
 };
 
-const LINE_TILE: Record<
-  RequirementLine['state'],
-  { tone: 'ok' | 'crit' | 'muted' | 'info'; icon: ReactNode }
-> = {
-  checked: { tone: 'ok', icon: <Check size={18} strokeWidth={2} aria-hidden="true" /> },
-  received: { tone: 'info', icon: <FileText size={18} strokeWidth={1.8} aria-hidden="true" /> },
-  missing: { tone: 'crit', icon: <CircleAlert size={18} strokeWidth={1.8} aria-hidden="true" /> },
-  pending: { tone: 'muted', icon: <Clock size={18} strokeWidth={1.8} aria-hidden="true" /> },
-  waived: { tone: 'muted', icon: <Minus size={18} strokeWidth={1.8} aria-hidden="true" /> },
+const LINE_STATUS: Record<RequirementLine['state'], { tone: 'ok' | 'crit' | 'wait'; icon: ReactNode }> = {
+  checked: { tone: 'ok', icon: <Check size={12} strokeWidth={2.6} aria-hidden="true" /> },
+  received: { tone: 'ok', icon: <FileText size={12} strokeWidth={2.2} aria-hidden="true" /> },
+  missing: { tone: 'crit', icon: <CircleAlert size={12} strokeWidth={2.4} aria-hidden="true" /> },
+  pending: { tone: 'wait', icon: <Clock size={12} strokeWidth={2.2} aria-hidden="true" /> },
+  waived: { tone: 'wait', icon: <Minus size={12} strokeWidth={2.4} aria-hidden="true" /> },
 };
 
 const DOC_NAMES: Record<string, string> = {
@@ -66,70 +79,9 @@ const DOC_NAMES: Record<string, string> = {
   other: 'Supporting document',
 };
 
-function JourneyTracker({ steps }: { steps: JourneyStep[] }) {
-  return (
-    <ol
-      aria-label="Journey"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))`,
-        gap: 0,
-        alignItems: 'start',
-        margin: 0,
-        padding: 0,
-        listStyle: 'none',
-      }}
-    >
-      {steps.map((step, i) => (
-        <li
-          key={step.key}
-          style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-          aria-current={step.state === 'current' ? 'step' : undefined}
-        >
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <span
-              className={`m-tl-dot${step.state === 'done' ? ' is-done' : step.state === 'current' ? ' is-now' : ''}`}
-              aria-hidden="true"
-            />
-            {i < steps.length - 1 ? (
-              <span
-                aria-hidden="true"
-                style={{
-                  flex: 1,
-                  height: 2,
-                  background: step.state === 'done' ? 'var(--accent)' : 'var(--line-2)',
-                }}
-              />
-            ) : null}
-          </div>
-          <span
-            style={{
-              fontSize: 13.5,
-              fontWeight: 700,
-              color: step.state === 'current' ? 'var(--accent-text)' : undefined,
-            }}
-          >
-            {step.label}
-          </span>
-          {step.detail ? (
-            <span style={{ fontSize: 12, color: step.blocked ? 'var(--crit)' : 'var(--faint)' }}>
-              {step.detail}
-            </span>
-          ) : null}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function Line({ label, value, strong }: { label: ReactNode; value: ReactNode; strong?: boolean }) {
-  return (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: strong ? 14 : 13.5 }}>
-      <span style={strong ? { fontWeight: 700 } : { color: 'var(--muted)' }}>{label}</span>
-      <span style={{ fontWeight: strong ? 800 : 650, textAlign: 'right' }}>{value}</span>
-    </div>
-  );
-}
+/** The design's step caption, red when a missing document holds the step up. */
+const stepMeta = (s: JourneyStep) =>
+  s.detail ? <span className={s.blocked ? 'c-crit' : undefined}>{s.detail}</span> : undefined;
 
 export default async function ShipmentPage({ params }: { params: Promise<{ ref: string }> }) {
   const ref = decodeURIComponent((await params).ref);
@@ -198,146 +150,144 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           open: checkRows.filter((c) => c.status === 'open' && c.result === 'fail').length,
         }
       : null;
-  const crossCheckLine = crossCheck ? (
-    <a href={crossCheck.href} className="m-cluster" style={{ gap: 8, fontSize: 13.5 }}>
-      Document cross-check: {crossCheck.matches} of {crossCheck.fields} fields match
-      {crossCheck.open > 0 ? (
-        <Chip tone="warn" dot>
-          {crossCheck.open} mismatch{crossCheck.open === 1 ? '' : 'es'}
-        </Chip>
-      ) : null}
-    </a>
-  ) : null;
-  const docsPercent = required > 0 ? Math.round((row.documents.received / required) * 100) : 0;
-  const keyStep = row.keyDate;
-  const transit = detail.journey.find((s) => s.key === 'transit');
   const money = (minor: number) => formatMoney(minor, financials?.currency ?? tenant.currency);
   const marginPercent = financials
     ? grossMarginPercent(financials.billedTotalMinor, financials.costTotalMinor)
     : null;
 
-  const subline = [
-    shipment.ref,
-    parties.customer ? displayOrganizationName(parties.customer) : null,
-    modeLabel(shipment.mode, shipment.containers, shipment.packageType, 'compact'),
-    equipment,
-  ].filter(Boolean);
-
   // "Open in {TMS}" when the shipment is in the TMS and the connection has a link template; a configured
   // but disconnected TMS shows the reason instead (09 §1.5: "CargoWise not connected").
   const tmsDisconnected = tms !== undefined && tms.status !== 'connected';
   const tmsLink = tms && !tmsDisconnected ? tmsDeepLink(tms.config, shipment.tmsRef) : null;
-  const tmsButton = tmsDisconnected ? (
-    <Button size="lg" disabled disabledReason={`${tms!.displayName} not connected`}>
-      Open in {tms!.displayName}
-    </Button>
-  ) : tmsLink ? (
-    <a className="m-btn m-btn--secondary m-btn--lg" href={tmsLink} target="_blank" rel="noopener noreferrer">
-      Open in {tms!.displayName}
+
+  const docRef = encodeURIComponent(shipment.ref);
+  const statusWord = row.state.urgency !== null ? row.state.needs : row.state.label;
+  const mode = modeLabel(shipment.mode, shipment.containers, shipment.packageType, 'compact');
+  const draft = chase ? draftOf(chase) : null;
+  const missingDoc =
+    chase && typeof chase.evidence.docType === 'string'
+      ? documentTitle(chase.evidence.docType as DocType, null, 'documents').toLowerCase()
+      : null;
+  const nextTitle = chase
+    ? `Get the ${missingDoc ?? 'missing documents'} from ${chaseTo ?? 'the shipper'}`
+    : null;
+  const nextWhy = chase
+    ? [
+        row.keyDate.at ? `${row.keyDate.label}.` : null,
+        `${CREW[chase.crewRoleKey].title} drafted a chase${chaseTo ? ` to ${chaseTo}` : ''} ${agoLabel(chase.createdAt, now)}.`,
+      ]
+        .filter(Boolean)
+        .join(' ')
+    : null;
+
+  const tmsAction = tms ? (
+    tmsDisconnected ? (
+      <Button variant="ghost" disabled disabledReason={`${tms.displayName} not connected`}>
+        <ExternalLink size={15} strokeWidth={1.8} aria-hidden />
+        Open in {tms.displayName}
+      </Button>
+    ) : tmsLink ? (
+      <Button variant="ghost" href={tmsLink} target="_blank" rel="noopener noreferrer">
+        <ExternalLink size={15} strokeWidth={1.8} aria-hidden />
+        Open in {tms.displayName}
+      </Button>
+    ) : null
+  ) : null;
+  const moreMenu = <ShipmentMoreMenu activityHref={`/app/shipments/${docRef}/activity`} />;
+
+  const docRows = requirements.map((r) => {
+    const st = LINE_STATUS[r.line.state];
+    return {
+      id: r.id,
+      name: documentTitle(r.docType, r.isDraft, r.label),
+      state: r.line.state,
+      text: r.status === 'waived' ? 'Not needed' : r.line.text,
+      // The phone's short form: what was checked ("Matches booking"), else the state's first words.
+      short:
+        r.status === 'waived'
+          ? 'Not needed'
+          : r.line.state === 'missing'
+            ? 'Missing'
+            : r.line.state === 'checked'
+              ? r.line.text.split(' · ').slice(1).join(' · ') || r.line.text
+              : (r.line.text.split(' · ')[0] ?? r.line.text),
+      st,
+      href: `/app/shipments/${docRef}/documents/${r.id}`,
+    };
+  });
+  const docRow = (d: (typeof docRows)[number], phone = false) => (
+    <a key={d.id} href={d.href} className="doc">
+      <span className={`s s-${d.st.tone}`} aria-hidden="true">
+        {d.st.icon}
+      </span>
+      <span className={d.state === 'pending' || d.state === 'waived' ? 'doc-name wait' : 'doc-name'}>
+        {d.name}
+      </span>
+      <span className={d.state === 'missing' ? 'doc-state c-crit' : 'doc-state meta'}>
+        {phone ? d.short : d.text}
+      </span>
+    </a>
+  );
+  const otherRows = otherDocuments.map((d) => (
+    <a key={d.id} href={`/app/shipments/${docRef}/documents/${d.id}`} className="doc">
+      <span className="s s-ok" aria-hidden="true">
+        <Check size={12} strokeWidth={2.6} />
+      </span>
+      <span className="doc-name">{DOC_NAMES[d.docType] ?? d.docType.replace(/_/g, ' ')}</span>
+      <span className="doc-state meta">
+        {d.fromName ? `From ${d.fromName}` : 'Received'} · {shortDate(d.receivedAt, tz)}
+      </span>
+    </a>
+  ));
+  const crossCheckLine = crossCheck ? (
+    <a href={crossCheck.href} className="crosscheck">
+      Document cross-check: {crossCheck.matches} of {crossCheck.fields} fields match
+      {crossCheck.open > 0 ? (
+        <StatusDot tone="warn">
+          {crossCheck.open} mismatch{crossCheck.open === 1 ? '' : 'es'}
+        </StatusDot>
+      ) : null}
     </a>
   ) : null;
 
-  const chip =
-    row.state.urgency !== null ? (
-      <Chip tone={row.state.tone} dot>
-        {row.state.needs}
-      </Chip>
-    ) : (
-      <Chip tone={row.state.tone} dot>
-        {row.state.label}
-      </Chip>
-    );
-
-  const documentRows = requirements.map((r) => {
-    const tile = LINE_TILE[r.line.state];
-    return (
-      <ListRow
-        key={r.id}
-        style={r.line.state === 'missing' ? { borderColor: 'var(--crit-tint)' } : undefined}
-        tile={<IconTile tone={tile.tone}>{tile.icon}</IconTile>}
-        title={<span style={{ fontSize: 14 }}>{documentTitle(r.docType, r.isDraft, r.label)}</span>}
-        desc={
-          <span style={r.line.state === 'missing' ? { color: 'var(--crit)' } : undefined}>
-            {r.status === 'waived' ? 'Not needed' : r.line.text}
+  const emailRows = [
+    ...drafts.map((a) => (
+      <a key={a.id} href={approvalHref(a)} className="doc">
+        <span className="doc-main">
+          <span className="doc-name">
+            {typeof a.evidence.docType === 'string'
+              ? `Draft: chase for ${documentTitle(a.evidence.docType as DocType, null, 'documents').toLowerCase()}`
+              : `Draft: ${a.title}`}
           </span>
-        }
-        href={`/app/shipments/${encodeURIComponent(shipment.ref)}/documents/${r.id}`}
-      />
-    );
-  });
-  const otherRows = otherDocuments.map((d) => (
-    <ListRow
-      key={d.id}
-      tile={
-        <IconTile tone="ok">
-          <Check size={18} strokeWidth={2} aria-hidden="true" />
-        </IconTile>
-      }
-      title={<span style={{ fontSize: 14 }}>{DOC_NAMES[d.docType] ?? d.docType.replace(/_/g, ' ')}</span>}
-      desc={`${d.fromName ? `From ${d.fromName}` : 'Received'} · ${shortDate(d.receivedAt, tz)}`}
-      href={`/app/shipments/${encodeURIComponent(shipment.ref)}/documents/${d.id}`}
-    />
-  ));
-
-  const emailItems = [
-    ...drafts.map((a, i) => ({
-      id: a.id,
-      title:
-        typeof a.evidence.docType === 'string'
-          ? `Draft: chase for ${documentTitle(a.evidence.docType as DocType, null, 'documents').toLowerCase()}`
-          : `Draft: ${a.title}`,
-      meta: `${CREW[a.crewRoleKey].title} · waiting for your approval${
-        typeof a.evidence.recipientOrganization === 'string'
-          ? ` · to ${a.evidence.recipientOrganization}`
-          : ''
-      }`,
-      state: i === 0 ? ('now' as const) : ('done' as const),
-    })),
-    ...emails.latest.map((m) => ({
-      id: m.id,
-      title: (
-        <a href={`/app/inbox/${m.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-          {m.subject ?? m.summary ?? 'Email'}
-        </a>
-      ),
-      meta: [
-        m.fromName ? `From ${m.fromName}` : null,
-        m.receivedAt ? shortDate(m.receivedAt, tz) : null,
-        m.attachments > 0 ? `${m.attachments} ${m.attachments === 1 ? 'attachment' : 'attachments'}` : null,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      state: drafts.length === 0 && m === emails.latest[0] ? ('now' as const) : ('done' as const),
-    })),
+          <span className="meta">
+            {CREW[a.crewRoleKey].title} · waiting for your approval
+            {typeof a.evidence.recipientOrganization === 'string'
+              ? ` · to ${a.evidence.recipientOrganization}`
+              : ''}
+          </span>
+        </span>
+        <StatusDot tone="info">Draft</StatusDot>
+      </a>
+    )),
+    ...emails.latest.map((m) => (
+      <a key={m.id} href={`/app/inbox/${m.id}`} className="doc">
+        <span className="doc-main">
+          <span className="doc-name">{m.subject ?? m.summary ?? 'Email'}</span>
+          <span className="meta">
+            {[
+              m.fromName ? `From ${m.fromName}` : null,
+              m.attachments > 0
+                ? `${m.attachments} ${m.attachments === 1 ? 'attachment' : 'attachments'}`
+                : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </span>
+        </span>
+        <span className="meta num">{m.receivedAt ? shortDate(m.receivedAt, tz) : ''}</span>
+      </a>
+    )),
   ];
-
-  const chaseCard = chase ? (
-    <Card
-      as="section"
-      aria-label="Drafted chase"
-      glow
-      style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-    >
-      <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-        <IconTile tone="accent">
-          <CrewIcon role={chase.crewRoleKey} />
-        </IconTile>
-        <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <span className="m-h3">{CREW[chase.crewRoleKey].title}</span>
-          <span style={{ fontSize: 12, color: 'var(--text-2)' }}>
-            drafted a chase · {agoLabel(chase.createdAt, now)}
-          </span>
-        </div>
-      </div>
-      <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, whiteSpace: 'pre-line' }}>{draftBody(chase)}</p>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-        {user.operator ? null : (
-          <QuickApprove id={chase.id} label="Approve & send" next={`/app/shipments/${shipment.ref}`} />
-        )}
-        <Button href={approvalHref(chase)}>Edit</Button>
-      </div>
-    </Card>
-  ) : null;
 
   const partiesList = [
     ['Shipper', parties.shipper],
@@ -348,23 +298,16 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
 
   const findingsList =
     moneyFindings.length > 0 ? (
-      <ul
-        aria-label="Money findings"
-        style={{ margin: 0, paddingLeft: 0, listStyle: 'none', display: 'grid', gap: 6 }}
-      >
+      <ul aria-label="Money findings" className="chk-list">
         {moneyFindings.map((f) => (
-          <li key={f.id} className="m-cluster" style={{ gap: 8, fontSize: 13.5, alignItems: 'flex-start' }}>
-            <CircleAlert
-              size={15}
-              aria-hidden
-              style={{ color: 'var(--warn)', flexShrink: 0, marginTop: 2 }}
-            />
+          <li key={f.id} className="chk warn">
+            <TriangleAlert size={15} strokeWidth={1.8} aria-hidden />
             <span>
               {f.text}
               {f.href ? (
                 <>
                   {' · '}
-                  <a href={f.href} style={{ textDecoration: 'underline' }}>
+                  <a className="lnk" href={f.href}>
                     Review billing
                   </a>
                 </>
@@ -375,386 +318,378 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
       </ul>
     ) : null;
 
-  const moneyCard = showMoney ? (
-    <Card as="section" aria-label="Money" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <h2 className="m-h2">Money on this shipment</h2>
-      <Line
-        label="Billed to customer"
-        value={<span className="m-num">{money(financials!.billedTotalMinor)}</span>}
-      />
-      <Line label="Costs so far" value={<span className="m-num">{money(financials!.costTotalMinor)}</span>} />
-      <Divider />
-      <Line
-        strong
-        label="Margin"
-        value={
-          <span
-            className="m-num"
-            style={{ color: financials!.marginMinor >= 0 ? 'var(--ok)' : 'var(--crit)' }}
-          >
+  const moneyBlock = showMoney ? (
+    <Section title="Money" className="sd-rail">
+      <dl className="kv num">
+        <div className="kv-row">
+          <dt>Billed to customer</dt>
+          <dd>{money(financials!.billedTotalMinor)}</dd>
+        </div>
+        <div className="kv-row">
+          <dt>Costs so far</dt>
+          <dd>{money(financials!.costTotalMinor)}</dd>
+        </div>
+        <div className="kv-row">
+          <dt className="kv-strong">Margin</dt>
+          <dd className={financials!.marginMinor >= 0 ? 'c-ok kv-strong' : 'c-crit kv-strong'}>
             {money(financials!.marginMinor)}
             {marginPercent !== null ? ` · ${marginPercent.toFixed(1)}%` : ''}
-          </span>
-        }
-      />
+          </dd>
+        </div>
+      </dl>
       {findingsList}
       {canCheckMoney ? <CheckMoneyButton shipmentRef={shipment.ref} /> : null}
-    </Card>
+    </Section>
   ) : canCheckMoney ? (
-    <Card as="section" aria-label="Money" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <h2 className="m-h2">Money on this shipment</h2>
-      <p className="m-meta" style={{ margin: 0 }}>
+    <Section title="Money" className="sd-rail">
+      <p className="meta" style={{ margin: 0 }}>
         The Cost Controller has not checked this shipment yet.
       </p>
       <CheckMoneyButton shipmentRef={shipment.ref} />
-    </Card>
+    </Section>
+  ) : null;
+
+  const activityItems = events.slice(0, 5).map((e, i) => ({
+    id: e.id,
+    title: e.title,
+    meta: `${shortDate(e.occurredAt, tz)}${e.actorRoleKey ? ` · ${CREW[e.actorRoleKey].title}` : ''}`,
+    state: i === 0 ? ('now' as const) : ('done' as const),
+  }));
+
+  const ids = (
+    <>
+      {shipment.mblNo ? (
+        <span>
+          <span className="c-muted">B/L</span> <span className="mono">{shipment.mblNo}</span>
+        </span>
+      ) : null}
+      {shipment.awbNo ? (
+        <span>
+          <span className="c-muted">AWB</span> <span className="mono">{shipment.awbNo}</span>
+        </span>
+      ) : null}
+      {containers.length > 0 ? (
+        <span>
+          <span className="c-muted">{containers.length === 1 ? 'Container' : 'Containers'}</span>{' '}
+          <span className="mono">{containers.join(', ')}</span>
+        </span>
+      ) : null}
+    </>
+  );
+
+  const nextStep = chase ? (
+    <section className="panel next-step" aria-label="Next step">
+      <div className="next-main">
+        <span className="next-label">
+          <TriangleAlert size={14} strokeWidth={1.9} aria-hidden />
+          Next step
+        </span>
+        <h2 className="next-title">{nextTitle}</h2>
+        <p className="next-why">{nextWhy}</p>
+        <div className="cluster" style={{ gap: 8, marginTop: 4 }}>
+          {user.operator ? (
+            <Button variant="primary" href={approvalHref(chase)}>
+              <Send size={15} strokeWidth={1.8} aria-hidden />
+              Review and send chase
+            </Button>
+          ) : (
+            <QuickApprove
+              id={chase.id}
+              label="Approve & send chase"
+              next={`/app/shipments/${shipment.ref}`}
+            />
+          )}
+          <Button href={approvalHref(chase)}>Edit</Button>
+        </div>
+      </div>
+      <div className="next-draft">
+        <span className="meta">To {[draft?.to, chaseTo].filter(Boolean).join(' · ') || 'the shipper'}</span>
+        <div className="next-letter">
+          {draft!.body.split(/\n\s*\n/).map((p, i) => (
+            <p key={i}>{p}</p>
+          ))}
+        </div>
+      </div>
+    </section>
   ) : null;
 
   const desktop = (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <header className="sd-head">
         <Breadcrumbs items={[{ label: 'Shipments', href: '/app/shipments' }, { label: shipment.ref }]} />
-        <div className="m-head" style={{ alignItems: 'flex-end' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-              <h1 className="m-h1">{route}</h1>
-              {chip}
+        <div className="sd-head-row">
+          <div className="sd-head-text">
+            <div className="page-head-title">
+              <h1 className="h1 sd-title">{route}</h1>
+              <Badge tone={dotTone(row.state.tone)}>{statusWord}</Badge>
             </div>
-            <p className="m-sub">
-              {subline.join(' · ')}
-              {shipment.mblNo ? (
-                <>
-                  {' · B/L '}
-                  <span className="m-mono">{shipment.mblNo}</span>
-                </>
-              ) : null}
-              {shipment.awbNo ? (
-                <>
-                  {' · AWB '}
-                  <span className="m-mono">{shipment.awbNo}</span>
-                </>
-              ) : null}
-              {containers.length > 0 ? (
-                <>
-                  {containers.length === 1 ? ' · container ' : ' · containers '}
-                  <span className="m-mono">{containers.join(', ')}</span>
-                </>
-              ) : null}
-            </p>
+            <div className="sd-ids">
+              {parties.customer ? <span>{displayOrganizationName(parties.customer)}</span> : null}
+              <span className="c-muted">{[mode, equipment].filter(Boolean).join(' · ')}</span>
+              {ids}
+            </div>
           </div>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            {tmsButton}
-            {chase ? (
-              <Button href={approvalHref(chase)} variant="primary" size="lg">
-                Send chase to shipper
-              </Button>
-            ) : null}
+          <div className="cluster" style={{ gap: 8 }}>
+            {tmsAction}
+            {moreMenu}
           </div>
         </div>
-      </div>
-      <Card as="section" aria-label="Journey">
-        <JourneyTracker steps={detail.journey} />
-      </Card>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        <div style={{ flex: '3 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <Card
-            as="section"
-            aria-label="Documents"
-            style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
-          >
-            <CardHeader
-              title="Documents"
-              action={
-                <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-                  <span className="m-num" style={{ color: 'var(--text)', fontWeight: 700 }}>
-                    {row.documents.received} of {required}
-                  </span>{' '}
-                  received · checked by Documentation Officer
+      </header>
+      {nextStep}
+      <ProgressSteps
+        label="Progress"
+        steps={detail.journey.map((s) => ({
+          key: s.key,
+          label: s.label,
+          meta: stepMeta(s),
+          state: s.state === 'current' ? 'now' : s.state === 'done' ? 'done' : 'todo',
+        }))}
+      />
+      <nav className="tabs" aria-label="Shipment sections">
+        <a href={`/app/shipments/${docRef}`} className="on" aria-current="page">
+          Overview
+        </a>
+        <a href="#documents">
+          Documents{' '}
+          <span className="num">
+            {row.documents.received} / {required}
+          </span>
+        </a>
+        <a href="#emails">
+          Emails <span className="num">{emails.count}</span>
+        </a>
+        {moneyBlock ? <a href="#money">Money</a> : null}
+        <a href={`/app/shipments/${docRef}/activity`}>Activity</a>
+      </nav>
+      <div className="sd-cols">
+        <div className="sd-main">
+          <section className="sec" id="documents" aria-label="Documents">
+            <div className="sec-head">
+              <div>
+                <h2 className="h2">Documents</h2>
+                <span className="meta num">
+                  {row.documents.received} of {required} received
                 </span>
-              }
-            />
-            <Progress thin value={docsPercent} label="Documents received" />
+              </div>
+              <span className="meta">Checked by Documentation Officer</span>
+            </div>
             {crossCheckLine}
-            {requirements.length === 0 ? (
-              <EmptyState>No document requirements for this shipment.</EmptyState>
+            {requirements.length === 0 && otherRows.length === 0 ? (
+              <div className="panel">
+                <EmptyState title="No documents yet">
+                  Documents appear here as the emails bring them.
+                </EmptyState>
+              </div>
             ) : (
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                  gap: 8,
-                }}
-              >
-                {documentRows}
+              <div className="panel">
+                {docRows.map((d) => docRow(d))}
+                {otherRows}
               </div>
             )}
-            {otherRows.length > 0 ? (
-              <>
-                <h3 className="m-h3" style={{ marginTop: 6 }}>
-                  Other documents
-                </h3>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-                    gap: 8,
-                  }}
-                >
-                  {otherRows}
-                </div>
-              </>
-            ) : null}
-          </Card>
-          <Card
-            as="section"
-            aria-label="Linked emails"
-            style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
-          >
-            <CardHeader
-              title="Linked emails"
-              action={
-                <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-                  {emails.count} {emails.count === 1 ? 'email' : 'emails'} · linked by Operations Coordinator
-                </span>
-              }
-            />
-            {emailItems.length === 0 ? (
-              <EmptyState>No emails linked to this shipment yet.</EmptyState>
+          </section>
+          <section className="sec" id="emails" aria-label="Linked emails">
+            <div className="sec-head">
+              <div>
+                <h2 className="h2">Latest emails</h2>
+                <span className="meta num">{emails.count} linked</span>
+              </div>
+            </div>
+            {emailRows.length === 0 ? (
+              <div className="panel">
+                <EmptyState title="No emails yet">
+                  The Operations Coordinator links them as they arrive.
+                </EmptyState>
+              </div>
             ) : (
-              <Timeline label="Linked emails" items={emailItems} />
+              <div className="panel">{emailRows}</div>
             )}
-          </Card>
+          </section>
         </div>
-        <aside style={{ flex: '2 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {chaseCard}
+        <aside className="sd-aside" aria-label="Parties, money and activity">
           {partiesList.length > 0 ? (
-            <Card
-              as="section"
-              aria-label="Parties"
-              style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-            >
-              <h2 className="m-h2">Parties</h2>
-              {partiesList.map(([label, name]) => (
-                <Line key={label} label={label} value={name} />
-              ))}
-            </Card>
+            <Section title="Parties">
+              <dl className="kv">
+                {partiesList.map(([label, name]) => (
+                  <div key={label} className="kv-row">
+                    <dt>{label}</dt>
+                    <dd>{name}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
           ) : null}
-          {moneyCard}
-          <Card
-            as="section"
-            aria-label="Timeline"
-            style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
+          {moneyBlock ? <div id="money">{moneyBlock}</div> : null}
+          <Section
+            title="Activity"
+            className="sd-rail"
+            action={
+              <a className="lnk" href={`/app/shipments/${docRef}/activity`}>
+                See all · add a note
+              </a>
+            }
           >
-            <CardHeader
-              title="All activity"
-              action={
-                <a
-                  href={`/app/shipments/${encodeURIComponent(shipment.ref)}/activity`}
-                  style={{ fontSize: 13 }}
-                >
-                  See all · add a note
-                </a>
-              }
-            />
-            <Timeline
-              label="Shipment timeline"
-              items={events.slice(0, 8).map((e, i) => ({
-                id: e.id,
-                title: e.title,
-                meta: `${shortDate(e.occurredAt, tz)}${e.actorRoleKey ? ` · ${CREW[e.actorRoleKey].title}` : ''}`,
-                state: i === 0 ? 'now' : 'done',
-              }))}
-            />
-          </Card>
+            {activityItems.length === 0 ? (
+              <p className="meta" style={{ margin: 0 }}>
+                No activity yet.
+              </p>
+            ) : (
+              <Timeline label="Shipment timeline" items={activityItems} />
+            )}
+          </Section>
         </aside>
       </div>
     </>
   );
 
+  const current = detail.journey.find((s) => s.state === 'current');
+  const firstDocs = docRows.slice(0, 3);
+  const restDocs = docRows.slice(3);
   const mobileBody = (
     <>
-      <MobileCard glow style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <div>{chip}</div>
-        <h1 className="mm-h1" style={{ margin: 0 }}>
-          {route}
-        </h1>
-        <span className="m-desc">
-          {[equipment, transit?.state === 'current' ? transit.detail : null].filter(Boolean).join(' · ')}
-        </span>
-        <div className="mm-grid2">
-          <div className="mm-stat">
-            <span className="mm-stat-label">
-              {keyStep.kind === 'etd'
-                ? 'Departs'
-                : keyStep.kind === 'ready'
-                  ? 'Ready'
-                  : keyStep.kind === 'location'
-                    ? 'Now at'
-                    : 'Arrives'}
-            </span>
-            <span style={{ fontWeight: 700 }}>
-              {keyStep.kind === 'location' ? keyStep.label : keyStep.at ? shortDate(keyStep.at, tz) : '—'}
-            </span>
-          </div>
-          <div className="mm-stat">
-            <span className="mm-stat-label">Documents</span>
-            <span style={{ fontWeight: 700 }}>
-              {row.documents.received} of {required}
-            </span>
-          </div>
+      <div className="stack" style={{ gap: 8 }}>
+        <h1 className="ap-title-m">{route}</h1>
+        <div className="cluster" style={{ gap: 8 }}>
+          <Badge tone={dotTone(row.state.tone)} className="lg">
+            {statusWord}
+          </Badge>
+          <span className="meta">{[mode, equipment].filter(Boolean).join(' · ')}</span>
         </div>
-      </MobileCard>
-      <MobileSection title="Journey">
-        <MobileCard>
-          <Timeline
-            label="Journey"
-            items={detail.journey.map((s) => ({
-              id: s.key,
-              title: (
-                <span style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                  <span style={s.state === 'current' ? { color: 'var(--accent-text)' } : undefined}>
-                    {s.label}
-                  </span>
-                  <span style={{ fontWeight: 500, color: s.blocked ? 'var(--crit)' : 'var(--faint)' }}>
-                    {s.shortDetail}
-                  </span>
-                </span>
-              ),
-              state: s.state === 'done' ? 'done' : s.state === 'current' ? 'now' : 'todo',
-            }))}
-          />
-        </MobileCard>
-      </MobileSection>
+        {containers.length > 0 || shipment.mblNo || shipment.awbNo ? (
+          <span className="meta sd-ids-m">{ids}</span>
+        ) : null}
+      </div>
       {chase ? (
-        <MobileSection title="Chase waiting for you">
-          <MobileCard glow style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-              <IconTile tone="accent">
-                <CrewIcon role={chase.crewRoleKey} />
-              </IconTile>
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                <span className="m-h3">{CREW[chase.crewRoleKey].title}</span>
-                <span style={{ fontSize: 12, color: 'var(--text-2)' }}>
-                  {chaseTo ? `to ${chaseTo} · ` : ''}
-                  {agoLabel(chase.createdAt, now)}
-                </span>
-              </div>
-            </div>
-            <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.7, whiteSpace: 'pre-line' }}>
-              {draftBody(chase)}
-            </p>
-          </MobileCard>
-        </MobileSection>
+        <section className="group next-m" aria-label="Next step">
+          <div className="next-main">
+            <span className="next-label">
+              <TriangleAlert size={14} strokeWidth={1.9} aria-hidden />
+              Next step
+            </span>
+            <span className="next-title">{nextTitle}</span>
+            <span className="next-why">{nextWhy}</span>
+          </div>
+          <div className="next-draft">
+            <span className="meta">
+              To {[draft?.to, chaseTo].filter(Boolean).join(' · ') || 'the shipper'}
+            </span>
+            {draft!.body}
+          </div>
+        </section>
       ) : null}
-      <MobileSection
-        title="Documents"
-        aside={<span className="mm-meta">{`${row.documents.received} of ${required} received`}</span>}
-      >
-        <Progress thin value={docsPercent} label="Documents received" />
-        {crossCheckLine}
-        <div className="m-stack" style={{ gap: 8 }}>
-          {documentRows}
-          {otherRows}
-        </div>
-      </MobileSection>
-      <MobileSection title="Details">
-        <MobileCard>
-          {shipment.mblNo ? (
-            <KeyValue label="B/L" value={<span className="m-mono">{shipment.mblNo}</span>} />
-          ) : null}
-          {shipment.awbNo ? (
-            <KeyValue label="AWB" value={<span className="m-mono">{shipment.awbNo}</span>} />
-          ) : null}
-          {containers.length > 0 ? (
-            <KeyValue
-              label={containers.length === 1 ? 'Container' : 'Containers'}
-              value={<span className="m-mono">{containers.join(', ')}</span>}
+      <section className="stack" style={{ gap: 8 }} aria-label="Progress">
+        <div className="steps-m" aria-hidden="true">
+          {detail.journey.map((s) => (
+            <i
+              key={s.key}
+              className={s.state === 'current' ? 'now' : s.state === 'done' ? 'done' : undefined}
             />
-          ) : null}
-          {partiesList.map(([label, name]) => (
-            <KeyValue key={label} label={label} value={name} />
           ))}
-        </MobileCard>
-      </MobileSection>
-      {showMoney ? (
-        <MobileSection title="Money on this shipment">
-          <MobileCard>
-            <KeyValue label="Billed to customer" value={money(financials!.billedTotalMinor)} />
-            <KeyValue label="Costs so far" value={money(financials!.costTotalMinor)} />
-            <KeyValue
-              label="Margin"
-              value={
-                <span style={{ color: financials!.marginMinor >= 0 ? 'var(--ok)' : 'var(--crit)' }}>
-                  {money(financials!.marginMinor)}
-                  {marginPercent !== null ? ` · ${marginPercent.toFixed(1)}%` : ''}
-                </span>
-              }
-            />
-            {findingsList}
-            {canCheckMoney ? <CheckMoneyButton shipmentRef={shipment.ref} /> : null}
-          </MobileCard>
-        </MobileSection>
-      ) : null}
-      <MobileSection
-        title="Linked emails"
-        aside={<span className="mm-meta">{`${emails.count} emails`}</span>}
+        </div>
+        <div className="steps-m-text">
+          <span>
+            {current ? [current.label, current.shortDetail].filter(Boolean).join(' · ') : statusWord}
+          </span>
+          <span className="meta">{row.keyDate.label}</span>
+        </div>
+      </section>
+      <Section
+        title="Documents"
+        action={
+          <span className="meta num">
+            {row.documents.received} of {required} received
+          </span>
+        }
       >
-        <MobileCard>
-          {emailItems.length === 0 ? (
-            <EmptyState>No emails linked yet.</EmptyState>
-          ) : (
-            <Timeline label="Linked emails" items={emailItems} />
-          )}
-        </MobileCard>
-      </MobileSection>
-      <MobileSection
-        title="All activity"
-        aside={
-          <a href={`/app/shipments/${encodeURIComponent(shipment.ref)}/activity`} className="mm-meta">
+        {crossCheckLine}
+        <div className="group">
+          {firstDocs.map((d) => docRow(d, true))}
+          {restDocs.length + otherRows.length > 0 ? (
+            <details className="fold sd-more">
+              <summary>
+                <span className="fold-main">
+                  <span className="sd-more-text">
+                    {restDocs.length + otherRows.length} more{' '}
+                    {restDocs.length + otherRows.length === 1 ? 'document' : 'documents'}
+                  </span>
+                </span>
+              </summary>
+              {restDocs.map((d) => docRow(d, true))}
+              {otherRows}
+            </details>
+          ) : null}
+        </div>
+      </Section>
+      {partiesList.length > 0 ? (
+        <Section title="Parties">
+          <div className="group pad-m">
+            <dl className="kv">
+              {partiesList.map(([label, name]) => (
+                <div key={label} className="kv-row">
+                  <dt>{label}</dt>
+                  <dd>{name}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </Section>
+      ) : null}
+      {moneyBlock ? <div className="group pad-m">{moneyBlock}</div> : null}
+      {emailRows.length > 0 ? (
+        <Section title="Latest emails" action={<span className="meta num">{emails.count} linked</span>}>
+          <div className="group">{emailRows}</div>
+        </Section>
+      ) : null}
+      <Section
+        title="Activity"
+        action={
+          <a href={`/app/shipments/${docRef}/activity`} className="lnk">
             See all
           </a>
         }
       >
-        <MobileCard>
-          {events.length === 0 ? (
-            <EmptyState>No activity yet.</EmptyState>
+        <div className="group pad-m">
+          {activityItems.length === 0 ? (
+            <p className="meta" style={{ margin: 0 }}>
+              No activity yet.
+            </p>
           ) : (
-            <Timeline
-              label="Shipment timeline"
-              items={events.slice(0, 8).map((e, i) => ({
-                id: e.id,
-                title: e.title,
-                meta: `${shortDate(e.occurredAt, tz)}${e.actorRoleKey ? ` · ${CREW[e.actorRoleKey].title}` : ''}`,
-                state: i === 0 ? 'now' : 'done',
-              }))}
-            />
+            <Timeline label="Shipment timeline" items={activityItems} />
           )}
-        </MobileCard>
-      </MobileSection>
+        </div>
+      </Section>
     </>
   );
 
   return (
     <AppScreen
       active="shipments"
+      mainClassName="sd"
       desktop={desktop}
       mobile={{
         title: shipment.ref,
-        subtitle: [
-          parties.customer ? displayOrganizationName(parties.customer) : null,
-          modeLabel(shipment.mode, shipment.containers, shipment.packageType, 'compact'),
-        ]
-          .filter(Boolean)
-          .join(' · '),
+        subtitle: parties.customer ? displayOrganizationName(parties.customer) : undefined,
         back: { href: '/app/shipments', label: 'Back to shipments' },
+        actions: (
+          <IconButton
+            touch
+            href={`/app/shipments/${docRef}/activity`}
+            label="Activity and notes"
+            icon={<NotebookPen {...TOP_ICON_PROPS} />}
+          />
+        ),
         body: mobileBody,
         actionBar: chase ? (
           <>
-            <Button href={approvalHref(chase)} size="lg">
+            <Button href={approvalHref(chase)} className="bar-side">
               Edit chase
             </Button>
             {user.operator ? null : (
-              <QuickApprove id={chase.id} label="Send chase" next={`/app/shipments/${shipment.ref}`} />
+              <QuickApprove
+                id={chase.id}
+                label="Approve & send chase"
+                next={`/app/shipments/${shipment.ref}`}
+                className="bar-main"
+              />
             )}
           </>
         ) : undefined,

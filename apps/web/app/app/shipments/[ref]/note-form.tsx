@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Label, Textarea } from '@marsa/ui/legacy';
+import { Button, Label, Textarea } from '@marsa/ui';
 import { useActionState } from 'react';
 import { addNoteAction, type NoteState } from './actions';
 
@@ -10,14 +10,14 @@ const initial: NoteState = { error: null };
 export function NoteForm({ shipmentRef }: { shipmentRef: string }) {
   const [state, action, pending] = useActionState(addNoteAction, initial);
   return (
-    <form key={state.saved ?? 0} action={action} className="m-stack" style={{ gap: 8 }}>
+    <form key={state.saved ?? 0} action={action} className="stack" style={{ gap: 8 }}>
       <input type="hidden" name="ref" value={shipmentRef} />
       <Label label="Add a note" help="Type @ and a name to tell a colleague" error={state.error ?? undefined}>
         <Textarea name="body" rows={3} maxLength={2000} required placeholder="@Reema the shipper called…" />
       </Label>
-      <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+      <div className="cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
         {state.saved ? (
-          <span className="m-meta" role="status">
+          <span className="meta" role="status">
             Note added
           </span>
         ) : null}

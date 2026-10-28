@@ -1,16 +1,7 @@
 import { CREW } from '@marsa/core/crew';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { shipmentsRepo } from '@marsa/db';
-import {
-  Breadcrumbs,
-  Button,
-  Card,
-  EmptyState,
-  MobileCard,
-  MobileSection,
-  PageHead,
-  Timeline,
-} from '@marsa/ui/legacy';
+import { Breadcrumbs, Button, EmptyState, Section, Timeline } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { HistorySection } from '../../../_components/history';
@@ -59,13 +50,15 @@ export default async function ShipmentActivityPage({
   }));
   const timeline =
     items.length === 0 ? (
-      <EmptyState>No activity yet.</EmptyState>
+      <EmptyState title="No activity yet">
+        Emails, documents, the crew's work and notes appear here.
+      </EmptyState>
     ) : (
       <Timeline label="Shipment timeline" items={items} />
     );
   const paging =
     pages > 1 ? (
-      <nav aria-label="Pages" className="m-cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
+      <nav aria-label="Pages" className="cluster" style={{ gap: 8, justifyContent: 'space-between' }}>
         {page > 1 ? (
           <Button href={`${base}/activity?page=${page - 1}`} size="sm">
             Newer
@@ -73,7 +66,7 @@ export default async function ShipmentActivityPage({
         ) : (
           <span />
         )}
-        <span className="m-meta">
+        <span className="meta num">
           Page {page} of {pages} · {total} events
         </span>
         {page < pages ? (
@@ -88,27 +81,37 @@ export default async function ShipmentActivityPage({
   return (
     <AppScreen
       active="shipments"
+      mainClassName="sd"
       desktop={
         <>
-          <Breadcrumbs
-            items={[
-              { label: 'Shipments', href: '/app/shipments' },
-              { label: shipment.ref, href: base },
-              { label: 'All activity' },
-            ]}
-          />
-          <PageHead eyebrow={shipment.ref} title="All activity" sub={`${total} events on this shipment`} />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-            <Card
-              as="section"
-              aria-label="Timeline"
-              style={{ flex: '3 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 14 }}
-            >
+          <header className="sd-head">
+            <Breadcrumbs
+              items={[
+                { label: 'Shipments', href: '/app/shipments' },
+                { label: shipment.ref, href: base },
+                { label: 'Activity' },
+              ]}
+            />
+            <div className="sd-head-text">
+              <h1 className="h1 sd-title">All activity</h1>
+              <span className="meta num">{`${total} events on ${shipment.ref}`}</span>
+            </div>
+          </header>
+          <nav className="tabs" aria-label="Shipment sections">
+            <a href={base}>Overview</a>
+            <a href={`${base}#documents`}>Documents</a>
+            <a href={`${base}#emails`}>Emails</a>
+            <a href={`${base}/activity`} className="on" aria-current="page">
+              Activity
+            </a>
+          </nav>
+          <div className="sd-cols">
+            <section className="sd-main" aria-label="Timeline">
               <NoteForm shipmentRef={shipment.ref} />
               {timeline}
               {paging}
-            </Card>
-            <div style={{ flex: '2 1 320px', minWidth: 0 }}>
+            </section>
+            <div className="sd-aside">
               <HistorySection
                 scope={scope}
                 subjectType="shipment"
@@ -126,17 +129,15 @@ export default async function ShipmentActivityPage({
         back: { href: base, label: `Back to ${shipment.ref}` },
         body: (
           <>
-            <MobileSection title="Add a note">
-              <MobileCard>
-                <NoteForm shipmentRef={shipment.ref} />
-              </MobileCard>
-            </MobileSection>
-            <MobileSection title="Timeline" aside={<span className="mm-meta">{`${total} events`}</span>}>
-              <MobileCard style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <div className="group pad-m">
+              <NoteForm shipmentRef={shipment.ref} />
+            </div>
+            <Section title="Timeline" action={<span className="meta num">{`${total} events`}</span>}>
+              <div className="group pad-m stack" style={{ gap: 12 }}>
                 {timeline}
                 {paging}
-              </MobileCard>
-            </MobileSection>
+              </div>
+            </Section>
             <HistorySection
               scope={scope}
               subjectType="shipment"

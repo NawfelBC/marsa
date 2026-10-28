@@ -246,23 +246,32 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
     await expect(m.getByRole('heading', { level: 1 })).toHaveText('Ningbo → Jebel Ali');
     await expect(m).toContainText('Commercial invoice missing');
     await expect(m).toContainText('5 of 7');
-    for (const line of [
-      'Checked · matches booking',
-      'Checked · 1,240 cartons, 18,900 kg',
-      'Missing · needed for customs',
-      'Checked · China origin',
-      'Received from MSC · today 08:12',
-      'Not due yet · needed for customs',
-    ]) {
-      await expect(m).toContainText(line);
-    }
+    // The desktop shows each document's whole line; the phone the part after "Checked · ".
+    const lines = isMobile(page)
+      ? [
+          'Matches booking',
+          '1,240 cartons, 18,900 kg',
+          'Missing',
+          'China origin',
+          'Received from MSC',
+          'Not due yet',
+        ]
+      : [
+          'Checked · matches booking',
+          'Checked · 1,240 cartons, 18,900 kg',
+          'Missing · needed for customs',
+          'Checked · China origin',
+          'Received from MSC · today 08:12',
+          'Not due yet · needed for customs',
+        ];
+    for (const line of lines) await expect(m.getByRole('region', { name: 'Documents' })).toContainText(line);
     await expect(m).toContainText('Our container MSCU 6612083 arrives in Jebel Ali on 29 October.');
     await expect(m).toContainText('Ningbo Hengda Export Co.');
     await expect(m).toContainText('Sino Bridge Logistics');
     await expect(m).toContainText('AED 14,250');
     await expect(m).toContainText('AED 11,980');
     await expect(m).toContainText('AED 2,270 · 15.9%');
-    await expect(m).toContainText('23 emails');
+    await expect(m).toContainText('23 linked');
     await expect(m).toContainText('Draft: chase for commercial invoice');
     await expect(m).toContainText('needs invoice');
     if (isMobile(page)) {
@@ -270,7 +279,9 @@ test.describe('Shipment detail KCS-10318 (09 §1.5)', () => {
         page.getByRole('group', { name: 'Actions' }).getByRole('link', { name: 'Edit chase' }),
       ).toBeVisible();
     } else {
-      await expect(m.getByRole('link', { name: 'Send chase to shipper' })).toBeVisible();
+      await expect(
+        m.getByRole('region', { name: 'Next step' }).getByRole('button', { name: 'Approve & send chase' }),
+      ).toBeVisible();
       await expect(m.getByRole('button', { name: 'Open in CargoWise' })).toHaveAttribute(
         'aria-disabled',
         'true',

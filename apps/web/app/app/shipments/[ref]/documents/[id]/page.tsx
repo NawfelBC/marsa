@@ -2,17 +2,7 @@ import { extractedFields } from '@marsa/core/doc-fields';
 import { shortDate } from '@marsa/core/metrics';
 import { documentTitle } from '@marsa/core/shipments';
 import { documentsRepo, shipmentsRepo, usersRepo } from '@marsa/db';
-import {
-  Breadcrumbs,
-  Button,
-  Card,
-  CardHeader,
-  Chip,
-  EmptyState,
-  MobileCard,
-  MobileSection,
-  PageHead,
-} from '@marsa/ui/legacy';
+import { Breadcrumbs, Button, EmptyState, Section, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
@@ -83,7 +73,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
 
   const verifiedLine =
     document?.status === 'verified' ? (
-      <p className="m-desc" style={{ margin: 0 }}>
+      <p className="meta" style={{ margin: 0 }}>
         Verified{verifier ? ` by ${verifier.name}` : ''}
         {document.verifiedAt ? ` on ${shortDate(document.verifiedAt, tz)}` : ''}.
       </p>
@@ -91,7 +81,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
 
   const fieldList =
     fields.length === 0 ? (
-      <EmptyState>
+      <EmptyState title={!document ? 'Not received yet' : 'Nothing read'}>
         {!document
           ? 'No document has arrived yet.'
           : document.status === 'verified'
@@ -100,24 +90,20 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
             : 'Nothing was read from this document yet.'}
       </EmptyState>
     ) : (
-      <dl className="m-stack" style={{ gap: 10, margin: 0 }}>
+      <dl className="read-list">
         {fields.map((f) => (
-          <div key={f.path} className="m-inset" style={{ padding: '10px 12px', display: 'grid', gap: 2 }}>
-            <dt className="m-meta" style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+          <div key={f.path} className="read-field">
+            <dt>
               <span>{f.label}</span>
               {f.confidence !== null ? (
-                <span className="m-num" style={{ color: f.unclear ? 'var(--warn)' : undefined }}>
+                <span className={f.unclear ? 'num c-warn' : 'num'}>
                   {Math.round(f.confidence * 100)}%{f.unclear ? ' · unclear' : ''}
                 </span>
               ) : null}
             </dt>
-            <dd style={{ margin: 0, fontWeight: 650, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>
-              {f.value}
-            </dd>
+            <dd className="read-value">{f.value}</dd>
             {f.quote && f.quote !== f.value ? (
-              <dd className="m-desc" style={{ margin: 0, overflowWrap: 'anywhere' }}>
-                Read from “{f.quote}”
-              </dd>
+              <dd className="meta read-quote">Read from “{f.quote}”</dd>
             ) : null}
           </div>
         ))}
@@ -127,7 +113,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
   const missingPart =
     requirement?.status === 'missing' ? (
       <>
-        <p className="m-desc" style={{ margin: 0 }}>
+        <p className="meta" style={{ margin: 0 }}>
           {requirement.chaseCount > 0
             ? `Chased ${requirement.chaseCount} time${requirement.chaseCount === 1 ? '' : 's'}${
                 requirement.lastChasedAt ? `, last on ${shortDate(requirement.lastChasedAt, tz)}` : ''
@@ -137,7 +123,7 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
         <WaiveForm shipmentRef={shipment.ref} id={requirement.id} actingAs={actingAs} />
       </>
     ) : requirement?.status === 'waived' ? (
-      <p className="m-desc" style={{ margin: 0 }}>
+      <p className="meta" style={{ margin: 0 }}>
         Marked not needed{waiver ? ` by ${waiver.name}` : ''}: {requirement.waivedReason}
       </p>
     ) : null;
@@ -159,11 +145,11 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
           height: 720,
           border: '1px solid var(--line)',
           borderRadius: 8,
-          background: 'var(--surface-2)',
+          background: 'var(--subtle)',
         }}
       />
     ) : (
-      <EmptyState>This file cannot be shown here.</EmptyState>
+      <EmptyState title="No preview">This file cannot be shown here; open it instead.</EmptyState>
     )
   ) : null;
   const openButton = fileUrl ? (
@@ -172,56 +158,45 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
     </Button>
   ) : null;
 
+  const state = <StatusDot tone={chip.tone}>{chip.label}</StatusDot>;
   return (
     <AppScreen
       active="shipments"
+      mainClassName="sd"
       desktop={
         <>
-          <Breadcrumbs
-            items={[
-              { label: 'Shipments', href: '/app/shipments' },
-              { label: shipment.ref, href: base },
-              { label: title },
-            ]}
-          />
-          <PageHead
-            eyebrow={`${shipment.ref} · Documentation Officer`}
-            title={title}
-            sub={sub}
-            actions={
-              canVerify ? (
-                <VerifyButton shipmentRef={shipment.ref} id={p.id} actingAs={actingAs} />
-              ) : undefined
-            }
-          />
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
+          <header className="sd-head">
+            <Breadcrumbs
+              items={[
+                { label: 'Shipments', href: '/app/shipments' },
+                { label: shipment.ref, href: base },
+                { label: title },
+              ]}
+            />
+            <div className="sd-head-row">
+              <div className="sd-head-text">
+                <span className="meta">{`${shipment.ref} · Documentation Officer`}</span>
+                <h1 className="h1 sd-title">{title}</h1>
+                <span className="meta">{sub}</span>
+              </div>
+              {canVerify ? <VerifyButton shipmentRef={shipment.ref} id={p.id} actingAs={actingAs} /> : null}
+            </div>
+          </header>
+          <div className="sd-cols">
             {preview ? (
-              <Card
-                as="section"
-                aria-label="File"
-                style={{ flex: '3 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}
-              >
-                <CardHeader title="File" action={openButton} />
+              <Section title="File" action={openButton} className="sd-main">
                 {preview}
-              </Card>
+              </Section>
             ) : null}
-            <Card
-              as="section"
-              aria-label="What was read"
-              style={{ flex: '2 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}
+            <Section
+              title={requirement?.status === 'missing' ? 'Missing' : 'What was read'}
+              action={state}
+              className={preview ? 'sd-aside' : 'sd-main'}
             >
-              <CardHeader
-                title={requirement?.status === 'missing' ? 'Missing' : 'What was read'}
-                action={
-                  <Chip tone={chip.tone} dot>
-                    {chip.label}
-                  </Chip>
-                }
-              />
               {verifiedLine}
               {missingPart}
               {requirement?.status === 'missing' ? null : fieldList}
-            </Card>
+            </Section>
           </div>
         </>
       }
@@ -231,26 +206,22 @@ export default async function DocumentPage({ params }: { params: Promise<{ ref: 
         back: { href: base, label: `Back to ${shipment.ref}` },
         body: (
           <>
-            <MobileCard style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              <div>
-                <Chip tone={chip.tone} dot>
-                  {chip.label}
-                </Chip>
-              </div>
-              <span className="m-desc">{sub}</span>
+            <div className="group pad-m stack" style={{ gap: 10 }}>
+              <div>{state}</div>
+              <span className="meta">{sub}</span>
               {verifiedLine}
               {openButton}
-            </MobileCard>
+            </div>
             {requirement?.status === 'missing' || requirement?.status === 'waived' ? (
-              <MobileSection title="Missing">
-                <MobileCard style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <Section title="Missing">
+                <div className="group pad-m stack" style={{ gap: 10 }}>
                   {missingPart}
-                </MobileCard>
-              </MobileSection>
+                </div>
+              </Section>
             ) : fields.length === 0 && document?.status === 'verified' ? null : (
-              <MobileSection title="What was read">
-                <MobileCard>{fieldList}</MobileCard>
-              </MobileSection>
+              <Section title="What was read">
+                <div className="group pad-m">{fieldList}</div>
+              </Section>
             )}
           </>
         ),
