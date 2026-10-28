@@ -1,4 +1,4 @@
-import { Brand, Card } from '@marsa/ui';
+import { Brand, Card } from '@marsa/ui/legacy';
 import type { ReactNode } from 'react';
 
 /** Centred 400px card on the page background (08-design-system §11, "Login"). No background art. */

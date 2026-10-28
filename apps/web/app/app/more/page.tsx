@@ -2,7 +2,7 @@ import { isRoleInPackage } from '@marsa/core/crew';
 import { calendarWeek, localDay, untilReal } from '@marsa/core/metrics';
 import { isoWeek, localDateString } from '@marsa/core/time';
 import { metrics } from '@marsa/db';
-import { Card, Cell, Chip, GroupedList, IconTile, MobileCard, PageHead, Stack } from '@marsa/ui';
+import { Card, Cell, Chip, GroupedList, IconTile, MobileCard, PageHead, Stack } from '@marsa/ui/legacy';
 import {
   Building2,
   ChartColumn,

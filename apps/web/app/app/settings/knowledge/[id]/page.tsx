@@ -2,7 +2,7 @@ import { formatNumber } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { knowledgeRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState, Field, FieldGrid } from '@marsa/ui';
+import { Card, CardHeader, Chip, EmptyState, Field, FieldGrid } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';

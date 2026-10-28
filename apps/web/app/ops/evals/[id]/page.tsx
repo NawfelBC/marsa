@@ -1,5 +1,5 @@
 import { evalsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, DataTable, PageHead } from '@marsa/ui';
+import { Card, CardHeader, Chip, DataTable, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';

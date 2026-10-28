@@ -1,7 +1,7 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { localDateString, addDays } from '@marsa/core/time';
 import { filesRepo, organizationsRepo, pricingRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';

@@ -1,7 +1,7 @@
 import { agoLabel } from '@marsa/core/metrics';
 import { canManageTeam } from '@marsa/core/roles';
 import { mailSyncRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, DataTable, IconTile, ListRow, Stack } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, DataTable, IconTile, ListRow, Stack } from '@marsa/ui/legacy';
 import { BookOpen, Forward, Mail, MessageCircle, Truck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { businessNow, env } from '@/lib/server';

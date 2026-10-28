@@ -1,5 +1,5 @@
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
-import { Breadcrumbs, Card, PageHead } from '@marsa/ui';
+import { Breadcrumbs, Card, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';

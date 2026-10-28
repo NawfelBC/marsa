@@ -1,4 +1,4 @@
-import { AppPage, Avatar, Brand, Button, Chip, SearchInput, TopBar } from '@marsa/ui';
+import { AppPage, Avatar, Brand, Button, Chip, SearchInput, TopBar } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { demoAdminRepo } from '@marsa/db';

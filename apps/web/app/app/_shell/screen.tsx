@@ -15,7 +15,7 @@ import {
   TAB_ICON_PROPS,
   TabBar,
   TopBar,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import { Box, CircleCheck, Ellipsis, House, ReceiptText, Search } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { isOfflineDemo } from '@/lib/ai';

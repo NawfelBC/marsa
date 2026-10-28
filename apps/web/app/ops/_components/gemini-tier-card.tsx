@@ -1,6 +1,6 @@
 import { paidTierRequired } from '@marsa/ai';
 import { platformSettingsRepo, type OperatorDb } from '@marsa/db';
-import { Card, CardHeader, Chip, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, Stack } from '@marsa/ui/legacy';
 import { env } from '@/lib/server';
 import { setGeminiPaidTierAction } from '../actions';
 import { opsAgo } from '../_lib/format';

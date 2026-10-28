@@ -1,5 +1,5 @@
 import { opsConsoleRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, ConfirmButton, DataTable, Input, Label, PageHead } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, ConfirmButton, DataTable, Input, Label, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { opsContext, param, withParams, type SearchParams } from '../_lib/context';
 import { ms, opsAgo, opsTime, shortTrace } from '../_lib/format';

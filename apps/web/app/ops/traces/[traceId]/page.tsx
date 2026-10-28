@@ -2,7 +2,7 @@ import { CREW } from '@marsa/core/crew';
 import { isUlid } from '@marsa/core/trace';
 import { opsConsoleRepo } from '@marsa/db';
 import { isJobName, jobDefinition } from '@marsa/jobs';
-import { Button, Card, CardHeader, Chip, EmptyState, PageHead } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, EmptyState, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';

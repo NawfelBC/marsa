@@ -1,7 +1,7 @@
 import { clockTime } from '@marsa/core/metrics';
 import { AskCustomer } from './ask-customer';
 import { formatMoney } from '@marsa/core/format';
-import { Chip } from '@marsa/ui';
+import { Chip } from '@marsa/ui/legacy';
 import { AutoRefresh } from '../../../_components/auto-refresh';
 import { queueHref, type Detail, type Queue } from '../_lib/load';
 import {

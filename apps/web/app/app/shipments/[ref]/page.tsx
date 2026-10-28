@@ -31,7 +31,7 @@ import {
   MobileSection,
   Progress,
   Timeline,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import { Check, CircleAlert, Clock, FileText, Minus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

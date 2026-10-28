@@ -1,6 +1,6 @@
 'use client';
 
-import { Input, InputWithSuffix, Label, Switch, Textarea } from '@marsa/ui';
+import { Input, InputWithSuffix, Label, Switch, Textarea } from '@marsa/ui/legacy';
 import { SectionForm } from '../_components/section-form';
 import { saveInvoiceRulesAction } from './rules-actions';
 

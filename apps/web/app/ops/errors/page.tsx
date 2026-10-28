@@ -1,6 +1,6 @@
 import { ERROR_GROUP_STATUSES, type ErrorGroupStatus } from '@marsa/core/enums';
 import { opsConsoleRepo } from '@marsa/db';
-import { Card, Chip, DataTable, PageHead } from '@marsa/ui';
+import { Card, Chip, DataTable, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { opsContext, param, withParams, type SearchParams } from '../_lib/context';
 import { ERROR_STATUS_TONE as STATUS_TONE, opsAgo, opsTime, shortTrace } from '../_lib/format';

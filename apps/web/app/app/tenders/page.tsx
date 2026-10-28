@@ -3,7 +3,7 @@ import { shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { canWorkTenders } from '@marsa/core/roles';
 import { organizationsRepo, tenantsRepo, tendersRepo } from '@marsa/db';
-import { Card, Cell, Chip, DataTable, EmptyState, GroupedList, PageHead } from '@marsa/ui';
+import { Card, Cell, Chip, DataTable, EmptyState, GroupedList, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { AutoRefresh } from '../../_components/auto-refresh';

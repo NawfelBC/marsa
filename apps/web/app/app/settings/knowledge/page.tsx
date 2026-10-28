@@ -1,7 +1,7 @@
 import { formatNumber } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
 import { knowledgeRepo, organizationsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState } from '@marsa/ui';
+import { Card, CardHeader, Chip, EmptyState } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';

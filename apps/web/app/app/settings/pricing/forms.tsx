@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, InputWithSuffix, Label, Select, Switch } from '@marsa/ui';
+import { Button, Chip, InputWithSuffix, Label, Select, Switch } from '@marsa/ui/legacy';
 import { useActionState, useState } from 'react';
 import { saveMarginRuleAction, savePricingAction, type PricingState } from './actions';
 

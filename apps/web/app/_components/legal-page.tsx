@@ -1,4 +1,4 @@
-import { LogoMark } from '@marsa/ui';
+import { LogoMark } from '@marsa/ui/legacy';
 import type { ReactNode } from 'react';
 import { SiteFooter } from './site-footer';
 

@@ -16,7 +16,7 @@ import {
   PageHead,
   Select,
   Stack,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';
 import { clock, db } from '@/lib/server';

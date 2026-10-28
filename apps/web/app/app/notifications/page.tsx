@@ -9,7 +9,7 @@ import {
   MobileListItem,
   PageHead,
   Stack,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { markNotificationsReadAction } from '../_shell/actions';
 import { shellData } from '../_shell/data';

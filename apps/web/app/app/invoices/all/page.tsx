@@ -14,7 +14,7 @@ import {
   MobileListItem,
   Select,
   type Column,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';

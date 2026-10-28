@@ -1,7 +1,7 @@
 'use client';
 
 import type { ClientRole, Department } from '@marsa/core/enums';
-import { Button, Dialog, Grid, Input, Label, Select, useToast } from '@marsa/ui';
+import { Button, Dialog, Grid, Input, Label, Select, useToast } from '@marsa/ui/legacy';
 import { useActionState, useEffect, useState } from 'react';
 import { inviteUserAction, setUserActiveAction, updateUserAction, type TeamFormState } from './actions';
 

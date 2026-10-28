@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, Grid, Input, Label, Select, useToast } from '@marsa/ui';
+import { Button, ConfirmButton, Grid, Input, Label, Select, useToast } from '@marsa/ui/legacy';
 import { useActionState, useEffect, useState } from 'react';
 import { addMailboxAction, setMailboxActiveAction, type MailboxFormState } from './actions';
 

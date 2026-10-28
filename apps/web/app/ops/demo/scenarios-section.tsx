@@ -1,8 +1,8 @@
 import { samePhone } from '@marsa/core/inbound';
 import { briefsRepo, demoAdminRepo, usersRepo, type OperatorDb, type TenantDb } from '@marsa/db';
 import { DEMO_SCENARIOS } from '@marsa/fixtures';
-import { Button, Card, CardHeader, Chip, Stack } from '@marsa/ui';
-import type { Tone } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, Stack } from '@marsa/ui/legacy';
+import type { Tone } from '@marsa/ui/legacy';
 import { AutoRefresh } from '../../_components/auto-refresh';
 import { elapsedLabel, latestRun, scenarioView, type ScenarioStatus } from './_lib/scenarios';
 import { RunScenario } from './scenario-forms';

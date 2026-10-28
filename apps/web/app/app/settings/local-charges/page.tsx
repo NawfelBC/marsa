@@ -1,7 +1,7 @@
 import { currencyExponent, formatMoney } from '@marsa/core/format';
 import { canEditSettings } from '@marsa/core/roles';
 import { pricingRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui';
+import { Card, CardHeader, Chip, EmptyState, ConfirmButton } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';

@@ -1,7 +1,7 @@
 'use client';
 
 import type { CrewMode } from '@marsa/core/enums';
-import { Button, Chip, ConfirmButton, Dialog, Textarea, useToast } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Dialog, Textarea, useToast } from '@marsa/ui/legacy';
 import { useActionState, useState, useTransition } from 'react';
 import {
   confirmRuleAction,

@@ -21,7 +21,7 @@ import {
   Progress,
   SearchInput,
   StatGrid,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import { Bell, Plus } from 'lucide-react';
 import type { Metadata } from 'next';
 import { hasFilters, listHref, parseListQuery, phoneDate } from '@/lib/shipment-filters';

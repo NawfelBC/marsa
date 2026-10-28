@@ -1,6 +1,6 @@
 import { CREW, CREW_ROLE_KEYS, type CrewRoleKey } from '@marsa/core/crew';
 import { auditRepo, tenantsRepo, usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, EmptyState, Input, Label, Select } from '@marsa/ui';
+import { Button, Card, CardHeader, EmptyState, Input, Label, Select } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';

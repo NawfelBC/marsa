@@ -1,7 +1,7 @@
 import { CREW } from '@marsa/core/crew';
 import { AUDIT_ACTOR_TYPES } from '@marsa/core/enums';
 import { opsConsoleRepo } from '@marsa/db';
-import { Button, Card, Chip, DataTable, Input, Label, PageHead, Select } from '@marsa/ui';
+import { Button, Card, Chip, DataTable, Input, Label, PageHead, Select } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { auditFilter, isOperatorAction } from '../_lib/audit-filter';
 import { opsContext, param, withParams, type SearchParams } from '../_lib/context';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui';
+import { Button } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { runScenarioAction, type ScenarioState } from './scenario-actions';
 

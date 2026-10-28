@@ -1,5 +1,5 @@
 import { forwardingRepo, type OperatorDb } from '@marsa/db';
-import { Card, CardHeader, Chip, DataTable, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, DataTable, Stack } from '@marsa/ui/legacy';
 import { env } from '@/lib/server';
 import { checkForwardingAction } from '../actions';
 import { opsAgo } from '../_lib/format';

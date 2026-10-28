@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip } from '@marsa/ui';
+import { Button, Chip } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { repriceAction, type OutcomeState } from './actions';
 

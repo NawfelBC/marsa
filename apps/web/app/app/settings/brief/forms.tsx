@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label, Select, Switch } from '@marsa/ui';
+import { Button, Input, Label, Select, Switch } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { SectionForm } from '../_components/section-form';
 import type { SectionState } from '../_components/section-state';

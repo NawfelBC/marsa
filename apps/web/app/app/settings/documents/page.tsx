@@ -1,6 +1,6 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { tenantsRepo } from '@marsa/db';
-import { Card, CardHeader } from '@marsa/ui';
+import { Card, CardHeader } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';

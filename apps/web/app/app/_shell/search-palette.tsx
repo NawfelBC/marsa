@@ -1,6 +1,6 @@
 'use client';
 
-import { Kbd, PaletteDialog, SearchInput } from '@marsa/ui';
+import { Kbd, PaletteDialog, SearchInput } from '@marsa/ui/legacy';
 import {
   ArrowRight,
   Bell,

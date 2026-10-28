@@ -1,5 +1,5 @@
 import { PACKAGES } from '@marsa/core/crew';
-import { Breadcrumbs, Card, Input, Label, PageHead, Select } from '@marsa/ui';
+import { Breadcrumbs, Card, Input, Label, PageHead, Select } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireOperator } from '@/lib/session';
 import { createTenantAction } from '../actions';

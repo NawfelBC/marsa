@@ -1,4 +1,4 @@
-import { Card, EmptyState } from '@marsa/ui';
+import { Card, EmptyState } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { AutoRefresh } from '@/app/_components/auto-refresh';
 import { SimulatorView } from '@/app/ops/demo/whatsapp/_components/phone';

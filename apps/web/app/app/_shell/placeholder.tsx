@@ -1,4 +1,4 @@
-import { Card, EmptyState, MobileCard, MobileHello, PageHead } from '@marsa/ui';
+import { Card, EmptyState, MobileCard, MobileHello, PageHead } from '@marsa/ui/legacy';
 import type { ReactNode } from 'react';
 import { AppScreen } from './screen';
 import type { NavKey } from './nav';

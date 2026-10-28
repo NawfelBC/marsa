@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label } from '@marsa/ui';
+import { Button, Input, Label } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { AuthNotice } from '../_components/auth-card';
 import { usePageLoad } from '../_components/use-page-load';

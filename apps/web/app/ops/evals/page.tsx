@@ -1,6 +1,6 @@
 import { findRecordingsDir, goldenRoot, goldenSuites } from '@marsa/ai';
 import { evalsRepo } from '@marsa/db';
-import { Card, CardHeader, DataTable, PageHead } from '@marsa/ui';
+import { Card, CardHeader, DataTable, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { opsContext, param, type SearchParams } from '../_lib/context';
 import { opsTime, usd } from '../_lib/format';

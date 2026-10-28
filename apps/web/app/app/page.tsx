@@ -36,7 +36,7 @@ import {
   Progress,
   Segmented,
   StatGrid,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import { Bell, Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import { clock } from '@/lib/server';

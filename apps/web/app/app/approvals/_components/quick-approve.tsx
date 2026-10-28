@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton } from '@marsa/ui';
+import { Button, ConfirmButton } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { approveAction, type DecisionState } from '../actions';
 

@@ -1,7 +1,7 @@
 import { canEditSettings } from '@marsa/core/roles';
 import { supplierInvoicesRepo, tenantsRepo } from '@marsa/db';
 import { accountingLabel } from '@marsa/integrations';
-import { Card, CardHeader, Chip, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Label, Textarea } from '@marsa/ui';
+import { Button, Label, Textarea } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { verifyDocumentAction, waiveRequirementAction, type DocumentActionState } from './actions';
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Select } from '@marsa/ui';
+import { Button, Select } from '@marsa/ui/legacy';
 import { useRef } from 'react';
 
 // "All tenants" or one: submits as soon as the operator picks, and works without JavaScript through the

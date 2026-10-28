@@ -23,7 +23,7 @@ import {
   Progress,
   StatGrid,
   Tabs,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import { Check, Lightbulb } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

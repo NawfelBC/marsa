@@ -27,7 +27,7 @@ import {
   Send,
   Stack,
   Tag,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import {
   cardView,
   deltaText,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Chip, SearchInput, Segmented, Select } from '@marsa/ui';
+import { Chip, SearchInput, Segmented, Select } from '@marsa/ui/legacy';
 import { useRouter } from 'next/navigation';
 
 interface Props {

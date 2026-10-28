@@ -1,6 +1,6 @@
 import { paidTierRequired } from '@marsa/ai';
 import { opsAlertsRepo, opsConsoleRepo, platformSettingsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui';
+import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
 import { ForwardingCard } from './_components/forwarding-card';

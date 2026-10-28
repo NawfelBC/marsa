@@ -1,6 +1,6 @@
 import { demoAdminRepo, forTenant, messagesRepo, opsRepo, systemContext } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Card, CardHeader, Chip, DataTable, EmptyState, PageHead } from '@marsa/ui';
+import { Card, CardHeader, Chip, DataTable, EmptyState, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { z } from 'zod';
 import { db } from '@/lib/server';

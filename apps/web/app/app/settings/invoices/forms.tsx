@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input } from '@marsa/ui';
+import { Button, Chip, Input } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { saveMappingsAction, type MappingState } from './actions';
 

@@ -1,4 +1,4 @@
-import { Button, Divider } from '@marsa/ui';
+import { Button, Divider } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { entraConfigured } from '@/auth';

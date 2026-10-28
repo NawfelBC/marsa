@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, FileDrop, Label, Textarea } from '@marsa/ui';
+import { Button, Dialog, FileDrop, Label, Textarea } from '@marsa/ui/legacy';
 import { useActionState, useRef, useState, type CSSProperties } from 'react';
 import {
   askSupplierAction,

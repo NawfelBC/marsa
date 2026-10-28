@@ -1,7 +1,7 @@
 import { isRoleInPackage } from '@marsa/core/crew';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { salesRepo, tenantsRepo } from '@marsa/db';
-import { Card, Chip, EmptyState, Stack } from '@marsa/ui';
+import { Card, Chip, EmptyState, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';

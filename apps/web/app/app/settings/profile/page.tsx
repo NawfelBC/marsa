@@ -1,6 +1,6 @@
 import { ROLE_LABELS } from '@marsa/core/roles';
 import { usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Field, FieldGrid, PageHead, Stack } from '@marsa/ui';
+import { Button, Card, CardHeader, Field, FieldGrid, PageHead, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
