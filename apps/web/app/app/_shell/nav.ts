@@ -4,34 +4,43 @@ import { isRoleInPackage } from '@marsa/core/crew';
 export type NavKey =
   | 'home'
   | 'approvals'
+  | 'inbox'
   | 'shipments'
   | 'quotes'
   | 'tenders'
-  | 'ask'
   | 'invoices'
+  | 'customers'
   | 'crew'
+  | 'ask'
   | 'reports'
+  | 'settings'
   | 'more';
 
-interface NavEntry {
-  key: Exclude<NavKey, 'more'>;
+/** The sidebar's groups (design/screens/Main): the day's work, the records, the crew. */
+export type NavGroupKey = 'main' | 'work' | 'crew';
+
+export interface NavEntry {
+  key: Exclude<NavKey, 'settings' | 'more'>;
   label: string;
   href: string;
-  /** The module's crew member; the pill hides when the package lacks it (02 §2.3). */
+  group: NavGroupKey;
+  /** The module's crew member; the entry hides when the package lacks it (02 §2.3). */
   needs?: Parameters<typeof isRoleInPackage>[0];
 }
 
 const ENTRIES: NavEntry[] = [
-  { key: 'home', label: 'Mission Control', href: '/app' },
-  { key: 'approvals', label: 'Approvals', href: '/app/approvals' },
-  { key: 'shipments', label: 'Shipments', href: '/app/shipments' },
-  { key: 'quotes', label: 'Quotes', href: '/app/quotes', needs: 'pricing_officer' },
-  // The Full package's Tender Analyst (02 §3.12): absent from the Growth mockups' bar.
-  { key: 'tenders', label: 'Tenders', href: '/app/tenders', needs: 'tender_analyst' },
-  { key: 'ask', label: 'Ask', href: '/app/ask', needs: 'knowledge_officer' },
-  { key: 'invoices', label: 'Invoices', href: '/app/invoices' },
-  { key: 'crew', label: 'Crew', href: '/app/crew' },
-  { key: 'reports', label: 'Reports', href: '/app/reports' },
+  { key: 'home', label: 'Home', href: '/app', group: 'main' },
+  { key: 'approvals', label: 'Approvals', href: '/app/approvals', group: 'main' },
+  { key: 'inbox', label: 'Inbox', href: '/app/inbox', group: 'main' },
+  { key: 'shipments', label: 'Shipments', href: '/app/shipments', group: 'work' },
+  { key: 'quotes', label: 'Quotes', href: '/app/quotes', group: 'work', needs: 'pricing_officer' },
+  // The Full package's Tender Analyst (02 §3.12).
+  { key: 'tenders', label: 'Tenders', href: '/app/tenders', group: 'work', needs: 'tender_analyst' },
+  { key: 'invoices', label: 'Invoices', href: '/app/invoices', group: 'work' },
+  { key: 'customers', label: 'Customers', href: '/app/customers', group: 'work' },
+  { key: 'crew', label: 'Crew', href: '/app/crew', group: 'crew' },
+  { key: 'ask', label: 'Ask', href: '/app/ask', group: 'crew', needs: 'knowledge_officer' },
+  { key: 'reports', label: 'Reports', href: '/app/reports', group: 'crew' },
 ];
 
 export function navEntries(tenantPackage: Package): NavEntry[] {

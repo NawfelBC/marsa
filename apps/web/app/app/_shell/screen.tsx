@@ -1,38 +1,75 @@
-import { agoLabel } from '@marsa/core/metrics';
 import { canManageTeam } from '@marsa/core/roles';
 import {
-  AppPage,
-  Brand,
+  AppShell,
   DesktopOnly,
+  IconButton,
   MobileBody,
-  MobileIconButton,
   MobileOnly,
   MobileShell,
   MobileTopBar,
-  PillNav,
-  SettingsButton,
+  SideNav,
+  SideUser,
   StickyActionBar,
   TAB_ICON_PROPS,
   TabBar,
-  TopBar,
-} from '@marsa/ui/legacy';
-import { Box, CircleCheck, Ellipsis, House, ReceiptText, Search } from 'lucide-react';
+  TOP_ICON_PROPS,
+  type NavItem,
+} from '@marsa/ui';
+import {
+  Bell,
+  ChartColumn,
+  ChevronLeft,
+  CircleCheck,
+  CircleHelp,
+  Ellipsis,
+  FileStack,
+  House,
+  Inbox,
+  LayoutGrid,
+  MessageCircleQuestion,
+  Package,
+  ReceiptText,
+  Search,
+  SlidersHorizontal,
+  Tag,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 import type { ReactNode } from 'react';
 import { isOfflineDemo } from '@/lib/ai';
+import { requestTheme } from '@/lib/theme';
 import { shellData } from './data';
-import { AvatarMenu, NotificationsMenu } from './menus';
-import { SearchBox, type PaletteLink } from './search-palette';
-import { navEntries, type NavKey } from './nav';
+import { navEntries, type NavEntry, type NavKey } from './nav';
+import { SearchButton, type PaletteAction, type PaletteLink } from './search-palette';
+import { AccountMenu, CompanyMenu, ThemeSwitch } from './sidebar';
+
+const NAV_ICON: Record<NavEntry['key'], LucideIcon> = {
+  home: House,
+  approvals: CircleCheck,
+  inbox: Inbox,
+  shipments: Package,
+  quotes: Tag,
+  tenders: FileStack,
+  invoices: ReceiptText,
+  customers: Users,
+  crew: LayoutGrid,
+  ask: MessageCircleQuestion,
+  reports: ChartColumn,
+};
 
 const NAV_KEYWORDS: Partial<Record<NavKey, string>> = {
-  home: 'home dashboard today',
+  home: 'dashboard today',
   approvals: 'decisions pending drafts',
+  inbox: 'emails messages whatsapp mail',
   shipments: 'bookings containers jobs',
   quotes: 'pricing rfq',
   invoices: 'supplier bills payables',
+  customers: 'companies clients accounts',
   crew: 'ai agents team',
   reports: 'weekly results',
 };
+
+const NAV_ICON_PROPS = { size: 16, strokeWidth: 1.7, 'aria-hidden': true } as const;
 
 export interface MobileScreen {
   title: ReactNode;
@@ -48,17 +85,19 @@ export interface MobileScreen {
 }
 
 /**
- * One app screen, both layouts (B4): the desktop top bar with the pill navigation and tools above the
- * desktop content, and the phone top bar, body and tab bar around the mobile content (02 §2.3).
+ * One app screen, both layouts (design/IMPLEMENTATION.md §3): from 768 px the sidebar and the main panel,
+ * below it the phone's top bar, body and tab bar.
  */
 export async function AppScreen(
   props:
     | {
         active: NavKey | null;
-        /** Rules and settings pages: the top bar's settings button is lit. */
+        /** Rules and settings pages: the sidebar's Settings entry is lit. */
         settings?: boolean;
         desktop: ReactNode;
         mobile: MobileScreen;
+        /** A modifier for the main panel (`flush` for split views that draw their own padding). */
+        mainClassName?: string;
         shared?: never;
       }
     | {
@@ -67,27 +106,70 @@ export async function AppScreen(
         /** One copy of the content for both widths (screens with forms, so fields are never duplicated). */
         shared: ReactNode;
         mobile: Omit<MobileScreen, 'body' | 'actionBar'>;
+        mainClassName?: string;
         desktop?: never;
       },
 ) {
   const { active, mobile } = props;
-  const { user, tenant, pending, unread, notifications, now } = await shellData();
+  const [{ user, tenant, rules, pending, unread, activeShipments, crew }, theme] = await Promise.all([
+    shellData(),
+    requestTheme(),
+  ]);
   const pendingCount = pending.length;
-  const nav = navEntries(tenant.package).map((e) => ({
-    label: e.label,
-    href: e.href,
-    active: e.key === active,
-    ...(e.key === 'approvals' ? { count: pendingCount, countLabel: `${pendingCount} waiting for you` } : {}),
-  }));
-  // The palette's "Go to" list: every pill, then the screens reached from menus.
+  const entries = navEntries(tenant.package);
+  const notes: Partial<Record<NavKey, string>> = {
+    shipments: activeShipments > 0 ? activeShipments.toLocaleString('en-US') : undefined,
+    crew: crew.working > 0 ? `${crew.working} working` : undefined,
+  };
+  const item = (e: NavEntry): NavItem => {
+    const Icon = NAV_ICON[e.key];
+    return {
+      key: e.key,
+      label: e.label,
+      href: e.href,
+      icon: <Icon {...NAV_ICON_PROPS} />,
+      active: e.key === active,
+      ...(e.key === 'approvals'
+        ? { count: pendingCount, countLabel: `${pendingCount} waiting for you` }
+        : {}),
+      note: notes[e.key],
+    };
+  };
+  const group = (g: NavEntry['group']) => entries.filter((e) => e.group === g).map(item);
+  const support = rules.operator.whatsappSupportNumber;
+  const footLinks: NavItem[] = [
+    {
+      key: 'settings',
+      label: 'Settings',
+      href: '/app/settings/pricing',
+      icon: <SlidersHorizontal {...NAV_ICON_PROPS} />,
+      active: active === 'settings' || props.settings === true,
+    },
+    ...(support
+      ? [
+          {
+            key: 'help',
+            label: 'Help',
+            href: `https://wa.me/${support.replace(/\D/g, '')}`,
+            icon: <CircleHelp {...NAV_ICON_PROPS} />,
+          },
+        ]
+      : []),
+  ];
+
+  // The palette's "Go to" list: every sidebar entry, then the screens reached from menus.
   const links: PaletteLink[] = [
-    ...navEntries(tenant.package).map((e) => ({
+    ...entries.map((e) => ({
       label: e.label,
       href: e.href,
       keywords: NAV_KEYWORDS[e.key],
+      meta:
+        e.key === 'approvals' && pendingCount > 0
+          ? `${pendingCount} waiting`
+          : e.key === 'shipments' && activeShipments > 0
+            ? `${activeShipments.toLocaleString('en-US')} active`
+            : undefined,
     })),
-    { label: 'Inbox', href: '/app/inbox', keywords: 'emails messages whatsapp mail' },
-    { label: 'Customers', href: '/app/customers', keywords: 'companies clients accounts' },
     { label: 'Notifications', href: '/app/notifications', keywords: 'alerts bell' },
     { label: 'Pricing rules', href: '/app/settings/pricing', keywords: 'settings margin markup rates' },
     { label: 'Rate sheets', href: '/app/settings/rate-sheets', keywords: 'settings tariffs carrier rates' },
@@ -102,6 +184,48 @@ export async function AppScreen(
       : []),
     { label: 'Your profile', href: '/app/settings/profile', keywords: 'settings account password' },
   ];
+  const actions: PaletteAction[] = [
+    ...(entries.some((e) => e.key === 'quotes')
+      ? [{ label: 'New quote', href: '/app/quotes/new', key: 'Q' }]
+      : []),
+    { label: 'New shipment', href: '/app/shipments/new', key: 'S' },
+  ];
+
+  const sidebar = (
+    <>
+      <div className="side-top">
+        <CompanyMenu name={tenant.name} canManageTeam={canManageTeam(user)} />
+        <IconButton
+          href="/app/notifications"
+          label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+          icon={<Bell {...NAV_ICON_PROPS} />}
+          dot={unread > 0}
+        />
+      </div>
+      <SearchButton links={links} actions={actions} />
+      <SideNav label="Main" items={group('main')} />
+      <SideNav label="Work" title="Work" items={group('work')} />
+      <SideNav label="Crew" title="Your crew" items={group('crew')} />
+      <div className="side-foot">
+        <SideNav label="Account" items={footLinks} />
+        <SideUser
+          initials={user.initials}
+          name={user.name}
+          role={user.title}
+          menu={(row) => (
+            <AccountMenu
+              row={row}
+              name={user.name}
+              sub={[user.title, user.tenantName].filter(Boolean).join(' · ')}
+              offlineDemo={user.operator !== null && isOfflineDemo(tenant)}
+            />
+          )}
+          tools={<ThemeSwitch initial={theme} />}
+        />
+      </div>
+    </>
+  );
+
   const tabs = [
     { key: 'home', label: 'Home', href: '/app', icon: <House {...TAB_ICON_PROPS} /> },
     {
@@ -111,11 +235,12 @@ export async function AppScreen(
       icon: <CircleCheck {...TAB_ICON_PROPS} />,
       badge: pendingCount,
     },
-    { key: 'shipments', label: 'Shipments', href: '/app/shipments', icon: <Box {...TAB_ICON_PROPS} /> },
+    { key: 'shipments', label: 'Shipments', href: '/app/shipments', icon: <Package {...TAB_ICON_PROPS} /> },
     { key: 'invoices', label: 'Invoices', href: '/app/invoices', icon: <ReceiptText {...TAB_ICON_PROPS} /> },
     { key: 'more', label: 'More', href: '/app/more', icon: <Ellipsis {...TAB_ICON_PROPS} /> },
-  ].map(({ key, ...item }) => ({
-    ...item,
+  ].map(({ key, ...rest }) => ({
+    key,
+    ...rest,
     active:
       key === active ||
       (key === 'more' &&
@@ -123,51 +248,31 @@ export async function AppScreen(
         !['home', 'approvals', 'shipments', 'invoices'].includes(active ?? '')),
   }));
 
-  const topBar = (
-    <TopBar
-      brand={<Brand href="/app" />}
-      nav={<PillNav items={nav} />}
-      tools={
-        <>
-          <SearchBox links={links} />
-          <NotificationsMenu
-            unread={unread}
-            items={notifications.map((n) => ({
-              id: n.id,
-              title: n.title,
-              body: n.body,
-              link: n.link,
-              age: agoLabel(n.createdAt, now),
-              read: n.readAt !== null,
-            }))}
-          />
-          <SettingsButton href="/app/settings/pricing" active={props.settings === true} />
-          <AvatarMenu
-            initials={user.initials}
-            name={user.name}
-            title={user.title}
-            tenantName={user.tenantName}
-            canManageTeam={canManageTeam(user)}
-            offlineDemo={user.operator !== null && isOfflineDemo(tenant)}
-          />
-        </>
-      }
-    />
-  );
+  const detail = Boolean(mobile.back && !mobile.tabBar);
   const mobileTop = (
     <MobileTopBar
       title={mobile.title}
       subtitle={mobile.subtitle}
-      back={mobile.back}
+      brand={active === 'home'}
+      back={
+        mobile.back
+          ? { ...mobile.back, icon: <ChevronLeft size={20} strokeWidth={2} aria-hidden /> }
+          : undefined
+      }
       actions={
         mobile.actions ??
-        // Top-level phone screens carry the search button (Crew mockup); detail screens have a back button.
-        (mobile.back && !mobile.tabBar ? undefined : (
-          <MobileIconButton
-            label="Search"
-            href="/app/search"
-            icon={<Search {...TAB_ICON_PROPS} size={18} />}
-          />
+        // Top-level phone screens carry search and the bell (PhoneHome); detail screens a back button.
+        (detail ? undefined : (
+          <>
+            <IconButton touch href="/app/search" label="Search" icon={<Search {...TOP_ICON_PROPS} />} />
+            <IconButton
+              touch
+              href="/app/notifications"
+              label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+              icon={<Bell {...TOP_ICON_PROPS} strokeWidth={1.7} />}
+              dot={unread > 0}
+            />
+          </>
         ))
       }
     />
@@ -175,19 +280,19 @@ export async function AppScreen(
 
   if (props.shared !== undefined) {
     return (
-      <div className="m-page m-page--shared">
-        <div className="m-wrap">
-          <DesktopOnly>{topBar}</DesktopOnly>
+      <div className="app shell shared">
+        <aside className="side">{sidebar}</aside>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <MobileOnly>{mobileTop}</MobileOnly>
-          <main className="m-stack" style={{ gap: 24 }}>
+          <main id="main" className={['main-panel', props.mainClassName].filter(Boolean).join(' ')}>
             {props.shared}
           </main>
+          {detail ? null : (
+            <MobileOnly>
+              <TabBar items={tabs} />
+            </MobileOnly>
+          )}
         </div>
-        {mobile.back && !mobile.tabBar ? null : (
-          <MobileOnly>
-            <TabBar items={tabs} />
-          </MobileOnly>
-        )}
       </div>
     );
   }
@@ -196,20 +301,17 @@ export async function AppScreen(
   return (
     <>
       <DesktopOnly>
-        <AppPage>
-          {topBar}
-          <main className="m-stack" style={{ gap: 24 }}>
-            {props.desktop}
-          </main>
-        </AppPage>
+        <AppShell sidebar={sidebar} mainClassName={props.mainClassName}>
+          {props.desktop}
+        </AppShell>
       </DesktopOnly>
       <MobileOnly>
         <MobileShell>
           {mobileTop}
-          <MobileBody>{fullMobile.body}</MobileBody>
+          <MobileBody detail={detail}>{fullMobile.body}</MobileBody>
           {fullMobile.actionBar ? (
             <StickyActionBar>{fullMobile.actionBar}</StickyActionBar>
-          ) : mobile.back && !mobile.tabBar ? null : (
+          ) : detail ? null : (
             <TabBar items={tabs} />
           )}
         </MobileShell>

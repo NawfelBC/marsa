@@ -1,20 +1,19 @@
 'use client';
 
-import { Kbd, PaletteDialog, SearchInput } from '@marsa/ui/legacy';
+import { Kbd, PaletteDialog } from '@marsa/ui';
 import {
-  ArrowRight,
   Bell,
   Box,
   Building2,
   ChartColumn,
   CircleCheck,
-  CornerDownLeft,
   FileStack,
   House,
   Inbox,
   LayoutGrid,
   Mail,
   MessageCircleQuestion,
+  Plus,
   Plug,
   ReceiptText,
   Search,
@@ -39,17 +38,26 @@ import {
 import { matchRanges, queryWords } from '../search/_lib/highlight';
 import { GROUP_LABEL, type SearchGroup, type SearchItem } from '../search/_lib/items';
 
-// Global search (02 §2.3): the top bar's field submits to /app/search (works without JavaScript); with
-// JavaScript, focusing it or pressing Ctrl K / ⌘K opens the palette. Before typing it offers the screens
-// and what this person opened lately; typing filters the screens at once and searches records from two
-// letters. The first row is always chosen, so Enter opens the best match; the last row opens the full
-// results page.
+// Global search (02 §2.3, design/screens/SearchPalette): the sidebar's Search button is a link to
+// /app/search (works without JavaScript); with JavaScript, it and Ctrl K / ⌘K open the palette. Before
+// typing it offers what this person opened lately, the screens and the actions; typing filters the screens
+// at once and searches records from two letters. The first row is always chosen, so Enter opens the best
+// match; the last row opens the full results page. "N" then "Q" or "S" starts a new quote or shipment.
 
 export interface PaletteLink {
   label: string;
   href: string;
   /** Other words people use for the screen ("rates" for Pricing rules). */
   keywords?: string;
+  /** A quiet note on the right ("142 active", "7 waiting"). */
+  meta?: string;
+}
+
+/** A "New …" action, with its two-key shortcut ("N", then the key). */
+export interface PaletteAction {
+  label: string;
+  href: string;
+  key: string;
 }
 
 interface Row {
@@ -57,6 +65,8 @@ interface Row {
   icon: LucideIcon;
   title: string;
   detail?: string;
+  meta?: string;
+  keys?: string[];
   href: string | null;
   /** A record row from a query that is no longer the one typed: Enter goes to the results page instead. */
   stale?: boolean;
@@ -88,6 +98,9 @@ const PAGE_ICON: Record<string, LucideIcon> = {
   '/app/crew': Users,
   '/app/reports': ChartColumn,
   '/app/inbox': Inbox,
+  '/app/quotes/new': Plus,
+  '/app/shipments/new': Plus,
+  '/app/customers/new': Plus,
   '/app/customers': Building2,
   '/app/notifications': Bell,
   '/app/settings/pricing': SlidersHorizontal,
@@ -147,11 +160,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
   let at = 0;
   for (const [start, end] of ranges) {
     if (start > at) parts.push(<Fragment key={`t${at}`}>{text.slice(at, start)}</Fragment>);
-    parts.push(
-      <mark key={`m${start}`} className="m-palette-hl">
-        {text.slice(start, end)}
-      </mark>,
-    );
+    parts.push(<mark key={`m${start}`}>{text.slice(start, end)}</mark>);
     at = end;
   }
   if (at < text.length) parts.push(<Fragment key={`t${at}`}>{text.slice(at)}</Fragment>);
@@ -160,50 +169,80 @@ function Highlight({ text, query }: { text: string; query: string }) {
 
 const noSubscription = () => () => {};
 
-export function SearchBox({ links }: { links: PaletteLink[] }) {
+/** True while focus is in a field, where letters are typing, not shortcuts. */
+function typing(target: EventTarget | null) {
+  const el = target as HTMLElement | null;
+  return Boolean(el?.closest('input, textarea, select, [contenteditable="true"]'));
+}
+
+export function SearchButton({ links, actions }: { links: PaletteLink[]; actions: PaletteAction[] }) {
   const [open, setOpen] = useState(false);
   // The hint matches the keyboard: ⌘K on a Mac, Ctrl K elsewhere (and on the server).
   const shortcut = useSyncExternalStore(
     noSubscription,
-    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'),
+    () => (/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K'),
     () => 'Ctrl K',
   );
-  const searchForm = useRef<HTMLFormElement>(null);
+  const button = useRef<HTMLAnchorElement>(null);
   useEffect(() => {
+    let chord = 0;
     const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setOpen((o) => !o);
+        return;
+      }
+      if (e.ctrlKey || e.metaKey || e.altKey || typing(e.target) || document.querySelector('dialog[open]'))
+        return;
+      const key = e.key.toLowerCase();
+      if (key === 'n') {
+        chord = Date.now();
+        return;
+      }
+      const action = Date.now() - chord < 1200 ? actions.find((a) => a.key.toLowerCase() === key) : undefined;
+      chord = 0;
+      if (action) {
+        e.preventDefault();
+        window.location.assign(action.href);
       }
     };
     window.addEventListener('keydown', onKey);
     // Tests wait for this instead of racing hydration.
-    searchForm.current?.setAttribute('data-shortcut-ready', '');
+    button.current?.setAttribute('data-shortcut-ready', '');
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [actions]);
   return (
     <>
-      <form ref={searchForm} action="/app/search" role="search" aria-label="Search everywhere">
-        <SearchInput
-          label="Search"
-          name="q"
-          className="m-search--palette"
-          placeholder="Search anything"
-          shortcut={shortcut}
-          onFocus={(e) => {
-            e.currentTarget.blur();
-            setOpen(true);
-          }}
-        />
-      </form>
+      <a
+        ref={button}
+        href="/app/search"
+        className="search-btn"
+        aria-haspopup="dialog"
+        onClick={(e) => {
+          e.preventDefault();
+          setOpen(true);
+        }}
+      >
+        <Search size={15} strokeWidth={1.8} aria-hidden="true" />
+        <span>Search</span>
+        <Kbd>{shortcut}</Kbd>
+      </a>
       <PaletteDialog open={open} onClose={() => setOpen(false)} label="Search">
-        <SearchPalette links={links} onClose={() => setOpen(false)} />
+        <SearchPalette links={links} actions={actions} onClose={() => setOpen(false)} />
       </PaletteDialog>
     </>
   );
 }
 
-function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () => void }) {
+function SearchPalette({
+  links,
+  actions,
+  onClose,
+}: {
+  links: PaletteLink[];
+  actions: PaletteAction[];
+  onClose: () => void;
+}) {
   const [q, setQ] = useState('');
   const [items, setItems] = useState<SearchItem[]>([]);
   /** The text the shown results answer: Enter never opens a result of an earlier query. */
@@ -252,8 +291,18 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
       key: `page:${l.href}`,
       icon: PAGE_ICON[l.href] ?? LayoutGrid,
       title: l.label,
+      meta: l.meta,
       href: l.href,
     });
+    const actionRow = (a: PaletteAction): Row => ({
+      key: `action:${a.href}`,
+      icon: PAGE_ICON[a.href] ?? Plus,
+      title: a.label,
+      keys: ['N', a.key],
+      href: a.href,
+    });
+    const matchingActions = (t: string) =>
+      actions.filter((a) => queryWords(t).every((w) => a.label.toLowerCase().includes(w)));
     if (!text) {
       return [
         {
@@ -269,6 +318,7 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
           })),
         },
         { key: 'pages', label: 'Go to', rows: links.map(linkRow) },
+        { key: 'actions', label: 'Actions', rows: actions.map(actionRow) },
       ].filter((s) => s.rows.length);
     }
     const stale = answered !== text;
@@ -299,12 +349,13 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
       // A reference typed in full is what people look for most; screens follow the records.
       ...records,
       { key: 'pages', label: 'Go to', rows: links.filter((l) => matchesLink(l, text)).map(linkRow) },
+      { key: 'actions', label: 'Actions', rows: matchingActions(text).map(actionRow) },
       // Nothing found means the results page would be empty too: the note says so instead.
       ...(searching && !(answered === text && items.length === 0)
         ? [{ key: 'more', label: '', rows: [all] }]
         : []),
     ].filter((s) => s.rows.length);
-  }, [text, searching, items, answered, links, recent]);
+  }, [text, searching, items, answered, links, actions, recent]);
 
   /** The rows Up, Down and Enter move through: those that lead somewhere. */
   const reachable = useMemo(() => sections.flatMap((s) => s.rows).filter((r) => r.href), [sections]);
@@ -359,20 +410,15 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
 
   return (
     <>
-      <div className="m-palette-field">
-        <Search
-          size={18}
-          strokeWidth={2}
-          style={{ color: 'var(--faint)', flex: 'none' }}
-          aria-hidden="true"
-        />
+      <label className="pal-field">
+        <Search size={18} strokeWidth={1.8} aria-hidden="true" />
         <input
           ref={input}
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder="Search shipments, containers, B/Ls, quotes, invoices, companies…"
+          placeholder="Search shipments, quotes, B/L, container, customer…"
           aria-label="Search shipments, quotes, invoices, companies and emails"
           role="combobox"
           aria-expanded={reachable.length > 0}
@@ -382,12 +428,13 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
           autoComplete="off"
           spellCheck={false}
         />
-      </div>
-      <div id={`${base}-list`} role="listbox" aria-label="Results" className="m-palette-list">
+        <Kbd>esc</Kbd>
+      </label>
+      <div id={`${base}-list`} role="listbox" aria-label="Results" className="pal-list">
         {sections.map((s) => (
-          <div key={s.key} role="group" aria-label={s.label || 'More'} className="m-palette-group">
+          <div key={s.key} role="group" aria-label={s.label || 'More'} className="pal-g">
             {s.label ? (
-              <div className="m-palette-heading" aria-hidden="true">
+              <div className="pal-h" aria-hidden="true">
                 {s.label}
               </div>
             ) : null}
@@ -401,7 +448,7 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
                   role="option"
                   aria-selected={on}
                   aria-disabled={r.href ? undefined : true}
-                  className="m-palette-item"
+                  className="pal-r"
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseMove={() => {
                     const i = reachable.indexOf(r);
@@ -411,59 +458,61 @@ function SearchPalette({ links, onClose }: { links: PaletteLink[]; onClose: () =
                   }}
                   onClick={() => open(r)}
                 >
-                  <span className="m-palette-icon" aria-hidden="true">
-                    <Glyph size={15} strokeWidth={1.8} />
-                  </span>
-                  <span className="m-palette-text">
-                    <span className="m-palette-title">
-                      <Highlight text={r.title} query={r.key === 'all' ? '' : text} />
-                    </span>
-                    {r.detail ? (
-                      <span className="m-palette-detail">
+                  <Glyph size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {r.detail ? (
+                    <>
+                      <span className="pal-t num">
+                        <Highlight text={r.title} query={r.key === 'all' ? '' : text} />
+                      </span>
+                      <span className="pal-d">
                         <Highlight text={r.detail} query={text} />
                       </span>
-                    ) : null}
-                  </span>
-                  {r.href ? (
-                    <ArrowRight className="m-palette-go" size={15} strokeWidth={1.8} aria-hidden="true" />
+                    </>
                   ) : (
-                    <span className="m-palette-detail">No page</span>
+                    <span className="pal-d" style={{ color: 'var(--text)' }}>
+                      <Highlight text={r.title} query={r.key === 'all' ? '' : text} />
+                    </span>
+                  )}
+                  {r.meta ? <span className="meta">{r.meta}</span> : null}
+                  {r.keys ? (
+                    <span style={{ display: 'inline-flex', gap: 4 }} aria-hidden="true">
+                      {r.keys.map((k) => (
+                        <Kbd key={k}>{k}</Kbd>
+                      ))}
+                    </span>
+                  ) : r.href ? (
+                    <Kbd className="pal-enter">↵</Kbd>
+                  ) : (
+                    <span className="meta">No page</span>
                   )}
                 </div>
               );
             })}
           </div>
         ))}
-        {note ? <div className="m-palette-note">{note}</div> : null}
+        {note ? <div className="pal-note">{note}</div> : null}
       </div>
-      <div className="m-palette-foot">
-        <span role="status">
+      <footer className="pal-foot">
+        <span className="pal-keys" aria-hidden="true">
+          <Kbd>↑</Kbd>
+          <Kbd>↓</Kbd> to move
+        </span>
+        <span className="pal-keys" aria-hidden="true">
+          <Kbd>↵</Kbd> to open
+        </span>
+        <span className="pal-keys" aria-hidden="true">
+          <Kbd>esc</Kbd> to close
+        </span>
+        <span className="pal-scope" role="status">
           {recordCount === null
             ? loading
               ? 'Searching…'
-              : text
-                ? ''
-                : 'Type a reference, a company or a few words'
+              : 'Searches shipments, B/L and container numbers, quotes, invoices, customers'
             : recordCount === 0
               ? 'No results'
               : `${recordCount} record${recordCount === 1 ? '' : 's'} found`}
         </span>
-        <span className="m-palette-keys" aria-hidden="true">
-          <span>
-            <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd> to move
-          </span>
-          <span>
-            <Kbd>
-              <CornerDownLeft size={11} strokeWidth={2} style={{ verticalAlign: '-1px' }} />
-            </Kbd>{' '}
-            to open
-          </span>
-          <span>
-            <Kbd>Esc</Kbd> to close
-          </span>
-        </span>
-      </div>
+      </footer>
     </>
   );
 }

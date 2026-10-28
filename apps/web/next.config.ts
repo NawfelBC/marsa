@@ -22,6 +22,8 @@ function gitCommit(): string {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // The dev badge would cover the sidebar's avatar in design comparisons (pnpm design:serve).
+  devIndicators: process.env.NEXT_DEV_INDICATORS === 'off' ? false : undefined,
   poweredByHeader: false,
   transpilePackages: ['@marsa/ui', '@marsa/core', '@marsa/observability'],
   serverExternalPackages: ['pino', 'pino-pretty'],
