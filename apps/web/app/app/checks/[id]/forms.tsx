@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, ConfirmButton, Dialog, Input, Label, Select, Textarea } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, Dialog, Input, Label, Select, Textarea } from '@marsa/ui';
+import { Send } from 'lucide-react';
 import { useActionState, useState } from 'react';
 import { approveAction, type DecisionState } from '../../approvals/actions';
 import { acceptDifferenceAction, correctFieldAction, type AcceptState, type CorrectState } from './actions';
@@ -8,7 +9,7 @@ import type { Correctable } from './view';
 
 function OperatorConfirm({ name }: { name: string }) {
   return (
-    <label className="m-cluster" style={{ gap: 8, fontSize: 13, marginBottom: 12 }}>
+    <label className="check" style={{ marginBottom: 12 }}>
       <input type="checkbox" name="operatorConfirmed" value="true" required />I am deciding as {name}
     </label>
   );
@@ -66,11 +67,11 @@ export function MarkCorrectButton({
             />
           </Label>
           {state.error ? (
-            <p className="m-field-error" role="alert">
+            <p className="ap-err" role="alert">
               {state.error}
             </p>
           ) : null}
-          <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end', marginTop: 12 }}>
+          <div className="dlg-actions" style={{ marginTop: 12 }}>
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
@@ -88,32 +89,40 @@ export function MarkCorrectButton({
  * "Send correction request" (02 §2.7): approves the drafted `resolve_mismatch` with the same server
  * checks as the approvals screen. What needs more than a click is refused here and opens the approval.
  */
-export function SendCorrectionButton({ approvalId, next }: { approvalId: string; next: string }) {
+export function SendCorrectionButton({
+  approvalId,
+  next,
+  className,
+}: {
+  approvalId: string;
+  next: string;
+  className?: string;
+}) {
   const [state, approve, pending] = useActionState<DecisionState, FormData>(approveAction, { error: null });
   const problem = state.confirmChecks ?? state.error;
   return (
-    <form action={approve} className="m-stack" style={{ gap: 8 }}>
+    <form action={approve} className={className ? `stack ${className}` : 'stack'} style={{ gap: 8 }}>
       <input type="hidden" name="id" value={approvalId} />
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="quick" value="true" />
       {problem ? (
         <>
-          <span className="m-field-error" role="alert">
+          <span className="ap-err" role="alert">
             {problem}
           </span>
-          <Button href={`/app/approvals/${approvalId}`} variant="primary" block>
+          <Button href={`/app/approvals/${approvalId}`} variant="primary">
             Open to decide
           </Button>
         </>
       ) : (
         <ConfirmButton
           variant="primary"
-          block
           loading={pending}
           title="Send the correction request?"
           description="It goes out as drafted as soon as you confirm. Open the approval first to read or edit it."
           confirmLabel="Send"
         >
+          <Send size={15} strokeWidth={1.8} aria-hidden />
           Send correction request
         </ConfirmButton>
       )}
@@ -157,7 +166,7 @@ export function CorrectValueButton({
         title={`Correct a value on the ${docLabel.toLowerCase()}`}
         description="Type it as the document shows it. The crew remembers the correction and checks the documents again."
       >
-        <form action={action} className="m-stack" style={{ gap: 12 }}>
+        <form action={action} className="stack" style={{ gap: 12 }}>
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="documentId" value={documentId} />
           <input type="hidden" name="numeric" value={String(chosen.numeric)} />
@@ -180,11 +189,11 @@ export function CorrectValueButton({
             />
           </Label>
           {state.error ? (
-            <p className="m-field-error" role="alert">
+            <p className="ap-err" role="alert">
               {state.error}
             </p>
           ) : null}
-          <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+          <div className="dlg-actions">
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>

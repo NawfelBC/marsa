@@ -3390,12 +3390,12 @@ button.side-user-row:hover {
   flex: none;
 }
 .fold-disc.ok {
-  background: var(--ok);
-  color: var(--surface);
+  background: var(--ok-tint);
+  color: var(--ok);
 }
 .fold-disc.warn {
-  background: var(--warn);
-  color: var(--surface);
+  background: var(--warn-tint);
+  color: var(--warn);
 }
 .fold-ico-m {
   width: 22px;
@@ -3832,4 +3832,138 @@ button.side-user-row:hover {
   .doc {
     padding: 8px 14px;
   }
+}
+
+/* ---------- Document check (design/screens/DocumentCheck, PhoneDocumentCheck) ---------- */
+.cmp {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cmp th {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+.cmp th b {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text);
+}
+.cmp td {
+  padding: 0 14px;
+  height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.cmp td:first-child {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cmp tr.bad td {
+  background: var(--warn-tint);
+  height: 52px;
+}
+.cmp tr.bad td:first-child {
+  color: var(--text);
+  font-weight: 550;
+}
+.cmp td.odd {
+  color: var(--warn);
+  font-weight: 600;
+}
+.cmp tr:last-child td {
+  border-bottom: 0;
+}
+.cmp td.cmp-more {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: normal;
+}
+.res {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.app a.sd-ref {
+  font-weight: 550;
+  color: var(--text);
+}
+.dc-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+}
+.dc-col {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.dc-why {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.dc-why strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.dc-lines {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+/* The document's lines run on, as the design quotes them: "SHIPPER: … / CONSIGNEE: … / …". */
+.dc-lines > span + span::before {
+  content: ' / ';
+}
+.cmp-m {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 2px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.cmp-m:last-child {
+  border-bottom: 0;
+}
+.cmp-m.odd {
+  background: var(--warn-tint);
+}
+.group > .cmp-m.odd:first-child {
+  border-radius: 11px 11px 0 0;
+}
+.cmp-m-doc {
+  font-weight: 550;
+}
+.cmp-m-val {
+  font-weight: 550;
+}
+.cmp-m.odd .cmp-m-val {
+  color: var(--warn);
+  font-weight: 600;
+}
+.dc-matches .fold-body {
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.fold-body > .dc-col > h2 {
+  display: none;
+}
+.fold-main .meta {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
