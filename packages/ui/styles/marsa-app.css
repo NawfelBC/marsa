@@ -2725,14 +2725,51 @@ html:has(.l-header) {
   color: var(--accent-text);
   border: 1px solid var(--accent-line);
 }
+/* FAQ as native <details> dropdowns: no client JS, keyboard and screen readers work for free. */
+.l-faqs {
+  max-width: 860px;
+  border-top: 1px solid var(--line);
+}
 .l-faq {
-  padding: 20px 22px;
-  border-radius: 16px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.l-faq summary {
+  list-style: none;
+  cursor: pointer;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+}
+.l-faq summary::-webkit-details-marker {
+  display: none;
+}
+.l-faq summary:hover {
+  color: var(--accent-text);
+}
+.l-faq summary:focus-visible {
+  outline: 2px solid var(--accent-line);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.l-faq summary svg {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.2s ease;
+}
+.l-faq[open] summary svg {
+  transform: rotate(180deg);
+}
+.l-faq p {
+  margin: 0;
+  padding: 0 40px 22px 4px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--muted);
 }
 /* The privacy and terms pages (B94): one readable column, clear of the pinned header. */
 .l-legal {
