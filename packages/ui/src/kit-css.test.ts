@@ -2,22 +2,36 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const read = (relative: string) => readFileSync(fileURLToPath(new URL(relative, import.meta.url)), 'utf8');
+const css = readFileSync(fileURLToPath(new URL('../styles/marsa.css', import.meta.url)), 'utf8');
 
-describe('CSS kit', () => {
-  it.each(['marsa.css', 'marsa-mobile.css'])('%s is byte-identical to design/css (B6)', (file) => {
-    expect(read(`../styles/${file}`)).toBe(read(`../../../design/css/${file}`));
+/** The CSS outside the two token blocks (design/IMPLEMENTATION.md §4). */
+function rulesOutsideTokens(): string {
+  return css.replace(/:root[^{]*\{[^}]*\}/g, '');
+}
+
+describe('marsa.css', () => {
+  it('defines every token for both themes', () => {
+    const block = (theme: string) =>
+      new RegExp(`:root\\[data-theme='${theme}'\\][^{]*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+    const names = (body: string) => new Set([...body.matchAll(/(--[a-z0-9-]+):/g)].map((m) => m[1]));
+    const light = names(block('light'));
+    const dark = names(block('dark'));
+    for (const token of ['--bg', '--surface', '--text', '--muted', '--accent', '--crit', '--warn', '--ok']) {
+      expect(light).toContain(token);
+      expect(dark).toContain(token);
+    }
   });
 
-  it('marsa-app.css uses only kit tokens for colours', () => {
-    const css = read('../styles/marsa-app.css');
-    const hexes = (css.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).map((h) => h.toUpperCase());
-    // The only literal colour allowed is the encoded --faint (#9A9EA6) in the select chevron SVG.
-    expect(new Set(hexes)).toEqual(new Set());
-    expect(css).toContain('%239A9EA6');
-    // rgba() literals must be kit colours at an opacity: accent, warn, or the black backdrop.
-    const rgbas = [...css.matchAll(/rgba\((\d+),\s*(\d+),\s*(\d+),/g)].map((m) => `${m[1]},${m[2]},${m[3]}`);
-    expect(rgbas.length).toBeGreaterThan(0);
-    for (const rgb of rgbas) expect(['242,107,58', '235,190,82', '0,0,0']).toContain(rgb);
+  it('uses colours only through tokens outside the token blocks', () => {
+    const hexes = new Set(
+      (rulesOutsideTokens().match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).map((h) => h.toLowerCase()),
+    );
+    // The count badge's text on --accent is fixed in both themes (§4), and a switch knob is always white.
+    expect([...hexes].sort()).toEqual(['#1a0e08', '#ffffff']);
+  });
+
+  it('keeps warnings amber-orange, never yellow', () => {
+    expect(css).toMatch(/--warn: #b54708;/);
+    expect(css).toMatch(/--warn: #ff9c5b;/);
   });
 });

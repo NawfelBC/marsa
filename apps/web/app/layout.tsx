@@ -1,6 +1,8 @@
+// TEMPORARY: the old kit stays loaded under the new one until the last screen has moved.
+import '@marsa/ui/styles/legacy/harbour.css';
+import '@marsa/ui/styles/legacy/harbour-mobile.css';
+import '@marsa/ui/styles/legacy/harbour-app.css';
 import '@marsa/ui/styles/marsa.css';
-import '@marsa/ui/styles/marsa-mobile.css';
-import '@marsa/ui/styles/marsa-app.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { jetbrainsMono, manrope } from './fonts';

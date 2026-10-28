@@ -2,6 +2,36 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Redesign (branch `redesign-v2`, started 2026-10-29)
+
+The contract is `design/IMPLEMENTATION.md`; the visual source of truth is `design/screens/*.dc.html` and the
+rendered references in `design/reference/` (`pnpm design:render`). Presentation only: routes, actions, data,
+permissions and rules stay as they are.
+
+**Nawfel's rule (2026-10-29):** the new design replaces the old one completely. No "v2" naming anywhere and
+no deprecated code left: at the end the code reads as if there had never been another design. The old
+Harbour design files are deleted (not moved to a `v1` folder). The only transitional bridge is
+`packages/ui/styles/legacy/` (the old kit CSS, still loaded under `marsa.css`) plus the token aliases marked
+TEMPORARY in `marsa.css`; both are deleted when the last screen has moved (R7 checks with a grep for `m-`,
+`mm-`, `legacy`, `harbour`, `v2`).
+
+**Stages:** step 0 reference renderer · R0 foundations · R1 shells · R2 core components · R3 daily work ·
+R4 rest of the app · R5 operator console · R6 landing · R7 QA. Each stage ends with every check, a
+reviewer subagent on the diff, and a note here.
+
+- [x] Step 0: `scripts/design-render.ts` (`pnpm design:render`), 118 reference PNGs, Geist fonts.
+- [ ] **R0 Foundations (current).** Plan:
+  - [x] Geist + Geist Mono via `next/font/local` (Manrope / JetBrains Mono deleted).
+  - [x] `packages/ui/styles/marsa.css`: §4 tokens on `:root[data-theme]`, base styles and the shared classes
+    copied from the design files' common CSS; old kit moved to `styles/legacy/` (temporary).
+  - [ ] Theme: cookie `marsa-theme`, read in the root layout with the route default (dark; light for `/`,
+    `/privacy`, `/terms`), `<html data-theme>` server-rendered (no flash), `generateViewport` theme colour.
+    Profile persistence: `users.theme` (migration 0024), saved by the toggle; sign-in copies it to the cookie.
+  - [ ] `ThemeToggle` in `packages/ui` (icon button + segmented variant), unit tests.
+  - [ ] `/dev/kit` rebuilt to match `Foundations`.
+  - [ ] Visual tooling: `scripts/design-shots.ts` (screenshots of a real route at 1440/390 × both themes,
+    pixelmatch against the references).
+
 ## Current state
 
 - **Current milestone:** none: M0–M13 are complete (see the final verification report).

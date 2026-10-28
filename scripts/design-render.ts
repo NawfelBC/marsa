@@ -1,4 +1,4 @@
-// Renders every design/v2/screens/*.dc.html into reference PNGs (design/v2/IMPLEMENTATION.md §2), in both
+// Renders every design/screens/*.dc.html into reference PNGs (design/IMPLEMENTATION.md §2), in both
 // themes. The design files are written for a canvas runtime that is not in the repo; this script stands in
 // for it: it evaluates each file's `Component` class with a tiny DCLogic shim, fills the {{holes}}, resolves
 // <sc-if> branches and unwraps the canvas tags. Fonts come from the self-hosted Geist files, never the
@@ -22,8 +22,8 @@ function repoRoot(): string {
 }
 
 const ROOT = repoRoot();
-const SCREENS = join(ROOT, 'design/v2/screens');
-const OUT = join(ROOT, 'design/v2/reference');
+const SCREENS = join(ROOT, 'design/screens');
+const OUT = join(ROOT, 'design/reference');
 const FONTS = join(ROOT, 'apps/web/app/fonts');
 
 type Theme = 'light' | 'dark';
