@@ -3,6 +3,7 @@ import { LogoMark } from '@marsa/ui';
 import { ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
+import { MenuCloser } from './_components/menu-closer';
 import { SiteClip } from './_components/site-clip';
 import { SiteFooter } from './_components/site-footer';
 
@@ -113,6 +114,7 @@ export default function HomePage() {
             </a>
           </nav>
         </details>
+        <MenuCloser />
       </header>
       <main className="l-main" id="main">
         <section
