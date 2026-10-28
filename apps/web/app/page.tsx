@@ -1,6 +1,6 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { LogoMark } from '@marsa/ui';
-import { Menu } from 'lucide-react';
+import { ChevronDown, Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
 import { SiteFooter } from './_components/site-footer';
@@ -1267,49 +1267,45 @@ export default function HomePage() {
           style={{ display: 'flex', flexDirection: 'column', gap: '28px' }}
         >
           <h2 className="l-h2">Questions owners ask us</h2>
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))',
-              gap: '14px',
-            }}
-          >
-            <div className="l-faq">
-              <span className="m-h3" style={{ fontSize: '15.5px' }}>
+          <div className="l-faqs">
+            <details className="l-faq">
+              <summary>
                 Do we have to change our system?
-              </span>
-              <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p>
                 No. Marsa runs alongside whatever you use today, whether that’s CargoWise, Logi-Sys, Zoho
                 Books or Excel. Approved work comes back as a file your system imports in one click, and where
                 your system allows it, we connect it directly during setup.
-              </span>
-            </div>
-            <div className="l-faq">
-              <span className="m-h3" style={{ fontSize: '15.5px' }}>
+              </p>
+            </details>
+            <details className="l-faq">
+              <summary>
                 What if the AI makes a mistake?
-              </span>
-              <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p>
                 Your team approves every draft and sees its sources. Prices are calculated from your rates,
                 never made up.
-              </span>
-            </div>
-            <div className="l-faq">
-              <span className="m-h3" style={{ fontSize: '15.5px' }}>
+              </p>
+            </details>
+            <details className="l-faq">
+              <summary>
                 How fast will we see results?
-              </span>
-              <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                The first crew member goes live within 7 days, and you get a results report every month.
-              </span>
-            </div>
-            <div className="l-faq">
-              <span className="m-h3" style={{ fontSize: '15.5px' }}>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p>The first crew member goes live within 7 days, and you get a results report every month.</p>
+            </details>
+            <details className="l-faq">
+              <summary>
                 Does it understand Arabic?
-              </span>
-              <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
+                <ChevronDown size={18} aria-hidden="true" />
+              </summary>
+              <p>
                 Yes. The crew reads Arabic emails and documents. Arabic replies to customers are available on
                 request. The screens are in English.
-              </span>
-            </div>
+              </p>
+            </details>
           </div>
         </section>
 
