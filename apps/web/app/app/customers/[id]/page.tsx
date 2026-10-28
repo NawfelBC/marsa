@@ -7,7 +7,7 @@ import { STAGE_LABELS } from '@marsa/core/shipments';
 import { localDateString } from '@marsa/core/time';
 import type { ShipmentStage } from '@marsa/core/enums';
 import { customersRepo, tenantsRepo } from '@marsa/db';
-import { Card, Chip, EmptyState, Field, FieldGrid, Stack } from '@marsa/ui';
+import { Card, Chip, EmptyState, Field, FieldGrid, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';

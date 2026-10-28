@@ -2,7 +2,7 @@ import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { USUAL_PICK_LABEL } from '@marsa/core/quotes';
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { clockTime, shortDate } from '@marsa/core/metrics';
-import { Card, CheckLine, DataTable, Field, FieldGrid, Stack } from '@marsa/ui';
+import { Card, CheckLine, DataTable, Field, FieldGrid, Stack } from '@marsa/ui/legacy';
 import type { ReactNode } from 'react';
 import type { Detail } from '../_lib/load';
 

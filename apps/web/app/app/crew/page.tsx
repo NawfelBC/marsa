@@ -16,7 +16,7 @@ import {
   MobileListItem,
   MobileSection,
   PageHead,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import { clock } from '@/lib/server';

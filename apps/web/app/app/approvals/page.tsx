@@ -1,5 +1,5 @@
 import { tenantsRepo } from '@marsa/db';
-import { EmptyState, MobileHello, PageHead } from '@marsa/ui';
+import { EmptyState, MobileHello, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { AppScreen } from '../_shell/screen';

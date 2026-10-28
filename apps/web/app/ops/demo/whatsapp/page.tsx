@@ -1,6 +1,6 @@
 import { forTenant, opsRepo, systemContext } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Card, EmptyState, PageHead } from '@marsa/ui';
+import { Card, EmptyState, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { AutoRefresh } from '@/app/_components/auto-refresh';
 import { db } from '@/lib/server';

@@ -1,6 +1,6 @@
 'use client';
 
-import { ICON_STROKE, IconButton, Menu, MenuHeader, MenuLink } from '@marsa/ui';
+import { ICON_STROKE, IconButton, Menu, MenuHeader, MenuLink } from '@marsa/ui/legacy';
 import { Bell } from 'lucide-react';
 import { markNotificationsReadAction } from './actions';
 import { signOutAction } from '../../login/actions';

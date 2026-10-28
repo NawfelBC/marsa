@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui';
+import { Button } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { usePageLoad } from '../../_components/use-page-load';
 import { startImpersonationAction, type PageLoadState } from '../actions';

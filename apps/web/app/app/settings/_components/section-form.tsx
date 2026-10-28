@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, ConfirmButton } from '@marsa/ui';
+import { Button, Chip, ConfirmButton } from '@marsa/ui/legacy';
 import { useActionState, type ReactNode } from 'react';
 import type { SectionState } from './section-state';
 

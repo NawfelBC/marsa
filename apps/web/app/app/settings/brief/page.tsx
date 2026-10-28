@@ -1,7 +1,7 @@
 import { shortDate } from '@marsa/core/metrics';
 import { canEditSettings } from '@marsa/core/roles';
 import { briefsRepo, tenantsRepo, usersRepo } from '@marsa/db';
-import { Card, CardHeader, Stack } from '@marsa/ui';
+import { Card, CardHeader, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';

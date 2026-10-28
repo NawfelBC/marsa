@@ -1,6 +1,6 @@
 import { isRoleInPackage } from '@marsa/core/crew';
 import { searchRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, EmptyState, GroupedList, Cell, SearchInput } from '@marsa/ui';
+import { Card, CardHeader, EmptyState, GroupedList, Cell, SearchInput } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../_shell/screen';

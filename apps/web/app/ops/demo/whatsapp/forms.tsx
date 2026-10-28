@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, ConfirmButton, Send } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Send } from '@marsa/ui/legacy';
 import { Mic } from 'lucide-react';
 import { CopyButton } from '../../_components/copy-button';
 import { useActionState, useEffect, useRef } from 'react';

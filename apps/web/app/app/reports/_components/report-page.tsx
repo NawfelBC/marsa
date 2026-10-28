@@ -20,7 +20,7 @@ import {
   Segmented,
   Stack,
   type Column,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { BeforeAfterRow } from '@marsa/core/reports';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';

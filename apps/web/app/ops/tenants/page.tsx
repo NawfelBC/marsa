@@ -1,6 +1,6 @@
 import { asOperator, opsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Button, Card, Chip, DataTable, PageHead } from '@marsa/ui';
+import { Button, Card, Chip, DataTable, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { db } from '@/lib/server';
 import { requireOperator } from '@/lib/session';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, ConfirmButton, Input, Label, Select } from '@marsa/ui';
+import { Button, Chip, ConfirmButton, Input, Label, Select } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { LOST_REASON_LABEL, LOST_REASONS } from './_lib/outcome';
 import {

@@ -1,5 +1,5 @@
 import { organizationsRepo } from '@marsa/db';
-import { Breadcrumbs, Card, PageHead } from '@marsa/ui';
+import { Breadcrumbs, Card, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';

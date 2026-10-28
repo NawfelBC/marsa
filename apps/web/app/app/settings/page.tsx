@@ -1,6 +1,6 @@
 import { isRoleInPackage } from '@marsa/core/crew';
 import { tenantsRepo } from '@marsa/db';
-import { Card } from '@marsa/ui';
+import { Card } from '@marsa/ui/legacy';
 import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';

@@ -2,7 +2,7 @@ import { CREW } from '@marsa/core/crew';
 import { ageLabel, agoLabel, clockTime } from '@marsa/core/metrics';
 import type { ApprovalKind } from '@marsa/core/enums';
 import type { approvalsRepo, metrics } from '@marsa/db';
-import { Button, CrewIcon, IconTile, ListRow, MobileListItem, Timeline } from '@marsa/ui';
+import { Button, CrewIcon, IconTile, ListRow, MobileListItem, Timeline } from '@marsa/ui/legacy';
 import { TriangleAlert } from 'lucide-react';
 import { SendAllChases } from '../approvals/_components/bulk-chases';
 import { QuickApprove } from '../approvals/_components/quick-approve';

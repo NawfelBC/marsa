@@ -11,7 +11,7 @@ import {
   MobileListItem,
   Select,
   type Column,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';

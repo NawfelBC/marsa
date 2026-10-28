@@ -1,6 +1,6 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, IconTile } from '@marsa/ui';
+import { Button, Card, CardHeader, IconTile } from '@marsa/ui/legacy';
 import { ShieldCheck } from 'lucide-react';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';

@@ -3,7 +3,7 @@ import { shipmentRefIn } from '@marsa/core/knowledge';
 import { agoLabel } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { knowledgeRepo, tenantsRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, EmptyState, MobileSection, PageHead, Stack } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, EmptyState, MobileSection, PageHead, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';

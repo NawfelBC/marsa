@@ -1,5 +1,5 @@
 import { asSystem, authRepo } from '@marsa/db';
-import { Button } from '@marsa/ui';
+import { Button } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { clock, db } from '@/lib/server';
 import { AuthCard, AuthNotice } from '../../../_components/auth-card';

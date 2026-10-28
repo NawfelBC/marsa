@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Chip, ConfirmButton } from '@marsa/ui';
+import { Card, Chip, ConfirmButton } from '@marsa/ui/legacy';
 import { useActionState, useState } from 'react';
 import { bulkApproveAction, type BulkState } from '../actions';
 

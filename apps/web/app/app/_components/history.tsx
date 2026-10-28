@@ -1,6 +1,6 @@
 import { clockTime, shortDate } from '@marsa/core/metrics';
 import { auditRepo, type TenantDb } from '@marsa/db';
-import { Card, MobileCard, MobileSection, Timeline } from '@marsa/ui';
+import { Card, MobileCard, MobileSection, Timeline } from '@marsa/ui/legacy';
 
 // "History" on a subject's page (02 §2.13): its audit entries, newest first, in the same words as the
 // audit log. The full log, with filters and export, is in Settings › Data and security.

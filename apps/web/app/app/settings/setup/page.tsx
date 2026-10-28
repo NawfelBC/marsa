@@ -1,7 +1,7 @@
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { isRoleInPackage, type Package } from '@marsa/core/crew';
 import { pricingRepo, tenantsRepo, usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, Timeline } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, Timeline } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';

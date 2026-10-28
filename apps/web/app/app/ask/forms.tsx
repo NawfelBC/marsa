@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, Textarea } from '@marsa/ui';
+import { Button, Dialog, Textarea } from '@marsa/ui/legacy';
 import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { useActionState, useRef, useState } from 'react';
 import { askAction, helpfulAction, type AskState } from './actions';

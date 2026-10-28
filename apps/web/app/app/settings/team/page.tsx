@@ -1,7 +1,7 @@
 import { formatAmount, formatMoney } from '@marsa/core/format';
 import { canManageTeam, ROLE_LABELS } from '@marsa/core/roles';
 import { usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Chip, DataTable, Stack } from '@marsa/ui';
+import { Button, Card, CardHeader, Chip, DataTable, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';

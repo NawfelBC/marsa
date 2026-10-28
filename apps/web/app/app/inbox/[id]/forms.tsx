@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, Input, Label, Stack, useToast } from '@marsa/ui';
+import { Button, ConfirmButton, Input, Label, Stack, useToast } from '@marsa/ui/legacy';
 import { useActionState, useEffect, useState } from 'react';
 import { dismissEmailAction, linkEmailAction, retryEmailAction, type LinkState } from './actions';
 

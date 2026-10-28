@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui';
+import { Button } from '@marsa/ui/legacy';
 import { useState } from 'react';
 
 /** Copies a prepared text (a trace as Markdown) to the clipboard. */

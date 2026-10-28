@@ -1,6 +1,6 @@
 'use client';
 
-import { Brand, Button, CheckLine, Chip, Dialog, EmptyState, Label, Select, Textarea } from '@marsa/ui';
+import { Brand, Button, CheckLine, Chip, Dialog, EmptyState, Label, Select, Textarea } from '@marsa/ui/legacy';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { AddinPanel } from '../../api/addin/_lib/panel';
 import { keepHyphenatedWords } from '../../../lib/text';

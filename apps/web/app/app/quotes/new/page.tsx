@@ -3,7 +3,7 @@ import { isRoleInPackage } from '@marsa/core/crew';
 import { displayOrganizationName } from '@marsa/core/names';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { organizationsRepo, tenantsRepo } from '@marsa/db';
-import { Card, EmptyState, Stack } from '@marsa/ui';
+import { Card, EmptyState, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { requireAppUser } from '@/lib/session';

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton, FileDrop, Input, Label, Select, Textarea } from '@marsa/ui';
+import { Button, ConfirmButton, FileDrop, Input, Label, Select, Textarea } from '@marsa/ui/legacy';
 import { useActionState, useState } from 'react';
 import { addSourceAction, deleteSourceAction, rereadSourceAction, type KnowledgeState } from './actions';
 

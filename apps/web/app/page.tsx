@@ -1,5 +1,5 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
-import { LogoMark } from '@marsa/ui';
+import { LogoMark } from '@marsa/ui/legacy';
 import { ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';

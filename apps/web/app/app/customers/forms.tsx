@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input, Label, Select, Textarea } from '@marsa/ui';
+import { Button, Chip, Input, Label, Select, Textarea } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { createCustomerAction, updateCustomerAction, type CustomerFormState } from './actions';
 

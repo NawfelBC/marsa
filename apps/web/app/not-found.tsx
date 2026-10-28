@@ -1,4 +1,4 @@
-import { Brand, Button, Card, Stack } from '@marsa/ui';
+import { Brand, Button, Card, Stack } from '@marsa/ui/legacy';
 
 export default function NotFound() {
   return (

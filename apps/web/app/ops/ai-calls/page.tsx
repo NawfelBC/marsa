@@ -1,7 +1,7 @@
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { AI_ERROR_KINDS, type AiErrorKind } from '@marsa/core/enums';
 import { opsConsoleRepo } from '@marsa/db';
-import { Button, Card, Chip, DataTable, Grid, Input, Label, PageHead, Select, Stat } from '@marsa/ui';
+import { Button, Card, Chip, DataTable, Grid, Input, Label, PageHead, Select, Stat } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { dateParam, numberParam, opsContext, param, withParams, type SearchParams } from '../_lib/context';
 import { ms, opsTime, percent, shortTrace, usd } from '../_lib/format';

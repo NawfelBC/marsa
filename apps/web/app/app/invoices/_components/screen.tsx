@@ -35,7 +35,7 @@ import {
   TriangleAlert,
   Check,
   type Column,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { ReactNode } from 'react';
 import {
   checkTiles,

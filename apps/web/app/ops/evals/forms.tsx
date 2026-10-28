@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Label, Select } from '@marsa/ui';
+import { Button, Chip, Label, Select } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { runEvalAction, type EvalFormState } from './actions';
 

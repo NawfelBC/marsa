@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Input, Label } from '@marsa/ui';
+import { Button, Input, Label } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { updateProfileAction, type ProfileState } from './actions';
 

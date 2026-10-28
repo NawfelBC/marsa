@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Dialog, Label, Textarea } from '@marsa/ui';
+import { Button, Dialog, Label, Textarea } from '@marsa/ui/legacy';
 import { useActionState, useState } from 'react';
 import { askCustomerAction, type AskState } from '../actions';
 

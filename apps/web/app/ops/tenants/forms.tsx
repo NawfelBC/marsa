@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton } from '@marsa/ui';
+import { Button, ConfirmButton } from '@marsa/ui/legacy';
 import { useActionState, type ReactNode } from 'react';
 import { CopyButton } from '../_components/copy-button';
 import type { OpsFormState } from './actions';

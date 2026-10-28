@@ -2,7 +2,7 @@
 
 import type { Mode } from '@marsa/core/enums';
 import type { TenderMapping } from '@marsa/core/tender';
-import { Button, Chip, Dialog, FileDrop, Input, Label, Select } from '@marsa/ui';
+import { Button, Chip, Dialog, FileDrop, Input, Label, Select } from '@marsa/ui/legacy';
 import { useActionState, useState } from 'react';
 import {
   confirmMappingAction,

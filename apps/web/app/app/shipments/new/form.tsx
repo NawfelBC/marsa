@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Grid, Input, Label, Select } from '@marsa/ui';
+import { Button, Grid, Input, Label, Select } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { createShipmentAction, type NewShipmentState } from './actions';
 

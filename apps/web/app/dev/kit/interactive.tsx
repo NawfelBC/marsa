@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Cluster, Dialog, FileDrop, Segmented, Switch, TabPanel, Tabs, useToast } from '@marsa/ui';
+import { Button, Cluster, Dialog, FileDrop, Segmented, Switch, TabPanel, Tabs, useToast } from '@marsa/ui/legacy';
 import { useState } from 'react';
 
 // Client-side demos for the kit page: components whose state changes on interaction.

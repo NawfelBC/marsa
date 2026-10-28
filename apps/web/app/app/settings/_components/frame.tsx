@@ -1,4 +1,4 @@
-import { PageHead } from '@marsa/ui';
+import { PageHead } from '@marsa/ui/legacy';
 import type { ReactNode } from 'react';
 import { AppScreen } from '../../_shell/screen';
 

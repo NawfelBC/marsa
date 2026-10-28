@@ -1,7 +1,7 @@
 'use client';
 
 import { traceShortCode, isUlid } from '@marsa/core/trace';
-import { Button, Card, ErrorState } from '@marsa/ui';
+import { Button, Card, ErrorState } from '@marsa/ui/legacy';
 import { useSyncExternalStore } from 'react';
 
 const TRACE_COOKIE = 'mr_trace';

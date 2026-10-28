@@ -4,7 +4,7 @@ import { canEditSettings } from '@marsa/core/roles';
 import { crewOfJob } from '@marsa/jobs';
 import { coordinatorSettings } from '@marsa/crew';
 import { metrics, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, CrewIcon, IconTile } from '@marsa/ui';
+import { Card, CardHeader, Chip, CrewIcon, IconTile } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { businessNow } from '@/lib/server';

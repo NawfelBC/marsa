@@ -1,4 +1,4 @@
-import { LogoMark } from '@marsa/ui';
+import { LogoMark } from '@marsa/ui/legacy';
 import type { Contact } from '../_lib/load';
 import type { SimItem } from '../_lib/view';
 import { Composer, type InboundAction } from '../forms';

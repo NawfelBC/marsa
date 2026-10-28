@@ -13,7 +13,7 @@ import {
   MobileSection,
   Stack,
   type Column,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';

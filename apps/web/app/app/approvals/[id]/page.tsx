@@ -1,4 +1,4 @@
-import { MobileIconButton, PageHead } from '@marsa/ui';
+import { MobileIconButton, PageHead } from '@marsa/ui/legacy';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';

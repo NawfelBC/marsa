@@ -1,6 +1,6 @@
 import { CREW } from '@marsa/core/crew';
 import { opsConsoleRepo } from '@marsa/db';
-import { Card, CardHeader, DataTable, PageHead } from '@marsa/ui';
+import { Card, CardHeader, DataTable, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { dateParam, opsContext, type SearchParams } from '../_lib/context';

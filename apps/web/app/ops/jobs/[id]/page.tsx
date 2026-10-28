@@ -1,5 +1,5 @@
 import { opsConsoleRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Field, FieldGrid, PageHead } from '@marsa/ui';
+import { Button, Card, CardHeader, Field, FieldGrid, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';

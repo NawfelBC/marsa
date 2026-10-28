@@ -1,7 +1,7 @@
 'use client';
 
 import type { MessageDraft } from '@marsa/core/approval-kinds';
-import { Button, Card, Chip, Dialog, Input, Label, Stack, StickyActionBar, Textarea } from '@marsa/ui';
+import { Button, Card, Chip, Dialog, Input, Label, Stack, StickyActionBar, Textarea } from '@marsa/ui/legacy';
 import { useActionState, useEffect, useRef, useState, type ReactNode } from 'react';
 import { approveAction, markSentAction, rejectAction, retryAction, type DecisionState } from '../actions';
 import { keepHyphenatedWords } from '../../../../lib/text';

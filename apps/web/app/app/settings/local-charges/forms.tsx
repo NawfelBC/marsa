@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, Input, Label, Select, Switch } from '@marsa/ui';
+import { Button, Chip, Input, Label, Select, Switch } from '@marsa/ui/legacy';
 import { useActionState } from 'react';
 import { saveLocalChargeAction, type ChargeState } from './actions';
 

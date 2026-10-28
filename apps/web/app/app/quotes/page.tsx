@@ -1,7 +1,7 @@
 import { isRoleInPackage } from '@marsa/core/crew';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { tenantsRepo } from '@marsa/db';
-import { MobileIconButton, Plus } from '@marsa/ui';
+import { MobileIconButton, Plus } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';

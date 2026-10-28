@@ -1,6 +1,6 @@
 'use client';
 
-import { Label, Textarea } from '@marsa/ui';
+import { Label, Textarea } from '@marsa/ui/legacy';
 import { SectionForm } from '../_components/section-form';
 import { saveCoordinatorAction } from './actions';
 

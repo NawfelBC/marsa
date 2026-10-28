@@ -1,6 +1,6 @@
 'use client';
 
-import { InputWithSuffix, Label } from '@marsa/ui';
+import { InputWithSuffix, Label } from '@marsa/ui/legacy';
 import { SectionForm } from '../_components/section-form';
 import { saveRetentionAction } from './actions';
 

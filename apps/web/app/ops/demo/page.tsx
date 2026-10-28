@@ -3,7 +3,7 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { FULL_CREW } from '@marsa/crew';
 import { demoAdminRepo, forTenant, opsRepo, systemContext, tenantsRepo } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
-import { Card, CardHeader, Chip, Cluster, EmptyState, PageHead, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, Cluster, EmptyState, PageHead, Stack } from '@marsa/ui/legacy';
 import { localDateString, localParts } from '@marsa/core/time';
 import type { Metadata } from 'next';
 import { isOfflineDemo } from '@/lib/ai';

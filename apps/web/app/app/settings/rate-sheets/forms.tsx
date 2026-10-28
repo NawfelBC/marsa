@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Chip, FileDrop, Input, Label, Select } from '@marsa/ui';
+import { Button, Chip, FileDrop, Input, Label, Select } from '@marsa/ui/legacy';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useActionState, useState } from 'react';
 import { importRateSheetAction, uploadRateSheetAction, type ImportState, type UploadState } from './actions';

@@ -11,7 +11,7 @@ import {
   MobileListItem,
   PageHead,
   Stack,
-} from '@marsa/ui';
+} from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';

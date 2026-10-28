@@ -1,6 +1,6 @@
 import { parseTraceRef } from '@marsa/core/trace';
 import { opsConsoleRepo } from '@marsa/db';
-import { Card, DataTable, EmptyState, PageHead } from '@marsa/ui';
+import { Card, DataTable, EmptyState, PageHead } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { opsContext, param, type SearchParams } from '../_lib/context';

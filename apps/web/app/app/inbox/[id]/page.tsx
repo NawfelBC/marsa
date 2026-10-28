@@ -5,7 +5,7 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { canWorkTenders } from '@marsa/core/roles';
 import { inboxRepo, tenantsRepo } from '@marsa/db';
 import { sanitizeEmailHtml } from '@marsa/integrations';
-import { Card, CardHeader, Chip, PageHead, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, PageHead, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { z } from 'zod';

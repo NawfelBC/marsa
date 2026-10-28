@@ -1,6 +1,6 @@
 'use client';
 
-import { InputWithSuffix, Label, Select, Switch } from '@marsa/ui';
+import { InputWithSuffix, Label, Select, Switch } from '@marsa/ui/legacy';
 import { SectionForm } from '../_components/section-form';
 import { saveApprovalsAction } from './actions';
 

@@ -1,7 +1,7 @@
 import { forwardedSenderNote } from '@marsa/core/forwarding';
 import { agoLabel, shortDate, clockTime } from '@marsa/core/metrics';
 import { forwardingRepo, tenantsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState, ListRow, Stack } from '@marsa/ui';
+import { Card, CardHeader, Chip, EmptyState, ListRow, Stack } from '@marsa/ui/legacy';
 import type { Metadata } from 'next';
 import { CopyButton } from '@/app/ops/_components/copy-button';
 import { businessNow } from '@/lib/server';
