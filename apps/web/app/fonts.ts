@@ -1,6 +1,6 @@
 import localFont from 'next/font/local';
 
-// Self-hosted variable fonts (B5, redesign v2): work offline and render the 550 weight exactly.
+// Self-hosted variable fonts (B5, B169): work offline and render the 550 weight exactly.
 export const geist = localFont({
   src: './fonts/geist-wght.woff2',
   weight: '100 900',

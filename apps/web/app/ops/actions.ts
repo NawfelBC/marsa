@@ -4,7 +4,7 @@ import { asOperator, asSystem, authRepo, opsRepo, platformSettingsRepo } from '@
 import { currentTraceId } from '@marsa/observability';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { z } from 'zod';
 import { endImpersonation, IMPERSONATION_TTL_SECONDS, startImpersonation } from '@/lib/impersonation';
 import { requestIp, tracedAction } from '@/lib/request-context';
@@ -44,10 +44,13 @@ export const startImpersonationAction = tracedAction(
   },
 );
 
+// A redirect, not a page load (B170): clearing the cookie makes Next re-render the current /app page after
+// the action, and that render sends an operator who no longer views as anyone to /ops, overriding a
+// returned target. The tenant page does not depend on the cleared cookie, so B162's problem cannot occur.
 export const stopImpersonationAction = tracedAction(async (): Promise<PageLoadState> => {
   const operator = await requireOperator();
   const imp = await endImpersonation(operator, 'ended');
-  return { redirectTo: imp ? `/ops/tenants/${imp.tenantId}` : '/ops' };
+  redirect(imp ? `/ops/tenants/${imp.tenantId}` : '/ops');
 });
 
 /** The header's tenant switcher: an empty value means all tenants. */

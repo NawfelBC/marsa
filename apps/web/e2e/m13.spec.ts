@@ -82,7 +82,7 @@ test.describe('Demo controls (M13)', () => {
     await axe(page);
   });
 
-  test('the AI mode switch puts a demo copy offline and the operator header says so', async ({ page }) => {
+  test('the AI mode switch puts a demo copy offline and the operator sidebar says so', async ({ page }) => {
     const db = testDb();
     let tenantId = '';
     try {
@@ -95,7 +95,7 @@ test.describe('Demo controls (M13)', () => {
     await expect(mode).toContainText('Live');
     await mode.getByRole('button', { name: 'Switch to offline' }).click();
     await expect(mode.getByRole('status')).toContainText('Offline: recorded answers');
-    await expect(page.locator('header').getByText('Offline demo mode')).toBeVisible();
+    await expect(page.locator('aside.side').getByText('Offline demo mode')).toBeVisible();
     // Live needs the Gemini key: without it (CI) the copy stays offline and says why.
     await mode.getByRole('button', { name: 'Switch to live AI' }).click();
     await expect(mode.getByRole('alert').or(mode.getByRole('status'))).toContainText(

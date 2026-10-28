@@ -47,8 +47,11 @@ export function CountBadge({
 }) {
   if (count <= 0) return null;
   return (
-    <span className={cx('count', className)} aria-label={label}>
-      {count > 99 ? '99+' : count}
-    </span>
+    <>
+      <span className={cx('count', className)} aria-hidden={label ? true : undefined}>
+        {count > 99 ? '99+' : count}
+      </span>
+      {label ? <span className="sr-only">, {label}</span> : null}
+    </>
   );
 }

@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { DEMO, signedIn } from './helpers';
 
-// The top bars stay pinned while the page scrolls, at 1440 and 390, and the menus that open from them
-// are not clipped by the bar's full-width background.
+// The landing header, the app's sidebar and the phone top bar stay pinned while the page scrolls, at 1440
+// and 390, and the menus that open from them are not clipped.
 
 const scrollDown = async (page: Page) => {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
@@ -10,7 +10,8 @@ const scrollDown = async (page: Page) => {
 };
 const pinnedAtTop = async (bar: Locator) => {
   await expect(bar).toBeInViewport();
-  expect(Math.round((await bar.boundingBox())?.y ?? -1)).toBe(0);
+  // abs: a box a fraction of a pixel above the top rounds to -0.
+  expect(Math.abs(Math.round((await bar.boundingBox())?.y ?? -1))).toBe(0);
 };
 const noSideScroll = async (page: Page) =>
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
@@ -38,26 +39,26 @@ test('the landing header stays pinned and its links land below it', async ({ pag
   }
 });
 
-test('the app bar stays pinned and its menus open below it', async ({ page, isMobile }) => {
+test('the sidebar and the phone top bar stay pinned, and the account menu opens in full', async ({
+  page,
+  isMobile,
+}) => {
   await signedIn(page, DEMO.faisal, '/app/shipments');
   await scrollDown(page);
   await noSideScroll(page);
   if (isMobile) {
-    await pinnedAtTop(page.locator('header.mm-top'));
+    await pinnedAtTop(page.locator('header.mob-top'));
     return;
   }
-  const bar = page.locator('header.m-top');
-  await pinnedAtTop(bar);
-  await bar.getByRole('button', { name: /Notifications/ }).click();
-  const panel = page.locator('.m-menu-panel').first();
-  await expect(panel).toBeInViewport();
-  // Below the bar the panel is what the user sees (a clip on the bar would hide it there).
-  const barHeight = (await bar.boundingBox())?.height ?? 0;
-  const box = await panel.boundingBox();
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(barHeight + 40);
-  const hit = await panel.evaluate((el, y) => {
+  const sidebar = page.locator('aside.side');
+  await pinnedAtTop(sidebar);
+  await sidebar.getByRole('button', { name: /Account menu, Faisal Rahman/ }).click();
+  const panel = page.getByRole('region', { name: 'Account' });
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  // Nothing clips or covers the panel: its middle is the panel itself.
+  const hit = await panel.evaluate((el) => {
     const r = el.getBoundingClientRect();
-    return el.contains(document.elementFromPoint(r.left + r.width / 2, y));
-  }, barHeight + 20);
+    return el.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+  });
   expect(hit).toBe(true);
 });

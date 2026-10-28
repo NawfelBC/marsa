@@ -319,7 +319,7 @@ test.describe('New shipment', () => {
     });
     await signedIn(page, owner.email, '/app/shipments/new', 'owner-password-123');
     await page.getByLabel('Customer').selectOption({ label: 'Horizon Foods' });
-    await page.getByLabel('Mode').selectOption('air');
+    await main(page).getByLabel('Mode').selectOption('air');
     await page.getByLabel('Direction').selectOption('import');
     await page.getByLabel('Origin code').fill('DEFRA');
     await page.getByLabel('Origin', { exact: true }).fill('Frankfurt');

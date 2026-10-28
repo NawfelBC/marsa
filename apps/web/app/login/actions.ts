@@ -3,7 +3,6 @@
 import { asSystem, authRepo, forTenant, writeAudit, writeSystemAudit } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import { AuthError, CredentialsSignin } from 'next-auth';
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { signIn, signOut } from '@/auth';
@@ -14,7 +13,7 @@ import { allow } from '@/lib/rate-limit';
 import { requestIp, tracedAction } from '@/lib/request-context';
 import { db, env, logger } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
-import { THEME_COOKIE, THEME_COOKIE_MAX_AGE } from '@/lib/theme-core';
+import { rememberThemeAtSignIn } from '@/lib/theme';
 
 export interface LoginState {
   error: string | null;
@@ -72,13 +71,7 @@ export const loginAction = tracedAction(
       if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
       throw err;
     }
-    // The person's saved light/dark choice follows them to this device (design/IMPLEMENTATION.md §6).
-    if (account?.theme)
-      (await cookies()).set(THEME_COOKIE, account.theme, {
-        path: '/',
-        maxAge: THEME_COOKIE_MAX_AGE,
-        sameSite: 'lax',
-      });
+    await rememberThemeAtSignIn(account?.theme);
     return { error: null, email, ...signedInTo(redirectTo) };
   },
 );
@@ -106,6 +99,7 @@ export const demoLoginAction = tracedAction(
     }
     await signIn('credentials', { email: DEMO_EMAIL, password: e.DEMO_PASSWORD, redirect: false });
     const user = await authRepo.findUserByEmail(asSystem(db()), DEMO_EMAIL);
+    await rememberThemeAtSignIn(user?.theme);
     if (user?.tenantId) {
       await writeAudit(
         forTenant(db(), {
