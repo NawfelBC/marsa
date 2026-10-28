@@ -2703,17 +2703,17 @@ html:has(.l-header) {
   inset: 0;
   border: 1.5px solid var(--accent);
   border-radius: 4px;
-  /* Only the four corners of the border show. */
+  /* Only the four corners of the border show (the mask reads alpha; any opaque token works). */
   -webkit-mask:
-    linear-gradient(#000 0 0) top left / 9px 9px no-repeat,
-    linear-gradient(#000 0 0) top right / 9px 9px no-repeat,
-    linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat,
-    linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat;
+    linear-gradient(var(--bg) 0 0) top left / 9px 9px no-repeat,
+    linear-gradient(var(--bg) 0 0) top right / 9px 9px no-repeat,
+    linear-gradient(var(--bg) 0 0) bottom left / 9px 9px no-repeat,
+    linear-gradient(var(--bg) 0 0) bottom right / 9px 9px no-repeat;
   mask:
-    linear-gradient(#000 0 0) top left / 9px 9px no-repeat,
-    linear-gradient(#000 0 0) top right / 9px 9px no-repeat,
-    linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat,
-    linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat;
+    linear-gradient(var(--bg) 0 0) top left / 9px 9px no-repeat,
+    linear-gradient(var(--bg) 0 0) top right / 9px 9px no-repeat,
+    linear-gradient(var(--bg) 0 0) bottom left / 9px 9px no-repeat,
+    linear-gradient(var(--bg) 0 0) bottom right / 9px 9px no-repeat;
   opacity: 0;
   transform: scale(1.18, 1.35);
   transition:
