@@ -1,7 +1,7 @@
 import { rawDb, schema } from '@marsa/db/admin';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { eq } from 'drizzle-orm';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { signedIn, uniqueEmail } from './helpers';
 
 // One light/dark preference (design/IMPLEMENTATION.md §6, B169): rendered on the server from the cookie
@@ -17,7 +17,7 @@ async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Pro
 }
 
 /** The theme in the HTML the server sent, before any script ran. */
-async function servedTheme(page: import('@playwright/test').Page, path: string) {
+async function servedTheme(page: Page, path: string) {
   const html = await (await page.request.get(path)).text();
   return /<html[^>]*data-theme="(light|dark)"/.exec(html)?.[1];
 }

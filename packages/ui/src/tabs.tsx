@@ -42,7 +42,12 @@ export function Tabs({ items, value, onChange, label, idBase, className }: TabsP
             aria-current={item.id === value ? 'page' : undefined}
           >
             {item.label}
-            {item.count !== undefined ? <span>{item.count.toLocaleString('en-US')}</span> : null}
+            {item.count !== undefined ? (
+              <>
+                {' '}
+                <span>{item.count.toLocaleString('en-US')}</span>
+              </>
+            ) : null}
           </a>
         ))}
       </nav>
@@ -95,7 +100,12 @@ export function Tabs({ items, value, onChange, label, idBase, className }: TabsP
             onKeyDown={(event) => onKeyDown(event, index)}
           >
             {item.label}
-            {item.count !== undefined ? <span>{item.count.toLocaleString('en-US')}</span> : null}
+            {item.count !== undefined ? (
+              <>
+                {' '}
+                <span>{item.count.toLocaleString('en-US')}</span>
+              </>
+            ) : null}
           </button>
         );
       })}

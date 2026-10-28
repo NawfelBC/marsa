@@ -75,6 +75,8 @@ export function SideNav({
     >
       {item.icon}
       {item.label}
+      {/* A space, so the count is read as a separate word (flex drops it visually). */}
+      {item.count || item.note ? ' ' : null}
       {item.count ? (
         <>
           <span className="count" aria-hidden="true">
