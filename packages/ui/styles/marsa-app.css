@@ -2619,10 +2619,12 @@ a.qp-card:hover {
 /* Section links land below the pinned header. */
 html:has(.l-header) {
   scroll-padding-top: 96px;
+  /* Section links glide to their section; the reduced-motion rule turns this off. */
+  scroll-behavior: smooth;
 }
 .l-nav {
   display: flex;
-  gap: 28px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 .l-header-actions {
@@ -2688,6 +2690,107 @@ html:has(.l-header) {
 }
 .l-navlink:hover {
   color: var(--text);
+}
+/* Header links: corner brackets close in around the hovered link, an open frame rather than a box. */
+.l-nav .l-navlink {
+  position: relative;
+  padding: 8px 12px;
+  transition: color 0.15s ease;
+}
+.l-nav .l-navlink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 4px;
+  /* Only the four corners of the border show. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) top right / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) top right / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat;
+  opacity: 0;
+  transform: scale(1.18, 1.35);
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: none;
+}
+.l-nav .l-navlink:hover::after,
+.l-nav .l-navlink:focus-visible::after {
+  opacity: 1;
+  transform: none;
+}
+.l-nav .l-navlink:focus-visible {
+  outline: none;
+  color: var(--text);
+}
+/* Sign in: a quiet outlined pill, distinct from the primary call to action beside it. */
+.l-signin {
+  background: transparent;
+  border-color: var(--line-2);
+  color: var(--text);
+  gap: 6px;
+  padding: 0 14px 0 16px;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.l-signin svg {
+  color: var(--muted);
+  transition:
+    transform 0.18s ease,
+    color 0.15s ease;
+}
+.l-signin:hover {
+  border-color: var(--accent-line);
+  background: var(--accent-tint);
+}
+.l-signin:hover svg {
+  color: var(--accent-text);
+  transform: translateX(2px);
+}
+/* App screenshots: one wide, two side by side; one column on the phone. */
+.l-shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+.l-shot:first-child {
+  grid-column: 1 / -1;
+}
+.l-shot {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.l-shot-frame {
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.l-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.l-shot figcaption {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.l-shot figcaption strong {
+  color: var(--text);
+  font-weight: 650;
 }
 .l-crew {
   display: flex;
@@ -2885,6 +2988,10 @@ html:has(.l-header) {
   .l-nav,
   .l-d {
     display: none;
+  }
+  .l-shots {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
   }
   .l-m {
     display: inline;

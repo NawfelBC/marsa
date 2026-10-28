@@ -644,7 +644,7 @@ test.describe('Landing page (M12)', () => {
       'href',
       /^https:\/\/wa\.me\/971500000000\?text=/,
     );
-    await expect(page.getByRole('link', { name: /^nawfel@/ })).toHaveAttribute('href', /^mailto:nawfel@/);
+    await expect(page.getByRole('link', { name: /^contact@/ })).toHaveAttribute('href', /^mailto:contact@/);
     if (info.project.name === 'mobile') {
       // The phone's menu opens and its links go to the sections.
       await page.locator('details.l-menu > summary').click();
