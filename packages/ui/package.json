@@ -9,8 +9,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles/marsa.css": "./styles/marsa.css",
-    "./styles/marsa-mobile.css": "./styles/marsa-mobile.css",
-    "./styles/marsa-app.css": "./styles/marsa-app.css"
+    "./styles/legacy/harbour.css": "./styles/legacy/harbour.css",
+    "./styles/legacy/harbour-mobile.css": "./styles/legacy/harbour-mobile.css",
+    "./styles/legacy/harbour-app.css": "./styles/legacy/harbour-app.css"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",

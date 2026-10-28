@@ -29,7 +29,7 @@
     "demo:screenshots": "pnpm --filter @marsa/web build && RECORD_SCREENSHOTS=1 DEMO_SCREENSHOTS=1 pnpm --filter @marsa/web exec playwright test screens kit demo-screenshots",
     "demo:local": "node scripts/demo-local.mjs",
     "db:roles": "pnpm --filter @marsa/db roles",
-    "design:render": "tsx scripts/design-v2-render.ts"
+    "design:render": "tsx scripts/design-render.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",

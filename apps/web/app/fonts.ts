@@ -1,20 +1,20 @@
 import localFont from 'next/font/local';
 
-// Self-hosted variable fonts (B5): work offline and render the kit's 650/750 weights exactly.
-export const manrope = localFont({
-  src: './fonts/manrope-wght.woff2',
-  weight: '200 800',
+// Self-hosted variable fonts (B5, redesign v2): work offline and render the 550 weight exactly.
+export const geist = localFont({
+  src: './fonts/geist-wght.woff2',
+  weight: '100 900',
   style: 'normal',
   display: 'swap',
-  variable: '--font-manrope',
-  fallback: ['system-ui', 'sans-serif'],
+  variable: '--font-sans',
+  fallback: ['ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
 });
 
-export const jetbrainsMono = localFont({
-  src: './fonts/jetbrains-mono-wght.woff2',
-  weight: '100 800',
+export const geistMono = localFont({
+  src: './fonts/geist-mono-wght.woff2',
+  weight: '100 900',
   style: 'normal',
   display: 'swap',
   variable: '--font-mono',
-  fallback: ['ui-monospace', 'monospace'],
+  fallback: ['ui-monospace', 'Menlo', 'monospace'],
 });

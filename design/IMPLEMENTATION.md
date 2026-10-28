@@ -1,6 +1,6 @@
-# Marsa redesign v2 — implementation guide
+# Marsa design — implementation guide
 
-This folder holds the approved redesign of Marsa: every app screen (desktop and phone), the operator console, the Outlook panel, the owner's WhatsApp brief, empty/loading/error states, the foundations sheet and the landing page. It replaces the "Harbour dark" look in `design/screens/` and `docs/08-design-system.md`.
+This folder holds the approved redesign of Marsa: every app screen (desktop and phone), the operator console, the Outlook panel, the owner's WhatsApp brief, empty/loading/error states, the foundations sheet and the landing page. It replaced the earlier "Harbour dark" look, which has been removed from the repository (git history keeps it).
 
 The redesign changes **presentation only**. Routes, server actions, data, permissions, crew pipelines, approvals and every rule in `CLAUDE.md` ("Rules that must never be broken") stay exactly as they are.
 
@@ -9,7 +9,7 @@ The redesign changes **presentation only**. Routes, server actions, data, permis
 ## 1. Files in this folder
 
 ```
-design/v2/
+design/
   IMPLEMENTATION.md      this guide (the contract)
   canvas.json            layout of the design canvas (ignore, except for titles)
   screens/*.dc.html      one file per screen — the visual source of truth
@@ -33,12 +33,12 @@ Every desktop app screen repeats the same sidebar and the same CSS block; differ
 
 ## 2. Step 0 — build a reference renderer (do this first)
 
-To work pixel-perfectly you need reference screenshots. Write `scripts/design-v2-render.ts` (run with `pnpm design:render`) that, for every file in `design/v2/screens/`, for both themes:
+To work pixel-perfectly you need reference screenshots. Write `scripts/design-render.ts` (run with `pnpm design:render`) that, for every file in `design/screens/`, for both themes:
 
 1. Loads the file in Playwright (Chromium is installed in the repo's e2e setup).
 2. In the page: reads the `data-props` JSON; evaluates the `class Component extends DCLogic` script with a tiny shim (`class DCLogic { constructor(p){ this.props = p; this.state = {}; } setState(){} }`), passing the prop defaults with `theme` overridden to `light` / `dark`; calls `renderVals()`.
 3. Walks the `<x-dc>` DOM: expands `<sc-for>`, keeps or drops `<sc-if>` branches, replaces `{{path}}` holes in text and attributes (drop attributes whose value is a function, e.g. `onClick`), moves `<helmet>` children into `<head>`, unwraps `<x-dc>`.
-4. Takes a full-page screenshot at the `$preview` width (desktop 1440; phone 390 with `deviceScaleFactor: 2`) into `design/v2/reference/<Name>.<theme>.png`.
+4. Takes a full-page screenshot at the `$preview` width (desktop 1440; phone 390 with `deviceScaleFactor: 2`) into `design/reference/<Name>.<theme>.png`.
 
 Commit the renderer and the PNGs. Every later comparison uses them (§9).
 
@@ -82,14 +82,14 @@ Desktop layout renders at ≥ 768 px; the phone layout (from the `Phone*` file) 
 | `OwnerBrief` | `/demo/whatsapp`, `/ops/demo/whatsapp` | WhatsApp simulator. Generic chat UI, no WhatsApp branding. |
 | `OutlookPanel` | `/addin/outlook` (+ `/sign-in`) | 380 px task pane. |
 | `States` | every screen | Empty, loading (skeleton) and error (short message + trace code + Retry) states, plus inline integration errors. |
-| `Foundations` | `/dev/kit` | Rebuild the kit page to show the v2 tokens and components. |
+| `Foundations` | `/dev/kit` | Rebuild the kit page to show the tokens and components. |
 | `Landing` | `/` | Marketing page with its own light/dark switch. `/privacy` and `/terms` use the landing header/footer. |
 
 ---
 
 ## 4. Tokens
 
-Put these in `packages/ui/styles/marsa-v2.css` as CSS custom properties under `:root[data-theme="light"]` and `:root[data-theme="dark"]`. These values are canonical; if a screen file disagrees, this table wins.
+Put these in `packages/ui/styles/marsa.css` as CSS custom properties under `:root[data-theme="light"]` and `:root[data-theme="dark"]`. These values are canonical; if a screen file disagrees, this table wins.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Count badge text on `--accent` is always `#1A0E08`.
 
 ## 5. Components to (re)build in `packages/ui`
 
-Replace the `m-*` / `mm-*` kit with v2 components. Keep the public names where a component already exists (`Button`, `Tabs`, `Segmented`, `Switch`, `Select`, `Dialog`, `Toast`, `FileDrop`, states…) so screens migrate cleanly; update their styles and props.
+Replace the old `m-*` / `mm-*` kit with these components. Keep the public names where a component already exists (`Button`, `Tabs`, `Segmented`, `Switch`, `Select`, `Dialog`, `Toast`, `FileDrop`, states…) so screens migrate cleanly; update their styles and props.
 
 - **AppShell** (desktop): sidebar with company switcher (logo mark + "Kanzara Cargo"), notifications bell with unread dot, Search button (⌘K), nav groups (Home, Approvals with count, Inbox · Work: Shipments with count, Quotes, Invoices, Customers · Your crew: Crew with "N working", Reports), footer (Settings, Help, user row with name, role and the **theme switch**). Active item: `--hover` background, weight 550.
 - **OpsShell**: the "Marsa Ops" sidebar from `Ops.dc.html`.
@@ -167,11 +167,11 @@ Replace the `m-*` / `mm-*` kit with v2 components. Keep the public names where a
 
 ## 8. Rules that do not change
 
-All of `CLAUDE.md` still applies: approvals, `internalNotify`, numbers from `packages/core`, tenant scoping, `callAi()`, adapters, secrets, the "do not build" list. Two style rules are updated by this redesign. Record both in `docs/DECISIONS.md` as one new decision, "Redesign v2 replaces Harbour dark":
-- The kit is now `marsa-v2.css` + v2 components in `packages/ui` (still plain CSS; still no Tailwind and no other UI library).
-- Decorative gradients are allowed only where the v2 landing page uses them (hero grid/glow, waves, call-to-action), and nowhere in the app.
+All of `CLAUDE.md` still applies: approvals, `internalNotify`, numbers from `packages/core`, tenant scoping, `callAi()`, adapters, secrets, the "do not build" list. Two style rules are updated by this redesign. Record both in `docs/DECISIONS.md` as one new decision, "The redesign replaces Harbour dark":
+- The kit is now `marsa.css` + the components in `packages/ui` (still plain CSS; still no Tailwind and no other UI library).
+- Decorative gradients are allowed only where the landing page uses them (hero grid/glow, waves, call-to-action), and nowhere in the app.
 
-Update `CLAUDE.md` rule 9, `docs/08-design-system.md` (rewrite it from §4–§6 of this guide) and `design/README.md` (point to `design/v2/`). Move the old `design/screens`, `design/png` and `design/css` into `design/v1/` and mark them as superseded.
+Update `CLAUDE.md` rule 9, `docs/08-design-system.md` (rewrite it from §4–§6 of this guide) and `design/README.md`. Delete the old Harbour design files, the old `m-*` / `mm-*` kit and every transitional bridge: at the end the code reads as if there had never been another design, with no "v2" naming anywhere.
 
 ---
 
@@ -179,7 +179,7 @@ Update `CLAUDE.md` rule 9, `docs/08-design-system.md` (rewrite it from §4–§6
 
 Work on a branch `redesign-v2`, in this order, committing after every coherent step and keeping every check green:
 
-1. **R0 Foundations.** Reference renderer and PNGs (§2); Geist fonts; `marsa-v2.css` tokens; theme cookie + `data-theme` + no-flash; ThemeToggle; rebuild `/dev/kit` to match `Foundations`.
+1. **R0 Foundations.** Reference renderer and PNGs (§2); Geist fonts; `marsa.css` tokens; theme cookie + `data-theme` + no-flash; ThemeToggle; rebuild `/dev/kit` to match `Foundations`.
 2. **R1 Shells.** AppShell, MobileShell, OpsShell, CommandPalette (⌘K / Ctrl K, keyboard navigation, recent items, grouped results), notifications entry.
 3. **R2 Core components.** Everything in §5, with unit tests. Remove the old `m-*` classes only after the last screen moves.
 4. **R3 Daily work.** Home, Approvals (+ detail), Shipments, Shipment detail (+ sub-routes), Document check — desktop and phone.
@@ -189,7 +189,7 @@ Work on a branch `redesign-v2`, in this order, committing after every coherent s
 8. **R7 QA.** See below, then write the verification report in `docs/PROGRESS.md`.
 
 For every screen, at **1440 and 390 widths in both themes**:
-- Take Playwright screenshots of the real route (demo tenant, anchor date `2026-10-27`) and compare them with `design/v2/reference/` using pixelmatch.
+- Take Playwright screenshots of the real route (demo tenant, anchor date `2026-10-27`) and compare them with `design/reference/` using pixelmatch.
 - Fix differences in spacing, sizes, colours, alignment and typography until only data-driven differences remain. Record each screen's remaining diff and why it remains.
 - Check keyboard navigation and focus rings, real buttons and links, aria-labels on icon buttons, and AA contrast.
 - Update the Playwright specs in `apps/web/e2e/` that assert old classes or copy. Never weaken an assertion just to make it pass.
