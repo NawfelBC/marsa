@@ -5,7 +5,7 @@
 // Needs the app running on the seeded test database: `pnpm design:serve [--seed]`.
 //
 // Usage: pnpm design:shots --route /app --desktop Main --phone PhoneHome [--user faisal|operator|none]
-//        [--theme light|dark] [--base http://localhost:3200] [--name home]
+//        [--theme light|dark] [--base http://localhost:3200] [--name home] [--viewport (first screen only)]
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { chromium, type Browser, type BrowserContextOptions } from '@playwright/test';
@@ -114,7 +114,12 @@ async function main(): Promise<void> {
         await page.goto(route, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
         const file = join(OUT, `${name}.${shot.width}.${theme}.png`);
-        await page.screenshot({ path: file, fullPage: true, animations: 'disabled', caret: 'hide' });
+        await page.screenshot({
+          path: file,
+          fullPage: !process.argv.includes('--viewport'),
+          animations: 'disabled',
+          caret: 'hide',
+        });
         await page.close();
         const reference = join(REFERENCE, `${shot.reference}.${theme}.png`);
         const scale = shot.width === 'phone' ? 2 : 1;
