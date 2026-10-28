@@ -29,7 +29,6 @@ import {
 } from '@marsa/ui';
 import {
   Check,
-  CircleAlert,
   Clock,
   ExternalLink,
   FileText,
@@ -37,6 +36,7 @@ import {
   NotebookPen,
   Send,
   TriangleAlert,
+  X,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -69,10 +69,12 @@ const draftOf = (a: { payload: Record<string, unknown>; title: string }) => {
 const LINE_STATUS: Record<RequirementLine['state'], { tone: 'ok' | 'crit' | 'wait'; icon: ReactNode }> = {
   checked: { tone: 'ok', icon: <Check size={12} strokeWidth={2.6} aria-hidden="true" /> },
   received: { tone: 'ok', icon: <FileText size={12} strokeWidth={2.2} aria-hidden="true" /> },
-  missing: { tone: 'crit', icon: <CircleAlert size={12} strokeWidth={2.4} aria-hidden="true" /> },
+  missing: { tone: 'crit', icon: <X size={12} strokeWidth={2.6} aria-hidden="true" /> },
   pending: { tone: 'wait', icon: <Clock size={12} strokeWidth={2.2} aria-hidden="true" /> },
   waived: { tone: 'wait', icon: <Minus size={12} strokeWidth={2.4} aria-hidden="true" /> },
 };
+
+const capitalize = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 const DOC_NAMES: Record<string, string> = {
   booking_confirmation: 'Booking confirmation',
@@ -195,7 +197,11 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
   ) : null;
   const moreMenu = <ShipmentMoreMenu activityHref={`/app/shipments/${docRef}/activity`} />;
 
-  const docRows = requirements.map((r) => {
+  // What is missing comes first; the rest keep their order (design/screens/ShipmentDetail).
+  const ordered = [...requirements].sort(
+    (a, b) => Number(b.line.state === 'missing') - Number(a.line.state === 'missing'),
+  );
+  const docRows = ordered.map((r) => {
     const st = LINE_STATUS[r.line.state];
     return {
       id: r.id,
@@ -209,7 +215,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
           : r.line.state === 'missing'
             ? 'Missing'
             : r.line.state === 'checked'
-              ? r.line.text.split(' · ').slice(1).join(' · ') || r.line.text
+              ? capitalize(r.line.text.split(' · ').slice(1).join(' · ') || r.line.text)
               : (r.line.text.split(' · ')[0] ?? r.line.text),
       st,
       href: `/app/shipments/${docRef}/documents/${r.id}`,
@@ -331,7 +337,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
         </div>
         <div className="kv-row">
           <dt className="kv-strong">Margin</dt>
-          <dd className={financials!.marginMinor >= 0 ? 'c-ok kv-strong' : 'c-crit kv-strong'}>
+          <dd className={financials!.marginMinor >= 0 ? 'c-ok' : 'c-crit'}>
             {money(financials!.marginMinor)}
             {marginPercent !== null ? ` · ${marginPercent.toFixed(1)}%` : ''}
           </dd>
@@ -353,7 +359,8 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
     id: e.id,
     title: e.title,
     meta: `${shortDate(e.occurredAt, tz)}${e.actorRoleKey ? ` · ${CREW[e.actorRoleKey].title}` : ''}`,
-    state: i === 0 ? ('now' as const) : ('done' as const),
+    // The latest in accent, the rest quiet (the design's activity column).
+    state: i === 0 ? ('now' as const) : undefined,
   }));
 
   const ids = (
@@ -396,6 +403,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
             <QuickApprove
               id={chase.id}
               label="Approve & send chase"
+              icon={<Send size={15} strokeWidth={1.8} aria-hidden />}
               next={`/app/shipments/${shipment.ref}`}
             />
           )}
@@ -572,7 +580,7 @@ export default async function ShipmentPage({ params }: { params: Promise<{ ref: 
             <span className="meta">
               To {[draft?.to, chaseTo].filter(Boolean).join(' · ') || 'the shipper'}
             </span>
-            {draft!.body}
+            <span className="clamp-3">{draft!.body}</span>
           </div>
         </section>
       ) : null}
