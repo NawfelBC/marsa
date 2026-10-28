@@ -185,8 +185,8 @@ describe('crew page', () => {
 
   it('talking to the operator opens WhatsApp only when there is a support number', () => {
     expect(talkToOperatorHref(undefined, 'Kanzara')).toBeNull();
-    expect(talkToOperatorHref('+971500000000', 'Kanzara Cargo')).toMatch(
-      /^https:\/\/wa\.me\/971500000000\?text=Hello%2C%20this%20is%20Kanzara%20Cargo/,
+    expect(talkToOperatorHref('+971558077451', 'Kanzara Cargo')).toMatch(
+      /^https:\/\/wa\.me\/971558077451\?text=Hello%2C%20this%20is%20Kanzara%20Cargo/,
     );
   });
 
