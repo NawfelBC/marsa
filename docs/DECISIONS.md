@@ -975,3 +975,9 @@ Format: date · decision · reason · how to reverse.
   - The Arabic answer claims reading only (tested in the golden sets). Arabic replies are "available on request" until writing is checked live.
   - Storage ("Data stored in the UAE"), "Every action logged" and "leaves with you" (Export all data) were checked and kept.
   - To reverse: edit `apps/web/app/page.tsx` and `packages/core/src/copy.ts`.
+
+- **B167 (2026-10-29, sign-in page shown under the new page's URL after a server action).** After creating a tenant on app.usemarsa.com, `/ops/tenants/<id>` showed the sign-in page until a refresh: the same fault as B96, which fixed only sign-in and "View as". A server action's `redirect()` makes Next fetch the target from itself with the action's headers; when the proxy answers that fetch with a redirect to `/login`, the fetch follows it and Next streams the sign-in page back as the new page. Every `redirect()` in an action (about 50 of them) was exposed, not just the two that were fixed.
+  - **Fix, in one place:** `proxy.ts` answers a signed-out GET with `Accept: text/x-component` (`lib/action-follow-up.ts`: the header Next forwards from the action) with a plain 401. Next then drops the shortcut and the browser loads the URL itself with its own cookies, which is what a refresh did. Page loads still redirect to `/login?next=`. The `rsc` header cannot be used: Next removes it before the proxy runs.
+  - **Not found:** why the forwarded fetch was seen as signed out on Azure (not reproducible locally). The 401 fallback makes the cause harmless; sign-in still returns its target (B96).
+  - **Left as it is:** `requireAppUser`'s own redirect to `/login`, which only fires for a deactivated user or a changed session version, where the sign-in page is the right answer.
+  - Tests: `lib/action-follow-up.test.ts`, `e2e/signed-out-rsc.spec.ts`. To reverse: remove the first branch in `proxy.ts`.
