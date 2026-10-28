@@ -1,9 +1,10 @@
 import { paidTierRequired } from '@marsa/ai';
-import { opsAlertsRepo, opsConsoleRepo } from '@marsa/db';
+import { opsAlertsRepo, opsConsoleRepo, platformSettingsRepo } from '@marsa/db';
 import { Card, CardHeader, Chip, DataTable, Dot, EmptyState, Grid, PageHead, Progress } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
 import { ForwardingCard } from './_components/forwarding-card';
+import { GeminiTierCard } from './_components/gemini-tier-card';
 import { opsContext } from './_lib/context';
 import { opsAgo, opsTime, percent, shortTrace, usd } from './_lib/format';
 import { LEVEL_LABEL, LEVEL_TONE, tenantCards, thresholds, type TenantCard } from './_lib/overview';
@@ -122,11 +123,12 @@ function TenantHealthCard({ card, now }: { card: TenantCard; now: Date }) {
 export default async function OpsOverview() {
   const { op, tenantId, now } = await opsContext();
   const t = thresholds();
-  const [rows, problems, beats, alerts] = await Promise.all([
+  const [rows, problems, beats, alerts, paidTier] = await Promise.all([
     opsConsoleRepo.overview(op, now),
     opsConsoleRepo.recentProblems(op, { tenantId, limit: 50 }),
     opsConsoleRepo.listHeartbeats(op),
     opsAlertsRepo.listAlerts(op, { tenantId, limit: 20 }),
+    platformSettingsRepo.getSetting(op, 'gemini_paid_tier_confirmed'),
   ]);
   const cards = tenantCards(tenantId ? rows.filter((r) => r.id === tenantId) : rows, now, t);
   const latestBeat = beats[0]?.lastBeatAt ?? null;
@@ -140,10 +142,10 @@ export default async function OpsOverview() {
         title="Overview"
         sub={`${cards.length} ${cards.length === 1 ? 'tenant' : 'tenants'} · ${counts.bad} with problems · ${counts.warn} to look at`}
       />
-      {paidTierRequired(env()) ? (
+      {paidTierRequired(env(), paidTier?.enabled ?? null) ? (
         <div className="m-ops-banner" role="alert" style={{ marginBottom: 16 }}>
-          The Gemini paid tier is not confirmed (GEMINI_PAID_TIER_CONFIRMED). AI calls for client tenants are
-          refused; demo tenants still work.
+          The Gemini paid tier is not confirmed. AI calls for client tenants are refused; demo tenants still
+          work. Confirm it under Gemini paid tier below once billing is enabled.
         </div>
       ) : null}
       {workerSilent ? (
@@ -232,6 +234,7 @@ export default async function OpsOverview() {
           ]}
         />
       </Card>
+      <GeminiTierCard op={op} now={now} />
       <ForwardingCard op={op} now={now} />
       <Card as="section" aria-label="Workers" style={{ marginTop: 16 }}>
         <CardHeader title="Workers" subtitle="Heartbeats every 30 s" />

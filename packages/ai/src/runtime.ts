@@ -1,6 +1,6 @@
 import type { Clock } from '@marsa/core/clock';
 import type { Env } from '@marsa/core/env';
-import type { Db } from '@marsa/db';
+import { asSystem, platformSettingsRepo, type Db } from '@marsa/db';
 import type { Logger } from '@marsa/observability';
 import { SpendCache } from './budget';
 import type { AiRuntime } from './call';
@@ -13,10 +13,38 @@ import type { FixtureStore } from './provider/fake';
 /**
  * 06 §3: client data reaches Gemini only once the paid tier is confirmed. Every deployed environment holds
  * client tenants (a pilot may run on `demo` before production exists), so only local development and tests
- * skip the check; demo tenants are exempt inside `callAi()`.
+ * skip the check; demo tenants are exempt inside `callAi()`. The operator's switch in /ops, once set,
+ * wins over GEMINI_PAID_TIER_CONFIRMED (null: never set, the env decides).
  */
-export function paidTierRequired(env: Pick<Env, 'APP_ENV' | 'GEMINI_PAID_TIER_CONFIRMED'>): boolean {
-  return (env.APP_ENV === 'production' || env.APP_ENV === 'demo') && !env.GEMINI_PAID_TIER_CONFIRMED;
+export function paidTierRequired(
+  env: Pick<Env, 'APP_ENV' | 'GEMINI_PAID_TIER_CONFIRMED'>,
+  opsConfirmed: boolean | null = null,
+): boolean {
+  return (
+    (env.APP_ENV === 'production' || env.APP_ENV === 'demo') &&
+    !(opsConfirmed ?? env.GEMINI_PAID_TIER_CONFIRMED)
+  );
+}
+
+/** The /ops switch as last read; web and worker each see a flip within this long. */
+const PAID_TIER_CACHE_MS = 30_000;
+
+export function paidTierCheck(
+  env: Pick<Env, 'APP_ENV' | 'GEMINI_PAID_TIER_CONFIRMED'>,
+  db: Db,
+  cacheMs = PAID_TIER_CACHE_MS,
+): boolean | (() => Promise<boolean>) {
+  // Local development and tests never require it, whatever the switch says: skip the read.
+  if (!paidTierRequired(env, false)) return false;
+  let cached: { at: number; required: boolean } | null = null;
+  return async () => {
+    // Wall time, not the clock: the demo's clock may be pinned to its anchor.
+    const at = Date.now();
+    if (cached && at - cached.at < cacheMs) return cached.required;
+    const row = await platformSettingsRepo.getSetting(asSystem(db), 'gemini_paid_tier_confirmed');
+    cached = { at, required: paidTierRequired(env, row?.enabled ?? null) };
+    return cached.required;
+  };
 }
 
 // One AI runtime per process (web, worker, scripts), built from the validated env so every entry point
@@ -62,7 +90,7 @@ export function createAiRuntime(options: {
     log: options.log,
     now: () => options.clock.now(),
     spendCache: new SpendCache(),
-    requirePaidTier: paidTierRequired(env),
+    requirePaidTier: paidTierCheck(env, options.db),
     demoDailyCallLimit: env.DEMO_DAILY_AI_CALL_LIMIT,
   };
 }
