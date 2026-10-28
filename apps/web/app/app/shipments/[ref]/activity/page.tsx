@@ -51,7 +51,7 @@ export default async function ShipmentActivityPage({
   const timeline =
     items.length === 0 ? (
       <EmptyState title="No activity yet">
-        Emails, documents, the crew's work and notes appear here.
+        Emails, documents, the crew&rsquo;s work and notes appear here.
       </EmptyState>
     ) : (
       <Timeline label="Shipment timeline" items={items} />
