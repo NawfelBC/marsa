@@ -57,7 +57,10 @@ const CURSOR = () => {
     document.addEventListener(
       'mousedown',
       () => {
-        ring.style.transform = `translate(${x}px, ${y}px)`;
+        // left/top, not transform: the pulse's `scale` would scale a translate too and fling the ring
+        // across the screen.
+        ring.style.left = `${x}px`;
+        ring.style.top = `${y}px`;
         ring.animate(
           [
             { opacity: 0.9, scale: 0.4 },
