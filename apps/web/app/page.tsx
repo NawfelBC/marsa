@@ -1253,7 +1253,7 @@ export default function HomePage() {
                   <path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </svg>
               </span>
-              <span className="m-h3">Never used for training</span>
+              <span className="m-h3">Not used for AI training</span>
               <span style={{ fontSize: '13.5px', color: 'var(--muted)' }}>
                 Your data is not used to train AI models, and leaves with you if you go.
               </span>
@@ -1306,7 +1306,8 @@ export default function HomePage() {
                 Does it understand Arabic?
               </span>
               <span style={{ fontSize: '14px', lineHeight: '1.6', color: 'var(--muted)' }}>
-                Yes. The crew reads and writes Arabic emails and documents. The screens are in English.
+                Yes. The crew reads Arabic emails and documents. Arabic replies to customers are available on
+                request. The screens are in English.
               </span>
             </div>
           </div>
