@@ -1,4 +1,4 @@
-import type { UserTokenPurpose } from '@marsa/core/enums';
+import type { Theme, UserTokenPurpose } from '@marsa/core/enums';
 import { normalizeEmail } from '@marsa/core/names';
 import { and, count, eq, gt, isNull, sql } from 'drizzle-orm';
 import { hashToken } from '../passwords';
@@ -23,6 +23,7 @@ export interface AuthUser {
   isActive: boolean;
   approvalLimitMinor: number | null;
   whatsappPhone: string | null;
+  theme: Theme | null;
   tenantName: string | null;
   tenantSlug: string | null;
   tenantIsDemo: boolean;
@@ -42,6 +43,7 @@ const authColumns = {
   isActive: users.isActive,
   approvalLimitMinor: users.approvalLimitMinor,
   whatsappPhone: users.whatsappPhone,
+  theme: users.theme,
   tenantName: tenants.name,
   tenantSlug: tenants.slug,
   tenantIsDemo: sql<boolean>`coalesce(${tenants.isDemo}, false)`,
@@ -125,6 +127,11 @@ export async function oldestFailedLoginSince(
     .where(failedFor(email, since, scope));
   const at = rows[0]?.at;
   return at ? new Date(at) : null;
+}
+
+/** The person's own light/dark choice (operators have no tenant, so this is not tenant-scoped). */
+export async function setTheme(system: SystemDb, userId: string, theme: Theme) {
+  await unwrap(system).update(users).set({ theme }).where(eq(users.id, userId));
 }
 
 export async function markLoggedIn(system: SystemDb, userId: string, at: Date) {

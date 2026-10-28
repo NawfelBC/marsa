@@ -169,6 +169,13 @@
       "when": 1793219698236,
       "tag": "0023_platform_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1793224682647,
+      "tag": "0024_user_theme",
+      "breakpoints": true
     }
   ]
 }

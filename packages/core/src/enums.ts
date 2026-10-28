@@ -14,6 +14,12 @@ export type CrewMode = (typeof CREW_MODES)[number];
 
 export const LANGUAGES = ['en', 'ar'] as const;
 export type Language = (typeof LANGUAGES)[number];
+/** The interface's colour scheme, one preference per person (design/IMPLEMENTATION.md §6). */
+export const THEMES = ['light', 'dark'] as const;
+export type Theme = (typeof THEMES)[number];
+/** The browser cookie holding the choice, read by the root layout so the first paint is right. */
+export const THEME_COOKIE = 'marsa-theme';
+
 export const MESSAGE_LANGUAGES = ['en', 'ar', 'mixed'] as const;
 export type MessageLanguage = (typeof MESSAGE_LANGUAGES)[number];
 
