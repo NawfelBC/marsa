@@ -73,7 +73,14 @@ reviewer subagent on the diff, and a note here.
     design: "≈ N staff hours saved" in the Today meta line (02 §2.12); crew problems and unsure emails as
     notices. Dropped per design: inline "Approve & send" on Home rows (one action per row; the decision page
     has it) and the phone's shipments-to-watch and activity lists (Shipments and Crew tabs have them).
-  - [ ] Approvals (+ detail) — next.
+  - [x] Approvals (`/app/approvals`, `/[id]`): Approvals 1.5% desktop; PhoneApprovals 6.4%, PhoneApproval
+    6–8% (phone: data rows, the bell dot, the design's "…" menu where we keep previous/next chevrons, folded
+    rows' icons). Kept beyond the design: "Approve & send" wording (09-demo and every spec use it; the
+    design writes "Approve and send"), previous/next on the phone, "Chases to send" panel, history.
+    Changed: the price shows one option at a time (recommended first) with an option switch; the phone's
+    checks and draft fold into rows (editing opens the draft). Dot colour: accent when it waits for you.
+    Removed from Home rows: the inline Approve (QuickApprove stays on the shipment page for now).
+  - [ ] Shipments — next.
 
 
 ### Needs Nawfel (redesign)
