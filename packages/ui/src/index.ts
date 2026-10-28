@@ -21,3 +21,4 @@ export * from './switch';
 export * from './tabs';
 export * from './toast';
 export * from './typography';
+export * from './theme-toggle';

@@ -75,10 +75,12 @@ test.describe('/dev/kit', () => {
       const style = getComputedStyle(document.body);
       return { background: style.backgroundColor, font: style.fontFamily };
     });
-    expect(body.background).toBe('rgb(22, 23, 26)');
-    expect(body.font.toLowerCase()).toContain('manrope');
+    // Dark is the default for every page but the marketing ones; --bg is #0F1012.
+    expect(body.background).toBe('rgb(15, 16, 18)');
+    expect(body.font.toLowerCase()).toContain('geist');
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.fonts.check('600 16px Manrope'))).toBe(true);
+    const family = body.font.split(',')[0]!.trim();
+    expect(await page.evaluate((f) => document.fonts.check(`550 16px ${f}`), family)).toBe(true);
   });
 
   test('the page never scrolls sideways', async ({ page }) => {

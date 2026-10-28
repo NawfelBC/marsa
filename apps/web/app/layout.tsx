@@ -5,7 +5,9 @@ import '@marsa/ui/styles/legacy/harbour-app.css';
 import '@marsa/ui/styles/marsa.css';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { jetbrainsMono, manrope } from './fonts';
+import { requestTheme } from '@/lib/theme';
+import { THEME_COLOR } from '@/lib/theme-core';
+import { geist, geistMono } from './fonts';
 import { ServiceWorker } from './_components/service-worker';
 import { Providers } from './providers';
 
@@ -30,17 +32,22 @@ export const metadata: Metadata = {
   },
 };
 
-export const viewport: Viewport = {
-  themeColor: '#16171A',
-  colorScheme: 'dark',
-  width: 'device-width',
-  initialScale: 1,
-  viewportFit: 'cover',
-};
+export async function generateViewport(): Promise<Viewport> {
+  const theme = await requestTheme();
+  return {
+    themeColor: THEME_COLOR[theme],
+    colorScheme: theme,
+    width: 'device-width',
+    initialScale: 1,
+    viewportFit: 'cover',
+  };
+}
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+// The theme is decided on the server (cookie, else the route's default), so the first paint is already right.
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const theme = await requestTheme();
   return (
-    <html lang="en" className={`${manrope.variable} ${jetbrainsMono.variable}`}>
+    <html lang="en" data-theme={theme} className={`${geist.variable} ${geistMono.variable}`}>
       <body>
         <Providers>{children}</Providers>
         <ServiceWorker />

@@ -8,6 +8,7 @@ import {
   MAILBOX_PURPOSES,
   NOTIFICATION_KINDS,
   ROLES,
+  THEMES,
   USER_TOKEN_PURPOSES,
   type ConnectionKind,
   type ConnectionStatus,
@@ -18,6 +19,7 @@ import {
   type MailboxPurpose,
   type NotificationKind,
   type Role,
+  type Theme,
   type UserTokenPurpose,
 } from '@marsa/core/enums';
 import { CREW_ROLE_KEYS, PACKAGES, type CrewRoleKey, type Package } from '@marsa/core/crew';
@@ -79,6 +81,8 @@ export const users = pgTable(
     locale: text().$type<Language>().notNull().default('en'),
     approvalLimitMinor: money(),
     salutation: text(),
+    /** Light or dark interface; null until the person first switches (the cookie and route default apply). */
+    theme: text().$type<Theme>(),
     sessionVersion: integer().notNull().default(1),
     isActive: boolean().notNull().default(true),
     lastLoginAt: ts(),
@@ -92,6 +96,7 @@ export const users = pgTable(
     enumCheck('users_role_check', t.role, ROLES),
     enumCheck('users_department_check', t.department, DEPARTMENTS),
     enumCheck('users_locale_check', t.locale, LANGUAGES),
+    enumCheck('users_theme_check', t.theme, THEMES),
     // Operators (and only operators) have no tenant.
     check('users_operator_tenant_check', sql`(${t.role} = 'operator') = (${t.tenantId} is null)`),
   ],

@@ -3,6 +3,7 @@
 import { asSystem, authRepo, forTenant, writeAudit, writeSystemAudit } from '@marsa/db';
 import { currentTraceId } from '@marsa/observability';
 import { AuthError, CredentialsSignin } from 'next-auth';
+import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { signIn, signOut } from '@/auth';
@@ -13,6 +14,7 @@ import { allow } from '@/lib/rate-limit';
 import { requestIp, tracedAction } from '@/lib/request-context';
 import { db, env, logger } from '@/lib/server';
 import { getSignedInUser } from '@/lib/session';
+import { THEME_COOKIE, THEME_COOKIE_MAX_AGE } from '@/lib/theme-core';
 
 export interface LoginState {
   error: string | null;
@@ -56,8 +58,8 @@ export const loginAction = tracedAction(
       return { error: parsed.error.issues[0]?.message ?? 'Enter your email and password.', email };
     // Operators work in the console: they land there directly (a client page would only send them on).
     const next = safeNextPath(parsed.data.next);
-    const isOperator =
-      (await authRepo.findUserByEmail(asSystem(db()), parsed.data.email))?.role === 'operator';
+    const account = await authRepo.findUserByEmail(asSystem(db()), parsed.data.email);
+    const isOperator = account?.role === 'operator';
     const redirectTo = isOperator && !next.startsWith('/ops') ? '/ops' : next;
     try {
       await signIn('credentials', {
@@ -70,6 +72,13 @@ export const loginAction = tracedAction(
       if (err instanceof AuthError) return { error: 'Sign-in failed. Try again in a moment.', email };
       throw err;
     }
+    // The person's saved light/dark choice follows them to this device (design/IMPLEMENTATION.md §6).
+    if (account?.theme)
+      (await cookies()).set(THEME_COOKIE, account.theme, {
+        path: '/',
+        maxAge: THEME_COOKIE_MAX_AGE,
+        sameSite: 'lax',
+      });
     return { error: null, email, ...signedInTo(redirectTo) };
   },
 );
@@ -82,38 +91,40 @@ export const microsoftLoginAction = tracedAction(async (formData: FormData) => {
  * The private demo link (09-demo §1.2, B94): one click signs in as Faisal, but only with DEMO_LOGIN_KEY,
  * checked here again (the button is not the guard), at most 10 tries per IP an hour. Never in production.
  */
-export const demoLoginAction = tracedAction(async (_previous: { redirectTo?: string }, formData: FormData) => {
-  const e = env();
-  const ip = await requestIp();
-  const config = { appEnv: e.APP_ENV, key: e.DEMO_LOGIN_KEY, password: e.DEMO_PASSWORD };
-  if (!allow('demoLogin', ip ?? 'unknown')) {
-    logger().warn({ event: 'auth.demo_login_limited', ip }, 'Demo sign-in rate limit reached');
-    redirect('/login?error=demo_limited');
-  }
-  if (!demoKeyMatches(config, formData.get('key'))) {
-    logger().warn({ event: 'auth.demo_login_refused', ip }, 'Demo sign-in refused: missing or wrong key');
-    redirect('/login?error=demo_refused');
-  }
-  await signIn('credentials', { email: DEMO_EMAIL, password: e.DEMO_PASSWORD, redirect: false });
-  const user = await authRepo.findUserByEmail(asSystem(db()), DEMO_EMAIL);
-  if (user?.tenantId) {
-    await writeAudit(
-      forTenant(db(), {
-        tenantId: user.tenantId,
-        traceId: currentTraceId(),
-        ip,
-        actor: { type: 'user', userId: user.id, role: user.role },
-      }),
-      {
-        action: 'auth.demo_login',
-        summary: `${user.name} signed in through the private demo link`,
-        subjectType: 'user',
-        subjectId: user.id,
-      },
-    );
-  }
-  return signedInTo('/app');
-});
+export const demoLoginAction = tracedAction(
+  async (_previous: { redirectTo?: string }, formData: FormData) => {
+    const e = env();
+    const ip = await requestIp();
+    const config = { appEnv: e.APP_ENV, key: e.DEMO_LOGIN_KEY, password: e.DEMO_PASSWORD };
+    if (!allow('demoLogin', ip ?? 'unknown')) {
+      logger().warn({ event: 'auth.demo_login_limited', ip }, 'Demo sign-in rate limit reached');
+      redirect('/login?error=demo_limited');
+    }
+    if (!demoKeyMatches(config, formData.get('key'))) {
+      logger().warn({ event: 'auth.demo_login_refused', ip }, 'Demo sign-in refused: missing or wrong key');
+      redirect('/login?error=demo_refused');
+    }
+    await signIn('credentials', { email: DEMO_EMAIL, password: e.DEMO_PASSWORD, redirect: false });
+    const user = await authRepo.findUserByEmail(asSystem(db()), DEMO_EMAIL);
+    if (user?.tenantId) {
+      await writeAudit(
+        forTenant(db(), {
+          tenantId: user.tenantId,
+          traceId: currentTraceId(),
+          ip,
+          actor: { type: 'user', userId: user.id, role: user.role },
+        }),
+        {
+          action: 'auth.demo_login',
+          summary: `${user.name} signed in through the private demo link`,
+          subjectType: 'user',
+          subjectId: user.id,
+        },
+      );
+    }
+    return signedInTo('/app');
+  },
+);
 
 export const signOutAction = tracedAction(async () => {
   const user = await getSignedInUser();

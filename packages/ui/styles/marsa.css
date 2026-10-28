@@ -1013,3 +1013,9 @@ pre.code {
     animation: none;
   }
 }
+
+/* ---------- theme toggle: the icon that switches to the other theme ---------- */
+:root[data-theme='light'] .theme-toggle .theme-sun,
+:root:not([data-theme='light']) .theme-toggle .theme-moon {
+  display: none;
+}
