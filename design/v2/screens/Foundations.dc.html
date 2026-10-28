@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Marsa · Foundations</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+.f{--bg:#F6F6F4;--surface:#FFFFFF;--subtle:#F8F8F6;--hover:#EDEDE9;--line:#E8E7E3;--line-2:#D9D8D3;--text:#18191B;--text-2:#3E4045;--muted:#686B73;--ink:#18191B;--on-ink:#FFFFFF;--accent:#EE6A35;--accent-text:#B9470F;--accent-tint:#FDF0E9;--crit:#B42318;--crit-tint:#FDEEEC;--warn:#B54708;--warn-tint:#FEF0E6;--ok:#16794A;--ok-tint:#EAF6EF;--info:#1F5BC4;--info-tint:#EDF3FE;--shadow:0 1px 2px rgba(16,17,19,.05);font-family:'Geist',ui-sans-serif,system-ui,sans-serif;color:var(--text);background:var(--bg);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.f *{box-sizing:border-box}
+.num{font-variant-numeric:tabular-nums}
+.lbl{font-size:12px;font-weight:500;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.h{margin:0;font-size:14.5px;font-weight:600}
+.sw{display:flex;align-items:center;gap:10px;font-size:12.5px}
+.sw i{width:28px;height:28px;border-radius:6px;border:1px solid rgba(0,0,0,.08);flex:none}
+.sw code{font-family:'Geist Mono',monospace;font-size:11.5px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border-radius:6px;font:inherit;font-size:13px;font-weight:500;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.btn-primary{background:var(--ink);color:var(--on-ink)}
+.btn-secondary{background:var(--surface);color:var(--text);border-color:var(--line-2);box-shadow:var(--shadow)}
+.btn-ghost{background:transparent;color:var(--text-2)}
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;white-space:nowrap}
+.st i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:500}
+.rule{display:grid;grid-template-columns:22px 1fr;gap:8px;font-size:13px;color:var(--text-2)}
+.rule b{color:var(--text);font-weight:550}
+.rule span:first-child{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:1px}
+</style>
+</helmet>
+<div class="f" style="width: 1240px; height: 920px; padding: 40px; display: flex; flex-direction: column; gap: 24px">
+
+  <header style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px">
+    <div style="display: flex; flex-direction: column; gap: 6px">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <span style="width: 28px; height: 28px; border-radius: 7px; background: var(--accent); display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path><path d="M4 15c1.6-1.6 3.2-1.6 4.8 0s3.2 1.6 4.8 0 3.2-1.6 4.8 0"></path></svg></span>
+        <h1 style="margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.02em">Marsa UI foundations</h1>
+      </div>
+      <p style="margin: 0; color: var(--text-2); max-width: 70ch">Calm, light and precise. Structure comes from spacing and thin dividers, not boxes. Orange is the brand mark and the signal for "needs you", never decoration.</p>
+    </div>
+    <span class="lbl">Geist · Geist Mono · 6 px controls · 8 px panels</span>
+  </header>
+
+  <div style="display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 20px">
+    <section class="card">
+      <h2 class="h">Colour · light</h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px">
+        <div class="sw"><i style="background: #F6F6F4"></i><div><div>bg</div><code>#F6F6F4</code></div></div>
+        <div class="sw"><i style="background: #FFFFFF"></i><div><div>surface</div><code>#FFFFFF</code></div></div>
+        <div class="sw"><i style="background: #EDEDE9"></i><div><div>hover</div><code>#EDEDE9</code></div></div>
+        <div class="sw"><i style="background: #E8E7E3"></i><div><div>line</div><code>#E8E7E3</code></div></div>
+        <div class="sw"><i style="background: #18191B"></i><div><div>text / ink</div><code>#18191B</code></div></div>
+        <div class="sw"><i style="background: #686B73"></i><div><div>muted</div><code>#686B73</code></div></div>
+        <div class="sw"><i style="background: #EE6A35"></i><div><div>accent</div><code>#EE6A35</code></div></div>
+        <div class="sw"><i style="background: #B9470F"></i><div><div>accent text</div><code>#B9470F</code></div></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <span class="badge" style="background: var(--crit-tint); color: var(--crit)">Blocking</span>
+        <span class="badge" style="background: var(--warn-tint); color: var(--warn)">Check</span>
+        <span class="badge" style="background: var(--ok-tint); color: var(--ok)">Done</span>
+        <span class="badge" style="background: var(--info-tint); color: var(--info)">Waiting</span>
+      </div>
+    </section>
+
+    <section class="card" style="background: #16171A; border-color: #25262B; color: #EDEDEB">
+      <h2 class="h">Colour · dark</h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px">
+        <div class="sw"><i style="background: #0F1012; border-color: #323339"></i><div><div>bg</div><code style="color: #8F929A">#0F1012</code></div></div>
+        <div class="sw"><i style="background: #16171A; border-color: #323339"></i><div><div>surface</div><code style="color: #8F929A">#16171A</code></div></div>
+        <div class="sw"><i style="background: #232428; border-color: #323339"></i><div><div>hover</div><code style="color: #8F929A">#232428</code></div></div>
+        <div class="sw"><i style="background: #25262B; border-color: #323339"></i><div><div>line</div><code style="color: #8F929A">#25262B</code></div></div>
+        <div class="sw"><i style="background: #EDEDEB"></i><div><div>text / ink</div><code style="color: #8F929A">#EDEDEB</code></div></div>
+        <div class="sw"><i style="background: #8F929A"></i><div><div>muted</div><code style="color: #8F929A">#8F929A</code></div></div>
+        <div class="sw"><i style="background: #F2753F"></i><div><div>accent</div><code style="color: #8F929A">#F2753F</code></div></div>
+        <div class="sw"><i style="background: #FF9466"></i><div><div>accent text</div><code style="color: #8F929A">#FF9466</code></div></div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+        <span class="badge" style="background: #2B1716; color: #F98A80">Blocking</span>
+        <span class="badge" style="background: #2B1A10; color: #FF9C5B">Check</span>
+        <span class="badge" style="background: #13251C; color: #5FD39A">Done</span>
+        <span class="badge" style="background: #152034; color: #8FB4FF">Waiting</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="h">Type</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Page title</span><span class="lbl">22 / 600</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14.5px; font-weight: 600">Section title</span><span class="lbl">14.5 / 600</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 14px">Body and table text</span><span class="lbl">14 / 400</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-size: 12.5px; color: var(--muted)">Meta line, labels</span><span class="lbl">12.5 / 400</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span class="num" style="font-size: 30px; font-weight: 600; letter-spacing: -0.03em">571</span><span class="lbl">30 / 600 · tabular</span></div>
+        <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Geist Mono', monospace; font-size: 12.5px">MSKU4821930</span><span class="lbl">Mono · IDs only</span></div>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px">
+    <section class="card">
+      <h2 class="h">Actions</h2>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+        <button class="btn btn-primary" type="button">Approve and send</button>
+        <button class="btn btn-secondary" type="button">Edit draft</button>
+        <button class="btn btn-ghost" type="button">Reject</button>
+        <button class="btn btn-secondary" type="button" style="height: 28px; padding: 0 10px; font-size: 12.5px">Review quote</button>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: var(--muted)">One dark primary per area. Secondary for the next most likely step, ghost for the rest. 32 px on desktop, 48 px on phones.</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 18px; padding-top: 4px">
+        <span class="st" style="color: var(--crit)"><i></i>Invoice missing</span>
+        <span class="st" style="color: var(--warn)"><i></i>Mismatch</span>
+        <span class="st" style="color: var(--info)"><i></i>Awaiting approval</span>
+        <span class="st" style="color: var(--ok)"><i></i>On track</span>
+        <span class="st" style="color: var(--muted)"><i></i>Waiting for shipper</span>
+      </div>
+      <p style="margin: 0; font-size: 13px; color: var(--muted)">In tables, status is a dot and a word. Filled badges are kept for the one status that matters on a page header.</p>
+    </section>
+
+    <section class="card">
+      <h2 class="h">Rules</h2>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <div class="rule"><span>01</span><span><b>The next action is always obvious.</b> Every screen opens with what needs a person, and one dark button to do it.</span></div>
+        <div class="rule"><span>02</span><span><b>Lines, not boxes.</b> Rows are divided by 1 px lines. A panel border only when content needs grouping.</span></div>
+        <div class="rule"><span>03</span><span><b>Say it once.</b> No duplicated titles, no KPI cards repeating what a tab count already says.</span></div>
+        <div class="rule"><span>04</span><span><b>Numbers line up.</b> Tabular figures, right-aligned money, units always shown.</span></div>
+        <div class="rule"><span>05</span><span><b>Evidence beside the decision.</b> The source text and the checks sit next to the draft, never on another page.</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":920}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

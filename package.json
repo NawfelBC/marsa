@@ -28,17 +28,23 @@
     "demo:check": "pnpm --filter @marsa/web exec tsx e2e/scenarios-prepare.ts && pnpm --filter @marsa/web exec playwright test -c playwright.scenarios.config.ts",
     "demo:screenshots": "pnpm --filter @marsa/web build && RECORD_SCREENSHOTS=1 DEMO_SCREENSHOTS=1 pnpm --filter @marsa/web exec playwright test screens kit demo-screenshots",
     "demo:local": "node scripts/demo-local.mjs",
-    "db:roles": "pnpm --filter @marsa/db roles"
+    "db:roles": "pnpm --filter @marsa/db roles",
+    "design:render": "tsx scripts/design-v2-render.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
+    "@playwright/test": "1.64.1",
     "@types/node": "24.19.2",
+    "@types/pngjs": "6.0.5",
     "eslint": "9.39.5",
+    "eslint-config-next": "16.4.3",
     "globals": "17.13.0",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
     "prettier": "3.9.10",
+    "tsx": "4.23.15",
     "turbo": "2.11.10",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.72.0",
-    "eslint-config-next": "16.4.3"
+    "typescript-eslint": "8.72.0"
   }
 }
