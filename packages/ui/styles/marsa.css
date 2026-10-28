@@ -3469,7 +3469,6 @@ button.side-user-row:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: auto;
   padding: 12px 28px 16px;
   border-top: 1px solid var(--line);
 }
@@ -3508,4 +3507,312 @@ button.side-user-row:hover {
 .sh-item-route {
   font-size: 14px;
   color: var(--text-2);
+}
+
+/* ---------- Shipment detail (design/screens/ShipmentDetail, PhoneShipmentDetail) ---------- */
+.main-panel.sd {
+  padding: 20px 32px 48px;
+  gap: 24px;
+}
+.btn.icon-only {
+  width: 32px;
+  padding: 0;
+}
+.sd-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sd-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sd-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.h1.sd-title {
+  font-size: 22px;
+}
+.sd-ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.next-step {
+  display: flex;
+  flex-wrap: wrap;
+  overflow: hidden;
+}
+.next-step .next-main {
+  flex: 1 1 380px;
+  min-width: 0;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.next-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--crit);
+}
+.next-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.next-why {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--text-2);
+  max-width: 52ch;
+}
+.next-step .next-draft {
+  flex: 1 1 380px;
+  min-width: 0;
+  padding: 18px 20px;
+  background: var(--subtle);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.next-letter {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  white-space: pre-line;
+}
+.next-letter p {
+  margin: 0;
+}
+.app a.doc,
+.doc {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.doc:last-child {
+  border-bottom: 0;
+}
+.app a.doc:hover {
+  background: var(--subtle);
+}
+.doc .s {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.s-ok {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.s-crit {
+  background: var(--crit-tint);
+  color: var(--crit);
+}
+.s-wait {
+  background: var(--hover);
+  color: var(--muted);
+}
+.doc-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.doc-name.wait {
+  color: var(--text-2);
+}
+.doc-state {
+  font-size: 13px;
+  text-align: right;
+}
+.doc-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.app a.crosscheck {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--accent-text);
+}
+.sd-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: flex-start;
+}
+.sd-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.sd-aside {
+  flex: 1 1 280px;
+  max-width: 340px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.sd-aside .sd-rail {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.kv .kv-strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.kv dd.c-ok,
+.kv dd.c-crit {
+  font-weight: 600;
+}
+/* phone */
+.next-m {
+  overflow: hidden;
+}
+.next-m .next-main {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.next-m .next-label {
+  font-size: 13px;
+}
+.next-m .next-why {
+  font-size: 14px;
+}
+.next-m .next-draft {
+  padding: 12px 14px;
+  background: var(--subtle);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-2);
+  white-space: pre-line;
+}
+.next-m .next-draft .meta {
+  display: block;
+  margin-bottom: 4px;
+  white-space: normal;
+}
+.steps-m {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 3px;
+}
+.steps-m i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-2);
+}
+.steps-m i.done {
+  background: var(--text-2);
+}
+.steps-m i.now {
+  background: var(--accent);
+}
+.steps-m-text {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.steps-m-text > span:first-child {
+  font-weight: 550;
+}
+.sd-ids-m .mono {
+  color: var(--text-2);
+  font-size: 13px;
+}
+.sd-ids-m > span + span::before {
+  content: ' · ';
+}
+.sd-more > summary {
+  min-height: 52px;
+}
+.sd-more-text {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.sd-more[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 767px) {
+  .app a.doc,
+  .doc {
+    min-height: 52px;
+    padding: 0 14px;
+  }
+  .doc .s {
+    width: 22px;
+    height: 22px;
+  }
+  .doc-name {
+    font-size: 15px;
+  }
+}
+/* What was read from a document: label and confidence, the value, and the words it came from. */
+.read-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.read-field {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.read-field:last-child {
+  border-bottom: 0;
+}
+.read-field dt {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.read-value {
+  margin: 0;
+  font-weight: 550;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.read-quote {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

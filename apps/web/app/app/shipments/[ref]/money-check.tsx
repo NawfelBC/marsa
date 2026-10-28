@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui/legacy';
+import { Button } from '@marsa/ui';
 import { useActionState } from 'react';
 import { checkMoneyAction, type MoneyCheckState } from './actions';
 
@@ -10,18 +10,18 @@ const initial: MoneyCheckState = { error: null };
 export function CheckMoneyButton({ shipmentRef }: { shipmentRef: string }) {
   const [state, action, pending] = useActionState(checkMoneyAction, initial);
   return (
-    <form action={action} className="m-cluster" style={{ gap: 8 }}>
+    <form action={action} className="cluster" style={{ gap: 8 }}>
       <input type="hidden" name="ref" value={shipmentRef} />
       <Button type="submit" variant="secondary" size="sm" loading={pending} disabled={state.done === true}>
         {state.done ? 'Checking' : 'Check money now'}
       </Button>
       {state.done ? (
-        <span className="m-meta" role="status">
+        <span className="meta" role="status">
           The Cost Controller is looking. Refresh in a minute.
         </span>
       ) : null}
       {state.error ? (
-        <span className="m-field-error" role="alert">
+        <span className="ap-err" role="alert">
           {state.error}
         </span>
       ) : null}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, ConfirmButton } from '@marsa/ui/legacy';
+import { Button, ConfirmButton } from '@marsa/ui';
 import { useActionState } from 'react';
 import { approveAction, type DecisionState } from '../actions';
 
@@ -9,7 +9,17 @@ import { approveAction, type DecisionState } from '../actions';
  * needs more than one click (failed checks to confirm, a draft-only crew member's text to copy) is
  * refused here and sends the user to the detail screen.
  */
-export function QuickApprove({ id, label, next }: { id: string; label: string; next: string }) {
+export function QuickApprove({
+  id,
+  label,
+  next,
+  className,
+}: {
+  id: string;
+  label: string;
+  next: string;
+  className?: string;
+}) {
   const [state, approve, pending] = useActionState<DecisionState, FormData>(approveAction, { error: null });
   const problem = state.confirmChecks ?? state.error;
   return (
@@ -19,16 +29,17 @@ export function QuickApprove({ id, label, next }: { id: string; label: string; n
       <input type="hidden" name="quick" value="true" />
       {problem ? (
         <>
-          <span className="m-field-error" role="alert">
+          <span className="ap-err" role="alert">
             {problem}
           </span>
-          <Button href={`/app/approvals/${id}`} variant="primary">
+          <Button href={`/app/approvals/${id}`} variant="primary" className={className}>
             Open to decide
           </Button>
         </>
       ) : (
         <ConfirmButton
           variant="primary"
+          className={className}
           loading={pending}
           title={`${label}?`}
           description="It goes out as drafted as soon as you confirm. Open it first to read or edit it."

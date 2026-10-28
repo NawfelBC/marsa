@@ -113,6 +113,12 @@ async function main(): Promise<void> {
         const page = await context.newPage();
         await page.goto(route, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        // An error page would compare as "a few % different" and hide the failure: stop instead.
+        const broken = await page.getByText('Something went wrong').count();
+        if (broken > 0 || page.url().includes('/login'))
+          throw new Error(
+            `${route} did not render (${broken > 0 ? 'error page' : 'signed out'}) at ${shot.width} ${theme}`,
+          );
         const file = join(OUT, `${name}.${shot.width}.${theme}.png`);
         await page.screenshot({
           path: file,
