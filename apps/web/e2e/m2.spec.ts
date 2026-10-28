@@ -129,28 +129,32 @@ test.describe('Navigation', () => {
 });
 
 test.describe('Shipments list (09 §1.5)', () => {
-  test('shows the KPIs and the first page in the canonical order', async ({ page }) => {
+  test('shows the view counts and the first page in the canonical order', async ({ page }) => {
     await signedIn(page, DEMO.faisal, '/app/shipments');
     const m = main(page);
+    const views = m.getByRole('navigation', { name: 'Views' });
     if (isMobile(page)) {
-      await expect(m).toContainText('38');
-      await expect(m).toContainText('21 sea · 14 air · 3 road');
-      await expect(m).toContainText('2 missing · 2 mismatches');
-      await expect(m.getByRole('region', { name: 'Needs attention' }).or(m)).toContainText('4 of 142');
+      for (const text of ['Active 142', 'Needs attention 4', 'Arriving 38', 'Departing 29'])
+        await expect(views).toContainText(text);
       for (const ref of DEMO_CANONICAL.shipments.firstPage)
         await expect(m.getByText(ref, { exact: true })).toBeVisible();
     } else {
-      await expect(m.getByRole('heading', { level: 1 })).toHaveText('142 active shipments');
-      await expect(m).toContainText('21 sea · 14 air · 3 road');
-      await expect(m).toContainText('29');
-      await expect(m).toContainText('91%');
-      await expect(m).toContainText('2 missing documents · 2 mismatches');
+      await expect(m.getByRole('heading', { level: 1 })).toHaveText('Shipments');
+      for (const text of [
+        'Active 142',
+        'Needs attention 4',
+        'Arriving this week 38',
+        'Departing this week 29',
+      ])
+        await expect(views).toContainText(text);
+      await expect(views.getByRole('link', { name: /^Active/ })).toHaveAttribute('aria-current', 'page');
+      await expect(m).toContainText('Documents complete 91%');
       const refs = await m.locator('table tbody tr td:first-child').allInnerTexts();
       expect(refs).toEqual([...DEMO_CANONICAL.shipments.firstPage]);
-      await expect(m).toContainText('Showing 10 of 142');
+      await expect(m).toContainText('1–10 of 142');
       await m.getByRole('link', { name: 'Next' }).click();
       await expect(page).toHaveURL(/page=2/);
-      await expect(m).toContainText('Showing 11–20 of 142');
+      await expect(m).toContainText('11–20 of 142');
     }
     await noSeriousA11yIssues(page);
   });
@@ -159,13 +163,25 @@ test.describe('Shipments list (09 §1.5)', () => {
     test.skip(info.project.name !== 'desktop', 'the filter bar is the desktop table');
     await signedIn(page, DEMO.faisal, '/app/shipments');
     const m = main(page);
-    await m.getByRole('group', { name: 'Mode' }).getByRole('link', { name: 'Air' }).click();
+    await m.getByRole('button', { name: 'Mode' }).click();
+    await m.getByRole('region', { name: 'Mode filter' }).getByRole('link', { name: 'Air' }).click();
     await expect(page).toHaveURL(/mode=air/);
     for (const mode of await m.locator('table tbody tr td:nth-child(3)').allInnerTexts())
       expect(mode).toBe('Air');
-    await m.getByRole('link', { name: 'Needs attention' }).click();
+    await m
+      .getByRole('navigation', { name: 'Views' })
+      .getByRole('link', { name: /Needs attention/ })
+      .click();
     await expect(page).toHaveURL(/mode=air.*attention=1|attention=1.*mode=air/);
     expect(await m.locator('table tbody tr td:first-child').allInnerTexts()).toEqual(['KCS-10377']);
+    // The week views list what their counts count.
+    await page.goto('/app/shipments');
+    await m
+      .getByRole('navigation', { name: 'Views' })
+      .getByRole('link', { name: /Arriving this week/ })
+      .click();
+    await expect(page).toHaveURL(/week=arriving/);
+    await expect(m).toContainText('1–10 of 38');
     // A container number finds its shipment.
     await page.goto('/app/shipments?q=mscu%206612083');
     expect(await m.locator('table tbody tr td:first-child').allInnerTexts()).toEqual(['KCS-10318']);
