@@ -50,6 +50,31 @@ export const GAP_TEXT: Record<GapReason, string> = {
   mode_unknown: 'Mode not given',
 };
 
+/** How a gap lane's note starts once partners were asked for it ("Asked partners (RR-1041) · …"). */
+export const ASKED_NOTE = 'Asked partners';
+
+/**
+ * A gap partners can price (02 §3.12 step 5): no rate or an expired one, both places and the mode known,
+ * not a repeat of another row (that one is asked), and not asked yet. The other gaps need a person.
+ */
+export function canAskPartners(lane: {
+  source: string | null;
+  gapReason: string | null;
+  originCode: string | null;
+  destinationCode: string | null;
+  mode: string | null;
+  duplicateOfRow: number | null;
+  notes: string | null;
+}): boolean {
+  return (
+    lane.source === 'gap' &&
+    (lane.gapReason === 'no_rate' || lane.gapReason === 'expired_rate') &&
+    Boolean(lane.originCode && lane.destinationCode && lane.mode) &&
+    lane.duplicateOfRow === null &&
+    !(lane.notes ?? '').startsWith(ASKED_NOTE)
+  );
+}
+
 export interface TenderLaneDraft {
   /** The sheet row (1-based, as the customer sees it). */
   row: number;

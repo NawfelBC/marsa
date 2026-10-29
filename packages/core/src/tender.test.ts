@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { RateRow } from './freight/rates';
 import {
   bandQty,
+  canAskPartners,
   equipmentKey,
   laneKey,
   laneMarkup,
@@ -122,6 +123,32 @@ describe('summary', () => {
       averageMarkupPercent: 12.5,
       annualValue: [{ currency: 'USD', amountMinor: 1_100_000 }],
     });
+  });
+});
+
+describe('gaps partners can price (02 §3.12 step 5)', () => {
+  const gap = {
+    source: 'gap',
+    gapReason: 'no_rate',
+    originCode: 'CNSHA',
+    destinationCode: 'AEKHL',
+    mode: 'sea_fcl',
+    duplicateOfRow: null,
+    notes: 'No rate for this lane',
+  };
+  it.each([
+    ['a lane with no rate', {}, true],
+    ['an expired rate', { gapReason: 'expired_rate' }, true],
+    ['a priced lane', { source: 'rate_sheet', gapReason: null }, false],
+    ['a place nobody can read', { gapReason: 'location_unclear', originCode: null }, false],
+    ['equipment we do not price', { gapReason: 'unsupported_equipment' }, false],
+    ['no origin code', { originCode: null }, false],
+    ['an empty destination code', { destinationCode: '' }, false],
+    ['no mode', { mode: null }, false],
+    ['a repeat of another row', { duplicateOfRow: 7 }, false],
+    ['already asked', { notes: 'Asked partners (RR-1041) · No rate for this lane' }, false],
+  ])('%s → %s', (_name, over, expected) => {
+    expect(canAskPartners({ ...gap, ...over })).toBe(expected);
   });
 });
 

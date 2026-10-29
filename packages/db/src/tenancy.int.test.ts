@@ -3107,11 +3107,10 @@ const CASES: Record<string, Record<string, Case>> = {
       });
       expect((await repos.tendersRepo.getTender(a.scope, tenderId))?.tender.laneCount).toBe(0);
     },
-    lanesOf: async () => {
+    laneOutlines: async () => {
       const { tenderId } = await aTender(undefined, true);
-      const page = { filter: 'all' as const, lowMarkupPercent: 5, limit: 10, offset: 0 };
-      expect((await repos.tendersRepo.lanesOf(b.scope, tenderId, page)).total).toBe(0);
-      expect((await repos.tendersRepo.lanesOf(a.scope, tenderId, page)).total).toBe(1);
+      expect(await repos.tendersRepo.laneOutlines(b.scope, [tenderId])).toEqual([]);
+      expect(await repos.tendersRepo.laneOutlines(a.scope, [tenderId])).toHaveLength(1);
     },
     allLanes: async () => {
       const { tenderId } = await aTender(undefined, true);
