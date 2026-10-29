@@ -276,3 +276,13 @@ export async function alertsBetween(scope: TenantDb, period: { start: Date; end:
     )
     .orderBy(desc(freeTimeAlerts.createdAt));
 }
+
+/** A slipping arrival needs a person: an "ok" shipment becomes "attention" (a worse flag is kept). */
+export async function flagForDelay(scope: TenantDb, shipmentId: string, now: Date): Promise<void> {
+  await unwrap(scope)
+    .update(shipments)
+    .set({ statusFlag: 'attention', updatedAt: now })
+    .where(
+      tenantWhere(scope, shipments.tenantId, eq(shipments.id, shipmentId), eq(shipments.statusFlag, 'ok')),
+    );
+}

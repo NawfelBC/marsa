@@ -71,6 +71,7 @@ import {
   RateRequestDraft,
   RateRequestInput,
 } from '../schemas/quotes';
+import { MilestoneExtraction, TrackingExtractInput } from '../schemas/tracking';
 import {
   MessageClassification,
   MessageClassifyInput,
@@ -82,6 +83,12 @@ import {
 // front-matter names these schemas; the registry checks that they agree.
 
 export const PROMPTS = {
+  'tracking.extract_milestones': {
+    input: TrackingExtractInput,
+    inputName: 'TrackingExtractInput',
+    output: MilestoneExtraction,
+    outputName: 'MilestoneExtraction',
+  },
   'message.classify': {
     input: MessageClassifyInput,
     inputName: 'MessageClassifyInput',

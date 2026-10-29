@@ -1,0 +1,25 @@
+{
+  "fields": {
+    "isStatusUpdate": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "events.*.status": {
+      "value": ["eta_changed"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "events.*.classifier": {
+      "value": ["estimated"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "events.*.time.value": {
+      "value": ["2026-10-31"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

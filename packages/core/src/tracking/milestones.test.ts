@@ -11,6 +11,7 @@ import {
   shipmentUpdate,
   toMilestone,
   translateStatus,
+  zoneOffsetMinutes,
   type SourceEvent,
   type StoredMilestone,
 } from './milestones';
@@ -96,6 +97,7 @@ describe('email to event', () => {
   it('a time without a zone is read in the tenant zone (Dubai, +4)', () => {
     expect(parseEventTime('2026-10-27T09:40', 240)?.at.toISOString()).toBe('2026-10-27T05:40:00.000Z');
     expect(parseEventTime('2026-10-27T09:40+04:00', 0)?.at.toISOString()).toBe('2026-10-27T05:40:00.000Z');
+    expect(parseEventTime('2026-10-27 09:40', 240)?.at.toISOString()).toBe('2026-10-27T05:40:00.000Z');
   });
 
   it('refuses what is not a milestone or not a date, instead of guessing', () => {
@@ -211,5 +213,15 @@ describe('shipment dates and stage from milestones', () => {
     expect(
       milestoneTitle({ kind: 'arrived', classifier: 'estimated', locationName: null, locationCode: 'AEJEA' }),
     ).toBe('Arrives AEJEA');
+  });
+});
+
+describe('zone offset', () => {
+  it.each([
+    ['Asia/Dubai', 240],
+    ['UTC', 0],
+    ['Asia/Kolkata', 330],
+  ])('%s → %i', (zone, minutes) => {
+    expect(zoneOffsetMinutes(new Date('2026-10-27T05:46:30Z'), zone)).toBe(minutes);
   });
 });

@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "cargo@gulfair-cargo.example",
+    "name": "Cargo Status"
+  },
+  "subject": "حالة الشحنة 072-55120384",
+  "bodyText": "نحيطكم علماً بأن الشحنة رقم 072-55120384 وصلت إلى مطار البحرين على الرحلة GF2071 يوم 2026-10-26 الساعة 22:40 وتم استلامها في المستودع.",
+  "messageDate": "2026-10-27 (Tuesday)",
+  "expectedRefs": []
+}

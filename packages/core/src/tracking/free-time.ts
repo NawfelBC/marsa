@@ -179,7 +179,8 @@ export function alertDue(c: Clock, thresholds: number[], sent: number[]): number
   const mostUrgent = reached[0];
   if (mostUrgent === undefined) return null;
   // Once a more urgent alert went out, a less urgent one is never sent after it.
-  if (sent.some((s) => s <= mostUrgent)) return null;
+  // (-1 records "free time unknown" was asked, not an alert.)
+  if (sent.some((s) => s >= 0 && s <= mostUrgent)) return null;
   return mostUrgent;
 }
 

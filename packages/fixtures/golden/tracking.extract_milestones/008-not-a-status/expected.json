@@ -1,0 +1,10 @@
+{
+  "fields": {
+    "isStatusUpdate": {
+      "value": false,
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

@@ -1,0 +1,214 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "4dcf7d38cdf1f0c366bede71cd93d373c8a0a5aca6caeb54b9eb1485e1e846ad",
+  "inputPreview": "{\"bodyText\":\"AWB 176-48213365 DXB-FRA 3 PCS 420 KG DEP EK9911 27OCT 02:15 DXB ARR EK9911 27OCT 06:40 FRA RCF 27OCT 08:05 FRA Times are local.\",\"expectedRefs\":[],\"from\":{\"address\":\"cargo.status@skycargo.example\",\"name\":\"SkyCargo Status\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"AWB 176-4821336",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "airline",
+      "events": [
+        {
+          "status": "DEP",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-27T02:15",
+            "confidence": 1,
+            "source": {
+              "quote": "27OCT 02:15",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "DXB",
+            "confidence": 1,
+            "source": {
+              "quote": "DXB",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": "EK9911",
+            "confidence": 1,
+            "source": {
+              "quote": "EK9911",
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "ARR",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-27T06:40",
+            "confidence": 1,
+            "source": {
+              "quote": "27OCT 06:40",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "FRA",
+            "confidence": 1,
+            "source": {
+              "quote": "FRA",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": "EK9911",
+            "confidence": 1,
+            "source": {
+              "quote": "EK9911",
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "RCF",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-27T08:05",
+            "confidence": 1,
+            "source": {
+              "quote": "27OCT 08:05",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "FRA",
+            "confidence": 1,
+            "source": {
+              "quote": "FRA",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"airline\",\n  \"events\": [\n    {\n      \"status\": \"DEP\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-27T02:15\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"27OCT 02:15\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"DXB\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"DXB\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": \"EK9911\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EK9911\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"ARR\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-27T06:40\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"27OCT 06:40\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"FRA\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FRA\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": \"EK9911\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"EK9911\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"RCF\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-27T08:05\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"27OCT 08:05\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"FRA\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"FRA\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1245,
+    "outputTokens": 1192
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T17:19:02.854Z",
+  "latencyMs": 3220,
+  "input": {
+    "bodyText": "AWB 176-48213365 DXB-FRA 3 PCS 420 KG DEP EK9911 27OCT 02:15 DXB ARR EK9911 27OCT 06:40 FRA RCF 27OCT 08:05 FRA Times are local.",
+    "expectedRefs": [],
+    "from": {
+      "address": "cargo.status@skycargo.example",
+      "name": "SkyCargo Status"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "AWB 176-48213365 status update"
+  }
+}

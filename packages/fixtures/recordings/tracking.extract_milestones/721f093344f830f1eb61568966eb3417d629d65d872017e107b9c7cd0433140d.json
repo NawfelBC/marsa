@@ -1,0 +1,33 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "721f093344f830f1eb61568966eb3417d629d65d872017e107b9c7cd0433140d",
+  "inputPreview": "{\"bodyText\":\"Please find attached invoice 7712044 for terminal handling under B/L MEDUQ4417286, amount AED 950.00, payable within 30 days.\",\"expectedRefs\":[],\"from\":{\"address\":\"billing@msc.com\",\"name\":\"MSC Billing\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"Invoice 7712044 for B/L MEDUQ4417286",
+  "response": {
+    "data": {
+      "isStatusUpdate": false,
+      "sourceKind": "sea_carrier",
+      "events": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": false,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1200,
+    "outputTokens": 43
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T17:19:13.399Z",
+  "latencyMs": 1591,
+  "input": {
+    "bodyText": "Please find attached invoice 7712044 for terminal handling under B/L MEDUQ4417286, amount AED 950.00, payable within 30 days.",
+    "expectedRefs": [],
+    "from": {
+      "address": "billing@msc.com",
+      "name": "MSC Billing"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "Invoice 7712044 for B/L MEDUQ4417286"
+  }
+}

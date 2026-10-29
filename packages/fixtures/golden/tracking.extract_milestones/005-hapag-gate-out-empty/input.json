@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "noreply@hlag.com",
+    "name": "Hapag-Lloyd"
+  },
+  "subject": "Container status: HLXU8811203, HLXU8811219",
+  "bodyText": "Container event notification\n\nHLXU8811203  Gate out (full)  Jebel Ali  26.10.2026 10:12\nHLXU8811219  Gate out (full)  Jebel Ali  26.10.2026 10:48\nHLXU8811203  Empty returned  Jebel Ali  28.10.2026 15:05",
+  "messageDate": "2026-10-28 (Wednesday)",
+  "expectedRefs": []
+}

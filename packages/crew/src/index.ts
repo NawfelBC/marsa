@@ -108,3 +108,17 @@ export {
   type InboundWhatsApp,
 } from './shared/whatsapp-inbound';
 export { crewTask, emitCrewEvent, recordTask, type CrewTask, type CrewEventInput } from './shared/live';
+export {
+  emailTrackingSource,
+  fakeTrackingSource,
+  type MilestoneReport,
+  type TrackingSource,
+  type TrackingTrigger,
+} from './tracking/source';
+export { readTracking, recordReport, type RecordOutcome, type TrackingDeps } from './tracking/record';
+export {
+  scanFreeTime,
+  shipmentClocks,
+  type FreeTimeDeps,
+  type FreeTimeOutcome,
+} from './tracking/free-time-scan';

@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "noreply@msc.com",
+    "name": "MSC Notifications"
+  },
+  "subject": "MSC Tracking: Vessel departure – B/L MEDUQ4417286",
+  "bodyText": "Dear Customer,\n\nPlease note the following update for your shipment under B/L MEDUQ4417286.\n\nEvent: Vessel departure\nVessel / Voyage: MSC AURORA / FE243W\nPort: Ningbo, China (CNNGB)\nDate/Time: 21-Oct-2026 14:00 (local)\nContainer: MSCU6612083\n\nEstimated arrival Jebel Ali: 29-Oct-2026.\n\nThis is an automated message.",
+  "messageDate": "2026-10-21 (Wednesday)",
+  "expectedRefs": []
+}

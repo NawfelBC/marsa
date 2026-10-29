@@ -196,7 +196,8 @@ export function parseEventTime(
   time: string,
   utcOffsetMinutes: number,
 ): { at: Date; dateOnly: boolean } | null {
-  const t = time.trim();
+  // "2026-10-27 02:15" is the same date-time written with a space.
+  const t = time.trim().replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2})/, '$1T$2');
   if (DATE_ONLY.test(t)) {
     const at = new Date(`${t}T12:00:00Z`);
     return Number.isNaN(at.getTime()) ? null : { at, dateOnly: true };
@@ -325,11 +326,8 @@ export function shipmentUpdate(
   if (arrived && current.ata?.getTime() !== arrived.at.getTime()) out.ata = arrived.at;
   if (!arrived) {
     const estimates = at(['arrived'], 'estimated', route.destinationCode);
-    // The newest estimate of the most trusted source: an ETA moves when the carrier says so.
-    const newest = [...estimates].sort(
-      (a, b) =>
-        b.receivedAt.getTime() - a.receivedAt.getTime() || sourceRank(b.source) - sourceRank(a.source),
-    )[0];
+    // Document over plain email, then the newer report (§6.1).
+    const newest = preferred(estimates);
     if (newest && current.eta?.getTime() !== newest.at.getTime()) out.eta = newest.at;
   }
   const reached: ShipmentStage | null = milestones.some(
@@ -397,4 +395,20 @@ export function milestoneTitle(
           ? 'Departs'
           : `${MILESTONE_WORDS[m.kind]} (expected)`;
   return place ? `${verb} ${place}` : verb;
+}
+
+/** The tenant zone's UTC offset at an instant, in minutes (Dubai +240): reads a time written without one. */
+export function zoneOffsetMinutes(at: Date, timeZone: string): number {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(at);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  const local = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+  return Math.round((local - Math.floor(at.getTime() / 60_000) * 60_000) / 60_000);
 }

@@ -1,0 +1,94 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "6c3e80beb103bc100925adf95b28a8baecf9a8b9104940c73723b2776bfcac1d",
+  "inputPreview": "{\"bodyText\":\"Hi team, truck DXB 48213 delivered the cargo for KCS-10341 at Muscat warehouse today at 09:10. POD attached. Regards, Dispatch\",\"expectedRefs\":[],\"from\":{\"address\":\"dispatch@desertline-trucking.example\",\"name\":\"Desert Line Trucking\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"KCS-1",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "road_carrier",
+      "events": [
+        {
+          "status": "delivered",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-27T09:10",
+            "confidence": 0.95,
+            "source": {
+              "quote": "today at 09:10",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Muscat warehouse",
+            "confidence": 0.95,
+            "source": {
+              "quote": "Muscat warehouse",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"road_carrier\",\n  \"events\": [\n    {\n      \"status\": \"delivered\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-27T09:10\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"today at 09:10\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Muscat warehouse\",\n        \"confidence\": 0.95,\n        \"source\": {\n          \"quote\": \"Muscat warehouse\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1189,
+    "outputTokens": 430
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T17:19:08.662Z",
+  "latencyMs": 1759,
+  "input": {
+    "bodyText": "Hi team, truck DXB 48213 delivered the cargo for KCS-10341 at Muscat warehouse today at 09:10. POD attached. Regards, Dispatch",
+    "expectedRefs": [],
+    "from": {
+      "address": "dispatch@desertline-trucking.example",
+      "name": "Desert Line Trucking"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "KCS-10341 delivered"
+  }
+}

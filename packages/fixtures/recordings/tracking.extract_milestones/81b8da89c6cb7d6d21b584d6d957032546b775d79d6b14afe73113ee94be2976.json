@@ -1,0 +1,154 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "81b8da89c6cb7d6d21b584d6d957032546b775d79d6b14afe73113ee94be2976",
+  "inputPreview": "{\"bodyText\":\"نحيطكم علماً بأن الشحنة رقم 072-55120384 وصلت إلى مطار البحرين على الرحلة GF2071 يوم 2026-10-26 الساعة 22:40 وتم استلامها في المستودع.\",\"expectedRefs\":[],\"from\":{\"address\":\"cargo@gulfair-cargo.example\",\"name\":\"Cargo Status\"},\"messageDate\":\"2026-10-27 (Tuesday)\",\"subject\":\"حالة الشحنة 07",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "airline",
+      "events": [
+        {
+          "status": "ARR",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-26T22:40",
+            "confidence": 1,
+            "source": {
+              "quote": "2026-10-26 الساعة 22:40",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "مطار البحرين",
+            "confidence": 1,
+            "source": {
+              "quote": "مطار البحرين",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": "GF2071",
+            "confidence": 1,
+            "source": {
+              "quote": "GF2071",
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "RCF",
+          "classifier": "actual",
+          "time": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "location": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "ar",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"airline\",\n  \"events\": [\n    {\n      \"status\": \"ARR\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-26T22:40\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2026-10-26 الساعة 22:40\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"مطار البحرين\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"مطار البحرين\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": \"GF2071\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"GF2071\",\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"RCF\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1219,
+    "outputTokens": 792
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T17:19:11.493Z",
+  "latencyMs": 2514,
+  "input": {
+    "bodyText": "نحيطكم علماً بأن الشحنة رقم 072-55120384 وصلت إلى مطار البحرين على الرحلة GF2071 يوم 2026-10-26 الساعة 22:40 وتم استلامها في المستودع.",
+    "expectedRefs": [],
+    "from": {
+      "address": "cargo@gulfair-cargo.example",
+      "name": "Cargo Status"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "حالة الشحنة 072-55120384"
+  }
+}

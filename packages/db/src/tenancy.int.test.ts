@@ -4552,6 +4552,13 @@ const CASES: Record<string, Record<string, Case>> = {
       const [row] = await unwrap(db).select().from(freeTimeAlerts).where(eq(freeTimeAlerts.id, id!));
       expect(row?.approvalId).toBeNull();
     },
+    flagForDelay: async () => {
+      const before = await repos.shipmentsRepo.getShipment(a.scope, aShipmentId);
+      await repos.trackingRepo.flagForDelay(b.scope, aShipmentId, new Date());
+      expect((await repos.shipmentsRepo.getShipment(a.scope, aShipmentId))?.statusFlag).toBe(
+        before?.statusFlag,
+      );
+    },
     alertsBetween: async () => {
       await repos.trackingRepo.claimAlert(a.scope, {
         shipmentId: aShipmentId,
