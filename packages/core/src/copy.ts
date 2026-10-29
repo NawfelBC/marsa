@@ -1,8 +1,5 @@
 // User-facing sentences that must be identical everywhere they appear (D29). Never retype them.
 
-export const DATA_LOCATION_STATEMENT =
-  "Your data is stored in the UAE. We use paid AI services that don't train on your data.";
-
 export const NOTHING_LEAVES_STATEMENT = "Nothing leaves Marsa without a person's approval.";
 
 /** Once the operator has switched a policy on (D7): routine sends may go out by that policy. */

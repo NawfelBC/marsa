@@ -1,5 +1,4 @@
 import AxeBuilder from '@axe-core/playwright';
-import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { createTestTenant, createTestUser, testDb } from '@marsa/db/testing';
 import { rawDb, schema } from '@marsa/db/admin';
 import { and, desc, eq, gte, inArray } from 'drizzle-orm';
@@ -24,7 +23,7 @@ test.describe('sign-in', () => {
     await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/login/forgot');
     await expect(page.getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible();
-    await expect(page.getByText(DATA_LOCATION_STATEMENT)).toBeVisible();
+    await expect(page.getByText('Your data is stored in the UAE.')).toHaveCount(0);
     const results = await new AxeBuilder({ page }).analyze();
     expect(
       results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id),

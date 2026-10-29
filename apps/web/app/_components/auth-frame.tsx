@@ -1,6 +1,4 @@
-import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { Logo, ThemeToggle } from '@marsa/ui';
-import { Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
 import { requestTheme } from '@/lib/theme';
@@ -52,10 +50,6 @@ export async function AuthFrame({
         </div>
       </main>
       <footer className="auth-foot">
-        <span className="meta auth-data">
-          <Lock size={14} strokeWidth={1.8} aria-hidden />
-          {DATA_LOCATION_STATEMENT}
-        </span>
         <span className="meta auth-links">
           <a href="/privacy">Privacy</a>
           <a href="/terms">Terms</a>

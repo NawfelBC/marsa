@@ -7687,18 +7687,10 @@ a.nt-row:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 12px;
   padding: 20px 28px;
   border-top: 1px solid var(--line);
-}
-.auth-data {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.auth-data svg {
-  flex: none;
 }
 .auth-links {
   display: flex;
@@ -7776,20 +7768,8 @@ a.nt-row:hover {
   .auth-after {
     font-size: 13px;
   }
+  /* Only links remain in the footer, and a phone has no room for them. */
   .auth-foot {
-    border-top: 0;
-    padding: 32px 24px;
-  }
-  .auth-data {
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 13px;
-  }
-  .auth-data svg {
-    margin-top: 2px;
-    color: var(--ok);
-  }
-  .auth-links {
     display: none;
   }
 }
