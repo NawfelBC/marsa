@@ -268,7 +268,7 @@ test.describe('Settings (M12)', () => {
     );
     await axe(page);
     await page.goto('/app/settings/data');
-    await expect(m).toContainText('Your data is stored in the UAE.');
+    await expect(m).not.toContainText('Your data is stored in the UAE.');
     await expect(m).toContainText('Every action is logged.');
     await axe(page);
     await page.goto('/app/settings/setup');
@@ -712,7 +712,7 @@ test.describe('Landing page (M12)', () => {
       await expect(page.locator(`#${id}`)).toHaveCount(1);
     await expect(page.locator('#about')).toHaveCount(0);
     await expect(page.getByText('Data stored in the UAE')).toBeVisible();
-    await expect(page.locator('#security')).toContainText('Your data is stored in the UAE.');
+    await expect(page.locator('#security')).not.toContainText('Your data is stored in the UAE.');
     await expect(page.getByText('Hosted in the UAE')).toHaveCount(0);
     await expect(page.getByRole('link', { name: 'Book a 20-minute visit on WhatsApp' })).toHaveAttribute(
       'href',

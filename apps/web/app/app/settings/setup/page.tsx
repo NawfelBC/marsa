@@ -1,4 +1,3 @@
-import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { CREW_PROMPTS } from '@marsa/core/crew-modes';
 import { isRoleInPackage, type Package } from '@marsa/core/crew';
 import { weekdaysLabel } from '@marsa/core/metrics';
@@ -142,7 +141,7 @@ export default async function SetupPage() {
           </section>
           <section className="ob-data">
             <h3>Your data</h3>
-            <p>{DATA_LOCATION_STATEMENT} Every action is logged.</p>
+            <p>Every action is logged.</p>
           </section>
         </aside>
       </div>

@@ -1,4 +1,3 @@
-import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { Check, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -505,7 +504,7 @@ export default function HomePage() {
           <div className="site-grid4">
             <div className="site-cell">
               <h3>Stored in the UAE</h3>
-              <p>{DATA_LOCATION_STATEMENT}</p>
+              <p>Your emails and documents stay in a UAE cloud region.</p>
             </div>
             <div className="site-cell">
               <h3>You approve everything</h3>

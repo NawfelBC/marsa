@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import { fixedClock, systemClock } from './clock';
-import { DATA_LOCATION_STATEMENT } from './copy';
 import { err, ok } from './result';
 
 describe('clock', () => {
@@ -21,14 +20,6 @@ describe('clock', () => {
 
   it('system clock returns the current time', () => {
     expect(Math.abs(systemClock.now().getTime() - Date.now())).toBeLessThan(1000);
-  });
-});
-
-describe('copy', () => {
-  it('keeps the data location statement exactly as decided (D29)', () => {
-    expect(DATA_LOCATION_STATEMENT).toBe(
-      "Your data is stored in the UAE. We use paid AI services that don't train on your data.",
-    );
   });
 });
 

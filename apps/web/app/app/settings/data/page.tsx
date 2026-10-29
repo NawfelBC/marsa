@@ -1,4 +1,3 @@
-import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
 import { tenantsRepo } from '@marsa/db';
 import { Button } from '@marsa/ui';
 import type { Metadata } from 'next';
@@ -21,7 +20,7 @@ export default async function DataSettingsPage() {
     <SettingsFrame section="data">
       <SettingsSection
         title="Your data stays in the UAE"
-        meta={`${DATA_LOCATION_STATEMENT} Every action is logged.`}
+        meta="Every action is logged."
         action={
           canSeeAudit ? (
             <a href="/app/settings/audit" className="lnk">

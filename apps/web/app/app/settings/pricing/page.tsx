@@ -1,5 +1,4 @@
 import {
-  DATA_LOCATION_STATEMENT,
   NOTHING_LEAVES_STATEMENT,
   NOTHING_LEAVES_UNLESS_POLICY,
 } from '@marsa/core/copy';
@@ -339,7 +338,7 @@ export default async function PricingSettingsPage({
       </SettingsSection>
 
       <section className="set-sec set-foot" aria-label="Your data">
-        <span>{DATA_LOCATION_STATEMENT} Every action is logged.</span>
+        <span>Every action is logged.</span>
         {canAudit ? (
           <a href="/app/settings/audit" className="lnk">
             View audit log
