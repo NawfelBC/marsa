@@ -250,6 +250,23 @@ function laneTask(t: TaskRow, steps: Array<{ seq: number; label: string; at: Dat
   };
 }
 
+/** Whether a crew member is working right now (a task running, heard from in the last 10 minutes). */
+export async function anyWorking(scope: TenantDb, now: Date): Promise<boolean> {
+  const [row] = await unwrap(scope)
+    .select({ id: crewTasks.id })
+    .from(crewTasks)
+    .where(
+      tenantWhere(
+        scope,
+        crewTasks.tenantId,
+        eq(crewTasks.status, 'running'),
+        gte(crewTasks.startedAt, new Date(now.getTime() - 10 * 60_000)),
+      ),
+    )
+    .limit(1);
+  return row !== undefined;
+}
+
 /** Each crew member's latest task with its steps: the Live lanes and Home cards on load. */
 export async function latestTasks(
   scope: TenantDb,

@@ -16,6 +16,7 @@ import {
   type NavItem,
 } from '@marsa/ui';
 import {
+  Activity,
   Bell,
   ChartColumn,
   ChevronLeft,
@@ -26,12 +27,14 @@ import {
   House,
   Inbox,
   LayoutGrid,
+  Map as MapIcon,
   MessageCircleQuestion,
   Package,
   ReceiptText,
   Search,
   SlidersHorizontal,
   Tag,
+  TrendingUp,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -53,6 +56,9 @@ const NAV_ICON: Record<NavEntry['key'], LucideIcon> = {
   invoices: ReceiptText,
   customers: Users,
   crew: LayoutGrid,
+  live: Activity,
+  map: MapIcon,
+  results: TrendingUp,
   ask: MessageCircleQuestion,
   reports: ChartColumn,
 };
@@ -115,7 +121,7 @@ export async function AppScreen(
       },
 ) {
   const { active, mobile } = props;
-  const [{ user, tenant, rules, pending, unread, activeShipments, invoicesToReview, crew }, theme] =
+  const [{ user, tenant, rules, pending, unread, activeShipments, invoicesToReview, crew, working }, theme] =
     await Promise.all([shellData(), requestTheme()]);
   const pendingCount = pending.length;
   const entries = navEntries(tenant.package);
@@ -136,6 +142,7 @@ export async function AppScreen(
         ? { count: pendingCount, countLabel: `${pendingCount} waiting for you` }
         : {}),
       note: notes[e.key],
+      ...(e.key === 'live' && working ? { pulse: 'crew working' } : {}),
     };
   };
   const group = (g: NavEntry['group']) => entries.filter((e) => e.group === g).map(item);

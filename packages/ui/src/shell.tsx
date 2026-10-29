@@ -24,6 +24,8 @@ export interface NavItem {
   countLabel?: string;
   /** A quiet note on the right ("142", "8 working"). */
   note?: string;
+  /** A pulsing green dot on the right, with what it means ("crew working"). */
+  pulse?: string;
 }
 
 /**
@@ -61,6 +63,8 @@ export function SideNav({
         </>
       ) : item.note ? (
         <span className="count-m">{item.note}</span>
+      ) : item.pulse ? (
+        <span className="live-pulse c-ok nav-pulse" role="img" aria-label={item.pulse} />
       ) : null}
     </a>
   ));

@@ -4369,6 +4369,11 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await metricsModule.tasksHandled(b.scope, day)).toBe(0);
       expect(await metricsModule.tasksHandled(a.scope, day)).toBe(1);
     },
+    moneyCatches: async () => {
+      const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
+      const ofA = (await metricsModule.moneyCatches(a.scope, all)).map((c) => c.href);
+      for (const c of await metricsModule.moneyCatches(b.scope, all)) expect(ofA).not.toContain(c.href);
+    },
     tasksByCrew: async () => {
       const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
       expect((await metricsModule.tasksByCrew(b.scope, day)).size).toBe(0);
@@ -4631,6 +4636,16 @@ const CASES: Record<string, Record<string, Case>> = {
     lastEventId: async () => {
       await liveTaskOfA();
       expect(await repos.liveRepo.lastEventId(b.scope)).not.toBe(await repos.liveRepo.lastEventId(a.scope));
+    },
+    anyWorking: async () => {
+      await repos.liveRepo.startTask(a.scope, {
+        roleKey: 'tender_analyst',
+        kind: 'tender.price',
+        title: 'A running',
+        planned: 4,
+      });
+      expect(await repos.liveRepo.anyWorking(a.scope, new Date())).toBe(true);
+      expect(await repos.liveRepo.anyWorking(b.scope, new Date())).toBe(false);
     },
     latestTasks: async () => {
       await liveTaskOfA();

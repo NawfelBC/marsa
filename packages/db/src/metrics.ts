@@ -2,13 +2,14 @@ import { TASK_ACTIONS } from '@marsa/core/rules';
 import { flagCategory, moneyAtStake, toBase, type FlagCategory } from '@marsa/core/invoices';
 import type { BriefFigures } from '@marsa/core/brief';
 import type { Rules } from '@marsa/core/rules';
+import type { Catch } from '@marsa/core/home';
 import { median, type Period } from '@marsa/core/metrics';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
 import { addDays, zonedTime } from '@marsa/core/time';
 import type { PeriodMeasures } from '@marsa/core/reports';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { businessDaysBetween, type BusinessCalendar } from '@marsa/core/sales';
-import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, notInArray, or, sql } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from './scope';
 import {
   approvals,
@@ -629,4 +630,86 @@ export async function dailySnapshot(
     quoteRequests: quoteStats.requests,
     medianFirstReplySeconds: quoteStats.medianFirstReplySeconds ?? -1,
   };
+}
+
+const ISSUE_WORDS: Record<string, string> = {
+  invoice_arithmetic: 'total doesn’t match its lines',
+  invoice_duplicate: 'possible duplicate',
+  invoice_vs_expected_cost: 'above the quoted cost',
+};
+
+/**
+ * Money protected (FEATURES-WOW §7), item by item: money checks that failed on supplier invoices (the
+ * amount at stake code computed, linked to the invoice) and real costs found not billed to customers
+ * (the Cost Controller's bill_unbilled_cost drafts, linked to the shipment, unless rejected). Amounts are
+ * in the tenant's base currency, as stored. Free-time fees are not counted: a fee avoided is not a
+ * measured amount (B176).
+ */
+export async function moneyCatches(scope: TenantDb, period: Period): Promise<Catch[]> {
+  const database = unwrap(scope);
+  const [overcharges, unbilled] = await Promise.all([
+    database
+      .select({
+        id: supplierInvoices.id,
+        number: supplierInvoices.invoiceNumber,
+        kind: checks.kind,
+        amount: sql<string>`(${checks.details}->>'amountAtStakeMinor')::bigint`,
+        at: checks.createdAt,
+      })
+      .from(checks)
+      .innerJoin(
+        supplierInvoices,
+        and(eq(supplierInvoices.tenantId, checks.tenantId), eq(supplierInvoices.id, checks.subjectId)),
+      )
+      .where(
+        tenantWhere(
+          scope,
+          checks.tenantId,
+          eq(checks.subjectType, 'supplier_invoice'),
+          inArray(checks.kind, [...MONEY_CHECKS]),
+          eq(checks.result, 'fail'),
+          sql`(${checks.details}->>'amountAtStakeMinor')::bigint > 0`,
+          within(checks.createdAt, period),
+        ),
+      ),
+    database
+      .select({
+        amount: approvals.amountMinor,
+        at: approvals.createdAt,
+        payload: approvals.payload,
+        ref: shipments.ref,
+      })
+      .from(approvals)
+      .leftJoin(
+        shipments,
+        and(eq(shipments.tenantId, approvals.tenantId), eq(shipments.id, approvals.shipmentId)),
+      )
+      .where(
+        tenantWhere(
+          scope,
+          approvals.tenantId,
+          eq(approvals.kind, 'bill_unbilled_cost'),
+          notInArray(approvals.status, ['rejected', 'cancelled']),
+          within(approvals.createdAt, period),
+        ),
+      ),
+  ]);
+  return [
+    ...overcharges.map((r): Catch => ({
+      kind: 'overcharge',
+      amountMinor: Number(r.amount),
+      at: r.at,
+      href: `/app/invoices/${r.id}`,
+      caption: `Accounts Payable Officer flagged ${r.number ?? 'an invoice'} · ${ISSUE_WORDS[r.kind] ?? 'an overcharge'}`,
+    })),
+    ...unbilled
+      .filter((r) => r.amount !== null && r.amount > 0)
+      .map((r): Catch => ({
+        kind: 'unbilled',
+        amountMinor: Number(r.amount),
+        at: r.at,
+        href: r.ref ? `/app/shipments/${r.ref}` : '/app/approvals',
+        caption: `Cost Controller found ${String((r.payload as { description?: unknown }).description ?? 'a cost').toLowerCase()} not billed${r.ref ? ` on ${r.ref}` : ''}`,
+      })),
+  ].sort((a, b) => b.at.getTime() - a.at.getTime());
 }

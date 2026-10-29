@@ -6,11 +6,14 @@ export type NavKey =
   | 'approvals'
   | 'inbox'
   | 'shipments'
+  | 'map'
   | 'quotes'
   | 'tenders'
   | 'invoices'
   | 'customers'
+  | 'live'
   | 'crew'
+  | 'results'
   | 'ask'
   | 'reports'
   | 'settings'
@@ -33,12 +36,16 @@ const ENTRIES: NavEntry[] = [
   { key: 'approvals', label: 'Approvals', href: '/app/approvals', group: 'main' },
   { key: 'inbox', label: 'Inbox', href: '/app/inbox', group: 'main' },
   { key: 'shipments', label: 'Shipments', href: '/app/shipments', group: 'work' },
+  { key: 'map', label: 'Map', href: '/app/map', group: 'work' },
   { key: 'quotes', label: 'Quotes', href: '/app/quotes', group: 'work', needs: 'pricing_officer' },
   // The Full package's Tender Analyst (02 §3.12).
   { key: 'tenders', label: 'Tenders', href: '/app/tenders', group: 'work', needs: 'tender_analyst' },
   { key: 'invoices', label: 'Invoices', href: '/app/invoices', group: 'work' },
   { key: 'customers', label: 'Customers', href: '/app/customers', group: 'work' },
+  // FEATURES-WOW: Live first (a pulse while any crew member works), then Crew, Results and Reports.
+  { key: 'live', label: 'Live', href: '/app/live', group: 'crew' },
   { key: 'crew', label: 'Crew', href: '/app/crew', group: 'crew' },
+  { key: 'results', label: 'Results', href: '/app/results', group: 'crew' },
   { key: 'ask', label: 'Ask', href: '/app/ask', group: 'crew', needs: 'knowledge_officer' },
   { key: 'reports', label: 'Reports', href: '/app/reports', group: 'crew' },
 ];
