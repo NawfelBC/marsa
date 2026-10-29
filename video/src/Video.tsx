@@ -17,7 +17,7 @@ export function Demo({ music }: DemoProps) {
   const titleEnd = TIMELINE[0]!.duration;
   const endStart = TIMELINE[TIMELINE.length - 1]!.from;
   return (
-    <AbsoluteFill style={{ background: 'var(--bg)', fontFamily: 'Manrope' }}>
+    <AbsoluteFill style={{ background: 'var(--bg)', fontFamily: 'Geist' }}>
       {TIMELINE.map((scene, i) => {
         const Component = SCENE_COMPONENTS[scene.id];
         const last = i === TIMELINE.length - 1;

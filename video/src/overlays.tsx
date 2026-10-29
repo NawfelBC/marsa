@@ -212,8 +212,8 @@ export function Caption({
           border: '1px solid var(--line-2)',
           boxShadow: '0 18px 50px -12px rgba(0,0,0,.7)',
           color: 'var(--text)',
-          fontFamily: 'Manrope',
-          fontWeight: 700,
+          fontFamily: 'Geist',
+          fontWeight: 600,
           fontSize,
           letterSpacing: '-0.02em',
           lineHeight: 1.18,
@@ -230,16 +230,17 @@ function Chip({ role, portrait }: { role: string; portrait: boolean }) {
   const scale = portrait ? 2.6 : 2.2;
   return (
     <span
-      className="m-chip m-chip--accent"
+      className="badge b-accent"
       style={{
         fontSize: 12 * scale,
         padding: `${4 * scale}px ${12 * scale}px`,
         gap: 6 * scale,
         boxShadow: '0 12px 40px -10px rgba(0,0,0,.8)',
-        border: '1px solid var(--accent-line)',
+        height: 'auto',
+        borderRadius: 4 * scale,
       }}
     >
-      <i style={{ width: 6 * scale, height: 6 * scale }} />
+      <i className="badge-dot" style={{ width: 6 * scale, height: 6 * scale }} />
       {role}
     </span>
   );
@@ -306,16 +307,17 @@ export function FactChip({
       }}
     >
       <span
-        className="m-chip m-chip--accent"
+        className="badge b-accent"
         style={{
           fontSize: 26 * k,
           padding: `${10 * k}px ${22 * k}px`,
           gap: 12 * k,
-          border: '1px solid var(--accent-line)',
+          height: 'auto',
+          borderRadius: 4 * k,
           boxShadow: '0 12px 40px -10px rgba(0,0,0,.8)',
         }}
       >
-        <i style={{ width: 12 * k, height: 12 * k }} />
+        <i className="badge-dot" style={{ width: 12 * k, height: 12 * k }} />
         {text}
       </span>
     </div>

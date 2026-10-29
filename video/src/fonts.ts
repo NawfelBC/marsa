@@ -1,30 +1,20 @@
 import { continueRender, delayRender } from 'remotion';
-import manrope500 from '@fontsource/manrope/files/manrope-latin-500-normal.woff2';
-import manrope600 from '@fontsource/manrope/files/manrope-latin-600-normal.woff2';
-import manrope700 from '@fontsource/manrope/files/manrope-latin-700-normal.woff2';
-import manrope800 from '@fontsource/manrope/files/manrope-latin-800-normal.woff2';
+import geist from '../../apps/web/app/fonts/geist-wght.woff2';
 
-// The app's typeface (packages/ui: Manrope), bundled so renders never depend on Google Fonts.
-const faces: Array<[string, string]> = [
-  ['500', manrope500],
-  ['600', manrope600],
-  ['700', manrope700],
-  ['800', manrope800],
-];
-
+// The app's typeface (Geist, the variable file apps/web self-hosts), bundled so renders never depend on a
+// font service. The kit's tokens sit under :root[data-theme], and the screens were captured in dark.
 let loaded = false;
 
 export function loadFonts() {
   if (loaded || typeof document === 'undefined') return;
   loaded = true;
-  const handle = delayRender('Loading Manrope');
-  Promise.all(
-    faces.map(([weight, url]) => {
-      const face = new FontFace('Manrope', `url(${url}) format('woff2')`, { weight });
-      document.fonts.add(face);
-      return face.load();
-    }),
-  )
+  document.documentElement.dataset.theme = 'dark';
+  document.documentElement.style.setProperty('--font-sans', 'Geist');
+  const handle = delayRender('Loading Geist');
+  const face = new FontFace('Geist', `url(${geist}) format('woff2')`, { weight: '100 900' });
+  document.fonts.add(face);
+  face
+    .load()
     .then(() => continueRender(handle))
     .catch((err) => {
       console.error(err);

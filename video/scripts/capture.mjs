@@ -127,10 +127,11 @@ const startWorker = () =>
 
 /**
  * Finds the deepest visible element whose text contains `text` (text split over several nodes is fine),
- * optionally widened to its closest ancestor matching `closest`. Returns page CSS pixels.
+ * optionally widened to its closest ancestor matching `closest` (none found = no box, so a changed screen
+ * fails loudly), and to the width of its closest ancestor matching `span`. Returns page CSS pixels.
  */
 async function findBox(page, spec) {
-  return page.evaluate(({ text, closest, last }) => {
+  return page.evaluate(({ text, closest, last, span }) => {
     const visible = (e) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden';
@@ -142,15 +143,20 @@ async function findBox(page, spec) {
     const deepest = matches.filter((e) => !matches.some((m) => m !== e && e.contains(m)));
     let el = last ? deepest[deepest.length - 1] : deepest[0];
     if (!el) return null;
-    if (closest) el = el.closest(closest) ?? el;
+    if (closest) el = el.closest(closest);
+    if (!el) return null;
     const r = el.getBoundingClientRect();
-    return { x: r.x + scrollX, y: r.y + scrollY, w: r.width, h: r.height };
+    const wide = span ? el.closest(span)?.getBoundingClientRect() : null;
+    if (span && !wide) return null;
+    const x = wide ? wide.x : r.x;
+    const w = wide ? wide.width : r.width;
+    return { x: x + scrollX, y: r.y + scrollY, w, h: r.height };
   }, spec);
 }
 
-// Desktop uses the kit's m-* classes; the phone layout mm-* (a heading there sits in .mm-section).
-const card = (text) => ({ text, closest: '.m-card, .mm-card, .mm-section' });
-const row = (text) => ({ text, closest: '.m-row, .mm-item, tr, li, .m-tl-item' });
+// A section with its heading (.sec), a bordered panel, a phone group, or any other section of the page.
+const card = (text) => ({ text, closest: '.sec, .panel, .group, section' });
+const row = (text) => ({ text, closest: '.row, .item, tr, li' });
 const btn = (text) => ({ text, closest: 'button, a' });
 
 // ---- Capture -----------------------------------------------------------------------------------
@@ -257,12 +263,12 @@ async function main() {
 
     console.log('Growth package');
     await both(app, 'mission', '/app', {
-      'decisions?': card('Waiting for your decision'),
-      'activity?': card('Live crew activity'),
+      'decisions?': card('Waiting for you'),
+      'activity?': card('Crew activity'),
       d0: row('Quote ready: Air DXB'),
       d1: row('Weight mismatch on draft B/L'),
       d2: row("Invoice total doesn't match lines"),
-      d3: row('Chase: commercial invoice missing'),
+      'd3?': row('Chase: commercial invoice missing'),
       'd4?': row('VAT check: tax number missing'),
       'a0?': row('Pricing Officer drafted Q-1194'),
       'a1?': row('Operations Coordinator linked'),
@@ -277,50 +283,78 @@ async function main() {
       app,
       'pricing',
       async (page) => (pricingHref = await linkFrom(page, '/app/approvals', 'Quote ready: Air DXB')),
-      {
+      // The phone folds the price breakdown, the checks and the draft into rows.
+      (kind) => ({
         header: card('Air freight, Dubai'),
         title: { text: 'Air freight, Dubai' },
         received: { text: 'received 09:41' },
         request: card('Original request'),
-        breakdown: card('Price breakdown'),
+        breakdown:
+          kind === 'desktop' ? card('Price breakdown') : { text: 'Breakdown', closest: '.price-card' },
         'total?': row('Price to customer'),
-        checks: card('Checks passed'),
+        'checks?': kind === 'desktop' ? card('Checks') : row('checks passed'),
         reply: card('Draft reply'),
-        options: { text: 'Option B, via Doha' },
+        options: { text: 'Doha', closest: '.seg' },
         approve: btn('Approve & send'),
-      },
+      }),
     );
 
-    await both(app, 'check', (page) => linkFrom(page, '/app/shipments/KCS-10342', 'Document cross-check'), {
-      title: { text: '1 mismatch before the B/L is final' },
-      table: card('Compared across 3 documents'),
-      weight: row('Gross weight'),
-      blWeight: { text: '18,400 kg' },
-      flag: { text: 'Digits swapped' },
-      bl: { ...card('Draft Bill of Lading'), last: true },
-      pl: { ...card('Packing list'), last: true },
-      fix: card('Suggested fix'),
-    });
+    // On the phone the documents' values are rows under the field (no sources panel).
+    await both(
+      app,
+      'check',
+      (page) => linkFrom(page, '/app/shipments/KCS-10342', 'Document cross-check'),
+      (kind) => ({
+        title: { text: '1 mismatch before the B/L is final' },
+        table: kind === 'desktop' ? card('Compared fields') : card('Digits swapped'),
+        weight: kind === 'desktop' ? row('Gross weight') : { text: '18,400', closest: '.cmp-m' },
+        blWeight: { text: '18,400 kg' },
+        flag: { text: 'Digits swapped' },
+        bl:
+          kind === 'desktop'
+            ? { text: 'Draft Bill of Lading · From MSC', closest: '.evidence-box' }
+            : { text: '18,400', closest: '.cmp-m' },
+        pl:
+          kind === 'desktop'
+            ? { text: 'Packing list · From shipper', closest: '.evidence-box' }
+            : { text: 'Packing list', closest: '.cmp-m' },
+        fix: card('Correction request'),
+      }),
+    );
 
-    await both(app, 'invoice', (page) => linkFrom(page, '/app/invoices', 'Gulf Line Haulage'), {
-      'header?': card('Gulf Line Haulage · INV-20931'),
-      gap: { text: 'AED 2,150 gap', closest: '.m-card, .m-stat, [class*="tile"], div' },
-      lines: card('Invoice lines'),
-      subtotal: row('Lines subtotal'),
-      correct: row('Correct total'),
-      printed: row('Total printed on invoice'),
-    });
+    // Desktop totals are a two-column list (label, figure): a row spans the list's width.
+    await both(
+      app,
+      'invoice',
+      (page) => linkFrom(page, '/app/invoices', 'Review INV-20931'),
+      (kind) =>
+        kind === 'desktop'
+          ? {
+              header: { text: 'Total is AED 2,150 above', closest: 'header' },
+              gap: { text: 'Total is AED 2,150 above' },
+              lines: { text: 'Haulage Jebel Ali', closest: '.panel' },
+              subtotal: { text: 'Lines subtotal', span: 'dl' },
+              correct: { text: 'Correct total', span: 'dl' },
+              printed: { text: 'Printed on the invoice', span: 'dl' },
+            }
+          : {
+              header: { text: 'Total is AED 2,150 above', closest: '.stack' },
+              gap: { text: 'AED 2,150' },
+              lines: { text: 'Haulage Jebel Ali', closest: '.group' },
+              subtotal: { text: 'VAT 5%', closest: 'div' },
+              correct: { text: 'Correct total', closest: 'div' },
+              printed: { text: 'Total printed on invoice', closest: 'div' },
+            },
+    );
 
     await both(app, 'shipment', '/app/shipments/KCS-10318', {
-      emails: card('Linked emails'),
-      'chase?': card('drafted a chase'),
-      'chaseText?': card('Dear Ms. Chen'),
-      docs: card('Documents'),
+      emails: card('Latest emails'),
+      chase: { text: 'Get the commercial invoice', closest: '.next-step, .next-m' },
+      chaseText: { text: 'Dear Ms. Chen', closest: '.next-draft' },
     });
 
-    await both(app, 'procurement', (page) => linkFrom(page, '/app/quotes/all', 'Q-1173'), {
-      header: card('Horizon Foods'),
-      partners: { text: 'Partner rates', closest: '.m-card, .mm-card, .mm-section, table' },
+    await both(app, 'procurement', (page) => linkFrom(page, '/app/quotes?view=all&q=Q-1173', 'Q-1173'), {
+      partners: card('Partner rates'),
     });
 
     // The Sales Coordinator's check-ins for customers gone quiet (the follow-up approval's draft says
@@ -328,10 +362,7 @@ async function main() {
     // The English check-in (the first one is in Arabic, and the video makes no claim about Arabic).
     await both(app, 'sales', '/app/quotes/checkins', { checkin: card('Oasis Medical Supplies') });
 
-    await both(app, 'crew', '/app/crew', {
-      'title?': { text: 'Nine crew members' },
-      'ops?': card('Operations Coordinator'),
-    });
+    await both(app, 'crew', '/app/crew', {});
 
     console.log('Operator: Customer Service Officer chat and the morning brief');
     const opsPages = {};
@@ -366,15 +397,15 @@ async function main() {
     }
     if (!customer) throw new Error('No customer conversation in the WhatsApp simulator');
     await both(opsPages, 'service', customer, {
-      phone: { text: 'Marsa · Customer Service', closest: '.wa-phone' },
-      chat: { text: 'Marsa · Customer Service', closest: '.wa-phone' },
+      phone: { text: 'Business account · Customer Service', closest: '.wa-phone' },
+      chat: { text: 'Business account · Customer Service', closest: '.wa-phone' },
     });
 
     // The brief the Chief of Staff sent at 07:30 today (seeded, 09 §1.5 "Owner brief"): the owner's
     // conversation is the simulator's default. "Send brief now" is not used: its recorded answer assumes
     // demo scenario 1 has already run.
     await both(opsPages, 'brief', '/ops/demo/whatsapp', {
-      phone: { text: 'Marsa · Chief of Staff', closest: '.wa-phone' },
+      phone: { text: 'Business account · Chief of Staff', closest: '.wa-phone' },
       brief: { text: 'Good morning', closest: '.wa-brief', last: true },
       decide: { text: 'Needs a decision today', last: true },
     });
@@ -387,28 +418,39 @@ async function main() {
     await desk.goto(`${BASE}${pricingHref}`);
     await settle(desk);
     await desk.locator('main:visible').getByRole('button', { name: 'Approve & send' }).first().click();
-    // Approving moves the queue on to the next item; the approved quote is then shown by its own link.
     await desk
-      .waitForURL((u) => !u.pathname.endsWith(pricingHref.split('/').pop() ?? ''), { timeout: 15_000 })
-      .catch(() => {});
+      .getByRole('dialog', { name: 'Approve & send?' })
+      .getByRole('button', { name: 'Approve & send' })
+      .click();
+    // Approving moves the queue on to the next item; the approved quote then shows when it was sent.
+    await desk.waitForURL((u) => !u.pathname.endsWith(pricingHref.split('/').pop() ?? ''), {
+      timeout: 15_000,
+    });
+    await desk.goto(`${BASE}${pricingHref}`);
+    await desk
+      .locator('main:visible')
+      .getByText(/^Sent \d\d:\d\d$/)
+      .first()
+      .waitFor({ timeout: 60_000 });
     await both(app, 'approved', pricingHref, { header: card('Air freight, Dubai') });
     process.kill(-worker.pid);
     worker = null;
 
     console.log('Full package');
     await ops.goto(`${BASE}/ops/demo`);
-    await ops.getByRole('button', { name: 'Show Full package' }).click();
-    await ops.getByRole('button', { name: 'Back to Growth' }).waitFor({ timeout: 120_000 });
-    await both(app, 'cost', (page) => linkFrom(page, '/app/approvals', 'Cost Controller'), {
-      header: { ...card('Bill AED 600 of waiting time'), last: true },
+    await ops.getByRole('button', { name: 'Full', exact: true, pressed: false }).click();
+    await ops.getByRole('button', { name: 'Full', exact: true, pressed: true }).waitFor({ timeout: 180_000 });
+    await both(app, 'cost', (page) => linkFrom(page, '/app/approvals', 'Bill AED 600 of waiting time'), {
+      // The queue lists it too: the decision's own heading comes last.
+      header: { text: 'Bill AED 600 of waiting time', closest: 'section', last: true },
       approve: btn('Approve & bill'),
     });
     await both(app, 'credit', (page) => linkFrom(page, '/app/customers', 'Al Barsha Spices'), {
-      balance: card('Balance'),
+      balance: { text: 'Balance', closest: 'dl' },
     });
     await both(app, 'tender', (page) => linkFrom(page, '/app/tenders', 'Annual sea freight tender 2027'), {
       title: { text: 'Annual sea freight tender 2027' },
-      'priced?': card('lanes priced'),
+      priced: { text: 'priced', closest: '.steps' },
     });
     // The Knowledge Officer's recorded answers were made after the demo scenarios had run (their input
     // includes the customer list), so a fresh seed has none: show what it answers from instead.

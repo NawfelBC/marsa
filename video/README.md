@@ -33,7 +33,7 @@ cd video && pnpm install && pnpm all
 
 `pnpm studio` opens Remotion Studio for scrubbing and tweaking.
 
-Colours, radius and the Manrope type come from the app itself: `src/Root.tsx` imports `packages/ui/styles/marsa.css`, so a token change shows up in the next render.
+Colours and the Geist type come from the app itself: `src/Root.tsx` imports `packages/ui/styles/marsa.css` (dark tokens, set by `src/fonts.ts`) and the font file in `apps/web/app/fonts/`, so a token change shows up in the next render.
 
 ## How it is put together
 

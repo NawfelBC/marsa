@@ -13,8 +13,6 @@
     "music": "node scripts/music.mjs --force"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "5.3.0",
-    "@fontsource/manrope": "5.3.0",
     "@remotion/cli": "4.0.539",
     "@remotion/renderer": "4.0.539",
     "@remotion/bundler": "4.0.539",
