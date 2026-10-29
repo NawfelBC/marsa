@@ -51,10 +51,14 @@ export function Shimmer({ active = true, children }: { active?: boolean; childre
 export type CountFormat =
   | { kind: 'number' }
   | { kind: 'money'; currency: string }
+  /** Money without its currency code ("5,410"), for a big figure with the code set apart. */
+  | { kind: 'amount'; currency: string }
   | { kind: 'custom'; format: (n: number) => string };
 
 function formatted(value: number, format: CountFormat): string {
   if (format.kind === 'money') return formatMoney(Math.round(value), format.currency);
+  if (format.kind === 'amount')
+    return formatMoney(Math.round(value), format.currency).replace(`${format.currency} `, '');
   if (format.kind === 'custom') return format.format(value);
   return formatNumber(Math.round(value));
 }

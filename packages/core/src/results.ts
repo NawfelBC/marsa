@@ -1,4 +1,5 @@
 import { durationText } from './reports';
+import { addDays, isoWeek, localDateString, weekdayOf, zonedTime } from './time';
 
 // Results, the owner's "what Marsa is worth" page (FEATURES-WOW §4): counts and measured times only. Tasks
 // are counted, never turned into hours; the "before Marsa" reply time comes from the baseline captured at
@@ -109,4 +110,49 @@ export function busiestDay(
     null,
   );
   return top && top.tasks > 0 ? top : null;
+}
+
+export type ResultsPeriodKind = 'week' | 'month' | 'all';
+
+/**
+ * The period a Results view covers: the last full ISO week (as the weekly report), this month so far, or
+ * everything since go-live (the day after the baseline was measured, else the tenant's start).
+ */
+export function resultsPeriod(
+  kind: ResultsPeriodKind,
+  now: Date,
+  timeZone: string,
+  goLive: string,
+): { start: Date; end: Date; label: string } {
+  const today = localDateString(now, timeZone);
+  if (kind === 'month') {
+    const first = `${today.slice(0, 7)}-01`;
+    return {
+      start: zonedTime(first, '00:00', timeZone),
+      end: now,
+      label: new Intl.DateTimeFormat('en-GB', { month: 'long', timeZone: 'UTC' }).format(
+        new Date(`${first}T12:00:00Z`),
+      ),
+    };
+  }
+  if (kind === 'all') {
+    const start = goLive < today ? goLive : today;
+    return {
+      start: zonedTime(start, '00:00', timeZone),
+      end: now,
+      label: `Since go-live · ${new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${start}T12:00:00Z`))}`,
+    };
+  }
+  const offset = (['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const).indexOf(weekdayOf(today));
+  const monday = addDays(today, -offset - 7);
+  const sunday = addDays(monday, 6);
+  const { week } = isoWeek(monday);
+  const d = (x: string) => Number(x.slice(8, 10));
+  const mon = (x: string) =>
+    new Intl.DateTimeFormat('en-GB', { month: 'short', timeZone: 'UTC' }).format(new Date(`${x}T12:00:00Z`));
+  return {
+    start: zonedTime(monday, '00:00', timeZone),
+    end: zonedTime(addDays(sunday, 1), '00:00', timeZone),
+    label: `Week ${week} · ${d(monday)}–${d(sunday)} ${mon(sunday)}`,
+  };
 }

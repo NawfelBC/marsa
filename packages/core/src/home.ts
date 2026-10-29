@@ -85,6 +85,11 @@ export interface Catch {
   href: string;
   /** "flagged INV-20931 · total doesn't match lines" (code's words). */
   caption: string;
+  /** For the Results list: what was caught, from whom, and where it stands now. */
+  title?: string;
+  party?: string | null;
+  ref?: string | null;
+  status?: string;
 }
 
 export interface MoneyProtected {

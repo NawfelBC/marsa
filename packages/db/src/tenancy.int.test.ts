@@ -4369,6 +4369,11 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await metricsModule.tasksHandled(b.scope, day)).toBe(0);
       expect(await metricsModule.tasksHandled(a.scope, day)).toBe(1);
     },
+    decidedQuotes: async () => {
+      const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
+      const ofA = new Set((await metricsModule.decidedQuotes(a.scope, all)).map((q) => q.id));
+      for (const q of await metricsModule.decidedQuotes(b.scope, all)) expect(ofA.has(q.id)).toBe(false);
+    },
     moneyCatches: async () => {
       const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
       const ofA = (await metricsModule.moneyCatches(a.scope, all)).map((c) => c.href);

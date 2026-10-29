@@ -17,6 +17,7 @@ import {
   checks,
   documents,
   jobEvents,
+  organizations,
   quotes,
   shipmentEvents,
   shipments,
@@ -652,6 +653,9 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
       .select({
         id: supplierInvoices.id,
         number: supplierInvoices.invoiceNumber,
+        invoiceStatus: supplierInvoices.status,
+        supplier: organizations.name,
+        message: checks.message,
         kind: checks.kind,
         amount: sql<string>`(${checks.details}->>'amountAtStakeMinor')::bigint`,
         at: checks.createdAt,
@@ -660,6 +664,13 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
       .innerJoin(
         supplierInvoices,
         and(eq(supplierInvoices.tenantId, checks.tenantId), eq(supplierInvoices.id, checks.subjectId)),
+      )
+      .leftJoin(
+        organizations,
+        and(
+          eq(organizations.tenantId, supplierInvoices.tenantId),
+          eq(organizations.id, supplierInvoices.supplierId),
+        ),
       )
       .where(
         tenantWhere(
@@ -677,6 +688,8 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
         amount: approvals.amountMinor,
         at: approvals.createdAt,
         payload: approvals.payload,
+        status: approvals.status,
+        title: approvals.title,
         ref: shipments.ref,
       })
       .from(approvals)
@@ -712,4 +725,28 @@ export async function moneyCatches(scope: TenantDb, period: Period): Promise<Cat
         caption: `Cost Controller found ${String((r.payload as { description?: unknown }).description ?? 'a cost').toLowerCase()} not billed${r.ref ? ` on ${r.ref}` : ''}`,
       })),
   ].sort((a, b) => b.at.getTime() - a.at.getTime());
+}
+
+/** Quotes won or lost in a period with their first reply time (Results: win rate by reply speed). */
+export async function decidedQuotes(
+  scope: TenantDb,
+  period: Period,
+): Promise<Array<{ id: string; firstReplySeconds: number | null; outcome: 'won' | 'lost' }>> {
+  const rows = await unwrap(scope)
+    .select({ id: quotes.id, firstReplySeconds: quotes.firstReplySeconds, status: quotes.status })
+    .from(quotes)
+    .where(
+      tenantWhere(
+        scope,
+        quotes.tenantId,
+        inArray(quotes.status, ['won', 'lost']),
+        isNotNull(quotes.outcomeAt),
+        within(quotes.outcomeAt, period),
+      ),
+    );
+  return rows.map((r) => ({
+    id: r.id,
+    firstReplySeconds: r.firstReplySeconds,
+    outcome: r.status === 'won' ? 'won' : 'lost',
+  }));
 }

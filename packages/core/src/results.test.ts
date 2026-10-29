@@ -3,6 +3,7 @@ import {
   busiestDay,
   crewShares,
   replyAgainstBaseline,
+  resultsPeriod,
   speedCallout,
   splitDuration,
   winRateBySpeed,
@@ -111,5 +112,19 @@ describe('work by crew member and the busiest day', () => {
       ]),
     ).toEqual({ date: '2026-10-22', tasks: 640 });
     expect(busiestDay([{ date: '2026-10-19', tasks: 0 }])).toBeNull();
+  });
+});
+
+describe('periods', () => {
+  const now = new Date('2026-10-27T05:46:00Z'); // Tue 27 Oct 09:46 Dubai
+  it('the last full week, the month so far, since go-live', () => {
+    const w = resultsPeriod('week', now, 'Asia/Dubai', '2026-09-22');
+    expect([w.start.toISOString(), w.end.toISOString(), w.label]).toEqual([
+      '2026-10-18T20:00:00.000Z',
+      '2026-10-25T20:00:00.000Z',
+      'Week 43 · 19–25 Oct',
+    ]);
+    expect(resultsPeriod('month', now, 'Asia/Dubai', '2026-09-22').label).toBe('October');
+    expect(resultsPeriod('all', now, 'Asia/Dubai', '2026-09-22').label).toBe('Since go-live · 22 Sept');
   });
 });
