@@ -32,7 +32,8 @@
     "design:render": "tsx scripts/design-render.ts",
     "design:shots": "tsx scripts/design-shots.ts",
     "design:serve": "tsx scripts/design-serve.ts",
-    "brand:icons": "node scripts/brand/export-icons.mjs"
+    "brand:icons": "node scripts/brand/export-icons.mjs",
+    "geo:generate": "node scripts/geo/generate-land.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
@@ -47,10 +48,12 @@
     "pngjs": "7.0.0",
     "prettier": "3.9.10",
     "sharp": "0.35.5",
+    "topojson-client": "3.1.0",
     "tsx": "4.23.15",
     "turbo": "2.11.10",
     "typescript": "6.0.3",
     "typescript-eslint": "8.72.0",
-    "wawoff2": "2.0.1"
+    "wawoff2": "2.0.1",
+    "world-atlas": "2.0.2"
   }
 }

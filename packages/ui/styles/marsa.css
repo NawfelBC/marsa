@@ -9286,6 +9286,14 @@ a.ops-ob:hover {
   --band: #151619;
   --cta-bg: #1a1b1f;
   --cta-line: #2a2b30;
+  --globe-dot: rgba(255, 255, 255, 0.3);
+  --globe-body-a: rgba(38, 39, 44, 0.75);
+  --globe-body-b: rgba(17, 18, 20, 0.35);
+  --globe-rim: rgba(255, 255, 255, 0.09);
+  --globe-shade: rgba(0, 0, 0, 0.35);
+  --globe-arc: rgba(242, 117, 63, 0.85);
+  --globe-air: rgba(143, 180, 255, 0.7);
+  --globe-air-solid: #8fb4ff;
 }
 :root[data-theme='light'] .site {
   --bg: #fbfbfa;
@@ -9318,6 +9326,14 @@ a.ops-ob:hover {
   --band: #f4f2ee;
   --cta-bg: #111214;
   --cta-line: #111214;
+  --globe-dot: rgba(24, 25, 27, 0.34);
+  --globe-body-a: rgba(255, 255, 255, 0.9);
+  --globe-body-b: rgba(244, 240, 234, 0.55);
+  --globe-rim: rgba(24, 25, 27, 0.1);
+  --globe-shade: rgba(24, 25, 27, 0.05);
+  --globe-arc: rgba(238, 106, 53, 0.75);
+  --globe-air: rgba(31, 91, 196, 0.65);
+  --globe-air-solid: #1f5bc4;
   --site-shadow-card: 0 1px 2px rgba(16, 17, 19, 0.04), 0 24px 48px -24px rgba(16, 17, 19, 0.18);
   --site-shadow-float: 0 16px 32px -16px rgba(16, 17, 19, 0.22);
   --site-shadow-draft: 0 24px 48px -28px rgba(16, 17, 19, 0.2);
@@ -9335,6 +9351,14 @@ a.ops-ob:hover {
   --cta-btn-text: #18191b;
   --cta-grid: rgba(255, 255, 255, 0.05);
   --cta-glow: rgba(242, 117, 63, 0.28);
+  /* The hero globe's marker glows and the frosted cards over it (design/screens/Landing: same in both themes). */
+  --globe-ship-halo: rgba(242, 117, 63, 0.22);
+  --globe-ship-glow: rgba(242, 117, 63, 0.8);
+  --globe-plane-halo: rgba(143, 180, 255, 0.18);
+  --globe-plane-glow: rgba(143, 180, 255, 0.75);
+  --globe-hub-glow: rgba(242, 117, 63, 0.9);
+  --globe-clear: rgba(0, 0, 0, 0);
+  --site-glass: color-mix(in srgb, var(--surface) 78%, transparent);
   min-height: 100vh;
   font-family:
     var(--font-sans),
@@ -9644,6 +9668,9 @@ a.ops-ob:hover {
 .site-hero-copy {
   flex: 1 1 480px;
   min-width: 0;
+  /* Above the globe, which reaches into the copy column on wide screens: the text stays readable. */
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -9673,7 +9700,62 @@ a.ops-ob:hover {
   flex: 1 1 440px;
   min-width: 0;
   position: relative;
+  /* Room above the cards for the globe (design/screens/Landing). */
+  padding-top: 300px;
   padding-bottom: 56px;
+}
+/* The turning globe behind the cards (design/FEATURES-WOW.md §11): CSS sizes the box and paints the sphere,
+   hero-globe.tsx draws land, lanes and markers on one canvas once the page has loaded. */
+.site-globe {
+  position: absolute;
+  width: 700px;
+  height: 700px;
+  left: 50%;
+  top: -84px;
+  margin-left: -350px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 30%, var(--globe-body-a), var(--globe-body-b) 70%);
+  box-shadow:
+    inset 0 0 0 1px var(--globe-rim),
+    0 0 120px -20px var(--glow);
+}
+/* The shading sits over the dots, as in the design. */
+.site-globe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 26%, var(--globe-clear) 55%, var(--globe-shade) 100%);
+}
+/* 24% larger than the sphere so the raised lanes and planes fit (globe-engine.ts CANVAS_SCALE). */
+.site-globe-canvas {
+  position: absolute;
+  left: -12%;
+  top: -12%;
+  width: 124%;
+  height: 124%;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+.site-globe:not([data-state='idle']) .site-globe-canvas {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-globe-canvas {
+    transition: none;
+  }
+}
+/* Frosted cards: the globe shows through. */
+.site .site-glass {
+  z-index: 1;
+  background: var(--site-glass);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.site-approvals {
+  position: relative;
 }
 .site-approvals {
   box-shadow: var(--site-shadow-card);
@@ -10345,6 +10427,14 @@ a.ops-ob:hover {
   }
   .site-menu {
     display: block;
+  }
+  /* The globe shrinks and fades behind the stacked hero. */
+  .site-globe {
+    width: 434px;
+    height: 434px;
+    margin-left: -217px;
+    top: -40px;
+    opacity: 0.7;
   }
 }
 /* The hero's two columns stack below 1048 px: the brief card stays inside the page instead of hanging

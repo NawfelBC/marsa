@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
 import { plexArabic } from './fonts-arabic';
+import { HeroGlobe } from './_components/hero-globe';
 import { InsideClips, type Clip } from './_components/inside-clips';
 import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
@@ -265,7 +266,8 @@ export default function HomePage() {
             </div>
 
             <figure className="site-hero-art" aria-label="Illustration with sample data">
-              <div className="site-panel site-approvals">
+              <HeroGlobe />
+              <div className="site-panel site-glass site-approvals">
                 <div className="site-approvals-head">
                   <span>Waiting for your decision</span>
                   <span className="site-count">3</span>
@@ -308,7 +310,7 @@ export default function HomePage() {
                   <span>Sample data</span>
                 </div>
               </div>
-              <div className="site-panel site-float">
+              <div className="site-panel site-glass site-float">
                 <span className="site-float-meta">
                   <MessageCircle size={14} strokeWidth={1.8} aria-hidden />
                   07:30 · WhatsApp to the owner

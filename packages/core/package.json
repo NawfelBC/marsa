@@ -60,7 +60,8 @@
     "./locodes": "./src/locodes.ts",
     "./live": "./src/live.ts",
     "./step-labels": "./src/step-labels.ts",
-    "./tracking": "./src/tracking/index.ts"
+    "./tracking": "./src/tracking/index.ts",
+    "./geo": "./src/geo/index.ts"
   },
   "scripts": {
     "lint": "eslint --max-warnings=0 .",
