@@ -1,0 +1,77 @@
+import 'server-only';
+import { CREW, CREW_ROLE_KEYS, SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
+import { bucketCounts } from '@marsa/core/live';
+import { localDay, periodSoFar, untilReal } from '@marsa/core/metrics';
+import { liveRepo, metrics, tenantsRepo, type TenantDb } from '@marsa/db';
+import type { Rules } from '@marsa/core/rules';
+import { clock } from '@/lib/server';
+
+// Live (FEATURES-WOW §1): each hired crew member's latest task with its steps as recorded, the day's
+// counters, the last hour per 5 minutes and what finished; the stream then applies what happens next.
+
+export async function loadLive(
+  scope: TenantDb,
+  input: { now: Date; timeZone: string; rules: Rules; period: 'today' | 'week' },
+) {
+  const { now, timeZone: tz, rules } = input;
+  const realNow = clock.now();
+  const period = untilReal(
+    input.period === 'week'
+      ? periodSoFar('week', now, tz, rules.general.workdayStart)
+      : periodSoFar('today', now, tz, rules.general.workdayStart),
+    realNow,
+  );
+  const day = untilReal(localDay(now, tz), realNow);
+  const hourAgo = new Date(realNow.getTime() - 3_600_000);
+  const [crewRows, tasks, actions, checked, quotes, byCrew, finished, times, afterEventId] =
+    await Promise.all([
+      tenantsRepo.listCrew(scope),
+      metrics.tasksHandled(scope, period),
+      metrics.actionCounts(scope, period),
+      metrics.checkedStats(scope, input.period === 'week' ? period : day),
+      metrics.quoteRequestStats(scope, input.period === 'week' ? period : day),
+      metrics.tasksByCrew(scope, day),
+      liveRepo.finishedSince(scope, hourAgo, 12),
+      liveRepo.finishTimes(scope, hourAgo),
+      liveRepo.lastEventId(scope),
+    ]);
+  const hired = crewRows
+    .filter((c) => c.enabled && c.mode !== 'off')
+    .map((c) => c.roleKey)
+    .sort((a, b) => CREW_ROLE_KEYS.indexOf(a) - CREW_ROLE_KEYS.indexOf(b));
+  const latest = await liveRepo.latestTasks(scope, hired);
+  const lastAny = [...latest.values()]
+    .map((t) => t.finishedAt ?? t.startedAt)
+    .sort()
+    .at(-1);
+  return {
+    lanes: hired
+      .filter((r) => !SCHEDULED_ROLES.includes(r))
+      .map((roleKey: CrewRoleKey) => ({
+        roleKey,
+        name: CREW[roleKey].title,
+        icon: CREW[roleKey].icon,
+        tasksToday: byCrew.get(roleKey) ?? 0,
+        task: latest.get(roleKey) ?? null,
+      })),
+    scheduled: hired
+      .filter((r) => SCHEDULED_ROLES.includes(r))
+      .map((roleKey) => ({ roleKey, name: CREW[roleKey].title, task: latest.get(roleKey) ?? null })),
+    counters: {
+      tasks,
+      emails: actions.get('message.processed') ?? 0,
+      documents: checked.documents + checked.invoices,
+      flaggedMinor: checked.moneyFlaggedMinor,
+      medianReplySeconds: quotes.medianFirstReplySeconds,
+    },
+    finished: finished.map((f) => ({ ...f, finishedAt: f.finishedAt.toISOString() })),
+    lastHour: bucketCounts(times, realNow, 5, 12),
+    hourStart: hourAgo.toISOString(),
+    lastTaskAt: lastAny ?? null,
+    afterEventId,
+    workdayStart: rules.general.workdayStart,
+    currency: rules.invoices.fx.base,
+  };
+}
+
+export type LiveData = Awaited<ReturnType<typeof loadLive>>;

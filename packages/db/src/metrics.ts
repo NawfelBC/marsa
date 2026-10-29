@@ -48,6 +48,24 @@ export async function tasksHandled(scope: TenantDb, period: Period): Promise<num
   return rows[0]?.n ?? 0;
 }
 
+/** Crew task rows per action in a period (Live's "emails read and linked"). */
+export async function actionCounts(scope: TenantDb, period: Period): Promise<Map<string, number>> {
+  const rows = await unwrap(scope)
+    .select({ action: auditLog.action, n: count() })
+    .from(auditLog)
+    .where(
+      tenantWhere(
+        scope,
+        auditLog.tenantId,
+        eq(auditLog.actorType, 'crew'),
+        inArray(auditLog.action, [...TASK_ACTIONS]),
+        within(auditLog.createdAt, period),
+      ),
+    )
+    .groupBy(auditLog.action);
+  return new Map(rows.map((r) => [r.action, r.n]));
+}
+
 /** Tasks per crew member in a period (crew cards, reports). */
 export async function tasksByCrew(scope: TenantDb, period: Period): Promise<Map<CrewRoleKey, number>> {
   const rows = await unwrap(scope)

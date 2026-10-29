@@ -4378,6 +4378,17 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await metricsModule.tasksHandled(b.scope, day)).toBe(0);
       expect(await metricsModule.tasksHandled(a.scope, day)).toBe(1);
     },
+    actionCounts: async () => {
+      const day = { start: new Date(Date.now() - 3_600_000), end: new Date(Date.now() + 60_000) };
+      // Each tenant's per-action counts add up to its own tasks (tasksHandled is tenant-tested above).
+      const sum = (m: Map<string, number>) => [...m.values()].reduce((x, y) => x + y, 0);
+      expect(sum(await metricsModule.actionCounts(a.scope, day))).toBe(
+        await metricsModule.tasksHandled(a.scope, day),
+      );
+      expect(sum(await metricsModule.actionCounts(b.scope, day))).toBe(
+        await metricsModule.tasksHandled(b.scope, day),
+      );
+    },
     decidedQuotes: async () => {
       const all = { start: new Date(0), end: new Date(Date.now() + 60_000) };
       const ofA = new Set((await metricsModule.decidedQuotes(a.scope, all)).map((q) => q.id));
