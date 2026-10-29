@@ -12022,3 +12022,241 @@ a.hm-cm:hover {
     font-size: 16px;
   }
 }
+
+/* ---------- Approvals: where every number came from (FEATURES-WOW §8) ---------- */
+.ev-board-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.ev-trace {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle);
+  font-size: 13px;
+  color: var(--text-2);
+  overflow: hidden;
+}
+.ev-trace > span.fade-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ev-trace b {
+  color: var(--text);
+  font-weight: 600;
+}
+.ev-arrow,
+.ev-trace-src {
+  color: var(--accent-text);
+}
+.ev-trace-src {
+  font-weight: 500;
+}
+.ev-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(48px, 80px) minmax(0, 1fr);
+  align-items: start;
+}
+.ev-board > .ev-draft {
+  grid-column: 1;
+}
+.ev-board > .ev-sources {
+  grid-column: 3;
+}
+.ev-draft {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.ev-pane-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ev-pane-h b {
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+}
+.ev-text {
+  padding: 14px 18px 18px;
+  font-size: 13.5px;
+  line-height: 1.75;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ev-mark {
+  font: inherit;
+  background: var(--mark);
+  color: var(--text);
+  border: 0;
+  border-radius: 4px;
+  padding: 1px 4px;
+  cursor: pointer;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background 0.25s,
+    box-shadow 0.25s,
+    color 0.25s;
+}
+.ev-mark.on {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.ev-sources {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.ev-src {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 14px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition:
+    border-color 0.35s,
+    box-shadow 0.35s,
+    opacity 0.35s;
+}
+.ev-src.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.ev-src.dim {
+  opacity: 0.66;
+}
+.ev-src-l {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  margin-bottom: 4px;
+}
+.ev-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  border-radius: 5px;
+  padding: 0 8px;
+  margin: 0 -8px;
+  transition: background 0.25s;
+}
+.ev-row.quote {
+  font-size: 13px;
+}
+.ev-row.on {
+  background: var(--accent-tint);
+  color: var(--text);
+  font-weight: 500;
+}
+.ev-wire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.ev-wire-g {
+  animation: mk-fadein 0.45s ease both;
+}
+.ev-wire .glw {
+  stroke: var(--accent);
+  stroke-width: 7;
+  opacity: 0.22;
+  fill: none;
+}
+.ev-wire .ln {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  fill: none;
+  stroke-dasharray: 5 5;
+}
+.ev-foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.ev-cks {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ev-cks li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 13px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--hover);
+  color: var(--muted);
+}
+.ev-cks li.ok {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.ev-cks li.warn {
+  background: var(--warn-tint);
+  color: var(--warn);
+}
+.ev-proof {
+  margin-left: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ev-proof b {
+  color: var(--text);
+  font-weight: 600;
+}
+.ev-phone {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+@media (max-width: 1100px) {
+  .ev-board {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .ev-board > .ev-sources {
+    grid-column: 1;
+  }
+  .ev-wire {
+    display: none;
+  }
+}

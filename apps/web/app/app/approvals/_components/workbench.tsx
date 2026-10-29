@@ -50,6 +50,11 @@ export interface WorkbenchProps {
   /** Desktop: the facts strip under the header, then the main column, extra cards below the draft, and the right column. */
   facts?: ReactNode;
   main?: ReactNode;
+  /**
+   * The draft is already shown inside `main` (the quote's evidence board, FEATURES-WOW §8): the editable
+   * draft appears only while editing or after changes.
+   */
+  draftInMain?: boolean;
   afterDraft?: ReactNode;
   aside?: ReactNode;
   /** Phone: everything between the header and the draft, then after it (02 §2.5.2 mobile order). */
@@ -700,7 +705,7 @@ export function ApprovalWorkbench(props: WorkbenchProps) {
           {props.main}
           {picker}
           {batchPicker}
-          {draft}
+          {!props.draftInMain || editing || changed ? draft : null}
           {props.afterDraft}
         </div>
         {props.aside ? (

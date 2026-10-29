@@ -8,12 +8,19 @@ import {
   approvalContextRepo,
   approvalsRepo,
   forwardingRepo,
+  liveRepo,
   messagesRepo,
+  pricingRepo,
   quotesRepo,
   tenantsRepo,
   usersRepo,
   type approvalsRepo as ApprovalsRepo,
+  type TenantDb,
 } from '@marsa/db';
+import { quoteTraces, type QuoteTraceInput } from '@marsa/core/evidence-trace';
+import { formatMoney } from '@marsa/core/format';
+import type { QuoteOption } from '@marsa/core/freight';
+import { elapsedSeconds } from '@marsa/core/live';
 import { shellData } from '../../_shell/data';
 
 // The approval queue and one approval's detail (02 §2.5), loaded on the server for both layouts.
@@ -157,6 +164,10 @@ export async function loadDetail(queue: Queue, id: string) {
     approval.kind === 'send_quote' && quote?.customerId
       ? await quotesRepo.customerQuoteStats(scope, quote.customerId, { now, timeZone: tenant.timezone })
       : null;
+  // Where every number came from (FEATURES-WOW §8): built from the evidence stored with the quote.
+  const trace =
+    approval.kind === 'send_quote' && quote ? await quoteTrace(scope, quote, quoteChecks, customer) : null;
+  const replay = (await liveRepo.traceFor(scope, { approvalId: approval.id }))?.task ?? null;
   const invoices = Array.isArray(payload?.invoiceIds)
     ? await approvalContextRepo.supplierInvoicesByIds(scope, payload.invoiceIds as string[])
     : [];
@@ -210,6 +221,9 @@ export async function loadDetail(queue: Queue, id: string) {
     quote,
     quoteChecks,
     customer,
+    trace,
+    /** Seconds the crew took, when the draft has a recorded trace (the "Replay · 41 s" button). */
+    replaySeconds: replay?.finishedAt ? elapsedSeconds(replay.startedAt, replay.finishedAt) : null,
     invoices,
     invoiceChecks,
     requirement,
@@ -233,3 +247,67 @@ export async function loadDetail(queue: Queue, id: string) {
 }
 
 export type Detail = NonNullable<Awaited<ReturnType<typeof loadDetail>>>;
+
+async function quoteTrace(
+  scope: TenantDb,
+  quote: NonNullable<Awaited<ReturnType<typeof quotesRepo.getQuoteDetail>>>,
+  checks: Awaited<ReturnType<typeof quotesRepo.checksFor>>,
+  customer: Awaited<ReturnType<typeof quotesRepo.customerQuoteStats>> | null,
+) {
+  const options = (quote.options as unknown as QuoteOption[]) ?? [];
+  const rateIds = [...new Set(options.flatMap((o) => o.rateRefs ?? []))];
+  const rateRows = await pricingRepo.ratesByIds(scope, rateIds);
+  const chargeCheck = checks.find((c) => c.field === 'chargeable_weight' || /chargeable/i.test(c.message));
+  const marginCheck = checks.find((c) => c.kind === 'margin_floor');
+  const floor = marginCheck ? /(\d+(?:\.\d+)?)% floor/.exec(marginCheck.message)?.[1] : undefined;
+  const recommended = options.find((o) => o.recommended) ?? options[0];
+  const unitWord: Record<string, string> = { kg: 'kg', cbm: 'cbm', wm: 'W/M', container: 'container' };
+  return quoteTraces({
+    currency: quote.currency,
+    request: quote.request ? { fromName: quote.request.fromName, bodyText: quote.request.bodyText } : null,
+    evidence: quote.extractedEvidence as QuoteTraceInput['evidence'],
+    chargeable:
+      quote.chargeableWeightKg !== null && chargeCheck
+        ? { kg: Number(quote.chargeableWeightKg), working: chargeCheck.message.split(' = ')[0]! }
+        : null,
+    options: options.map((o) => ({
+      id: o.id,
+      label: o.label,
+      routing: o.routing,
+      transitDays: o.transitDays,
+      totalMinor: o.totalMinor,
+      markupPercent: o.markupPercent,
+      rateRefs: o.rateRefs ?? [],
+      lines: o.lines.map((l) => ({ code: l.code, label: l.label, costMinor: l.costMinor })),
+    })),
+    rates: rateRows.map((r) => {
+      const first = (r.breaks as Array<{ minQty: number; priceMinor: number }>)[0];
+      return {
+        id: r.id,
+        lane: `${r.originCode.slice(2)} → ${r.destinationCode.slice(2)} · ${r.routing ?? 'direct'}`,
+        price: first
+          ? `${formatMoney(first.priceMinor, r.currency, { decimals: 'always' })} / ${unitWord[r.unit] ?? r.unit}`
+          : '—',
+        validTo: r.validTo,
+        sheet: r.sheetName,
+      };
+    }),
+    validUntil: quote.validUntil,
+    margin: marginCheck
+      ? { label: marginCheck.message, floorPercent: floor !== undefined ? Number(floor) : null }
+      : null,
+    localCharges: (recommended?.lines ?? [])
+      .filter((l) => l.code !== 'FREIGHT' && !/surcharge/i.test(l.label))
+      .map((l) => ({ code: l.code, name: l.label, amount: formatMoney(l.costMinor, quote.currency) })),
+    customer:
+      customer && quote.customerName
+        ? {
+            name: quote.customerName,
+            quotesThisYear: customer.quotesThisYear,
+            won: customer.won,
+            wonPercent: customer.wonPercent,
+            usuallyPicks: customer.usuallyPicks,
+          }
+        : null,
+  });
+}

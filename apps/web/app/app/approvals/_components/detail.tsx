@@ -1,4 +1,8 @@
+import { draftSegments, tracedCount } from '@marsa/core/evidence-trace';
+import { elapsedLabel } from '@marsa/core/live';
 import { agoLabel, clockTime } from '@marsa/core/metrics';
+import { Button } from '@marsa/ui';
+import { EvidenceBoard } from './evidence-board';
 import { AskCustomer } from './ask-customer';
 import { formatMoney } from '@marsa/core/format';
 import { AutoRefresh } from '../../../_components/auto-refresh';
@@ -122,6 +126,29 @@ export function ApprovalDetail({
       ? detail.invoiceChecks
       : detail.mismatchChecks;
   const sending = approval.status === 'approved' || approval.status === 'executing';
+  // Where every number came from (§8): only for a quote with stored evidence and a draft to mark.
+  const segments =
+    isQuote && detail.trace && detail.message ? draftSegments(detail.message.body, detail.trace.items) : null;
+  const counts = segments ? tracedCount(segments) : null;
+  const board = (variant: 'desktop' | 'phone') =>
+    segments && counts && detail.trace && detail.message ? (
+      <EvidenceBoard
+        segments={segments}
+        items={detail.trace.items}
+        sources={detail.trace.sources}
+        traced={counts.traced}
+        total={counts.total}
+        checks={checks.map((c) => ({ label: c.message, ok: c.result === 'pass' }))}
+        draftLabel={`${detail.message.language === 'ar' ? 'Arabic' : 'English'} · to ${quote?.request?.fromName ?? 'the customer'}${quote?.customerName ? `, ${quote.customerName}` : ''}`}
+        variant={variant}
+      />
+    ) : null;
+  const replay =
+    detail.replaySeconds !== null ? (
+      <Button variant="ghost" href={`/app/approvals/${approval.id}/replay`}>
+        Replay · {elapsedLabel(detail.replaySeconds)}
+      </Button>
+    ) : null;
   const next = detail.next ?? null;
 
   return (
@@ -202,17 +229,26 @@ export function ApprovalDetail({
             .filter(Boolean)
             .join(' ') || null
         }
-        extraActions={isQuote ? <AskCustomer approvalId={detail.approval.id} /> : null}
+        extraActions={
+          <>
+            {replay}
+            {isQuote ? <AskCustomer approvalId={detail.approval.id} /> : null}
+          </>
+        }
+        draftInMain={segments !== null}
         facts={isQuote ? <QuoteFields detail={detail} /> : null}
         main={
           isQuote ? (
-            <PriceBreakdown detail={detail} timeZone={tz} />
+            <>
+              {board('desktop')}
+              <PriceBreakdown detail={detail} timeZone={tz} />
+            </>
           ) : (
             <KindFacts detail={detail} timeZone={tz} />
           )
         }
         aside={
-          isQuote ? (
+          isQuote && segments ? null : isQuote ? (
             <>
               <OriginalRequest detail={detail} timeZone={tz} />
               <ChecksCard checks={checks} />
@@ -226,6 +262,7 @@ export function ApprovalDetail({
           isQuote ? (
             <>
               <QuoteFields detail={detail} compact />
+              {board('phone')}
               <PriceBreakdown detail={detail} timeZone={tz} variant="mobile" />
             </>
           ) : (

@@ -3835,6 +3835,15 @@ const CASES: Record<string, Record<string, Case>> = {
     },
   },
   pricingRepo: {
+    ratesByIds: async () => {
+      const [rate] = await unwrap(db)
+        .select({ id: rates.id })
+        .from(rates)
+        .where(eq(rates.tenantId, a.id))
+        .limit(1);
+      if (rate) expect(await repos.pricingRepo.ratesByIds(b.scope, [rate.id])).toEqual([]);
+      expect(await repos.pricingRepo.ratesByIds(b.scope, [])).toEqual([]);
+    },
     ratesForLane: async () => {
       const [sheet] = await unwrap(db)
         .insert(rateSheets)

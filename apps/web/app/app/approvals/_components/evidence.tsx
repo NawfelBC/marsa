@@ -90,7 +90,8 @@ export function QuoteFields({ detail, compact = false }: { detail: Detail; compa
 /** The quote's options as the price panel shows them; every figure comes from the stored options. */
 /** "Recommended · customer usually picks cheapest" (02 §2.5.2), when the customer has a clear habit. */
 function recommendedNote(usual: UsualPick | undefined): string {
-  const habit = usual === 'cheapest' || usual === 'fastest' ? usual : usual === 'direct' ? 'direct routing' : null;
+  const habit =
+    usual === 'cheapest' || usual === 'fastest' ? usual : usual === 'direct' ? 'direct routing' : null;
   return habit ? `Recommended · customer usually picks ${habit}` : 'Recommended';
 }
 
