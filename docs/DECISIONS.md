@@ -1118,3 +1118,15 @@ Format: date · decision · reason · how to reverse.
     it) and "All n →" beside four cards (the phone design shows "All 4"). The owner's order stays tied to the
     owner role (as built in §7's first pass), and "waiting on you" counts the shipment's open approvals as the
     Needs attention tab does, whoever may decide them.
+
+## Light theme: warm paper instead of white (2026-10-30)
+
+- **Decision:** the app's light tokens move off pure white. Page and sidebar `--bg #EBEAE5`, panels and inputs
+  `--surface #F7F6F2`, with stronger lines (`#DDDBD4` / `#CBC9C1`), darker secondary text (`--text-2 #36383D`,
+  `--muted #5E616A`) and status tints deepened to stay visible on the off-white. Updated in `marsa.css`,
+  IMPLEMENTATION.md §4, 08-design-system.md, `kit-css.test.ts` and the browser `THEME_COLOR`.
+- **Reason:** Nawfel found light mode hard to read: white panels on a near-white page glared and their edges
+  (`#E8E7E3`) disappeared, so nothing separated. Every text/background pair still passes WCAG AA.
+- **Not changed:** the dark theme, the landing page's own `.site` tokens, and the emails (mail clients set
+  their own surroundings).
+- **To reverse:** restore the previous light values from git (`git log -S "#f7f6f2" -- packages/ui/styles/marsa.css`).
