@@ -1266,8 +1266,7 @@ pre.code {
   gap: 28px;
 }
 /* The logo (docs/08-design-system.md §12). Lockup: the mark at the font size, `marsa` in Geist 600 centred on its x-height
-   (the shift moves the em box's centre there), then for the bilingual one a divider and مرسى centred on
-   its ink. Letter-spacing comes from the component (-0.04em, -0.05em from 32 px). */
+   (the shift moves the em box's centre there). Letter-spacing comes from the component (-0.04em, -0.05em from 32 px). */
 .logo {
   display: inline-flex;
   align-items: center;
@@ -1287,18 +1286,6 @@ pre.code {
   margin-inline-end: calc(-1 * var(--logo-tracking));
   transform: translateY(-0.09em);
 }
-.logo-sep {
-  width: 1px;
-  height: 0.85em;
-  background: var(--line-2);
-  flex: none;
-}
-.logo-ar {
-  font-family: var(--font-arabic, 'IBM Plex Sans Arabic'), sans-serif;
-  font-weight: 600;
-  font-size: 0.85em;
-  transform: translateY(-0.28em);
-}
 .logo-tile {
   background: var(--ink);
   color: var(--on-ink);
@@ -1306,13 +1293,6 @@ pre.code {
   align-items: center;
   justify-content: center;
   flex: none;
-}
-/* The marketing header drops to the English lockup on a phone. */
-@media (max-width: 767px) {
-  .logo.en-on-phone .logo-sep,
-  .logo.en-on-phone .logo-ar {
-    display: none;
-  }
 }
 .side-top {
   display: flex;

@@ -31,18 +31,12 @@ describe('logo', () => {
     expect(logo.style.getPropertyValue('--logo-tracking')).toBe('-0.04em');
     expect(logo.querySelector('svg')!.getAttribute('width')).toBe('20');
     expect(logo.querySelector('.logo-word')!.textContent).toBe('marsa');
-    expect(logo.querySelector('.logo-ar')).toBeNull();
   });
 
-  it('tightens the wordmark from 32 px and adds the Arabic name when bilingual', () => {
-    render(<Logo size={32} bilingual />);
+  it('tightens the wordmark from 32 px', () => {
+    render(<Logo size={32} />);
     const logo = screen.getByRole('img', { name: 'Marsa' });
     expect(logo.style.getPropertyValue('--logo-tracking')).toBe('-0.05em');
-    const ar = logo.querySelector('.logo-ar')!;
-    expect(ar.textContent).toBe('مرسى');
-    expect(ar.getAttribute('lang')).toBe('ar');
-    expect(ar.getAttribute('dir')).toBe('rtl');
-    expect(logo.querySelector('.logo-sep')).not.toBeNull();
   });
 
   it('puts the mark at 2/3 of a rounded tile, and of a circle for the avatar', () => {

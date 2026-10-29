@@ -27,7 +27,7 @@ export async function SiteHeader({ onLanding }: { onLanding: boolean }) {
     <header className="site-head">
       <div className="site-wrap site-head-row">
         <a className="site-brand" href={onLanding ? '#top' : '/'}>
-          <Logo size={20} bilingual className="en-on-phone" />
+          <Logo size={20} />
         </a>
         <nav aria-label="Main" className="site-nav">
           {links}

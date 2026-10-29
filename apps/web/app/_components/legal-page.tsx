@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { plexArabic } from '../fonts-arabic';
 import { SiteFooter } from './site-footer';
 import { SiteHeader } from './site-header';
 
@@ -22,7 +21,7 @@ export function LegalPage({
     timeZone: 'UTC',
   });
   return (
-    <div className={`site ${plexArabic.variable}`}>
+    <div className="site">
       <SiteHeader onLanding={false} />
       <main id="main">
         <article className="site-wrap site-legal">
