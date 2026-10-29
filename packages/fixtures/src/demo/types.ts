@@ -1,4 +1,5 @@
 import type { FieldLocations } from '@marsa/core/xray';
+import type { SeedFreeTimeAlert, SeedMilestone } from './tracking';
 import type { AnchorOffset } from '@marsa/core/anchor';
 import type { CrewRoleKey } from '@marsa/core/crew';
 import type {
@@ -129,6 +130,10 @@ export interface SeedShipment {
   otherDocuments: SeedDocument[];
   events: SeedEvent[];
   messages: SeedMessage[];
+  /** Transport milestones read from carrier emails and notices (FEATURES-WOW §6). */
+  milestones?: SeedMilestone[];
+  /** Free-time alerts already sent (never sent twice). */
+  freeTimeAlerts?: SeedFreeTimeAlert[];
   financials?: { billedMinor: number; costMinor: number };
 }
 

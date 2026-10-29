@@ -292,16 +292,17 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
     const words = APPROVAL_STATE[approval.kind]!;
     return { ...words, tone: 'accent', handledBy: approval.crewRoleKey, urgency: 3 };
   }
-  if (free) {
-    return {
-      label: `${free.daysLeft} ${free.daysLeft === 1 ? 'day' : 'days'} free`,
-      needs: `Free time ending for ${free.container}`,
-      short: 'Free time',
-      tone: 'warn',
-      handledBy: 'shipment_controller',
-      urgency: 4,
-    };
-  }
+  // One free day left needs someone today; two or more is "coming up" (B180, the design's Home).
+  const ending = free
+    ? ({
+        label: `${free.daysLeft} ${free.daysLeft === 1 ? 'day' : 'days'} free`,
+        needs: `Free time ending for ${free.container}`,
+        short: 'Free time',
+        tone: 'warn',
+        handledBy: 'shipment_controller',
+      } as const)
+    : null;
+  if (ending && free!.daysLeft === 1) return { ...ending, urgency: 4 };
   if (input.statusFlag !== 'ok' && pressing.length > 0) {
     const customs = pressing.some((r) => CUSTOMS_DOCS.has(r.docType) || r.requiredForStage === 'customs');
     return {
@@ -334,6 +335,7 @@ export function shipmentState(input: ShipmentStateInput, timeZone: string): Ship
       urgency: 4,
     };
   }
+  if (ending) return { ...ending, urgency: 5 };
   if (pressing[0]) {
     // Overdue paperwork on an unflagged shipment: shown, but not "needs attention" until flagged.
     const doc = pressing[0];

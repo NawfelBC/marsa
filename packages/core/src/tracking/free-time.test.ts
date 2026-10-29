@@ -3,6 +3,7 @@ import { fixedClock } from '../clock';
 import {
   alertDue,
   freeTimeChip,
+  freeTimeEnds,
   freeTimeClocks,
   freeTimeLine,
   mostPressing,
@@ -194,13 +195,26 @@ describe('chip, pressing clock and line', () => {
     [-1, { label: '1 day over', tone: 'crit' }],
     [-3, { label: '3 days over', tone: 'crit' }],
   ])('%i days left → %j', (left, chip) => {
-    expect(freeTimeChip(mostPressing([running(left)], 3))).toEqual(chip);
+    const got = freeTimeChip(mostPressing([running(left)], 3));
+    expect(got).toEqual(chip ? { ...chip, container: running(left).container, daysLeft: left } : null);
+  });
+
+  it.each([
+    [2, 'in 2 days'],
+    [1, 'tomorrow'],
+    [0, 'today'],
+    [-1, '1 day over'],
+    [-4, '4 days over'],
+  ])('free time ends %i → %s', (left, words) => {
+    expect(freeTimeEnds(left)).toBe(words);
   });
 
   it('free time unknown is shown, never hidden', () => {
     expect(freeTimeChip(mostPressing([{ ...running(0), status: 'unknown', daysLeft: null }], 3))).toEqual({
       label: 'Free time unknown',
       tone: 'muted',
+      container: running(0).container,
+      daysLeft: null,
     });
   });
 

@@ -16,6 +16,7 @@ import {
 } from './activity';
 import { approvalHistory } from './approval-history';
 import { backgroundShipments } from './background';
+import { addTracking } from './tracking';
 import { addBackgroundEmails } from './emails';
 import { customerInvoices, memoryItems, quietCheckins, quietHistory, whatsappChats } from './customers';
 import { invoiceHistory } from './invoice-history';
@@ -392,6 +393,9 @@ export function buildDemoDataset(seed = 43): DemoDataset {
       },
     };
   }
+  // Carrier emails, an arrival notice and their milestones (FEATURES-WOW §6), last and with no random
+  // stream, so the rest of the dataset is exactly what it was without them.
+  addTracking(shipments, backgroundSet);
   return {
     shipments: withHistory,
     approvals: [...approvals, ...history],
