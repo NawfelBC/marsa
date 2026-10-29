@@ -1807,17 +1807,6 @@ const CASES: Record<string, Record<string, Case>> = {
       const { id } = await aInvoice();
       expect(await repos.supplierInvoicesRepo.pendingPostingApproval(b.scope, id)).toBeNull();
     },
-    needsReview: async () => {
-      const { id } = await aInvoice();
-      await repos.supplierInvoicesRepo.saveChecks(a.scope, {
-        invoiceId: id,
-        checks: [{ kind: 'invoice_trn', result: 'fail', severity: 'crit', message: 'x', details: {} }],
-        status: 'flagged',
-        now: new Date(),
-      });
-      expect((await repos.supplierInvoicesRepo.needsReview(b.scope)).map((i) => i.id)).not.toContain(id);
-      expect((await repos.supplierInvoicesRepo.needsReview(a.scope)).map((i) => i.id)).toContain(id);
-    },
     detailContext: async () => {
       const { id } = await aInvoice();
       expect(await repos.supplierInvoicesRepo.detailContext(b.scope, id)).toBeNull();
@@ -1826,14 +1815,49 @@ const CASES: Record<string, Record<string, Case>> = {
     pendingBatch: async () => {
       expect(await repos.supplierInvoicesRepo.pendingBatch(b.scope)).toBeNull();
     },
+    supplierQuery: async () => {
+      const { id } = await aInvoice();
+      expect(await repos.supplierInvoicesRepo.supplierQuery(b.scope, id)).toBeNull();
+    },
+    pendingBilling: async () => {
+      expect(
+        await repos.supplierInvoicesRepo.pendingBilling(b.scope, {
+          shipmentId: aShipmentId,
+          chargeCode: 'WAITING',
+        }),
+      ).toBeNull();
+    },
     listInvoices: async () => {
       const { id } = await aInvoice();
-      const page = { limit: 500, offset: 0 };
-      expect(
-        (await repos.supplierInvoicesRepo.listInvoices(b.scope, page)).rows.map((r) => r.id),
-      ).not.toContain(id);
-      expect((await repos.supplierInvoicesRepo.listInvoices(a.scope, page)).rows.map((r) => r.id)).toContain(
-        id,
+      await repos.supplierInvoicesRepo.saveChecks(a.scope, {
+        invoiceId: id,
+        checks: [{ kind: 'invoice_trn', result: 'fail', severity: 'crit', message: 'x', details: {} }],
+        status: 'flagged',
+        now: new Date(),
+      });
+      const page = { filter: { issue: 'vat' as const }, page: 1, pageSize: 500 };
+      for (const view of ['review', 'all'] as const) {
+        expect(
+          (await repos.supplierInvoicesRepo.listInvoices(b.scope, { ...page, view })).rows.map((r) => r.id),
+        ).not.toContain(id);
+        const rows = (await repos.supplierInvoicesRepo.listInvoices(a.scope, { ...page, view })).rows;
+        expect(rows.find((r) => r.id === id)?.failed.map((f) => f.kind)).toEqual(['invoice_trn']);
+      }
+    },
+    viewCounts: async () => {
+      const { id } = await aInvoice();
+      const before = await repos.supplierInvoicesRepo.viewCounts(b.scope, {});
+      await repos.supplierInvoicesRepo.setStatus(a.scope, [id], 'posted', new Date());
+      expect(await repos.supplierInvoicesRepo.viewCounts(b.scope, {})).toEqual(before);
+      expect((await repos.supplierInvoicesRepo.viewCounts(a.scope, {})).posted).toBeGreaterThan(0);
+    },
+    supplierOptions: async () => {
+      await aInvoice();
+      expect(await repos.supplierInvoicesRepo.supplierOptions(b.scope)).not.toContainEqual(
+        expect.objectContaining({ id: aOrgId }),
+      );
+      expect(await repos.supplierInvoicesRepo.supplierOptions(a.scope)).toContainEqual(
+        expect.objectContaining({ id: aOrgId }),
       );
     },
     saveAccountMapping: async () => {
@@ -2608,7 +2632,12 @@ const CASES: Record<string, Record<string, Case>> = {
     customerOptions: async () => {
       const [org] = await unwrap(db)
         .insert(organizations)
-        .values({ tenantId: a.id, name: 'A quote customer', nameNormalized: 'a quote customer', kind: 'customer' })
+        .values({
+          tenantId: a.id,
+          name: 'A quote customer',
+          nameNormalized: 'a quote customer',
+          kind: 'customer',
+        })
         .returning({ id: organizations.id });
       await unwrap(db)
         .insert(quotes)

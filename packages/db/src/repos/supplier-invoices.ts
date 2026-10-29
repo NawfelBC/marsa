@@ -1,8 +1,30 @@
 import { expectedCostOf } from '@marsa/core/cost-control';
-import type { BilledCostLine, EarlierInvoice, ExpectedCostLine, InvoiceCheck } from '@marsa/core/invoices';
-import type { SupplierInvoiceStatus } from '@marsa/core/enums';
+import {
+  categoryKinds,
+  type BilledCostLine,
+  type EarlierInvoice,
+  type ExpectedCostLine,
+  type FlagCategory,
+  type InvoiceCheck,
+  type InvoiceCheckKind,
+} from '@marsa/core/invoices';
+import type { OrganizationKind, SupplierInvoiceStatus } from '@marsa/core/enums';
 import { alias } from 'drizzle-orm/pg-core';
-import { and, arrayContains, asc, desc, eq, gte, inArray, like, ne, or, sql } from 'drizzle-orm';
+import {
+  and,
+  arrayContains,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  like,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
@@ -735,88 +757,68 @@ export async function pendingPostingApproval(
   return row ? { id: row.id, title: row.title, batch: row.evidence.batch === true } : null;
 }
 
-export interface ReviewItem {
-  id: string;
-  invoiceNumber: string | null;
-  supplierName: string | null;
-  totalMinor: number | null;
-  currency: string;
-  receivedAt: Date | null;
-  failed: Array<{ kind: string; message: string; details: Record<string, unknown> }>;
-  /** Its own approval while it waits for a decision; null once decided (e.g. waiting for the supplier). */
-  approvalId: string | null;
-}
-
-/**
- * "Needs review" (02 §2.8): flagged invoices, the ones waiting for a decision first (newest first), then
- * the ones waiting for the supplier (longest waiting first).
- */
-export async function needsReview(scope: TenantDb): Promise<ReviewItem[]> {
-  const database = unwrap(scope);
-  const rows = await database
+/** The latest email to the supplier about this invoice ("Ask supplier to correct"), drafted or decided. */
+export async function supplierQuery(scope: TenantDb, invoiceId: string) {
+  const [row] = await unwrap(scope)
     .select({
-      id: supplierInvoices.id,
-      invoiceNumber: supplierInvoices.invoiceNumber,
-      supplierName: organizations.name,
-      totalMinor: supplierInvoices.totalMinor,
-      currency: supplierInvoices.currency,
-      receivedAt: supplierInvoices.receivedAt,
+      id: approvals.id,
+      status: approvals.status,
+      payload: approvals.payload,
+      createdAt: approvals.createdAt,
+      decidedAt: approvals.decidedAt,
     })
-    .from(supplierInvoices)
-    .leftJoin(
-      organizations,
-      and(
-        eq(organizations.id, supplierInvoices.supplierId),
-        eq(organizations.tenantId, supplierInvoices.tenantId),
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'send_email'),
+        eq(approvals.subjectType, 'supplier_invoice'),
+        eq(approvals.subjectId, invoiceId),
+        ne(approvals.status, 'cancelled'),
       ),
     )
-    .where(tenantWhere(scope, supplierInvoices.tenantId, eq(supplierInvoices.status, 'flagged')));
-  if (rows.length === 0) return [];
-  const ids = rows.map((r) => r.id);
-  const [failed, pending] = await Promise.all([
-    database
-      .select({
-        invoiceId: checks.subjectId,
-        kind: checks.kind,
-        message: checks.message,
-        details: checks.details,
-      })
-      .from(checks)
-      .where(
-        tenantWhere(
-          scope,
-          checks.tenantId,
-          eq(checks.subjectType, 'supplier_invoice'),
-          inArray(checks.subjectId, ids),
-          eq(checks.result, 'fail'),
-          eq(checks.status, 'open'),
-        ),
-      )
-      .orderBy(asc(checks.createdAt)),
-    database
-      .select({ id: approvals.id, subjectId: approvals.subjectId })
-      .from(approvals)
-      .where(
-        tenantWhere(
-          scope,
-          approvals.tenantId,
-          eq(approvals.kind, 'post_supplier_invoice'),
-          eq(approvals.status, 'pending'),
-          eq(approvals.subjectType, 'supplier_invoice'),
-          inArray(approvals.subjectId, ids),
-        ),
+    .orderBy(desc(approvals.createdAt))
+    .limit(1);
+  if (!row) return null;
+  const message = (row.payload.message ?? {}) as {
+    to?: Array<{ email?: string; name?: string | null }>;
+    subject?: string;
+    body?: string;
+    attachments?: unknown[];
+  };
+  return {
+    id: row.id,
+    status: row.status,
+    to: (message.to ?? []).map((r) => r.name || r.email || '').filter(Boolean),
+    subject: message.subject ?? '',
+    body: message.body ?? '',
+    attached: Array.isArray(message.attachments) && message.attachments.length > 0,
+    createdAt: row.createdAt,
+    decidedAt: row.decidedAt,
+  };
+}
+
+/** The Cost Controller's pending decision to bill a shipment's unbilled cost of this charge code (D31). */
+export async function pendingBilling(
+  scope: TenantDb,
+  input: { shipmentId: string; chargeCode: string },
+): Promise<{ id: string } | null> {
+  const [row] = await unwrap(scope)
+    .select({ id: approvals.id })
+    .from(approvals)
+    .where(
+      tenantWhere(
+        scope,
+        approvals.tenantId,
+        eq(approvals.kind, 'bill_unbilled_cost'),
+        eq(approvals.status, 'pending'),
+        eq(approvals.idempotencyKey, `bill_unbilled_cost:${input.shipmentId}:${input.chargeCode}`),
       ),
-  ]);
-  const items: ReviewItem[] = rows.map((r) => ({
-    ...r,
-    totalMinor: r.totalMinor === null ? null : Number(r.totalMinor),
-    failed: failed.filter((f) => f.invoiceId === r.id).map(({ invoiceId: _id, ...f }) => f),
-    approvalId: pending.find((p) => p.subjectId === r.id)?.id ?? null,
-  }));
-  const at = (i: ReviewItem) => i.receivedAt?.getTime() ?? 0;
-  const waiting = items.filter((i) => i.approvalId).sort((a, b) => at(b) - at(a));
-  const asked = items.filter((i) => !i.approvalId).sort((a, b) => at(a) - at(b));
-  return [...waiting, ...asked];
+    )
+    .orderBy(desc(approvals.createdAt))
+    .limit(1);
+  return row ?? null;
 }
 
 /** The live batch approval, if today's batch is waiting for a decision (D8). */
@@ -846,72 +848,256 @@ export async function pendingBatch(
   };
 }
 
-export interface InvoiceListFilters {
-  status?: SupplierInvoiceStatus | undefined;
+export type InvoiceView = 'review' | 'ready' | 'posted' | 'all';
+
+export interface InvoiceFilter {
+  supplierId?: string | undefined;
+  /** The headline category of a flagged invoice (core `flagCategory`). */
+  issue?: FlagCategory | undefined;
+  /** Received on or after this instant. */
+  receivedFrom?: Date | undefined;
   /** Supplier name, invoice number or shipment reference. */
-  q?: string | undefined;
-  /** Received on or after / before, as instants. */
-  from?: Date | undefined;
-  to?: Date | undefined;
-  limit: number;
-  offset: number;
+  search?: string | undefined;
 }
 
-/** The full list (02 §2.8): every supplier invoice, newest first, with filters. */
-export async function listInvoices(scope: TenantDb, filters: InvoiceListFilters) {
-  const q = filters.q?.trim();
-  const pattern = q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null;
+// "Ready to post" holds the clean invoices and the ones a batch waiting for approval holds (D8).
+const VIEW_STATUSES: Record<InvoiceView, SupplierInvoiceStatus[] | null> = {
+  review: ['flagged'],
+  ready: ['ready_to_post', 'pending_approval'],
+  posted: ['posted'],
+  all: null,
+};
 
-  const rows = await unwrap(scope)
+const supplierJoin = and(
+  eq(organizations.id, supplierInvoices.supplierId),
+  eq(organizations.tenantId, supplierInvoices.tenantId),
+);
+const shipmentJoin = and(
+  eq(shipments.id, supplierInvoices.shipmentId),
+  eq(shipments.tenantId, supplierInvoices.tenantId),
+);
+
+const failedOpen = (kinds: InvoiceCheckKind[]) => sql`exists (
+  select 1 from ${checks}
+  where ${checks.tenantId} = ${supplierInvoices.tenantId}
+    and ${checks.subjectType} = 'supplier_invoice'
+    and ${checks.subjectId} = ${supplierInvoices.id}
+    and ${checks.result} = 'fail'
+    and ${checks.status} = 'open'
+    and ${inArray(checks.kind, kinds)}
+)`;
+
+// A flagged invoice whose own posting approval still waits for a decision (not yet sent back).
+const awaitingDecision = sql<boolean>`exists (
+  select 1 from ${approvals}
+  where ${approvals.tenantId} = ${supplierInvoices.tenantId}
+    and ${approvals.kind} = 'post_supplier_invoice'
+    and ${approvals.status} = 'pending'
+    and ${approvals.subjectType} = 'supplier_invoice'
+    and ${approvals.subjectId} = ${supplierInvoices.id}
+)`;
+
+function filterConditions(filter: InvoiceFilter): Array<SQL | undefined> {
+  const q = filter.search?.trim();
+  const pattern = q ? `%${q.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null;
+  const issue = filter.issue ? categoryKinds(filter.issue) : null;
+  return [
+    filter.supplierId ? eq(supplierInvoices.supplierId, filter.supplierId) : undefined,
+    filter.receivedFrom ? gte(supplierInvoices.receivedAt, filter.receivedFrom) : undefined,
+    pattern
+      ? or(
+          sql`${organizations.name} ilike ${pattern}`,
+          sql`${supplierInvoices.invoiceNumber} ilike ${pattern}`,
+          sql`${shipments.ref} ilike ${pattern}`,
+        )
+      : undefined,
+    issue ? failedOpen(issue.kinds) : undefined,
+    issue && issue.earlier.length > 0 ? sql`not ${failedOpen(issue.earlier)}` : undefined,
+  ];
+}
+
+const viewCondition = (view: InvoiceView) => {
+  const statuses = VIEW_STATUSES[view];
+  return statuses ? inArray(supplierInvoices.status, statuses) : undefined;
+};
+
+export interface InvoiceRow {
+  id: string;
+  invoiceNumber: string | null;
+  supplierName: string | null;
+  supplierKind: OrganizationKind | null;
+  shipmentRef: string | null;
+  status: SupplierInvoiceStatus;
+  totalMinor: number | null;
+  currency: string;
+  receivedAt: Date | null;
+  postingRef: string | null;
+  rejectedReason: string | null;
+  /** Its open failed checks (flagged invoices). */
+  failed: Array<{ kind: string; message: string; details: Record<string, unknown> }>;
+  /** Its own posting approval while it waits for a decision. */
+  approvalId: string | null;
+  /** The last time its posting was declined (e.g. "Asked supplier to confirm"), while it stays flagged. */
+  declined: { note: string | null; at: Date } | null;
+}
+
+export interface InvoicePage {
+  rows: InvoiceRow[];
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+}
+
+/**
+ * One page of a view under the filter (02 §2.8). "Needs review" lists the invoices waiting for a decision
+ * first (newest first), then the ones sent back to the supplier (longest waiting first); the other views
+ * are newest first.
+ */
+export async function listInvoices(
+  scope: TenantDb,
+  input: { view: InvoiceView; filter: InvoiceFilter; page: number; pageSize: number },
+): Promise<InvoicePage> {
+  const database = unwrap(scope);
+  const { pageSize } = input;
+  const where = tenantWhere(
+    scope,
+    supplierInvoices.tenantId,
+    viewCondition(input.view),
+    ...filterConditions(input.filter),
+  );
+  const [counted] = await database
+    .select({ n: count() })
+    .from(supplierInvoices)
+    .leftJoin(organizations, supplierJoin)
+    .leftJoin(shipments, shipmentJoin)
+    .where(where);
+  const total = counted?.n ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, input.page), pageCount);
+  const received = sql`extract(epoch from ${supplierInvoices.receivedAt})`;
+  const order =
+    input.view === 'review'
+      ? [
+          desc(awaitingDecision),
+          sql`case when ${awaitingDecision} then -${received} else ${received} end`,
+          desc(supplierInvoices.id),
+        ]
+      : [desc(supplierInvoices.receivedAt), desc(supplierInvoices.id)];
+  const rows = await database
     .select({
       id: supplierInvoices.id,
       invoiceNumber: supplierInvoices.invoiceNumber,
       supplierName: organizations.name,
+      supplierKind: organizations.kind,
       shipmentRef: shipments.ref,
       status: supplierInvoices.status,
       totalMinor: supplierInvoices.totalMinor,
       currency: supplierInvoices.currency,
       receivedAt: supplierInvoices.receivedAt,
-      total: sql<number>`count(*) over ()::int`,
+      postingRef: supplierInvoices.postingRef,
+      rejectedReason: supplierInvoices.rejectedReason,
     })
     .from(supplierInvoices)
-    .leftJoin(
-      organizations,
-      and(
-        eq(organizations.id, supplierInvoices.supplierId),
-        eq(organizations.tenantId, supplierInvoices.tenantId),
-      ),
-    )
-    .leftJoin(
-      shipments,
-      and(eq(shipments.id, supplierInvoices.shipmentId), eq(shipments.tenantId, supplierInvoices.tenantId)),
-    )
-    .where(
-      tenantWhere(
-        scope,
-        supplierInvoices.tenantId,
-        filters.status ? eq(supplierInvoices.status, filters.status) : undefined,
-        filters.from ? gte(supplierInvoices.receivedAt, filters.from) : undefined,
-        filters.to ? sql`${supplierInvoices.receivedAt} < ${filters.to}` : undefined,
-        pattern
-          ? or(
-              sql`${organizations.name} ilike ${pattern}`,
-              sql`${supplierInvoices.invoiceNumber} ilike ${pattern}`,
-              sql`${shipments.ref} ilike ${pattern}`,
+    .leftJoin(organizations, supplierJoin)
+    .leftJoin(shipments, shipmentJoin)
+    .where(where)
+    .orderBy(...order)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  const flagged = rows.filter((r) => r.status === 'flagged').map((r) => r.id);
+  const [failed, decisions] =
+    flagged.length === 0
+      ? [[], []]
+      : await Promise.all([
+          database
+            .select({
+              invoiceId: checks.subjectId,
+              kind: checks.kind,
+              message: checks.message,
+              details: checks.details,
+            })
+            .from(checks)
+            .where(
+              tenantWhere(
+                scope,
+                checks.tenantId,
+                eq(checks.subjectType, 'supplier_invoice'),
+                inArray(checks.subjectId, flagged),
+                eq(checks.result, 'fail'),
+                eq(checks.status, 'open'),
+              ),
             )
-          : undefined,
-      ),
-    )
-    .orderBy(desc(supplierInvoices.receivedAt), desc(supplierInvoices.id))
-    .limit(filters.limit)
-    .offset(filters.offset);
+            .orderBy(asc(checks.createdAt)),
+          database
+            .select({
+              id: approvals.id,
+              subjectId: approvals.subjectId,
+              status: approvals.status,
+              note: approvals.decisionNote,
+              decidedAt: approvals.decidedAt,
+            })
+            .from(approvals)
+            .where(
+              tenantWhere(
+                scope,
+                approvals.tenantId,
+                eq(approvals.kind, 'post_supplier_invoice'),
+                inArray(approvals.status, ['pending', 'rejected']),
+                eq(approvals.subjectType, 'supplier_invoice'),
+                inArray(approvals.subjectId, flagged),
+              ),
+            )
+            .orderBy(desc(approvals.createdAt)),
+        ]);
   return {
-    total: rows[0]?.total ?? 0,
-    rows: rows.map(({ total: _t, ...r }) => ({
-      ...r,
-      totalMinor: r.totalMinor === null ? null : Number(r.totalMinor),
-    })),
+    rows: rows.map((r) => {
+      const own = decisions.filter((d) => d.subjectId === r.id);
+      const pending = own.find((d) => d.status === 'pending');
+      const declined = pending ? undefined : own.find((d) => d.status === 'rejected' && d.decidedAt);
+      return {
+        ...r,
+        totalMinor: r.totalMinor === null ? null : Number(r.totalMinor),
+        failed: failed.filter((f) => f.invoiceId === r.id).map(({ invoiceId: _id, ...f }) => f),
+        approvalId: pending?.id ?? null,
+        declined: declined?.decidedAt ? { note: declined.note, at: declined.decidedAt } : null,
+      };
+    }),
+    total,
+    page,
+    pageCount,
+    pageSize,
   };
+}
+
+/** Each view's count under the filter: the total of the list its tab opens. */
+export async function viewCounts(
+  scope: TenantDb,
+  filter: InvoiceFilter,
+): Promise<Record<InvoiceView, number>> {
+  const n = (view: InvoiceView) => sql<number>`count(*) filter (where ${viewCondition(view)})::int`;
+  const [row] = await unwrap(scope)
+    .select({ all: count(), review: n('review'), ready: n('ready'), posted: n('posted') })
+    .from(supplierInvoices)
+    .leftJoin(organizations, supplierJoin)
+    .leftJoin(shipments, shipmentJoin)
+    .where(tenantWhere(scope, supplierInvoices.tenantId, ...filterConditions(filter)));
+  return {
+    review: Number(row?.review ?? 0),
+    ready: Number(row?.ready ?? 0),
+    posted: Number(row?.posted ?? 0),
+    all: row?.all ?? 0,
+  };
+}
+
+/** Suppliers with at least one invoice, by name, for the list's supplier filter. */
+export async function supplierOptions(scope: TenantDb): Promise<Array<{ id: string; name: string }>> {
+  return unwrap(scope)
+    .selectDistinct({ id: organizations.id, name: organizations.name })
+    .from(supplierInvoices)
+    .innerJoin(organizations, supplierJoin)
+    .where(tenantWhere(scope, supplierInvoices.tenantId))
+    .orderBy(organizations.name);
 }
 
 /** What the invoice detail shows around the invoice: supplier, shipment, customer and quote. */

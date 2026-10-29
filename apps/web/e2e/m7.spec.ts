@@ -25,63 +25,45 @@ async function withDb<T>(fn: (db: ReturnType<typeof testDb>) => Promise<T>): Pro
 }
 
 test.describe('Supplier invoices (demo)', () => {
-  test('desktop: the October figures, what needs review and INV-20931, as designed', async ({
+  test('desktop: what needs review, the batch to approve and the October figures, as designed', async ({
     page,
   }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     await signedIn(page, DEMO.faisal, '/app/invoices');
     const m = main(page);
     await expect(m.getByRole('heading', { level: 1, name: 'Supplier invoices' })).toBeVisible();
-    await expect(m.getByText('posted to Zoho Books after approval')).toBeVisible();
-    const figures = m.getByRole('region', { name: 'Figures for the period' });
-    await expect(figures).toContainText('Invoices checked412from 63 suppliers');
+    await expect(m.getByText('Every line checked by Accounts Payable Officer before you pay')).toBeVisible();
+    const tabs = m.getByRole('navigation', { name: 'Views' });
+    await expect(tabs.getByRole('link', { name: 'Needs review 5' })).toHaveAttribute('aria-current', 'page');
+    await expect(tabs.getByRole('link', { name: 'Ready to post 14' })).toBeVisible();
+    const batch = m.getByRole('region', { name: 'Ready to post' });
+    await expect(batch).toContainText('14 invoices passed every check · AED 61,204');
+    await expect(batch).toContainText("Posted to Zoho Books in today's 16:00 batch once approved");
+    await expect(batch.getByRole('button', { name: 'Approve batch' })).toBeVisible();
+    const table = m.getByRole('table', { name: 'Supplier invoices' });
+    const rows = table.getByRole('row');
+    await expect(rows).toHaveCount(6);
+    await expect(rows.nth(1)).toContainText('Gulf Line HaulageINV-20931 · KCS-10305');
+    await expect(rows.nth(1)).toContainText("Total doesn't match linesAED 2,150 too high");
+    await expect(rows.nth(1)).toContainText('AED 5,478.50');
+    await expect(rows.nth(1).getByRole('link', { name: 'Review INV-20931' })).toBeVisible();
+    await expect(table.getByRole('row', { name: /Desert Logistics/ })).toContainText(
+      "Tax number missingVAT can't be reclaimed without it",
+    );
+    const sino = table.getByRole('row', { name: /Sino Bridge Logistics/ });
+    await expect(sino).toContainText('Possible duplicate of INV-77310');
+    await expect(sino).toContainText('Asked supplier to confirm');
+    await expect(sino).toContainText('USD 1,240.00');
+    await expect(sino).toContainText('Waiting for supplier');
+    await expect(table.getByRole('row', { name: /MSC Gulf/ })).toContainText('AED 640 above the quoted cost');
+    const figures = m.getByRole('region', { name: 'October' });
+    await expect(figures).toContainText('Money flagged before it was paidAED 18,640');
+    await expect(figures).toContainText('Invoices checked412From 63 suppliers');
     await expect(figures).toContainText('Posted to Zoho Books389');
     await expect(figures).toContainText(
       'Flagged for review239 totals · 6 VAT · 5 duplicates · 3 above quote',
     );
-    await expect(figures).toContainText('AED 18,640');
-    const review = m.getByRole('region', { name: 'Needs review' });
-    await expect(review.locator('a.m-row .m-title')).toHaveText([
-      'Gulf Line Haulage',
-      'Desert Logistics',
-      'Sino Bridge Logistics',
-      'MSC Gulf',
-      'Emirates Port Services',
-    ]);
-    await expect(review.locator('a.m-row').nth(0)).toContainText(
-      "Total doesn't match linesGulf Line HaulageINV-20931 · AED 5,478.50",
-    );
-    await expect(review.locator('a.m-row').nth(1)).toContainText('Tax number missing');
-    await expect(review.locator('a.m-row').nth(2)).toContainText('Possible duplicate of INV-77310');
-    await expect(review.locator('a.m-row').nth(2)).toContainText('USD 1,240.00');
-    await expect(review.locator('a.m-row').nth(3)).toContainText('AED 640 above the quoted cost');
-    await expect(review).toContainText('14 invoices');
-    await expect(review).toContainText('AED 61,204 in total');
-    const detail = m.getByRole('region', { name: 'Invoice INV-20931' });
-    await expect(detail.getByRole('heading', { name: 'Gulf Line Haulage · INV-20931' })).toBeVisible();
-    await expect(detail).toContainText('Received 09:17 by email · shipment KCS-10305 · due 26 Nov');
-    await expect(detail.locator('.iv-tile')).toHaveText([
-      'Total vs linesAED 2,150 gap',
-      'VAT 5%Correct',
-      'Supplier tax numberPresent, valid format',
-      'DuplicateNone found',
-    ]);
-    await expect(detail).toContainText('Read from PDF · compared with quote Q-1101 for this shipment');
-    const lines = detail.getByRole('table', { name: 'Lines of INV-20931' });
-    await expect(lines.getByRole('row', { name: /Haulage Jebel Ali/ })).toContainText('As quoted');
-    await expect(lines.getByRole('row', { name: /Waiting time at port/ })).toContainText(
-      'Not in quote · bill to customer?',
-    );
-    await expect(lines.getByRole('row', { name: /Correct total/ })).toContainText('3,328.50');
-    await expect(lines.getByRole('row', { name: /Total printed/ })).toContainText(
-      '5,478.50AED 2,150 too high',
-    );
-    // Growth package (D31): the unbilled cost is shown, the action belongs to the Cost Controller.
-    const hint = m.getByRole('region', { name: 'Unbilled cost' });
-    await expect(hint).toContainText('Al Noor Trading');
-    await expect(hint).toContainText('Your Cost Controller would bill this.');
-    await expect(detail.getByRole('button', { name: 'Post corrected total' })).toBeVisible();
-    await expect(detail.getByRole('button', { name: 'Ask supplier to correct' })).toBeVisible();
+    await expect(figures).toContainText('VAT at riskAED 1,412');
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
@@ -89,48 +71,131 @@ test.describe('Supplier invoices (demo)', () => {
   test('today counts what was checked since midnight', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     await signedIn(page, DEMO.faisal, '/app/invoices?period=today');
-    const figures = main(page).getByRole('region', { name: 'Figures for the period' });
+    const figures = main(page).getByRole('region', { name: 'Today' });
     await expect(figures).toContainText('Invoices checked41');
     await expect(figures).toContainText('AED 3,120');
   });
 
-  test('another flag opens on the right; the full list filters', async ({ page }, info) => {
+  test('the views, search and filters narrow the list; the old full list lands on its view', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     await signedIn(page, DEMO.faisal, '/app/invoices');
-    await main(page)
-      .getByRole('link', { name: /Sino Bridge Logistics/ })
+    const m = main(page);
+    const table = m.getByRole('table', { name: 'Supplier invoices' });
+    await m
+      .getByRole('navigation', { name: 'Views' })
+      .getByRole('link', { name: 'Ready to post 14' })
       .click();
-    const detail = main(page).getByRole('region', { name: 'Invoice INV-77318' });
-    await expect(detail.locator('.iv-tile').nth(3)).toHaveText('DuplicateSame as INV-77310');
-    // Its approval was declined (asked the supplier to confirm): nothing left to decide here.
-    await expect(detail).toContainText("Waiting for the supplier's answer");
+    await expect(page).toHaveURL(/view=ready/);
+    await expect(table.getByRole('row')).toHaveCount(11);
+    await expect(m.getByText('1–10 of 14')).toBeVisible();
+    await expect(table).toContainText('Passed every check');
+    await m.getByRole('link', { name: 'Next' }).click();
+    await expect(table.getByRole('row')).toHaveCount(5);
     await page.goto('/app/invoices/all?status=flagged');
-    await expect(main(page).getByRole('table', { name: 'Supplier invoices' }).getByRole('row')).toHaveCount(
-      6,
-    );
-    await page.goto('/app/invoices/all?q=Gulf+Line');
-    await expect(main(page).getByRole('table', { name: 'Supplier invoices' })).toContainText('INV-20931');
+    await expect(page).toHaveURL(/\/app\/invoices$/);
+    await m.getByRole('searchbox', { name: 'Search invoices' }).fill('Gulf Line');
+    await m.getByRole('searchbox', { name: 'Search invoices' }).press('Enter');
+    await expect(table.getByRole('row')).toHaveCount(2);
+    await expect(table).toContainText('INV-20931');
+    await page.goto('/app/invoices');
+    await m.getByRole('button', { name: 'Issue' }).click();
+    await page.getByRole('link', { name: 'VAT or tax number' }).click();
+    await expect(page).toHaveURL(/issue=vat/);
+    await expect(table).toContainText('Desert Logistics');
+    await expect(table).not.toContainText('Gulf Line Haulage');
+    await page.goto('/app/invoices?q=%25nothing%25');
+    await expect(m.getByText('No invoice matches these filters')).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
 
-  test('phone: the money flagged first, INV-20931 open, the rest below', async ({ page }, info) => {
+  test('desktop: INV-20931, its lines against the quote, the checks and the decision', async ({
+    page,
+  }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    await signedIn(page, DEMO.faisal, '/app/invoices');
+    await main(page).getByRole('link', { name: 'Review INV-20931' }).click();
+    await expect(page).toHaveURL(/\/app\/invoices\/[0-9a-f-]{36}$/);
+    const m = main(page);
+    await expect(
+      m.getByRole('heading', { level: 1, name: 'Total is AED 2,150 above its lines' }),
+    ).toBeVisible();
+    await expect(m).toContainText('Needs review');
+    await expect(m).toContainText('Received today 09:17 by email');
+    await expect(m).toContainText('Due 26 Nov');
+    await expect(m).toContainText('KCS-10305 · Al Noor Trading');
+    await expect(m).toContainText('Compared with quote Q-1101');
+    const lines = m.getByRole('table', { name: 'Lines of INV-20931' });
+    await expect(lines.getByRole('row', { name: /Haulage Jebel Ali/ })).toContainText('As quoted');
+    await expect(lines.getByRole('row', { name: /Waiting time at port/ })).toContainText(
+      'Not in quote · bill to customer?',
+    );
+    const totals = m.getByRole('definition').filter({ hasText: '3,328.50' });
+    await expect(totals).toHaveCount(1);
+    await expect(m.getByLabel('Totals')).toContainText('Printed on the invoice5,478.50');
+    await expect(m.getByLabel('Totals')).toContainText('Difference+2,150.00');
+    const checks = m.getByRole('list', { name: 'Checks' });
+    await expect(checks.getByRole('listitem').first()).toContainText("Total doesn't add up.");
+    await expect(checks).toContainText('VAT at 5% is correct');
+    await expect(checks).toContainText('Supplier tax number present, valid format');
+    await expect(checks).toContainText('No duplicate found');
+    await expect(m.getByText('As read from the invoice')).toBeVisible();
+    // Growth package (D31): the unbilled cost is shown, the action belongs to the Cost Controller.
+    const hint = m.getByRole('region', { name: 'Unbilled cost' });
+    await expect(hint).toContainText('Al Noor Trading');
+    await expect(hint).toContainText('Your Cost Controller would bill this.');
+    await expect(m.getByRole('button', { name: 'Post anyway' })).toBeVisible();
+    await expect(m.getByRole('button', { name: 'Post corrected total' })).toBeVisible();
+    await expect(m.getByRole('button', { name: 'Ask supplier to correct' })).toBeVisible();
+    const results = await new AxeBuilder({ page }).analyze();
+    expect(results.violations).toEqual([]);
+  });
+
+  test('an invoice sent back to the supplier has nothing left to decide', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    await signedIn(page, DEMO.faisal, '/app/invoices');
+    await main(page)
+      .getByRole('link', { name: /Sino Bridge Logistics/ })
+      .first()
+      .click();
+    const m = main(page);
+    await expect(m.getByRole('heading', { level: 1, name: 'Possible duplicate of INV-77310' })).toBeVisible();
+    await expect(m).toContainText("Waiting for the supplier's answer");
+    await expect(m.getByRole('button', { name: 'Ask supplier to correct' })).toHaveCount(0);
+  });
+
+  test('phone: the views, the batch and what needs review; an invoice with its decision below', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone layout');
     await signedIn(page, DEMO.faisal, '/app/invoices');
     const m = main(page);
-    await expect(m.getByText('Money flagged before it was paid')).toBeVisible();
-    await expect(m.getByText('AED 18,640')).toBeVisible();
-    await expect(m.getByRole('link', { name: 'Needs review 5' })).toBeVisible();
-    await expect(m.getByRole('link', { name: 'Ready to post 14' })).toBeVisible();
-    const card = m.getByRole('region', { name: 'Invoice INV-20931' });
-    await expect(card).toContainText('INV-20931 · shipment KCS-10305 · due 26 Nov');
-    await expect(card).toContainText('4 h × 150.00 · not in quote · bill to customer?');
-    await expect(card.getByRole('button', { name: 'Post corrected total' })).toBeVisible();
-    await expect(m.getByRole('heading', { name: 'Also needs review' })).toBeVisible();
-    await m.getByRole('link', { name: /Desert Logistics/ }).click();
+    const views = m.getByRole('navigation', { name: 'Invoice views' });
+    await expect(views.getByRole('link', { name: 'Needs review 5' })).toHaveAttribute('aria-current', 'page');
+    await expect(views.getByRole('link', { name: 'Ready 14' })).toBeVisible();
+    const batch = m.getByRole('region', { name: 'Ready to post' });
+    await expect(batch).toContainText('14 ready to post');
+    await expect(batch).toContainText('AED 61,204 · all checks passed');
+    await expect(m.getByText('AED 3,120 flagged today')).toBeVisible();
+    const list = m.getByRole('region', { name: 'Invoice list' });
+    await expect(list.getByRole('link').first()).toContainText(
+      "Gulf Line HaulageINV-20931 · received 09:17Total doesn't match linesAED 5,478.50",
+    );
+    await list.getByRole('link', { name: /Gulf Line Haulage/ }).click();
     await expect(page).toHaveURL(/\/app\/invoices\/[0-9a-f-]{36}$/);
-    await expect(main(page).getByRole('region', { name: 'Invoice INV-5521' })).toContainText('Tax number');
-    await expect(page.getByRole('link', { name: 'Invoices' }).first()).toBeVisible();
+    const d = main(page);
+    await expect(
+      d.getByRole('heading', { level: 1, name: 'Total is AED 2,150 above its lines' }),
+    ).toBeVisible();
+    await expect(d).toContainText('KCS-10305 · Al Noor Trading · due 26 Nov');
+    await expect(d).toContainText('4 h × 150.00 · not in quote');
+    await expect(d).toContainText('Bill the AED 600 waiting time at port?');
+    await expect(d.getByLabel('Totals')).toContainText('Total printed on invoiceAED 5,478.50');
+    await expect(page.getByRole('button', { name: 'Ask supplier to correct' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Post corrected' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Back to invoices' })).toBeVisible();
     const results = await new AxeBuilder({ page }).analyze();
     expect(results.violations).toEqual([]);
   });
@@ -252,8 +317,10 @@ test.describe('Supplier invoice decisions', () => {
     const c = await company();
     expect(c.invoiceId).toBeTruthy();
     await signedIn(page, c.email, `/app/invoices/${c.invoiceId}`, c.password);
-    const detail = main(page).getByRole('region', { name: 'Invoice DH-1001' });
-    await expect(detail.locator('.iv-tile').first()).toHaveText('Total vs linesAED 2,000 gap');
+    const detail = main(page);
+    await expect(
+      detail.getByRole('heading', { level: 1, name: 'Total is AED 2,000 above its lines' }),
+    ).toBeVisible();
     await detail.getByRole('button', { name: 'Post corrected total' }).click();
     const dialog = page.getByRole('dialog', { name: 'Post AED 2,520.00 instead of AED 4,520.00?' });
     await dialog.getByRole('button', { name: 'Post corrected total' }).click();
@@ -263,6 +330,21 @@ test.describe('Supplier invoice decisions', () => {
     expect(approval.payload).toMatchObject({
       corrections: [{ invoiceId: c.invoiceId, totalMinor: 252_000, note: 'Total did not match the lines' }],
     });
+  });
+
+  test('Post anyway approves the posting as printed, the failed check confirmed', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop layout');
+    const c = await company();
+    await signedIn(page, c.email, `/app/invoices/${c.invoiceId}`, c.password);
+    await main(page).getByRole('button', { name: 'Post anyway' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Post DH-1001 as it is?' });
+    await expect(dialog).toContainText('Printed total AED 4,520.00');
+    await dialog.getByRole('button', { name: 'Post anyway' }).click();
+    await expect(page.getByRole('status')).toContainText('Approved. It is posted in a moment.');
+    await expect(page).toHaveURL(new RegExp(`/app/invoices/${c.invoiceId}\\?approved=1$`));
+    const approval = await approvalOf(c.approvalId);
+    expect(approval.status).not.toBe('pending');
+    expect(approval.edited).toBe(false);
   });
 
   test('Ask supplier to correct declines the posting and queues the email draft', async ({ page }, info) => {
@@ -283,17 +365,16 @@ test.describe('Supplier invoice decisions', () => {
     expect((jobs.rows[0] as { n: number }).n).toBe(1);
   });
 
-  test('Post all prepares today’s batch and approves it after one confirmation', async ({ page }, info) => {
+  test('Approve batch prepares today’s batch and approves it after one confirmation', async ({ page }, info) => {
     test.skip(info.project.name !== 'desktop', 'desktop layout');
     const c = await company();
     await signedIn(page, c.email, '/app/invoices', c.password);
-    const review = main(page).getByRole('region', { name: 'Needs review' });
-    await expect(review).toContainText('2 invoices');
-    await expect(review).toContainText('AED 1,680 in total');
-    await review.getByRole('button', { name: 'Post all' }).click();
+    const bar = main(page).getByRole('region', { name: 'Ready to post' });
+    await expect(bar).toContainText('2 invoices passed every check · AED 1,680');
+    await bar.getByRole('button', { name: 'Approve batch' }).click();
     await page
       .getByRole('dialog', { name: /Post 2 invoices to/ })
-      .getByRole('button', { name: 'Post all' })
+      .getByRole('button', { name: 'Approve batch' })
       .click();
     await expect(page.getByRole('status')).toContainText('Posting 2 invoices');
     const batch = await withDb(async (db) => {

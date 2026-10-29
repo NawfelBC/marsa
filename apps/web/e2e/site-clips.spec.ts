@@ -250,8 +250,8 @@ test('clip: an invoice that overcharges to a correction email', async ({ page })
   const rec = await record(page, 'clip-invoice');
   await pause(page, 1000);
   await press(page, main.getByText('INV-20931').first());
-  const detail = main.getByRole('region', { name: 'Invoice INV-20931' });
-  await expect(detail).toBeVisible();
+  const detail = main;
+  await expect(detail.getByRole('heading', { level: 1, name: 'Total is AED 2,150 above its lines' })).toBeVisible();
   await pause(page, 900);
   await glide(page, detail.getByText(/2,150/).first());
   await pause(page, 1300);

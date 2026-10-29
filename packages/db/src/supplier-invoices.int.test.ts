@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, testDb, type TestTenant } from '../test/factories';
 import { organizationsRepo, shipmentsRepo, supplierInvoicesRepo } from './repos';
 import { unwrap } from './scope';
-import { quotes, type SupplierInvoiceLine } from './schema';
+import { approvals, checks, quotes, type SupplierInvoiceLine } from './schema';
 
 // A quoted cost is paid once (B152): the lines of a shipment's passed or posted supplier invoices come off
 // the quote before the next invoice is compared, the same total for the same shipment from the same
@@ -39,13 +39,17 @@ async function invoice(over: {
   documentKind?: 'invoice' | 'credit_note';
   invoiceDate?: string;
   shipmentId?: string;
+  supplierId?: string;
+  receivedAt?: Date;
+  tenant?: TestTenant;
 }) {
+  const tenant = over.tenant ?? t;
   const lines = over.lines ?? [freight(10_000)];
   const total = lines.reduce((s, l) => s + l.amountMinor, 0);
-  const { id } = await supplierInvoicesRepo.createFromFile(t.scope, {
+  const { id } = await supplierInvoicesRepo.createFromFile(tenant.scope, {
     fileId: null,
     documentId: null,
-    supplierId,
+    supplierId: over.supplierId ?? supplierId,
     shipmentId: over.shipmentId ?? shipmentId,
     quoteId: null,
     invoiceNumber: over.number,
@@ -61,9 +65,9 @@ async function invoice(over: {
     documentKind: over.documentKind ?? 'invoice',
     extracted: null,
     aiCallId: null,
-    receivedAt: new Date('2026-10-20T08:00:00Z'),
+    receivedAt: over.receivedAt ?? new Date('2026-10-20T08:00:00Z'),
   });
-  await supplierInvoicesRepo.setStatus(t.scope, [id], over.status, new Date('2026-10-20T09:00:00Z'));
+  await supplierInvoicesRepo.setStatus(tenant.scope, [id], over.status, new Date('2026-10-20T09:00:00Z'));
   return id;
 }
 
@@ -288,5 +292,225 @@ describe('a quote the engine priced (B158)', () => {
       rules: DEFAULT_RULES,
     });
     expect(alone.find((c) => c.kind === 'invoice_vs_expected_cost')).toMatchObject({ result: 'pass' });
+  });
+});
+
+describe('the invoice list (02 §2.8)', () => {
+  let list: TestTenant;
+  const at = (day: number) => new Date(`2026-10-${String(day).padStart(2, '0')}T08:00:00Z`);
+
+  beforeAll(async () => {
+    // Its own company, so the netting cases above are not counted.
+    list = await createTestTenant(db, { name: 'AP list' });
+    const dune = (
+      await organizationsRepo.createOrganization(list.scope, { name: 'Dune Haulage', kind: 'supplier' })
+    ).id;
+    const otherSupplier = (
+      await organizationsRepo.createOrganization(list.scope, { name: 'Sino Bridge', kind: 'partner_agent' })
+    ).id;
+    const customerId = (
+      await organizationsRepo.createOrganization(list.scope, { name: 'Oasis', kind: 'customer' })
+    ).id;
+    const road = (
+      await shipmentsRepo.createShipment(list.scope, { mode: 'road', direction: 'import', customerId })
+    ).id;
+    const mine = (o: Parameters<typeof invoice>[0]) =>
+      invoice({ tenant: list, supplierId: dune, shipmentId: road, ...o });
+    const fail = async (id: string, kind: 'invoice_arithmetic' | 'invoice_duplicate' | 'invoice_trn') =>
+      unwrap(db).insert(checks).values({
+        tenantId: list.id,
+        subjectType: 'supplier_invoice',
+        subjectId: id,
+        kind,
+        result: 'fail',
+        severity: 'warn',
+        message: kind,
+        details: {},
+      });
+    const approval = async (id: string, status: 'pending' | 'rejected', decidedAt?: Date) =>
+      unwrap(db)
+        .insert(approvals)
+        .values({
+          tenantId: list.id,
+          crewRoleKey: 'accounts_payable_officer',
+          kind: 'post_supplier_invoice',
+          title: 'Post',
+          status,
+          payload: { invoiceIds: [id] },
+          originalPayload: { invoiceIds: [id] },
+          subjectType: 'supplier_invoice',
+          subjectId: id,
+          idempotencyKey: newTraceId(),
+          traceId: newTraceId(),
+          ...(decidedAt ? { decidedAt, decisionNote: 'Asked supplier to confirm' } : {}),
+        });
+    // Two waiting for a decision (days 25 and 27), two sent back (days 20 and 22).
+    const w25 = await mine({ number: 'W-25', status: 'flagged', receivedAt: at(25) });
+    const w27 = await mine({ number: 'W-27', status: 'flagged', receivedAt: at(27) });
+    const s20 = await mine({
+      number: 'S-20',
+      status: 'flagged',
+      receivedAt: at(20),
+      supplierId: otherSupplier,
+    });
+    const s22 = await mine({ number: 'S-22', status: 'flagged', receivedAt: at(22) });
+    await fail(w25, 'invoice_arithmetic');
+    await fail(w25, 'invoice_duplicate');
+    await fail(w27, 'invoice_trn');
+    await fail(s20, 'invoice_duplicate');
+    await fail(s22, 'invoice_arithmetic');
+    await approval(w25, 'pending');
+    await approval(w27, 'pending');
+    await approval(s20, 'rejected', at(21));
+    await approval(s22, 'rejected', at(23));
+    await mine({ number: 'R-1', status: 'ready_to_post', receivedAt: at(26) });
+    await mine({ number: 'R-2', status: 'pending_approval', receivedAt: at(24) });
+    await mine({ number: 'P-1', status: 'posted', receivedAt: at(10) });
+    await mine({ number: 'X-1', status: 'rejected', receivedAt: at(9) });
+  });
+
+  const numbers = async (
+    view: supplierInvoicesRepo.InvoiceView,
+    filter: supplierInvoicesRepo.InvoiceFilter = {},
+  ) =>
+    (await supplierInvoicesRepo.listInvoices(list.scope, { view, filter, page: 1, pageSize: 50 })).rows.map(
+      (r) => r.invoiceNumber,
+    );
+
+  it('needs review: waiting for a decision newest first, then sent back longest waiting first', async () => {
+    expect(await numbers('review')).toEqual(['W-27', 'W-25', 'S-20', 'S-22']);
+    const page = await supplierInvoicesRepo.listInvoices(list.scope, {
+      view: 'review',
+      filter: {},
+      page: 1,
+      pageSize: 50,
+    });
+    const w25 = page.rows.find((r) => r.invoiceNumber === 'W-25')!;
+    expect(w25.approvalId).not.toBeNull();
+    expect(w25.declined).toBeNull();
+    expect(w25.failed.map((f) => f.kind)).toEqual(['invoice_arithmetic', 'invoice_duplicate']);
+    const s20 = page.rows.find((r) => r.invoiceNumber === 'S-20')!;
+    expect(s20).toMatchObject({
+      approvalId: null,
+      supplierKind: 'partner_agent',
+      supplierName: 'Sino Bridge',
+    });
+    expect(s20.declined).toEqual({ note: 'Asked supplier to confirm', at: at(21) });
+  });
+
+  it('ready holds the clean invoices and the ones in a batch; posted and all', async () => {
+    expect(await numbers('ready')).toEqual(['R-1', 'R-2']);
+    expect(await numbers('posted')).toEqual(['P-1']);
+    expect(await numbers('all')).toHaveLength(8);
+  });
+
+  it('the issue filter lists an invoice under its headline only', async () => {
+    // W-25 failed the total and the duplicate check: it counts as a total, never as a duplicate.
+    expect(await numbers('review', { issue: 'totals' })).toEqual(['W-25', 'S-22']);
+    expect(await numbers('review', { issue: 'duplicate' })).toEqual(['S-20']);
+    expect(await numbers('review', { issue: 'vat' })).toEqual(['W-27']);
+    expect(await numbers('review', { issue: 'above_quote' })).toEqual([]);
+  });
+
+  it('supplier, received and search narrow every view; wildcards are literal', async () => {
+    const suppliers = await supplierInvoicesRepo.supplierOptions(list.scope);
+    expect(suppliers.map((s) => s.name)).toEqual(['Dune Haulage', 'Sino Bridge']);
+    const sino = suppliers.find((s) => s.name === 'Sino Bridge')!.id;
+    expect(await numbers('all', { supplierId: sino })).toEqual(['S-20']);
+    expect(await numbers('all', { receivedFrom: at(25) })).toEqual(['W-27', 'R-1', 'W-25']);
+    expect(await numbers('all', { search: 's-2' })).toEqual(['S-22', 'S-20']);
+    expect(await numbers('all', { search: 'sino' })).toEqual(['S-20']);
+    expect(await numbers('all', { search: '%' })).toEqual([]);
+  });
+
+  it('pages: a page past the end shows the last one', async () => {
+    const last = await supplierInvoicesRepo.listInvoices(list.scope, {
+      view: 'all',
+      filter: {},
+      page: 99,
+      pageSize: 3,
+    });
+    expect(last).toMatchObject({ total: 8, page: 3, pageCount: 3 });
+    expect(last.rows).toHaveLength(2);
+  });
+
+  it('each tab counts exactly the list it opens, under the same filter', async () => {
+    for (const filter of [{}, { issue: 'totals' as const }, { search: 'dune' }, { receivedFrom: at(24) }]) {
+      const counts = await supplierInvoicesRepo.viewCounts(list.scope, filter);
+      for (const view of ['review', 'ready', 'posted', 'all'] as const) {
+        const page = await supplierInvoicesRepo.listInvoices(list.scope, {
+          view,
+          filter,
+          page: 1,
+          pageSize: 1,
+        });
+        expect(counts[view], `${view} ${JSON.stringify(filter)}`).toBe(page.total);
+      }
+    }
+  });
+
+  it('the email to the supplier and the pending billing decision, for this company only', async () => {
+    const { id } = (
+      await supplierInvoicesRepo.listInvoices(list.scope, {
+        view: 'review',
+        filter: {},
+        page: 1,
+        pageSize: 1,
+      })
+    ).rows[0]!;
+    const message = {
+      channel: 'email',
+      to: [{ email: 'accounts@dune.example', name: 'Dune Haulage accounts', contactId: null }],
+      subject: 'INV W-27',
+      body: 'Dear Dune Haulage team, …',
+      attachments: [{ fileId: newTraceId(), filename: 'inv.pdf' }],
+    };
+    const draft = (status: 'pending' | 'cancelled', createdAt: Date) =>
+      unwrap(db).insert(approvals).values({
+        tenantId: list.id,
+        crewRoleKey: 'accounts_payable_officer',
+        kind: 'send_email',
+        title: 'Ask Dune Haulage to correct W-27',
+        status,
+        payload: { message },
+        originalPayload: { message },
+        subjectType: 'supplier_invoice',
+        subjectId: id,
+        idempotencyKey: newTraceId(),
+        traceId: newTraceId(),
+        createdAt,
+      });
+    await draft('pending', at(26));
+    // A later draft that was withdrawn does not hide the live one.
+    await draft('cancelled', at(27));
+    expect(await supplierInvoicesRepo.supplierQuery(list.scope, id)).toMatchObject({
+      status: 'pending',
+      to: ['Dune Haulage accounts'],
+      subject: 'INV W-27',
+      attached: true,
+    });
+    expect(await supplierInvoicesRepo.supplierQuery(t.scope, id)).toBeNull();
+
+    await unwrap(db)
+      .insert(approvals)
+      .values({
+        tenantId: list.id,
+        crewRoleKey: 'cost_controller',
+        kind: 'bill_unbilled_cost',
+        title: 'Bill waiting time',
+        payload: {},
+        originalPayload: {},
+        idempotencyKey: `bill_unbilled_cost:${shipmentId}:WAITING`,
+        traceId: newTraceId(),
+      });
+    expect(
+      await supplierInvoicesRepo.pendingBilling(list.scope, { shipmentId, chargeCode: 'WAITING' }),
+    ).not.toBeNull();
+    expect(
+      await supplierInvoicesRepo.pendingBilling(list.scope, { shipmentId, chargeCode: 'PORT' }),
+    ).toBeNull();
+    expect(
+      await supplierInvoicesRepo.pendingBilling(t.scope, { shipmentId, chargeCode: 'WAITING' }),
+    ).toBeNull();
   });
 });
