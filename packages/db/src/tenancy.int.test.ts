@@ -2020,6 +2020,28 @@ const CASES: Record<string, Record<string, Case>> = {
       await aInbound('needs_review');
       expect(await repos.inboxRepo.needsReviewCount(b.scope)).toBe(before);
     },
+    listInbox: async () => {
+      const { messageId } = await aInbound('needs_review');
+      const ids = async (scope: typeof a.scope) =>
+        (await repos.inboxRepo.listInbox(scope, { view: 'all', pageSize: 500 })).rows.map((m) => m.id);
+      expect(await ids(b.scope)).not.toContain(messageId);
+      expect(await ids(a.scope)).toContain(messageId);
+    },
+    inboxCounts: async () => {
+      const before = await repos.inboxRepo.inboxCounts(b.scope, { since: new Date(0) });
+      await aInbound('needs_review');
+      expect(await repos.inboxRepo.inboxCounts(b.scope, { since: new Date(0) })).toEqual(before);
+    },
+    messageWork: async () => {
+      const { messageId } = await aInbound();
+      const item = { id: messageId, channel: 'email' as const, fromAddress: null, receivedAt: new Date() };
+      expect((await repos.inboxRepo.messageWork(b.scope, [item])).get(messageId)).toEqual({
+        quote: null,
+        documents: [],
+        invoice: null,
+        repliedAt: null,
+      });
+    },
     messageDetail: async () => {
       const { messageId } = await aInbound();
       expect(await repos.inboxRepo.messageDetail(b.scope, messageId)).toBeNull();

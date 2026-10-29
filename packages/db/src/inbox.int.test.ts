@@ -3,6 +3,7 @@ import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createTestTenant, testDb, type TestTenant } from '../test/factories';
 import { approvalsRepo, inboxRepo as repo } from './repos';
+import { NOT_ABOUT_A_SHIPMENT } from '@marsa/core/inbound';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { unwrap } from './scope';
 import {
@@ -11,6 +12,7 @@ import {
   memoryItems,
   messages,
   organizations,
+  quotes,
   shipmentEvents,
   shipments,
 } from './schema';
@@ -317,7 +319,11 @@ describe('sorting by a person', () => {
     expect(await repo.dismissReview(t.scope, id)).toBe(true);
     expect(await repo.dismissReview(t.scope, id)).toBe(false);
     expect(await repo.needsReviewCount(t.scope)).toBe(before - 1);
-    expect((await repo.messageDetail(t.scope, id))!).toMatchObject({ status: 'processed', shipmentId: null });
+    expect((await repo.messageDetail(t.scope, id))!).toMatchObject({
+      status: 'ignored',
+      ignoredReason: NOT_ABOUT_A_SHIPMENT,
+      shipmentId: null,
+    });
     expect((await approvalsRepo.getApproval(t.scope, question.id))!.status).toBe('cancelled');
   });
 
@@ -406,5 +412,114 @@ describe('review fixes (B52)', () => {
     const rows = await repo.linkCandidates(t.scope, { organizationId: customerId, since: new Date(0) });
     expect(rows.find((r) => r.shipmentId === s2)?.ownOrganization).toBe(true);
     expect(rows.find((r) => r.shipmentId === s1)?.ownOrganization).toBe(false);
+  });
+});
+
+describe('the inbox list (design/screens/Inbox)', () => {
+  it('lists each view newest first with the work behind each message, and counts them', async () => {
+    const u = await createTestTenant(db);
+    const [c] = await unwrap(db)
+      .insert(connections)
+      .values({ tenantId: u.id, kind: 'demo_email', status: 'connected', displayName: 'Mail' })
+      .returning({ id: connections.id });
+    const [sh] = await unwrap(db)
+      .insert(shipments)
+      .values({ tenantId: u.id, ref: 'U-10001', mode: 'sea_fcl', direction: 'import', stage: 'in_transit' })
+      .returning({ id: shipments.id });
+    const at = (minutes: number) => new Date(now.getTime() - minutes * 60_000);
+    const store = async (
+      minutes: number,
+      over: Partial<repo.InboundMessageInput>,
+      result: repo.ProcessingResult,
+    ) => {
+      const { id } = await repo.storeInbound(u.scope, {
+        ...inbound(over),
+        connectionId: c!.id,
+        receivedAt: at(minutes),
+      });
+      await repo.applyProcessing(u.scope, id, result);
+      return id;
+    };
+    const linked = await store(
+      10,
+      { subject: 'Arrival notice' },
+      {
+        status: 'processed',
+        classification: 'document_submission',
+        shipmentId: sh!.id,
+        linkMethod: 'reference_match',
+      },
+    );
+    const unsure = await store(
+      20,
+      { subject: 'Hello?' },
+      { status: 'needs_review', classification: 'other' },
+    );
+    const unplaced = await store(
+      30,
+      { subject: 'Customs update' },
+      { status: 'processed', classification: 'shipment_update' },
+    );
+    const request = await store(
+      40,
+      { subject: 'Quote DXB to FRA' },
+      { status: 'processed', classification: 'quote_request' },
+    );
+    const chat = await store(
+      50,
+      { channel: 'whatsapp', fromAddress: '+971501110001', subject: null },
+      { status: 'processed' },
+    );
+    const yesterday = await store(
+      24 * 60,
+      { subject: 'Old news' },
+      { status: 'processed', classification: 'shipment_update', shipmentId: sh!.id },
+    );
+    await unwrap(db)
+      .insert(quotes)
+      .values({ tenantId: u.id, number: 'Q-0001', requestMessageId: request, status: 'pending_approval' });
+    await unwrap(db)
+      .insert(messages)
+      .values({
+        tenantId: u.id,
+        connectionId: c!.id,
+        channel: 'whatsapp',
+        direction: 'outbound',
+        externalId: newTraceId(),
+        to: ['+971501110001'],
+        sentAt: at(45),
+        status: 'processed',
+      });
+
+    const ids = async (view: repo.InboxView) =>
+      (await repo.listInbox(u.scope, { view, pageSize: 50 })).rows.map((r) => r.id);
+    expect(await ids('all')).toEqual([linked, unsure, unplaced, request, chat, yesterday]);
+    expect(await ids('review')).toEqual([unsure]);
+    expect(await ids('linked')).toEqual([linked, yesterday]);
+    expect(await ids('unlinked')).toEqual([unsure, unplaced]);
+    expect(await ids('whatsapp')).toEqual([chat]);
+    expect((await ids('email')).length).toBe(5);
+
+    const page = await repo.listInbox(u.scope, { view: 'all', pageSize: 4, page: 2 });
+    expect(page).toMatchObject({ total: 6, page: 2, pageCount: 2 });
+    expect(page.rows.map((r) => r.id)).toEqual([chat, yesterday]);
+    const rows = (await repo.listInbox(u.scope, { view: 'all', pageSize: 50 })).rows;
+    expect(rows.find((r) => r.id === request)!.work.quote).toMatchObject({
+      number: 'Q-0001',
+      status: 'pending_approval',
+    });
+    expect(rows.find((r) => r.id === chat)!.work.repliedAt).toEqual(at(45));
+    expect(rows.find((r) => r.id === linked)).toMatchObject({ shipmentRef: 'U-10001', attachments: 0 });
+
+    expect(await repo.inboxCounts(u.scope, { since: at(60) })).toEqual({
+      review: 1,
+      unlinked: 2,
+      receivedToday: 5,
+      linkedToday: 1,
+    });
+    // A person's "not about a shipment" takes it off both lists.
+    await repo.dismissReview(u.scope, unsure);
+    expect(await ids('unlinked')).toEqual([unplaced]);
+    expect((await repo.inboxCounts(u.scope, { since: at(60) })).review).toBe(0);
   });
 });

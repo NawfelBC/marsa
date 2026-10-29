@@ -2,6 +2,8 @@
 // attachments are noise, and how a sender is identified. Pure: the Operations Coordinator applies them
 // before any AI call.
 
+import type { MessageClassification } from './enums';
+
 /** Free-mail providers: a domain match never identifies an organization (edge case 7). */
 export const FREE_MAIL_DOMAINS = [
   'gmail.com',
@@ -159,6 +161,22 @@ export const CLASSIFICATION_LABEL: Record<string, string> = {
   marketing: 'Marketing',
   other: 'Unsure',
 };
+
+/**
+ * Classifications that belong on a shipment: an email of these kinds the crew could not link is
+ * "Unlinked · pick a shipment" in the inbox. Quote requests and rate replies live on a quote instead.
+ */
+export const ABOUT_A_SHIPMENT: readonly MessageClassification[] = [
+  'booking',
+  'shipment_update',
+  'document_submission',
+  'customer_query',
+  'complaint',
+  'supplier_invoice',
+];
+
+/** The ignored reason a person's "not about a shipment" leaves on an email. */
+export const NOT_ABOUT_A_SHIPMENT = 'not_about_a_shipment';
 
 /** Classifications the crew does nothing with ("Nothing for your crew here" in Outlook). */
 export const NOT_FOR_THE_CREW: readonly string[] = ['internal', 'marketing'];

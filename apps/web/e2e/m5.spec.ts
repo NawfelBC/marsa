@@ -242,11 +242,12 @@ test.describe('Emails to sort (M5)', () => {
     const c = await sortingCompany();
     const subject = `Status of our boxes ${newTraceId().slice(-5)}`;
     const id = await c.message(subject);
-    await signedIn(page, c.owner.email, '/app/inbox', c.password);
-    await expect(main(page)).toContainText(subject);
-    await expect(main(page)).toContainText('Which shipment?');
-    await main(page).getByText(subject).click();
-    await expect(page).toHaveURL(new RegExp(`/app/inbox/${id}`));
+    await signedIn(page, c.owner.email, '/app/inbox?view=review', c.password);
+    const list = main(page).getByRole('region', { name: 'Messages' });
+    await expect(list).toContainText(subject);
+    await expect(list).toContainText('Which shipment?');
+    await list.getByText(subject).click();
+    await expect(page).toHaveURL(new RegExp(`/app/inbox/${id}\\?view=review`));
     const m = main(page);
     await expect(m.getByRole('region', { name: 'Email' })).toContainText(
       'Any update on our boxes from Mumbai?',
@@ -259,7 +260,15 @@ test.describe('Emails to sort (M5)', () => {
     await m.getByLabel(c.refs[1]!).check();
     await m.getByRole('button', { name: 'Link to shipment' }).click();
     await expect(page).toHaveURL(/linked=1/);
-    await expect(main(page)).toContainText(`Linked to ${c.refs[1]} by a person`);
+    await expect(main(page).getByRole('status')).toContainText('The crew will remember this');
+    await expect(main(page).getByRole('complementary', { name: 'What Marsa did' })).toContainText(
+      `A person linked it to ${c.refs[1]}`,
+    );
+    // Linked, it leaves Needs a person and shows under Linked.
+    await page.goto('/app/inbox?view=linked');
+    await expect(main(page).getByRole('region', { name: 'Messages' })).toContainText(subject);
+    await page.goto('/app/inbox?view=review');
+    await expect(main(page).getByRole('region', { name: 'Messages' })).not.toContainText(subject);
     const memory = await withDb((db) =>
       rawDb(db)
         .select()
@@ -285,7 +294,7 @@ test.describe('Emails to sort (M5)', () => {
     await expect(main(page).getByText('Operations Coordinator is unsure about 1 email')).toBeVisible();
     await expect(main(page).getByRole('link', { name: 'Sort them in Inbox' })).toHaveAttribute(
       'href',
-      '/app/inbox',
+      '/app/inbox?view=review',
     );
     await page.goto(`/app/inbox/${id}`);
     await main(page).getByLabel('Or type the shipment reference').fill('SRT-00000');
@@ -293,8 +302,13 @@ test.describe('Emails to sort (M5)', () => {
     await expect(page.getByText('No shipment SRT-00000.')).toBeVisible();
     await main(page).getByRole('button', { name: 'Not about a shipment' }).click();
     await confirmDialog(page, 'Yes, not about a shipment');
-    await expect(page).toHaveURL(/\/app\/inbox$/);
+    await expect(page).toHaveURL(/\/app\/inbox\?view=review$/);
     await expect(main(page)).not.toContainText(subject);
     await expect(main(page)).toContainText('Nothing to sort');
+    // Set aside, it is listed under All as ignored, never as unlinked.
+    await page.goto(`/app/inbox/${id}`);
+    await expect(main(page)).toContainText('A person marked it as not about a shipment');
+    await page.goto('/app/inbox?view=unlinked');
+    await expect(main(page).getByRole('region', { name: 'Messages' })).not.toContainText(subject);
   });
 });

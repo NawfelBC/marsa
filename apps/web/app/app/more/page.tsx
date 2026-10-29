@@ -14,6 +14,7 @@ import {
   SlidersHorizontal,
   Tag,
   Users,
+  Inbox,
 } from 'lucide-react';
 import type { Metadata } from 'next';
 import { clock } from '@/lib/server';
@@ -103,6 +104,12 @@ export default async function MorePage() {
             icon={icon(ChartColumn)}
             title="Weekly results"
             desc={`Week ${week} · ${lastWeekTasks.toLocaleString('en-US')} tasks`}
+          />
+          <Cell
+            href="/app/inbox"
+            icon={icon(Inbox)}
+            title="Inbox"
+            desc="Every email and message the crew read"
           />
           <Cell
             href="/app/settings"

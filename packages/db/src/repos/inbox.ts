@@ -1,4 +1,14 @@
-import type { LinkMethod, MessageClassification, MessageLanguage, MessageStatus } from '@marsa/core/enums';
+import type {
+  Channel,
+  DocType,
+  LinkMethod,
+  MessageClassification,
+  MessageLanguage,
+  MessageStatus,
+  QuoteStatus,
+  SupplierInvoiceStatus,
+} from '@marsa/core/enums';
+import { ABOUT_A_SHIPMENT, NOT_ABOUT_A_SHIPMENT } from '@marsa/core/inbound';
 import {
   and,
   arrayOverlaps,
@@ -8,6 +18,7 @@ import {
   gte,
   inArray,
   isNotNull,
+  isNull,
   ne,
   notInArray,
   or,
@@ -18,13 +29,16 @@ import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
 import {
   approvals,
   contacts,
+  documents,
   files,
   memoryItems,
   messages,
   organizations,
   outboundMessages,
+  quotes,
   shipmentEvents,
   shipments,
+  supplierInvoices,
 } from '../schema';
 
 // The Operations Coordinator's data (02 §3.1): storing inbound messages once, what processing needs,
@@ -458,11 +472,219 @@ export async function needsReviewCount(scope: TenantDb): Promise<number> {
   return row?.n ?? 0;
 }
 
+/**
+ * The inbox's views (design/screens/Inbox, PhoneInbox). Needs a person is the review list above;
+ * Unlinked is an email of a shipment kind the crew could not place, or one waiting for a person
+ * without a shipment. A person's "not about a shipment" ignores the email, so it is never unlinked.
+ */
+export type InboxView = 'all' | 'review' | 'linked' | 'unlinked' | 'email' | 'whatsapp';
+
+const unlinkedWhere = and(
+  eq(messages.channel, 'email'),
+  isNull(messages.shipmentId),
+  or(
+    reviewWhere,
+    and(eq(messages.status, 'processed'), inArray(messages.classification, [...ABOUT_A_SHIPMENT])),
+  ),
+);
+
+function viewWhere(view: InboxView) {
+  switch (view) {
+    case 'all':
+      return undefined;
+    case 'review':
+      return reviewWhere;
+    case 'linked':
+      return isNotNull(messages.shipmentId);
+    case 'unlinked':
+      return unlinkedWhere;
+    case 'email':
+    case 'whatsapp':
+      return eq(messages.channel, view);
+  }
+}
+
+/** What the crew did with a message: the quote it drafted, the documents and invoice it read, a reply. */
+export interface MessageWork {
+  quote: { id: string; number: string; status: QuoteStatus } | null;
+  documents: Array<{
+    id: string;
+    fileId: string;
+    docType: DocType;
+    isDraft: boolean;
+    extracted: Record<string, unknown> | null;
+  }>;
+  invoice: { id: string; invoiceNumber: string | null; status: SupplierInvoiceStatus } | null;
+  /** A WhatsApp message the Customer Service Officer answered: when its reply went out. */
+  repliedAt: Date | null;
+}
+
+/** The work behind each message, keyed by message id (one query per kind, whatever the page size). */
+export async function messageWork(
+  scope: TenantDb,
+  items: Array<{ id: string; channel: Channel; fromAddress: string | null; receivedAt: Date | null }>,
+): Promise<Map<string, MessageWork>> {
+  const ids = items.map((i) => i.id);
+  const work = new Map<string, MessageWork>(
+    ids.map((id) => [id, { quote: null, documents: [], invoice: null, repliedAt: null }]),
+  );
+  if (ids.length === 0) return work;
+  const phones = items.filter((i) => i.channel === 'whatsapp' && i.fromAddress).map((i) => i.fromAddress!);
+  const [quoteRows, docRows, invoiceRows, replyRows] = await Promise.all([
+    unwrap(scope)
+      .select({
+        messageId: quotes.requestMessageId,
+        id: quotes.id,
+        number: quotes.number,
+        status: quotes.status,
+      })
+      .from(quotes)
+      .where(tenantWhere(scope, quotes.tenantId, inArray(quotes.requestMessageId, ids)))
+      .orderBy(desc(quotes.createdAt)),
+    unwrap(scope)
+      .select({
+        messageId: documents.messageId,
+        id: documents.id,
+        fileId: documents.fileId,
+        docType: documents.docType,
+        isDraft: documents.isDraft,
+        extracted: documents.extracted,
+      })
+      .from(documents)
+      .where(tenantWhere(scope, documents.tenantId, inArray(documents.messageId, ids)))
+      .orderBy(documents.createdAt),
+    unwrap(scope)
+      .select({
+        messageId: files.messageId,
+        id: supplierInvoices.id,
+        invoiceNumber: supplierInvoices.invoiceNumber,
+        status: supplierInvoices.status,
+      })
+      .from(supplierInvoices)
+      .innerJoin(files, eq(files.id, supplierInvoices.fileId))
+      .where(tenantWhere(scope, supplierInvoices.tenantId, inArray(files.messageId, ids))),
+    phones.length === 0
+      ? Promise.resolve([])
+      : unwrap(scope)
+          .select({ to: messages.to, sentAt: messages.sentAt })
+          .from(messages)
+          .where(
+            tenantWhere(
+              scope,
+              messages.tenantId,
+              eq(messages.channel, 'whatsapp'),
+              eq(messages.direction, 'outbound'),
+              arrayOverlaps(messages.to, phones),
+            ),
+          ),
+  ]);
+  for (const q of quoteRows) {
+    const w = q.messageId ? work.get(q.messageId) : undefined;
+    if (w && !w.quote) w.quote = { id: q.id, number: q.number, status: q.status };
+  }
+  for (const d of docRows) {
+    const w = d.messageId ? work.get(d.messageId) : undefined;
+    if (w)
+      w.documents.push({
+        id: d.id,
+        fileId: d.fileId,
+        docType: d.docType,
+        isDraft: d.isDraft,
+        extracted: d.extracted,
+      });
+  }
+  for (const i of invoiceRows) {
+    const w = i.messageId ? work.get(i.messageId) : undefined;
+    if (w && !w.invoice) w.invoice = { id: i.id, invoiceNumber: i.invoiceNumber, status: i.status };
+  }
+  for (const item of items) {
+    if (item.channel !== 'whatsapp' || !item.fromAddress || !item.receivedAt) continue;
+    // The first reply to this number after the message arrived.
+    const reply = replyRows
+      .filter((r) => r.sentAt && r.sentAt >= item.receivedAt! && r.to.includes(item.fromAddress!))
+      .map((r) => r.sentAt!)
+      .sort((a, b) => a.getTime() - b.getTime())[0];
+    work.get(item.id)!.repliedAt = reply ?? null;
+  }
+  return work;
+}
+
+/** Inbound messages in a view, newest first, one page at a time, with the work behind each. */
+export async function listInbox(
+  scope: TenantDb,
+  options: { view: InboxView; page?: number; pageSize: number },
+) {
+  const where = tenantWhere(
+    scope,
+    messages.tenantId,
+    eq(messages.direction, 'inbound'),
+    viewWhere(options.view),
+  );
+  const [{ n } = { n: 0 }] = await unwrap(scope)
+    .select({ n: sql<number>`count(*)::int` })
+    .from(messages)
+    .where(where);
+  const pageCount = Math.max(1, Math.ceil(n / options.pageSize));
+  const page = Math.min(Math.max(1, options.page ?? 1), pageCount);
+  const rows = await unwrap(scope)
+    .select({
+      id: messages.id,
+      channel: messages.channel,
+      subject: messages.subject,
+      fromName: messages.fromName,
+      fromAddress: messages.fromAddress,
+      preview: sql<string | null>`left(${messages.bodyText}, 200)`,
+      classification: messages.classification,
+      status: messages.status,
+      processingError: messages.processingError,
+      ignoredReason: messages.ignoredReason,
+      conversationState: messages.conversationState,
+      receivedAt: messages.receivedAt,
+      linkMethod: messages.linkMethod,
+      organizationName: organizations.name,
+      shipmentRef: shipments.ref,
+      attachments: sql<number>`(select count(*)::int from ${files} where ${files.tenantId} = ${messages.tenantId} and ${files.messageId} = ${messages.id})`,
+    })
+    .from(messages)
+    .leftJoin(organizations, eq(organizations.id, messages.organizationId))
+    .leftJoin(shipments, eq(shipments.id, messages.shipmentId))
+    .where(where)
+    .orderBy(sql`${messages.receivedAt} desc nulls last`, desc(messages.id))
+    .limit(options.pageSize)
+    .offset((page - 1) * options.pageSize);
+  const work = await messageWork(scope, rows);
+  return {
+    rows: rows.map((r) => ({ ...r, work: work.get(r.id)! })),
+    total: n,
+    page,
+    pageCount,
+    pageSize: options.pageSize,
+  };
+}
+
+export type InboxRow = Awaited<ReturnType<typeof listInbox>>['rows'][number];
+
+/** The inbox's figures: what waits for a person, what is unlinked, and today's received and linked. */
+export async function inboxCounts(scope: TenantDb, options: { since: Date }) {
+  const [row] = await unwrap(scope)
+    .select({
+      review: sql<number>`count(*) filter (where ${reviewWhere})::int`,
+      unlinked: sql<number>`count(*) filter (where ${unlinkedWhere})::int`,
+      receivedToday: sql<number>`count(*) filter (where ${messages.receivedAt} >= ${options.since})::int`,
+      linkedToday: sql<number>`count(*) filter (where ${messages.receivedAt} >= ${options.since} and ${messages.shipmentId} is not null)::int`,
+    })
+    .from(messages)
+    .where(tenantWhere(scope, messages.tenantId, eq(messages.direction, 'inbound')));
+  return row ?? { review: 0, unlinked: 0, receivedToday: 0, linkedToday: 0 };
+}
+
 /** One inbound message for the email page: what it says, its files and where it is linked. */
 export async function messageDetail(scope: TenantDb, id: string) {
   const [row] = await unwrap(scope)
     .select({
       id: messages.id,
+      channel: messages.channel,
+      conversationState: messages.conversationState,
       subject: messages.subject,
       fromName: messages.fromName,
       forwardedByName: messages.forwardedByName,
@@ -499,12 +721,15 @@ export async function messageDetail(scope: TenantDb, id: string) {
   return { ...row, attachments };
 }
 
-/** A person decides the email is not about a shipment: it leaves the review list, unlinked. */
+/**
+ * A person decides the email is not about a shipment: it leaves the review list, ignored, so it is not
+ * listed as unlinked either.
+ */
 export async function dismissReview(scope: TenantDb, id: string): Promise<boolean> {
   return inTransaction(scope, async (tx) => {
     const rows = await unwrap(tx)
       .update(messages)
-      .set({ status: 'processed', processingError: null })
+      .set({ status: 'ignored', ignoredReason: NOT_ABOUT_A_SHIPMENT, processingError: null })
       .where(tenantWhere(tx, messages.tenantId, eq(messages.id, id), reviewWhere))
       .returning({ subject: messages.subject });
     if (rows.length === 0) return false;
