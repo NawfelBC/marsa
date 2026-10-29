@@ -15,7 +15,7 @@
             "value": "2026-10-24T07:30",
             "confidence": 1,
             "source": {
-              "quote": "بتاريخ 2026-10-24 الساعة 07:30",
+              "quote": "2026-10-24 الساعة 07:30",
               "page": null
             }
           },
@@ -72,15 +72,15 @@
       "language": "ar",
       "notes": null
     },
-    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"discharged\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-24T07:30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"بتاريخ 2026-10-24 الساعة 07:30\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"جبل علي\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"ميناء جبل علي\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"TGHU9154420\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"TGHU9154420\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"GULF BRIDGE 3\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"GULF BRIDGE 3\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"discharged\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-24T07:30\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"2026-10-24 الساعة 07:30\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"جبل علي\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"ميناء جبل علي\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"TGHU9154420\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"TGHU9154420\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"GULF BRIDGE 3\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"GULF BRIDGE 3\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"ar\",\n  \"notes\": null\n}"
   },
   "usage": {
     "inputTokens": 1242,
-    "outputTokens": 469
+    "outputTokens": 466
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-29T17:18:59.320Z",
-  "latencyMs": 1989,
+  "recordedAt": "2026-10-29T19:52:36.293Z",
+  "latencyMs": 1833,
   "input": {
     "bodyText": "السادة الكرام، نود إعلامكم بأنه تم تفريغ الحاوية TGHU9154420 من السفينة GULF BRIDGE 3 في ميناء جبل علي بتاريخ 2026-10-24 الساعة 07:30. يرجى ترتيب الاستلام قبل انتهاء فترة السماح. مع التحية",
     "expectedRefs": [],

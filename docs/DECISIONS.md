@@ -1060,3 +1060,17 @@ Format: date · decision · reason · how to reverse.
   AED 350 a day from the arrival notice, the 3-day heads-up already sent) and "free time unknown" on KCS-10340;
   departures on KCS-10233/10237/10238/10241 (10237 transhipped at Salalah), each milestone quoting a seeded
   carrier email. To reverse: the `ending` urgency in `packages/core/src/shipments.ts`.
+- **B181 (2026-10-29, milestones count where they happened).** An arrival, discharge or gate-out moves the
+  shipment to "arrived", sets its ATA, starts or stops its free time, or places it at its destination on the map
+  only when it happened at the destination: a different port code never counts; without a code the place name
+  must match; a report that names no place at all counts (transhipment reports name their port). Conflicting
+  actual reports of the same event take the document over the email, then the newer report (§6.1), not the
+  earliest. Found by the independent review (a "discharged at Colombo for transhipment" email started
+  demurrage). To reverse: `atPlace` in `packages/core/src/tracking/milestones.ts`.
+- **B182 (2026-10-29, free-time alerts after review).** One note to the customer per container and clock (at
+  the first alert reached); later thresholds tell the assignee, so the customer is not mailed three times about
+  the same container. A clock already past its free time (a late discharge report) says "N days over free time"
+  and drafts nothing for the customer (asking to collect "by" a past date makes no sense). Results says
+  "Customer told" only when that note was sent, "waiting for you" while it waits, and "Team warned" otherwise.
+  The weekly report keeps linking to its own report page and the brief to Home: Results shows the period so
+  far, not the past week a report is about (FEATURES-WOW §4 asks for Results links; see PROGRESS "open").

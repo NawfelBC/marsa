@@ -1,0 +1,274 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "bd9c6da793ce2d30cb728e90c2594437866b3df5806745d91fc2f6edb8cf7709",
+  "inputPreview": "{\"bodyText\":\"Please note container HLXU8203829 was discharged for transhipment at Salalah, Oman on 25 Oct 2026 at 11:06 and is booked on the connecting vessel AL MURAYKH 2243W. Estimated arrival Jebel Ali 29 Oct 2026.\",\"expectedRefs\":[],\"from\":{\"address\":\"status@hlag.example\",\"name\":\"Hapag-Lloyd\"},\"",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "sea_carrier",
+      "events": [
+        {
+          "status": "transhipment",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-25T11:06",
+            "confidence": 1,
+            "source": {
+              "quote": "25 Oct 2026 at 11:06",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Salalah, Oman",
+            "confidence": 1,
+            "source": {
+              "quote": "Salalah, Oman",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "HLXU8203829",
+            "confidence": 1,
+            "source": {
+              "quote": "HLXU8203829",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "discharged",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-25T11:06",
+            "confidence": 1,
+            "source": {
+              "quote": "25 Oct 2026 at 11:06",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Salalah, Oman",
+            "confidence": 1,
+            "source": {
+              "quote": "Salalah, Oman",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "HLXU8203829",
+            "confidence": 1,
+            "source": {
+              "quote": "HLXU8203829",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "booking_confirmed",
+          "classifier": "actual",
+          "time": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "location": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "HLXU8203829",
+            "confidence": 1,
+            "source": {
+              "quote": "HLXU8203829",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": "AL MURAYKH",
+            "confidence": 1,
+            "source": {
+              "quote": "AL MURAYKH",
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": "2243W",
+            "confidence": 1,
+            "source": {
+              "quote": "2243W",
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "eta_changed",
+          "classifier": "estimated",
+          "time": {
+            "value": "2026-10-29",
+            "confidence": 1,
+            "source": {
+              "quote": "29 Oct 2026",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "HLXU8203829",
+            "confidence": 1,
+            "source": {
+              "quote": "HLXU8203829",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"transhipment\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-25T11:06\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"25 Oct 2026 at 11:06\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Salalah, Oman\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"Salalah, Oman\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"HLXU8203829\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"HLXU8203829\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"discharged\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-25T11:06\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"25 Oct 2026 at 11:06\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Salalah, Oman\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"Salalah, Oman\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"HLXU8203829\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"HLXU8203829\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"booking_confirmed\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"HLXU8203829\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"HLXU8203829\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"AL MURAYKH\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"AL MURAYKH\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": \"2243W\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"2243W\",\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"eta_changed\",\n      \"classifier\": \"estimated\",\n      \"time\": {\n        \"value\": \"2026-10-29\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"29 Oct 2026\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"HLXU8203829\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"HLXU8203829\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0.0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1222,
+    "outputTokens": 1701
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T19:52:57.852Z",
+  "latencyMs": 3766,
+  "input": {
+    "bodyText": "Please note container HLXU8203829 was discharged for transhipment at Salalah, Oman on 25 Oct 2026 at 11:06 and is booked on the connecting vessel AL MURAYKH 2243W. Estimated arrival Jebel Ali 29 Oct 2026.",
+    "expectedRefs": [],
+    "from": {
+      "address": "status@hlag.example",
+      "name": "Hapag-Lloyd"
+    },
+    "messageDate": "2026-10-25 (Sunday)",
+    "subject": "Transhipment notice HLXU8203829"
+  }
+}

@@ -45,6 +45,8 @@ const MINIMUM_CASES: Partial<Record<PromptKey, number>> = {
   'tender.map_columns': 5,
   'tender.normalize_locations': 3,
   'document.ocr_text': 4,
+  // Five scans, each scoring every located field's box (51 boxes in all).
+  'document.locate_fields': 5,
   'memory.propose_rule': 10,
   'knowledge.rewrite_query': 12,
 };

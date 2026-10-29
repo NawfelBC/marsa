@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "noreply@cma-cgm.example",
+    "name": "CMA CGM"
+  },
+  "subject": "Gate-in confirmation CMAU3127450",
+  "bodyText": "Dear Customer,\n\nContainer CMAU3127450 (40HC) was gated in full at Jebel Ali Terminal 2 on 28 Oct 2026 at 10:15 for vessel CMA CGM TIGRIS, voyage 0FH3RW1MA.\n\nBooking: CMA0412983\n\nRegards,\nCMA CGM Dubai",
+  "messageDate": "2026-10-28 (Wednesday)",
+  "expectedRefs": []
+}

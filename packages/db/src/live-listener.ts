@@ -41,7 +41,13 @@ export function createLiveListener(databaseUrl: string, options: LiveListenerOpt
       keepAlive: true,
     });
     c.on('notification', (msg) => {
-      const parsed = Payload.safeParse(JSON.parse(msg.payload ?? 'null'));
+      let raw: unknown = null;
+      try {
+        raw = JSON.parse(msg.payload ?? 'null');
+      } catch {
+        return;
+      }
+      const parsed = Payload.safeParse(raw);
       if (!parsed.success) return;
       for (const fn of subscribers.get(parsed.data.t) ?? []) fn(parsed.data.id);
     });
@@ -172,7 +178,9 @@ export function openLiveStream(
       const enqueueRead = (id: number) => (pending ? pending.push(id) : read(id));
       send(`retry: 3000\nevent: hello\ndata: ${JSON.stringify({ trace: options.traceId })}\n\n`);
       unsubscribe = listener.subscribe(scope.tenantId, enqueueRead);
-      await listener.ready();
+      // A listener that cannot reconnect must not hold the stream forever: the backlog is read anyway.
+      await Promise.race([listener.ready(), new Promise((r) => setTimeout(r, 5000))]);
+      if (closed) return;
       const backlog = await liveRepo.eventsSince(
         scope,
         Math.max(0, options.after - (options.overlap ?? 0)),
@@ -182,6 +190,8 @@ export function openLiveStream(
       const waiting = pending.sort((x, y) => x - y);
       pending = null;
       waiting.forEach(read);
+      // The client may have left while the backlog was read: no heartbeat for a closed stream.
+      if (closed) return;
       heartbeat = setInterval(() => send(': ping\n\n'), options.heartbeatMs ?? 20_000);
     },
     cancel() {

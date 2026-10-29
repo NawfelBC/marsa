@@ -41,6 +41,7 @@ function clocks(ref: string) {
     customerId: null,
     carrierId: null,
     milestones,
+    destination: { code: s.destination[0], name: s.destination[1] },
     notice: notice
       ? {
           freeTimeDays: notice.freeTimeDays.value,

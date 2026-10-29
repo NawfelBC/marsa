@@ -18,8 +18,8 @@
     "outputTokens": 43
   },
   "model": "gemini-3.5-flash-lite",
-  "recordedAt": "2026-10-29T17:19:13.399Z",
-  "latencyMs": 1591,
+  "recordedAt": "2026-10-29T19:52:48.887Z",
+  "latencyMs": 903,
   "input": {
     "bodyText": "Please find attached invoice 7712044 for terminal handling under B/L MEDUQ4417286, amount AED 950.00, payable within 30 days.",
     "expectedRefs": [],

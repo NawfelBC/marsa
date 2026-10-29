@@ -15,7 +15,6 @@ import { emailDomain, normalizeOrganizationName } from '@marsa/core/names';
 import { normalizeDigits, normalizeRefKey } from '@marsa/core/ref-extract';
 import type { Rules } from '@marsa/core/rules';
 import { invoiceSumLabel } from '@marsa/core/step-labels';
-import { convertMinor } from '@marsa/core/freight';
 import { aiThresholds } from '@marsa/core/thresholds';
 import {
   approvalsRepo,
@@ -444,10 +443,10 @@ async function checkFile(
       href: `/app/invoices/${invoiceId}`,
     });
   // A concrete catch for "Money protected" (Home §7): the amount the checks put at stake, in code.
+  // The checks state amounts at stake in the base currency already (core invoices: toBase).
   const { flaggedMinor } = moneyAtStake(checks);
   const base = deps.rules.invoices.fx.base;
-  const caught =
-    status === 'flagged' ? convertMinor(flaggedMinor, currency, base, deps.rules.invoices.fx) : null;
+  const caught = status === 'flagged' ? flaggedMinor : null;
   const firstFail = checks.find(
     (c) => c.result === 'fail' && typeof c.details.amountAtStakeMinor === 'number',
   );

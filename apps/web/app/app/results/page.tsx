@@ -288,7 +288,14 @@ export default async function ResultsPage({
                 <span className="meta">{a.ref}</span>
               </span>
               <span className="meta num">{SHORT(a.createdAt, tz)}</span>
-              <StatusDot tone="warn">Customer told before charges start</StatusDot>
+              {/* Only what happened: the note was sent, is waiting, or the team was told. */}
+              {a.approvalStatus === 'executed' ? (
+                <StatusDot tone="ok">Customer told before charges start</StatusDot>
+              ) : a.approvalStatus === 'pending' ? (
+                <StatusDot tone="warn">Note to the customer waiting for you</StatusDot>
+              ) : (
+                <StatusDot tone="muted">Team warned</StatusDot>
+              )}
             </a>
           ))}
         </div>

@@ -35,6 +35,7 @@ export async function locateFields(
       const found = await locateInPdf(
         input.bytes,
         quotes.map((q) => ({ key: q.quote, text: q.quote, page: q.page })),
+        { start, end },
       );
       for (const [key, box] of found.boxes) locations[key] = box;
       textPages = new Set(found.pages.filter((p) => p.hasText).map((p) => p.page));

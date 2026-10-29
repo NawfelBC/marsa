@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "tracking@one-line.example",
+    "name": "ONE"
+  },
+  "subject": "Shipment status ONEYSZPU1882",
+  "bodyText": "B/L ONEYSZPU1882\nONEU1716059  LOADED ON BOARD  ONE HARMONY 045E  SHEKOU, CN  22-Oct-2026 18:40\nNext: departure Shekou, ETA Jebel Ali 06-Nov-2026",
+  "messageDate": "2026-10-23 (Friday)",
+  "expectedRefs": []
+}
