@@ -13071,3 +13071,231 @@ a.hm-cm:hover {
     padding: 0;
   }
 }
+
+/* ---------- Replay (FEATURES-WOW §2, design/screens/QuoteReplay) ---------- */
+.rp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.rp-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rp-stage {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--hero);
+  padding: 20px;
+  overflow: hidden;
+}
+.rp-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.rp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  opacity: 0.55;
+  transition: opacity 0.4s ease;
+}
+.rp-col.on {
+  opacity: 1;
+}
+.rp-colhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.rp-colhead .mono {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+.rp-ind {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-accent);
+}
+.rp-ind.done {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.rp-mail p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+.rp-ph {
+  border-radius: 3px;
+  padding: 0 2px;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.rp-ph.on {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.rp-fields,
+.rp-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.rp-checks li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ok);
+}
+.rp-still {
+  margin: 0;
+}
+.rp-sheet {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rp-sheet-h {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 550;
+  border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+}
+.rp-rate,
+.rp-cl,
+.rp-pl {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.rp-rate.on {
+  background: var(--accent-tint);
+  color: var(--text);
+  font-weight: 500;
+}
+.rp-calc {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rp-cl {
+  padding: 4px 0;
+}
+.rp-price {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.rp-pl + .rp-pl {
+  border-top: 1px solid var(--line);
+}
+.rp-pl.sub b {
+  font-weight: 550;
+  color: var(--text);
+}
+.rp-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--subtle);
+  font-size: 14px;
+  font-weight: 600;
+}
+.rp-ready {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--ok-tint);
+  color: var(--ok);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.rp-player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.rp-scrub {
+  position: relative;
+  flex: 1;
+}
+.rp-scrub input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.rp-marks {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -6px;
+  height: 4px;
+  pointer-events: none;
+}
+.rp-marks i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--line-2);
+}
+.rp-marks i.on {
+  background: var(--accent);
+}
+.rp-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.rp-foot ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+}
+@media (max-width: 980px) {
+  .rp-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rp-player {
+    flex-wrap: wrap;
+  }
+}
