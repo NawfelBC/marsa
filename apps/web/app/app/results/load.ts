@@ -52,7 +52,14 @@ export async function loadResults(
     label: p.label,
     kind: input.kind,
     tasks: figures.tasks,
-    perDay: figures.perDay,
+    // Every day of the week, zero when nothing happened (the query returns only days with tasks).
+    perDay:
+      input.kind === 'week'
+        ? Array.from({ length: 7 }, (_, i) => {
+            const date = addDays(localDateString(p.start, tz), i);
+            return { date, tasks: figures.perDay.find((d) => d.date === date)?.tasks ?? 0 };
+          })
+        : figures.perDay,
     busiest: busiestDay(figures.perDay),
     shares: crewShares(
       figures.byCrew.map((c) => ({

@@ -297,7 +297,7 @@ async function quoteTrace(
       ? { label: marginCheck.message, floorPercent: floor !== undefined ? Number(floor) : null }
       : null,
     localCharges: (recommended?.lines ?? [])
-      .filter((l) => l.code !== 'FREIGHT' && !/surcharge/i.test(l.label))
+      .filter((l) => l.code !== 'FREIGHT' && !/freight|surcharge/i.test(l.label))
       .map((l) => ({ code: l.code, name: l.label, amount: formatMoney(l.costMinor, quote.currency) })),
     customer:
       customer && quote.customerName

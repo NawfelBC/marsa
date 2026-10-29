@@ -9,9 +9,9 @@ const q1194: QuoteTraceInput = {
       'Hi, pls quote air freight DXB to Frankfurt, 3 pallets 120x80x100 cm, total 420 kg, spare parts, ready Thursday. Thanks',
   },
   evidence: {
-    grossWeight: { value: 420, source: { quote: 'total 420 kg' } },
-    readyDate: { value: '2026-10-29', source: { quote: 'ready Thursday' } },
-    commodity: { value: 'spare parts', source: { quote: 'not in the email' } },
+    grossWeight: { value: 420, quote: 'total 420 kg' },
+    readyDate: { value: '2026-10-29', quote: 'ready Thursday' },
+    commodity: { value: 'spare parts', quote: 'not in the email' },
   },
   chargeable: { kg: 480, working: '3 × 120×80×100 cm ÷ 6,000' },
   options: [
@@ -105,6 +105,17 @@ describe('quote traces (Approvals §8, Replay §2)', () => {
     expect(seg.find((s) => s.traceId)!.text).toBe('420 kg');
     expect(draftSegments('No numbers left', quoteTraces(q1194).items)).toEqual([{ text: 'No numbers left' }]);
     expect(tracedCount([{ text: 'No numbers left' }])).toEqual({ traced: 0, total: 0 });
+  });
+
+  it('reads the seeded shape too (string values: "420 kg", "Thu 29 Oct")', () => {
+    const { items } = quoteTraces({
+      ...q1194,
+      evidence: {
+        grossWeight: { value: '420 kg', quote: '420 kg' },
+        readyDate: { value: 'Thu 29 Oct', quote: 'Thursday' },
+      },
+    });
+    expect(items.filter((i) => i.sourceId === 'email').map((i) => i.text)).toEqual(['420 kg', 'Thursday']);
   });
 
   it('without evidence (an older draft) there are no sources and no marks', () => {

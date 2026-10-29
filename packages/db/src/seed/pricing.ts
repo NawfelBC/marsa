@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import { anchorDate, type Anchor } from '@marsa/core/anchor';
 import { DEMO_LOCAL_CHARGES, DEMO_MARGIN_RULES, DEMO_RATE_SHEETS } from '@marsa/fixtures';
 import type { Database } from '../client';
@@ -81,4 +82,50 @@ export async function insertPricing(
       priority: r.priority,
     })),
   );
+}
+
+/**
+ * The rate rows each seeded quote option was priced from (`rateRefs`), as the pricing engine stores them:
+ * the option's lane and routing matched to the seeded sheets, so Approvals and the replay can show the
+ * rate row a price came from (FEATURES-WOW §8). An option with no matching row keeps no reference.
+ */
+export async function linkQuoteRates(database: Database, input: { tenantId: string }): Promise<number> {
+  const rateRows = await database
+    .select({
+      id: s.rates.id,
+      mode: s.rates.mode,
+      originCode: s.rates.originCode,
+      destinationCode: s.rates.destinationCode,
+      routing: s.rates.routing,
+    })
+    .from(s.rates)
+    .where(eq(s.rates.tenantId, input.tenantId));
+  const quotes = await database
+    .select({
+      id: s.quotes.id,
+      mode: s.quotes.mode,
+      o: s.quotes.originCode,
+      d: s.quotes.destinationCode,
+      options: s.quotes.options,
+    })
+    .from(s.quotes)
+    .where(eq(s.quotes.tenantId, input.tenantId));
+  let linked = 0;
+  for (const q of quotes) {
+    const lane = rateRows.filter(
+      (r) => r.mode === q.mode && r.originCode === q.o && r.destinationCode === q.d,
+    );
+    if (lane.length === 0 || q.options.length === 0) continue;
+    const options = q.options.map((o) => {
+      if (Array.isArray(o.rateRefs) && o.rateRefs.length > 0) return o;
+      const routing = typeof o.routing === 'string' ? o.routing.toLowerCase() : 'direct';
+      const rate = lane.find((r) => (r.routing ?? 'direct').toLowerCase() === routing);
+      return rate ? { ...o, rateRefs: [rate.id] } : o;
+    });
+    if (options.some((o, i) => o !== q.options[i])) {
+      await database.update(s.quotes).set({ options }).where(eq(s.quotes.id, q.id));
+      linked++;
+    }
+  }
+  return linked;
 }
