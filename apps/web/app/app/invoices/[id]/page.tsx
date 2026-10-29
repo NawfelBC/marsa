@@ -157,6 +157,21 @@ function Draft({ d }: { d: Detail }) {
   );
 }
 
+/** The text with the first mention of the linked invoice number opening that invoice. */
+function Linked({ text, link }: { text: string; link: Detail['duplicateOf'] }) {
+  const at = link ? text.indexOf(link.label) : -1;
+  if (!link || at < 0) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <a href={link.href} className="lnk num" style={{ fontSize: 'inherit' }}>
+        {link.label}
+      </a>
+      {text.slice(at + link.label.length)}
+    </>
+  );
+}
+
 function Checks({ d, phone = false }: { d: Detail; phone?: boolean }) {
   // On a phone what failed is the heading; the list keeps the rest.
   const shown = phone && d.headline ? d.checks.filter((c) => c.status !== 'fail') : d.checks;
@@ -173,7 +188,7 @@ function Checks({ d, phone = false }: { d: Detail; phone?: boolean }) {
         >
           {c.lead ? <strong className="chk-lead">{c.lead}</strong> : null}
           {c.lead ? ' ' : null}
-          {c.text}
+          <Linked text={c.text} link={d.duplicateOf} />
         </CheckLine>
       ))}
     </CheckList>
@@ -337,7 +352,9 @@ export default async function InvoicePage({
         <div className="sd-head-row">
           <div className="sd-head-text">
             <div className="page-head-title">
-              <h1 className="h1 sd-title">{title}</h1>
+              <h1 className="h1 sd-title">
+                <Linked text={title} link={d.duplicateOf} />
+              </h1>
               <Badge tone={badge.tone}>{badge.text}</Badge>
             </div>
             <div className="sd-ids">
@@ -411,7 +428,7 @@ export default async function InvoicePage({
               {title.slice(title.indexOf(d.headlineFigure) + d.headlineFigure.length)}
             </>
           ) : (
-            title
+            <Linked text={title} link={d.duplicateOf} />
           )}
         </h1>
         <span className="meta num">

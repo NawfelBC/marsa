@@ -164,6 +164,11 @@ test.describe('Supplier invoices (demo)', () => {
     await expect(m.getByRole('heading', { level: 1, name: 'Possible duplicate of INV-77310' })).toBeVisible();
     await expect(m).toContainText("Waiting for the supplier's answer");
     await expect(m.getByRole('button', { name: 'Ask supplier to correct' })).toHaveCount(0);
+    // The invoice it may repeat is one click away.
+    await m.getByRole('heading', { level: 1 }).getByRole('link', { name: 'INV-77310' }).click();
+    await expect(page).toHaveURL(/\/app\/invoices\/[0-9a-f-]{36}$/);
+    await expect(main(page).getByText('INV-77310').first()).toBeVisible();
+    await expect(main(page).getByRole('heading', { level: 1, name: /Sino Bridge Logistics/ })).toBeVisible();
   });
 
   test('phone: the views, the batch and what needs review; an invoice with its decision below', async ({

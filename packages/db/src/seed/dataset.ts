@@ -671,6 +671,7 @@ export async function insertDataset(
     }
   }
   const invoiceIds = new Map<string, string>();
+  const seededInvoiceIds = new Map<(typeof data.invoices)[number], string>();
   await insertMany(data.invoices, async (chunk) => {
     const rows = await tx
       .insert(s.supplierInvoices)
@@ -712,13 +713,23 @@ export async function insertDataset(
         })),
       )
       .returning({ id: s.supplierInvoices.id });
-    chunk.forEach((inv, i) => invoiceIds.set(inv.invoiceNumber, rows[i]!.id));
-    const checkRows = chunk.flatMap((inv, index) =>
+    chunk.forEach((inv, i) => {
+      invoiceIds.set(inv.invoiceNumber, rows[i]!.id);
+      seededInvoiceIds.set(inv, rows[i]!.id);
+    });
+  });
+  // Checks after every invoice: a duplicate's details point at the earlier invoice's row, which the
+  // engine only knows by its number, and that invoice may sit in a later chunk.
+  const supplierInvoiceId = new Map(
+    data.invoices.map((inv) => [`${inv.supplier}|${inv.invoiceNumber}`, seededInvoiceIds.get(inv)!]),
+  );
+  await insertMany(data.invoices, async (chunk) => {
+    const checkRows = chunk.flatMap((inv) =>
       (engine.get(inv)?.checks ?? []).map((c) => ({
         tenantId,
         kind: c.kind,
         subjectType: 'supplier_invoice' as const,
-        subjectId: rows[index]!.id,
+        subjectId: seededInvoiceIds.get(inv)!,
         result: c.result,
         severity: c.severity,
         status:
@@ -730,7 +741,14 @@ export async function insertDataset(
           ? { resolution: 'requested_amendment' as const, resolvedAt: t(inv.resolved) }
           : {}),
         message: c.message,
-        details: c.details,
+        details:
+          typeof c.details.duplicateOfId === 'string'
+            ? {
+                ...c.details,
+                duplicateOfId:
+                  supplierInvoiceId.get(`${inv.supplier}|${c.details.duplicateOfId}`) ?? null,
+              }
+            : c.details,
         createdAt: t(inv.checked),
       })),
     );
