@@ -9,6 +9,7 @@ import { salesRepo, tenantsRepo, writeAudit, type TenantDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { signatureOf } from '../pricing-officer/price-quote';
+import { recordTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 
 // The Sales Coordinator's daily follow-ups (02 §3.8 steps 1–4): quotes past their validity expire, and
@@ -200,6 +201,24 @@ async function draftOne(
     },
   );
   if (!proposed.created) return;
+  await recordTask(
+    scope,
+    {
+      roleKey: 'sales_coordinator',
+      kind: 'followup.draft',
+      title: `${q.number} · ${customer}`,
+      subjectType: 'quote',
+      subjectId: q.id,
+      href: `/app/quotes/${q.id}`,
+      steps: [
+        { label: `${q.number} · ${customer} · no reply in ${ctx.quietDays} days`, stage: 'check' },
+        { label: `Follow-up drafted for ${q.contactName ?? customer}`, stage: 'draft' },
+      ],
+      summary: 'Waiting for your approval',
+      approvalId: proposed.id,
+    },
+    deps.log,
+  );
   // The task count (Mission Control, reports) reads `followup.drafted`; the feed line is the approval's own.
   await writeAudit(scope, {
     action: 'followup.drafted',

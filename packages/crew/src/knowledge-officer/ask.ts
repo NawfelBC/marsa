@@ -3,6 +3,7 @@ import { selectPassages, shipmentRefIn, validateCitations, RETRIEVE_TOP } from '
 import { displayOrganizationName } from '@marsa/core/names';
 import type { Rules } from '@marsa/core/rules';
 import { knowledgeRepo, shipmentsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
+import { recordTask } from '../shared/live';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 
 // A question on /app/ask (02 §3.13): a shipment ref is answered from the shipment itself; otherwise the
@@ -81,6 +82,24 @@ export async function askQuestion(
       citedChunkIds: out.citations.map((c) => c.chunkId).filter((id) => /^[0-9a-f-]{36}$/.test(id)),
       aiCallId,
       now,
+    });
+    await recordTask(scope, {
+      roleKey: 'knowledge_officer',
+      kind: 'knowledge.answer',
+      title: question.length > 70 ? `${question.slice(0, 69)}…` : question,
+      subjectType: 'knowledge_question',
+      subjectId: questionId,
+      href: '/app/ask',
+      steps: [
+        { label: 'Searched your documents', stage: 'read' },
+        {
+          label: grounded
+            ? `Answered from ${out.citations.length === 1 ? '1 source' : `${out.citations.length} sources`}`
+            : 'No answer in your documents',
+          stage: 'check',
+        },
+      ],
+      summary: grounded ? 'Answered' : 'Not in your documents',
     });
     await writeAudit(scope, {
       action: 'knowledge.answered',

@@ -15,6 +15,7 @@ import {
 } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
+import { recordTask } from '../shared/live';
 
 // The Chief of Staff's morning brief (02 §3.5, D16, D25): figures from the shared metric functions, the
 // three decisions the owner can make now, the AI phrasing only their short titles, the fixed WhatsApp
@@ -260,6 +261,23 @@ export async function composeAndSendBrief(
       sentAt: now,
       channel: viaWhatsApp ? 'whatsapp' : 'email',
     });
+    await recordTask(
+      scope,
+      {
+        roleKey: 'chief_of_staff',
+        kind: 'brief.send',
+        title: `Morning brief · ${salutation}`,
+        subjectType: 'brief',
+        subjectId: saved.id,
+        steps: [
+          { label: 'Gathered yesterday’s figures and today’s decisions', stage: 'read' },
+          { label: 'Brief written from those figures', stage: 'draft' },
+          { label: `Sent by ${viaWhatsApp ? 'WhatsApp' : 'email'} to ${salutation}`, stage: 'send' },
+        ],
+        summary: `Sent to ${salutation}`,
+      },
+      deps.log,
+    );
     await writeAudit(scope, {
       action: 'brief.sent',
       summary: `Chief of Staff sent the morning brief (${viaWhatsApp ? 'WhatsApp' : 'email'} to ${salutation})`,

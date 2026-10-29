@@ -31,6 +31,7 @@ import {
   type TenderSheet,
 } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
+import { recordTask } from '../shared/live';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 
 // The Tender Analyst (02 §3.12): the workbook is read and each lane sheet's columns mapped by the AI
@@ -422,6 +423,31 @@ export async function priceTender(deps: TenderDeps, tenderId: string): Promise<P
   await buildOutput(deps, tenderId);
   await tendersRepo.moveTender(scope, tenderId, { from: ['pricing'], to: 'review', now });
   const customer = found.customerName ? displayOrganizationName(found.customerName) : 'the customer';
+  await recordTask(
+    scope,
+    {
+      roleKey: 'tender_analyst',
+      kind: 'tender.price',
+      title: `Tender · ${customer}`,
+      subjectType: 'tender',
+      subjectId: tenderId,
+      href: `/app/tenders/${tenderId}`,
+      steps: [
+        { label: `${counts.lanes} lanes read from the customer’s file`, stage: 'read' },
+        { label: `${counts.priced} lanes priced from your rate sheets`, stage: 'rule' },
+        {
+          label:
+            counts.gaps === 0
+              ? 'No gaps'
+              : `${counts.gaps} ${counts.gaps === 1 ? 'gap' : 'gaps'} for a person`,
+          stage: 'check',
+        },
+        { label: 'Filled copy of the file ready', stage: 'draft' },
+      ],
+      summary: `${counts.priced} of ${counts.lanes} lanes priced`,
+    },
+    deps.log,
+  );
   await writeAudit(scope, {
     action: 'tender.priced',
     summary: `Tender Analyst priced ${counts.priced} of ${counts.lanes} lanes for ${customer}'s tender (${counts.gaps} ${counts.gaps === 1 ? 'gap' : 'gaps'})`,

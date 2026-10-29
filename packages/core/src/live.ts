@@ -224,10 +224,18 @@ export function reduceLane(lane: Lane, e: CrewEvent): Lane {
   }
 }
 
+/** A running task with no step for this long stopped without saying so (a crash): never shown as working. */
+export const STALLED_AFTER_MS = 10 * 60_000;
+
+export function isStalled(t: LaneTask, now: Date): boolean {
+  const last = t.steps.at(-1)?.at ?? t.startedAt;
+  return t.status === 'working' && now.getTime() - Date.parse(last) > STALLED_AFTER_MS;
+}
+
 /** The lane's state word: a finished task leaves the lane idle unless it waits on a person. */
-export function laneStatus(lane: Lane, scheduled = false): LaneStatus {
+export function laneStatus(lane: Lane, scheduled = false, now?: Date): LaneStatus {
   const t = lane.task;
-  if (t?.status === 'working') return 'working';
+  if (t?.status === 'working' && !(now && isStalled(t, now))) return 'working';
   if (t?.status === 'waiting') return 'waiting';
   return scheduled ? 'scheduled' : 'idle';
 }

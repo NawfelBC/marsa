@@ -14,6 +14,8 @@ import {
 import { emailDomain, normalizeOrganizationName } from '@marsa/core/names';
 import { normalizeDigits, normalizeRefKey } from '@marsa/core/ref-extract';
 import type { Rules } from '@marsa/core/rules';
+import { invoiceSumLabel } from '@marsa/core/step-labels';
+import { convertMinor } from '@marsa/core/freight';
 import { aiThresholds } from '@marsa/core/thresholds';
 import {
   approvalsRepo,
@@ -29,6 +31,7 @@ import { preprocessFile, type FileStorage, type Notifier } from '@marsa/integrat
 import type { Logger } from '@marsa/observability';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 import { chargeCodesFor } from '../shared/charge-codes';
+import { crewTask, emitCrewEvent, type CrewTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 
 // The Accounts Payable Officer reads one supplier invoice (02 §3.4 steps 1–4): extraction with evidence,
@@ -107,7 +110,38 @@ export async function processInvoiceFile(
   }
   const found = await documentsRepo.fileForExtraction(scope, input.fileId);
   if (!found) return { kind: 'skipped', reason: 'not_found' };
+  const task = await crewTask(
+    scope,
+    {
+      roleKey: 'accounts_payable_officer',
+      kind: 'invoice.check',
+      title: `Supplier invoice · ${found.file.filename}`,
+      subjectType: 'file',
+      subjectId: found.file.id,
+    },
+    deps.log,
+  );
+  try {
+    const outcome = await checkFile(deps, found, task);
+    if (outcome.kind === 'unreadable') await task.done(`Could not read it · ${outcome.reason}`);
+    return outcome;
+  } catch (error) {
+    await task.failed();
+    throw error;
+  }
+}
+
+async function checkFile(
+  deps: PayablesDeps,
+  found: NonNullable<Awaited<ReturnType<typeof documentsRepo.fileForExtraction>>>,
+  task: CrewTask,
+): Promise<InvoiceOutcome> {
+  const { scope } = deps;
   const { file } = found;
+  await task.step(`Reading ${file.filename}`, {
+    stage: 'read',
+    refs: [{ kind: 'record', type: 'file', id: file.id, label: file.filename }],
+  });
   const tenant = await tenantsRepo.getTenant(scope);
   const thresholds = aiThresholds((tenant.aiConfig as Record<string, unknown>).thresholds);
   const domain = found.fromAddress ? emailDomain(found.fromAddress) : null;
@@ -328,6 +362,30 @@ export async function processInvoiceFile(
     shipmentId && expected
       ? await supplierInvoicesRepo.billedOnShipment(scope, { shipmentId, excludeId: invoiceId })
       : [];
+  await task.step(
+    `${lines.length === 1 ? '1 line' : `${lines.length} lines`} found${expected ? ' · compared with the quoted costs' : ''}`,
+    { stage: 'extract' },
+  );
+  if (record.subtotalMinor !== null && record.vatMinor !== null && record.totalMinor !== null)
+    await task.step(
+      invoiceSumLabel(
+        record.subtotalMinor,
+        record.vatMinor,
+        record.subtotalMinor + record.vatMinor,
+        currency,
+      ),
+      {
+        stage: 'compute',
+        refs: [
+          {
+            kind: 'value',
+            key: 'computed_total',
+            value: formatMoney(record.subtotalMinor + record.vatMinor, currency),
+            formula: 'lines + VAT',
+          },
+        ],
+      },
+    );
   const checks = checkInvoice({
     invoice,
     earlier,
@@ -335,6 +393,13 @@ export async function processInvoiceFile(
     billed,
     rules: deps.rules,
   });
+  const failed = checks.filter((c) => c.result === 'fail');
+  await task.step(
+    failed.length === 0
+      ? `${checks.length === 1 ? '1 check' : `${checks.length} checks`} passed`
+      : failed.map((c) => ISSUE_TITLES[c.kind] ?? c.message).join(' · '),
+    { stage: 'check' },
+  );
   // A value read too unclearly to use (06 §8.3) means a person looks at it before anything is posted.
   const status =
     confidence < thresholds.review && documentKind !== 'proforma'
@@ -369,6 +434,37 @@ export async function processInvoiceFile(
     details: { checks: rows.map((r) => ({ kind: r.kind, result: r.result })), confidence },
     feed: true,
   });
+  const title = [supplier?.name ?? name, invoiceNumber].filter(Boolean).join(' · ') || 'Supplier invoice';
+  if (approvalId) {
+    await task.step('Held · waiting for you before anything is posted', { stage: 'draft' });
+    await task.waiting(approvalId, `${invoiceNumber ?? 'Invoice'} flagged`, { title });
+  } else
+    await task.done(status === 'rejected' ? 'Not for payment' : 'Ready to post', {
+      title,
+      href: `/app/invoices/${invoiceId}`,
+    });
+  // A concrete catch for "Money protected" (Home §7): the amount the checks put at stake, in code.
+  const { flaggedMinor } = moneyAtStake(checks);
+  const base = deps.rules.invoices.fx.base;
+  const caught =
+    status === 'flagged' ? convertMinor(flaggedMinor, currency, base, deps.rules.invoices.fx) : null;
+  const firstFail = checks.find(
+    (c) => c.result === 'fail' && typeof c.details.amountAtStakeMinor === 'number',
+  );
+  if (caught && caught > 0 && firstFail)
+    await emitCrewEvent(
+      scope,
+      {
+        type: 'catch',
+        roleKey: 'accounts_payable_officer',
+        kind: 'overcharge',
+        amountMinor: caught,
+        currency: base,
+        caption: `Accounts Payable Officer flagged ${invoiceNumber ?? 'an invoice'} · ${(ISSUE_TITLES[firstFail.kind] ?? firstFail.message).toLowerCase()}`,
+        href: `/app/invoices/${invoiceId}`,
+      },
+      deps.log,
+    );
   return { kind: 'checked', invoiceId, status, approvalId, checks };
 }
 

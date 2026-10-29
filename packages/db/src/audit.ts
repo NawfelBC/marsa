@@ -1,6 +1,18 @@
 import type { AuditActorType } from '@marsa/core/enums';
+import type { CounterKey } from '@marsa/core/live';
+import { TASK_ACTIONS, type TaskAction } from '@marsa/core/rules';
 import { inTransaction, unwrap, type SystemDb, type TenantDb } from './scope';
-import { auditLog } from './schema';
+import { auditLog, crewEvents } from './schema';
+
+/**
+ * The live counters a crew task row ticks (FEATURES-WOW §1 header): the same definitions as the metrics,
+ * tasks = crew task audit rows, emails = messages processed, documents = documents read + invoices checked.
+ */
+const COUNTERS: Partial<Record<TaskAction, Partial<Record<CounterKey, number>>>> = {
+  'message.processed': { emails: 1 },
+  'document.extracted': { documents: 1 },
+  'invoice.checked': { documents: 1 },
+};
 
 // The audit log is the product's "every action is logged" (07 §3.1): plain-English summaries, shown in
 // crew activity, timelines and the audit explorer. Rows are append-only (database trigger).
@@ -44,6 +56,16 @@ export async function writeAudit(scope: TenantDb, entry: AuditEntry): Promise<st
       ip: scope.ctx.ip ?? null,
     })
     .returning({ id: auditLog.id });
+  if (actorType === 'crew' && (TASK_ACTIONS as readonly string[]).includes(entry.action)) {
+    await unwrap(scope)
+      .insert(crewEvents)
+      .values({
+        tenantId: scope.tenantId,
+        type: 'counter',
+        roleKey: actor.crewRoleKey ?? null,
+        payload: { deltas: { tasks: 1, ...COUNTERS[entry.action as TaskAction] } },
+      });
+  }
   return row!.id;
 }
 

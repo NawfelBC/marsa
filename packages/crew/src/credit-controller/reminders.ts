@@ -11,6 +11,7 @@ import { creditRepo, tenantsRepo, usersRepo, writeAudit, type TenantDb } from '@
 import type { FileStorage, Notifier, ReceivablesReader } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { AiUnavailable } from '../operations-coordinator/process-message';
+import { recordTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 import { storeStatement } from './statement';
 
@@ -300,6 +301,29 @@ export async function remindCustomer(
       auditSummary: `Credit Controller drafted a ${step} reminder to ${name} for ${totals}`,
     },
   );
+  if (result.created)
+    await recordTask(
+      scope,
+      {
+        roleKey: 'credit_controller',
+        kind: 'reminder.draft',
+        title: `${name} · ${totals} overdue`,
+        subjectType: 'organization',
+        subjectId: customer.id,
+        href: `/app/customers/${customer.id}`,
+        steps: [
+          {
+            label: `${plan.invoices.length === 1 ? '1 invoice' : `${plan.invoices.length} invoices`} overdue · the oldest by ${plan.invoices[0]!.daysOverdue} days`,
+            stage: 'check',
+          },
+          { label: `${step.charAt(0).toUpperCase()}${step.slice(1)} reminder is next`, stage: 'rule' },
+          { label: `Reminder drafted${statement ? ' with the statement' : ''}`, stage: 'draft' },
+        ],
+        summary: 'Waiting for your approval',
+        approvalId: result.id,
+      },
+      deps.log,
+    );
   return { kind: 'drafted', approvalId: result.id, step };
 }
 

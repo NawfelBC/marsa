@@ -107,4 +107,4 @@ export {
   type InboundSend,
   type InboundWhatsApp,
 } from './shared/whatsapp-inbound';
-export { crewTask, emitCrewEvent, type CrewTask, type CrewEventInput } from './shared/live';
+export { crewTask, emitCrewEvent, recordTask, type CrewTask, type CrewEventInput } from './shared/live';

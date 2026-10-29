@@ -81,6 +81,12 @@ describe('reduceLane', () => {
     expect(laneProgress(lane.task)).toBe(1);
   });
 
+  it('a running task silent for over 10 minutes is idle, not working', () => {
+    const lane = reduceLane(reduceLane(empty, started), step(1, 'a'));
+    expect(laneStatus(lane, false, new Date('2026-10-27T05:50:00Z'))).toBe('working');
+    expect(laneStatus(lane, false, new Date('2026-10-27T05:52:00Z'))).toBe('idle');
+  });
+
   it('never shows a running task complete', () => {
     let lane = reduceLane(empty, { ...started, planned: 2 } as CrewEvent);
     lane = reduceLane(reduceLane(reduceLane(lane, step(1, 'a')), step(2, 'b')), step(3, 'c'));
