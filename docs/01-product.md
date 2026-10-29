@@ -59,7 +59,7 @@ Packages (commercial, not technical): **Core** = first five; **Growth** = Core +
 4. **Every correction teaches.** When staff edit a draft or fix an extracted field, Marsa stores it as an example or rule for that client (memory) and uses it next time.
 5. **Everything is logged.** Who or what did each action, when, from which document. The operator can trace and replay any step.
 6. **Configuration, not custom code.** A new client goes live by configuration (rules, rate sheets, connections) in about two weeks. The platform is never forked for one client.
-7. **Calm, premium, trustworthy design.** Dark graphite and orange "Harbour" design. No gimmicks, no emoji, plain English. See `08-design-system.md` and `design/`.
+7. **Calm, premium, trustworthy design.** Quiet Geist type, lines rather than boxes, one dark button for the next action, in light and dark (orange only as the accent). No gimmicks, no emoji, plain English. See `08-design-system.md` and `design/`.
 8. **Data:** stored in the UAE (Azure UAE North). AI processing uses Google Gemini through a paid API key; data is not used to train models. Clients can export their data if they leave.
 
 ## 7. What we deliberately do not build

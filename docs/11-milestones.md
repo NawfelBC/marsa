@@ -19,7 +19,7 @@ Every milestone's gate includes these standing requirements, which are not repea
 **Scope**
 - Monorepo per `04-architecture.md §3`: pnpm, Turborepo, shared tsconfig/eslint/prettier, dependency rules between packages.
 - `docker-compose.yml` (postgres+pgvector, mailpit), `.env.example`, zod env loader that fails fast.
-- `apps/web` Next.js skeleton with the CSS kit loaded, fonts (Manrope, JetBrains Mono via `next/font`), a `/dev/kit` page (dev-only) showing every `packages/ui` component in all variants.
+- `apps/web` Next.js skeleton with the CSS kit loaded, fonts (Geist, Geist Mono via `next/font`), a `/dev/kit` page (dev-only) showing every `packages/ui` component in all variants.
 - `packages/ui`: implement the full component catalogue from `08-design-system.md` (buttons, chips, tiles, cards, rows, tables, fields, timeline, toggles, segmented control, tabs, stats, progress, inputs, app top bar + pill nav, mobile top bar + tab bar + action bar, empty/loading/error states).
 - `apps/worker` skeleton connected to pg-boss with a heartbeat job.
 - Logging (pino + traceId AsyncLocalStorage helpers) in a shared place.
