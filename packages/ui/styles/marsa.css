@@ -5646,6 +5646,22 @@ ul.plain-list {
 .inb-list-empty {
   padding: 24px 16px;
 }
+/* Wide screens: the inbox fills the viewport and the list and the open message scroll on their own,
+   so a long list never pushes the page (and the reading pane) far down. */
+@media (min-width: 1180px) {
+  .main-panel.inbox {
+    height: calc(100vh - 16px - var(--sticky-top, 0px));
+    min-height: 0;
+  }
+  .main-panel.inbox .inb-split {
+    flex-wrap: nowrap;
+  }
+  .main-panel.inbox .inb-list,
+  .main-panel.inbox .inb-read {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
 .inb-row {
   display: flex;
   gap: 12px;
