@@ -90,6 +90,10 @@ const REASON: Record<string, string> = {
 };
 const reasonText = (r: string) => REASON[r] ?? r.replace(/_/g, ' ');
 
+/** Partners are still being asked for rates (or have not all replied). */
+const waitingForRates = (q: PipelineQuote) =>
+  q.status === 'needs_rates' || (q.partnerRates !== null && q.partnerRates.replied < q.partnerRates.asked);
+
 /** The state line on a card ("Waiting for approval", "Follow-up drafted · No reply in 2 days"). */
 export function cardState(q: PipelineQuote, now: Date, timeZone: string): CardState {
   const rates = q.partnerRates ? `${q.partnerRates.replied} of ${q.partnerRates.asked} rates in` : null;
@@ -99,10 +103,7 @@ export function cardState(q: PipelineQuote, now: Date, timeZone: string): CardSt
       // 31 Oct"): a real hand-over always sets the quote back to draft.
       if (q.handedToPersonReason && q.status !== 'needs_rates')
         return { label: 'With a person', tone: 'warn', detail: q.handedToPersonReason };
-      const waitingForRates =
-        q.status === 'needs_rates' ||
-        (q.partnerRates !== null && q.partnerRates.replied < q.partnerRates.asked);
-      if (waitingForRates) return { label: 'Waiting for partner rates', tone: 'muted', detail: rates };
+      if (waitingForRates(q)) return { label: 'Waiting for partner rates', tone: 'muted', detail: rates };
       if (q.status === 'pending_approval')
         return { label: 'Waiting for approval', tone: 'accent', detail: rates };
       // A request missing details waits on the customer, not on the Pricing Officer.
@@ -141,6 +142,24 @@ export function cardState(q: PipelineQuote, now: Date, timeZone: string): CardSt
   }
 }
 
+/**
+ * Who a quote is with (the Quotes list's "Handled by"): the Procurement Officer while partner rates come
+ * in, the Pricing Officer while it is drafted and once it is sent, the Sales Coordinator from the first
+ * follow-up or reply to the outcome (02 §3.6–§3.8).
+ */
+export function quoteHandledBy(
+  q: PipelineQuote,
+): 'pricing_officer' | 'procurement_officer' | 'sales_coordinator' {
+  switch (pipelineColumn(q)) {
+    case 'drafted':
+      return waitingForRates(q) ? 'procurement_officer' : 'pricing_officer';
+    case 'sent':
+      return 'pricing_officer';
+    default:
+      return 'sales_coordinator';
+  }
+}
+
 export interface LaneInput {
   mode: Mode | null;
   originCode: string | null;
@@ -169,10 +188,22 @@ export function laneText(q: LaneInput, homeCountry: string): string {
       return code.slice(2);
     return name ?? code ?? '?';
   };
-  const word = q.cargo.packageType === 'breakbulk' ? 'Breakbulk' : q.mode ? MODE_WORD[q.mode] : null;
+  const word = modeWord(q);
   const to = `${place(q.destinationCode, q.destinationName)}${q.cargo.doorDelivery === true ? ' door' : ''}`;
   const route = `${place(q.originCode, q.originName)} → ${to}`;
   return word ? `${word} · ${route}` : route;
+}
+
+/** "Air", "Sea", "LCL", "Road" or "Breakbulk"; null while the mode is unknown. */
+export function modeWord(q: Pick<LaneInput, 'mode' | 'cargo'>): string | null {
+  return q.cargo.packageType === 'breakbulk' ? 'Breakbulk' : q.mode ? MODE_WORD[q.mode] : null;
+}
+
+/** The route by place names, as the desktop list reads it: "Dubai → Frankfurt", "Jebel Ali → Nairobi door". */
+export function routeText(q: LaneInput): string {
+  if (!q.originCode && !q.originName) return 'Route to confirm';
+  const door = q.cargo.doorDelivery === true ? ' door' : '';
+  return `${q.originName ?? q.originCode} → ${q.destinationName ?? q.destinationCode ?? '?'}${door}`;
 }
 
 /** "480 kg", "1.2 t" from 1,000 kg; null when unknown. */
@@ -209,7 +240,7 @@ export function winRate(decided: Array<{ status: string }>): number | null {
 
 const BANDS = [
   { key: 'under_30', label: 'Under 30 min', from: 0, to: 1800 },
-  { key: '30_120', label: '30 min–2 h', from: 1800, to: 7200 },
+  { key: '30_120', label: '30 min – 2 h', from: 1800, to: 7200 },
   { key: 'over_120', label: 'Over 2 h', from: 7200, to: Infinity },
 ] as const;
 

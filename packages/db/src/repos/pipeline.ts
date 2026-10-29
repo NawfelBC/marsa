@@ -1,14 +1,18 @@
-import { customerAskedFrom } from '@marsa/core/pipeline';
 import type { Mode, QuoteStatus } from '@marsa/core/enums';
 import type { Period } from '@marsa/core/metrics';
-import type { PipelineQuote } from '@marsa/core/pipeline';
+import {
+  customerAskedFrom,
+  pipelineColumn,
+  type PipelineColumn,
+  type PipelineQuote,
+} from '@marsa/core/pipeline';
 import { and, count, desc, eq, gte, ilike, inArray, isNotNull, lt, ne, or, sql, type SQL } from 'drizzle-orm';
 import { tenantWhere, unwrap, type TenantDb } from '../scope';
 import { approvals, messages, organizations, quotes, rateRequestRecipients, rateRequests } from '../schema';
 
-// The Quotes pipeline (02 §2.9): the open quotes with what their cards need (a drafted follow-up, the
-// customer's reply, partner rates in), the won and lost of a period, and the figures behind the stat
-// cards. Column and wording rules are in core `pipeline`.
+// The Quotes list (02 §2.9, design/screens/Quotes): its views with what each row needs (a drafted
+// follow-up, the customer's reply, partner rates in), the counts on its tabs, and the period figures behind
+// the side panel. Stage and wording rules are in core `pipeline`.
 
 const OPEN: QuoteStatus[] = ['extracting', 'pricing', 'needs_rates', 'draft', 'pending_approval', 'sent'];
 const DECIDED: QuoteStatus[] = ['won', 'lost', 'expired'];
@@ -19,6 +23,7 @@ const within = (column: Parameters<typeof gte>[0], period: Period) =>
 export interface PipelineCard extends PipelineQuote {
   id: string;
   number: string;
+  customerId: string | null;
   customerName: string | null;
   mode: Mode | null;
   originCode: string | null;
@@ -207,6 +212,7 @@ async function withSignals(scope: TenantDb, rows: CardRow[]): Promise<PipelineCa
         : undefined;
     return {
       ...r,
+      customerId,
       chargeableWeightKg: chargeableWeightKg === null ? null : Number(chargeableWeightKg),
       followupDrafted: followupDrafted.has(r.id),
       customerAsked: customerAskedFrom(asks.filter((x) => x.quoteId === r.id)),
@@ -216,47 +222,6 @@ async function withSignals(scope: TenantDb, rows: CardRow[]): Promise<PipelineCa
       partnerRates: ratesOf.get(r.id) ?? null,
     };
   });
-}
-
-/** Every open quote (drafted or sent), newest first. */
-export async function openQuotes(scope: TenantDb): Promise<PipelineCard[]> {
-  const rows = await unwrap(scope)
-    .select(cardColumns)
-    .from(quotes)
-    .leftJoin(
-      organizations,
-      and(eq(organizations.id, quotes.customerId), eq(organizations.tenantId, quotes.tenantId)),
-    )
-    .where(tenantWhere(scope, quotes.tenantId, inArray(quotes.status, OPEN)))
-    .orderBy(desc(sql`coalesce(${quotes.sentAt}, ${quotes.createdAt})`));
-  return withSignals(scope, rows as CardRow[]);
-}
-
-/** Won quotes decided in the period: the latest few and the count. */
-export async function wonIn(
-  scope: TenantDb,
-  period: Period,
-  limit: number,
-): Promise<{ total: number; latest: PipelineCard[] }> {
-  const db = unwrap(scope);
-  const where = tenantWhere(
-    scope,
-    quotes.tenantId,
-    eq(quotes.status, 'won'),
-    within(quotes.outcomeAt, period),
-  );
-  const [total] = await db.select({ n: count() }).from(quotes).where(where);
-  const rows = await db
-    .select(cardColumns)
-    .from(quotes)
-    .leftJoin(
-      organizations,
-      and(eq(organizations.id, quotes.customerId), eq(organizations.tenantId, quotes.tenantId)),
-    )
-    .where(where)
-    .orderBy(desc(quotes.outcomeAt), desc(quotes.number))
-    .limit(limit);
-  return { total: total?.n ?? 0, latest: await withSignals(scope, rows as CardRow[]) };
 }
 
 export interface PeriodFigures {
@@ -287,41 +252,160 @@ export async function periodFigures(scope: TenantDb, period: Period): Promise<Pe
   };
 }
 
-export type ListFilter = 'all' | 'drafted' | 'sent' | 'won' | 'lost' | 'expired';
+/**
+ * The Quotes list's views (design/screens/Quotes): every quote; the open ones by pipeline stage (waiting
+ * for approval is the Drafted column); the period's won and lost; expired or cancelled.
+ */
+export type QuoteView = 'all' | 'waiting' | 'sent' | 'followed_up' | 'won' | 'lost' | 'expired';
 
-const FILTER: Record<ListFilter, QuoteStatus[] | null> = {
-  all: null,
-  drafted: ['extracting', 'pricing', 'needs_rates', 'draft', 'pending_approval'],
-  sent: ['sent'],
-  won: ['won'],
-  lost: ['lost'],
-  expired: ['expired', 'cancelled'],
+export type ModeFamily = 'sea' | 'air' | 'road';
+const FAMILY_MODES: Record<ModeFamily, Mode[]> = { sea: ['sea_fcl', 'sea_lcl'], air: ['air'], road: ['road'] };
+
+/** What every view of the list narrows by. */
+export interface QuoteFilter {
+  mode?: ModeFamily;
+  customerId?: string;
+  /** Quote number, customer, or a place on the route. */
+  search?: string;
+}
+
+const OPEN_VIEW: Partial<Record<QuoteView, PipelineColumn>> = {
+  waiting: 'drafted',
+  sent: 'sent',
+  followed_up: 'followed_up',
 };
 
-/** "View all": quotes by status and a search over number and customer, newest first, paged. */
+/** The filter's conditions; each query adds them to its own `tenantWhere`. */
+function filterConditions(filter: QuoteFilter): Array<SQL | undefined> {
+  const term = filter.search?.trim();
+  const like = term ? `%${term.replace(/[%_\\]/g, (c) => `\\${c}`)}%` : null;
+  return [
+    filter.mode ? inArray(quotes.mode, FAMILY_MODES[filter.mode]) : undefined,
+    filter.customerId ? eq(quotes.customerId, filter.customerId) : undefined,
+    like
+      ? or(
+          ilike(quotes.number, like),
+          ilike(organizations.name, like),
+          ilike(quotes.originName, like),
+          ilike(quotes.destinationName, like),
+        )
+      : undefined,
+  ];
+}
+
+const customerJoin = and(eq(organizations.id, quotes.customerId), eq(organizations.tenantId, quotes.tenantId));
+
+/** The open quotes under a filter, with their cards' signals, newest move first. */
+async function openCards(scope: TenantDb, filter: QuoteFilter): Promise<PipelineCard[]> {
+  const rows = await unwrap(scope)
+    .select(cardColumns)
+    .from(quotes)
+    .leftJoin(organizations, customerJoin)
+    .where(tenantWhere(scope, quotes.tenantId, ...filterConditions(filter), inArray(quotes.status, OPEN)))
+    .orderBy(desc(sql`coalesce(${quotes.sentAt}, ${quotes.createdAt})`));
+  return withSignals(scope, rows as CardRow[]);
+}
+
+const decided = (view: QuoteView, period: Period): SQL | undefined =>
+  view === 'won' || view === 'lost'
+    ? and(eq(quotes.status, view), within(quotes.outcomeAt, period))
+    : view === 'expired'
+      ? inArray(quotes.status, ['expired', 'cancelled'])
+      : undefined;
+
+export interface QuotePage {
+  rows: PipelineCard[];
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+}
+
+/** One page of a view, under the filter. Won and lost are the period's, latest outcome first. */
 export async function listQuotes(
   scope: TenantDb,
-  input: { filter: ListFilter; search: string; limit: number; offset: number },
-): Promise<{ total: number; rows: PipelineCard[] }> {
-  const db = unwrap(scope);
-  const statuses = FILTER[input.filter];
-  const conditions: SQL[] = [];
-  if (statuses) conditions.push(inArray(quotes.status, statuses));
-  const term = input.search.trim();
-  if (term) {
-    const like = `%${term.replace(/[%_\\]/g, (c) => `\\${c}`)}%`;
-    conditions.push(or(ilike(quotes.number, like), ilike(organizations.name, like))!);
+  input: { view: QuoteView; period: Period; filter: QuoteFilter; page: number; pageSize: number },
+): Promise<QuotePage> {
+  const { pageSize } = input;
+  const clamp = (total: number) => {
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    return { pageCount, page: Math.min(Math.max(1, input.page), pageCount) };
+  };
+  const column = OPEN_VIEW[input.view];
+  if (column) {
+    const cards = (await openCards(scope, input.filter)).filter((c) => pipelineColumn(c) === column);
+    const { page, pageCount } = clamp(cards.length);
+    return {
+      rows: cards.slice((page - 1) * pageSize, page * pageSize),
+      total: cards.length,
+      page,
+      pageCount,
+      pageSize,
+    };
   }
-  const join = and(eq(organizations.id, quotes.customerId), eq(organizations.tenantId, quotes.tenantId));
-  const where = tenantWhere(scope, quotes.tenantId, ...conditions);
-  const [total] = await db.select({ n: count() }).from(quotes).leftJoin(organizations, join).where(where);
+  const db = unwrap(scope);
+  const where = tenantWhere(
+    scope,
+    quotes.tenantId,
+    ...filterConditions(input.filter),
+    decided(input.view, input.period),
+  );
+  const [counted] = await db.select({ n: count() }).from(quotes).leftJoin(organizations, customerJoin).where(where);
+  const total = counted?.n ?? 0;
+  const { page, pageCount } = clamp(total);
+  const byOutcome = input.view === 'won' || input.view === 'lost';
   const rows = await db
     .select(cardColumns)
     .from(quotes)
-    .leftJoin(organizations, join)
+    .leftJoin(organizations, customerJoin)
     .where(where)
-    .orderBy(desc(quotes.createdAt), desc(quotes.number))
-    .limit(input.limit)
-    .offset(input.offset);
-  return { total: total?.n ?? 0, rows: await withSignals(scope, rows as CardRow[]) };
+    .orderBy(
+      byOutcome ? desc(quotes.outcomeAt) : desc(quotes.createdAt),
+      desc(quotes.number),
+    )
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return { rows: await withSignals(scope, rows as CardRow[]), total, page, pageCount, pageSize };
+}
+
+/** Each view's count under the filter: the total of the list its tab opens. */
+export async function viewCounts(
+  scope: TenantDb,
+  input: { period: Period; filter: QuoteFilter },
+): Promise<Record<QuoteView, number>> {
+  const n = (condition: SQL | undefined) => sql<number>`count(*) filter (where ${condition})::int`;
+  const [cards, [row]] = await Promise.all([
+    openCards(scope, input.filter),
+    unwrap(scope)
+      .select({
+        all: count(),
+        won: n(decided('won', input.period)),
+        lost: n(decided('lost', input.period)),
+        expired: n(decided('expired', input.period)),
+      })
+      .from(quotes)
+      .leftJoin(organizations, customerJoin)
+      .where(tenantWhere(scope, quotes.tenantId, ...filterConditions(input.filter))),
+  ]);
+  const columns = cards.map((c) => pipelineColumn(c));
+  const inColumn = (c: PipelineColumn) => columns.filter((x) => x === c).length;
+  return {
+    all: row?.all ?? 0,
+    waiting: inColumn('drafted'),
+    sent: inColumn('sent'),
+    followed_up: inColumn('followed_up'),
+    won: Number(row?.won ?? 0),
+    lost: Number(row?.lost ?? 0),
+    expired: Number(row?.expired ?? 0),
+  };
+}
+
+/** Customers with at least one quote, by name, for the list's customer filter. */
+export async function customerOptions(scope: TenantDb): Promise<Array<{ id: string; name: string }>> {
+  return unwrap(scope)
+    .selectDistinct({ id: organizations.id, name: organizations.name })
+    .from(quotes)
+    .innerJoin(organizations, customerJoin)
+    .where(tenantWhere(scope, quotes.tenantId))
+    .orderBy(organizations.name);
 }

@@ -117,6 +117,19 @@ reviewer subagent on the diff, and a note here.
   10. Login family (Login, PhoneLogin: `/login`, forgot, reset, invite), Outlook panel (+ sign-in; the
       theme in the add-in iframe), WhatsApp simulator (`/demo/whatsapp`, `/ops/demo/whatsapp`), States.
   Then every check, a reviewer subagent on the R4 diff, and a note here.
+  - [x] Quotes list (`/app/quotes`; `/all` redirects to its matching view; `/checkins`): Quotes 3.5%,
+    PhoneQuotes 3.7% (data: rows, counts, more follow-ups and quiet customers). The pipeline board became
+    the design's list: view tabs whose counts are the totals of the lists they open (`pipelineRepo.
+    listQuotes` / `viewCounts`, integration-tested, seed:verify reads them), search over number, customer
+    and route, Mode and Customer filters, 10 rows a page (the design shows 6). "Handled by" comes from core
+    `quoteHandledBy` (Procurement while partner rates come in, Pricing to sent, Sales from the first
+    follow-up). A row that waits on you opens the decision; the decision page now links the quote number to
+    its page. Phone: opens from More with a back button (no tab bar), Waiting/Sent/Won/Lost, "Needs a
+    follow-up", quiet customers, "All quotes". Kept beyond the design: an Expired view, the Week/Month
+    switch beside the period heading, the lost reasons on the Lost view. Omitted: Export (no quotes export
+    exists), the "Handled by" filter, the requests delta, the phone's "USD 2,840 so far" (a partner's best
+    rate is not on the quote yet: Needs Nawfel if wanted). Won/Lost views are the period's (the old list's
+    all-time won/lost are under All).
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build

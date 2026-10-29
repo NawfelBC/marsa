@@ -135,7 +135,7 @@ export default async function ShipmentsPage({
 
   // Search keeps the other filters: they ride along as hidden fields of the GET form.
   const searchForm = (lg: boolean) => (
-    <form action="/app/shipments" role="search" className={lg ? 'sh-search lg' : 'sh-search'}>
+    <form action="/app/shipments" role="search" className={lg ? 'list-search lg' : 'list-search'}>
       <label className={lg ? 'field lg' : 'field'}>
         <Search size={lg ? 17 : 14} strokeWidth={1.8} aria-hidden="true" />
         <span className="sr-only">Search shipments</span>
@@ -191,7 +191,7 @@ export default async function ShipmentsPage({
   );
 
   const pager = (
-    <footer className="sh-foot">
+    <footer className="list-foot">
       <span className="meta num">{showing}</span>
       <div className="cluster" style={{ gap: 6 }}>
         <Button
@@ -216,8 +216,8 @@ export default async function ShipmentsPage({
 
   const desktop = (
     <>
-      <header className="sh-head">
-        <div className="sh-title">
+      <header className="list-head">
+        <div className="list-title">
           <h1 className="h1 sm">Shipments</h1>
           <span className="meta">{SUBTITLE}</span>
         </div>
@@ -232,7 +232,7 @@ export default async function ShipmentsPage({
           </Button>
         </div>
       </header>
-      <nav className="tabs sh-tabs" aria-label="Views">
+      <nav className="tabs list-tabs" aria-label="Views">
         {views.map((v) => (
           <a
             key={v.key}
@@ -250,16 +250,16 @@ export default async function ShipmentsPage({
           </a>
         ))}
       </nav>
-      <div className="sh-bar">
+      <div className="list-bar">
         {searchForm(false)}
         {filterMenus}
         {k.documentsCompletePercent !== null ? (
-          <span className="meta sh-docs">
+          <span className="meta list-meta">
             Documents complete <strong className="num">{k.documentsCompletePercent}%</strong>
           </span>
         ) : null}
       </div>
-      <section aria-label="Shipment list" className="sh-table">
+      <section aria-label="Shipment list" className="list-table">
         <DataTable
           caption={views.find((v) => v.active)?.label ?? 'Shipments'}
           density="roomy"
@@ -330,12 +330,12 @@ export default async function ShipmentsPage({
       ) : (
         <section className="group" aria-label="Shipment list">
           {list.rows.map((r) => (
-            <a key={r.id} href={`/app/shipments/${r.ref}`} className="item sh-item">
-              <span className="sh-item-top">
+            <a key={r.id} href={`/app/shipments/${r.ref}`} className="item item-col">
+              <span className="item-top">
                 <span className="num">{r.ref}</span>
                 <StatusDot tone={dotTone(r.state.tone)}>{r.state.label}</StatusDot>
               </span>
-              <span className="sh-item-route">
+              <span className="item-line">
                 {routeLabel(r.originName, r.destinationName)} ·{' '}
                 {modeLabel(r.mode, r.containers, r.packageType, 'short')}
               </span>

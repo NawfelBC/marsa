@@ -85,7 +85,10 @@ export function ApprovalDetail({
     : approval.title;
   const context = isQuote ? (
     <>
-      {quote.customerName ?? '—'} · {quote.number}
+      {quote.customerName ?? '—'} ·{' '}
+      <a href={`/app/quotes/${quote.id}`} className="lnk num">
+        {quote.number}
+      </a>
       {quote.shipmentRef ? (
         <>
           {' '}

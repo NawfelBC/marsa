@@ -3,12 +3,11 @@ import { describe, expect, it } from 'vitest';
 import {
   cardView,
   deltaText,
-  openColumns,
-  quoteTimeline,
-  recentlyMoved,
-  speedBarWidth,
-  quietRow,
   localDaysBetween,
+  quietRow,
+  quoteTimeline,
+  speedBarWidth,
+  updatedText,
 } from './view';
 
 const now = new Date('2026-10-27T05:46:00Z');
@@ -16,6 +15,7 @@ const card = (over: Partial<pipelineRepo.PipelineCard>): pipelineRepo.PipelineCa
   id: 'q1',
   number: 'Q-1194',
   status: 'pending_approval',
+  customerId: 'c1',
   customerName: 'Al Majid Trading LLC',
   mode: 'air',
   originCode: 'AEDXB',
@@ -42,16 +42,21 @@ const card = (over: Partial<pipelineRepo.PipelineCard>): pipelineRepo.PipelineCa
   ...over,
 });
 
-describe('quote cards (Quotes mockup)', () => {
+describe('quote rows (design/screens/Quotes)', () => {
   it('Al Majid: waiting for approval, opens the approval', () => {
     expect(cardView(card({}), now, 'Asia/Dubai', 'AE')).toMatchObject({
       href: '/app/approvals/a1',
       column: 'drafted',
       state: { label: 'Waiting for approval', tone: 'accent' },
+      stateLine: 'Waiting for approval',
       title: 'Al Majid Trading',
-      lane: 'Air · DXB → FRA · 480 kg',
+      sub: 'Q-1194 · 480 kg',
+      lane: 'Q-1194 · Air · DXB → FRA · 480 kg',
+      route: 'Dubai → Frankfurt',
+      mode: 'Air',
       amount: 'AED 5,816',
-      detail: null,
+      handledBy: 'Pricing Officer',
+      updated: '4 h ago',
     });
   });
 
@@ -74,10 +79,13 @@ describe('quote cards (Quotes mockup)', () => {
       'AE',
     );
     expect(v).toMatchObject({
-      lane: 'Sea · Jebel Ali → Nairobi door',
+      lane: 'Q-1194 · Sea · Jebel Ali → Nairobi door',
+      route: 'Jebel Ali → Nairobi door',
       amount: null,
-      detail: '3 of 4 rates in',
-      state: { label: 'Waiting for partner rates' },
+      stateLine: 'Waiting for partner rates · 3 of 4 rates in',
+      handledBy: 'Procurement Officer',
+      // Its pending draft does not wait on you yet: the row opens the quote.
+      href: '/app/quotes/q1',
     });
   });
 
@@ -94,45 +102,32 @@ describe('quote cards (Quotes mockup)', () => {
       'AE',
     );
     expect(v.href).toBe('/app/quotes/q1');
-    expect(v.lane).toBe('Air · DXB → FRA · 1.2 t');
+    expect(v.sub).toBe('Q-1194 · 1.2 t');
     expect(cardView(card({ customerName: null }), now, 'Asia/Dubai', 'AE').title).toBe('Customer to confirm');
   });
 
-  it('columns, and the phone’s recently moved by last move', () => {
-    const sent = cardView(
-      card({ id: 's', status: 'sent', sentAt: new Date('2026-10-27T03:46:00Z') }),
+  it('when a row last moved: minutes today, then yesterday, then the date', () => {
+    expect(updatedText(new Date('2026-10-27T05:42:00Z'), now, 'Asia/Dubai')).toBe('4 min ago');
+    // 23:00 in Dubai the day before is "Yesterday" though under 24 hours ago.
+    expect(updatedText(new Date('2026-10-26T19:00:00Z'), now, 'Asia/Dubai')).toBe('Yesterday');
+    expect(updatedText(new Date('2026-10-21T08:00:00Z'), now, 'Asia/Dubai')).toBe('21 Oct');
+    const followed = cardView(
+      card({ status: 'sent', sentAt: new Date('2026-10-23T03:46:00Z'), followupDrafted: true }),
       now,
       'Asia/Dubai',
       'AE',
     );
-    const replied = cardView(
-      card({
-        id: 'r',
-        status: 'sent',
-        sentAt: new Date('2026-10-23T03:46:00Z'),
-        customerReply: { at: new Date('2026-10-27T04:12:00Z'), summary: 'Customer asked for 2nd option' },
-      }),
-      now,
-      'Asia/Dubai',
-      'AE',
-    );
-    const won = cardView(
-      card({ id: 'w', status: 'won', outcomeAt: new Date('2026-10-27T05:35:00Z') }),
-      now,
-      'Asia/Dubai',
-      'AE',
-    );
-    const drafted = cardView(card({ id: 'd' }), now, 'Asia/Dubai', 'AE');
-    const cols = openColumns([drafted, sent, replied]);
-    expect(cols.drafted.map((c) => c.id)).toEqual(['d']);
-    expect(cols.sent.map((c) => c.id)).toEqual(['s']);
-    expect(cols.followedUp.map((c) => c.id)).toEqual(['r']);
-    expect(recentlyMoved(cols, [won], 5).map((c) => c.id)).toEqual(['w', 'r', 's']);
-    expect(recentlyMoved(cols, [won], 2).map((c) => c.id)).toEqual(['w', 'r']);
+    expect(followed).toMatchObject({
+      column: 'followed_up',
+      stateLine: 'Follow-up drafted · No reply in 4 days',
+      handledBy: 'Sales Coordinator',
+      href: '/app/approvals/a1',
+    });
   });
 
   it('speed bars and deltas', () => {
-    expect([speedBarWidth(34), speedBarWidth(60), speedBarWidth(null)]).toEqual([68, 100, 0]);
+    expect([speedBarWidth(34, 34), speedBarWidth(22, 34), speedBarWidth(11, 34)]).toEqual([100, 65, 32]);
+    expect([speedBarWidth(null, 34), speedBarWidth(10, null), speedBarWidth(0, 0)]).toEqual([0, 0, 0]);
     expect(deltaText(9, '%', 'September')).toBe('+9% vs September');
     expect(deltaText(-3, ' points', 'last week')).toBe('−3 points vs last week');
     expect(deltaText(0, '%', 'September')).toBe('±0% vs September');

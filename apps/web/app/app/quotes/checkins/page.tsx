@@ -1,14 +1,14 @@
 import { isRoleInPackage } from '@marsa/core/crew';
 import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { salesRepo, tenantsRepo } from '@marsa/db';
-import { Card, Chip, EmptyState, Stack } from '@marsa/ui/legacy';
+import { Badge, Breadcrumbs, DesktopOnly, EmptyState, PageHeader, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
 import { AppScreen } from '../../_shell/screen';
 import { quietRow } from '../_lib/view';
-import { CheckinActions } from '../forms';
+import { CheckinActions } from './forms';
 
 export const metadata: Metadata = { title: 'Check-ins' };
 
@@ -37,68 +37,57 @@ export default async function CheckinsPage({
       }}
       shared={
         <>
-          <div className="m-head" style={{ alignItems: 'flex-end' }}>
-            <Stack gap={6}>
-              <nav className="m-crumbs" aria-label="Breadcrumb">
-                <a href="/app/quotes">Quotes</a>
-                <span aria-hidden="true">/</span>
-                <span>Check-ins</span>
-              </nav>
-              <h1 className="m-h1">Customers gone quiet</h1>
-              <p className="m-sub">
-                Regular customers who stopped shipping, with a check-in drafted by the Sales Coordinator. Put
-                one up for approval to send it, or dismiss it.
-              </p>
-            </Stack>
-          </div>
+          <DesktopOnly>
+            <Breadcrumbs items={[{ label: 'Quotes', href: '/app/quotes' }, { label: 'Check-ins' }]} />
+          </DesktopOnly>
+          <PageHeader
+            title="Customers gone quiet"
+            sub="Regular customers who stopped shipping, with a check-in drafted by the Sales Coordinator. Put one up for approval to send it, or dismiss it."
+          />
           {query.dismissed ? (
-            <p role="status">
-              <Chip tone="ok" dot>
+            <p role="status" className="ap-note">
+              <StatusDot tone="ok">
                 Dismissed. The Sales Coordinator will not suggest it again for at least 30 days.
-              </Chip>
+              </StatusDot>
             </p>
           ) : null}
           {rows.length === 0 ? (
-            <Card>
-              <EmptyState>
-                No check-ins waiting. The Sales Coordinator looks for quiet customers every Monday.
+            <div className="panel">
+              <EmptyState title="No check-ins waiting">
+                The Sales Coordinator looks for quiet customers every Monday.
               </EmptyState>
-            </Card>
+            </div>
           ) : (
             rows.map((r) => (
-              <Card as="section" key={r.id} aria-label={r.name} className="m-stack" style={{ gap: 12 }}>
-                <div className="m-head">
-                  <Stack gap={4}>
-                    <h2 className="m-h3">
-                      <a href={`/app/customers/${r.organizationId}`} className="qp-plain">
+              <section key={r.id} id={r.id} aria-label={r.name} className="panel pad stack" style={{ gap: 12 }}>
+                <div className="kpi-line">
+                  <div className="stack" style={{ gap: 2 }}>
+                    <h2 className="h2">
+                      <a href={`/app/customers/${r.organizationId}`}>
                         {r.name}
                       </a>
                     </h2>
-                    <span className="m-desc">
+                    <span className="meta num">
                       Usually {r.usually} · last shipment {r.lastShipment}
                     </span>
-                  </Stack>
-                  <Chip tone={r.lostVolume.tone} dot>
-                    {r.lostVolume.label} lost volume
-                  </Chip>
+                  </div>
+                  <Badge tone={r.lostVolume.tone}>{r.lostVolume.label} lost volume</Badge>
                 </div>
-                <div className="m-inset m-stack" style={{ gap: 6, padding: 14 }}>
-                  <span className="m-meta">
+                <div className="checkin-draft stack" style={{ gap: 6 }}>
+                  <span className="meta">
                     {r.draft.to ? `To ${r.draft.to}` : 'No contact email yet'}
                     {r.draft.subject ? ` · ${r.draft.subject}` : ''}
                   </span>
-                  <p style={{ margin: 0, fontSize: 14, lineHeight: 1.7, whiteSpace: 'pre-line' }} dir="auto">
+                  <p className="next-letter" dir="auto">
                     {r.draft.body}
                   </p>
                 </div>
                 {allowed ? (
                   <CheckinActions checkinId={r.id} ready={r.ready} name={r.name} actingAs={actingAs} />
                 ) : (
-                  <span className="m-desc">
-                    Only the owner, management or sales can send or dismiss check-ins.
-                  </span>
+                  <span className="meta">Only the owner, management or sales can send or dismiss check-ins.</span>
                 )}
-              </Card>
+              </section>
             ))
           )}
         </>
