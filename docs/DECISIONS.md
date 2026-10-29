@@ -1027,3 +1027,28 @@ Format: date · decision · reason · how to reverse.
   (`RETIRED_KEYS` in `parseRules`), so old data never fails validation. The weekly WhatsApp report links to
   `/app/results?period=week`. The `report.write_narrative` golden set lost its hours input and was re-recorded on
   Gemini (15/15). To reverse: revert the commit (the narratives would need re-recording again).
+- **B176 (2026-10-29, design v2 lives in `design/`).** The v2 screens replaced the old ones in `design/screens` (no
+  `v2` names, per the no-versioned-design rule); `Foundations`, `OutlookPanel`, `OwnerBrief` and `States` were
+  kept because v2 did not redraw them. References are rendered with reduced motion and animations disabled so a
+  design's timers never leave a half-finished frame in the PNG. To reverse: restore the old screens from git.
+- **B177 (2026-10-29, milestone sources and times).** Transport milestones use the DCSA T&T vocabulary. When two
+  sources report the same milestone, a document (arrival notice, delivery order) wins over an email, and among
+  equals the newer report wins; the ETA follows the same rule. A carrier time written without an offset is read
+  as written in the tenant's zone (the Gulf carriers' habit); a delivery order "released" carries no time, so it
+  is dated when it was received. Stage only moves forward. To reverse: `sourceRank`/`preferred` and
+  `parseEventTime` in `packages/core/src/tracking/milestones.ts`.
+- **B178 (2026-10-29, free time: no assumptions, no "fees avoided").** Free days come from the arrival notice,
+  then the customer's agreement, then the tenant default (Settings › Tracking); the source is shown with the
+  clock. When none is known the clock is "unknown" and the assignee gets a notification asking for it (the
+  "task" FEATURES-WOW §6 asks for; a `-1` marker in `free_time_alerts` keeps it once). Costs are shown only in
+  AED with a known per-day rate. Demurrage avoided is not added to "money protected": nobody can prove a fee
+  that was never charged, so only linked catches (overcharges, unbilled costs) count. To reverse:
+  `packages/core/src/tracking/free-time.ts` and `moneyProtected` in `packages/core/src/home.ts`.
+- **B179 (2026-10-29, Document X-ray: text layer first; model only for scans).** Field boxes come from the PDF's
+  own text layer (`locateInPdf`, unpdf): exact, free and deterministic. Only quotes on pages without a text layer
+  go to the model (`document.locate_fields`, smart tier = `AI_MODEL_SMART` = `gemini-3.8-flash`, about
+  $0.008 a page in the eval runs), and a model box is kept only at confidence ≥ 0.6. The answer lists pages whose
+  text is not upright; boxes there are dropped because the model's drifted 1–6 % of the page on the sideways
+  eval case, and a mark in the wrong place is worse than "location not found". Boxes are stored with the
+  document (`documents.field_locations`, keyed by evidence quote). Golden set: 5 scans with truth from the text
+  layer, IoU ≥ 0.5 (5/5 on Gemini). To reverse: drop the call in `locate-fields.ts`; text-layer boxes remain.

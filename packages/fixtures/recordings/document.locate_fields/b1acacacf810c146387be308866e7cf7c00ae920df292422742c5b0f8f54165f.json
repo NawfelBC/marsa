@@ -1,0 +1,189 @@
+{
+  "promptKey": "document.locate_fields",
+  "promptVersion": 1,
+  "key": "b1acacacf810c146387be308866e7cf7c00ae920df292422742c5b0f8f54165f",
+  "inputPreview": "{\"docType\":\"bill_of_lading\",\"fields\":[{\"key\":\"0\",\"page\":1,\"quote\":\"B/L NUMBER: MEDU7724519\"},{\"key\":\"1\",\"page\":1,\"quote\":\"MSC Mediterranean Shipping Company\"},{\"key\":\"2\",\"page\":1,\"quote\":\"SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai\"},{\"key\":\"3\",\"page\":1,\"quote\":\"CONSIGNEE: MUNDRA ",
+  "response": {
+    "data": {
+      "rotatedPages": [
+        1
+      ],
+      "fields": [
+        {
+          "key": "0",
+          "page": 1,
+          "box": [
+            39,
+            855,
+            218,
+            868
+          ],
+          "confidence": 0.95
+        },
+        {
+          "key": "1",
+          "page": 1,
+          "box": [
+            39,
+            938,
+            260,
+            951
+          ],
+          "confidence": 0.96
+        },
+        {
+          "key": "2",
+          "page": 1,
+          "box": [
+            39,
+            916,
+            475,
+            929
+          ],
+          "confidence": 0.96
+        },
+        {
+          "key": "3",
+          "page": 1,
+          "box": [
+            39,
+            896,
+            556,
+            909
+          ],
+          "confidence": 0.96
+        },
+        {
+          "key": "4",
+          "page": 1,
+          "box": [
+            39,
+            875,
+            347,
+            888
+          ],
+          "confidence": 0.96
+        },
+        {
+          "key": "5",
+          "page": 1,
+          "box": [
+            231,
+            855,
+            468,
+            868
+          ],
+          "confidence": 0.95
+        },
+        {
+          "key": "6",
+          "page": 1,
+          "box": [
+            39,
+            834,
+            398,
+            847
+          ],
+          "confidence": 0.95
+        },
+        {
+          "key": "7",
+          "page": 1,
+          "box": [
+            410,
+            834,
+            660,
+            847
+          ],
+          "confidence": 0.95
+        },
+        {
+          "key": "8",
+          "page": 1,
+          "box": [
+            261,
+            772,
+            439,
+            785
+          ],
+          "confidence": 0.95
+        },
+        {
+          "key": "9",
+          "page": 1,
+          "box": [
+            39,
+            792,
+            238,
+            805
+          ],
+          "confidence": 0.95
+        }
+      ]
+    },
+    "rawText": "{\n  \"rotatedPages\": [1],\n  \"fields\": [\n    {\n      \"key\": \"0\",\n      \"page\": 1,\n      \"box\": [39, 855, 218, 868],\n      \"confidence\": 0.95\n    },\n    {\n      \"key\": \"1\",\n      \"page\": 1,\n      \"box\": [39, 938, 260, 951],\n      \"confidence\": 0.96\n    },\n    {\n      \"key\": \"2\",\n      \"page\": 1,\n      \"box\": [39, 916, 475, 929],\n      \"confidence\": 0.96\n    },\n    {\n      \"key\": \"3\",\n      \"page\": 1,\n      \"box\": [39, 896, 556, 909],\n      \"confidence\": 0.96\n    },\n    {\n      \"key\": \"4\",\n      \"page\": 1,\n      \"box\": [39, 875, 347, 888],\n      \"confidence\": 0.96\n    },\n    {\n      \"key\": \"5\",\n      \"page\": 1,\n      \"box\": [231, 855, 468, 868],\n      \"confidence\": 0.95\n    },\n    {\n      \"key\": \"6\",\n      \"page\": 1,\n      \"box\": [39, 834, 398, 847],\n      \"confidence\": 0.95\n    },\n    {\n      \"key\": \"7\",\n      \"page\": 1,\n      \"box\": [410, 834, 660, 847],\n      \"confidence\": 0.95\n    },\n    {\n      \"key\": \"8\",\n      \"page\": 1,\n      \"box\": [261, 772, 439, 785],\n      \"confidence\": 0.95\n    },\n    {\n      \"key\": \"9\",\n      \"page\": 1,\n      \"box\": [39, 792, 238, 805],\n      \"confidence\": 0.95\n    }\n  ]\n}"
+  },
+  "usage": {
+    "inputTokens": 1522,
+    "outputTokens": 584,
+    "thinkingTokens": 4038
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T18:37:26.341Z",
+  "latencyMs": 33388,
+  "input": {
+    "docType": "bill_of_lading",
+    "fields": [
+      {
+        "key": "0",
+        "page": 1,
+        "quote": "B/L NUMBER: MEDU7724519"
+      },
+      {
+        "key": "1",
+        "page": 1,
+        "quote": "MSC Mediterranean Shipping Company"
+      },
+      {
+        "key": "2",
+        "page": 1,
+        "quote": "SHIPPER: GULF STEEL WORKS LLC, Plot S30219, JAFZA South, Dubai"
+      },
+      {
+        "key": "3",
+        "page": 1,
+        "quote": "CONSIGNEE: MUNDRA PIPE TRADERS PVT LTD, Survey 141, Mundra, Kutch, Gujarat"
+      },
+      {
+        "key": "4",
+        "page": 1,
+        "quote": "NOTIFY PARTY: MUNDRA PIPE TRADERS PVT LTD"
+      },
+      {
+        "key": "5",
+        "page": 1,
+        "quote": "VESSEL/VOYAGE: MSC TESSA / 446E"
+      },
+      {
+        "key": "6",
+        "page": 1,
+        "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES"
+      },
+      {
+        "key": "7",
+        "page": 1,
+        "quote": "PORT OF DISCHARGE: MUNDRA, INDIA"
+      },
+      {
+        "key": "8",
+        "page": 1,
+        "quote": "MEASUREMENT: 38.500 CBM"
+      },
+      {
+        "key": "9",
+        "page": 1,
+        "quote": "42 BUNDLES WELDED STEEL PIPES"
+      }
+    ]
+  }
+}

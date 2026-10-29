@@ -11,7 +11,8 @@
     "lint": "eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --passWithNoTests",
-    "test:integration": "vitest run -c vitest.int.config.ts"
+    "test:integration": "vitest run -c vitest.int.config.ts",
+    "locate:golden": "tsx scripts/locate-golden.ts"
   },
   "dependencies": {
     "@azure/storage-blob": "12.27.0",

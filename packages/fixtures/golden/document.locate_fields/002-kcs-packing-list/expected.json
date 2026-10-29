@@ -1,0 +1,60 @@
+{
+  "fields": {
+    "fields.0.box": {
+      "value": [89, 40, 100, 149],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.1.box": {
+      "value": [55, 40, 66, 282],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.2.box": {
+      "value": [72, 40, 83, 308],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.3.box": {
+      "value": [217, 49, 228, 152],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.4.box": {
+      "value": [122, 40, 134, 201],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.5.box": {
+      "value": [138, 40, 150, 222],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.6.box": {
+      "value": [155, 40, 167, 201],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.7.box": {
+      "value": [155, 223, 167, 318],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.8.box": {
+      "value": [172, 40, 184, 397],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.9.box": {
+      "value": [172, 419, 184, 657],
+      "scorer": "box",
+      "critical": true
+    },
+    "rotatedPages": {
+      "value": [],
+      "scorer": "exact",
+      "critical": true
+    }
+  },
+  "tags": ["scan", "packing_list"]
+}

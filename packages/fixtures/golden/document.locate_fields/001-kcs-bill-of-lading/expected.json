@@ -1,0 +1,65 @@
+{
+  "fields": {
+    "fields.0.box": {
+      "value": [118, 40, 130, 215],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.1.box": {
+      "value": [47, 40, 58, 274],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.2.box": {
+      "value": [70, 40, 82, 474],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.3.box": {
+      "value": [86, 40, 98, 560],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.4.box": {
+      "value": [102, 40, 114, 356],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.5.box": {
+      "value": [118, 233, 130, 461],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.6.box": {
+      "value": [133, 40, 145, 397],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.7.box": {
+      "value": [133, 419, 145, 657],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.8.box": {
+      "value": [149, 40, 161, 538],
+      "scorer": "box",
+      "critical": true
+    },
+    "fields.9.box": {
+      "value": [181, 40, 193, 248],
+      "scorer": "box",
+      "critical": true
+    },
+    "rotatedPages": {
+      "value": [],
+      "scorer": "exact",
+      "critical": true
+    },
+    "fields.10.box": {
+      "value": null,
+      "scorer": "box",
+      "critical": true
+    }
+  },
+  "tags": ["scan", "bill_of_lading"]
+}

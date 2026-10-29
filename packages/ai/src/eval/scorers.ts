@@ -1,5 +1,10 @@
 // Eval scorers (06 §14): each compares an expected value with the model's, field by field. Pure.
 
+import { fromModelBox, iou } from '@marsa/core/xray';
+
+/** The usual detection bar: a located field counts when its box overlaps the true one by half. */
+export const BOX_IOU_PASS = 0.5;
+
 export type ScorerName =
   | 'exact'
   | 'normalizedId'
@@ -13,7 +18,9 @@ export type ScorerName =
   /** Passes when the lists share at least one item (an answer cites a correct source). */
   | 'overlap'
   /** Expected `{ id: code }` against actual `[{ id, code }]`: passes at 95% of ids right (10-testing §4.3). */
-  | 'mapping';
+  | 'mapping'
+  /** A box [ymin, xmin, ymax, xmax] on the 0–1000 grid: passes at IoU ≥ 0.5 (null expects no box). */
+  | 'box';
 
 export interface FieldExpectation {
   value: unknown;
@@ -166,6 +173,14 @@ export function scoreField(field: string, expectation: FieldExpectation, actual:
       const wanted = new Set((Array.isArray(expectation.value) ? expectation.value : []).map(normalizeId));
       const got = (Array.isArray(actual) ? actual : []).map(normalizeId);
       return result(wanted.size === 0 ? got.length === 0 : got.some((g) => wanted.has(g)));
+    }
+    case 'box': {
+      if (expectation.value === null) return result(actual === null || actual === undefined);
+      const e = Array.isArray(expectation.value) ? fromModelBox(expectation.value as number[]) : null;
+      const a = Array.isArray(actual) ? fromModelBox(actual as number[]) : null;
+      if (!e || !a) return result(false);
+      const overlap = iou(e, a);
+      return result(overlap >= BOX_IOU_PASS, overlap);
     }
     case 'setMatch': {
       const m = setMatch(

@@ -23,6 +23,7 @@ import {
 } from './quote-checks';
 import { checkConciergeReply, checkFollowupDraft, checkQuoteOutcome } from './sales-checks';
 import { checkMilestones } from './tracking-checks';
+import { fromModelBox } from '@marsa/core/xray';
 
 // Prompt-specific post-validation (06-ai-layer §6 step 10). A hook may clean the output (drop what is
 // not grounded), compute the combined confidence, or reject the answer (which triggers one repair).
@@ -36,6 +37,26 @@ type Hook<K extends PromptKey> = (
 ) => PostValidation<PromptOutput<K>>;
 
 const HOOKS: { [K in PromptKey]: Hook<K> } = {
+  // Only the keys asked for, each once; a box that is not a box on the 0–1000 grid becomes "not found".
+  'document.locate_fields': (data, input) => {
+    const order = input.fields.map((f) => f.key);
+    const rotated = new Set(data.rotatedPages);
+    const asked = new Set(order);
+    const seen = new Set<string>();
+    const fields = data.fields
+      .filter((f) => asked.has(f.key) && !seen.has(f.key) && (seen.add(f.key), true))
+      // A box on a sideways page lands measurably off (eval case 005): not shown rather than misplaced.
+      .map((f) =>
+        f.box && fromModelBox(f.box) && !rotated.has(f.page ?? 1) ? f : { ...f, box: null, confidence: 0 },
+      )
+      .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
+    const found = fields.filter((f) => f.box);
+    return {
+      ok: true,
+      data: { rotatedPages: data.rotatedPages, fields },
+      confidence: found.length ? Math.min(...found.map((f) => f.confidence)) : 0,
+    };
+  },
   'tracking.extract_milestones': (data, input) => checkMilestones(data, input),
   'message.classify': (data, input) => {
     const source = `${input.subject ?? ''}\n${input.bodyText}`;

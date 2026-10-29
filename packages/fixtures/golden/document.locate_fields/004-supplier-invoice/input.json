@@ -1,0 +1,55 @@
+{
+  "docType": "supplier_invoice",
+  "fields": [
+    {
+      "key": "0",
+      "quote": "TRN 100234567800003",
+      "page": 1
+    },
+    {
+      "key": "1",
+      "quote": "Warehouse 7, Al Quoz Industrial Area 3, Dubai",
+      "page": 1
+    },
+    {
+      "key": "2",
+      "quote": "TAX INVOICE",
+      "page": 1
+    },
+    {
+      "key": "3",
+      "quote": "Invoice no. INV-20931",
+      "page": 1
+    },
+    {
+      "key": "4",
+      "quote": "Currency AED",
+      "page": 1
+    },
+    {
+      "key": "5",
+      "quote": "Haulage Jebel Ali → Al Quoz",
+      "page": 1
+    },
+    {
+      "key": "6",
+      "quote": "1,200.00",
+      "page": 1
+    },
+    {
+      "key": "7",
+      "quote": "2,400.00",
+      "page": 1
+    },
+    {
+      "key": "8",
+      "quote": "Waiting time at port",
+      "page": 1
+    },
+    {
+      "key": "9",
+      "quote": "150.00",
+      "page": 1
+    }
+  ]
+}

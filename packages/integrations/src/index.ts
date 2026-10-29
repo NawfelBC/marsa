@@ -101,3 +101,4 @@ export {
   type VesselPositionProvider,
   type VesselQuery,
 } from './tracking/vessel-position';
+export { locateInPdf, type PageText } from './files/locate';

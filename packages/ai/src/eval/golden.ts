@@ -19,6 +19,7 @@ const Expectation = z.object({
     'contains',
     'overlap',
     'mapping',
+    'box',
   ]),
   critical: z.boolean().optional(),
   tolerance: z.object({ absolute: z.number().optional(), relative: z.number().optional() }).optional(),

@@ -31,6 +31,8 @@ import {
   DocumentExtractInput,
   DocumentIdentification,
   DocumentIdentifyInput,
+  FieldLocationsAnswer,
+  LocateFieldsInput,
   PackingListExtraction,
 } from '../schemas/documents';
 import {
@@ -83,6 +85,12 @@ import {
 // front-matter names these schemas; the registry checks that they agree.
 
 export const PROMPTS = {
+  'document.locate_fields': {
+    input: LocateFieldsInput,
+    inputName: 'LocateFieldsInput',
+    output: FieldLocationsAnswer,
+    outputName: 'FieldLocationsAnswer',
+  },
   'tracking.extract_milestones': {
     input: TrackingExtractInput,
     inputName: 'TrackingExtractInput',

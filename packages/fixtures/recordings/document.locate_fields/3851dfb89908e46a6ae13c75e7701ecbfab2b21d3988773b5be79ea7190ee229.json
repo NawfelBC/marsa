@@ -1,0 +1,187 @@
+{
+  "promptKey": "document.locate_fields",
+  "promptVersion": 1,
+  "key": "3851dfb89908e46a6ae13c75e7701ecbfab2b21d3988773b5be79ea7190ee229",
+  "inputPreview": "{\"docType\":\"supplier_invoice\",\"fields\":[{\"key\":\"0\",\"page\":1,\"quote\":\"TRN 100234567800003\"},{\"key\":\"1\",\"page\":1,\"quote\":\"Warehouse 7, Al Quoz Industrial Area 3, Dubai\"},{\"key\":\"2\",\"page\":1,\"quote\":\"TAX INVOICE\"},{\"key\":\"3\",\"page\":1,\"quote\":\"Invoice no. INV-20931\"},{\"key\":\"4\",\"page\":1,\"quote\":\"Currenc",
+  "response": {
+    "data": {
+      "rotatedPages": [],
+      "fields": [
+        {
+          "key": "0",
+          "page": 1,
+          "box": [
+            68,
+            38,
+            77,
+            180
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "1",
+          "page": 1,
+          "box": [
+            57,
+            38,
+            67,
+            314
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "2",
+          "page": 1,
+          "box": [
+            27,
+            39,
+            43,
+            212
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "3",
+          "page": 1,
+          "box": [
+            26,
+            829,
+            36,
+            960
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "4",
+          "page": 1,
+          "box": [
+            57,
+            874,
+            67,
+            960
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "5",
+          "page": 1,
+          "box": [
+            171,
+            48,
+            182,
+            218
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "6",
+          "page": 1,
+          "box": [
+            171,
+            550,
+            182,
+            604
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "7",
+          "page": 1,
+          "box": [
+            171,
+            676,
+            182,
+            729
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "8",
+          "page": 1,
+          "box": [
+            192,
+            48,
+            203,
+            166
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "9",
+          "page": 1,
+          "box": [
+            192,
+            563,
+            203,
+            604
+          ],
+          "confidence": 0.99
+        }
+      ]
+    },
+    "rawText": "{\n  \"rotatedPages\": [],\n  \"fields\": [\n    {\n      \"key\": \"0\",\n      \"page\": 1,\n      \"box\": [68, 38, 77, 180],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"1\",\n      \"page\": 1,\n      \"box\": [57, 38, 67, 314],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"2\",\n      \"page\": 1,\n      \"box\": [27, 39, 43, 212],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"3\",\n      \"page\": 1,\n      \"box\": [26, 829, 36, 960],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"4\",\n      \"page\": 1,\n      \"box\": [57, 874, 67, 960],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"5\",\n      \"page\": 1,\n      \"box\": [171, 48, 182, 218],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"6\",\n      \"page\": 1,\n      \"box\": [171, 550, 182, 604],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"7\",\n      \"page\": 1,\n      \"box\": [171, 676, 182, 729],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"8\",\n      \"page\": 1,\n      \"box\": [192, 48, 203, 166],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"9\",\n      \"page\": 1,\n      \"box\": [192, 563, 203, 604],\n      \"confidence\": 0.99\n    }\n  ]\n}"
+  },
+  "usage": {
+    "inputTokens": 1455,
+    "outputTokens": 574,
+    "thinkingTokens": 1156
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T18:36:52.622Z",
+  "latencyMs": 12516,
+  "input": {
+    "docType": "supplier_invoice",
+    "fields": [
+      {
+        "key": "0",
+        "page": 1,
+        "quote": "TRN 100234567800003"
+      },
+      {
+        "key": "1",
+        "page": 1,
+        "quote": "Warehouse 7, Al Quoz Industrial Area 3, Dubai"
+      },
+      {
+        "key": "2",
+        "page": 1,
+        "quote": "TAX INVOICE"
+      },
+      {
+        "key": "3",
+        "page": 1,
+        "quote": "Invoice no. INV-20931"
+      },
+      {
+        "key": "4",
+        "page": 1,
+        "quote": "Currency AED"
+      },
+      {
+        "key": "5",
+        "page": 1,
+        "quote": "Haulage Jebel Ali → Al Quoz"
+      },
+      {
+        "key": "6",
+        "page": 1,
+        "quote": "1,200.00"
+      },
+      {
+        "key": "7",
+        "page": 1,
+        "quote": "2,400.00"
+      },
+      {
+        "key": "8",
+        "page": 1,
+        "quote": "Waiting time at port"
+      },
+      {
+        "key": "9",
+        "page": 1,
+        "quote": "150.00"
+      }
+    ]
+  }
+}

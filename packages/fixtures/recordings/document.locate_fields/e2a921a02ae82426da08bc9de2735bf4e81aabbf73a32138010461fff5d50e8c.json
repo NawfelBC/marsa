@@ -1,0 +1,187 @@
+{
+  "promptKey": "document.locate_fields",
+  "promptVersion": 1,
+  "key": "e2a921a02ae82426da08bc9de2735bf4e81aabbf73a32138010461fff5d50e8c",
+  "inputPreview": "{\"docType\":\"packing_list\",\"fields\":[{\"key\":\"0\",\"page\":1,\"quote\":\"REF: GSW-PL-2210\"},{\"key\":\"1\",\"page\":1,\"quote\":\"EXPORTER: GULF STEEL WORKS LLC\"},{\"key\":\"2\",\"page\":1,\"quote\":\"BUYER: MUNDRA PIPE TRADERS PVT LTD\"},{\"key\":\"3\",\"page\":1,\"quote\":\"GSW/MUN/01-42\"},{\"key\":\"4\",\"page\":1,\"quote\":\"NET WEIGHT: 17",
+  "response": {
+    "data": {
+      "rotatedPages": [],
+      "fields": [
+        {
+          "key": "0",
+          "page": 1,
+          "box": [
+            88,
+            39,
+            100,
+            164
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "1",
+          "page": 1,
+          "box": [
+            54,
+            39,
+            66,
+            283
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "2",
+          "page": 1,
+          "box": [
+            71,
+            39,
+            83,
+            308
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "3",
+          "page": 1,
+          "box": [
+            215,
+            48,
+            227,
+            153
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "4",
+          "page": 1,
+          "box": [
+            122,
+            39,
+            134,
+            201
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "5",
+          "page": 1,
+          "box": [
+            139,
+            39,
+            151,
+            222
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "6",
+          "page": 1,
+          "box": [
+            156,
+            39,
+            168,
+            216
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "7",
+          "page": 1,
+          "box": [
+            156,
+            224,
+            168,
+            318
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "8",
+          "page": 1,
+          "box": [
+            173,
+            39,
+            185,
+            399
+          ],
+          "confidence": 0.99
+        },
+        {
+          "key": "9",
+          "page": 1,
+          "box": [
+            173,
+            407,
+            185,
+            656
+          ],
+          "confidence": 0.99
+        }
+      ]
+    },
+    "rawText": "{\n  \"rotatedPages\": [],\n  \"fields\": [\n    {\n      \"key\": \"0\",\n      \"page\": 1,\n      \"box\": [88, 39, 100, 164],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"1\",\n      \"page\": 1,\n      \"box\": [54, 39, 66, 283],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"2\",\n      \"page\": 1,\n      \"box\": [71, 39, 83, 308],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"3\",\n      \"page\": 1,\n      \"box\": [215, 48, 227, 153],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"4\",\n      \"page\": 1,\n      \"box\": [122, 39, 134, 201],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"5\",\n      \"page\": 1,\n      \"box\": [139, 39, 151, 222],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"6\",\n      \"page\": 1,\n      \"box\": [156, 39, 168, 216],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"7\",\n      \"page\": 1,\n      \"box\": [156, 224, 168, 318],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"8\",\n      \"page\": 1,\n      \"box\": [173, 39, 185, 399],\n      \"confidence\": 0.99\n    },\n    {\n      \"key\": \"9\",\n      \"page\": 1,\n      \"box\": [173, 407, 185, 656],\n      \"confidence\": 0.99\n    }\n  ]\n}"
+  },
+  "usage": {
+    "inputTokens": 1486,
+    "outputTokens": 576,
+    "thinkingTokens": 1031
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T18:36:22.949Z",
+  "latencyMs": 12285,
+  "input": {
+    "docType": "packing_list",
+    "fields": [
+      {
+        "key": "0",
+        "page": 1,
+        "quote": "REF: GSW-PL-2210"
+      },
+      {
+        "key": "1",
+        "page": 1,
+        "quote": "EXPORTER: GULF STEEL WORKS LLC"
+      },
+      {
+        "key": "2",
+        "page": 1,
+        "quote": "BUYER: MUNDRA PIPE TRADERS PVT LTD"
+      },
+      {
+        "key": "3",
+        "page": 1,
+        "quote": "GSW/MUN/01-42"
+      },
+      {
+        "key": "4",
+        "page": 1,
+        "quote": "NET WEIGHT: 17,860 KGS"
+      },
+      {
+        "key": "5",
+        "page": 1,
+        "quote": "GROSS WEIGHT: 18,040 KGS"
+      },
+      {
+        "key": "6",
+        "page": 1,
+        "quote": "CONTAINER: MSKU4821930"
+      },
+      {
+        "key": "7",
+        "page": 1,
+        "quote": "SEAL: 0094412"
+      },
+      {
+        "key": "8",
+        "page": 1,
+        "quote": "PORT OF LOADING: JEBEL ALI, UNITED ARAB EMIRATES"
+      },
+      {
+        "key": "9",
+        "page": 1,
+        "quote": "PORT OF DISCHARGE: MUNDRA, INDIA"
+      }
+    ]
+  }
+}
