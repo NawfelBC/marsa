@@ -56,19 +56,16 @@ export function TaskReplay({
   sourceLinks: Array<{ label: string; href: string | null }>;
 }) {
   const reduced = usePrefersReducedMotion();
-  const [t, setT] = useState(0);
+  const [time, setT] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [speed, setSpeed] = useState<1 | 2>(1);
   const [opt, setOpt] = useState(0);
   const played = useRef(false);
   const end = Math.max(total, steps.at(-1)?.at ?? 0, 1);
 
-  useEffect(() => {
-    if (reduced) {
-      setT(end);
-      setPlaying(false);
-    }
-  }, [reduced, end]);
+  // Reduced motion: the finished frame, still; the scrubber and keys still move through the steps.
+  const [scrubbed, setScrubbed] = useState(false);
+  const t = reduced && !scrubbed ? end : time;
 
   useEffect(() => {
     if (!playing || reduced) return;
@@ -95,6 +92,7 @@ export function TaskReplay({
     (dir: 1 | -1) => {
       const marks = [0, ...steps.map((s) => s.at), end];
       const next = dir > 0 ? marks.find((m) => m > t + 0.01) : [...marks].reverse().find((m) => m < t - 0.01);
+      setScrubbed(true);
       setT(next ?? (dir > 0 ? end : 0));
       setPlaying(false);
     },
@@ -334,6 +332,7 @@ export function TaskReplay({
             value={t}
             aria-label="Position in the replay"
             onChange={(e) => {
+              setScrubbed(true);
               setT(Number(e.target.value));
               setPlaying(false);
             }}
