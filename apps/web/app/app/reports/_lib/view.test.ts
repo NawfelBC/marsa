@@ -1,13 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  earlierReports,
-  minutesTable,
-  parsePeriod,
-  periodSlug,
-  rangeText,
-  reportView,
-  sentenceCase,
-} from './view';
+import { earlierReports, parsePeriod, periodSlug, rangeText, reportView, sentenceCase } from './view';
 
 describe('reports view (02 §2.12)', () => {
   it('reads periods from the URL (ISO weeks, months)', () => {
@@ -35,7 +27,7 @@ describe('reports view (02 §2.12)', () => {
         metrics: {
           label: 'Week 43 · 19 to 25 October',
           tasks: 3412,
-          hoursFreed: 186,
+          measures: { medianFirstReplySeconds: 840 },
           errorsCaughtMinor: 691_000,
           perDay: [
             { date: '2026-10-19', tasks: 612 },
@@ -58,10 +50,10 @@ describe('reports view (02 §2.12)', () => {
       },
       'AED',
     );
-    expect([v.label, v.tasks, v.hours, v.caught]).toEqual([
+    expect([v.label, v.tasks, v.reply, v.caught]).toEqual([
       'Week 43 · 19 to 25 October',
       '3,412',
-      '~186 h',
+      '14 min',
       'AED 6,910',
     ]);
     expect(v.bars.map((b) => b.label)).toEqual(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
@@ -84,11 +76,36 @@ describe('earlierReports', () => {
   // Composed at 06:00 Dubai on the report day, as the job and the seed do.
   const at = (iso: string) => new Date(`${iso}T02:00:00Z`);
   const reports = [
-    { periodKind: 'week' as const, periodStart: '2026-10-19', periodEnd: '2026-10-25', createdAt: at('2026-10-26') },
-    { periodKind: 'week' as const, periodStart: '2026-10-12', periodEnd: '2026-10-18', createdAt: at('2026-10-19') },
-    { periodKind: 'week' as const, periodStart: '2026-09-28', periodEnd: '2026-10-04', createdAt: at('2026-10-05') },
-    { periodKind: 'month' as const, periodStart: '2026-09-01', periodEnd: '2026-09-30', createdAt: at('2026-10-01') },
-    { periodKind: 'month' as const, periodStart: '2025-12-01', periodEnd: '2025-12-31', createdAt: at('2026-01-01') },
+    {
+      periodKind: 'week' as const,
+      periodStart: '2026-10-19',
+      periodEnd: '2026-10-25',
+      createdAt: at('2026-10-26'),
+    },
+    {
+      periodKind: 'week' as const,
+      periodStart: '2026-10-12',
+      periodEnd: '2026-10-18',
+      createdAt: at('2026-10-19'),
+    },
+    {
+      periodKind: 'week' as const,
+      periodStart: '2026-09-28',
+      periodEnd: '2026-10-04',
+      createdAt: at('2026-10-05'),
+    },
+    {
+      periodKind: 'month' as const,
+      periodStart: '2026-09-01',
+      periodEnd: '2026-09-30',
+      createdAt: at('2026-10-01'),
+    },
+    {
+      periodKind: 'month' as const,
+      periodStart: '2025-12-01',
+      periodEnd: '2025-12-31',
+      createdAt: at('2026-01-01'),
+    },
   ];
 
   it('mixes weekly and monthly, newest period first, without the one on screen', () => {
@@ -125,15 +142,6 @@ describe('earlierReports', () => {
       'Spot checks',
       '14× faster',
       '+36 points',
-    ]);
-  });
-});
-
-describe('minutesTable', () => {
-  it('lists the task types that save time, in the settings order', () => {
-    expect(minutesTable({ 'quote.drafted': 12, 'message.processed': 1, 'brief.sent': 0 })).toEqual([
-      'Email linked to its shipment: 1 min',
-      'Quote drafted: 12 min',
     ]);
   });
 });

@@ -1,0 +1,79 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "6061e5a0d86bf9076043345b43618857c250d6cd6f039ceed8caf5b66551da92",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 1,040\",\"median first reply to a quote request\":\"20 min\",\"tasks handled\":\"2,900\"},\"notableItems\":[],\"perCrew\":[{\"crew\":\"Documentation Officer\"",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "During Week 38 · 14 to 20 September, the median first reply to a quote request reached 20 min, down from the baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The crew assisted the team across 2,900 tasks handled during the week, bringing the median first reply to a quote request to 20 min compared to the diagnostic baseline of 3 h 20 min.",
+          "The Documentation Officer handled 1,320 tasks, the Operations Coordinator supported 1,100 tasks, and the crew identified AED 1,040 in errors caught before payment.",
+          "We recommend keeping active monitoring on incoming quote workflows to sustain response speeds well ahead of the baseline where quote requests answered the same day stood at 61%."
+        ],
+        "highlights": [
+          "Tasks handled: 2,900",
+          "Median first reply to a quote request: 20 min (baseline: 3 h 20 min)",
+          "Errors caught before payment: AED 1,040",
+          "Documentation Officer tasks: 1,320",
+          "Operations Coordinator tasks: 1,100",
+          "Baseline quote requests answered the same day: 61%"
+        ]
+      },
+      "ar": {
+        "headline": "خلال Week 38 · 14 to 20 September، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 20 min مقارنة مع 3 h 20 min في خط الأساس.",
+        "paragraphs": [
+          "ساعد الطاقم الفريق في إنجاز 2,900 من المهام المعالجة خلال الأسبوع، مما أسهم في خفض الوسيط الزمني للرد الأول على طلب عرض السعر إلى 20 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+          "قدم مسؤول التوثيق الدعم في 1,320 مهمة، وأنجز منسق العمليات 1,100 مهمة، كما تم رصد أخطاء تم تصحيحها قبل الدفع بقيمة AED 1,040.",
+          "نوصي بمواصلة متابعة تدفق طلبات الأسعار للحفاظ على سرعة الاستجابة قياساً بخط الأساس الذي سجلت فيه طلبات عروض الأسعار المجاب عنها في نفس اليوم نسبة 61%."
+        ],
+        "highlights": [
+          "المهام المعالجة: 2,900",
+          "الوسيط الزمني للرد الأول على طلب عرض السعر: 20 min (خط الأساس: 3 h 20 min)",
+          "أخطاء تم تصحيحها قبل الدفع: AED 1,040",
+          "مهام مسؤول التوثيق: 1,320",
+          "مهام منسق العمليات: 1,100",
+          "طلبات عروض الأسعار المجاب عنها في نفس اليوم بحسب خط الأساس: 61%"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"During Week 38 · 14 to 20 September, the median first reply to a quote request reached 20 min, down from the baseline of 3 h 20 min.\",\n    \"paragraphs\": [\n      \"The crew assisted the team across 2,900 tasks handled during the week, bringing the median first reply to a quote request to 20 min compared to the diagnostic baseline of 3 h 20 min.\",\n      \"The Documentation Officer handled 1,320 tasks, the Operations Coordinator supported 1,100 tasks, and the crew identified AED 1,040 in errors caught before payment.\",\n      \"We recommend keeping active monitoring on incoming quote workflows to sustain response speeds well ahead of the baseline where quote requests answered the same day stood at 61%.\"\n    ],\n    \"highlights\": [\n      \"Tasks handled: 2,900\",\n      \"Median first reply to a quote request: 20 min (baseline: 3 h 20 min)\",\n      \"Errors caught before payment: AED 1,040\",\n      \"Documentation Officer tasks: 1,320\",\n      \"Operations Coordinator tasks: 1,100\",\n      \"Baseline quote requests answered the same day: 61%\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"خلال Week 38 · 14 to 20 September، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 20 min مقارنة مع 3 h 20 min في خط الأساس.\",\n    \"paragraphs\": [\n      \"ساعد الطاقم الفريق في إنجاز 2,900 من المهام المعالجة خلال الأسبوع، مما أسهم في خفض الوسيط الزمني للرد الأول على طلب عرض السعر إلى 20 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\n      \"قدم مسؤول التوثيق الدعم في 1,320 مهمة، وأنجز منسق العمليات 1,100 مهمة، كما تم رصد أخطاء تم تصحيحها قبل الدفع بقيمة AED 1,040.\",\n      \"نوصي بمواصلة متابعة تدفق طلبات الأسعار للحفاظ على سرعة الاستجابة قياساً بخط الأساس الذي سجلت فيه طلبات عروض الأسعار المجاب عنها في نفس اليوم نسبة 61%.\"\n    ],\n    \"highlights\": [\n      \"المهام المعالجة: 2,900\",\n      \"الوسيط الزمني للرد الأول على طلب عرض السعر: 20 min (خط الأساس: 3 h 20 min)\",\n      \"أخطاء تم تصحيحها قبل الدفع: AED 1,040\",\n      \"مهام مسؤول التوثيق: 1,320\",\n      \"مهام منسق العمليات: 1,100\",\n      \"طلبات عروض الأسعار المجاب عنها في نفس اليوم بحسب خط الأساس: 61%\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 786,
+    "outputTokens": 707,
+    "thinkingTokens": 1129
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:44:58.151Z",
+  "latencyMs": 14527,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 1,040",
+      "median first reply to a quote request": "20 min",
+      "tasks handled": "2,900"
+    },
+    "notableItems": [],
+    "perCrew": [
+      {
+        "crew": "Documentation Officer",
+        "tasks": "1,320"
+      },
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,100"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 38 · 14 to 20 September"
+    },
+    "previousMetrics": null
+  }
+}

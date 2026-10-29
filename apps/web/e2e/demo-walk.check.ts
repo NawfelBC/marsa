@@ -162,7 +162,7 @@ test('the 20-minute demo, desktop, from a fresh reset', async ({ browser }) => {
     .click();
   await expect(main).toContainText('Put the cheapest option first for Al Majid Trading');
   await laptop.goto('/app/reports');
-  await expect(main).toContainText(/staff time freed/i);
+  await expect(main).toContainText(/tasks handled by the crew/i);
 });
 
 test('the phone (09 §5 #6): Home, approvals, a decision, the tab bar', async ({ browser }) => {

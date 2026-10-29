@@ -1,0 +1,91 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "d350f06345ee70d7a6ea8894815102bad16e500554ce25201ed3f20d05918c81",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 3,300\",\"median first reply to a quote request\":\"11 min\",\"tasks handled\":\"3,560\"},\"notableItems\":[],\"perCrew\":[{\"crew\":\"Operations Coordinator",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply time to quote requests improved to 11 min this week, down from 14 min last period.",
+        "paragraphs": [
+          "Median first reply to a quote request reached 11 min for the week, improving from 14 min in the previous period and the baseline of 3 h 20 min.",
+          "The crew assisted the team across 3,560 tasks, while catching AED 3,300 in errors before payment.",
+          "We recommend continuing to streamline quote workflows to build on this faster response time."
+        ],
+        "highlights": [
+          "Median first reply to a quote request reached 11 min, down from 14 min.",
+          "3,560 total tasks handled across crew roles.",
+          "AED 3,300 in errors caught before payment.",
+          "1,840 tasks completed for Operations Coordinator.",
+          "864 tasks completed for Documentation Officer."
+        ]
+      },
+      "ar": {
+        "headline": "تحسن وسيط وقت الرد الأول على طلبات عروض الأسعار ليصل إلى 11 min هذا الأسبوع مقارنة بـ 14 min سابقاً.",
+        "paragraphs": [
+          "بلغ وسيط وقت أول رد على طلب عرض أسعار 11 min خلال الأسبوع، مسجلاً تحسناً عن 14 min في الفترة السابقة وعن خط الأساس البالغ 3 h 20 min.",
+          "ساند الطاقم الفريق في معالجة 3,560 مهمة، مع ضبط أخطاء بقيمة AED 3,300 قبل تنفيذ الدفع.",
+          "نوصي بمواصلة التركيز على سير عمل عروض الأسعار للحفاظ على سرعة الرد على العملاء."
+        ],
+        "highlights": [
+          "وسيط أول رد على طلب عرض أسعار وصل إلى 11 min مقارنة بـ 14 min سابقاً.",
+          "معالجة 3,560 مهمة إجمالاً عبر مختلف أدوار الطاقم.",
+          "رصد أخطاء بقيمة AED 3,300 قبل الدفع.",
+          "إنجاز 1,840 مهمة لمنسق العمليات.",
+          "إنجاز 864 مهمة لمسؤول التوثيق."
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"Median first reply time to quote requests improved to 11 min this week, down from 14 min last period.\",\n    \"paragraphs\": [\n      \"Median first reply to a quote request reached 11 min for the week, improving from 14 min in the previous period and the baseline of 3 h 20 min.\",\n      \"The crew assisted the team across 3,560 tasks, while catching AED 3,300 in errors before payment.\",\n      \"We recommend continuing to streamline quote workflows to build on this faster response time.\"\n    ],\n    \"highlights\": [\n      \"Median first reply to a quote request reached 11 min, down from 14 min.\",\n      \"3,560 total tasks handled across crew roles.\",\n      \"AED 3,300 in errors caught before payment.\",\n      \"1,840 tasks completed for Operations Coordinator.\",\n      \"864 tasks completed for Documentation Officer.\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"تحسن وسيط وقت الرد الأول على طلبات عروض الأسعار ليصل إلى 11 min هذا الأسبوع مقارنة بـ 14 min سابقاً.\",\n    \"paragraphs\": [\n      \"بلغ وسيط وقت أول رد على طلب عرض أسعار 11 min خلال الأسبوع، مسجلاً تحسناً عن 14 min في الفترة السابقة وعن خط الأساس البالغ 3 h 20 min.\",\n      \"ساند الطاقم الفريق في معالجة 3,560 مهمة، مع ضبط أخطاء بقيمة AED 3,300 قبل تنفيذ الدفع.\",\n      \"نوصي بمواصلة التركيز على سير عمل عروض الأسعار للحفاظ على سرعة الرد على العملاء.\"\n    ],\n    \"highlights\": [\n      \"وسيط أول رد على طلب عرض أسعار وصل إلى 11 min مقارنة بـ 14 min سابقاً.\",\n      \"معالجة 3,560 مهمة إجمالاً عبر مختلف أدوار الطاقم.\",\n      \"رصد أخطاء بقيمة AED 3,300 قبل الدفع.\",\n      \"إنجاز 1,840 مهمة لمنسق العمليات.\",\n      \"إنجاز 864 مهمة لمسؤول التوثيق.\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 909,
+    "outputTokens": 542,
+    "thinkingTokens": 1039
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:43:45.141Z",
+  "latencyMs": 12445,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 3,300",
+      "median first reply to a quote request": "11 min",
+      "tasks handled": "3,560"
+    },
+    "notableItems": [],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 44 · 26 October to 1 November"
+    },
+    "previousMetrics": {
+      "median first reply to a quote request": "14 min"
+    }
+  }
+}

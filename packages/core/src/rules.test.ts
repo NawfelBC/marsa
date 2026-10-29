@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AE_REQUIREMENT_TEMPLATES } from './country/ae';
 import {
-  DEFAULT_MINUTES_PER_TASK,
   DEFAULT_RULES,
   diffSettings,
   isOperatorOnlyPath,
@@ -9,7 +8,6 @@ import {
   parseRules,
   policyOn,
   unavailableSettingsIn,
-  TASK_ACTIONS,
 } from './rules';
 
 describe('RulesSchema defaults (02 §2.2)', () => {
@@ -58,22 +56,21 @@ describe('RulesSchema defaults (02 §2.2)', () => {
     expect(Object.values(DEFAULT_RULES.approvals.policies).every((v) => v === false)).toBe(true);
   });
 
-  it('has default minutes for every task action', () => {
-    expect(Object.keys(DEFAULT_RULES.timeSaved.minutesPerTask).sort()).toEqual([...TASK_ACTIONS].sort());
-    expect(DEFAULT_MINUTES_PER_TASK['quote.drafted']).toBe(12);
+  it('has no staff-time setting, and drops one stored before it was retired (FEATURES-WOW §4)', () => {
+    expect('timeSaved' in DEFAULT_RULES).toBe(false);
+    const stored = parseRules({ timeSaved: { minutesPerTask: { 'quote.drafted': 15 } } });
+    expect(stored.ok).toBe(true);
+    if (stored.ok) expect('timeSaved' in stored.rules).toBe(false);
   });
 
   it('merges partial settings with defaults', () => {
     const result = parseRules({
       pricing: { defaultMarkupPercent: 18 },
-      timeSaved: { minutesPerTask: { 'quote.drafted': 15 } },
     });
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.rules.pricing.defaultMarkupPercent).toBe(18);
     expect(result.rules.pricing.minimumMarginPercent).toBe(10);
-    expect(result.rules.timeSaved.minutesPerTask['quote.drafted']).toBe(15);
-    expect(result.rules.timeSaved.minutesPerTask['invoice.checked']).toBe(5);
   });
 
   it.each([

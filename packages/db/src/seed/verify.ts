@@ -361,7 +361,9 @@ export async function verifyDemoSeed(
     pipelineRepo.listQuotes(scope, { view, period: qp.current, filter: {}, page: 1, pageSize });
   const counts = await pipelineRepo.viewCounts(scope, { period: qp.current, filter: {} });
   const wonOct = await list('won', 1);
-  const open = (await Promise.all([list('waiting'), list('sent'), list('followed_up')])).flatMap((p) => p.rows);
+  const open = (await Promise.all([list('waiting'), list('sent'), list('followed_up')])).flatMap(
+    (p) => p.rows,
+  );
   const card = (pick: (q: (typeof open)[number]) => boolean) => {
     const q = [...open, ...wonOct.rows].find(pick);
     if (!q) return null;
@@ -429,9 +431,10 @@ export async function verifyDemoSeed(
     errorsCaughtMinor?: number;
     table?: Array<{ key: string; before: string; now: string; change: string | null }>;
   };
+  // No staff-time estimate is stored or shown (FEATURES-WOW §4): `hoursFreed` must be gone.
   check(
-    'weekly report: tasks / hours freed / errors caught',
-    [3412, 186, 691_000],
+    'weekly report: tasks / no hours figure / errors caught',
+    [3412, undefined, 691_000],
     [rm.tasks, rm.hoursFreed, rm.errorsCaughtMinor],
   );
   check(

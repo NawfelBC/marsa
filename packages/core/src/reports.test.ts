@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   beforeAfter,
   durationText,
-  hoursFreed,
   parsePeriod,
   periodEnd,
   periodLabel,
@@ -13,18 +12,6 @@ import {
 import { DEFAULT_RULES } from './rules';
 
 describe('report numbers (02 §2.12)', () => {
-  it('hours freed from the minutes-per-task table', () => {
-    const byAction = new Map([
-      ['message.processed', 1_840],
-      ['document.extracted', 600],
-      ['quote.drafted', 94],
-      ['unknown.action', 50],
-    ]);
-    // 1,840 × 1 + 600 × 3 + 94 × 12 = 4,768 minutes ≈ 79 h.
-    expect(hoursFreed(byAction, DEFAULT_RULES.timeSaved.minutesPerTask)).toBe(79);
-    expect(hoursFreed(new Map(), DEFAULT_RULES.timeSaved.minutesPerTask)).toBe(0);
-  });
-
   it('durations read as the mockup', () => {
     expect([durationText(12_000), durationText(840), durationText(7_200)]).toEqual([
       '3 h 20 min',

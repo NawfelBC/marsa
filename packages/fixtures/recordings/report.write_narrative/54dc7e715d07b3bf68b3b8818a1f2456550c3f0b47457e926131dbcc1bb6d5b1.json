@@ -1,0 +1,93 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "54dc7e715d07b3bf68b3b8818a1f2456550c3f0b47457e926131dbcc1bb6d5b1",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 1,100\",\"median first reply to a quote request\":\"17 min\",\"tasks handled\":\"2,410\"},\"notableItems\":[\"shorter working hours\"],\"perCrew\":[{\"crew\":",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "During Week 48 · 23 to 29 November, the median first reply to a quote request reached 17 min compared to the baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The median first reply time for quote requests improved to 17 min against the diagnostic baseline of 3 h 20 min.",
+          "The crew assisted the team across 2,410 tasks handled, with the Operations Coordinator handling 1,840 tasks and the Documentation Officer managing 864 tasks, alongside catching AED 1,100 in errors before payment.",
+          "Given the shorter working hours observed this period, we recommend continuing to focus on incoming quote triage to maintain performance against the baseline of 61% quote requests answered the same day."
+        ],
+        "highlights": [
+          "Median first reply to a quote request: 17 min (baseline: 3 h 20 min)",
+          "Total tasks handled: 2,410",
+          "Errors caught before payment: AED 1,100",
+          "Operations Coordinator tasks: 1,840",
+          "Documentation Officer tasks: 864",
+          "Context: shorter working hours"
+        ]
+      },
+      "ar": {
+        "headline": "خلال Week 48 · 23 to 29 November، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 17 min مقارنة بالقيمة المرجعية البالغة 3 h 20 min.",
+        "paragraphs": [
+          "تحسن الوسيط الزمني للرد الأول على طلبات عروض الأسعار ليصل إلى 17 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+          "ساند الطاقم الفريق في إنجاز 2,410 مهمة، تصدرها منسق العمليات بإنجاز 1,840 مهمة ومسؤول التوثيق بنحو 864 مهمة، بالإضافة إلى اكتشاف أخطاء بقيمة AED 1,100 قبل الدفع.",
+          "نظراً لساعات العمل الأقصر خلال هذه الفترة، نوصي بمواصلة مراقبة مسار الردود للحفاظ على المعدل المرجعي لطلبات عروض الأسعار المجاب عليها في نفس اليوم والبالغ 61%."
+        ],
+        "highlights": [
+          "الوسيط الزمني للرد الأول على طلب السعر: 17 min (خط الأساس: 3 h 20 min)",
+          "إجمالي المهام المنجزة: 2,410",
+          "أخطاء رُصدت قبل السداد: AED 1,100",
+          "مهام منسق العمليات: 1,840",
+          "مهام مسؤول التوثيق: 864",
+          "ساعات عمل أقصر"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"During Week 48 · 23 to 29 November, the median first reply to a quote request reached 17 min compared to the baseline of 3 h 20 min.\",\"paragraphs\":[\"The median first reply time for quote requests improved to 17 min against the diagnostic baseline of 3 h 20 min.\",\"The crew assisted the team across 2,410 tasks handled, with the Operations Coordinator handling 1,840 tasks and the Documentation Officer managing 864 tasks, alongside catching AED 1,100 in errors before payment.\",\"Given the shorter working hours observed this period, we recommend continuing to focus on incoming quote triage to maintain performance against the baseline of 61% quote requests answered the same day.\"],\"highlights\":[\"Median first reply to a quote request: 17 min (baseline: 3 h 20 min)\",\"Total tasks handled: 2,410\",\"Errors caught before payment: AED 1,100\",\"Operations Coordinator tasks: 1,840\",\"Documentation Officer tasks: 864\",\"Context: shorter working hours\"]},\"ar\":{\"headline\":\"خلال Week 48 · 23 to 29 November، وصل الوسيط الزمني للرد الأول على طلب عرض السعر إلى 17 min مقارنة بالقيمة المرجعية البالغة 3 h 20 min.\",\"paragraphs\":[\"تحسن الوسيط الزمني للرد الأول على طلبات عروض الأسعار ليصل إلى 17 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\"ساند الطاقم الفريق في إنجاز 2,410 مهمة، تصدرها منسق العمليات بإنجاز 1,840 مهمة ومسؤول التوثيق بنحو 864 مهمة، بالإضافة إلى اكتشاف أخطاء بقيمة AED 1,100 قبل الدفع.\",\"نظراً لساعات العمل الأقصر خلال هذه الفترة، نوصي بمواصلة مراقبة مسار الردود للحفاظ على المعدل المرجعي لطلبات عروض الأسعار المجاب عليها في نفس اليوم والبالغ 61%.\"],\"highlights\":[\"الوسيط الزمني للرد الأول على طلب السعر: 17 min (خط الأساس: 3 h 20 min)\",\"إجمالي المهام المنجزة: 2,410\",\"أخطاء رُصدت قبل السداد: AED 1,100\",\"مهام منسق العمليات: 1,840\",\"مهام مسؤول التوثيق: 864\",\"ساعات عمل أقصر\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 871,
+    "outputTokens": 579,
+    "thinkingTokens": 1277
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:46:49.236Z",
+  "latencyMs": 14873,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 1,100",
+      "median first reply to a quote request": "17 min",
+      "tasks handled": "2,410"
+    },
+    "notableItems": [
+      "shorter working hours"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 48 · 23 to 29 November"
+    },
+    "previousMetrics": null
+  }
+}

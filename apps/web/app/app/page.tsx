@@ -95,7 +95,6 @@ export default async function HomePage({
     attention,
     troubled,
     unsure,
-    hours,
     controllerMode,
   ] = await Promise.all([
     metrics.tasksHandled(scope, outputPeriod),
@@ -108,7 +107,6 @@ export default async function HomePage({
     shipmentViewsRepo.needingAttention(scope, { now, timeZone: tz }),
     metrics.crewNeedingAttention(scope, now, crewOfJob),
     inboxRepo.needsReviewCount(scope),
-    metrics.hoursSaved(scope, outputPeriod, rules.timeSaved.minutesPerTask),
     tenantsRepo.crewMode(scope, 'shipment_controller'),
   ]);
 
@@ -337,7 +335,6 @@ export default async function HomePage({
                 <span className="meta">
                   {PERIOD[period].tasks(workdayStart)}
                   {/* What the task count means to an owner (02 §2.12's estimate); nothing under an hour. */}
-                  {hours > 0 ? ` · ≈ ${count(hours)} staff ${hours === 1 ? 'hour' : 'hours'} saved` : ''}
                 </span>
                 <div className="stat-line">
                   <span className="stat-value num">{count(tasks)}</span>

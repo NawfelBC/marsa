@@ -1,0 +1,93 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "f3cc899eda41bf9dd1338eb2e834ceb605ca65eecaec8c084998563eea538cd2",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 4,220\",\"median first reply to a quote request\":\"16 min\",\"tasks handled\":\"3,105\"},\"notableItems\":[],\"perCrew\":[{\"crew\":\"Operations Coordinator",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "During Week 42, the crew assisted the team across 3,105 tasks while median first reply to quote requests reached 16 min.",
+        "paragraphs": [
+          "The median first reply to a quote request stood at 16 min, compared to the diagnostic baseline of 3 h 20 min, while total tasks handled rose to 3,105 compared to 2,980 in the previous week.",
+          "Operations Coordinator supported 1,840 tasks and Documentation Officer handled 864 tasks, while Accounts Payable Officer caught AED 4,220 in errors before payment across 212 tasks.",
+          "We recommend continuing the current quotation review routing to keep response times steady across upcoming shifts."
+        ],
+        "highlights": [
+          "3,105 tasks handled, compared to 2,980 in the previous period",
+          "Median first reply to a quote request reached 16 min, compared to the baseline of 3 h 20 min",
+          "AED 4,220 in errors caught before payment by Accounts Payable Officer",
+          "Operations Coordinator supported 1,840 tasks",
+          "Documentation Officer completed 864 tasks",
+          "Customer Service Officer handled 196 tasks and Pricing Officer handled 94 tasks"
+        ]
+      },
+      "ar": {
+        "headline": "خلال الأسبوع 42، ساند الفريق المساعد طاقم العمل في إنجاز 3,105 مهام مع وصول متوسط وقت الرد الأول على طلبات الأسعار إلى 16 min.",
+        "paragraphs": [
+          "بلغ متوسط وقت أول رد على طلبات الأسعار 16 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min، في حين ارتفع إجمالي المهام المنجزة إلى 3,105 مقارنة مع 2,980 في الأسبوع السابق.",
+          "ساند منسق العمليات الفريق في 1,840 مهمة وأنجز مسؤول التوثيق 864 مهمة، في حين رصد مسؤول الحسابات الدائنة أخطاء بقيمة AED 4,220 قبل السداد خلال معالجة 212 مهمة.",
+          "نوصي بالحفاظ على آلية توزيع طلبات عروض الأسعار المتبعة حالياً لضمان استقرار سرعة الرد مع تزايد وتيرة الاستفسارات."
+        ],
+        "highlights": [
+          "إنجاز 3,105 مهام مقارنة مع 2,980 في الفترة السابقة",
+          "متوسط وقت أول رد على طلبات الأسعار بلغ 16 min مقابل 3 h 20 min في خط الأساس",
+          "رصد أخطاء بقيمة AED 4,220 قبل السداد عبر مسؤول الحسابات الدائنة",
+          "منسق العمليات ساند الفريق في 1,840 مهمة",
+          "مسؤول التوثيق تعامل مع 864 مهمة",
+          "مسؤول خدمة العملاء أنجز 196 مهمة ومسؤول التسعير أنجز 94 مهمة"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"During Week 42, the crew assisted the team across 3,105 tasks while median first reply to quote requests reached 16 min.\",\n    \"paragraphs\": [\n      \"The median first reply to a quote request stood at 16 min, compared to the diagnostic baseline of 3 h 20 min, while total tasks handled rose to 3,105 compared to 2,980 in the previous week.\",\n      \"Operations Coordinator supported 1,840 tasks and Documentation Officer handled 864 tasks, while Accounts Payable Officer caught AED 4,220 in errors before payment across 212 tasks.\",\n      \"We recommend continuing the current quotation review routing to keep response times steady across upcoming shifts.\"\n    ],\n    \"highlights\": [\n      \"3,105 tasks handled, compared to 2,980 in the previous period\",\n      \"Median first reply to a quote request reached 16 min, compared to the baseline of 3 h 20 min\",\n      \"AED 4,220 in errors caught before payment by Accounts Payable Officer\",\n      \"Operations Coordinator supported 1,840 tasks\",\n      \"Documentation Officer completed 864 tasks\",\n      \"Customer Service Officer handled 196 tasks and Pricing Officer handled 94 tasks\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"خلال الأسبوع 42، ساند الفريق المساعد طاقم العمل في إنجاز 3,105 مهام مع وصول متوسط وقت الرد الأول على طلبات الأسعار إلى 16 min.\",\n    \"paragraphs\": [\n      \"بلغ متوسط وقت أول رد على طلبات الأسعار 16 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min، في حين ارتفع إجمالي المهام المنجزة إلى 3,105 مقارنة مع 2,980 في الأسبوع السابق.\",\n      \"ساند منسق العمليات الفريق في 1,840 مهمة وأنجز مسؤول التوثيق 864 مهمة، في حين رصد مسؤول الحسابات الدائنة أخطاء بقيمة AED 4,220 قبل السداد خلال معالجة 212 مهمة.\",\n      \"نوصي بالحفاظ على آلية توزيع طلبات عروض الأسعار المتبعة حالياً لضمان استقرار سرعة الرد مع تزايد وتيرة الاستفسارات.\"\n    ],\n    \"highlights\": [\n      \"إنجاز 3,105 مهام مقارنة مع 2,980 في الفترة السابقة\",\n      \"متوسط وقت أول رد على طلبات الأسعار بلغ 16 min مقابل 3 h 20 min في خط الأساس\",\n      \"رصد أخطاء بقيمة AED 4,220 قبل السداد عبر مسؤول الحسابات الدائنة\",\n      \"منسق العمليات ساند الفريق في 1,840 مهمة\",\n      \"مسؤول التوثيق تعامل مع 864 مهمة\",\n      \"مسؤول خدمة العملاء أنجز 196 مهمة ومسؤول التسعير أنجز 94 مهمة\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 875,
+    "outputTokens": 734,
+    "thinkingTokens": 1280
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:42:10.143Z",
+  "latencyMs": 16663,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 4,220",
+      "median first reply to a quote request": "16 min",
+      "tasks handled": "3,105"
+    },
+    "notableItems": [],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 42 · 12 to 18 October"
+    },
+    "previousMetrics": {
+      "tasks handled": "2,980"
+    }
+  }
+}

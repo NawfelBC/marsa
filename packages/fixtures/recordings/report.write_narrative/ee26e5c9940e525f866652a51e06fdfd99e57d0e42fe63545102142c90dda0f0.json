@@ -1,0 +1,93 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "ee26e5c9940e525f866652a51e06fdfd99e57d0e42fe63545102142c90dda0f0",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 760\",\"median first reply to a quote request\":\"25 min\",\"tasks handled\":\"2,750\"},\"notableItems\":[\"386 quote requests in the month so far\"],\"per",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply to a quote request reached 25 min in Week 37, down from the diagnostic baseline of 3 h 20 min.",
+        "paragraphs": [
+          "The median first reply to a quote request stood at 25 min, compared to the diagnostic baseline of 3 h 20 min. The crew assisted the team in completing 2,750 tasks across operations during Week 37 · 7 to 13 September.",
+          "Operations Coordinator assisted with 1,840 tasks, Documentation Officer supported 864 tasks, and Accounts Payable Officer caught AED 760 in errors before payment across 212 tasks.",
+          "With 386 quote requests in the month so far, we recommend maintaining current quote triage workflows to keep response times near 25 min."
+        ],
+        "highlights": [
+          "Median first reply to a quote request: 25 min (baseline: 3 h 20 min)",
+          "Total tasks handled: 2,750",
+          "Errors caught before payment: AED 760",
+          "Operations Coordinator: 1,840 tasks",
+          "Documentation Officer: 864 tasks",
+          "Quote requests in the month so far: 386"
+        ]
+      },
+      "ar": {
+        "headline": "وصل الوسيط الزمني للرد الأول على طلبات الأسعار إلى 25 min خلال الأسبوع 37 مقارنة مع 3 h 20 min في خط الأساس.",
+        "paragraphs": [
+          "بلغ الوسيط الزمني للرد الأول على طلب عرض السعر 25 min مقارنة مع 3 h 20 min في خط الأساس التشخيصي. ساند طاقم العمل الفريق في إنجاز 2,750 مهمة خلال أسبوع 37 · 7 to 13 September.",
+          "تولى منسق العمليات المساعدة في 1,840 مهمة وأنجز مسؤول التوثيق 864 مهمة، بينما رصد مسؤول الحسابات الدائنة أخطاء بقيمة AED 760 قبل السداد ضمن 212 مهمة.",
+          "مع تسجيل 386 من طلبات عروض الأسعار في الشهر حتى الآن، نوصي بالاستمرار في التركيز على مسار التسعير للحفاظ على سرعة الرد الحالية."
+        ],
+        "highlights": [
+          "الوسيط الزمني للرد الأول على طلب السعر: 25 min (خط الأساس: 3 h 20 min)",
+          "إجمالي المهام المنجزة: 2,750",
+          "أخطاء رصدت قبل السداد: AED 760",
+          "منسق العمليات: 1,840 مهمة",
+          "مسؤول التوثيق: 864 مهمة",
+          "طلبات الأسعار المسجلة في الشهر حتى الآن: 386"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\"en\":{\"headline\":\"Median first reply to a quote request reached 25 min in Week 37, down from the diagnostic baseline of 3 h 20 min.\",\"paragraphs\":[\"The median first reply to a quote request stood at 25 min, compared to the diagnostic baseline of 3 h 20 min. The crew assisted the team in completing 2,750 tasks across operations during Week 37 · 7 to 13 September.\",\"Operations Coordinator assisted with 1,840 tasks, Documentation Officer supported 864 tasks, and Accounts Payable Officer caught AED 760 in errors before payment across 212 tasks.\",\"With 386 quote requests in the month so far, we recommend maintaining current quote triage workflows to keep response times near 25 min.\"],\"highlights\":[\"Median first reply to a quote request: 25 min (baseline: 3 h 20 min)\",\"Total tasks handled: 2,750\",\"Errors caught before payment: AED 760\",\"Operations Coordinator: 1,840 tasks\",\"Documentation Officer: 864 tasks\",\"Quote requests in the month so far: 386\"]},\"ar\":{\"headline\":\"وصل الوسيط الزمني للرد الأول على طلبات الأسعار إلى 25 min خلال الأسبوع 37 مقارنة مع 3 h 20 min في خط الأساس.\",\"paragraphs\":[\"بلغ الوسيط الزمني للرد الأول على طلب عرض السعر 25 min مقارنة مع 3 h 20 min في خط الأساس التشخيصي. ساند طاقم العمل الفريق في إنجاز 2,750 مهمة خلال أسبوع 37 · 7 to 13 September.\",\"تولى منسق العمليات المساعدة في 1,840 مهمة وأنجز مسؤول التوثيق 864 مهمة، بينما رصد مسؤول الحسابات الدائنة أخطاء بقيمة AED 760 قبل السداد ضمن 212 مهمة.\",\"مع تسجيل 386 من طلبات عروض الأسعار في الشهر حتى الآن، نوصي بالاستمرار في التركيز على مسار التسعير للحفاظ على سرعة الرد الحالية.\"],\"highlights\":[\"الوسيط الزمني للرد الأول على طلب السعر: 25 min (خط الأساس: 3 h 20 min)\",\"إجمالي المهام المنجزة: 2,750\",\"أخطاء رصدت قبل السداد: AED 760\",\"منسق العمليات: 1,840 مهمة\",\"مسؤول التوثيق: 864 مهمة\",\"طلبات الأسعار المسجلة في الشهر حتى الآن: 386\"]},\"notes\":null}"
+  },
+  "usage": {
+    "inputTokens": 905,
+    "outputTokens": 592,
+    "thinkingTokens": 1292
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:45:32.157Z",
+  "latencyMs": 15094,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 760",
+      "median first reply to a quote request": "25 min",
+      "tasks handled": "2,750"
+    },
+    "notableItems": [
+      "386 quote requests in the month so far"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 37 · 7 to 13 September"
+    },
+    "previousMetrics": null
+  }
+}

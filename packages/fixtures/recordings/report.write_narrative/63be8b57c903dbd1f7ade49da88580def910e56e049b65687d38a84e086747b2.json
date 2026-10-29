@@ -1,0 +1,88 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "63be8b57c903dbd1f7ade49da88580def910e56e049b65687d38a84e086747b2",
+  "inputPreview": "{\"baseline\":null,\"metrics\":{\"errors caught before payment\":\"AED 2,600\",\"median first reply to a quote request\":\"13 min\",\"tasks handled\":\"3,330\"},\"notableItems\":[],\"perCrew\":[{\"crew\":\"Operations Coordinator\",\"tasks\":\"1,840\"},{\"crew\":\"Documentation Officer\",\"tasks\":\"864\"},{\"crew\":\"Accounts Payable Off",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "During Week 46 · 9 to 15 November, the crew assisted with 3,330 tasks and caught AED 2,600 in errors before payment.",
+        "paragraphs": [
+          "Across Week 46 · 9 to 15 November, the crew handled 3,330 tasks, and the median first reply to a quote request reached 13 min.",
+          "The Operations Coordinator completed 1,840 tasks, the Documentation Officer completed 864 tasks, and the Accounts Payable Officer identified AED 2,600 in errors before payment across 212 tasks.",
+          "Maintaining the prompt routing of incoming inquiries is recommended to sustain the current quote response pace."
+        ],
+        "highlights": [
+          "3,330 tasks handled",
+          "AED 2,600 in errors caught before payment",
+          "13 min median first reply to a quote request",
+          "1,840 tasks handled by Operations Coordinator",
+          "864 tasks handled by Documentation Officer",
+          "212 tasks handled by Accounts Payable Officer"
+        ]
+      },
+      "ar": {
+        "headline": "خلال Week 46 · 9 to 15 November، ساند الطاقم الفريق في معالجة 3,330 مهمة واكتشف أخطاء بقيمة AED 2,600 قبل السداد.",
+        "paragraphs": [
+          "خلال Week 46 · 9 to 15 November، ساند الطاقم الفريق في إنجاز 3,330 مهمة، واستقر الوسيط الزمني للرد الأول على طلبات التسعير عند 13 min.",
+          "أنجز منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة، بينما رصد مسؤول الحسابات الدائنة أخطاء بقيمة AED 2,600 قبل السداد ضمن 212 مهمة.",
+          "يوصى بمواصلة توجيه طلبات التسعير الواردة بانتظام للحفاظ على سرعة الاستجابة الحالية."
+        ],
+        "highlights": [
+          "معالجة 3,330 مهمة",
+          "اكتشاف أخطاء بقيمة AED 2,600 قبل السداد",
+          "13 min الوسيط الزمني لأول رد على طلب تسعير",
+          "1,840 مهمة أنجزها منسق العمليات",
+          "864 مهمة أنجزها مسؤول التوثيق",
+          "212 مهمة أنجزها مسؤول الحسابات الدائنة"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"During Week 46 · 9 to 15 November, the crew assisted with 3,330 tasks and caught AED 2,600 in errors before payment.\",\n    \"paragraphs\": [\n      \"Across Week 46 · 9 to 15 November, the crew handled 3,330 tasks, and the median first reply to a quote request reached 13 min.\",\n      \"The Operations Coordinator completed 1,840 tasks, the Documentation Officer completed 864 tasks, and the Accounts Payable Officer identified AED 2,600 in errors before payment across 212 tasks.\",\n      \"Maintaining the prompt routing of incoming inquiries is recommended to sustain the current quote response pace.\"\n    ],\n    \"highlights\": [\n      \"3,330 tasks handled\",\n      \"AED 2,600 in errors caught before payment\",\n      \"13 min median first reply to a quote request\",\n      \"1,840 tasks handled by Operations Coordinator\",\n      \"864 tasks handled by Documentation Officer\",\n      \"212 tasks handled by Accounts Payable Officer\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"خلال Week 46 · 9 to 15 November، ساند الطاقم الفريق في معالجة 3,330 مهمة واكتشف أخطاء بقيمة AED 2,600 قبل السداد.\",\n    \"paragraphs\": [\n      \"خلال Week 46 · 9 to 15 November، ساند الطاقم الفريق في إنجاز 3,330 مهمة، واستقر الوسيط الزمني للرد الأول على طلبات التسعير عند 13 min.\",\n      \"أنجز منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة، بينما رصد مسؤول الحسابات الدائنة أخطاء بقيمة AED 2,600 قبل السداد ضمن 212 مهمة.\",\n      \"يوصى بمواصلة توجيه طلبات التسعير الواردة بانتظام للحفاظ على سرعة الاستجابة الحالية.\"\n    ],\n    \"highlights\": [\n      \"معالجة 3,330 مهمة\",\n      \"اكتشاف أخطاء بقيمة AED 2,600 قبل السداد\",\n      \"13 min الوسيط الزمني لأول رد على طلب تسعير\",\n      \"1,840 مهمة أنجزها منسق العمليات\",\n      \"864 مهمة أنجزها مسؤول التوثيق\",\n      \"212 مهمة أنجزها مسؤول الحسابات الدائنة\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 824,
+    "outputTokens": 625,
+    "thinkingTokens": 1117
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:46:03.106Z",
+  "latencyMs": 14702,
+  "input": {
+    "baseline": null,
+    "metrics": {
+      "errors caught before payment": "AED 2,600",
+      "median first reply to a quote request": "13 min",
+      "tasks handled": "3,330"
+    },
+    "notableItems": [],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 46 · 9 to 15 November"
+    },
+    "previousMetrics": null
+  }
+}

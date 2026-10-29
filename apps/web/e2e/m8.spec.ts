@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { DEMO, linkFromEmail, signedIn, uniqueEmail } from './helpers';
 
 // M8: the weekly and monthly results (02 §2.12) at 1440 and 390 from the seeded demo (09 §1.5: week 43,
-// 3,412 tasks, ~186 h, AED 6,910, before and after against 8 to 19 September). Sending to the owner runs
+// 3,412 tasks, 14 min median reply, AED 6,910, before and after against 8 to 19 September). Sending to the owner runs
 // in a company of its own, so the canonical demo stays untouched.
 
 const main = (page: Page) => page.locator('main:visible');
@@ -34,7 +34,9 @@ test.describe('Reports (demo)', () => {
     );
     const figures = m.getByRole('region', { name: 'This week' });
     await expect(figures).toContainText('3,412tasks handled by the crew');
-    await expect(figures).toContainText('~186 hof staff time freed (estimated)');
+    await expect(figures).toContainText('14 minmedian first reply to quote requests');
+    // No staff-time estimate anywhere (FEATURES-WOW §4).
+    await expect(m).not.toContainText(/staff time|hours? saved|hours? freed/i);
     await expect(figures).toContainText('AED 6,910in errors caught before payment');
     await expect(m.getByRole('region', { name: 'Tasks per day' }).getByRole('img')).toHaveAccessibleName(
       'Tasks per day: Mon 612, Tue 571, Wed 598, Thu 640, Fri 452, Sat 389, Sun 150',
@@ -93,7 +95,9 @@ test.describe('Reports (demo)', () => {
     expect(anonymous.status()).not.toBe(200);
   });
 
-  test('phone: the figures, tasks per day, before and after, earlier reports, send at the end', async ({ page }, info) => {
+  test('phone: the figures, tasks per day, before and after, earlier reports, send at the end', async ({
+    page,
+  }, info) => {
     test.skip(info.project.name !== 'mobile', 'phone layout');
     await signedIn(page, DEMO.khalid, '/app/reports');
     const m = main(page);
@@ -102,7 +106,7 @@ test.describe('Reports (demo)', () => {
     await expect(m.getByRole('heading', { level: 1, name: 'Week 43 · 19 to 25 October' })).toBeAttached();
     const figures = m.getByRole('region', { name: 'This week' });
     await expect(figures).toContainText('3,412 tasks');
-    await expect(figures).toContainText('~186 h of staff time freed (estimated)');
+    await expect(m).not.toContainText(/staff time|hours? saved|hours? freed/i);
     await expect(figures).toContainText('AED 6,910 in errors caught before payment');
     await expect(m.getByRole('region', { name: 'Tasks per day' }).getByRole('img')).toHaveAccessibleName(
       /^Tasks per day: Mon 612/,
@@ -134,7 +138,7 @@ test('a manager sends the report to the owner; staff cannot', async ({ page }, i
       periodKind: 'week',
       periodStart: '2026-10-19',
       periodEnd: '2026-10-25',
-      metrics: { label: 'Week 43 · 19 to 25 October', tasks: 120, hoursFreed: 7, errorsCaughtMinor: 0 },
+      metrics: { label: 'Week 43 · 19 to 25 October', tasks: 120, errorsCaughtMinor: 0 },
       narrative: null,
       aiCallId: null,
     });

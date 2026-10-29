@@ -7,7 +7,7 @@ import { formatMoney } from '@marsa/core/format';
 import { excludedFromReminders } from '@marsa/core/collections';
 import { costControlRepo, creditRepo, reportsRepo, tenantsRepo } from '@marsa/db';
 import { Button, EmptyState, IconButton, Segmented, cx } from '@marsa/ui';
-import { ChevronRight, Download, Info } from 'lucide-react';
+import { ChevronRight, Download } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { businessNow } from '@/lib/server';
 import { requireAppUser } from '@/lib/session';
@@ -15,7 +15,6 @@ import { AppScreen } from '../../_shell/screen';
 import { SendReportButton, WriteReportButton } from '../forms';
 import {
   earlierReports,
-  minutesTable,
   periodSlug,
   reportView,
   sentenceCase,
@@ -76,28 +75,6 @@ function Bars({ view, kind, phone = false }: { view: ReportView; kind: ReportKin
   );
 }
 
-/** How "~N h" is estimated: the minutes-per-task table, on hover or keyboard focus (02 §2.12). */
-function HoursInfo({ id, lines }: { id: string; lines: string[] }) {
-  return (
-    <span className="rp-tip">
-      <button
-        type="button"
-        className="rp-tip-btn"
-        aria-label="How the hours are estimated"
-        aria-describedby={id}
-      >
-        <Info size={13} strokeWidth={2} aria-hidden="true" />
-      </button>
-      <span role="tooltip" id={id} className="rp-tip-pop">
-        <strong>Minutes saved per task</strong>
-        {lines.map((l) => (
-          <span key={l}>{l}</span>
-        ))}
-      </span>
-    </span>
-  );
-}
-
 function Narrative({ view, lang }: { view: ReportView; lang: 'en' | 'ar' }) {
   if (!view.narrative) return null;
   const n = view.narrative[lang];
@@ -140,9 +117,8 @@ export async function ReportPage({
 }) {
   const { scope, user } = await requireAppUser('/app/reports');
   const kind = period?.kind ?? wantedKind;
-  const [tenant, rules, now, weeks, months] = await Promise.all([
+  const [tenant, now, weeks, months] = await Promise.all([
     tenantsRepo.getTenant(scope),
-    tenantsRepo.getRules(scope),
     businessNow(scope),
     reportsRepo.listReports(scope, 'week', 8),
     reportsRepo.listReports(scope, 'month', 4),
@@ -193,8 +169,8 @@ export async function ReportPage({
           ) : undefined
         }
       >
-        Your Chief of Staff writes it from the crew&apos;s work, compared with the numbers measured during your
-        diagnostic.
+        Your Chief of Staff writes it from the crew&apos;s work, compared with the numbers measured during
+        your diagnostic.
       </EmptyState>
     );
     return (
@@ -256,7 +232,6 @@ export async function ReportPage({
       : 'No diagnostic numbers yet: each measure is shown as it is now.';
   const periodWord = kind === 'week' ? 'This week' : 'This month';
   const earlier = earlierReports([...weeks, ...months], report, tenant.timezone);
-  const hoursLines = minutesTable(rules.timeSaved.minutesPerTask);
   const recoveredText = recovered !== null ? formatMoney(recovered, tenant.currency) : null;
   const langSwitch = view.narrative ? (
     <Segmented
@@ -314,10 +289,8 @@ export async function ReportPage({
           <span>tasks handled by the crew</span>
         </div>
         <div>
-          <b className="num">{view.hours}</b>
-          <span>
-            of staff time freed (estimated) <HoursInfo id="hours-desktop" lines={hoursLines} />
-          </span>
+          <b className="num">{view.reply}</b>
+          <span>median first reply to quote requests</span>
         </div>
         <div>
           <b className="num">{view.caught}</b>
@@ -393,7 +366,9 @@ export async function ReportPage({
       {keptOut.length ? (
         <section className="rp-section narrow" aria-label="Not reminded automatically">
           <h2 className="h2">Not reminded automatically</h2>
-          <p className="meta">You asked the Credit Controller to leave these customers to you. Overdue today:</p>
+          <p className="meta">
+            You asked the Credit Controller to leave these customers to you. Overdue today:
+          </p>
           {keptOutList}
         </section>
       ) : null}
@@ -409,10 +384,6 @@ export async function ReportPage({
         <span className="meta">Your crew handled</span>
         <span className="rp-p-tasks num">{view.tasks} tasks</span>
         <div className="rp-p-lines">
-          <span className="num">
-            {view.hours} of staff time freed <span className="meta">(estimated)</span>{' '}
-            <HoursInfo id="hours-phone" lines={hoursLines} />
-          </span>
           <span className="num">{view.caught} in errors caught before payment</span>
           {recoveredText ? <span className="num">{recoveredText} of unbilled costs recovered</span> : null}
         </div>

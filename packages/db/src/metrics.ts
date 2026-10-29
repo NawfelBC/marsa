@@ -5,7 +5,7 @@ import type { Rules } from '@marsa/core/rules';
 import { median, type Period } from '@marsa/core/metrics';
 import { ACTIVE_STAGES } from '@marsa/core/shipments';
 import { addDays, zonedTime } from '@marsa/core/time';
-import { hoursFreed, type PeriodMeasures } from '@marsa/core/reports';
+import type { PeriodMeasures } from '@marsa/core/reports';
 import { SCHEDULED_ROLES, type CrewRoleKey } from '@marsa/core/crew';
 import { businessDaysBetween, type BusinessCalendar } from '@marsa/core/sales';
 import { and, count, desc, eq, gte, inArray, isNotNull, lt, lte, ne, or, sql } from 'drizzle-orm';
@@ -44,31 +44,6 @@ export async function tasksHandled(scope: TenantDb, period: Period): Promise<num
       ),
     );
   return rows[0]?.n ?? 0;
-}
-
-/**
- * Staff hours the period's tasks saved, from the tenant's minutes-per-task table: the same estimate as
- * the results report's "hours freed" (02 §2.12), so Mission Control can say what the task count means.
- */
-export async function hoursSaved(
-  scope: TenantDb,
-  period: Period,
-  minutesPerTask: Partial<Record<string, number>>,
-): Promise<number> {
-  const rows = await unwrap(scope)
-    .select({ action: auditLog.action, n: count() })
-    .from(auditLog)
-    .where(
-      tenantWhere(
-        scope,
-        auditLog.tenantId,
-        eq(auditLog.actorType, 'crew'),
-        inArray(auditLog.action, [...TASK_ACTIONS]),
-        within(auditLog.createdAt, period),
-      ),
-    )
-    .groupBy(auditLog.action);
-  return hoursFreed(new Map(rows.map((r) => [r.action, r.n])), minutesPerTask);
 }
 
 /** Tasks per crew member in a period (crew cards, reports). */
@@ -474,7 +449,6 @@ export interface ReportFigures {
   /** Tasks per local day of the period, in order ("Tasks per day", Mon–Sun on a weekly report). */
   perDay: Array<{ date: string; tasks: number }>;
   byCrew: Array<{ roleKey: CrewRoleKey; tasks: number }>;
-  hoursFreed: number;
   /** D14-style money caught before payment: failed invoice checks resolved as corrected or amended. */
   errorsCaughtMinor: number;
   measures: PeriodMeasures;
@@ -486,7 +460,6 @@ export async function reportFigures(
   period: Period,
   input: {
     timeZone: string;
-    minutesPerTask: Partial<Record<string, number>>;
     /** The Sales Coordinator's rule (02 §3.8): a quote is followed up after this many business days. */
     followUp: { afterBusinessDays: number; calendar: BusinessCalendar };
   },
@@ -568,7 +541,6 @@ export async function reportFigures(
     .from(supplierInvoices)
     .where(tenantWhere(scope, supplierInvoices.tenantId, within(supplierInvoices.receivedAt, period)));
   const requests = await quoteRequestStats(scope, period);
-  const byAction = new Map(actions.map((a) => [a.action, a.n]));
   const ratio = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : null);
   return {
     tasks: actions.reduce((s, a) => s + a.n, 0),
@@ -576,7 +548,6 @@ export async function reportFigures(
     byCrew: [...crew.entries()]
       .map(([roleKey, tasks]) => ({ roleKey, tasks }))
       .sort((a, b) => b.tasks - a.tasks),
-    hoursFreed: hoursFreed(byAction, input.minutesPerTask),
     errorsCaughtMinor: Number(caught?.minor ?? 0),
     measures: {
       medianFirstReplySeconds: requests.medianFirstReplySeconds,

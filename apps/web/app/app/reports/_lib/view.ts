@@ -1,7 +1,6 @@
 import { CREW, type CrewRoleKey } from '@marsa/core/crew';
 import { formatMoney, formatNumber } from '@marsa/core/format';
-import { periodSlug, type BeforeAfterRow } from '@marsa/core/reports';
-import { TASK_ACTIONS, type TaskAction } from '@marsa/core/rules';
+import { durationText, periodSlug, type BeforeAfterRow } from '@marsa/core/reports';
 import { addDays, isoWeek, localParts, weekdayOf } from '@marsa/core/time';
 
 // What the Reports page shows (02 §2.12) from a stored report: the period in the URL, the headline
@@ -21,7 +20,8 @@ export interface Narrative {
 export interface ReportView {
   label: string;
   tasks: string;
-  hours: string;
+  /** Median first reply to quote requests ("14 min"), or a dash without replies in the period. */
+  reply: string;
   caught: string;
   bars: Array<{ label: string; value: string; percent: number; top: boolean }>;
   /** The top five, then "Others (n)" (`muted`). */
@@ -103,7 +103,12 @@ export function reportView(
   return {
     label: typeof m.label === 'string' ? m.label : report.periodStart,
     tasks: formatNumber(num(m.tasks)),
-    hours: `~${formatNumber(num(m.hoursFreed))} h`,
+    reply: (() => {
+      const measures = (m.measures ?? {}) as { medianFirstReplySeconds?: unknown };
+      return typeof measures.medianFirstReplySeconds === 'number'
+        ? durationText(measures.medianFirstReplySeconds)
+        : '—';
+    })(),
     caught: formatMoney(num(m.errorsCaughtMinor), currency),
     bars: days.map((d) => ({
       label:
@@ -158,7 +163,8 @@ export function earlierReports(
       const atDate = `${at.year}-${String(at.month).padStart(2, '0')}-${String(at.day).padStart(2, '0')}`;
       if (r.periodKind === 'week') {
         const week = `Week ${isoWeek(r.periodStart).week}`;
-        const weekday = WEEKDAYS[['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(weekdayOf(atDate))];
+        const weekday =
+          WEEKDAYS[['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'].indexOf(weekdayOf(atDate))];
         const time = `${String(at.hour).padStart(2, '0')}:${String(at.minute).padStart(2, '0')}`;
         return {
           href: `/app/reports/${periodSlug('week', r.periodStart)}`,
@@ -186,31 +192,4 @@ function shortRange(from: string, to: string): string {
   return from.slice(5, 7) === to.slice(5, 7)
     ? `${Number(from.slice(8, 10))} to ${Number(to.slice(8, 10))} ${mon(to)}`
     : `${Number(from.slice(8, 10))} ${mon(from)} to ${Number(to.slice(8, 10))} ${mon(to)}`;
-}
-
-const TASK_LABELS: Record<TaskAction, string> = {
-  'message.processed': 'Email linked to its shipment',
-  'document.extracted': 'Document read',
-  'document.checked': 'Documents cross-checked',
-  'invoice.checked': 'Supplier invoice checked',
-  'quote.drafted': 'Quote drafted',
-  'chase.drafted': 'Chase drafted',
-  'followup.drafted': 'Follow-up drafted',
-  'rate_request.drafted': 'Rate request drafted',
-  'rate_reply.parsed': 'Partner rate read',
-  'whatsapp.answered': 'WhatsApp answered',
-  'reminder.drafted': 'Payment reminder drafted',
-  'brief.sent': 'Morning brief',
-  'report.composed': 'Results report',
-  'tender.priced': 'Tender priced',
-  'knowledge.answered': 'Question answered',
-  'margin.scanned': 'Margin checked',
-  'checkin.drafted': 'Customer check-in drafted',
-};
-
-/** The minutes-per-task table behind "~N h, estimated" (02 §2.12 info tooltip), in the tenant's settings. */
-export function minutesTable(minutesPerTask: Partial<Record<TaskAction, number>>): string[] {
-  return TASK_ACTIONS.filter((a) => (minutesPerTask[a] ?? 0) > 0).map(
-    (a) => `${TASK_LABELS[a]}: ${minutesPerTask[a]} min`,
-  );
 }

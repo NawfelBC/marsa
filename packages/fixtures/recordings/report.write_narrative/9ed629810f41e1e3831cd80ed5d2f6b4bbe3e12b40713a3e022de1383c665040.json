@@ -1,0 +1,93 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "9ed629810f41e1e3831cd80ed5d2f6b4bbe3e12b40713a3e022de1383c665040",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 18,400\",\"median first reply to a quote request\":\"19 min\",\"tasks handled\":\"2,640\"},\"notableItems\":[\"a duplicate carrier invoice of AED 12,900 ",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply to a quote request improved to 19 min during Week 39 · 21 to 27 September.",
+        "paragraphs": [
+          "During Week 39 · 21 to 27 September, median first reply to a quote request reached 19 min compared to the diagnostic baseline of 3 h 20 min.",
+          "The crew assisted the team across 2,640 tasks handled, while errors caught before payment totaled AED 18,400. Notable support included stopping a duplicate carrier invoice of AED 12,900 before payment.",
+          "We recommend continuing to route incoming carrier statements directly through the crew so Accounts Payable Officer can identify recurring vendor billing discrepancies early."
+        ],
+        "highlights": [
+          "Median first reply to a quote request was 19 min against a baseline of 3 h 20 min",
+          "2,640 tasks handled in total across the crew",
+          "AED 18,400 in errors caught before payment",
+          "A duplicate carrier invoice of AED 12,900 stopped before payment",
+          "Operations Coordinator handled 1,840 tasks and Documentation Officer handled 864 tasks",
+          "Accounts Payable Officer completed 212 tasks and Customer Service Officer completed 196 tasks"
+        ]
+      },
+      "ar": {
+        "headline": "تحسن متوسط وقت أول رد على طلبات عروض الأسعار ليصل إلى 19 min خلال Week 39 · 21 to 27 September.",
+        "paragraphs": [
+          "خلال Week 39 · 21 to 27 September، وصل متوسط أول رد على طلب عرض أسعار إلى 19 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+          "ساند الطاقم الفريق في إنجاز 2,640 من المهام المعالجة، وبلغت الأخطاء المكتشفة قبل السداد AED 18,400. وشمل ذلك إيقاف فاتورة ناقل مكررة بقيمة AED 12,900 قبل سدادها.",
+          "نوصي بالاستمرار في توجيه كشوف حسابات الناقلين عبر الطاقم لتمكين مسؤول الحسابات الدائنة من رصد فروق الفواتير المتكررة في وقت مبكر."
+        ],
+        "highlights": [
+          "متوسط أول رد على طلب عرض أسعار بلغ 19 min مقارنة بخط الأساس 3 h 20 min",
+          "إنجاز 2,640 من المهام المعالجة لمساندة الفريق",
+          "اكتشاف أخطاء قبل السداد بقيمة AED 18,400",
+          "إيقاف فاتورة ناقل مكررة بقيمة AED 12,900 قبل السداد",
+          "أنجز منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة",
+          "أنجز مسؤول الحسابات الدائنة 212 مهمة ومسؤول خدمة العملاء 196 مهمة"
+        ]
+      },
+      "notes": null
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"Median first reply to a quote request improved to 19 min during Week 39 · 21 to 27 September.\",\n    \"paragraphs\": [\n      \"During Week 39 · 21 to 27 September, median first reply to a quote request reached 19 min compared to the diagnostic baseline of 3 h 20 min.\",\n      \"The crew assisted the team across 2,640 tasks handled, while errors caught before payment totaled AED 18,400. Notable support included stopping a duplicate carrier invoice of AED 12,900 before payment.\",\n      \"We recommend continuing to route incoming carrier statements directly through the crew so Accounts Payable Officer can identify recurring vendor billing discrepancies early.\"\n    ],\n    \"highlights\": [\n      \"Median first reply to a quote request was 19 min against a baseline of 3 h 20 min\",\n      \"2,640 tasks handled in total across the crew\",\n      \"AED 18,400 in errors caught before payment\",\n      \"A duplicate carrier invoice of AED 12,900 stopped before payment\",\n      \"Operations Coordinator handled 1,840 tasks and Documentation Officer handled 864 tasks\",\n      \"Accounts Payable Officer completed 212 tasks and Customer Service Officer completed 196 tasks\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"تحسن متوسط وقت أول رد على طلبات عروض الأسعار ليصل إلى 19 min خلال Week 39 · 21 to 27 September.\",\n    \"paragraphs\": [\n      \"خلال Week 39 · 21 to 27 September، وصل متوسط أول رد على طلب عرض أسعار إلى 19 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\n      \"ساند الطاقم الفريق في إنجاز 2,640 من المهام المعالجة، وبلغت الأخطاء المكتشفة قبل السداد AED 18,400. وشمل ذلك إيقاف فاتورة ناقل مكررة بقيمة AED 12,900 قبل سدادها.\",\n      \"نوصي بالاستمرار في توجيه كشوف حسابات الناقلين عبر الطاقم لتمكين مسؤول الحسابات الدائنة من رصد فروق الفواتير المتكررة في وقت مبكر.\"\n    ],\n    \"highlights\": [\n      \"متوسط أول رد على طلب عرض أسعار بلغ 19 min مقارنة بخط الأساس 3 h 20 min\",\n      \"إنجاز 2,640 من المهام المعالجة لمساندة الفريق\",\n      \"اكتشاف أخطاء قبل السداد بقيمة AED 18,400\",\n      \"إيقاف فاتورة ناقل مكررة بقيمة AED 12,900 قبل السداد\",\n      \"أنجز منسق العمليات 1,840 مهمة ومسؤول التوثيق 864 مهمة\",\n      \"أنجز مسؤول الحسابات الدائنة 212 مهمة ومسؤول خدمة العملاء 196 مهمة\"\n    ]\n  },\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 884,
+    "outputTokens": 732,
+    "thinkingTokens": 1077
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:43:15.194Z",
+  "latencyMs": 14768,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 18,400",
+      "median first reply to a quote request": "19 min",
+      "tasks handled": "2,640"
+    },
+    "notableItems": [
+      "a duplicate carrier invoice of AED 12,900 stopped before payment"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 39 · 21 to 27 September"
+    },
+    "previousMetrics": null
+  }
+}

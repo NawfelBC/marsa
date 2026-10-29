@@ -1,0 +1,93 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "b79658e6fdbda7f3ca3d6f30da3fd2b513f477a7c6c07b30cc7030b6ef73c96f",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\",\"quote requests answered the same day\":\"61%\"},\"metrics\":{\"errors caught before payment\":\"AED 0\",\"median first reply to a quote request\":\"22 min\",\"tasks handled\":\"1,204\"},\"notableItems\":[\"public holiday on Thursday\"],\"perCrew\":[{\"crew\"",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "Median first reply to a quote request reached 22 min during Week 40 · 28 September to 4 October, down from the baseline of 3 h 20 min.",
+        "paragraphs": [
+          "During Week 40 · 28 September to 4 October, the crew handled 1,204 tasks, bringing the median first reply to a quote request to 22 min compared to the baseline of 3 h 20 min.",
+          "The crew assisted the team across departments, supporting Operations Coordinator with 1,840 tasks, Documentation Officer with 864 tasks, Accounts Payable Officer with 212 tasks, Customer Service Officer with 196 tasks, and Pricing Officer with 94 tasks. Errors caught before payment were recorded at AED 0.",
+          "We recommend reviewing shift coverage ahead of shortened schedules, taking into account the public holiday on Thursday."
+        ],
+        "highlights": [
+          "Median first reply to a quote request was 22 min against the baseline of 3 h 20 min",
+          "Total tasks handled reported at 1,204",
+          "Operations Coordinator handled 1,840 tasks and Documentation Officer handled 864 tasks",
+          "Accounts Payable Officer processed 212 tasks with errors caught before payment at AED 0",
+          "Baseline quote requests answered the same day stands at 61%",
+          "Schedule included a public holiday on Thursday"
+        ]
+      },
+      "ar": {
+        "headline": "بلغ الوسيط الزمني لأول رد على طلب تسعير 22 min خلال Week 40 · 28 September to 4 October مقارنة بخط الأساس البالغ 3 h 20 min.",
+        "paragraphs": [
+          "خلال الفترة Week 40 · 28 September to 4 October، تعامل الطاقم مع 1,204 من المهام، وسجل الوسيط الزمني لأول رد على طلب تسعير 22 min مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "قدم الطاقم الدعم لفريق العمل عبر الأقسام المختلفة، حيث ساند منسق العمليات في 1,840 مهمة، ومسؤول الوثائق في 864 مهمة، ومسؤول الحسابات الدائنة في 212 مهمة، ومسؤول خدمة العملاء في 196 مهمة، ومسؤول التسعير في 94 مهمة. وسجلت الأخطاء المكتشفة قبل السداد AED 0.",
+          "نوصي بمراجعة تنظيم المناوبات خلال أسابيع العمل القصيرة مع أخذ public holiday on Thursday في الحسبان."
+        ],
+        "highlights": [
+          "الوسيط الزمني لأول رد على طلب تسعير بلغ 22 min مقارنة بخط الأساس 3 h 20 min",
+          "إجمالي المهام المنجزة بلغ 1,204",
+          "منسق العمليات أنجز 1,840 مهمة ومسؤول الوثائق أنجز 864 مهمة",
+          "مسؤول الحسابات الدائنة أنجز 212 مهمة مع تسجيل AED 0 أخطاء مكتشفة قبل السداد",
+          "نسبة طلبات التسعير المجابة في نفس اليوم وفق خط الأساس هي 61%",
+          "تخلل الأسبوع public holiday on Thursday"
+        ]
+      },
+      "notes": "The metric tasks handled is reported as 1,204, while Operations Coordinator alone in perCrew lists 1,840 tasks."
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"Median first reply to a quote request reached 22 min during Week 40 · 28 September to 4 October, down from the baseline of 3 h 20 min.\",\n    \"paragraphs\": [\n      \"During Week 40 · 28 September to 4 October, the crew handled 1,204 tasks, bringing the median first reply to a quote request to 22 min compared to the baseline of 3 h 20 min.\",\n      \"The crew assisted the team across departments, supporting Operations Coordinator with 1,840 tasks, Documentation Officer with 864 tasks, Accounts Payable Officer with 212 tasks, Customer Service Officer with 196 tasks, and Pricing Officer with 94 tasks. Errors caught before payment were recorded at AED 0.\",\n      \"We recommend reviewing shift coverage ahead of shortened schedules, taking into account the public holiday on Thursday.\"\n    ],\n    \"highlights\": [\n      \"Median first reply to a quote request was 22 min against the baseline of 3 h 20 min\",\n      \"Total tasks handled reported at 1,204\",\n      \"Operations Coordinator handled 1,840 tasks and Documentation Officer handled 864 tasks\",\n      \"Accounts Payable Officer processed 212 tasks with errors caught before payment at AED 0\",\n      \"Baseline quote requests answered the same day stands at 61%\",\n      \"Schedule included a public holiday on Thursday\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"بلغ الوسيط الزمني لأول رد على طلب تسعير 22 min خلال Week 40 · 28 September to 4 October مقارنة بخط الأساس البالغ 3 h 20 min.\",\n    \"paragraphs\": [\n      \"خلال الفترة Week 40 · 28 September to 4 October، تعامل الطاقم مع 1,204 من المهام، وسجل الوسيط الزمني لأول رد على طلب تسعير 22 min مقارنة بخط الأساس البالغ 3 h 20 min.\",\n      \"قدم الطاقم الدعم لفريق العمل عبر الأقسام المختلفة، حيث ساند منسق العمليات في 1,840 مهمة، ومسؤول الوثائق في 864 مهمة، ومسؤول الحسابات الدائنة في 212 مهمة، ومسؤول خدمة العملاء في 196 مهمة، ومسؤول التسعير في 94 مهمة. وسجلت الأخطاء المكتشفة قبل السداد AED 0.\",\n      \"نوصي بمراجعة تنظيم المناوبات خلال أسابيع العمل القصيرة مع أخذ public holiday on Thursday في الحسبان.\"\n    ],\n    \"highlights\": [\n      \"الوسيط الزمني لأول رد على طلب تسعير بلغ 22 min مقارنة بخط الأساس 3 h 20 min\",\n      \"إجمالي المهام المنجزة بلغ 1,204\",\n      \"منسق العمليات أنجز 1,840 مهمة ومسؤول الوثائق أنجز 864 مهمة\",\n      \"مسؤول الحسابات الدائنة أنجز 212 مهمة مع تسجيل AED 0 أخطاء مكتشفة قبل السداد\",\n      \"نسبة طلبات التسعير المجابة في نفس اليوم وفق خط الأساس هي 61%\",\n      \"تخلل الأسبوع public holiday on Thursday\"\n    ]\n  },\n  \"notes\": \"The metric tasks handled is reported as 1,204, while Operations Coordinator alone in perCrew lists 1,840 tasks.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 867,
+    "outputTokens": 822,
+    "thinkingTokens": 2116
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:43:00.097Z",
+  "latencyMs": 26192,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min",
+      "quote requests answered the same day": "61%"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 0",
+      "median first reply to a quote request": "22 min",
+      "tasks handled": "1,204"
+    },
+    "notableItems": [
+      "public holiday on Thursday"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 40 · 28 September to 4 October"
+    },
+    "previousMetrics": null
+  }
+}

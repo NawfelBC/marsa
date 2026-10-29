@@ -1014,3 +1014,16 @@ Format: date · decision · reason · how to reverse.
   - To reverse: revert the commits; `pnpm brand:icons` regenerates the static files from the script.
 
 - **2026-10-29. Data location sentence removed (Nawfel's request).** "Your data is stored in the UAE. We use paid AI services that don't train on your data." is gone from the sign-in footer, the landing Security tile and Settings (Data, Pricing, Setup); the `DATA_LOCATION_STATEMENT` constant is deleted. Settings keep "Every action is logged."; the landing tile "Stored in the UAE" goes back to the mockup's original body "Your emails and documents stay in a UAE cloud region." The sign-in footer now holds only the links, so it is hidden on a phone (the links already were). The hero tick "Data stored in the UAE" and the "Not used for AI training" tile are unchanged. This supersedes the D29 sentence. The `design/screens` mockups still show it. To reverse: revert the commit.
+
+## Wow features (FEATURES-WOW, 2026-10-29)
+
+- **B175 (2026-10-29, no staff-time figures anywhere).** FEATURES-WOW §4 and Nawfel's brief: no time-saved or
+  hours figures, no minutes-per-task settings, no staff-time estimates. Removed: the `timeSaved.minutesPerTask`
+  setting and `DEFAULT_MINUTES_PER_TASK` (core rules), `hoursFreed` (core reports), `metrics.hoursSaved` and the
+  report figures' `hoursFreed` (db), Home's "≈ N staff hours saved", the weekly report's "~186 h of staff time
+  freed (estimated)" with its tooltip (page, phone, PDF), the owner's WhatsApp report line, the seeded minutes
+  table and the narratives' hours sentence. The Reports KPI takes the design's "median first reply to quote
+  requests" instead. A `timeSaved` key stored in a tenant's settings before is dropped when the settings are read
+  (`RETIRED_KEYS` in `parseRules`), so old data never fails validation. The weekly WhatsApp report links to
+  `/app/results?period=week`. The `report.write_narrative` golden set lost its hours input and was re-recorded on
+  Gemini (15/15). To reverse: revert the commit (the narratives would need re-recording again).

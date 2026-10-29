@@ -1,0 +1,92 @@
+{
+  "promptKey": "report.write_narrative",
+  "promptVersion": 1,
+  "key": "94ada1c1d4ff254f23213013ce127508f24ea6bbffa2ef0b4b03f668b24856f8",
+  "inputPreview": "{\"baseline\":{\"median first reply to a quote request\":\"3 h 20 min\"},\"metrics\":{\"errors caught before payment\":\"AED 300\",\"median first reply to a quote request\":\"41 min\",\"tasks handled\":\"980\"},\"notableItems\":[\"first week with the crew\"],\"perCrew\":[{\"crew\":\"Operations Coordinator\",\"tasks\":\"1,840\"},{\"cr",
+  "response": {
+    "data": {
+      "en": {
+        "headline": "In our first week with the crew, the median first reply to a quote request reached 41 min compared to the diagnostic baseline of 3 h 20 min.",
+        "paragraphs": [
+          "During Week 36 · 31 August to 6 September, representing our first week with the crew, the median first reply to a quote request was 41 min, showing progress from the baseline of 3 h 20 min.",
+          "The crew assisted the team across several workflows, logging 980 tasks handled overall and identifying AED 300 in errors caught before payment. Across functions, Operations Coordinator recorded 1,840 tasks, Documentation Officer logged 864, Accounts Payable Officer handled 212, Customer Service Officer handled 196, and Pricing Officer completed 94.",
+          "We recommend routing all new incoming quote requests through the crew to keep response times steady across shifts."
+        ],
+        "highlights": [
+          "Median first reply to a quote request: 41 min (baseline: 3 h 20 min)",
+          "Tasks handled: 980",
+          "Errors caught before payment: AED 300",
+          "Operations Coordinator: 1,840 tasks",
+          "Documentation Officer: 864 tasks",
+          "First week with the crew"
+        ]
+      },
+      "ar": {
+        "headline": "خلال أسبوعنا الأول مع الطاقم، بلغ الوسيط الزمني للرد الأول على طلبات عروض الأسعار 41 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.",
+        "paragraphs": [
+          "خلال Week 36 · 31 August to 6 September، وهو أول أسبوع مع الطاقم، وصل الوسيط الزمني لأول رد على طلب تسعير إلى 41 min مقارنة بخط الأساس البالغ 3 h 20 min.",
+          "ساند الطاقم الفريق في مختلف المهام مسجلاً 980 في المهام المنجزة، واكتشف أخطاء بقيمة AED 300 قبل الدفع. وسجل منسق العمليات 1,840 مهمة، ومسؤول التوثيق 864 مهمة، ومسؤول الحسابات الدائنة 212 مهمة، ومسؤول خدمة العملاء 196 مهمة، ومسؤول التسعير 94 مهمة.",
+          "نوصي بمواصلة تمرير طلبات عروض الأسعار الواردة عبر مسار عمل الطاقم للحفاظ على سرعة الاستجابة للعملاء."
+        ],
+        "highlights": [
+          "الوسيط الزمني للرد الأول على طلب عرض السعر: 41 min (خط الأساس: 3 h 20 min)",
+          "المهام المنجزة: 980",
+          "أخطاء تم رصدها قبل الدفع: AED 300",
+          "منسق العمليات: 1,840 مهمة",
+          "مسؤول التوثيق: 864 مهمة",
+          "أول أسبوع مع الطاقم"
+        ]
+      },
+      "notes": "Input metrics show 'tasks handled' as 980, while perCrew lists 1,840 tasks for Operations Coordinator alone; figures were reported verbatim without adjustment."
+    },
+    "rawText": "{\n  \"en\": {\n    \"headline\": \"In our first week with the crew, the median first reply to a quote request reached 41 min compared to the diagnostic baseline of 3 h 20 min.\",\n    \"paragraphs\": [\n      \"During Week 36 · 31 August to 6 September, representing our first week with the crew, the median first reply to a quote request was 41 min, showing progress from the baseline of 3 h 20 min.\",\n      \"The crew assisted the team across several workflows, logging 980 tasks handled overall and identifying AED 300 in errors caught before payment. Across functions, Operations Coordinator recorded 1,840 tasks, Documentation Officer logged 864, Accounts Payable Officer handled 212, Customer Service Officer handled 196, and Pricing Officer completed 94.\",\n      \"We recommend routing all new incoming quote requests through the crew to keep response times steady across shifts.\"\n    ],\n    \"highlights\": [\n      \"Median first reply to a quote request: 41 min (baseline: 3 h 20 min)\",\n      \"Tasks handled: 980\",\n      \"Errors caught before payment: AED 300\",\n      \"Operations Coordinator: 1,840 tasks\",\n      \"Documentation Officer: 864 tasks\",\n      \"First week with the crew\"\n    ]\n  },\n  \"ar\": {\n    \"headline\": \"خلال أسبوعنا الأول مع الطاقم، بلغ الوسيط الزمني للرد الأول على طلبات عروض الأسعار 41 min مقارنة بخط الأساس التشخيصي البالغ 3 h 20 min.\",\n    \"paragraphs\": [\n      \"خلال Week 36 · 31 August to 6 September، وهو أول أسبوع مع الطاقم، وصل الوسيط الزمني لأول رد على طلب تسعير إلى 41 min مقارنة بخط الأساس البالغ 3 h 20 min.\",\n      \"ساند الطاقم الفريق في مختلف المهام مسجلاً 980 في المهام المنجزة، واكتشف أخطاء بقيمة AED 300 قبل الدفع. وسجل منسق العمليات 1,840 مهمة، ومسؤول التوثيق 864 مهمة، ومسؤول الحسابات الدائنة 212 مهمة، ومسؤول خدمة العملاء 196 مهمة، ومسؤول التسعير 94 مهمة.\",\n      \"نوصي بمواصلة تمرير طلبات عروض الأسعار الواردة عبر مسار عمل الطاقم للحفاظ على سرعة الاستجابة للعملاء.\"\n    ],\n    \"highlights\": [\n      \"الوسيط الزمني للرد الأول على طلب عرض السعر: 41 min (خط الأساس: 3 h 20 min)\",\n      \"المهام المنجزة: 980\",\n      \"أخطاء تم رصدها قبل الدفع: AED 300\",\n      \"منسق العمليات: 1,840 مهمة\",\n      \"مسؤول التوثيق: 864 مهمة\",\n      \"أول أسبوع مع الطاقم\"\n    ]\n  },\n  \"notes\": \"Input metrics show 'tasks handled' as 980, while perCrew lists 1,840 tasks for Operations Coordinator alone; figures were reported verbatim without adjustment.\"\n}"
+  },
+  "usage": {
+    "inputTokens": 854,
+    "outputTokens": 765,
+    "thinkingTokens": 1346
+  },
+  "model": "gemini-3.8-flash",
+  "recordedAt": "2026-10-29T17:45:48.075Z",
+  "latencyMs": 15597,
+  "input": {
+    "baseline": {
+      "median first reply to a quote request": "3 h 20 min"
+    },
+    "metrics": {
+      "errors caught before payment": "AED 300",
+      "median first reply to a quote request": "41 min",
+      "tasks handled": "980"
+    },
+    "notableItems": [
+      "first week with the crew"
+    ],
+    "perCrew": [
+      {
+        "crew": "Operations Coordinator",
+        "tasks": "1,840"
+      },
+      {
+        "crew": "Documentation Officer",
+        "tasks": "864"
+      },
+      {
+        "crew": "Accounts Payable Officer",
+        "tasks": "212"
+      },
+      {
+        "crew": "Customer Service Officer",
+        "tasks": "196"
+      },
+      {
+        "crew": "Pricing Officer",
+        "tasks": "94"
+      }
+    ],
+    "period": {
+      "kind": "week",
+      "label": "Week 36 · 31 August to 6 September"
+    },
+    "previousMetrics": null
+  }
+}
