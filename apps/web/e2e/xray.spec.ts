@@ -117,6 +117,13 @@ test.describe('Document X-ray (KCS-10342)', () => {
     await expect(m.locator(`[data-field="${picked}"]`)).toHaveAttribute('aria-pressed', 'true');
     await m.getByRole('button', { name: 'Zoom out' }).click();
     await expect(m.locator('.xr-zoom')).toContainText('200%');
+    // Never smaller than 100%.
+    await page.mouse.move(sb.x + sb.width / 2, sb.y + sb.height / 2);
+    await page.keyboard.down('Control');
+    await page.mouse.wheel(0, 400);
+    await page.keyboard.up('Control');
+    await expect(m.locator('.xr-zoom')).toContainText('100%');
+    await expect(m.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
 
     const concluded = m.getByRole('region', { name: 'What the crew concluded' });
     await expect(concluded).toContainText('agree on 18,040 kg');

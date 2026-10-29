@@ -1075,10 +1075,10 @@ Format: date · decision · reason · how to reverse.
   The weekly report keeps linking to its own report page and the brief to Home: Results shows the period so
   far, not the past week a report is about (FEATURES-WOW §4 asks for Results links; see PROGRESS "open").
 - **B183 (2026-10-30, X-ray: pinch to zoom, drag to pan).** At Nawfel's request the desktop X-ray stage zooms
-  by trackpad pinch (ctrl + wheel in Chrome/Firefox/Edge, gesture events in Safari) anywhere from 50% to 250%,
+  by trackpad pinch (ctrl + wheel in Chrome/Firefox/Edge, gesture events in Safari) anywhere from 100% to 250%,
   keeping the spot under the cursor in place, and pans by click-and-drag; a press that moves under 4px stays a
-  click, so boxes can still be picked. The −/+ buttons step through 50–250% (the design's 75–150% steps
-  plus 50, 200 and 250) around the middle of the view. The stage caps its height at the viewport (minus 140px)
+  click, so boxes can still be picked. The −/+ buttons step through 100–250% (the design's steps from 100%
+  plus 200 and 250) around the middle of the view; never below 100%, at Nawfel's request. The stage caps its height at the viewport (minus 140px)
   so a zoomed page scrolls inside it; at 100% on a 1440×900 screen it still fits without scrolling. Pages
   render sharp up to 250%. The phone layout is unchanged (the browser's own pinch zoom applies there). To
   reverse: drop the `pan` class and the pointer/wheel handlers in `xray-view.tsx`.

@@ -44,7 +44,7 @@ export interface XrayChip {
 }
 
 /** Steps of the zoom buttons; a pinch zooms anywhere between the first and the last. */
-const ZOOMS = [50, 75, 90, 100, 110, 125, 150, 200, 250] as const;
+const ZOOMS = [100, 110, 125, 150, 200, 250] as const;
 const ZMIN = ZOOMS[0];
 const ZMAX = ZOOMS[ZOOMS.length - 1]!;
 /** A press that moves less than this is a click (picks a box), not a drag. */
