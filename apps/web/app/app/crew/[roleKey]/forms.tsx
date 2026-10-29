@@ -2,7 +2,7 @@
 
 import type { CrewMode } from '@marsa/core/enums';
 import { Button, ConfirmButton, Dialog, StatusDot, Textarea, cx, useToast } from '@marsa/ui';
-import { useActionState, useState, useTransition } from 'react';
+import { useActionState, useId, useState, useTransition } from 'react';
 import {
   confirmRuleAction,
   ignoreRuleAction,
@@ -178,6 +178,8 @@ export function ProposalActions({
 }) {
   const confirm = useRuleAction(confirmRuleAction);
   const ignore = useRuleAction(ignoreRuleAction);
+  // Unique per copy: the page renders a desktop and a phone card, and the wording must reach its own form.
+  const formId = `rule-${id}-${useId().replace(/:/g, '')}`;
   if (!canDecide) return <span className="meta">A manager or the owner confirms it</span>;
   const error = confirm.error ?? ignore.error;
   return (
@@ -196,7 +198,7 @@ export function ProposalActions({
             Ignore
           </ConfirmButton>
         </form>
-        <form action={confirm.submit} id={`rule-${id}`} className="cluster" style={{ gap: 8 }}>
+        <form action={confirm.submit} id={formId} className="cluster" style={{ gap: 8 }}>
           <input type="hidden" name="id" value={id} />
           <ActingAs name={actingAs} />
           <Button
@@ -213,7 +215,7 @@ export function ProposalActions({
       <details className="crew-wording">
         <summary>Change the wording</summary>
         <Textarea
-          form={`rule-${id}`}
+          form={formId}
           name="instruction"
           defaultValue={instruction}
           rows={2}

@@ -16,6 +16,7 @@ import { canRecordQuoteOutcome } from '@marsa/core/roles';
 import { quotesRepo, rateRequestsRepo, tenantsRepo } from '@marsa/db';
 import {
   Badge,
+  Breadcrumbs,
   Button,
   DataTable,
   DesktopOnly,
@@ -157,6 +158,9 @@ export default async function QuotePage({
   const badgeTone: Tone = state.tone;
   const header = (
     <header className="stack" style={{ gap: 10 }}>
+      <DesktopOnly>
+        <Breadcrumbs items={[{ label: 'Quotes', href: '/app/quotes' }, { label: quote.number }]} />
+      </DesktopOnly>
       <div className="detail-head">
         <div className="stack" style={{ gap: 6, minWidth: 0 }}>
           <div className="cluster" style={{ gap: 10 }}>
@@ -179,7 +183,7 @@ export default async function QuotePage({
             </span>
           </div>
         </div>
-        {canDecide && options.length > 0 ? (
+        {canDecide ? (
           <div className="cluster" style={{ gap: 8 }}>
             <OutcomeButtons
               quoteId={quote.id}

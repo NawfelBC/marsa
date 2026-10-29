@@ -76,7 +76,7 @@ export default async function LoginPage({
             ) : null}
             {demoKey ? <DemoLoginForm demoKey={demoKey} /> : null}
           </div>
-          <div className="auth-or" role="separator">
+          <div className="auth-or">
             <span className="only-desktop">or</span>
             <span className="only-mobile">or with email</span>
           </div>

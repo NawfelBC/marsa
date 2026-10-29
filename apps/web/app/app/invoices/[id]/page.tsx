@@ -304,6 +304,13 @@ export default async function InvoicePage({
         icon={icon}
       />
     ) : null;
+  // With failed checks, the posting itself (edit it, or reject it as not for payment) is one link away.
+  const openApproval = (block?: boolean) =>
+    decide && d.approval && d.failedMessages.length > 0 ? (
+      <Button variant="ghost" block={block} href={`/app/approvals/${d.approval.id}`}>
+        Open the approval
+      </Button>
+    ) : null;
   // What stands instead of the decision once nothing is left to decide here.
   const standing =
     d.status === 'flagged' && !decide ? (
@@ -352,6 +359,7 @@ export default async function InvoicePage({
             {postAnyway()}
             {corrected()}
             {ask()}
+            {openApproval()}
             {standing}
           </div>
         </div>
@@ -504,17 +512,20 @@ export default async function InvoicePage({
         </details>
       ) : null}
       {postAnyway(true)}
+      {openApproval(true)}
       {!decide && standing ? <div>{standing}</div> : null}
       {history('mobile')}
     </>
   );
 
-  const bar = decide ? (
-    <>
-      {corrected('bar-side fit', 'Post corrected')}
-      {ask('bar-main', false)}
-    </>
-  ) : undefined;
+  // Only when it holds a button: an invoice flagged for another reason has neither.
+  const bar =
+    decide && (d.corrected || d.failedMessages.length > 0) ? (
+      <>
+        {corrected('bar-side fit', 'Post corrected')}
+        {ask('bar-main', false)}
+      </>
+    ) : undefined;
 
   return (
     <AppScreen

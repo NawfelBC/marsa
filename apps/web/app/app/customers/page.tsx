@@ -1,7 +1,7 @@
 import { isRoleInPackage } from '@marsa/core/crew';
 import { formatNumber } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
-import { canRecordQuoteOutcome } from '@marsa/core/roles';
+import { canRecordQuoteOutcome, seesFinancials } from '@marsa/core/roles';
 import { localDateString, localParts, startOfLocalDay } from '@marsa/core/time';
 import { customersRepo, salesRepo, shipmentViewsRepo, tenantsRepo } from '@marsa/db';
 import {
@@ -85,10 +85,19 @@ export default async function CustomersPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const query = parseCustomerQuery(await searchParams);
+  const parsed = parseCustomerQuery(await searchParams);
   const { user, scope } = await requireAppUser('/app/customers');
   const canAdd = canRecordQuoteOutcome(user);
-  const [tenant, now] = await Promise.all([tenantsRepo.getTenant(scope), businessNow(scope)]);
+  const [tenant, rules, now] = await Promise.all([
+    tenantsRepo.getTenant(scope),
+    tenantsRepo.getRules(scope),
+    businessNow(scope),
+  ]);
+  // Balances follow the money setting, as on the customer page: no column, filter or overdue note.
+  const seesMoney = seesFinancials(user, rules.display.showFinancialsToOperations);
+  const query: CustomerQuery = seesMoney
+    ? parsed
+    : { ...parsed, filter: { ...parsed.filter, balance: undefined } };
   const tz = tenant.timezone;
   const yearStart = startOfLocalDay(new Date(`${localParts(now, tz).year}-01-01T12:00:00Z`), tz);
   const [customers, checkins, attention] = await Promise.all([
@@ -126,13 +135,13 @@ export default async function CustomersPage({
             : null,
           quoteInProgress: c.quoteInProgress,
           followupDrafted: c.followupDrafted,
-          overdue: balanceText(c.balances, 'overdueMinor'),
+          overdue: seesMoney ? balanceText(c.balances, 'overdueMinor') : null,
           quiet: checkin ? { usually: checkin.usually } : null,
         },
         now,
         tz,
       ),
-      balance: balanceText(c.balances, 'openMinor'),
+      balance: seesMoney ? balanceText(c.balances, 'openMinor') : null,
       won: wonText(c.wonThisYear, c.quotesThisYear),
       last: lastShipmentText(c.lastShipmentAt, now, tz),
     };
@@ -273,22 +282,24 @@ export default async function CustomersPage({
             })),
           ]}
         />
-        <FilterMenu
-          label="Balance due"
-          options={[
-            { label: 'Any balance', href: customersHref(query, { balance: undefined }), active: false },
-            {
-              label: 'Owes money',
-              href: customersHref(query, { balance: 'owing' }),
-              active: query.filter.balance === 'owing',
-            },
-            {
-              label: 'Overdue',
-              href: customersHref(query, { balance: 'overdue' }),
-              active: query.filter.balance === 'overdue',
-            },
-          ]}
-        />
+        {seesMoney ? (
+          <FilterMenu
+            label="Balance due"
+            options={[
+              { label: 'Any balance', href: customersHref(query, { balance: undefined }), active: false },
+              {
+                label: 'Owes money',
+                href: customersHref(query, { balance: 'owing' }),
+                active: query.filter.balance === 'owing',
+              },
+              {
+                label: 'Overdue',
+                href: customersHref(query, { balance: 'overdue' }),
+                active: query.filter.balance === 'overdue',
+              },
+            ]}
+          />
+        ) : null}
       </div>
       <section aria-label="Customer list" className="list-table">
         <DataTable
@@ -317,12 +328,16 @@ export default async function CustomersPage({
               align: 'right',
               render: (r) => <span className="num">{r.won ?? '—'}</span>,
             },
-            {
-              key: 'balance',
-              header: 'Balance due',
-              align: 'right',
-              render: (r) => <span className="num">{r.balance ?? '—'}</span>,
-            },
+            ...(seesMoney
+              ? [
+                  {
+                    key: 'balance',
+                    header: 'Balance due',
+                    align: 'right' as const,
+                    render: (r: RowView) => <span className="num">{r.balance ?? '—'}</span>,
+                  },
+                ]
+              : []),
             {
               key: 'last',
               header: 'Last shipment',

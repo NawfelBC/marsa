@@ -524,6 +524,17 @@ const CASES: Record<string, Record<string, Case>> = {
         aNotificationId,
       );
     },
+    unreadByKind: async () => {
+      expect(await repos.notificationsRepo.unreadByKind(b.scope, aStaffId)).toEqual([]);
+      const [mine] = await unwrap(db)
+        .select({ kind: notifications.kind, readAt: notifications.readAt })
+        .from(notifications)
+        .where(eq(notifications.id, aNotificationId));
+      if (!mine!.readAt)
+        expect((await repos.notificationsRepo.unreadByKind(a.scope, aStaffId)).map((r) => r.kind)).toContain(
+          mine!.kind,
+        );
+    },
     sentSince: async () => {
       const [mine] = await unwrap(db)
         .select({ kind: notifications.kind, link: notifications.link })

@@ -4844,6 +4844,10 @@ ul.plain-list {
   font-weight: 400;
   gap: 8px;
 }
+.crew-row-st {
+  flex: none;
+  font-size: 12.5px;
+}
 .crew-count .st i,
 .st.dot-only i {
   width: 7px;

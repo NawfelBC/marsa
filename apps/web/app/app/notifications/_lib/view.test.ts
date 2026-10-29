@@ -12,17 +12,18 @@ const now = new Date('2026-10-27T05:46:00Z'); // Tuesday 09:46 in Dubai
 const tz = 'Asia/Dubai';
 
 describe('views and counts', () => {
-  it('sorts kinds into Approvals, Mentions and System; counts only unread', () => {
+  it('sorts kinds into Approvals, Mentions and System; counts per view from the unread per kind', () => {
     expect(inView('approval_failed', 'approvals')).toBe(true);
     expect(inView('mention', 'approvals')).toBe(false);
     expect(inView('escalation', 'system')).toBe(true);
     expect(inView('mention', 'all')).toBe(true);
-    const items = [
-      { kind: 'approval_assigned' as const, readAt: null, createdAt: now },
-      { kind: 'approval_assigned' as const, readAt: now, createdAt: now },
-      { kind: 'mention' as const, readAt: null, createdAt: now },
+    const unread = [
+      { kind: 'approval_assigned' as const, n: 2 },
+      { kind: 'approval_failed' as const, n: 1 },
+      { kind: 'mention' as const, n: 1 },
     ];
-    expect(unreadCounts(items)).toEqual({ all: 2, approvals: 1, mentions: 1, system: 0 });
+    expect(unreadCounts(unread)).toEqual({ all: 4, approvals: 3, mentions: 1, system: 0 });
+    expect(unreadCounts([])).toEqual({ all: 0, approvals: 0, mentions: 0, system: 0 });
     expect(parseNotificationView('mentions')).toBe('mentions');
     expect(parseNotificationView(['x'])).toBe('all');
   });

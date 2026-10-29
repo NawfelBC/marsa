@@ -41,7 +41,13 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const theme = await requestTheme();
   return (
-    <html lang="en" data-theme={theme} className={`${geist.variable} ${geistMono.variable}`}>
+    // The Outlook pane may switch data-theme before hydration (its saved flag): not a mismatch to report.
+    <html
+      lang="en"
+      data-theme={theme}
+      className={`${geist.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
+    >
       <body>
         <Providers>{children}</Providers>
         <ServiceWorker />

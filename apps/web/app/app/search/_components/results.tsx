@@ -2,7 +2,7 @@
 
 import { EmptyState, StatusDot } from '@marsa/ui';
 import { Box, Building2, Clock, Mail, ReceiptText, Search, Tag, type LucideIcon } from 'lucide-react';
-import { useMemo, useSyncExternalStore } from 'react';
+import { useId, useMemo, useSyncExternalStore } from 'react';
 import { Highlight } from '../_lib/highlight-text';
 import { GROUP_LABEL, type SearchGroup, type SearchItem } from '../_lib/items';
 import { readRecent, remember } from '../_lib/recent';
@@ -97,6 +97,8 @@ export function SearchResults({
     );
   };
 
+  // The page renders a desktop and a phone copy: each needs its own heading ids.
+  const ids = useId().replace(/:/g, '');
   const empty = searched ? (
     <EmptyState icon={<Search size={18} strokeWidth={1.8} aria-hidden />} title={`Nothing found for “${q}”`}>
       Try part of a reference, or a company name.
@@ -109,8 +111,8 @@ export function SearchResults({
 
   const recents =
     recent.length === 0 ? null : phone ? (
-      <section className="srch-sec" aria-labelledby="srch-recent">
-        <h2 className="srch-grp" id="srch-recent">
+      <section className="srch-sec" aria-labelledby={`${ids}-recent`}>
+        <h2 className="srch-grp" id={`${ids}-recent`}>
           Recent
         </h2>
         <div className="srch-recs">
@@ -128,8 +130,8 @@ export function SearchResults({
         </div>
       </section>
     ) : (
-      <section className="srch-sec" aria-labelledby="srch-recent">
-        <h2 className="srch-grp" id="srch-recent">
+      <section className="srch-sec" aria-labelledby={`${ids}-recent`}>
+        <h2 className="srch-grp" id={`${ids}-recent`}>
           <Clock size={13} strokeWidth={1.8} aria-hidden="true" /> Recently opened
         </h2>
         <div className="panel srch-list">{recent.map(row)}</div>
@@ -144,8 +146,8 @@ export function SearchResults({
         ) : null
       ) : (
         groups.map((g) => (
-          <section key={g.group} className="srch-sec" aria-labelledby={`srch-${g.group}`}>
-            <h2 className="srch-grp" id={`srch-${g.group}`}>
+          <section key={g.group} className="srch-sec" aria-labelledby={`${ids}-${g.group}`}>
+            <h2 className="srch-grp" id={`${ids}-${g.group}`}>
               {GROUP_LABEL[g.group]}
             </h2>
             <div className={phone ? 'group' : 'panel srch-list'}>{g.items.map(row)}</div>

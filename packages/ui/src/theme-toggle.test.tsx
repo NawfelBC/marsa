@@ -41,4 +41,13 @@ describe('ThemeToggle', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(document.cookie).not.toContain('marsa-theme=dark');
   });
+
+  it('writes no cookie when the caller keeps the choice itself (the Outlook pane)', () => {
+    const onChange = vi.fn();
+    render(<ThemeToggle initial="dark" onChange={onChange} persist={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(document.cookie).not.toContain('marsa-theme=');
+    expect(onChange).toHaveBeenCalledWith('light');
+  });
 });

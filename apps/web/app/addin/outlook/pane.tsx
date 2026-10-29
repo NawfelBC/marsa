@@ -2,7 +2,6 @@
 
 import type { Theme } from '@marsa/core/enums';
 import {
-  applyTheme,
   Badge,
   Button,
   CheckLine,
@@ -21,6 +20,7 @@ import { ExternalLink, Inbox, Mail, Package, TriangleAlert } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AddinPanel } from '../../api/addin/_lib/panel';
 import { keepHyphenatedWords } from '../../../lib/text';
+import { THEME_FLAG } from './theme-flag';
 
 // The Outlook task pane (02 §2.15, OutlookPanel mockup). The token lives in memory only (D24): on a 401
 // the Office dialog signs in again. Actions use the same decision engine as the web app; nothing is sent
@@ -35,24 +35,11 @@ type Phase =
   | { kind: 'ready'; panel: Panel }
   | { kind: 'error'; message: string };
 
-// Outlook on the web runs the pane in a third-party frame, where the theme cookie is not kept: the choice
-// is a local flag there instead (02 §2.15 allows a non-sensitive flag in localStorage).
-const THEME_FLAG = 'marsa-addin-theme';
-
 function rememberTheme(theme: Theme) {
   try {
     window.localStorage.setItem(THEME_FLAG, theme);
   } catch {
     // Storage blocked: the switch still applies to this pane.
-  }
-}
-
-function savedTheme(): Theme | null {
-  try {
-    const value = window.localStorage.getItem(THEME_FLAG);
-    return value === 'light' || value === 'dark' ? value : null;
-  } catch {
-    return null;
   }
 }
 
@@ -156,11 +143,6 @@ export function Pane({ theme }: { theme: Theme }) {
     if (!res.ok) return setPhase({ kind: 'error', message: 'Marsa could not load this email. Try again.' });
     setPhase({ kind: 'ready', panel: (await res.json()) as Panel });
   }, [call]);
-
-  useEffect(() => {
-    const saved = savedTheme();
-    if (saved) applyTheme(saved);
-  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -454,7 +436,7 @@ export function Pane({ theme }: { theme: Theme }) {
           Marsa
         </span>
         <span className="olk-tools">
-          <ThemeToggle initial={theme} onChange={rememberTheme} />
+          <ThemeToggle initial={theme} onChange={rememberTheme} persist={false} />
           <a
             href={openHref}
             className="icon-btn"
@@ -556,6 +538,7 @@ export function Pane({ theme }: { theme: Theme }) {
             <Button
               variant="ghost"
               onClick={() => setEscalating(true)}
+              disabled={panel!.managers.length === 0}
               disabledReason={panel!.managers.length === 0 ? 'No other manager to pass it to' : undefined}
             >
               Escalate

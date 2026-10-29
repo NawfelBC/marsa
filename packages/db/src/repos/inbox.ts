@@ -795,7 +795,14 @@ export async function linkManually(
     if (message.shipmentId === shipment.id) return true;
     await unwrap(tx)
       .update(messages)
-      .set({ shipmentId: shipment.id, linkMethod: 'manual', linkConfidence: 1, status: 'processed' })
+      .set({
+        shipmentId: shipment.id,
+        linkMethod: 'manual',
+        linkConfidence: 1,
+        status: 'processed',
+        // A person linking it overrides an earlier "Not about a shipment".
+        ignoredReason: null,
+      })
       .where(tenantWhere(tx, messages.tenantId, eq(messages.id, message.id)));
     await cancelLinkApproval(tx, message.id, `Linked by a person to ${shipment.ref}`);
     if (message.shipmentId) {
