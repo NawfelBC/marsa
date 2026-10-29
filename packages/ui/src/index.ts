@@ -22,3 +22,4 @@ export * from './tabs';
 export * from './theme-toggle';
 export * from './toast';
 export * from './typography';
+export * from './motion/motion';

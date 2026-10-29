@@ -47,3 +47,4 @@ export * as whatsappSystemRepo from './whatsapp-system';
 export * as tenantAdminRepo from './tenant-admin';
 export * as forwardingRepo from './forwarding';
 export * as platformSettingsRepo from './platform-settings';
+export * as liveRepo from './live';

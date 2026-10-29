@@ -1,6 +1,6 @@
 import { and, eq, inArray, isNotNull, sql } from 'drizzle-orm';
 import { unwrap, type SystemDb } from '../scope';
-import { messages, tenants } from '../schema';
+import { crewEvents, messages, tenants } from '../schema';
 
 // Retention (06 §15, 07 §3.2): AI call inputs and outputs, and raw emails, are kept only as long as the
 // tenant's settings say (Settings › Data and security). The metadata stays for statistics; pinned AI
@@ -44,4 +44,14 @@ export async function forgetRawEmails(system: SystemDb, ids: string[]): Promise<
   if (ids.length === 0) return;
   // cross-tenant: rows the nightly job just found, by id.
   await unwrap(system).update(messages).set({ rawStorageKey: null }).where(inArray(messages.id, ids));
+}
+
+/** The live stream keeps two days (FEATURES-WOW §0.1); the traces stay in task_steps. */
+export async function purgeCrewEvents(system: SystemDb, input: { now: Date }): Promise<number> {
+  // cross-tenant: nightly retention over every tenant's stream rows.
+  const rows = await unwrap(system)
+    .delete(crewEvents)
+    .where(sql`${crewEvents.createdAt} < ${input.now.toISOString()}::timestamptz - interval '2 days'`)
+    .returning({ id: crewEvents.id });
+  return rows.length;
 }

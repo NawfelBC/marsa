@@ -26,6 +26,15 @@ import {
   type RequestFacts,
 } from '@marsa/core/freight';
 import { formatMoney, formatNumber } from '@marsa/core/format';
+import type { StepRef } from '@marsa/core/live';
+import {
+  chargeableLabel,
+  checksLabel,
+  foundCargoLabel,
+  quoteReadyLabel,
+  ratesLabel,
+  readingLabel,
+} from '@marsa/core/step-labels';
 import { LOCATION_GROUPS, laneDirection, resolveLocation, routesIn } from '@marsa/core/locations';
 import { quotePreferences } from '@marsa/core/memory';
 import type { Rules } from '@marsa/core/rules';
@@ -45,6 +54,7 @@ import {
 import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { attachmentText } from '../shared/attachments';
+import { crewTask, type CrewTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 
 // The Pricing Officer (02 §3.6): a quote request becomes a priced draft reply waiting for a person. The AI
@@ -66,6 +76,8 @@ export interface PricingDeps {
   send?: (job: 'rates.request', payload: Record<string, unknown>) => Promise<void>;
   /** Attachments of the request (a packing list) are read from here for the extraction. */
   storage?: FileStorage;
+  /** The Live trace of this run (FEATURES-WOW §0): opened once the quote exists. */
+  trace?: { task: CrewTask | null };
 }
 
 export type PricingOutcome =
@@ -79,6 +91,45 @@ export type PricingOutcome =
 type Extraction = PromptOutput<'quote.extract_request'>;
 
 const v = <T>(f: { value: T | null }) => f.value;
+
+const MODE_SHORT: Record<PricingRequest['mode'], string> = {
+  air: 'Air',
+  sea_fcl: 'Sea FCL',
+  sea_lcl: 'Sea LCL',
+  road: 'Road',
+};
+
+/** The phrases of the request the crew used (the evidence quotes), for the trace and the replay. */
+function requestRefs(e: Extraction, messageId: string): StepRef[] {
+  const fields = {
+    mode: e.mode,
+    origin: e.origin,
+    destination: e.destination,
+    pieces: e.pieces,
+    packageType: e.packageType,
+    grossWeight: e.grossWeight,
+    volumeCbm: e.volumeCbm,
+    commodity: e.commodity,
+    readyDate: e.readyDate,
+    incoterm: e.incoterm,
+  };
+  const refs: StepRef[] = [];
+  for (const [field, f] of Object.entries(fields)) {
+    if (f.value === null || !f.source.quote) continue;
+    refs.push({ kind: 'quote', source: 'message', id: messageId, field, text: f.source.quote });
+  }
+  e.dimensions.forEach((d, i) => {
+    if (d.l.source.quote)
+      refs.push({
+        kind: 'quote',
+        source: 'message',
+        id: messageId,
+        field: `dimensions.${i}`,
+        text: d.l.source.quote,
+      });
+  });
+  return refs;
+}
 
 /** The extraction's values, as the request normaliser takes them. */
 export function factsOf(e: Extraction): RequestFacts {
@@ -246,6 +297,31 @@ export async function priceQuoteRequest(
   deps: PricingDeps,
   input: { messageId: string },
 ): Promise<PricingOutcome> {
+  const trace = deps.trace ?? { task: null };
+  try {
+    const outcome = await priceRequest({ ...deps, trace }, input);
+    await closeTrace(trace.task, outcome);
+    return outcome;
+  } catch (error) {
+    await trace.task?.failed();
+    throw error;
+  }
+}
+
+/** How a pricing run that did not end in a drafted quote shows on Live (a draft ends in proposeQuote). */
+async function closeTrace(task: CrewTask | null, outcome: PricingOutcome): Promise<void> {
+  if (!task) return;
+  if (outcome.kind === 'asked_customer')
+    await task.waiting(outcome.approvalId, 'Asked the customer for the missing details');
+  else if (outcome.kind === 'handed_to_person') await task.done(`Handed to a person · ${outcome.reason}`);
+  else if (outcome.kind === 'needs_rates') await task.done('Asked partners for rates');
+  else if (outcome.kind === 'not_a_request') await task.done('Not a quote request');
+}
+
+async function priceRequest(
+  deps: PricingDeps & { trace: { task: CrewTask | null } },
+  input: { messageId: string },
+): Promise<PricingOutcome> {
   const { scope, rules, now } = deps;
   const message = await inboxRepo.getForProcessing(scope, input.messageId);
   if (!message) return { kind: 'not_found', quoteId: null };
@@ -280,6 +356,25 @@ export async function priceQuoteRequest(
       currency: tenant.currency,
       now,
     }));
+  deps.trace.task = await crewTask(
+    scope,
+    {
+      roleKey: 'pricing_officer',
+      kind: 'quote.draft',
+      title: `${quote.number} · ${customer?.name ?? message.fromName ?? 'New request'}`,
+      subjectType: 'quote',
+      subjectId: quote.id,
+      href: `/app/quotes/${quote.id}`,
+    },
+    deps.log,
+  );
+  await deps.trace.task.step(
+    readingLabel(message.channel === 'whatsapp' ? 'whatsapp' : 'email', message.fromName),
+    {
+      stage: 'read',
+      refs: [{ kind: 'record', type: 'message', id: message.id, label: message.subject ?? 'Request' }],
+    },
+  );
   const today = localDateString(now, deps.timeZone);
   const ctx = {
     tenantId: scope.tenantId,
@@ -363,6 +458,17 @@ export async function priceQuoteRequest(
     });
 
   const req = prepared.request;
+  await deps.trace.task?.step(
+    foundCargoLabel({
+      pieces: v(e.pieces),
+      packageType: v(e.packageType),
+      dimensions: req.pieces.map((p) => ({ l: p.l, w: p.w, h: p.h, unit: p.unit ?? 'cm' })),
+      containers: req.containers.map((c) => ({ count: c.count, type: c.type })),
+      grossKg: req.grossKg,
+      readyDay: dayText(req.readyDate).split(' ')[0] ?? null,
+    }),
+    { stage: 'extract', refs: requestRefs(e, message.id) },
+  );
   const groups = (code: string) => [code, ...(LOCATION_GROUPS[code] ?? [])];
   const rows = await pricingRepo.ratesForLane(scope, {
     mode: req.mode,
@@ -484,6 +590,40 @@ export async function priceQuoteRequest(
     if (error instanceof PricingError) return handToPerson(deps, quote, message, error.message);
     throw error;
   }
+  await deps.trace.task?.step(chargeableLabel(chargeable.chargeableKg, chargeable.formula), {
+    stage: 'compute',
+    refs: [
+      {
+        kind: 'value',
+        key: 'chargeable_kg',
+        value:
+          chargeable.chargeableKg === null
+            ? chargeable.formula
+            : `${formatNumber(chargeable.chargeableKg)} kg`,
+        formula: chargeable.formula,
+      },
+    ],
+  });
+  const usedRates = lane.valid.filter((r) => options.some((o) => o.rateRefs.includes(r.id)));
+  await deps.trace.task?.step(
+    ratesLabel({
+      sheet: usedRates[0]?.sheetName ?? null,
+      from: req.originCode.slice(2),
+      to: req.destinationCode.slice(2),
+      options: options.length,
+    }),
+    {
+      stage: 'rule',
+      refs: usedRates.map((r) => ({
+        kind: 'rate' as const,
+        rateId: r.id,
+        sheetId: null,
+        label: [r.sheetName, r.carrierName, `${r.originCode.slice(2)} → ${r.destinationCode.slice(2)}`]
+          .filter(Boolean)
+          .join(' · '),
+      })),
+    },
+  );
   const validUntil = quoteValidUntil(today, rules.pricing.quoteValidityDays, options);
   const checks = quoteChecks({
     readyDate: req.readyDate,
@@ -502,6 +642,10 @@ export async function priceQuoteRequest(
             req.containers.map((c) => ({ type: PAYLOAD_TYPE[c.unit] ?? c.type, count: c.count })),
           )
         : null,
+  });
+  await deps.trace.task?.step(checksLabel(checks), {
+    stage: 'check',
+    refs: [{ kind: 'rule', rule: 'margin', id: null, label: `Minimum margin ${formatNumber(floor)}%` }],
   });
   return proposeQuote(deps, {
     quote,
@@ -659,6 +803,9 @@ export async function proposeQuote(deps: PricingDeps, p: QuoteProposal): Promise
     },
   );
   await quotesRepo.setQuoteStatus(scope, quote.id, { status: 'pending_approval', now });
+  await deps.trace?.task?.waiting(result.id, quoteReadyLabel(recommended.totalMinor, recommended.currency), {
+    title: `${quote.number} · ${customer?.name ?? message.fromName ?? 'Customer'} · ${MODE_SHORT[p.mode]} ${p.originCode.slice(2)} → ${p.destinationCode.slice(2)}`,
+  });
   await quotesRepo.recordQuoteDrafted(scope, {
     shipmentId: message.shipmentId,
     approvalId: result.id,

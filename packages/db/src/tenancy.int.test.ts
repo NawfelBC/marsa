@@ -10,6 +10,7 @@ import { asOperator, asSystem, inTransaction, unwrap } from './scope';
 import {
   aiCalls,
   approvals,
+  crewTasks,
   localCharges,
   marginRules,
   rateRequestRecipients,
@@ -578,9 +579,9 @@ const CASES: Record<string, Record<string, Case>> = {
     rowsOf: async () => {
       const options = { now: new Date(), timeZone: TZ };
       expect(await repos.shipmentViewsRepo.rowsOf(b.scope, [aShipmentId], options)).toEqual([]);
-      expect((await repos.shipmentViewsRepo.rowsOf(a.scope, [aShipmentId], options)).map((r) => r.id)).toEqual([
-        aShipmentId,
-      ]);
+      expect(
+        (await repos.shipmentViewsRepo.rowsOf(a.scope, [aShipmentId], options)).map((r) => r.id),
+      ).toEqual([aShipmentId]);
     },
     statesOf: async () => {
       const options = { now: new Date(), timeZone: TZ };
@@ -4481,6 +4482,105 @@ const CASES: Record<string, Record<string, Case>> = {
       expect(await repos.auditRepo.auditActions(a.scope)).toContain('tenancy.audit_action');
     },
   },
+  liveRepo: {
+    startTask: async () => {
+      const id = await repos.liveRepo.startTask(b.scope, {
+        roleKey: 'pricing_officer',
+        kind: 'quote.draft',
+        title: 'B task',
+        planned: 5,
+      });
+      const [row] = await unwrap(db).select().from(crewTasks).where(eq(crewTasks.id, id));
+      expect(row?.tenantId).toBe(b.id);
+      expect(
+        (await repos.liveRepo.latestTasks(a.scope, ['pricing_officer'])).get('pricing_officer')?.title,
+      ).not.toBe('B task');
+    },
+    addStep: async () => {
+      const id = await liveTaskOfA();
+      await expect(
+        repos.liveRepo.addStep(b.scope, id, { seq: 9, label: 'B step', stage: 'work' }),
+      ).rejects.toThrow();
+      const trace = await repos.liveRepo.traceFor(a.scope, { approvalId: liveApprovalId });
+      expect(trace?.steps.map((s) => s.label)).not.toContain('B step');
+    },
+    finishTask: async () => {
+      const id = await liveTaskOfA();
+      await expect(
+        repos.liveRepo.finishTask(b.scope, id, { status: 'failed', summary: 'B' }),
+      ).rejects.toThrow();
+      const [row] = await unwrap(db).select().from(crewTasks).where(eq(crewTasks.id, id));
+      expect(row?.status).toBe('waiting_approval');
+    },
+    emitCounter: async () => {
+      const before = await repos.liveRepo.lastEventId(a.scope);
+      await repos.liveRepo.emitCounter(b.scope, { roleKey: null, deltas: { tasks: 1 } });
+      expect(await repos.liveRepo.lastEventId(a.scope)).toBe(before);
+    },
+    emitCatch: async () => {
+      const before = await repos.liveRepo.lastEventId(a.scope);
+      await repos.liveRepo.emitCatch(b.scope, {
+        roleKey: 'accounts_payable_officer',
+        kind: 'overcharge',
+        amountMinor: 100,
+        currency: 'AED',
+        caption: 'B',
+        href: '/app/invoices/b',
+      });
+      expect(await repos.liveRepo.lastEventId(a.scope)).toBe(before);
+      expect((await repos.liveRepo.eventsSince(a.scope, before)).length).toBe(0);
+    },
+    eventsSince: async () => {
+      await liveTaskOfA();
+      expect((await repos.liveRepo.eventsSince(a.scope, 0)).length).toBeGreaterThan(0);
+      const ofB = await repos.liveRepo.eventsSince(b.scope, 0);
+      const aIds = new Set((await repos.liveRepo.eventsSince(a.scope, 0, 1000)).map((e) => e.id));
+      expect(ofB.some((e) => aIds.has(e.id))).toBe(false);
+    },
+    eventById: async () => {
+      await liveTaskOfA();
+      const last = await repos.liveRepo.lastEventId(a.scope);
+      expect(await repos.liveRepo.eventById(a.scope, last)).not.toBeNull();
+      expect(await repos.liveRepo.eventById(b.scope, last)).toBeNull();
+    },
+    lastEventId: async () => {
+      await liveTaskOfA();
+      expect(await repos.liveRepo.lastEventId(b.scope)).not.toBe(await repos.liveRepo.lastEventId(a.scope));
+    },
+    latestTasks: async () => {
+      await liveTaskOfA();
+      expect((await repos.liveRepo.latestTasks(a.scope, ['shipment_controller'])).size).toBe(1);
+      expect((await repos.liveRepo.latestTasks(b.scope, ['shipment_controller'])).size).toBe(0);
+    },
+    traceFor: async () => {
+      await liveTaskOfA();
+      expect(await repos.liveRepo.traceFor(a.scope, { approvalId: liveApprovalId })).not.toBeNull();
+      expect(await repos.liveRepo.traceFor(b.scope, { approvalId: liveApprovalId })).toBeNull();
+      expect(
+        await repos.liveRepo.traceFor(b.scope, { subjectType: 'shipment', subjectId: 'tenancy-live-a' }),
+      ).toBeNull();
+    },
+    approvalsWithTrace: async () => {
+      await liveTaskOfA();
+      expect((await repos.liveRepo.approvalsWithTrace(a.scope, [liveApprovalId])).size).toBe(1);
+      expect((await repos.liveRepo.approvalsWithTrace(b.scope, [liveApprovalId])).size).toBe(0);
+    },
+    finishedSince: async () => {
+      const id = await liveTaskOfA();
+      const since = new Date(Date.now() - 3_600_000);
+      expect((await repos.liveRepo.finishedSince(a.scope, since, 500)).map((t) => t.taskId)).toContain(id);
+      expect((await repos.liveRepo.finishedSince(b.scope, since, 500)).map((t) => t.taskId)).not.toContain(
+        id,
+      );
+    },
+    finishTimes: async () => {
+      await liveTaskOfA();
+      const since = new Date(Date.now() - 3_600_000);
+      const ofA = await repos.liveRepo.finishTimes(a.scope, since);
+      const ofB = await repos.liveRepo.finishTimes(b.scope, since);
+      expect(ofA.length).toBeGreaterThan(ofB.length);
+    },
+  },
 };
 
 // Tenant-scoped functions exported outside the repository namespaces.
@@ -4707,6 +4807,7 @@ const NOT_TENANT_SCOPED = [
 ];
 
 const TENANT_SCOPED = [
+  'liveRepo',
   'forwardingRepo',
   'reportsRepo',
   'briefsRepo',
@@ -4991,6 +5092,26 @@ async function aWhatsAppMessage(phone: string) {
     })
     .returning({ id: messages.id });
   return m!.id;
+}
+
+const liveApprovalId = '00000000-0000-4000-8000-00000000a11e';
+/** A finished Shipment Controller task of tenant A, waiting on an approval, with one step. */
+async function liveTaskOfA(): Promise<string> {
+  const id = await repos.liveRepo.startTask(a.scope, {
+    roleKey: 'shipment_controller',
+    kind: 'requirements.scan',
+    title: 'A task',
+    planned: 3,
+    subjectType: 'shipment',
+    subjectId: 'tenancy-live-a',
+  });
+  await repos.liveRepo.addStep(a.scope, id, { seq: 1, label: 'A step', stage: 'read' });
+  await repos.liveRepo.finishTask(a.scope, id, {
+    status: 'waiting_approval',
+    summary: 'A waits',
+    approvalId: liveApprovalId,
+  });
+  return id;
 }
 
 describe('tenant isolation', () => {

@@ -5,6 +5,7 @@ import {
   approvalsRepo,
   forTenant,
   inboxRepo,
+  liveRepo,
   memoryRepo,
   organizationsRepo,
   quotesRepo,
@@ -227,6 +228,25 @@ describe('the Pricing Officer (02 §3.6)', () => {
     expect(message.body).toContain('6,692');
     expect(message.to[0]!.email).toBe('hassan@almajidtrading.ae');
     expect(message.fromMailboxId).toBe(mailboxId);
+    // The trace the Live page and the replay show (FEATURES-WOW §0): labels built by code, in order,
+    // each with the evidence it used, ending waiting for this approval.
+    const trace = await liveRepo.traceFor(scope, { approvalId: outcome.approvalId });
+    expect(trace?.task).toMatchObject({
+      roleKey: 'pricing_officer',
+      status: 'waiting',
+      summary: 'Quote ready · AED 5,816',
+    });
+    expect(trace?.task.title).toMatch(/^Q-\d+ · .* · Air DXB → FRA$/);
+    expect(trace?.steps.map((s) => s.label)).toEqual([
+      expect.stringMatching(/^Reading email from /),
+      'Found: 3 pallets · 120×80×100 cm · 420 kg · ready Thu',
+      'Chargeable weight 480 kg (3 × 120×80×100 cm ÷ 6,000)',
+      expect.stringMatching(/ · DXB → FRA · 2 options$/),
+      '4 checks passed · margin above floor',
+    ]);
+    const found = trace!.steps[1]!.refs;
+    expect(found.some((r) => r.kind === 'quote' && r.text.includes('420'))).toBe(true);
+    expect(trace!.steps[3]!.refs.filter((r) => r.kind === 'rate')).toHaveLength(2);
     // A retried job does not draft it twice.
     expect((await priceQuoteRequest(deps(), { messageId: id })).kind).toBe('exists');
     q1194 = { quoteId: outcome.quoteId, approvalId: outcome.approvalId };
