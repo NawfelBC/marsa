@@ -12,6 +12,8 @@ import * as s from './schema';
 import { seedDemo } from './seed';
 import { verifyDemoSeed } from './seed/verify';
 import { newTraceId } from '@marsa/core/trace';
+import { needYou, needYouText, onTrack } from '@marsa/core/home';
+import { needsAttention } from '@marsa/core/shipments';
 
 const handle = createDb(TEST_DATABASE_URL, { max: 2 });
 afterAll(() => handle.close());
@@ -216,6 +218,39 @@ describe('shipment views on the demo', () => {
     expect(all.active).toBe(k.active);
     expect(all.arriving).toBe(k.arriving.total);
     expect(all.attention).toBeGreaterThan(0);
+  });
+
+  it('Home\'s "on track" and "need you" agree with the Needs attention tab (FEATURES-WOW §7)', async () => {
+    const result = await seedDemo(handle.db, { anchor: CANONICAL_ANCHOR, password: 'demo-password-123' });
+    const scope = forTenant(fromHandle(handle), {
+      tenantId: result.tenantId,
+      traceId: newTraceId(),
+      actor: { type: 'system', userId: null, role: null },
+    });
+    const now = anchorNow(CANONICAL_ANCHOR);
+    const timeZone = DEMO_TENANT.timezone;
+    // Home's computation, as its loader does it: the rows of every active shipment, the tab's own rule.
+    const rows = await shipmentViewsRepo.allRows(scope, { now, timeZone });
+    const track = onTrack(rows.map((r) => ({ needsAttention: needsAttention(r.state) })));
+    const split = needYou(rows.map((r) => r.state));
+    const tab = await shipmentViewsRepo.listRows(scope, {
+      filter: { attention: true },
+      pageSize: 1000,
+      now,
+      timeZone,
+    });
+    const counts = await shipmentViewsRepo.viewCounts(scope, { now, timeZone });
+    expect(track.attention).toBe(counts.attention);
+    expect(track.attention).toBe(tab.total);
+    expect(track.active).toBe(counts.active);
+    expect(split.total).toBe(tab.total);
+    expect(rows.filter((r) => needsAttention(r.state)).map((r) => r.ref).sort()).toEqual(
+      tab.rows.map((r) => r.ref).sort(),
+    );
+    // The demo's canonical state (09 §Home): 138 of 142, the four shipments, 1 urgent · 2 to check · 1 waiting.
+    expect(track).toEqual({ active: 142, onTrack: 138, attention: 4 });
+    expect(tab.rows.map((r) => r.ref).sort()).toEqual(['KCS-10291', 'KCS-10318', 'KCS-10342', 'KCS-10377']);
+    expect(needYouText(split)).toBe('1 urgent · 2 to check · 1 waiting on you');
   });
 });
 
