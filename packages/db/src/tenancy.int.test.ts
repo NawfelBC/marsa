@@ -904,6 +904,14 @@ const CASES: Record<string, Record<string, Case>> = {
           excludeId: crypto.randomUUID(),
         }),
       ).toBeNull(),
+    quoteNumbers: async () => {
+      const [q] = await unwrap(db)
+        .insert(quotes)
+        .values({ tenantId: a.id, number: `QN-${crypto.randomUUID().slice(0, 6)}`, status: 'needs_rates' })
+        .returning({ id: quotes.id, number: quotes.number });
+      expect((await repos.quotesRepo.quoteNumbers(b.scope, [q!.id])).size).toBe(0);
+      expect((await repos.quotesRepo.quoteNumbers(a.scope, [q!.id])).get(q!.id)).toBe(q!.number);
+    },
     claimForPricing: async () => {
       const [q] = await unwrap(db)
         .insert(quotes)

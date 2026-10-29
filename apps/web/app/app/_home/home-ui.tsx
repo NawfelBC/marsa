@@ -61,32 +61,34 @@ export function MoneyChips({ currency }: { currency: string }) {
 export function MoneyCaption({ currency, phone = false }: { currency: string; phone?: boolean }) {
   const { money } = useHomeLive();
   const caption = money.caption;
-  if (!caption)
-    return phone ? null : (
-      <p className="hm-mcap quiet" style={{ margin: 0 }}>
-        Nothing caught yet today
-      </p>
-    );
-  const who = CREW_TITLES.find((t) => caption.text.startsWith(`${t} `));
+  const who = caption ? CREW_TITLES.find((t) => caption.text.startsWith(`${t} `)) : undefined;
+  // One live region that stays mounted, so a new caption is announced; its content changes inside it.
   return (
-    <a
-      key={caption.key}
-      href={caption.href}
-      className={cx(phone ? 'hm-pcap' : 'hm-mcap', caption.key !== 'first' && 'fade-up')}
-      aria-live="polite"
-    >
-      <b>+{formatMoney(caption.amountMinor, currency)}</b>
-      <span>
-        {who ? (
-          <>
-            <strong>{who}</strong>
-            {caption.text.slice(who.length)}
-          </>
-        ) : (
-          caption.text
-        )}
-      </span>
-    </a>
+    <div className="hm-capwrap" aria-live="polite">
+      {caption ? (
+        <a
+          key={caption.key}
+          href={caption.href}
+          className={cx(phone ? 'hm-pcap' : 'hm-mcap', caption.key !== 'first' && 'fade-up')}
+        >
+          <b>+{formatMoney(caption.amountMinor, currency)}</b>
+          <span>
+            {who ? (
+              <>
+                <strong>{who}</strong>
+                {caption.text.slice(who.length)}
+              </>
+            ) : (
+              caption.text
+            )}
+          </span>
+        </a>
+      ) : phone ? null : (
+        <p className="hm-mcap quiet" style={{ margin: 0 }}>
+          Nothing caught yet today
+        </p>
+      )}
+    </div>
   );
 }
 

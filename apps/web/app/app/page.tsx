@@ -435,7 +435,7 @@ export default async function HomePage({
           <span className="hm-tlbl">Today at a glance</span>
           <a href="/app/map">Map</a>
         </div>
-        <div className="hm-g3">{numbers(true)}</div>
+        <div className={home.ownerLayout ? 'hm-g3 owner' : 'hm-g3'}>{numbers(true)}</div>
         <MoneyCaption currency={home.currency} phone />
       </section>
       {attention.length > 0 ? (

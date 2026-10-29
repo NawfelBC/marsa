@@ -81,7 +81,7 @@ for (const scheme of ['light', 'dark'] as const) {
       await expect(cards).toHaveCount(4);
       for (const [i, [ref, mode, to, from, until, issue, who]] of CARDS.entries()) {
         const card = cards.nth(i);
-        await expect(card).toHaveAttribute('href', `/app/shipments/${ref}`);
+        await expect(card.getByRole('link')).toHaveAttribute('href', `/app/shipments/${ref}`);
         for (const words of [ref, mode, to, from, until, issue, who, 'Open →'])
           await expect(card).toContainText(words);
       }
@@ -138,15 +138,18 @@ for (const scheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the "need you" number opens the Needs attention tab, and both say 4', async ({ page }, info) => {
+test('the "need you" number opens the Needs attention tab, which lists the same four', async ({
+  page,
+}, info) => {
   test.skip(!desktop(info.project.name), 'the desktop link');
   await signedIn(page, DEMO.faisal, '/app');
   await main(page)
     .getByRole('link', { name: /Need you today/ })
     .click();
   await page.waitForURL('**/app/shipments?attention=1');
-  await expect(main(page)).toContainText('KCS-10318');
-  await expect(main(page)).toContainText('KCS-10291');
+  const m = main(page);
+  await expect(m.getByRole('link', { name: /Needs attention/ })).toContainText('4');
+  for (const [ref] of CARDS) await expect(m).toContainText(ref);
 });
 
 test('reduced motion: the final values at once, nothing pulses', async ({ page, baseURL }) => {
@@ -163,42 +166,74 @@ test('reduced motion: the final values at once, nothing pulses', async ({ page, 
 
 test.describe('live', () => {
   const password = 'home-live-password-1';
+  const catchOf410 = {
+    roleKey: 'accounts_payable_officer' as const,
+    kind: 'unbilled' as const,
+    amountMinor: 41_000,
+    currency: 'AED',
+    caption: 'Accounts Payable Officer found an unbilled storage charge on KCS-90001',
+    href: '/app/shipments/KCS-90001',
+  };
+
+  /** A company of its own, its owner signed in on Home: a quiet day, nothing caught yet. */
+  async function quietCompany(page: Page) {
+    const db = testDb();
+    const t = await createTestTenant(db, { name: 'Glance Freight', package: 'full' });
+    const email = uniqueEmail('owner');
+    await createTestUser(db, t.id, { role: 'owner', email, password, name: 'Mona Test' });
+    await signedIn(page, email, '/app', password);
+    const scope = forTenant(db, systemContext(t.id, randomUUID(), 'accounts_payable_officer'));
+    return { db, scope };
+  }
 
   test('a catch counts the figure up and shows one caption; the owner sees money first', async ({
     page,
   }, info) => {
-    const db = testDb();
+    const { db, scope } = await quietCompany(page);
     try {
-      const t = await createTestTenant(db, { name: 'Glance Freight', package: 'full' });
-      const email = uniqueEmail('owner');
-      await createTestUser(db, t.id, { role: 'owner', email, password, name: 'Mona Test' });
-      await signedIn(page, email, '/app', password);
       const glance = main(page).getByRole('region', { name: 'Today at a glance' });
       // A quiet day: AED 0, said quietly; the owner's first number is money protected.
-      const numbers = glance.locator(info.project.name === 'desktop' ? '.hm-gnums > *' : '.hm-g3 > *');
+      const numbers = glance.locator(desktop(info.project.name) ? '.hm-gnums > *' : '.hm-g3 > *');
       await expect(numbers.first()).toContainText(
-        info.project.name === 'desktop' ? 'Money protected today' : 'protected today',
+        desktop(info.project.name) ? 'Money protected today' : 'protected today',
       );
       await expect(numbers.first()).toContainText('AED0');
       // After the page's first read: the stream delivers it (from the page's last event id) as a live change.
-      const scope = forTenant(db, systemContext(t.id, randomUUID(), 'accounts_payable_officer'));
-      await liveRepo.emitCatch(scope, {
-        roleKey: 'accounts_payable_officer',
-        kind: 'unbilled',
-        amountMinor: 41_000,
-        currency: 'AED',
-        caption: 'Accounts Payable Officer found an unbilled storage charge on KCS-90001',
-        href: '/app/shipments/KCS-90001',
-      });
+      await liveRepo.emitCatch(scope, catchOf410);
       await expect(numbers.first()).toContainText('AED410');
       const caption = glance.getByRole('link', { name: /found an unbilled storage charge/ });
       await expect(caption).toHaveCount(1);
       await expect(caption).toContainText('+AED 410');
       await expect(caption).toHaveAttribute('href', '/app/shipments/KCS-90001');
-      if (info.project.name === 'desktop')
+      if (desktop(info.project.name))
         await expect(glance.getByRole('group', { name: 'Money protected today by kind' })).toContainText(
           'Not billed to customersAED 410',
         );
+    } finally {
+      await db.close();
+    }
+  });
+
+  test('with reduced motion the figure goes straight to its new value', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { db, scope } = await quietCompany(page);
+    try {
+      const shown = page.locator('main:visible .hm-gn.money .count-up-now');
+      await expect(shown).toHaveText('0');
+      // Every value the visible figure takes, from here on.
+      await shown.evaluate((el) => {
+        const seen: string[] = [];
+        (window as unknown as { seen: string[] }).seen = seen;
+        new MutationObserver(() => seen.push(el.textContent ?? '')).observe(el, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      });
+      await liveRepo.emitCatch(scope, catchOf410);
+      await expect(shown).toHaveText('410');
+      const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+      expect(new Set(seen)).toEqual(new Set(['410']));
     } finally {
       await db.close();
     }

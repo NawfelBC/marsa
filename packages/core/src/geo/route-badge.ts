@@ -81,7 +81,9 @@ export function routeBadge(input: RouteBadgeInput): RouteBadge {
   const actual = input.milestones
     .filter((m) => m.classifier === 'actual')
     .sort((a, b) => b.at.getTime() - a.at.getTime());
-  const departedAt = input.atd ?? actual.find((m) => m.kind === 'departed')?.at ?? null;
+  // The first departure is when it left; a later one (from a transhipment port) only ends that stop.
+  const departures = actual.filter((m) => m.kind === 'departed');
+  const departedAt = input.atd ?? departures.at(-1)?.at ?? null;
   const departed = departedAt !== null || AFTER_DEPARTURE.includes(input.stage);
   const position = mapPosition({
     milestones: input.milestones,
@@ -96,6 +98,7 @@ export function routeBadge(input: RouteBadgeInput): RouteBadge {
     timeZone: tz,
   });
   const progress = position.progress ?? 0;
+  const past = (d: Date) => d.getTime() < now.getTime();
   const loading = actual.some((m) => m.kind === 'gate_in' || m.kind === 'loaded');
   const from = departedAt
     ? `${verbs.left} ${day(departedAt)}`
@@ -105,11 +108,18 @@ export function routeBadge(input: RouteBadgeInput): RouteBadge {
         ? 'Loading'
         : 'Booked';
 
-  if (position.kind === 'arrived') {
+  // Its stage says it arrived even when no arrival time or report does (customs alone may be a border).
+  if (position.kind === 'arrived' || input.stage === 'arrived' || input.stage === 'delivered') {
+    // Only a real arrival at the destination dates it; a planned ETA never does.
     const arrivedAt =
       input.ata ??
-      actual.find((m) => ['arrived', 'discharged', 'delivered'].includes(m.kind))?.at ??
-      input.eta;
+      actual.find(
+        (m) =>
+          m.kind === 'delivered' ||
+          (['arrived', 'discharged'].includes(m.kind) &&
+            atPlace(m, { code: input.destinationCode, name: input.destinationName })),
+      )?.at ??
+      null;
     return {
       glyph,
       progress: 1,
@@ -117,31 +127,39 @@ export function routeBadge(input: RouteBadgeInput): RouteBadge {
       booked: true,
       from,
       to: arrivedAt ? `Arrived ${day(arrivedAt)}` : 'Arrived',
-      title: position.label,
+      title: position.kind === 'arrived' ? position.label : 'Arrived',
     };
   }
 
-  // A stop reported on the way (a transhipment, a border) says where it is rather than when it lands.
+  // A stop reported on the way (a transhipment, a border) says where it is rather than when it lands, until
+  // a later departure says it moved on.
   const stop = actual.find(
     (m) =>
       ['transhipped', 'arrived', 'discharged'].includes(m.kind) &&
       !atPlace(m, { code: input.destinationCode, name: input.destinationName }),
   );
-  const here = stop?.locationName ?? (glyph === 'truck' && departed ? input.currentLocation : null);
-  const to =
-    departed && here
+  const movedOn = stop && departures.some((d) => d.at > stop.at);
+  const here =
+    (movedOn ? null : stop?.locationName) ?? (glyph === 'truck' && departed ? input.currentLocation : null);
+  // Dates already behind us read as what was planned, never as something that happened.
+  const to = departed
+    ? here
       ? `At ${here}`
-      : !departed && input.etd && input.etd > now
-        ? `${verbs.leaves} ${day(input.etd)}`
-        : input.eta
-          ? `Arrives ${day(input.eta)}`
-          : departed
-            ? 'Arrival not known'
-            : 'No sailing date yet';
+      : input.eta
+        ? past(input.eta)
+          ? `Was due ${day(input.eta)}`
+          : `Arrives ${day(input.eta)}`
+        : 'Arrival not known'
+    : input.etd
+      ? past(input.etd)
+        ? `Was due to leave ${day(input.etd)}`
+        : `${verbs.leaves} ${day(input.etd)}`
+      : 'No departure date yet';
   return {
     glyph,
-    progress: departed || position.kind === 'estimate' ? progress : 0,
-    estimated: position.kind === 'estimate',
+    // Not reported as departed: it stays at the start, whatever the schedule says.
+    progress: departed ? progress : 0,
+    estimated: departed && position.kind === 'estimate',
     booked: true,
     from,
     to,

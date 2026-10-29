@@ -15,7 +15,7 @@ import { DEMO, signedIn } from './helpers';
 // (the seeded departure) and "Weight mismatch on B/L". LIMIT leaves room for those and nothing more.
 
 const REFERENCE = fileURLToPath(new URL('../../../design/reference/', import.meta.url));
-const LIMIT: Record<string, number> = { desktop: 1.5, mobile: 2 };
+const LIMIT: Record<string, number> = { desktop: 1, mobile: 1.5 };
 
 async function region(page: Page, phone: boolean) {
   const main = page.locator('main:visible');
