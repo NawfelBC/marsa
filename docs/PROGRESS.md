@@ -357,9 +357,43 @@ reviewer subagent on the diff, and a note here.
     empty message was clipped in every list). Checks: lint, typecheck, unit (core 1,400, web 358, ui 98),
     integration (crew tender, tenancy 434), build, e2e m11 / m5 / authz at both widths (31 passed).
 
-**Next step (resume here):** R4 item 10, the Login family (`/login`, forgot, reset, invite; Login, PhoneLogin),
-the Outlook panel (+ sign-in; the theme in the add-in iframe), the WhatsApp simulator (`/demo/whatsapp`,
-`/ops/demo/whatsapp`) and States. Then the R4 full suite and reviewer.
+  - [x] Sign-in family (`/login`, forgot, reset, invite): Login 3.1% desktop, PhoneLogin 12% (both themes;
+    locally Microsoft sign-in is not configured, so its button and "or" divider are missing and the column
+    sits 53 px lower). One frame (`_components/auth-frame.tsx`): brand and theme switch on top, a 380 px
+    column, the data line with Privacy / Terms / contact at the foot; on a phone the 40 px mark above the
+    title, "Your crew's work, waiting for your OK.", 48 px fields, the data line only. "Work email",
+    "Forgot password?" beside the Password label (outside it). Kept: the footer sentence is
+    `DATA_LOCATION_STATEMENT` (D29: one wording everywhere; the design words it differently), the invite line
+    on the phone too. `design:shots --user none` now works for signed-out pages.
+  - [x] Outlook panel (`/addin/outlook` + sign-in page): compared on the seeded Q-1194 in both themes. Header
+    with the theme switch and "Open in Marsa" (the approval, quote or shipment, in a new tab); the email card
+    ("This email · sender · 09:41", the opening words; `messageHeader` now takes the sender, the business
+    clock and the tenant zone, unit-tested); classification and shipment badges and the quote number; the
+    route title in the decision page's words ("Air freight, Dubai → Frankfurt"); facts; options ("A · Direct,
+    1 day", "Margin 822 · 14%", the recommended one says so and its price is in accent); checks with "4
+    passed" / "N to look at"; the draft with "Edit in Marsa"; a sticky bar (Approve & send, Insert into
+    reply, Escalate as ghost). Theme in the add-in (R1's open point): a local flag (`marsa-addin-theme`, 02
+    §2.15 allows one) applied on load, since Outlook on the web keeps no cookie in the pane's frame (e2e).
+    Kept per 02 §2.15: "drafted in 41 s" and the confidence on the customer line. Omitted: the design's "From
+    Air rate sheet Oct v3 · valid to 31 Oct" line (the panel has no rate source yet).
+  - [x] WhatsApp simulator (`/ops/demo/whatsapp`, kiosk `/demo/whatsapp`): the phone of OwnerBrief (round
+    avatar, "Marsa · company" over "Business account · crew member", day chips, bubbles, quick-reply buttons,
+    pill composer with the ink send button). A flagged figure is no longer amber (a chat has no colours; the
+    `warn` flag and its parameter are gone). The old kit's simulator CSS is deleted.
+  - [x] States: the error boundary and not-found page follow States "Detail · error" (`state-page.tsx`: icon,
+    plain words, "Trace MR-…", Retry + Back to Home); toasts say "Trace" too and 07 §1.3 uses the same words.
+    The kit's EmptyState / ErrorState / LoadingRows / Notice (R2) carry the other states. Not added: route
+    `loading.tsx` skeletons (navigation is full page loads, R2 note, so they would rarely show).
+  - [x] Leftovers found on the way: New shipment (`/app/shipments/new`) had not moved; it now has New quote's
+    form layout (labels unchanged). The operator's View-as banner is in the kit (`.opbar`, the sidebar and
+    phone top bar pin under it). Deleted: two unused components (`_shell/placeholder.tsx`,
+    `_components/approvals.tsx`) and the old toast provider. Fixed: the tenant guard failed on
+    `inboxRepo.listInbox` (filter built outside the chain; now inline).
+  - [ ] R4 checks + reviewers: lint, typecheck, unit, integration green; build + full e2e running; three
+    reviewers (server logic, UI part 1, UI part 2) on `1ce1f71..HEAD`.
+
+**Next step (resume here):** finish the R4 close-out (full e2e at both widths, the three reviewers' findings),
+then R5 (operator console: every `/ops` page still imports `@marsa/ui/legacy`).
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).
