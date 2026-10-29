@@ -9,7 +9,11 @@ export default function ForgotPage() {
     <AuthFrame
       title="Reset your password"
       sub="We will email you a link to choose a new one."
-      after={<a href="/login" className="lnk">Back to sign in</a>}
+      after={
+        <a href="/login" className="lnk">
+          Back to sign in
+        </a>
+      }
     >
       <ForgotForm />
     </AuthFrame>

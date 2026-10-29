@@ -172,7 +172,11 @@ async function main(): Promise<void> {
         await page.goto(pathToFileURL(join(SCREENS, file)).href);
         await page.evaluate(expand, { theme, fontCss: FONT_CSS });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
-        await page.screenshot({ path: join(OUT, `${name}.${theme}.png`), fullPage: true, animations: 'disabled' });
+        await page.screenshot({
+          path: join(OUT, `${name}.${theme}.png`),
+          fullPage: true,
+          animations: 'disabled',
+        });
         await context.close();
         process.stdout.write(`${name}.${theme}.png\n`);
       }

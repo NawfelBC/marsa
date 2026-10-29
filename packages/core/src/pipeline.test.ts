@@ -201,7 +201,9 @@ describe('lane, weight and amount text', () => {
       cargo: {},
     };
     expect(routeText(lane)).toBe('Dubai → Frankfurt');
-    expect(routeText({ ...lane, destinationName: null, cargo: { doorDelivery: true } })).toBe('Dubai → DEFRA door');
+    expect(routeText({ ...lane, destinationName: null, cargo: { doorDelivery: true } })).toBe(
+      'Dubai → DEFRA door',
+    );
     expect(routeText({ ...lane, originCode: null, originName: null })).toBe('Route to confirm');
     expect(modeWord(lane)).toBe('Air');
     expect(modeWord({ mode: 'sea_lcl', cargo: {} })).toBe('LCL');

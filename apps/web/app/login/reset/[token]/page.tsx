@@ -13,7 +13,14 @@ export default async function ResetPage({ params }: { params: Promise<{ token: s
   const inspected = await authRepo.inspectUserToken(asSystem(db()), 'password_reset', token, clock.now());
   if (!inspected.ok) {
     return (
-      <AuthFrame title="This link no longer works" after={<a href="/login" className="lnk">Back to sign in</a>}>
+      <AuthFrame
+        title="This link no longer works"
+        after={
+          <a href="/login" className="lnk">
+            Back to sign in
+          </a>
+        }
+      >
         <AuthNotice tone="crit">
           {inspected.problem === 'expired'
             ? 'The reset link expired.'

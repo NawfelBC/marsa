@@ -143,11 +143,7 @@
   "latencyMs": 3018,
   "input": {
     "bodyText": "Dear Customer, Please note the following update for your shipment under B/L MEDUQ4417286. Event: Vessel departure Vessel / Voyage: MSC AURORA / FE243W Port: Ningbo, China (CNNGB) Date/Time: 21-Oct-2026 14:00 (local) Container: MSCU6612083 Estimated arrival Jebel Ali: 29-Oct-2026. This is an automated message.",
-    "expectedRefs": [
-      "KCS-T1",
-      "MEDUQ4417286",
-      "MSCU6612083"
-    ],
+    "expectedRefs": ["KCS-T1", "MEDUQ4417286", "MSCU6612083"],
     "from": {
       "address": "noreply@msc.com",
       "name": "MSC Notifications"

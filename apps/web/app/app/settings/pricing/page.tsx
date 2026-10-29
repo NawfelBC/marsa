@@ -1,7 +1,4 @@
-import {
-  NOTHING_LEAVES_STATEMENT,
-  NOTHING_LEAVES_UNLESS_POLICY,
-} from '@marsa/core/copy';
+import { NOTHING_LEAVES_STATEMENT, NOTHING_LEAVES_UNLESS_POLICY } from '@marsa/core/copy';
 import { isRoleInPackage } from '@marsa/core/crew';
 import { canEditSettings } from '@marsa/core/roles';
 import { memoryRepo, organizationsRepo, pricingRepo, usersRepo } from '@marsa/db';

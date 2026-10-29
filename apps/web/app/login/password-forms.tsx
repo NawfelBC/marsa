@@ -27,7 +27,14 @@ export function ForgotForm() {
     <form action={action} className="auth-form" noValidate>
       {state.error ? <AuthNotice tone="crit">{state.error}</AuthNotice> : null}
       <Label label="Work email">
-        <Input type="email" name="email" autoComplete="username" placeholder="you@company.ae" required autoFocus />
+        <Input
+          type="email"
+          name="email"
+          autoComplete="username"
+          placeholder="you@company.ae"
+          required
+          autoFocus
+        />
       </Label>
       <Button type="submit" variant="primary" size="lg" block loading={pending}>
         Send reset link

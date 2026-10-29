@@ -18,7 +18,9 @@ export default async function NewShipmentPage() {
       shared={
         <>
           <div className="only-desktop">
-            <Breadcrumbs items={[{ label: 'Shipments', href: '/app/shipments' }, { label: 'New shipment' }]} />
+            <Breadcrumbs
+              items={[{ label: 'Shipments', href: '/app/shipments' }, { label: 'New shipment' }]}
+            />
           </div>
           <header className="stack" style={{ gap: 4 }}>
             <h1 className="h1 detail-title">New shipment</h1>

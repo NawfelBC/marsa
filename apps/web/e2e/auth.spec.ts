@@ -21,7 +21,10 @@ test.describe('sign-in', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Sign in to Marsa' })).toBeVisible();
     await expect(page.getByLabel('Work email')).toBeVisible();
     await expect(page.getByLabel('Password', { exact: true })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute('href', '/login/forgot');
+    await expect(page.getByRole('link', { name: 'Forgot password?' })).toHaveAttribute(
+      'href',
+      '/login/forgot',
+    );
     await expect(page.getByRole('button', { name: /Switch to (light|dark) mode/ })).toBeVisible();
     await expect(page.getByText('Your data is stored in the UAE.')).toHaveCount(0);
     const results = await new AxeBuilder({ page }).analyze();

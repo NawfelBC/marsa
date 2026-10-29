@@ -292,7 +292,11 @@ describe('a new rate sheet and the older one', () => {
     // Without a carrier nothing links two sheets: only the person's choice ends the old one.
     const other = await sheet('Other tariff', '2026-10-01', '2026-12-31', road);
     const next = await sheet('Tariff v2', '2026-11-01', '2026-12-31', { ...road, replacesId: tariff });
-    expect(await read(tariff)).toEqual({ status: 'active', validTo: '2026-10-31', rateValidTo: '2026-10-31' });
+    expect(await read(tariff)).toEqual({
+      status: 'active',
+      validTo: '2026-10-31',
+      rateValidTo: '2026-10-31',
+    });
     expect((await read(other)).validTo).toBe('2026-12-31');
     await sheet('Tariff v2, corrected', '2026-11-01', '2026-12-31', { ...road, replacesId: next });
     expect((await read(next)).status).toBe('expired');
@@ -319,7 +323,11 @@ describe('a new rate sheet and the older one', () => {
   });
 
   it('sheets that came by email: spreadsheets read as rate sheets, of this company only', async () => {
-    const attach = async (tenantId: string, filename: string, docType: 'rate_sheet' | 'commercial_invoice') => {
+    const attach = async (
+      tenantId: string,
+      filename: string,
+      docType: 'rate_sheet' | 'commercial_invoice',
+    ) => {
       const [f] = await unwrap(db)
         .insert(files)
         .values({

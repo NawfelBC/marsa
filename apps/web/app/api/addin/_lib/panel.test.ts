@@ -79,9 +79,12 @@ describe('Outlook pane', () => {
     expect(panel.fields).toEqual([{ label: 'Pieces', value: '1 pallet' }]);
     expect(panel.draft).toBeNull();
     // Without place names the route falls back to the codes.
-    expect(quotePanel({ ...q1194, originName: null, destinationName: null }, { approval: null, receivedAt: null, checks: [] }).title).toBe(
-      'Air freight, DXB → FRA',
-    );
+    expect(
+      quotePanel(
+        { ...q1194, originName: null, destinationName: null },
+        { approval: null, receivedAt: null, checks: [] },
+      ).title,
+    ).toBe('Air freight, DXB → FRA');
   });
 
   it('the header names the email, and marketing is nothing for the crew', () => {
@@ -110,7 +113,9 @@ describe('Outlook pane', () => {
       snippet: 'Hi, pls quote air freight DXB to Frankfurt',
     });
     // 23:30 Dubai the evening before is "Mon 26 Oct", not a clock time.
-    expect(messageHeader({ ...email, receivedAt: new Date('2026-10-26T19:30:00Z') }, at).when).toBe('Mon 26 Oct');
+    expect(messageHeader({ ...email, receivedAt: new Date('2026-10-26T19:30:00Z') }, at).when).toBe(
+      'Mon 26 Oct',
+    );
     expect(messageHeader({ ...email, fromName: ' ', bodyText: null }, at)).toMatchObject({
       from: 'hassan@almajid.ae',
       snippet: 'RFQ',

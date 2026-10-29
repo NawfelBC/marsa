@@ -12,7 +12,14 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const inspected = await authRepo.inspectUserToken(asSystem(db()), 'invite', token, clock.now());
   if (!inspected.ok) {
     return (
-      <AuthFrame title="This invite no longer works" after={<a href="/login" className="lnk">Go to sign in</a>}>
+      <AuthFrame
+        title="This invite no longer works"
+        after={
+          <a href="/login" className="lnk">
+            Go to sign in
+          </a>
+        }
+      >
         <AuthNotice tone="crit">
           {inspected.problem === 'expired'
             ? 'The invite expired after 7 days. Ask the person who invited you to send a new one.'
