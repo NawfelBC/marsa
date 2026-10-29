@@ -9027,3 +9027,64 @@ a.trow:hover {
 .ops .tbl tr.op td:first-child {
   box-shadow: inset 2px 0 0 var(--accent);
 }
+.ops-callout {
+  padding: 16px 18px;
+}
+/* A short note on the subtle ground with its icon (design/screens/OpsTenant "View as"). */
+.ops-note {
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.ops-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+/* Form fields in a grid that fills the panel. */
+.ops-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 12px 16px;
+}
+.ops .h3 {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  font-weight: 550;
+}
+.ops-ctl-top {
+  padding-top: 12px;
+}
+.ops-right {
+  text-align: right;
+}
+.ops-danger .h2 {
+  color: var(--crit);
+}
+.ops-danger .panel {
+  border-color: var(--crit-tint);
+}
+.ops-narrow {
+  max-width: 760px;
+}
+/* "More filters" ends the filter row as a filter button; open, its fields take a row of their own. */
+.ops-filters .ops-more summary {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px dashed var(--line-2);
+  border-radius: 6px;
+  list-style: none;
+}
+.ops-filters .ops-more summary::-webkit-details-marker {
+  display: none;
+}
+.ops-filters .ops-more[open] {
+  flex-basis: 100%;
+}
+.ops-filters .ops-more[open] summary {
+  border-style: solid;
+  background: var(--subtle);
+}
+.ops-bar-cell .bar-track > span {
+  background: var(--text-2);
+}

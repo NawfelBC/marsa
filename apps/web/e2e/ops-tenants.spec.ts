@@ -51,7 +51,7 @@ test.describe('Operator: a new client', () => {
     await expect(owner.getByText('This invite no longer works')).toHaveCount(0);
     await owner.close();
 
-    const crew = main(page).getByRole('region', { name: 'Package and crew' });
+    const crew = main(page).getByRole('region', { name: 'Crew members' });
     const modeOfCoordinator = crew.getByLabel('Mode of Operations Coordinator');
     await expect(modeOfCoordinator).toHaveValue('draft_only');
     await modeOfCoordinator.selectOption('normal');
@@ -69,7 +69,7 @@ test.describe('Operator: a new client', () => {
         .getByRole('region', { name: 'Operator settings' })
         .getByLabel(/Outbound kill switch/),
     ).toBeChecked();
-    await expect(main(page).getByRole('region', { name: 'Settings as stored' })).toContainText(
+    await expect(main(page).getByRole('region', { name: 'Settings', exact: true })).toContainText(
       '"outboundKillSwitch": true',
     );
 
@@ -79,13 +79,16 @@ test.describe('Operator: a new client', () => {
     await expect(budget.getByText('Budget saved.')).toBeVisible();
 
     const conns = main(page).getByRole('region', { name: 'Connections' });
+    await conns.getByText('Set up WhatsApp Business').click();
     await conns.getByLabel('Phone number id').fill('123456789012');
     await conns.getByLabel('Business number').fill('+97140000099');
     await conns.getByLabel('Permanent access token').fill('EAAG-test-token-that-is-long-enough');
     await conns.getByRole('button', { name: 'Connect WhatsApp' }).click();
     await expect(conns.getByText('Connected. The credentials are stored encrypted.')).toBeVisible();
     await page.reload();
-    await expect(main(page).getByRole('region', { name: 'Connections' })).toContainText('WhatsApp Business');
+    await expect(
+      main(page).getByRole('region', { name: 'Connections' }).locator('.ctl').filter({ hasText: 'whatsapp' }),
+    ).toContainText('Connected');
     await expect(page.locator('body')).not.toContainText('EAAG-test-token');
     const results = await new AxeBuilder({ page }).analyze();
     expect(

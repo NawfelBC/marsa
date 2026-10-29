@@ -126,8 +126,12 @@ export default async function QualityPage({ searchParams }: { searchParams: Sear
                   {
                     key: 'crew',
                     header: 'Crew member',
-                    strong: true,
-                    render: (r) => CREW[r.crewRoleKey].title,
+                    render: (r) => (
+                      <span className="ops-two-line">
+                        <span>{CREW[r.crewRoleKey].title}</span>
+                        <span className="mono c-muted">{r.kind}</span>
+                      </span>
+                    ),
                   },
                   ...(tenantId
                     ? []
@@ -138,7 +142,6 @@ export default async function QualityPage({ searchParams }: { searchParams: Sear
                           render: (r: (typeof rows)[number]) => r.tenantName ?? '—',
                         },
                       ]),
-                  { key: 'kind', header: 'Kind', mono: true, render: (r) => r.kind },
                   { key: 'decided', header: 'Decided', align: 'right', render: (r) => r.decided },
                   {
                     key: 'unedited',

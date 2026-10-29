@@ -1,7 +1,8 @@
 import { PACKAGES } from '@marsa/core/crew';
-import { Breadcrumbs, Card, Input, Label, PageHead, Select } from '@marsa/ui/legacy';
+import { Breadcrumbs, Input, Label, Panel, Select } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { requireOperator } from '@/lib/session';
+import { OpsHead } from '../../_components/ops-head';
 import { createTenantAction } from '../actions';
 import { OpsForm } from '../forms';
 
@@ -14,20 +15,20 @@ export default async function NewTenantPage() {
   await requireOperator();
   return (
     <>
-      <Breadcrumbs items={[{ label: 'Tenants', href: '/ops/tenants' }, { label: 'New tenant' }]} />
-      <PageHead
-        eyebrow="Marsa operator"
+      <OpsHead
+        stacked
+        above={<Breadcrumbs items={[{ label: 'Tenants', href: '/ops/tenants' }, { label: 'New tenant' }]} />}
         title="New tenant"
-        sub="The crew starts in draft-only: nothing is sent until you raise its modes after the golden test."
+        meta="The crew starts in draft-only: nothing is sent until you raise its modes after the golden test."
       />
-      <Card>
+      <Panel padded className="ops-narrow">
         <OpsForm
           action={createTenantAction}
           hidden={{}}
           submit="Create and invite the owner"
           variant="primary"
         >
-          <div className="st-fields">
+          <div className="ops-fields">
             <Label label="Company name">
               <Input name="name" required maxLength={160} placeholder="Gulf Forwarding LLC" />
             </Label>
@@ -58,7 +59,7 @@ export default async function NewTenantPage() {
             </Label>
           </div>
         </OpsForm>
-      </Card>
+      </Panel>
     </>
   );
 }
