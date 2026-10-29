@@ -2,6 +2,29 @@
 
 This file is the resume point. A fresh session reads it top to bottom and continues from "Next concrete step".
 
+## Wow features (branch `redesign-v2`, started 2026-10-29)
+
+The contract is `design/FEATURES-WOW.md` (moved from `design/v2/`, whose screens replaced `design/screens`; the
+references in `design/reference/` are rendered at the final animation frame). Order of work (its §10, with Home and
+Approvals before the globe as asked):
+
+- [x] Design files moved into `design/`, references re-rendered (`a72d555`).
+- [ ] **§0 Shared blocks.** `crew_tasks` / `task_steps` / `crew_events` (0025) + NOTIFY; `/api/live` SSE (tenant
+  scoped, Last-Event-ID); `crewTask()` / `emitCrewEvent()`; core `live.ts` (event schema, lane reducer, task plans)
+  and `step-labels.ts`; motion kit + pacer in `packages/ui`; page background (§9). Done in `850e559`; left: traces in
+  the other pipelines (documents, invoices + catches, messages + counters, requirements, CSO, sales, procurement,
+  chief of staff, credit, cost, tender, knowledge), the pipeline integration test, the demo seed's traces.
+- [ ] **§6 Tracking.** `transport_events` (DCSA vocabulary), email `TrackingSource` + fake, translation tables,
+  dedup/priority, shipment ATD/ATA/ETA/stage in code, `transport_milestone` timeline kind, free-time engine
+  (core), crew actions through approvals/notifications, Shipment detail timeline + Free time key date, Shipments
+  chip + filter, Settings › Tracking; remove "No demurrage counting" from the known gaps.
+- [ ] **§7 Home**, **§8 Approvals** (evidence connectors, n of m traced), **§11 landing globe** (parallel agent:
+  `packages/core/src/geo`, land dots from Natural Earth, canvas globe).
+- [ ] **§4 Results**, **§5 Map**, **§1 Live**, **§2 Replay**, **§3 X-ray** (bounding boxes + IoU evals).
+- [ ] Remove every hours-saved figure and the `timeSaved` setting (weekly report, brief, Home, Results).
+- [ ] Demo seed (milestone emails, free-time containers, today's catches), 09-demo steps, every check, reviewer,
+  screenshots, PROGRESS report with "Needs Nawfel".
+
 ## Redesign (branch `redesign-v2`, started 2026-10-29)
 
 The contract is `design/IMPLEMENTATION.md`; the visual source of truth is `design/screens/*.dc.html` and the
