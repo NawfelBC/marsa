@@ -133,3 +133,38 @@ export function linkedLabel(ref: string, customer: string | null): string {
 export function requirementsLabel(count: number, stageWord: string): string {
   return `Checking the ${plural(count, 'document')} ${stageWord} needs`;
 }
+
+/** "Arrival notice from MSC · 1 attachment" (the coordinator's task title). */
+export function newMessageTitle(
+  channel: 'email' | 'whatsapp',
+  from: string | null,
+  subject: string | null,
+  attachments: number,
+): string {
+  const what = channel === 'whatsapp' ? 'WhatsApp' : (subject?.trim().slice(0, 60) ?? 'Email');
+  return join([
+    from ? `${what} from ${from}` : what,
+    attachments > 0 ? plural(attachments, 'attachment') : null,
+  ]);
+}
+
+/** "New email from MSC · Arrival notice". */
+export function newMessageLabel(
+  channel: 'email' | 'whatsapp',
+  from: string | null,
+  subject: string | null,
+): string {
+  const what = channel === 'whatsapp' ? 'WhatsApp message' : 'email';
+  return join([from ? `New ${what} from ${from}` : `New ${what}`, subject?.trim().slice(0, 60)]);
+}
+
+/** "Found KCS-10318, MSCU6612083" (references read in the email, first three). */
+export function referencesLabel(values: string[]): string {
+  const shown = values.slice(0, 3).join(', ');
+  return values.length > 3 ? `Found ${shown} and ${formatNumber(values.length - 3)} more` : `Found ${shown}`;
+}
+
+/** "Read as a booking update" (or "Not sure what it is", a person looks). */
+export function classifiedLabel(classification: string, sure: boolean): string {
+  return sure ? `Read as ${classification}` : 'Not sure what it is · a person will look';
+}

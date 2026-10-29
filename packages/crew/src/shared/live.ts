@@ -109,3 +109,29 @@ export async function emitCrewEvent(scope: TenantDb, event: CrewEventInput, log?
     warn(log, 'crew_event.emit_failed', err);
   }
 }
+
+export interface FinishedTaskInput extends CrewTaskInput {
+  steps: Array<string | { label: string; stage?: string; refs?: StepRef[] }>;
+  summary: string;
+  /** Ends waiting for this approval instead of done. */
+  approvalId?: string | null;
+}
+
+/**
+ * A task whose steps are all known when its work ends (a follow-up drafted, a brief sent): recorded in
+ * one go, in order. The Live page paces them like any other steps; nothing is added that did not happen.
+ */
+export async function recordTask(scope: TenantDb, input: FinishedTaskInput, log?: Logger): Promise<void> {
+  const { steps, summary, approvalId, ...start } = input;
+  const task = await crewTask(scope, start, log);
+  for (const s of steps) {
+    if (typeof s === 'string') await task.step(s);
+    else
+      await task.step(s.label, {
+        ...(s.stage ? { stage: s.stage } : {}),
+        ...(s.refs ? { refs: s.refs } : {}),
+      });
+  }
+  if (approvalId) await task.waiting(approvalId, summary);
+  else await task.done(summary);
+}

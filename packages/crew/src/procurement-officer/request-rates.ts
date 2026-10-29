@@ -6,6 +6,7 @@ import { localDateString } from '@marsa/core/time';
 import { quotesRepo, rateRequestsRepo, tenantsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
 import type { FileStorage, Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
+import { recordTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 
 // The Procurement Officer asks partners (02 §3.7 steps 1–3): the partners covering the destination, one
@@ -209,6 +210,28 @@ export async function requestRates(
       aiCallId: firstAiCall,
       auditSummary: `Procurement Officer drafted ${requests.length} rate requests for ${quote.number} (${request.ref})`,
     },
+  );
+  await recordTask(
+    scope,
+    {
+      roleKey: 'procurement_officer',
+      kind: 'rates.request',
+      title: `${quote.number} · ${lane.origin} → ${lane.destination}`,
+      subjectType: 'quote',
+      subjectId: quote.id,
+      href: `/app/quotes/${quote.id}`,
+      steps: [
+        { label: `No rate on file for ${lane.origin} → ${lane.destination}`, stage: 'rule' },
+        {
+          label: `${requests.length} partners picked · ${picked.partners.map((p) => p.name).join(', ')}`,
+          stage: 'rule',
+        },
+        { label: `${requests.length} rate requests drafted · reply by ${deadlineWords}`, stage: 'draft' },
+      ],
+      summary: 'Waiting for your approval to send',
+      approvalId: result.id,
+    },
+    deps.log,
   );
   await writeAudit(scope, {
     action: 'rate_request.drafted',

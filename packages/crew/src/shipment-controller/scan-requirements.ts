@@ -19,6 +19,7 @@ import { localDateString, zonedTime } from '@marsa/core/time';
 import { chasesRepo, tenantsRepo, usersRepo, writeAudit, type TenantDb } from '@marsa/db';
 import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
+import { crewTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 
 // The Shipment Controller (02 §3.3): which documents each active shipment still needs, and a chase to the
@@ -233,6 +234,35 @@ async function draftChase(
       reason: reasonFor(group[0]!.docType as DocType, s.direction),
     };
   });
+  const lead = shipments[0]!;
+  const task = await crewTask(
+    scope,
+    {
+      roleKey: 'shipment_controller',
+      kind: 'requirements.scan',
+      title: [lead.ref, lead.route, lead.keyDate].filter(Boolean).join(' · '),
+      subjectType: 'shipment',
+      subjectId: items[0]!.shipmentId,
+      href: `/app/shipments/${lead.ref}`,
+    },
+    deps.log,
+  );
+  await task.step(
+    items.length === 1
+      ? `${items[0]!.label} still missing`
+      : `${items.length} documents still missing · ${items.map((i) => i.label.toLowerCase()).join(', ')}`,
+    {
+      stage: 'check',
+      refs: items.map((i) => ({
+        kind: 'rule' as const,
+        rule: 'requirement' as const,
+        id: i.requirementId,
+        label: i.label,
+      })),
+    },
+  );
+  if (lead.keyDate)
+    await task.step(lead.keyDate.charAt(0).toUpperCase() + lead.keyDate.slice(1), { stage: 'rule' });
   const role = responsibleParty(
     items[0]!.docType as DocType,
     items[0]!.shipment.direction,
@@ -354,7 +384,12 @@ async function draftChase(
       auditSummary: `Shipment Controller drafted a chase to ${contact.organizationName} for ${shipments.map((s) => s.ref).join(', ')}`,
     },
   );
-  if (!result.created) return null;
+  if (!result.created) {
+    await task.done('Chase already drafted');
+    return null;
+  }
+  await task.step(`Chase drafted to ${contact.organizationName}`, { stage: 'draft' });
+  await task.waiting(result.id, 'Waiting for you to approve the chase');
   await chasesRepo.recordChaseDrafted(scope, {
     shipmentIds: items.map((i) => i.shipmentId),
     approvalId: result.id,

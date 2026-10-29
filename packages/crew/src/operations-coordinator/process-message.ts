@@ -1,4 +1,12 @@
 import { callAi, type AiRuntime } from '@marsa/ai';
+import {
+  classifiedLabel,
+  linkedLabel,
+  newMessageLabel,
+  newMessageTitle,
+  referencesLabel,
+} from '@marsa/core/step-labels';
+import { formatNumber } from '@marsa/core/format';
 import type { LinkMethod, MessageClassification, MessageStatus } from '@marsa/core/enums';
 import {
   emailDomain,
@@ -38,6 +46,7 @@ import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { rateRequestRefOf } from '../procurement-officer/parse-reply';
 import { quoteNumbersIn } from '../sales-coordinator/replies';
+import { crewTask, type CrewTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 import { coordinatorSettings, isIgnoredSender } from './settings';
 
@@ -69,6 +78,15 @@ export type Downstream =
   | { job: 'rates.parse_reply'; payload: { messageId: string } }
   | { job: 'ar.read_reply'; payload: { messageId: string } };
 
+/** Who picks up each follow-up job (the trace's "Handed to …"). */
+const DOWNSTREAM_CREW: Record<Downstream['job'], string> = {
+  'document.extract': 'Documentation Officer',
+  'quote.price': 'Pricing Officer',
+  'quotes.reply_received': 'Sales Coordinator',
+  'rates.parse_reply': 'Procurement Officer',
+  'ar.read_reply': 'Credit Controller',
+};
+
 export type ProcessOutcome =
   | { kind: 'skipped'; reason: 'not_found' | 'already_processed' }
   | { kind: 'ignored'; reason: string; shipmentId: string | null }
@@ -90,11 +108,54 @@ const MAX_REF_TEXT = 100_000;
 const REPLY_OR_FORWARD = /^\s*(re|fwd?|aw|tr|wg|رد|إعادة توجيه)\s*:/i;
 
 export async function processMessage(deps: CoordinatorDeps, messageId: string): Promise<ProcessOutcome> {
+  const trace: { task: CrewTask | null } = { task: null };
+  try {
+    const outcome = await processOne(deps, messageId, trace);
+    const task = trace.task;
+    if (task) {
+      if (outcome.kind === 'ignored') await task.done(`Set aside · ${outcome.reason.replace(/_/g, ' ')}`);
+      else if (outcome.kind === 'processed' && outcome.approvalId)
+        await task.waiting(outcome.approvalId, 'Asked you which shipment it is about');
+      else if (outcome.kind === 'processed')
+        await task.done(
+          outcome.status === 'needs_review' ? 'Left for a person in Inbox' : 'Done · next email',
+        );
+      else await task.done('Already handled');
+    }
+    return outcome;
+  } catch (error) {
+    await trace.task?.failed();
+    throw error;
+  }
+}
+
+async function processOne(
+  deps: CoordinatorDeps,
+  messageId: string,
+  trace: { task: CrewTask | null },
+): Promise<ProcessOutcome> {
   const { scope } = deps;
   const m = await inboxRepo.getForProcessing(scope, messageId);
   if (!m) return { kind: 'skipped', reason: 'not_found' };
   // Safe to run twice (02 §4.5): only a new message is processed.
   if (m.status !== 'new') return { kind: 'skipped', reason: 'already_processed' };
+  const channel = m.channel === 'whatsapp' ? 'whatsapp' : 'email';
+  trace.task = await crewTask(
+    scope,
+    {
+      roleKey: 'operations_coordinator',
+      kind: 'message.process',
+      title: newMessageTitle(channel, m.fromName ?? m.fromAddress, m.subject, m.attachments.length),
+      subjectType: 'message',
+      subjectId: m.id,
+      href: `/app/inbox/${m.id}`,
+    },
+    deps.log,
+  );
+  await trace.task.step(newMessageLabel(channel, m.fromName ?? m.fromAddress, m.subject), {
+    stage: 'read',
+    refs: [{ kind: 'record', type: 'message', id: m.id, label: m.subject ?? 'Message' }],
+  });
 
   const tenant = await tenantsRepo.getTenant(scope);
   const settings = coordinatorSettings(await tenantsRepo.crewSettings(scope, 'operations_coordinator'));
@@ -116,6 +177,19 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
   const extract = (t: string) =>
     extractReferences(t, { tenantPrefix: tenant.refPrefix, customPatterns: settings.extraRefPatterns });
   const refs = extract(text);
+  if (refs.length > 0)
+    await trace.task.step(referencesLabel(refs.map((r) => r.value)), {
+      stage: 'extract',
+      refs: refs
+        .slice(0, 6)
+        .map((r) => ({
+          kind: 'quote' as const,
+          source: 'message' as const,
+          id: m.id,
+          field: r.kind,
+          text: r.value,
+        })),
+    });
   const code = await codeLink(scope, m, { text, bodyPart, refs, bodyRefs: extract(bodyPart) });
 
   // Step 2: ignore rules (they still keep a deterministic link, so the email shows on its shipment).
@@ -201,6 +275,7 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
       ? c.classification
       : 'other';
   const aiCallIds = [classified.aiCallId];
+  await trace.task.step(classifiedLabel(classification.replace(/_/g, ' '), sure), { stage: 'rule' });
 
   // Step 3, edge case 12: an unknown sender asking for a price becomes a customer to review.
   if (sure && classification === 'quote_request' && !sender.organizationId && m.fromAddress) {
@@ -337,6 +412,22 @@ export async function processMessage(deps: CoordinatorDeps, messageId: string): 
     })) !== null;
   const downstream = followUps(m.id, classification, m.attachments, answersQuote);
   const linkedRef = link ? (await approvalContextRepo.shipmentRefs(scope, [link.shipmentId]))[0]?.ref : null;
+  await trace.task.step(
+    linkedRef
+      ? linkedLabel(linkedRef, null)
+      : approvalId
+        ? `${formatNumber(reviewCandidates.length)} possible shipments · asked you to pick`
+        : 'No shipment to link it to',
+    {
+      stage: 'link',
+      refs:
+        link && linkedRef
+          ? [{ kind: 'record', type: 'shipment', id: link.shipmentId, label: linkedRef }]
+          : [],
+    },
+  );
+  const handedTo = [...new Set(downstream.map((d) => DOWNSTREAM_CREW[d.job]).filter(Boolean))];
+  if (handedTo.length > 0) await trace.task.step(`Handed to ${handedTo.join(' and ')}`, { stage: 'send' });
   await writeAudit(scope, {
     action: 'message.processed',
     summary: linkedRef

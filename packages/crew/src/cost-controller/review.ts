@@ -16,6 +16,7 @@ import type { Notifier } from '@marsa/integrations';
 import type { Logger } from '@marsa/observability';
 import { AiUnavailable } from '../operations-coordinator/process-message';
 import { chargeCodesFor } from '../shared/charge-codes';
+import { crewTask, emitCrewEvent } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 
 // The Cost Controller (02 §3.10): once a shipment is invoiced, closed or a week past delivery, compare
@@ -54,6 +55,22 @@ export async function reviewShipment(deps: CostDeps, shipmentId: string): Promis
   )
     return { kind: 'not_due' };
 
+  const task = await crewTask(
+    scope,
+    {
+      roleKey: 'cost_controller',
+      kind: 'margin.scan',
+      title: `${shipment.ref} · money review`,
+      subjectType: 'shipment',
+      subjectId: shipmentId,
+      href: `/app/shipments/${shipment.ref}`,
+    },
+    deps.log,
+  );
+  await task.step(
+    `Comparing ${inputs.costs.length === 1 ? '1 supplier invoice' : `${inputs.costs.length} supplier invoices`} with what was billed`,
+    { stage: 'read' },
+  );
   const ctx = {
     tenantId: scope.tenantId,
     traceId: scope.ctx.traceId,
@@ -210,7 +227,30 @@ export async function reviewShipment(deps: CostDeps, shipmentId: string): Promis
       },
     );
     proposed.push(result.id);
+    // A concrete catch for "Money protected": a real cost found not billed, linked to its shipment.
+    if (result.created)
+      await emitCrewEvent(
+        scope,
+        {
+          type: 'catch',
+          roleKey: 'cost_controller',
+          kind: 'unbilled',
+          amountMinor: u.amountMinor,
+          currency: review.currency,
+          caption: `Cost Controller found ${u.description.toLowerCase()} not billed on ${shipment.ref}`,
+          href: `/app/shipments/${shipment.ref}`,
+        },
+        deps.log,
+      );
   }
+  await task.step(
+    review.unbilled.length
+      ? `${review.unbilled.length === 1 ? '1 cost' : `${review.unbilled.length} costs`} not billed to ${customer}`
+      : 'Nothing unbilled',
+    { stage: 'check' },
+  );
+  if (proposed[0]) await task.waiting(proposed[0], 'Asked you to bill it');
+  else await task.done(review.belowFloor ? 'Margin under the floor' : 'Nothing unbilled');
   await writeAudit(scope, {
     action: 'margin.scanned',
     summary: `Cost Controller checked the money on ${shipment.ref}: ${review.unbilled.length ? `${review.unbilled.length} unbilled ${review.unbilled.length === 1 ? 'cost' : 'costs'}` : 'nothing unbilled'}${review.belowFloor ? ', margin under the floor' : ''}`,

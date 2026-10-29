@@ -12,7 +12,9 @@ import {
 import { documentLabel, sourceFromExtraction, sourceFromShipment } from '@marsa/core/crosscheck-sources';
 import { documentDeadline } from '@marsa/core/shipments';
 import { aiThresholds } from '@marsa/core/thresholds';
+import { fieldsMatchLabel, matchingLabel } from '@marsa/core/step-labels';
 import { approvalsRepo, documentsRepo, inboxRepo, shipmentsRepo, tenantsRepo, writeAudit } from '@marsa/db';
+import { crewTask, type CrewTask } from '../shared/live';
 import { proposeApproval } from '../shared/propose';
 import { documentRefs, type DocumentationDeps } from './extract-file';
 
@@ -56,6 +58,50 @@ export async function checkDocuments(deps: DocumentationDeps, shipmentId: string
   const tenant = await tenantsRepo.getTenant(scope);
   const thresholds = aiThresholds((tenant.aiConfig as Record<string, unknown>).thresholds);
   const docs = (await documentsRepo.latestDocuments(scope, shipmentId)).filter((d) => d.extracted);
+  const task = await crewTask(
+    scope,
+    {
+      roleKey: 'documentation_officer',
+      kind: 'document.check',
+      title: `${shipment.ref} · ${docs.length === 1 ? '1 document' : `${docs.length} documents`}`,
+      subjectType: 'shipment',
+      subjectId: shipmentId,
+      href: `/app/shipments/${shipment.ref}`,
+    },
+    deps.log,
+  );
+  try {
+    return await check(deps, shipment, docs, thresholds, task);
+  } catch (error) {
+    await task.failed();
+    throw error;
+  }
+}
+
+async function check(
+  deps: DocumentationDeps,
+  shipment: NonNullable<Awaited<ReturnType<typeof shipmentsRepo.getShipment>>>,
+  docs: Awaited<ReturnType<typeof documentsRepo.latestDocuments>>,
+  thresholds: ReturnType<typeof aiThresholds>,
+  task: CrewTask,
+): Promise<CheckOutcome> {
+  const { scope } = deps;
+  const shipmentId = shipment.id;
+  const labels = docs.map((d) => documentLabel(d.docType, d.isDraft));
+  const newest = docs.at(-1);
+  if (newest)
+    await task.step(`Reading ${documentLabel(newest.docType, newest.isDraft)}`, {
+      stage: 'read',
+      refs: [
+        {
+          kind: 'record',
+          type: 'document',
+          id: newest.id,
+          label: documentLabel(newest.docType, newest.isDraft),
+        },
+      ],
+    });
+  await task.step(matchingLabel([...labels.slice(0, -1), 'the shipment record']), { stage: 'extract' });
 
   const sources = [
     ...docs.map((d) =>
@@ -170,6 +216,16 @@ export async function checkDocuments(deps: DocumentationDeps, shipmentId: string
   }
   const compared = results.filter((r) => r.field !== 'shipment_reference');
   const matches = compared.filter((r) => r.result === 'pass').length;
+  await task.step(fieldsMatchLabel(matches, compared.length), { stage: 'check' });
+  const firstFail = fails[0];
+  if (firstFail)
+    await task.step(
+      `${FIELD_LABELS[firstFail.field as CrossField] ?? firstFail.field}: ${firstFail.message}`,
+      {
+        stage: 'check',
+        refs: [{ kind: 'record', type: 'check', id: firstFail.id, label: firstFail.message }],
+      },
+    );
   await writeAudit(scope, {
     action: 'document.checked',
     summary: `Documentation Officer compared ${docs.length} document${docs.length === 1 ? '' : 's'} on ${shipment.ref}: ${matches} of ${compared.length} fields match`,
@@ -178,6 +234,11 @@ export async function checkDocuments(deps: DocumentationDeps, shipmentId: string
     details: { fields: compared.length, matches, openFails: fails.length, corrected: saved.corrected },
     feed: true,
   });
+  const summary = fieldsMatchLabel(matches, compared.length);
+  if (approvalId) {
+    await task.step('Correction drafted for the sender', { stage: 'draft' });
+    await task.waiting(approvalId, summary);
+  } else await task.done(summary);
   return {
     kind: 'checked',
     fields: compared.length,
