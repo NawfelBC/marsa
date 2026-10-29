@@ -167,7 +167,8 @@ test.describe('Settings › Connections (M5)', () => {
       '/api/connect/microsoft/callback?tenant=7f0c6c7e-0000-4000-8000-000000000002&admin_consent=True&state=forged',
     );
     await expect(page).toHaveURL(/\/app\/settings\/connections\?error=state/);
-    await expect(main(page).getByRole('status')).toContainText('expired or was opened in another browser');
+    // A refused connection is an alert (crit notice), not a quiet status.
+    await expect(main(page).getByRole('alert')).toContainText('expired or was opened in another browser');
     const conns = await withDb((db) =>
       rawDb(db).select().from(schema.connections).where(eq(schema.connections.tenantId, c.tenantId)),
     );

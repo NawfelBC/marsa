@@ -24,6 +24,8 @@ export interface ConfirmButtonProps {
   /** Sent with the form, as a submit button's name and value would be. */
   name?: string;
   value?: string;
+  /** The form it submits when it sits outside it (a page header's Save). */
+  form?: string;
   className?: string;
   style?: CSSProperties;
   'aria-label'?: string;
@@ -42,6 +44,7 @@ export function ConfirmButton({
   confirmLabel,
   name,
   value,
+  form,
   loading,
   ...trigger
 }: ConfirmButtonProps) {
@@ -50,8 +53,8 @@ export function ConfirmButton({
   const busy = loading ?? pending;
 
   const ask = (event: MouseEvent<HTMLButtonElement>) => {
-    const form = event.currentTarget.form;
-    if (form && !form.reportValidity()) return;
+    const owner = event.currentTarget.form;
+    if (owner && !owner.reportValidity()) return;
     setOpen(true);
   };
 
@@ -65,7 +68,7 @@ export function ConfirmButton({
 
   return (
     <>
-      <Button {...trigger} type="button" loading={busy} onClick={ask}>
+      <Button {...trigger} type="button" form={form} loading={busy} onClick={ask}>
         {children}
       </Button>
       <Dialog
@@ -78,7 +81,7 @@ export function ConfirmButton({
             <Button variant="ghost" onClick={() => setOpen(false)}>
               Cancel
             </Button>
-            <Button type="submit" variant="primary" name={name} value={value} onClick={confirm}>
+            <Button type="submit" variant="primary" form={form} name={name} value={value} onClick={confirm}>
               {confirmLabel ?? children}
             </Button>
           </>

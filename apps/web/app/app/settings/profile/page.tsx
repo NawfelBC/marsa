@@ -1,9 +1,10 @@
 import { ROLE_LABELS } from '@marsa/core/roles';
 import { usersRepo } from '@marsa/db';
-import { Button, Card, CardHeader, Field, FieldGrid, PageHead, Stack } from '@marsa/ui/legacy';
+import { Button } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
-import { AppScreen } from '../../_shell/screen';
+import { SettingsFrame } from '../_components/frame';
+import { SettingsSection, ValueRow } from '../_components/rows';
 import { ProfileForm } from './forms';
 
 export const metadata: Metadata = { title: 'Your profile' };
@@ -14,46 +15,29 @@ export const metadata: Metadata = { title: 'Your profile' };
 export default async function ProfilePage() {
   const { user, scope } = await requireAppUser('/app/settings/profile');
   const me = await usersRepo.getUser(scope, user.id);
-  const content = (
-    <Stack gap={16}>
-      <PageHead eyebrow="Account" title="Your profile" sub={`${user.email} · ${user.tenantName ?? ''}`} />
-      <Card as="section" aria-label="Your details">
-        <CardHeader
-          title="Your details"
-          subtitle="How you appear to your team and how the crew reaches you."
-        />
-        <ProfileForm
-          canEdit={!user.operator}
-          values={{
-            name: me?.name ?? user.name,
-            title: me?.title ?? '',
-            salutation: me?.salutation ?? '',
-            whatsappPhone: me?.whatsappPhone ?? '',
-          }}
-        />
-      </Card>
-      <Card as="section" aria-label="Access">
-        <Stack gap={12}>
-          <CardHeader
-            title="Access"
-            subtitle="Your role and limits are set by the owner in Team and access."
-          />
-          <FieldGrid>
-            <Field label="Role" value={ROLE_LABELS[user.role]} />
-            <Field label="Department" value={me?.department ?? 'All'} />
-          </FieldGrid>
-          <Button href={`/login/forgot?email=${encodeURIComponent(user.email)}`} variant="secondary">
+  return (
+    <SettingsFrame section="profile">
+      <ProfileForm
+        canEdit={!user.operator}
+        values={{
+          name: me?.name ?? user.name,
+          title: me?.title ?? '',
+          salutation: me?.salutation ?? '',
+          whatsappPhone: me?.whatsappPhone ?? '',
+        }}
+      />
+      <SettingsSection
+        title="Access"
+        meta={`${user.email} · ${user.tenantName ?? ''}. Your role and limits are set by the owner in Team.`}
+      >
+        <ValueRow label="Role">{ROLE_LABELS[user.role]}</ValueRow>
+        <ValueRow label="Department">{me?.department ?? 'All'}</ValueRow>
+        <ValueRow label="Password" help="We email you a link to set a new one">
+          <Button href={`/login/forgot?email=${encodeURIComponent(user.email)}`} size="sm">
             Change your password
           </Button>
-        </Stack>
-      </Card>
-    </Stack>
-  );
-  return (
-    <AppScreen
-      active={null}
-      shared={content}
-      mobile={{ title: 'Your profile', back: { href: '/app/more', label: 'More' } }}
-    />
+        </ValueRow>
+      </SettingsSection>
+    </SettingsFrame>
   );
 }

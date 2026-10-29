@@ -1,62 +1,94 @@
-import { isRoleInPackage } from '@marsa/core/crew';
-import { tenantsRepo } from '@marsa/db';
-import { Card } from '@marsa/ui/legacy';
+import { ROLE_LABELS } from '@marsa/core/roles';
+import { localDateString } from '@marsa/core/time';
+import { pricingRepo, tenantsRepo } from '@marsa/db';
+import { Avatar, Cell } from '@marsa/ui';
 import { ChevronRight } from 'lucide-react';
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import { requireAppUser } from '@/lib/session';
+import { requestTheme } from '@/lib/theme';
+import { shellData } from '../_shell/data';
 import { AppScreen } from '../_shell/screen';
-import { SECTIONS } from './_components/frame';
+import { ThemeSwitch } from '../_shell/sidebar';
+import {
+  SECTION_GROUPS,
+  visibleSections,
+  type SectionGroup,
+  type SettingsSection,
+} from './_components/frame';
+import { connectedServices, expiringNote } from './_lib/index-values';
 
-export const metadata: Metadata = { title: 'Rules and settings' };
+export const metadata: Metadata = { title: 'Settings' };
 
-/** Every settings section (the phone's way in, where the section nav is hidden; 02 §2.11). */
+/**
+ * Every settings section (design/screens/PhoneSettings): the profile, the Light/Dark switch, then the
+ * sections by group with a value where one says something. It is the phone's way in, where the section
+ * list is hidden; on a computer the same list sits beside the sidebar.
+ */
 export default async function SettingsIndex() {
-  const { scope } = await requireAppUser('/app/settings');
-  const tenant = await tenantsRepo.getTenant(scope);
-  const sections = SECTIONS.filter(
-    (s) => s.key !== 'knowledge' || isRoleInPackage('knowledge_officer', tenant.package),
+  await requireAppUser('/app/settings');
+  const [shell, theme] = await Promise.all([shellData(), requestTheme()]);
+  const { user, scope, tenant, rules, now } = shell;
+  const [sheets, connections] = await Promise.all([
+    pricingRepo.listRateSheets(scope),
+    tenantsRepo.listConnections(scope),
+  ]);
+  const connected = connectedServices(connections);
+  const expiring = expiringNote(sheets, localDateString(now, tenant.timezone));
+  const values: Partial<Record<SettingsSection, ReactNode>> = {
+    connections: connected > 0 ? `${connected} connected` : 'None yet',
+    'rate-sheets': expiring ? <span className="warn">{expiring}</span> : undefined,
+    pricing: <span className="num">{rules.pricing.defaultMarkupPercent}% default margin</span>,
+  };
+  const sections = visibleSections(shell);
+  const groups = (Object.keys(SECTION_GROUPS) as SectionGroup[])
+    .map((g) => ({ key: g, label: SECTION_GROUPS[g], items: sections.filter((s) => s.group === g) }))
+    .filter((g) => g.items.length > 0);
+
+  const content = (
+    <div className="set-index">
+      <h1 className="sr-only">Settings</h1>
+      <a href="/app/settings/profile" className="group more-me">
+        <span aria-hidden="true">
+          <Avatar initials={user.initials} className="more-avatar" />
+        </span>
+        <span className="more-me-main">
+          <span className="more-name">Your profile</span>
+          <span className="meta">
+            {user.name} · {ROLE_LABELS[user.role]}
+          </span>
+        </span>
+        <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" className="chev" />
+      </a>
+
+      <section className="group more-look" aria-labelledby="set-appearance">
+        <span id="set-appearance" className="more-look-h">
+          Appearance
+        </span>
+        <ThemeSwitch initial={theme} variant="segmented" />
+      </section>
+
+      {groups.map((g) => (
+        <nav key={g.key} className="set-index-group" aria-label={g.label}>
+          <span className="gl" aria-hidden="true">
+            {g.label}
+          </span>
+          <div className="group">
+            {g.items.map((s) => (
+              <Cell key={s.key} href={s.href} label={s.label} value={values[s.key]} />
+            ))}
+          </div>
+        </nav>
+      ))}
+    </div>
   );
+
   return (
     <AppScreen
       active={null}
-      mobile={{
-        title: 'Rules and settings',
-        subtitle: tenant.name,
-        back: { href: '/app/more', label: 'Back' },
-      }}
-      shared={
-        <>
-          <div className="st-head">
-            <div className="m-stack" style={{ gap: 6 }}>
-              <span className="m-eyebrow">Rules and settings</span>
-              <h1 className="m-h1">How your crew works</h1>
-              <p className="m-sub">
-                Change rules here, no code. Every change is logged and applies to the next task.
-              </p>
-            </div>
-          </div>
-          <nav aria-label="Settings sections">
-            <Card style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {sections.map((s) => (
-                <a
-                  key={s.key}
-                  href={s.href}
-                  className="m-row"
-                  style={{ color: 'var(--text)', textDecoration: 'none' }}
-                >
-                  <span className="m-row-main">
-                    <span className="m-title" style={{ fontSize: 14 }}>
-                      {s.label}
-                    </span>
-                    <span className="m-desc">{s.desc}</span>
-                  </span>
-                  <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
-                </a>
-              ))}
-            </Card>
-          </nav>
-        </>
-      }
+      settings
+      shared={content}
+      mobile={{ title: 'Settings', back: { href: '/app/more', label: 'Back to More' } }}
     />
   );
 }

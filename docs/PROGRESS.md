@@ -305,8 +305,34 @@ reviewer subagent on the diff, and a note here.
     out in crit. No search/bell in its top bar (as designed). On a computer the same list beside the sidebar.
     New e2e: the phone's theme switch on More (`theme.spec.ts`).
 
-**Next step (resume here):** R4 item 8, Settings (every section, Settings + PhoneSettings; auto-send switches
-locked, D7) and Setup (Onboarding). The next full suite run is at the end of R4.
+  - [x] Settings (`/app/settings/*`, B172): Settings 2.5% desktop (both themes), PhoneSettings 1.7–1.9%,
+    Onboarding 3.5% (data: other steps and texts; extra sections we keep make pages taller). One frame for
+    every section (`_components/frame.tsx`): header "Settings" with Discard / Save changes wired to the
+    section's form through the `form` attribute (`save-bar.tsx`; Save waits for a change, keeps focus, Discard
+    remounts the fields and drops a refused save's message; fields wait while saving; on a phone the bar is
+    pinned only while there is something to save), the section list (design names: Profile, Team,
+    Connections, Rate sheets, Pricing rules, Local charges, Approval limits, then the sections the design does
+    not show, Onboarding last; Team for owners, Audit log for managers, Knowledge in its package), and rows
+    (`rows.tsx`: SettingsSection / FieldRow / ValueRow / SwitchRow). Every section moved off the legacy kit.
+    Pricing rules as designed: Margins, How quotes read (kept), Customer-specific rules (Add a rule opens the
+    form on demand, five rules then "Show the other N"), Learned from your team (the Pricing Officer's
+    proposals and three rules), What needs a person and Sending without approval read-only (changed in
+    Approval limits; only the operator unlocks, D7), the data line. `/app/settings` is PhoneSettings on both
+    widths (profile, Appearance, groups, "3 connected", "1 expires in 6 days" within 7 days as Renew soon,
+    "14% default margin"; `_lib/index-values.ts`, unit-tested). Onboarding: Getting started with the progress
+    bar, the steps as designed, the operator's card and the data line. Reviewer fixes: policy texts follow the
+    real state ("Nothing leaves Marsa without an approval: by a person, or by a policy…" once one is on),
+    clients are told the operator changes unlocked policies, the low-margin approver worded from the setting,
+    Approval limits' read-only line names the owner, locked switches never mark a form changed, switch names
+    match their visible labels, fieldset help reaches screen readers, duplicate help text corrected, signed-out
+    deep links return to the section, and `pieceCountExact` now works (B173). Not built: the design's "5 / 8"
+    beside Onboarding in the list. Kept: control types from our data (rounding as a list of 1/5/10/50,
+    validity in days). Checks: lint, typecheck, unit (core 1,390, web 350, ui 98), build, e2e m9 / m12 /
+    m12-phone / settings-brief-profile / m11 / m7 / m5 / forwarding / auth / accounts / theme / m4 at both
+    widths.
+
+**Next step (resume here):** R4 item 9, Tenders (`/app/tenders`, `/[id]`; Tenders, TenderDetail). m11. The
+next full suite run is at the end of R4.
 
 Working notes (redesign):
 - The kit's phone icon button is `.ib`: page prefixes avoid `ib-` (the Inbox uses `inb-`, Notifications `nt-`).

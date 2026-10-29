@@ -6617,3 +6617,645 @@ a.nt-row:hover {
   text-align: start;
   cursor: pointer;
 }
+
+/* ---------- Settings (design/screens/Settings, PhoneSettings; every section in the same frame) ---------- */
+.set-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 32px;
+  border-bottom: 1px solid var(--line);
+}
+.set-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-head h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.set-head-actions,
+.set-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.set-save .err,
+.set-row-actions .err {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--crit);
+}
+.set-as {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.set-body {
+  display: flex;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.snav {
+  flex: 0 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 20px 14px;
+  border-right: 1px solid var(--line);
+}
+.snav a {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.snav a:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+.snav a.on {
+  background: var(--hover);
+  color: var(--text);
+  font-weight: 550;
+}
+.set-main {
+  flex: 999 1 520px;
+  min-width: 0;
+  max-width: 860px;
+  padding: 24px 40px 48px;
+  display: flex;
+  flex-direction: column;
+}
+.set-parent {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-bottom: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+}
+.set-form {
+  display: flex;
+  flex-direction: column;
+}
+.set-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.set-readonly {
+  margin: 0 0 8px;
+}
+.set-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+.set-main > .set-sec:first-child,
+.set-main > .set-parent + .set-sec,
+.set-form > .set-sec:first-child,
+.set-main > .set-form:first-child > .set-sec:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+.set-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.set-sec-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.set-sec h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.set-sec-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.set-sec-body > .panel {
+  margin-top: 4px;
+}
+.fr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: 24px;
+  align-items: center;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.fr:last-child,
+.swrow:last-child {
+  border-bottom: 0;
+}
+.fr.wide {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+}
+.fr-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.fr-text label,
+.fr-text b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.fr-text span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.fr-control {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.fr-control .err {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--crit);
+}
+.fr-value {
+  font-size: 13.5px;
+  color: var(--text);
+  text-align: right;
+}
+.swrow-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+}
+.swrow .lock {
+  font-size: 12px;
+  color: var(--muted);
+}
+.set-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.set-rule:last-child {
+  border-bottom: 0;
+}
+.set-rule-main {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-rule-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+}
+.set-rule > .meta {
+  white-space: nowrap;
+}
+.set-foot {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.set-inset {
+  margin-top: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.set-inset-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 12px 16px;
+}
+.set-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.set-limit {
+  margin: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  min-width: 0;
+}
+.set-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.set-code {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.set-after {
+  margin-top: 12px;
+}
+.set-map td .inp {
+  min-width: 140px;
+}
+.set-start {
+  justify-content: flex-start;
+}
+.set-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+}
+.set-brief {
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 360px;
+  overflow: auto;
+}
+.set-crew {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.set-main .err {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--crit);
+  margin: 0;
+}
+.set-grow {
+  margin-right: auto;
+}
+.set-strong {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.tbl td.set-cell-wrap {
+  white-space: normal;
+  min-width: 220px;
+}
+.set-wrap {
+  overflow-wrap: anywhere;
+}
+.set-notice {
+  margin-bottom: 16px;
+}
+.set-address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.set-address .mono {
+  overflow-wrap: anywhere;
+}
+.set-instruction {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13.5px;
+}
+.set-instruction p {
+  margin: 0;
+  color: var(--text-2);
+}
+.set-parts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.set-part {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--subtle);
+}
+.set-part p {
+  margin: 0;
+  font-size: 13.5px;
+  white-space: pre-wrap;
+}
+/* Onboarding (design/screens/Onboarding): the steps beside the operator's card. */
+.ob {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+}
+.ob-main {
+  flex: 999 1 460px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.ob-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px 16px;
+}
+.ob-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ob-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.ob-head-text span {
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.ob-bar {
+  flex: 1 0 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--hover);
+}
+.ob-bar i {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ok);
+}
+.ob-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ob-steps .step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.ob-steps .step:last-child {
+  border-bottom: 0;
+}
+.ob-steps .step.now {
+  background: var(--subtle);
+}
+.ob-steps .mk {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 1px;
+}
+.ob-steps .mk.done {
+  background: var(--ok-tint);
+  color: var(--ok);
+}
+.ob-steps .mk.now {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.ob-steps .mk.todo {
+  border: 1px solid var(--line-2);
+  color: var(--muted);
+}
+.step-main {
+  flex: 1;
+  min-width: 0;
+}
+.ob-steps .step b {
+  display: block;
+  font-size: 14px;
+  font-weight: 550;
+}
+.ob-steps .step p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  max-width: 62ch;
+}
+.ob-aside {
+  flex: 1 1 240px;
+  max-width: 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ob-operator {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ob-operator-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ob-operator-who > div {
+  display: flex;
+  flex-direction: column;
+}
+.ob-operator-name {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+.ob-operator p,
+.ob-data p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-2);
+}
+.ob-data {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 2px;
+}
+.ob-data h3 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+/* The phone's settings list (design/screens/PhoneSettings); on a computer the same list beside the sidebar. */
+.set-index {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 480px;
+}
+.set-index-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.set-index .gl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  padding: 0 4px;
+}
+/* A long value gives way to the label. */
+.set-index .cell .val {
+  max-width: 60%;
+  text-align: right;
+}
+.set-main:has(> .ob) {
+  max-width: none;
+}
+.set-index .warn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warn);
+}
+.set-index .warn::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+}
+@media (max-width: 767px) {
+  .set-head {
+    padding: 0;
+    border: 0;
+  }
+  .set-head-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .set-head-actions:empty,
+  .set-head-actions:has(> .set-save:only-child) {
+    display: contents;
+  }
+  .set-save {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    padding: 12px 16px max(30px, env(safe-area-inset-bottom));
+    justify-content: flex-end;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+  .set-save .btn {
+    height: 44px;
+    padding: 0 16px;
+    font-size: 15px;
+  }
+  /* Nothing to save: no bar (02 §2.11 asks for an unsaved-changes bar). */
+  .set-save.idle {
+    display: none;
+  }
+  /* Room for the bar, which grows when the operator's confirmation or a message joins it. */
+  .shell.shared .main-panel.set:has(.set-save:not(.idle)) {
+    padding-bottom: 180px;
+  }
+  .snav {
+    display: none;
+  }
+  .set-main {
+    padding: 0;
+    max-width: none;
+  }
+  .set-sec {
+    padding: 22px 0;
+  }
+  .fr,
+  .fr.wide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .fr-value {
+    text-align: left;
+  }
+  .swrow {
+    gap: 16px;
+  }
+  .set-index {
+    max-width: none;
+  }
+  .ob-aside {
+    max-width: none;
+  }
+  .ob-steps .step {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+  .ob-steps .step .btn {
+    margin-left: 38px;
+  }
+}

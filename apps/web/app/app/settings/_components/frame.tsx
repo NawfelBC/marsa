@@ -1,152 +1,144 @@
-import { PageHead } from '@marsa/ui/legacy';
+import { isRoleInPackage } from '@marsa/core/crew';
+import { canManageTeam } from '@marsa/core/roles';
+import { ChevronLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import type { ShellData } from '../../_shell/data';
+import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
+import { SaveActions, SaveProvider } from './save-bar';
 
-// Rules and settings (02 §2.11, Settings mockup): the section nav on the left, the section on the right.
-// On a phone the nav is the More screen's list and each section opens on its own.
+// Settings (02 §2.11, design/screens/Settings): the header with the section's Save, the section list inside
+// the main panel and the section's form. On a phone the list is /app/settings (PhoneSettings) and each
+// section opens on its own, its Save pinned to the bottom.
 
 export type SettingsSection =
-  | 'setup'
-  | 'pricing'
+  | 'profile'
+  | 'team'
+  | 'connections'
   | 'rate-sheets'
+  | 'pricing'
   | 'local-charges'
   | 'approvals'
   | 'invoices'
   | 'documents'
   | 'brief'
-  | 'connections'
   | 'email'
-  | 'team'
   | 'crew'
   | 'knowledge'
-  | 'data';
+  | 'data'
+  | 'audit'
+  | 'setup';
 
-export const SECTIONS: Array<{ key: SettingsSection; label: string; href: string; desc: string }> = [
-  { key: 'setup', label: 'Setup', href: '/app/settings/setup', desc: 'The steps to go live' },
-  {
-    key: 'pricing',
-    label: 'Pricing and margins',
-    href: '/app/settings/pricing',
-    desc: 'Margins, rounding, quote validity',
-  },
-  {
-    key: 'rate-sheets',
-    label: 'Rate sheets',
-    href: '/app/settings/rate-sheets',
-    desc: 'Your carriers’ prices',
-  },
-  {
-    key: 'local-charges',
-    label: 'Local charges',
-    href: '/app/settings/local-charges',
-    desc: 'Charges at the UAE end',
-  },
-  {
-    key: 'approvals',
-    label: 'Approvals',
-    href: '/app/settings/approvals',
-    desc: 'What needs a person, and limits',
-  },
-  {
-    key: 'invoices',
-    label: 'Invoices and VAT',
-    href: '/app/settings/invoices',
-    desc: 'Supplier invoice checks and VAT',
-  },
-  {
-    key: 'documents',
-    label: 'Documents',
-    href: '/app/settings/documents',
-    desc: 'Tolerances and document checklists',
-  },
-  { key: 'brief', label: 'Owner’s brief', href: '/app/settings/brief', desc: 'The owner’s morning WhatsApp' },
-  {
-    key: 'connections',
-    label: 'Connections',
-    href: '/app/settings/connections',
-    desc: 'Mailboxes, WhatsApp, accounting',
-  },
-  { key: 'email', label: 'Email', href: '/app/settings/email', desc: 'Your forwarding address' },
-  {
-    key: 'team',
-    label: 'Team and access',
-    href: '/app/settings/team',
-    desc: 'People, roles and approval limits',
-  },
-  { key: 'crew', label: 'Crew', href: '/app/settings/crew', desc: 'Every crew member and its mode' },
-  {
-    key: 'knowledge',
-    label: 'Knowledge',
-    href: '/app/settings/knowledge',
-    desc: 'The know-how the crew answers from',
-  },
-  {
-    key: 'data',
-    label: 'Data and security',
-    href: '/app/settings/data',
-    desc: 'Data location, retention, audit log',
-  },
+export type SectionGroup = 'company' | 'pricing' | 'work' | 'records';
+
+export const SECTION_GROUPS: Record<SectionGroup, string> = {
+  company: 'Company',
+  pricing: 'Pricing and approvals',
+  work: 'Checks and crew',
+  records: 'Data and records',
+};
+
+export interface SectionEntry {
+  key: SettingsSection;
+  label: string;
+  href: string;
+  group: SectionGroup | null;
+}
+
+// The design's order first (Profile … Approval limits), then the sections it does not show, Onboarding last.
+export const SECTIONS: SectionEntry[] = [
+  { key: 'profile', label: 'Profile', href: '/app/settings/profile', group: null },
+  { key: 'team', label: 'Team', href: '/app/settings/team', group: 'company' },
+  { key: 'connections', label: 'Connections', href: '/app/settings/connections', group: 'company' },
+  { key: 'rate-sheets', label: 'Rate sheets', href: '/app/settings/rate-sheets', group: 'pricing' },
+  { key: 'pricing', label: 'Pricing rules', href: '/app/settings/pricing', group: 'pricing' },
+  { key: 'local-charges', label: 'Local charges', href: '/app/settings/local-charges', group: 'pricing' },
+  { key: 'approvals', label: 'Approval limits', href: '/app/settings/approvals', group: 'pricing' },
+  { key: 'invoices', label: 'Invoices and VAT', href: '/app/settings/invoices', group: 'work' },
+  { key: 'documents', label: 'Documents', href: '/app/settings/documents', group: 'work' },
+  { key: 'brief', label: 'Owner’s brief', href: '/app/settings/brief', group: 'work' },
+  { key: 'email', label: 'Email', href: '/app/settings/email', group: 'company' },
+  { key: 'crew', label: 'Crew', href: '/app/settings/crew', group: 'work' },
+  { key: 'knowledge', label: 'Knowledge', href: '/app/settings/knowledge', group: 'work' },
+  { key: 'data', label: 'Data and security', href: '/app/settings/data', group: 'records' },
+  { key: 'audit', label: 'Audit log', href: '/app/settings/audit', group: 'records' },
+  { key: 'setup', label: 'Onboarding', href: '/app/settings/setup', group: 'company' },
 ];
 
-export function SettingsFrame({
+/** The sections this person can open: Team for the owner, the audit log for managers, Knowledge in its package. */
+export function visibleSections({ user, tenant }: Pick<ShellData, 'user' | 'tenant'>): SectionEntry[] {
+  return SECTIONS.filter((s) => {
+    if (s.key === 'team') return canManageTeam(user);
+    if (s.key === 'audit') return user.role === 'owner' || user.role === 'manager' || user.operator !== null;
+    if (s.key === 'knowledge') return isRoleInPackage('knowledge_officer', tenant.package);
+    return true;
+  });
+}
+
+export async function SettingsFrame({
   section,
-  title,
-  sub,
   actions,
   parent,
+  title,
   children,
 }: {
   section: SettingsSection;
-  title: string;
-  sub: string;
+  /** The section's own header actions ("Invite someone"), before the Save. */
   actions?: ReactNode;
-  /** A page inside a section (one knowledge source): the eyebrow and the phone's back go to the section. */
+  /** A page inside a section (one knowledge source): a link back above the content, the phone's back. */
   parent?: { href: string; label: string };
+  /** The phone's title when it is not the section's name (a page inside a section). */
+  title?: string;
   children: ReactNode;
 }) {
+  const shell = await shellData();
+  const sections = visibleSections(shell);
+  const entry = SECTIONS.find((s) => s.key === section)!;
+  const phoneTitle = title ?? (section === 'profile' ? 'Your profile' : entry.label);
   return (
     <AppScreen
       active={null}
       settings
-      mobile={{
-        title,
-        subtitle: parent?.label ?? 'Rules and settings',
-        back: parent ?? { href: '/app/more', label: 'Back' },
-      }}
+      mainClassName="flush set"
+      mobile={{ title: phoneTitle, back: parent ?? { href: '/app/settings', label: 'Settings' } }}
       shared={
-        <>
-          <div className="st-head">
-            <PageHead
-              eyebrow={
-                parent ? (
-                  <a href={parent.href} className="qp-plain">
-                    {parent.label}
-                  </a>
-                ) : (
-                  'Rules and settings'
-                )
-              }
-              title={title}
-              sub={sub}
-              actions={actions}
-            />
-          </div>
-          <div className="st-layout">
-            <nav aria-label="Settings sections" className="m-card st-nav">
-              {SECTIONS.map((s) => (
+        <SaveProvider>
+          <header className="set-head">
+            <div className="set-head-text">
+              <h1>Settings</h1>
+              <span className="meta">
+                Change rules here, no code. Every change is logged and applies to the next task.
+              </span>
+            </div>
+            <div className="set-head-actions">
+              {actions}
+              <SaveActions />
+            </div>
+          </header>
+          <div className="set-body">
+            <nav className="snav" aria-label="Settings sections">
+              {sections.map((s) => (
                 <a
                   key={s.key}
                   href={s.href}
-                  className={s.key === section ? 'm-pill is-on' : 'm-pill'}
+                  className={s.key === section ? 'on' : undefined}
                   aria-current={s.key === section ? 'page' : undefined}
                 >
                   {s.label}
                 </a>
               ))}
             </nav>
-            <div className="st-main">{children}</div>
+            <div className="set-main">
+              {parent ? (
+                <a href={parent.href} className="set-parent">
+                  <ChevronLeft size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {parent.label}
+                </a>
+              ) : null}
+              {children}
+            </div>
           </div>
-        </>
+        </SaveProvider>
       }
     />
   );

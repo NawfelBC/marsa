@@ -1,10 +1,11 @@
 import { formatNumber } from '@marsa/core/format';
 import { displayOrganizationName } from '@marsa/core/names';
 import { knowledgeRepo, organizationsRepo } from '@marsa/db';
-import { Card, CardHeader, Chip, EmptyState } from '@marsa/ui/legacy';
+import { Button, StatusDot } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { requireAppUser } from '@/lib/session';
 import { SettingsFrame } from '../_components/frame';
+import { SettingsSection } from '../_components/rows';
 import { KIND, STATUS } from './_lib/view';
 import { AddSourceForm, SourceActions } from './forms';
 
@@ -23,17 +24,24 @@ export default async function KnowledgeSettingsPage() {
   return (
     <SettingsFrame
       section="knowledge"
-      title="Knowledge"
-      sub="Your procedures and customer rules. The Knowledge Officer answers only from these, with the source of every sentence."
+      actions={
+        canEdit ? (
+          <Button href="/app/settings/knowledge#add" size="sm">
+            Add a source
+          </Button>
+        ) : null
+      }
     >
-      <Card as="section" aria-label="Sources">
-        <CardHeader title="Sources" subtitle={`${formatNumber(sources.length)} sources`} />
+      <SettingsSection
+        title="Sources"
+        meta={`${formatNumber(sources.length)} sources. Your procedures and customer rules: the Knowledge Officer answers only from these, with the source of every sentence.`}
+      >
         {sources.length === 0 ? (
-          <EmptyState title="No sources yet">Add a procedure or a customer rule below.</EmptyState>
+          <p className="meta">No sources yet. Add a procedure or a customer rule below.</p>
         ) : (
-          <div className="m-tablewrap" tabIndex={0}>
-            <table className="m-table st-rows">
-              <caption className="m-sr">Knowledge sources</caption>
+          <div className="panel tbl-wrap" tabIndex={0} role="group" aria-label="Sources list">
+            <table className="tbl">
+              <caption className="sr-only">Knowledge sources</caption>
               <thead>
                 <tr>
                   <th scope="col">Title</th>
@@ -42,25 +50,23 @@ export default async function KnowledgeSettingsPage() {
                   <th scope="col">Parts</th>
                   <th scope="col">Status</th>
                   <th scope="col">
-                    <span className="m-sr">Actions</span>
+                    <span className="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {sources.map(({ source, organizationName }) => (
                   <tr key={source.id}>
-                    <td className="m-cell-wrap">
-                      <a href={`/app/settings/knowledge/${source.id}`} className="qp-plain">
-                        {source.title}
-                      </a>
+                    <td className="strong set-cell-wrap">
+                      <a href={`/app/settings/knowledge/${source.id}`}>{source.title}</a>
                     </td>
                     <td>{KIND[source.kind] ?? source.kind}</td>
                     <td>{organizationName ? displayOrganizationName(organizationName) : '—'}</td>
-                    <td className="m-num">{formatNumber(source.chunkCount)}</td>
+                    <td className="num">{formatNumber(source.chunkCount)}</td>
                     <td>
-                      <Chip tone={STATUS[source.status]?.tone ?? 'info'}>
+                      <StatusDot tone={STATUS[source.status]?.tone ?? 'info'}>
                         {STATUS[source.status]?.text ?? source.status}
-                      </Chip>
+                      </StatusDot>
                     </td>
                     <td>
                       {canEdit ? (
@@ -73,15 +79,18 @@ export default async function KnowledgeSettingsPage() {
             </table>
           </div>
         )}
-      </Card>
+      </SettingsSection>
       {canEdit ? (
-        <Card as="section" aria-label="Add a source">
-          <CardHeader title="Add a source" />
+        <SettingsSection
+          id="add"
+          title="Add a source"
+          meta="A procedure or a customer rule, typed or uploaded."
+        >
           <AddSourceForm
             customers={customers.map((c) => ({ id: c.id, name: displayOrganizationName(c.name) }))}
             actingAs={actingAs}
           />
-        </Card>
+        </SettingsSection>
       ) : null}
     </SettingsFrame>
   );
