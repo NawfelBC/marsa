@@ -1,7 +1,7 @@
 'use client';
 
 import type { CrewMode } from '@marsa/core/enums';
-import { Button, Chip, ConfirmButton, Dialog, Textarea, useToast } from '@marsa/ui/legacy';
+import { Button, ConfirmButton, Dialog, StatusDot, Textarea, cx, useToast } from '@marsa/ui';
 import { useActionState, useState, useTransition } from 'react';
 import {
   confirmRuleAction,
@@ -18,7 +18,7 @@ import {
 function ActingAs({ name }: { name: string | null }) {
   if (!name) return null;
   return (
-    <label className="m-cluster" style={{ gap: 6, fontSize: 12.5 }}>
+    <label className="check">
       <input type="checkbox" name="operatorConfirmed" value="true" required />
       As {name}
     </label>
@@ -28,15 +28,15 @@ function ActingAs({ name }: { name: string | null }) {
 function Outcome({ state }: { state: { error: string | null; done?: string } }) {
   if (state.error)
     return (
-      <span className="m-field-error" role="alert">
+      <span className="ap-err" role="alert">
         {state.error}
       </span>
     );
   if (state.done)
     return (
-      <Chip tone="ok" role="status">
-        {state.done}
-      </Chip>
+      <span role="status">
+        <StatusDot tone="ok">{state.done}</StatusDot>
+      </span>
     );
   return null;
 }
@@ -60,26 +60,29 @@ export function ModeSwitch({
   mode,
   options,
   actingAs,
+  phone = false,
 }: {
   roleKey: string;
   title: string;
   mode: CrewMode;
   options: ModeOption[];
   actingAs: string | null;
+  /** Full width under the phone's status line. */
+  phone?: boolean;
 }) {
   const [state, action, pending] = useActionState<ModeState, FormData>(setCrewModeAction, { error: null });
   const [chosen, setChosen] = useState<ModeOption | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   return (
-    <div className="m-stack" style={{ gap: 8, alignItems: 'flex-end' }}>
-      <div className="m-seg" role="group" aria-label={`${title} mode`}>
+    <div className={cx('stack', 'crew-mode', phone && 'phone')}>
+      <div className={cx('seg', phone && 'full')} role="group" aria-label={`${title} mode`}>
         {options.map((o) => {
           const on = o.mode === mode;
           return (
             <button
               key={o.mode}
               type="button"
-              className={on ? 'is-on' : undefined}
+              className={on ? 'on' : undefined}
               aria-pressed={on}
               aria-disabled={o.disabledReason && !on ? true : undefined}
               title={o.disabledReason && !on ? o.disabledReason : undefined}
@@ -99,7 +102,7 @@ export function ModeSwitch({
         })}
       </div>
       {refused ? (
-        <span role="status" style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+        <span role="status" className="meta">
           {refused}
         </span>
       ) : (
@@ -117,13 +120,13 @@ export function ModeSwitch({
               setChosen(null);
               action(fd);
             }}
-            className="m-stack"
+            className="stack"
             style={{ gap: 12 }}
           >
             <input type="hidden" name="roleKey" value={roleKey} />
             <input type="hidden" name="mode" value={chosen.mode} />
             <ActingAs name={actingAs} />
-            <div className="m-dialog-actions">
+            <div className="dlg-actions">
               <Button type="button" variant="ghost" onClick={() => setChosen(null)}>
                 Cancel
               </Button>
@@ -161,26 +164,28 @@ export function ProposalActions({
   instruction,
   actingAs,
   canDecide,
+  phone = false,
 }: {
   id: string;
   instruction: string;
   actingAs: string | null;
   canDecide: boolean;
+  /** 44 px buttons sharing the card's width (design/screens/PhoneCrewMember). */
+  phone?: boolean;
 }) {
   const confirm = useRuleAction(confirmRuleAction);
   const ignore = useRuleAction(ignoreRuleAction);
-  if (!canDecide)
-    return <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>A manager or the owner confirms it</span>;
+  if (!canDecide) return <span className="meta">A manager or the owner confirms it</span>;
   const error = confirm.error ?? ignore.error;
   return (
-    <div className="m-stack" style={{ gap: 8, alignItems: 'flex-end' }}>
-      <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
-        <form action={ignore.submit} className="m-cluster" style={{ gap: 8 }}>
+    <div className={cx('stack', 'crew-decide', phone && 'phone')}>
+      <div className="crew-decide-buttons">
+        <form action={ignore.submit} className="cluster" style={{ gap: 8 }}>
           <input type="hidden" name="id" value={id} />
           <ActingAs name={actingAs} />
           <ConfirmButton
-            variant="ghost"
-            size="sm"
+            variant={phone ? 'secondary' : 'ghost'}
+            size={phone ? 'lg' : 'md'}
             loading={ignore.pending}
             title="Ignore this proposal?"
             description={`“${instruction}” will not become a rule.`}
@@ -188,25 +193,28 @@ export function ProposalActions({
             Ignore
           </ConfirmButton>
         </form>
-        <form action={confirm.submit} id={`rule-${id}`} className="m-cluster" style={{ gap: 8 }}>
+        <form action={confirm.submit} id={`rule-${id}`} className="cluster" style={{ gap: 8 }}>
           <input type="hidden" name="id" value={id} />
           <ActingAs name={actingAs} />
-          <Button type="submit" variant="primary" size="sm" loading={confirm.pending}>
+          <Button
+            type="submit"
+            variant="primary"
+            size={phone ? 'lg' : 'md'}
+            block={phone}
+            loading={confirm.pending}
+          >
             Make it a rule
           </Button>
         </form>
       </div>
-      <details style={{ width: '100%' }}>
-        <summary style={{ fontSize: 12.5, color: 'var(--muted)', cursor: 'pointer', textAlign: 'right' }}>
-          Change the wording
-        </summary>
+      <details className="crew-wording">
+        <summary>Change the wording</summary>
         <Textarea
           form={`rule-${id}`}
           name="instruction"
           defaultValue={instruction}
           rows={2}
           aria-label="Rule wording"
-          style={{ marginTop: 8 }}
         />
       </details>
       <Outcome state={{ error }} />
@@ -228,7 +236,7 @@ export function RuleSwitch({
 }) {
   const { error, submit, pending } = useRuleAction(switchRuleAction);
   return (
-    <form action={submit} className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+    <form action={submit} className="cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="active" value={active ? 'false' : 'true'} />
       <ActingAs name={actingAs} />
@@ -238,9 +246,9 @@ export function RuleSwitch({
         variant="ghost"
         size="sm"
         loading={pending}
-        aria-label={`${active ? 'Switch off' : 'Switch on'}: ${title}`}
+        aria-label={`${active ? 'Turn off' : 'Turn on'}: ${title}`}
       >
-        {active ? 'Switch off' : 'Switch on'}
+        {active ? 'Turn off' : 'Turn on'}
       </Button>
     </form>
   );

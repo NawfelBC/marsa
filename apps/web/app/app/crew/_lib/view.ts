@@ -8,26 +8,26 @@ import {
 } from '@marsa/core/crew';
 import type { CrewMode } from '@marsa/core/enums';
 import { formatMoney } from '@marsa/core/format';
-import { clockTime, countWord, formatDuration, weekdaysLabel } from '@marsa/core/metrics';
+import { clockTime, formatDuration, weekdaysLabel } from '@marsa/core/metrics';
 
-// The Crew page's words (02 §2.10): groups, status chips and each role's two figures. Pure, so the
-// figures' wording is tested without a database.
+// The Crew page's words (02 §2.10, design/screens/Crew): groups, statuses and each role's two figures.
+// Pure, so the figures' wording is tested without a database.
 
 export type CrewStatus = 'working' | 'scheduled' | 'paused' | 'attention' | 'not_hired';
 
-export const STATUS_CHIP: Record<CrewStatus, { label: string; tone: 'ok' | 'muted' | 'warn' }> = {
+export const STATUS: Record<CrewStatus, { label: string; tone: 'ok' | 'info' | 'muted' | 'warn' }> = {
   working: { label: 'Working', tone: 'ok' },
-  scheduled: { label: 'Scheduled', tone: 'ok' },
+  scheduled: { label: 'Scheduled', tone: 'info' },
   paused: { label: 'Paused', tone: 'muted' },
   attention: { label: 'Needs attention', tone: 'warn' },
   not_hired: { label: 'Not hired', tone: 'muted' },
 };
 
-/** Groups follow the packages, as in the mockup: Core is operations, Growth is sales, Full the rest. */
-export const GROUPS: ReadonlyArray<{ package: Package; title: string; chip: string }> = [
-  { package: 'core', title: 'Operations', chip: 'Core' },
-  { package: 'growth', title: 'Sales', chip: 'Growth' },
-  { package: 'full', title: 'Finance and extras', chip: 'Full package' },
+/** Groups follow the packages, as in the design: Core is operations, Growth is sales, Full the rest. */
+export const GROUPS: ReadonlyArray<{ package: Package; title: string; badge: string }> = [
+  { package: 'core', title: 'Operations', badge: 'Core' },
+  { package: 'growth', title: 'Sales', badge: 'Growth' },
+  { package: 'full', title: 'Finance and more', badge: 'Full package' },
 ];
 
 export function rolesOfGroup(pkg: Package): CrewRoleKey[] {
@@ -47,8 +47,8 @@ export interface CrewRow {
 }
 
 /**
- * A card's chip: hired members work unless paused; a failed job in the last 30 minutes needs attention.
- * Scheduled crew (the Chief of Staff) read "Scheduled", as Mission Control leaves them out of "working" (B35).
+ * A crew member's status: hired members work unless paused; a failed job in the last 30 minutes needs
+ * attention. Scheduled crew (the Chief of Staff) read "Scheduled", as Home leaves them out of "working" (B35).
  */
 export function crewStatus(
   role: CrewRoleKey,
@@ -60,29 +60,25 @@ export function crewStatus(
   return SCHEDULED_ROLES.includes(role) ? 'scheduled' : 'working';
 }
 
-/** The phone header beside the hired count: "crew members hired · 8 working today", as Mission Control counts. */
+/** The phone's line above the groups: "9 crew members · 8 working today", as Home counts. */
 export function hiredLine(hired: number, workingToday: number): string {
-  const noun = hired === 1 ? 'crew member hired' : 'crew members hired';
-  return workingToday > 0 ? `${noun} · ${workingToday} working today` : noun;
+  const noun = `${hired.toLocaleString('en-US')} ${hired === 1 ? 'crew member' : 'crew members'}`;
+  return workingToday > 0 ? `${noun} · ${workingToday.toLocaleString('en-US')} working today` : noun;
 }
 
-/** "Nine crew members assist your teams today." */
+/** "9 crew members assist your teams. Each one learns from every correction your staff make." */
 export function assistLine(hired: number): string {
   if (hired === 0) return 'No crew member is working yet. Your operator switches them on with you.';
   return hired === 1
-    ? 'One crew member assists your teams today. It learns from every correction your staff make.'
-    : `${countWord(hired, { capitalize: true })} crew members assist your teams today. Each one learns from every correction your staff make.`;
+    ? '1 crew member assists your teams. It learns from every correction your staff make.'
+    : `${hired.toLocaleString('en-US')} crew members assist your teams. Each one learns from every correction your staff make.`;
 }
 
-/** "Nawfel · your Marsa operator", or the plain role when no operator is named. */
-export function operatorLine(name: string | undefined): { line: string; initials: string } {
-  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return { line: 'Your Marsa operator', initials: 'M' };
-  const initials = parts
-    .slice(0, 2)
-    .map((p) => p.charAt(0).toUpperCase())
-    .join('');
-  return { line: `${parts[0]} · your Marsa operator`, initials };
+/** "Supervised by Nawfel · quality review on Thursdays", or the operator's role when none is named. */
+export function operatorLine(name: string | undefined, reviewDay: string): string {
+  const first = (name ?? '').trim().split(/\s+/)[0];
+  const who = first ? `Supervised by ${first}` : 'Supervised by your Marsa operator';
+  return `${who} · quality review on ${weekdaysLabel(reviewDay)}`;
 }
 
 /** The operator's WhatsApp link with a short opening message, when the tenant has a support number. */
@@ -116,146 +112,147 @@ export interface CrewFigures {
   unbilledHintMinor: number;
 }
 
-export interface CrewStat {
-  label: string;
+/** A figure as the table shows it: the value in bold, what it counts below ("312" / "emails linked"). */
+export interface CrewFigure {
   value: string;
-  /** Tabular figures for numbers; plain text for words such as "Sent 07:30". */
-  numeric: boolean;
+  label: string;
 }
 
 const num = (n: number) => n.toLocaleString('en-US');
 const plural = (n: number, one: string, many: string) => `${num(n)} ${n === 1 ? one : many}`;
 const percent = (p: number | null) => (p === null ? '—' : `${p}%`);
+const fig = (value: string, label: string): CrewFigure => ({ value, label });
+const count = (n: number, one: string, many: string) => fig(num(n), n === 1 ? one : many);
 
-function briefStatus(f: CrewFigures): string {
-  if (f.brief.sentAt) return `Sent ${clockTime(f.brief.sentAt, f.timeZone)}`;
-  return f.brief.enabled ? `Due ${f.brief.time}` : 'Off';
+function briefFigure(f: CrewFigures): CrewFigure {
+  if (f.brief.sentAt) return fig(clockTime(f.brief.sentAt, f.timeZone), 'morning brief sent');
+  return f.brief.enabled ? fig(f.brief.time, 'morning brief due') : fig('Off', 'morning brief');
 }
 
-/** A card's two figures (the 02 §2.10 table). */
-export function roleStats(role: CrewRoleKey, f: CrewFigures): [CrewStat, CrewStat] {
+const reply = (f: CrewFigures) =>
+  f.partners.medianReplyMinutes === null ? '—' : formatDuration(f.partners.medianReplyMinutes * 60);
+
+/** A crew member's two figures (the 02 §2.10 table): what it did today and its track record. */
+export function roleFigures(role: CrewRoleKey, f: CrewFigures): { today: CrewFigure; record: CrewFigure } {
   const money = (minor: number) => formatMoney(minor, f.currency, { decimals: 'auto' });
-  const stat = (label: string, value: string, numeric = true): CrewStat => ({ label, value, numeric });
   switch (role) {
     case 'operations_coordinator':
-      return [
-        stat('Today', plural(f.linking.linkedToday, 'email linked', 'emails linked')),
-        stat('Accuracy, 7 days', percent(f.linking.accuracyPercent)),
-      ];
+      return {
+        today: count(f.linking.linkedToday, 'email linked', 'emails linked'),
+        record: fig(percent(f.linking.accuracyPercent), 'accuracy, 7 days'),
+      };
     case 'documentation_officer':
-      return [
-        stat('Today', plural(f.checked.documents, 'document', 'documents')),
-        stat('Mismatches caught', num(f.checked.mismatches)),
-      ];
+      return {
+        today: count(f.checked.documents, 'document checked', 'documents checked'),
+        record: count(f.checked.mismatches, 'mismatch caught today', 'mismatches caught today'),
+      };
     case 'shipment_controller':
-      return [
-        stat('Today', plural(f.chasesToday, 'chase drafted', 'chases drafted')),
-        stat('Documents recovered, 7 days', num(f.documentsRecovered)),
-      ];
+      return {
+        today: count(f.chasesToday, 'chase drafted', 'chases drafted'),
+        record: count(f.documentsRecovered, 'document recovered, 7 days', 'documents recovered, 7 days'),
+      };
     case 'accounts_payable_officer':
-      return [
-        stat('Today', plural(f.checked.invoices, 'invoice', 'invoices')),
-        stat('Flagged this month', money(f.apFlaggedMonthMinor)),
-      ];
+      return {
+        today: count(f.checked.invoices, 'invoice checked', 'invoices checked'),
+        record: fig(money(f.apFlaggedMonthMinor), 'flagged this month'),
+      };
     case 'chief_of_staff':
-      return [
-        stat('Morning brief', briefStatus(f), false),
-        stat('Weekly report', weekdaysLabel(f.brief.weeklyReportDay), false),
-      ];
+      return { today: briefFigure(f), record: fig(weekdaysLabel(f.brief.weeklyReportDay), 'weekly report') };
     case 'pricing_officer':
-      return [
-        stat('Today', plural(f.quotesToday, 'quote drafted', 'quotes drafted')),
-        stat('Approved without edits', percent(f.pricingUneditedPercent)),
-      ];
+      return {
+        today: count(f.quotesToday, 'quote drafted', 'quotes drafted'),
+        record: fig(percent(f.pricingUneditedPercent), 'approved without edits'),
+      };
     case 'procurement_officer':
-      return [
-        stat(
-          'Open requests',
+      return {
+        today:
           f.partners.openRequests === 0
-            ? 'None'
-            : `${num(f.partners.openRequests)} to ${plural(f.partners.partnersAsked, 'partner', 'partners')}`,
-        ),
-        stat(
-          'Median partner reply',
-          f.partners.medianReplyMinutes === null ? '—' : formatDuration(f.partners.medianReplyMinutes * 60),
-        ),
-      ];
+            ? fig('None', 'open requests')
+            : fig(
+                num(f.partners.openRequests),
+                `${f.partners.openRequests === 1 ? 'open request' : 'open requests'} to ${plural(f.partners.partnersAsked, 'partner', 'partners')}`,
+              ),
+        record: fig(reply(f), 'median partner reply'),
+      };
     case 'sales_coordinator':
-      return [
-        stat('Follow-ups today', num(f.followupsToday)),
-        stat(`Won after follow-up, ${f.monthShort}`, plural(f.wonAfterFollowup, 'quote', 'quotes')),
-      ];
+      return {
+        today: count(f.followupsToday, 'follow-up', 'follow-ups'),
+        record: fig(plural(f.wonAfterFollowup, 'quote', 'quotes'), `won after follow-up, ${f.monthShort}`),
+      };
     case 'customer_service_officer':
-      return [stat('Chats today', num(f.chats.chats)), stat('Handed to staff', num(f.chats.handedOver))];
+      return {
+        today: count(f.chats.chats, 'chat', 'chats'),
+        record: fig(num(f.chats.handedOver), 'handed to staff today'),
+      };
     case 'cost_controller':
-      return [
-        stat('Unbilled found this month', money(f.money.unbilledMinor)),
-        stat('Shipments scanned', num(f.money.shipmentsScanned)),
-      ];
+      return {
+        today: fig(money(f.money.unbilledMinor), 'unbilled found this month'),
+        record: count(f.money.shipmentsScanned, 'shipment scanned', 'shipments scanned'),
+      };
     case 'credit_controller':
-      return [
-        stat('Overdue followed up', money(f.collections.followedUpMinor)),
-        stat('Collected after reminder', money(f.collections.collectedMinor)),
-      ];
+      return {
+        today: fig(money(f.collections.followedUpMinor), 'overdue followed up'),
+        record: fig(money(f.collections.collectedMinor), 'collected after reminder'),
+      };
     case 'tender_analyst':
-      return [
-        stat('Open tenders', num(f.tenders.openTenders)),
-        stat(`Lanes priced, ${f.monthShort}`, num(f.tenders.lanesPriced)),
-      ];
+      return {
+        today: count(f.tenders.openTenders, 'open tender', 'open tenders'),
+        record: fig(num(f.tenders.lanesPriced), `lanes priced, ${f.monthShort}`),
+      };
     case 'knowledge_officer':
-      return [
-        stat('Questions answered, 7 days', num(f.knowledge.answered)),
-        stat('"Didn\'t know" rate', percent(f.knowledge.didntKnowPercent)),
-      ];
+      return {
+        today: fig(num(f.knowledge.answered), 'questions answered, 7 days'),
+        record: fig(percent(f.knowledge.didntKnowPercent), '"didn\'t know" rate'),
+      };
   }
 }
 
-/** The phone list's one line per crew member ("312 emails linked today · 99.1% accuracy"). */
+/** The phone list's one line per crew member (design/screens/PhoneCrew: "186 documents · 4 mismatches"). */
 export function roleLine(role: CrewRoleKey, f: CrewFigures): string {
   const money = (minor: number) => formatMoney(minor, f.currency, { decimals: 'auto' });
   switch (role) {
     case 'operations_coordinator':
-      return `${plural(f.linking.linkedToday, 'email', 'emails')} linked today · ${percent(f.linking.accuracyPercent)} accuracy`;
+      return `${plural(f.linking.linkedToday, 'email', 'emails')} linked today`;
     case 'documentation_officer':
-      return `${plural(f.checked.documents, 'document', 'documents')} today · ${plural(f.checked.mismatches, 'mismatch', 'mismatches')} caught`;
+      return `${plural(f.checked.documents, 'document', 'documents')} · ${plural(f.checked.mismatches, 'mismatch', 'mismatches')}`;
     case 'shipment_controller':
-      return `${plural(f.chasesToday, 'chase', 'chases')} drafted today · ${plural(f.documentsRecovered, 'document', 'documents')} recovered in 7 days`;
+      return `${plural(f.chasesToday, 'chase', 'chases')} drafted today`;
     case 'accounts_payable_officer':
-      return `${plural(f.checked.invoices, 'invoice', 'invoices')} today · ${money(f.apFlaggedMonthMinor)} flagged this month`;
+      return `${plural(f.checked.invoices, 'invoice', 'invoices')} checked today`;
     case 'chief_of_staff':
-      return `Morning brief ${briefStatus(f).toLowerCase()} · weekly report on ${weekdaysLabel(f.brief.weeklyReportDay)}`;
+      if (f.brief.sentAt) return `Morning brief sent ${clockTime(f.brief.sentAt, f.timeZone)}`;
+      return f.brief.enabled ? `Morning brief due ${f.brief.time}` : 'Morning brief off';
     case 'pricing_officer':
-      return `${plural(f.quotesToday, 'quote', 'quotes')} drafted today · ${percent(f.pricingUneditedPercent)} approved without edits`;
+      return `${plural(f.quotesToday, 'quote', 'quotes')} drafted`;
     case 'procurement_officer':
-      return `${plural(f.partners.openRequests, 'request', 'requests')} to ${plural(f.partners.partnersAsked, 'partner', 'partners')} · median reply ${
-        f.partners.medianReplyMinutes === null ? '—' : formatDuration(f.partners.medianReplyMinutes * 60)
-      }`;
+      return f.partners.openRequests === 0
+        ? 'No open requests'
+        : `${plural(f.partners.openRequests, 'open request', 'open requests')} to ${plural(f.partners.partnersAsked, 'partner', 'partners')}`;
     case 'sales_coordinator':
-      return `${plural(f.followupsToday, 'follow-up', 'follow-ups')} today · ${plural(f.wonAfterFollowup, 'quote', 'quotes')} won after follow-up in ${f.monthShort}`;
+      return `${plural(f.followupsToday, 'follow-up', 'follow-ups')} today`;
     case 'customer_service_officer':
-      return `${plural(f.chats.chats, 'WhatsApp chat', 'WhatsApp chats')} today · ${num(f.chats.handedOver)} handed to staff`;
+      return `${plural(f.chats.chats, 'chat', 'chats')} · ${num(f.chats.handedOver)} handed to staff`;
     case 'cost_controller':
-      return `${money(f.money.unbilledMinor)} unbilled found this month · ${plural(f.money.shipmentsScanned, 'shipment', 'shipments')} scanned`;
+      return `${money(f.money.unbilledMinor)} unbilled found this month`;
     case 'credit_controller':
-      return `${money(f.collections.followedUpMinor)} followed up · ${money(f.collections.collectedMinor)} collected`;
+      return `${money(f.collections.followedUpMinor)} overdue followed up`;
     case 'tender_analyst':
-      return `${plural(f.tenders.openTenders, 'open tender', 'open tenders')} · ${plural(f.tenders.lanesPriced, 'lane', 'lanes')} priced in ${f.monthShort}`;
+      return plural(f.tenders.openTenders, 'open tender', 'open tenders');
     case 'knowledge_officer':
-      return `${plural(f.knowledge.answered, 'question', 'questions')} answered in 7 days · ${percent(f.knowledge.didntKnowPercent)} didn't know`;
+      return `${plural(f.knowledge.answered, 'question', 'questions')} answered in 7 days`;
   }
 }
 
 /**
- * A not-hired card's teaser from data the hired crew already produce (02 §2.10): only the Cost
- * Controller has one, from the unbilled costs the Accounts Payable Officer noticed this week.
+ * What a not-hired Cost Controller would bring, from data the hired crew already produce (02 §2.10): the
+ * unbilled costs the Accounts Payable Officer noticed this week, as money ("AED 600"), or null.
  */
-export function teaser(role: CrewRoleKey, f: CrewFigures, short = false): string | null {
+export function unbilledHint(role: CrewRoleKey, f: CrewFigures): string | null {
   if (role !== 'cost_controller' || f.unbilledHintMinor <= 0) return null;
-  const spotted = `Already spotted ${formatMoney(f.unbilledHintMinor, f.currency, { decimals: 'auto' })} this week`;
-  return short ? spotted : `${spotted} through your invoices.`;
+  return formatMoney(f.unbilledHintMinor, f.currency, { decimals: 'auto' });
 }
 
-/** "Reminds customers about overdue invoices": a pitch as a sentence (the phone's not-hired rows). */
+/** "Reminds customers about overdue invoices": a pitch as a sentence (a not-hired row). */
 export function pitchSentence(role: CrewRoleKey): string {
   const pitch = CREW[role].pitch;
   return pitch.charAt(0).toUpperCase() + pitch.slice(1);

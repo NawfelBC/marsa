@@ -206,8 +206,33 @@ reviewer subagent on the diff, and a note here.
     invoices: 473), e2e m10 / customers-new / m12-phone / m9 / m2 / screens at both widths (after `pnpm build`:
     e2e serves `next start`).
 
-**Next step (resume here):** R4 item 4, Crew and CrewMember (+ phone; spec m12). The next full suite run is at
-the end of R4.
+  - [x] Crew (`/app/crew`): Crew 1.1% desktop, PhoneCrew 4.6% (dark). The cards became the design's table
+    grouped by package (Operations · Core, Sales · Growth, Finance and more · Full package; "Not in your
+    package yet" on a group outside it): icon, title, "Assists …" with "N learned rules to confirm" (links to
+    What it learned, above the row's stretched link), Today and Track record as value + label (view
+    `roleFigures`, unit-tested with singulars and empty figures), status dot (Scheduled in info). Not-hired
+    rows: the pitch, "Already spotted AED 600 this week in your invoices" for the Cost Controller, no link.
+    Header "Crew", "9 crew members assist your teams…", package + "Supervised by Nawfel · quality review
+    on Thursdays", Talk to your operator (WhatsApp, when someone is not hired). Phone: opens from More with
+    back (no tab bar), "9 crew members · 8 working today" (kept "today": it is Home's count, the design's
+    "now" would be another figure), groups as lists with one line each, the not-hired names in one card that
+    opens the operator's WhatsApp. 09-demo and 02 §2.10 copy updated to the design.
+  - [x] Crew member (`/app/crew/[roleKey]`): CrewMember 2.3%, PhoneCrewMember 3.5%. Breadcrumb Crew, 44 px
+    icon, "Assists your pricing team. Turns quote requests …", status line (status, package, "A person
+    approves every quote"), the settings button ("Pricing rules" etc.) and the mode switch (D9, kept beyond
+    the design) in the header; each pending proposal as "New rule to confirm" above the tabs (Ignore / Make
+    it a rule, "Change the wording" kept); tabs with the learned count; Overview: the month's facts (big
+    strip), "Today: 23 quotes drafted", rules it learned (Turn off / Turn on), recent activity (5, time today
+    or the day), rate sheets as status dots and margin rules in the aside. Phone: Overview/Rules/Learned/
+    Activity segments, the proposal card with 44 px buttons, the month's three facts + "Today: … · 34
+    handed to a person" (the design labels the trio "Today", but two of its figures are monthly: kept the
+    month), recent work with "N active rules", then rate sheets and a Status section with the mode switch.
+    Omitted: the design's second line under activity entries (the audit log keeps one summary). Forms moved
+    to the new kit. Checks: lint, typecheck, unit (web 315, ui 98), build, e2e m12 / m12-phone / screens /
+    kit at both widths.
+
+**Next step (resume here):** R4 item 5, Reports (+`[period]`, OwnerBrief, PhoneReports; spec m8). The next
+full suite run is at the end of R4.
 
 Working notes (redesign):
 - After `pnpm build` or an e2e run, restart `pnpm design:serve` (kill every `next dev` first): the build

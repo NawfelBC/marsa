@@ -242,7 +242,7 @@ Note the 386 October requests split as: 352 drafted by Pricing Officer + 34 hand
 | Cost Controller (not hired) | "Already spotted AED 600 this week through your invoices." (the INV-20931 waiting time) |
 | Credit Controller, Tender Analyst, Knowledge Officer | Not hired |
 
-Header: "Growth package · supervised by your Marsa operator", "Nine crew members assist your teams today."
+Header: "Crew", "9 crew members assist your teams. Each one learns from every correction your staff make.", beside it "Growth package" and "Supervised by Nawfel · quality review on Thursdays" (design/screens/Crew).
 
 Pricing Officer page: October 352 quotes drafted of 386 requests; approved without edits 84%; median time to draft 41 s; handed to a person 34. Learned rules (all wording/formatting only — rules never add or change prices, D3): pending "Put the cheapest option first for Al Majid Trading" (3 of last 4); active "Address Al Majid Trading contacts as 'Mr. Hassan' and sign quotes from Faisal" (rule since 9 Oct, confirmed by Faisal); "Write 'all-in' next to every price" (since 6 Oct, confirmed by Reema); "Saudi road quotes: mention 1–2 days for Batha border clearance in the reply" (since 2 Oct, confirmed by Faisal). The mockup's "Add AED 350 origin handling" rule is replaced: the AED 350 is a local charge, not a memory rule. Memory examples from edits are active immediately (max 3 injected per call); rules need confirmation (D20). Rate sheets: "Air rates, October v3" valid to 31 Oct, 214 routes, current; "MSC FCL, Q4" expires in 6 days (2 Nov at canonical anchor), 88 routes, renew soon; "Gulf trucking tariff" no expiry, 36 routes, current. Margin rules: default 14%, minimum 10% (needs manager below), 7 customer-specific rules.
 

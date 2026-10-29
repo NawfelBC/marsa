@@ -1,38 +1,35 @@
 import { CREW, CREW_ROLE_KEYS, type CrewRoleKey, type Package } from '@marsa/core/crew';
 import { CREW_PROMPTS, MODE_LABEL, canSwitchMode } from '@marsa/core/crew-modes';
 import { CREW_MODES, type CrewMode } from '@marsa/core/enums';
-import { monthName, periodSoFar, shortMonthName, untilReal } from '@marsa/core/metrics';
+import { monthName, periodSoFar, untilReal } from '@marsa/core/metrics';
 import { localDateString } from '@marsa/core/time';
 import { crewOfJob } from '@marsa/jobs';
 import { crewStatsRepo, memoryRepo, metrics, pricingRepo, tenantsRepo } from '@marsa/db';
 import {
   Breadcrumbs,
   Button,
-  Card,
-  CardHeader,
-  Cell,
-  Chip,
   CrewIcon,
   EmptyState,
-  GroupedList,
-  IconTile,
+  Fact,
+  FactsStrip,
   KeyValue,
-  MobileCard,
-  MobileSection,
-  MobileStat,
-  Progress,
-  StatGrid,
+  Panel,
+  Section,
+  Segmented,
+  StatusDot,
   Tabs,
-} from '@marsa/ui/legacy';
-import { Check, Lightbulb } from 'lucide-react';
+  cx,
+} from '@marsa/ui';
+import { ChevronRight, Upload } from 'lucide-react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { clock } from '@/lib/server';
 import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
 import { crewFigures } from '../_lib/figures';
 import {
+  activityWhen,
   approvalChip,
   codeActionLine,
   pricingOverview,
@@ -40,13 +37,14 @@ import {
   rateSheetView,
   roleRules,
   ruleLine,
+  type MonthFact,
 } from '../_lib/member';
 import {
   PACKAGE_LABEL,
-  STATUS_CHIP,
+  STATUS,
   crewStatus,
   pitchSentence,
-  roleStats,
+  roleFigures,
   talkToOperatorHref,
 } from '../_lib/view';
 import { ModeSwitch, ProposalActions, RuleSwitch, type ModeOption } from './forms';
@@ -63,6 +61,18 @@ const RATE_ROLES: readonly CrewRoleKey[] = ['pricing_officer', 'procurement_offi
 const MARGIN_ROLES: readonly CrewRoleKey[] = ['pricing_officer', 'tender_analyst', 'cost_controller'];
 const GOLDEN_WINDOW = 30 * 86_400_000;
 const ACTIVITY_PAGE = 30;
+/** Entries the overview shows; the Activity tab has the rest. */
+const RECENT = 5;
+/** The header's button to the settings a crew member follows (design: "Pricing rules"). */
+const SETTINGS_LABEL: Record<string, string> = {
+  '/app/settings/pricing': 'Pricing rules',
+  '/app/settings/documents': 'Document rules',
+  '/app/settings/invoices': 'Invoice rules',
+  '/app/settings/approvals': 'Approval rules',
+  '/app/settings/brief': 'Brief settings',
+  '/app/settings/connections': 'Connections',
+  '/app/settings/knowledge': 'Knowledge',
+};
 
 const isRole = (v: string): v is CrewRoleKey => (CREW_ROLE_KEYS as readonly string[]).includes(v);
 
@@ -93,8 +103,6 @@ function subjectHref(e: {
   };
   return e.subjectType && base[e.subjectType] ? `${base[e.subjectType]}${e.subjectId}` : null;
 }
-
-const kv: CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: 13.5 };
 
 export default async function CrewMemberPage({
   params,
@@ -145,7 +153,7 @@ export default async function CrewMemberPage({
   const row = crewRows.find((r) => r.roleKey === roleKey);
   const status = crewStatus(roleKey, { package: pkg, row, attention: new Set(attention) });
   const hired = status !== 'not_hired';
-  const chip = STATUS_CHIP[status];
+  const statusView = STATUS[status];
   const operatorName = user.operator ? user.name : null;
   const canDecide = user.role === 'owner' || user.role === 'manager' || user.operator !== null;
   const usesRates = RATE_ROLES.includes(roleKey);
@@ -165,7 +173,9 @@ export default async function CrewMemberPage({
           ...(before ? { before } : {}),
           ...(actionFilter ? { action: actionFilter } : {}),
         })
-      : Promise.resolve([]),
+      : tab === 'overview'
+        ? crewStatsRepo.roleActivity(scope, { roleKey, limit: RECENT })
+        : Promise.resolve([]),
     tab === 'activity' ? crewStatsRepo.roleActions(scope, roleKey) : Promise.resolve([]),
   ]);
   const requests = pricing ? (await metrics.quoteRequestStats(scope, month)).requests : 0;
@@ -190,15 +200,17 @@ export default async function CrewMemberPage({
       const d = canSwitchMode({ from: mode, to: m, actor, isDemo: user.tenantIsDemo, goldenPassed });
       return { mode: m, label: MODE_LABEL[m], ...(d.ok || m === mode ? {} : { disabledReason: d.reason }) };
     });
-  const modeSwitch = hired ? (
-    <ModeSwitch
-      roleKey={roleKey}
-      title={role.title}
-      mode={mode}
-      options={modeOptions}
-      actingAs={operatorName}
-    />
-  ) : null;
+  const modeSwitch = (phone: boolean) =>
+    hired ? (
+      <ModeSwitch
+        roleKey={roleKey}
+        title={role.title}
+        mode={mode}
+        options={modeOptions}
+        actingAs={operatorName}
+        phone={phone}
+      />
+    ) : null;
 
   const rulesInfo = roleRules(roleKey, rules);
   const today = localDateString(now, tz);
@@ -209,94 +221,96 @@ export default async function CrewMemberPage({
     .slice(0, 6);
   const customerMargins = marginRules.filter((m) => m.scope === 'customer').length;
   const talkHref = talkToOperatorHref(rules.operator.whatsappSupportNumber, tenant.name);
+  const { today: todayFigure, record } = roleFigures(roleKey, figures);
+  const activeRules = learnedRules.filter((r) => r.active).length;
+  const learnedCount = proposals.length + learnedRules.length;
+  const monthTitle = monthName(now, tz);
 
-  const stats: Array<{
-    label: string;
-    shortLabel: string;
-    value: string;
-    note?: string;
-    progress?: number | null;
-  }> = pricing
-    ? pricingOverview(
-        {
-          requests,
-          handovers: pricing.handovers,
-          medianDraftSeconds: pricing.medianDraftSeconds,
-          unedited: unedited.percent,
-        },
-        { month: monthName(now, tz), monthShort: shortMonthName(now, tz) },
-      )
+  // The month's figures: the Pricing Officer's own (02 §2.10), the others' tasks, edits and track record.
+  const facts: MonthFact[] = pricing
+    ? pricingOverview({
+        requests,
+        handovers: pricing.handovers,
+        medianDraftSeconds: pricing.medianDraftSeconds,
+        unedited: unedited.percent,
+      })
     : [
-        {
-          label: `Tasks, ${monthName(now, tz)}`,
-          shortLabel: `Tasks, ${shortMonthName(now, tz)}`,
-          value: (tasks.get(roleKey) ?? 0).toLocaleString('en-US'),
-        },
+        { label: 'Tasks', shortLabel: 'Tasks', value: (tasks.get(roleKey) ?? 0).toLocaleString('en-US') },
         {
           label: 'Approved without edits',
-          shortLabel: 'No edits needed',
+          shortLabel: 'No edits',
           value: unedited.percent === null ? '—' : `${unedited.percent}%`,
-          progress: unedited.percent,
+          note: 'sent as drafted',
         },
-        ...roleStats(roleKey, figures).map((s) => ({ label: s.label, shortLabel: s.label, value: s.value })),
+        {
+          label: record.label.charAt(0).toUpperCase() + record.label.slice(1),
+          shortLabel: record.label.split(',')[0]!,
+          value: record.value,
+        },
       ];
+  const todayLine = (
+    <span className="meta">
+      Today: <strong className="num crew-today">{todayFigure.value}</strong> {todayFigure.label}
+    </span>
+  );
+  const tabHref = (t: Tab, extra = '') =>
+    `/app/crew/${roleKey}${t === 'overview' ? '' : `?tab=${t}`}${extra}`;
 
   // ---------- Shared pieces ----------
 
-  const chips = (
-    <div className="m-cluster" style={{ gap: 8 }}>
-      <Chip tone={chip.tone} dot={hired}>
-        {chip.label}
-      </Chip>
-      <Chip tone="muted">{PACKAGE_LABEL[role.package]}</Chip>
-      {hired ? <Chip tone="muted">{approvalChip(roleKey, rules)}</Chip> : null}
-      {hired && mode === 'draft_only' ? <Chip tone="info">Drafts only</Chip> : null}
+  const statusLine = (
+    <div className="crew-status">
+      <StatusDot tone={statusView.tone}>{statusView.label}</StatusDot>
+      <span className="meta">{PACKAGE_LABEL[role.package]}</span>
+      {hired ? <span className="meta">{approvalChip(roleKey, rules)}</span> : null}
+      {hired && mode === 'draft_only' ? (
+        <span className="meta">Drafts only: approving sends nothing</span>
+      ) : null}
     </div>
   );
 
-  const learnedHeader = (
-    <CardHeader
-      title="What it learned from your team"
-      subtitle="Corrections become rules after you confirm them"
-      action={proposals.length > 0 ? <Chip tone="accent">{proposals.length} to confirm</Chip> : undefined}
-    />
-  );
-
-  const proposalRows = proposals.map((p) => (
-    <div key={p.id} className="m-row is-on" style={{ flexWrap: 'wrap' }}>
-      <IconTile tone="accent">
-        <Lightbulb size={18} strokeWidth={1.8} aria-hidden="true" />
-      </IconTile>
-      <div className="m-row-main" style={{ minWidth: 220 }}>
-        <span className="m-title">{p.title}</span>
-        {p.evidence ? <span className="m-desc">{p.evidence}</span> : null}
-      </div>
-      <ProposalActions
-        id={p.id}
-        instruction={p.instruction ?? ''}
-        actingAs={operatorName}
-        canDecide={canDecide}
-      />
-    </div>
-  ));
+  const proposalCards = (phone: boolean) =>
+    proposals.map((p) => (
+      <section
+        key={p.id}
+        className={cx(phone ? 'group' : 'panel', 'crew-proposal', phone && 'phone')}
+        aria-label="Learned rule to confirm"
+      >
+        <div className="crew-proposal-main">
+          <span className="crew-new">
+            <i aria-hidden="true" />
+            {phone ? 'Learned rule to confirm' : 'New rule to confirm'}
+          </span>
+          <span className="crew-proposal-title">{p.title}</span>
+          <span className={phone ? 'crew-proposal-text' : 'meta'}>
+            {p.evidence ? `${p.evidence.replace(/\.$/, '')}. ` : ''}Learned rules change wording and order
+            only, never prices.
+          </span>
+        </div>
+        <ProposalActions
+          id={p.id}
+          instruction={p.instruction ?? ''}
+          actingAs={operatorName}
+          canDecide={canDecide}
+          phone={phone}
+        />
+      </section>
+    ));
 
   const ruleRows = (limit?: number) =>
     learnedRules.slice(0, limit).map((r) => {
       const code = codeActionLine(r.action);
       return (
-        <div key={r.id} className="m-row" style={{ flexWrap: 'wrap' }}>
-          <IconTile tone={r.active ? 'ok' : 'muted'}>
-            <Check size={18} strokeWidth={1.8} aria-hidden="true" />
-          </IconTile>
-          <div className="m-row-main" style={{ minWidth: 220 }}>
-            <span className="m-title">{r.title}</span>
-            <span className="m-desc">
+        <div key={r.id} className="row crew-rule">
+          <div className="row-main">
+            <span className={cx('crew-rule-title', !r.active && 'off')}>{r.title}</span>
+            <span className="meta">
               {ruleLine(r, tz)}
               {r.organizationName ? ` · for ${r.organizationName}` : ''}
               {code ? ` · ${code}` : ''}
             </span>
           </div>
-          {canDecide && limit === undefined ? (
+          {canDecide ? (
             <RuleSwitch id={r.id} active={r.active} title={r.title} actingAs={operatorName} />
           ) : null}
         </div>
@@ -304,74 +318,56 @@ export default async function CrewMemberPage({
     });
 
   const learnedEmpty = (
-    <EmptyState>
-      Nothing learned yet. When your team corrects its drafts the same way a few times, it proposes a rule
-      here.
+    <EmptyState title="Nothing learned yet">
+      When your team corrects its drafts the same way a few times, it proposes a rule here.
     </EmptyState>
   );
 
-  const rateSheetsCard = usesRates ? (
-    <Card
-      as="section"
-      aria-labelledby="rate-sheets"
-      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-    >
-      <h2 className="m-h2" id="rate-sheets">
-        Rate sheets it uses
-      </h2>
-      {sheetRows.length === 0 ? <EmptyState>No rate sheet yet.</EmptyState> : null}
-      {sheetRows.map((s) => {
-        const v = rateSheetView(s, today);
-        return (
-          <div key={s.id} className="m-row">
-            <div className="m-row-main">
-              <a
-                className="m-title"
-                style={{ fontSize: 14, color: 'var(--text)' }}
-                href={`/app/settings/rate-sheets/${s.id}`}
-              >
-                {s.name}
-              </a>
-              <span className="m-desc">{v.line}</span>
-            </div>
-            <Chip tone={v.chip.tone}>{v.chip.label}</Chip>
-          </div>
-        );
-      })}
-      <Button href="/app/settings/rate-sheets" variant="secondary">
+  const rateSheets = usesRates ? (
+    <Section title="Rate sheets it uses">
+      {sheetRows.length === 0 ? (
+        <p className="meta">No rate sheet yet.</p>
+      ) : (
+        <div className="crew-sheets">
+          {sheetRows.map((s) => {
+            const v = rateSheetView(s, today);
+            return (
+              <div key={s.id} className="crew-sheet">
+                <div className="stack" style={{ gap: 1, minWidth: 0 }}>
+                  <a href={`/app/settings/rate-sheets/${s.id}`} className="crew-sheet-name">
+                    {s.name}
+                  </a>
+                  <span className="meta num">{v.line.charAt(0).toUpperCase() + v.line.slice(1)}</span>
+                </div>
+                <StatusDot tone={v.chip.tone}>{v.chip.label}</StatusDot>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      <Button href="/app/settings/rate-sheets" variant="secondary" className="crew-upload">
+        <Upload size={14} strokeWidth={1.8} aria-hidden="true" />
         Upload a new rate sheet
       </Button>
-    </Card>
+    </Section>
   ) : null;
 
   const marginItems = [
     { label: 'Default margin', value: `${rules.pricing.defaultMarkupPercent}%` },
-    { label: 'Minimum, needs manager below', value: `${rules.pricing.minimumMarginPercent}%` },
+    { label: 'Minimum, needs a manager below', value: `${rules.pricing.minimumMarginPercent}%` },
     { label: 'Customer-specific rules', value: String(customerMargins) },
   ];
-  const marginCard = usesMargins ? (
-    <Card
-      as="section"
-      aria-labelledby="margin-rules"
-      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-    >
-      <div className="m-head">
-        <h2 className="m-h2" id="margin-rules">
-          Margin rules
-        </h2>
-        <a href="/app/settings/pricing" style={{ fontSize: 13, fontWeight: 700 }}>
+  const marginSection = usesMargins ? (
+    <Section
+      title="Margin rules"
+      action={
+        <a href="/app/settings/pricing" className="lnk">
           Edit
         </a>
-      </div>
-      {marginItems.map((m) => (
-        <div key={m.label} style={kv}>
-          <span style={{ color: 'var(--muted)' }}>{m.label}</span>
-          <span className="m-num" style={{ fontWeight: 700 }}>
-            {m.value}
-          </span>
-        </div>
-      ))}
-    </Card>
+      }
+    >
+      <KeyValue items={marginItems} className="num" />
+    </Section>
   ) : null;
 
   const activityTimes = new Intl.DateTimeFormat('en-GB', {
@@ -382,19 +378,17 @@ export default async function CrewMemberPage({
     hourCycle: 'h23',
     timeZone: tz,
   });
-  const shown = activity.slice(0, ACTIVITY_PAGE);
-  const older = activity.length > ACTIVITY_PAGE ? shown[shown.length - 1]! : null;
-  const tabHref = (t: Tab, extra = '') =>
-    `/app/crew/${roleKey}${t === 'overview' ? '' : `?tab=${t}`}${extra}`;
+  const shown = activity.slice(0, tab === 'activity' ? ACTIVITY_PAGE : RECENT);
+  const older = tab === 'activity' && activity.length > ACTIVITY_PAGE ? shown[shown.length - 1]! : null;
   const activityFilter = (
-    <nav className="m-cluster" aria-label="Filter activity" style={{ gap: 6 }}>
+    <nav className="chips crew-chips" aria-label="Filter activity">
       {[{ action: '', count: 0 }, ...actions].map((a) => {
         const on = (actionFilter ?? '') === a.action;
         return (
           <a
             key={a.action || 'all'}
             href={tabHref('activity', a.action ? `&action=${encodeURIComponent(a.action)}` : '')}
-            className={on ? 'm-chip m-chip--accent' : 'm-chip m-chip--muted'}
+            className={cx('chip', on && 'on')}
             aria-current={on ? 'true' : undefined}
           >
             {a.action ? a.action.replace(/[._]/g, ' ') : 'All'}
@@ -403,98 +397,107 @@ export default async function CrewMemberPage({
       })}
     </nav>
   );
-  const activityList = (
-    <>
-      {shown.length === 0 ? <EmptyState>No activity yet.</EmptyState> : null}
-      {shown.map((e) => {
-        const href = subjectHref(e);
-        return (
-          <div key={e.id} className="m-row">
-            <span className="m-num" style={{ fontSize: 12.5, color: 'var(--muted)', minWidth: 96 }}>
-              {activityTimes.format(e.createdAt)}
-            </span>
-            <div className="m-row-main">
-              {href ? (
-                <a className="m-title" style={{ fontSize: 14, color: 'var(--text)' }} href={href}>
-                  {e.summary}
-                </a>
-              ) : (
-                <span className="m-title" style={{ fontSize: 14 }}>
-                  {e.summary}
-                </span>
-              )}
-            </div>
-            {user.operator && e.aiCallId ? (
-              <a href={`/ops/ai-calls/${e.aiCallId}`} style={{ fontSize: 12.5, fontWeight: 700 }}>
-                AI call
-              </a>
-            ) : null}
-          </div>
-        );
-      })}
-      {older ? (
-        <a
-          href={tabHref(
-            'activity',
-            `${actionFilter ? `&action=${encodeURIComponent(actionFilter)}` : ''}&before=${encodeURIComponent(older.createdAt.toISOString())}&beforeId=${older.id}`,
-          )}
-          style={{ fontSize: 13, fontWeight: 700 }}
-        >
-          Older activity
-        </a>
-      ) : null}
-    </>
-  );
+  const activityList = (full: boolean) =>
+    shown.length === 0 ? (
+      <p className="meta">No activity yet.</p>
+    ) : (
+      <ol className={cx('crew-tl', full && 'wide')}>
+        {shown.map((e) => {
+          const href = subjectHref(e);
+          return (
+            <li key={e.id}>
+              <span className="meta num">
+                {full ? activityTimes.format(e.createdAt) : activityWhen(e.createdAt, now, tz)}
+              </span>
+              <div className="crew-tl-body">
+                {href ? <a href={href}>{e.summary}</a> : <span>{e.summary}</span>}
+                {user.operator && e.aiCallId ? (
+                  <a href={`/ops/ai-calls/${e.aiCallId}`} className="lnk">
+                    AI call
+                  </a>
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    );
+  const olderLink = older ? (
+    <a
+      className="lnk"
+      href={tabHref(
+        'activity',
+        `${actionFilter ? `&action=${encodeURIComponent(actionFilter)}` : ''}&before=${encodeURIComponent(older.createdAt.toISOString())}&beforeId=${older.id}`,
+      )}
+    >
+      Older activity
+    </a>
+  ) : null;
 
   const notHiredBody = (
-    <Card style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <p className="m-sub">
+    <Panel padded className="stack" style={{ gap: 12 }}>
+      <p className="page-sub">
         {pitchSentence(roleKey)}. The {role.title} comes with the {PACKAGE_LABEL[role.package]}.
       </p>
       {talkHref ? (
-        <Button href={talkHref} variant="secondary" target="_blank" rel="noopener noreferrer">
+        <Button
+          href={talkHref}
+          variant="secondary"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="crew-upload"
+        >
           Talk to your operator
         </Button>
       ) : null}
-    </Card>
+    </Panel>
+  );
+
+  const rulesItems = <KeyValue items={rulesInfo.items.map((i) => ({ label: i.label, value: i.value }))} />;
+  const examplesLine = (
+    <p className="meta">
+      {examples === 0
+        ? 'No examples from edits yet.'
+        : `${examples.toLocaleString('en-US')} ${examples === 1 ? 'example' : 'examples'} from your team's edits in use: examples apply right away, rules after you confirm them.`}
+    </p>
+  );
+  const allRulesLink = (
+    <a href={tabHref('learned')} className="lnk">
+      All rules
+    </a>
   );
 
   // ---------- Desktop ----------
 
   const overviewDesktop = (
     <>
-      <section aria-label={`${monthName(now, tz)} performance`} className="m-kpis">
-        {stats.map((s) => (
-          <Card key={s.label} className="m-stat">
-            <span className="m-stat-label">{s.label}</span>
-            <span className="m-stat-value">{s.value}</span>
-            {s.progress !== undefined ? <Progress value={s.progress ?? 0} label={s.label} /> : null}
-            {s.note ? <span style={{ fontSize: 13, color: 'var(--muted)' }}>{s.note}</span> : null}
-          </Card>
-        ))}
-      </section>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-        <Card
-          as="section"
-          aria-label="What it learned"
-          style={{ flex: '3 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
-        >
-          {learnedHeader}
-          {proposals.length === 0 && learnedRules.length === 0 ? learnedEmpty : null}
-          {proposalRows}
-          {ruleRows(4)}
-          {learnedRules.length > 4 || proposals.length > 0 ? (
-            <a href={tabHref('learned')} style={{ fontSize: 13, fontWeight: 700 }}>
-              Everything it learned
-            </a>
-          ) : null}
-        </Card>
-        {rateSheetsCard || marginCard ? (
-          <aside
-            style={{ flex: '2 1 320px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 16 }}
+      <Section title={monthTitle} action={todayLine}>
+        <FactsStrip min={170} variant="big">
+          {facts.map((f) => (
+            <Fact key={f.label} label={f.label} value={f.value} note={f.note} />
+          ))}
+        </FactsStrip>
+      </Section>
+      <div className="detail-cols">
+        <div className="detail-main">
+          <Section title="Rules it learned from your team" action={allRulesLink}>
+            {learnedRules.length === 0 ? learnedEmpty : <Panel>{ruleRows(4)}</Panel>}
+          </Section>
+          <Section
+            title="Recent activity"
+            action={
+              <a href={tabHref('activity')} className="lnk">
+                All activity
+              </a>
+            }
           >
-            {rateSheetsCard}
-            {marginCard}
+            {activityList(false)}
+          </Section>
+        </div>
+        {rateSheets || marginSection ? (
+          <aside className="detail-aside" aria-label="What it works with">
+            {rateSheets}
+            {marginSection}
           </aside>
         ) : null}
       </div>
@@ -502,55 +505,41 @@ export default async function CrewMemberPage({
   );
 
   const rulesDesktop = (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'flex-start' }}>
-      <Card
-        as="section"
-        aria-labelledby="rules-it-follows"
-        style={{ flex: '3 1 520px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
-      >
-        <div className="m-head">
-          <h2 className="m-h2" id="rules-it-follows">
-            Rules it follows
-          </h2>
-          <a href={rulesInfo.href} style={{ fontSize: 13, fontWeight: 700 }}>
-            Change in Settings
-          </a>
-        </div>
-        {rulesInfo.items.map((i) => (
-          <div key={i.label} style={kv}>
-            <span style={{ color: 'var(--muted)' }}>{i.label}</span>
-            <span style={{ fontWeight: 700, textAlign: 'right' }}>{i.value}</span>
-          </div>
-        ))}
-      </Card>
-      {marginCard ? <aside style={{ flex: '2 1 320px', minWidth: 0 }}>{marginCard}</aside> : null}
+    <div className="detail-cols">
+      <div className="detail-main">
+        <Section
+          title="Rules it follows"
+          action={
+            <a href={rulesInfo.href} className="lnk">
+              Change in Settings
+            </a>
+          }
+        >
+          {rulesItems}
+        </Section>
+      </div>
+      {marginSection ? (
+        <aside className="detail-aside" aria-label="Margins">
+          {marginSection}
+        </aside>
+      ) : null}
     </div>
   );
 
   const learnedDesktop = (
-    <Card
-      as="section"
-      aria-label="What it learned"
-      style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
-    >
-      {learnedHeader}
-      {proposals.length === 0 && learnedRules.length === 0 ? learnedEmpty : null}
-      {proposalRows}
-      {ruleRows()}
-      <p style={{ fontSize: 13, color: 'var(--muted)' }}>
-        {examples === 0
-          ? 'No examples from edits yet.'
-          : `${examples.toLocaleString('en-US')} ${examples === 1 ? 'example' : 'examples'} from your team's edits in use: examples apply right away, rules after you confirm them.`}
-      </p>
-    </Card>
+    <Section title="What it learned from your team">
+      <p className="meta">Corrections become rules after you confirm them.</p>
+      {learnedRules.length === 0 ? learnedEmpty : <Panel>{ruleRows()}</Panel>}
+      {examplesLine}
+    </Section>
   );
 
   const activityDesktop = (
-    <Card as="section" aria-label="Activity" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <CardHeader title="Activity" subtitle="Everything it did, newest first" />
+    <Section title="Activity">
       {activityFilter}
-      {activityList}
-    </Card>
+      {activityList(true)}
+      {olderLink}
+    </Section>
   );
 
   const tabBody: Record<Tab, ReactNode> = {
@@ -560,51 +549,45 @@ export default async function CrewMemberPage({
     activity: activityDesktop,
   };
 
+  const settingsButton = hired ? (
+    <Button href={rulesInfo.href} variant="secondary">
+      {SETTINGS_LABEL[rulesInfo.href] ?? 'Settings'}
+    </Button>
+  ) : null;
+
   const desktop = (
     <>
-      <Breadcrumbs items={[{ label: 'Your crew', href: '/app/crew' }, { label: role.title }]} />
-      <Card
-        as="section"
-        glow={hired}
-        aria-label="Profile"
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: 20,
-          alignItems: 'center',
-          justifyContent: 'space-between',
-        }}
-      >
-        <div style={{ display: 'flex', gap: 18, alignItems: 'center', minWidth: 0, flex: '1 1 420px' }}>
-          <span
-            className={hired ? 'm-tile m-tile--accent' : 'm-tile'}
-            aria-hidden="true"
-            style={{
-              width: 72,
-              height: 72,
-              borderRadius: 22,
-              flexShrink: 0,
-              boxShadow: hired ? '0 0 0 6px rgba(242,107,58,.12)' : undefined,
-            }}
-          >
-            <CrewIcon role={roleKey} size={30} />
-          </span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-            <h1 className="m-h1">{role.title}</h1>
-            <span style={{ fontSize: 14, color: 'var(--text-2)' }}>
-              {profileLine(role.assists, role.job)}
+      <header className="stack" style={{ gap: 12 }}>
+        <Breadcrumbs items={[{ label: 'Crew', href: '/app/crew' }, { label: role.title }]} />
+        <div className="detail-head">
+          <div className="crew-head">
+            <span className={cx('ico', 'crew-avatar', !hired && 'dashed')}>
+              <CrewIcon role={roleKey} size={20} />
             </span>
-            {chips}
+            <div className="stack" style={{ gap: 4, minWidth: 0 }}>
+              <h1 className="h1 detail-title">{role.title}</h1>
+              <span className="page-sub crew-job">{profileLine(role.assists, role.job)}</span>
+              {statusLine}
+            </div>
+          </div>
+          <div className="crew-head-actions">
+            {settingsButton}
+            {modeSwitch(false)}
           </div>
         </div>
-        {modeSwitch}
-      </Card>
+      </header>
       {hired ? (
         <>
+          {proposalCards(false)}
           <Tabs
             label={`${role.title} sections`}
             value={tab}
-            items={TABS.map((t) => ({ id: t.id, label: t.label, href: tabHref(t.id) }))}
+            items={TABS.map((t) => ({
+              id: t.id,
+              label: t.label,
+              href: tabHref(t.id),
+              ...(t.id === 'learned' && learnedCount > 0 ? { count: learnedCount } : {}),
+            }))}
           />
           {tabBody[tab]}
         </>
@@ -616,190 +599,121 @@ export default async function CrewMemberPage({
 
   // ---------- Phone ----------
 
-  const overviewMobile = (
+  const overviewPhone = (
     <>
-      <StatGrid>
-        {stats.map((s) => (
-          <MobileStat key={s.label} label={s.shortLabel} value={s.value} note={s.note}>
-            {s.progress !== undefined ? <Progress thin value={s.progress ?? 0} label={s.label} /> : null}
-          </MobileStat>
-        ))}
-      </StatGrid>
-      <MobileSection
-        title="Learned from your team"
-        aside={proposals.length > 0 ? <Chip tone="accent">{proposals.length} to confirm</Chip> : undefined}
-      >
-        <p className="mm-sub" style={{ fontSize: 13, marginTop: -4 }}>
-          Corrections become rules after you confirm them.
-        </p>
-        {proposals.length === 0 && learnedRules.length === 0 ? learnedEmpty : null}
-        {proposals.map((p) => (
-          <div
-            key={p.id}
-            className="mm-item is-on"
-            style={{ flexDirection: 'column', gap: 10, alignItems: 'stretch' }}
-          >
-            <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-              <IconTile tone="accent">
-                <Lightbulb size={18} strokeWidth={1.8} aria-hidden="true" />
-              </IconTile>
-              <div className="mm-item-main">
-                <span className="mm-title">{p.title}</span>
-                {p.evidence ? <span className="mm-desc">{p.evidence}</span> : null}
-              </div>
+      <Section title={monthTitle}>
+        <dl className="facts trio">
+          {facts.slice(0, 3).map((f) => (
+            <div key={f.label}>
+              <dt>{f.shortLabel}</dt>
+              <dd className="num">{f.value}</dd>
             </div>
-            <ProposalActions
-              id={p.id}
-              instruction={p.instruction ?? ''}
-              actingAs={operatorName}
-              canDecide={canDecide}
-            />
-          </div>
-        ))}
-        {learnedRules.length > 0 ? (
-          <GroupedList label="Rules it follows from your team">
-            {learnedRules.slice(0, tab === 'overview' ? 4 : undefined).map((r) => (
-              <Cell
-                key={r.id}
-                icon={
-                  <span
-                    className={r.active ? 'm-tile m-tile--ok' : 'm-tile'}
-                    aria-hidden="true"
-                    style={{ width: 32, height: 32, borderRadius: 10 }}
-                  >
-                    <Check size={16} strokeWidth={1.8} />
-                  </span>
-                }
-                title={r.title}
-                desc={ruleLine(r, tz)}
-                {...(canDecide && tab === 'learned'
-                  ? {
-                      value: (
-                        <RuleSwitch id={r.id} active={r.active} title={r.title} actingAs={operatorName} />
-                      ),
-                    }
-                  : {})}
-              />
-            ))}
-          </GroupedList>
-        ) : null}
-      </MobileSection>
-      {usesRates ? (
-        <MobileSection
-          title="Rate sheets it uses"
-          link={{ href: '/app/settings/rate-sheets', label: 'Upload' }}
-        >
-          <GroupedList label="Rate sheets">
-            {sheetRows.map((s) => {
-              const v = rateSheetView(s, today);
-              return (
-                <Cell
-                  key={s.id}
-                  title={s.name}
-                  desc={v.line}
-                  value={<Chip tone={v.chip.tone}>{v.chip.label}</Chip>}
-                />
-              );
-            })}
-          </GroupedList>
-        </MobileSection>
-      ) : null}
-      {usesMargins ? (
-        <MobileSection title="Margin rules" link={{ href: '/app/settings/pricing', label: 'Edit' }}>
-          <MobileCard style={{ padding: '14px 16px' }}>
-            {marginItems.map((m) => (
-              <KeyValue key={m.label} label={m.label} value={m.value} />
-            ))}
-          </MobileCard>
-        </MobileSection>
-      ) : null}
+          ))}
+        </dl>
+        <span className="meta num">
+          Today: {todayFigure.value} {todayFigure.label}
+          {facts[3] ? ` · ${facts[3].value} ${facts[3].label.toLowerCase()}` : ''}
+        </span>
+      </Section>
+      <Section
+        title="Recent work"
+        action={
+          <a href={tabHref('activity')} className="lnk">
+            All activity
+          </a>
+        }
+      >
+        <div className="group">
+          {shown.length === 0 ? <div className="crew-act">No activity yet.</div> : null}
+          {shown.map((e) => {
+            const href = subjectHref(e);
+            const body = (
+              <>
+                <span className="meta num">{activityWhen(e.createdAt, now, tz)}</span>
+                <span className="crew-act-text">{e.summary}</span>
+              </>
+            );
+            return href ? (
+              <a key={e.id} href={href} className="crew-act">
+                {body}
+              </a>
+            ) : (
+              <div key={e.id} className="crew-act">
+                {body}
+              </div>
+            );
+          })}
+          <a href={tabHref('learned')} className="crew-act">
+            <span />
+            <span className="crew-act-more">
+              <span className="crew-act-text">
+                {activeRules === 1 ? '1 active rule' : `${activeRules.toLocaleString('en-US')} active rules`}
+              </span>
+              <ChevronRight size={16} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+          </a>
+        </div>
+      </Section>
+      {rateSheets}
+      <Section title="Status">
+        {statusLine}
+        {modeSwitch(true)}
+      </Section>
     </>
   );
 
-  const mobileTab: Record<Tab, ReactNode> = {
-    overview: overviewMobile,
+  const phoneTab: Record<Tab, ReactNode> = {
+    overview: overviewPhone,
     rules: (
-      <MobileSection title="Rules it follows" link={{ href: rulesInfo.href, label: 'Settings' }}>
-        <MobileCard style={{ padding: '14px 16px' }}>
-          {rulesInfo.items.map((i) => (
-            <KeyValue key={i.label} label={i.label} value={i.value} />
-          ))}
-        </MobileCard>
-        {usesMargins ? (
-          <MobileCard style={{ padding: '14px 16px' }}>
-            {marginItems.map((m) => (
-              <KeyValue key={m.label} label={m.label} value={m.value} />
-            ))}
-          </MobileCard>
-        ) : null}
-      </MobileSection>
+      <>
+        <Section
+          title="Rules it follows"
+          action={
+            <a href={rulesInfo.href} className="lnk">
+              Settings
+            </a>
+          }
+        >
+          <Panel padded>{rulesItems}</Panel>
+        </Section>
+        {marginSection}
+      </>
     ),
-    learned: overviewMobile,
+    learned: (
+      <Section title="Learned from your team">
+        <p className="meta">Corrections become rules after you confirm them.</p>
+        {learnedRules.length === 0 ? learnedEmpty : <div className="group">{ruleRows()}</div>}
+        {examplesLine}
+      </Section>
+    ),
     activity: (
-      <MobileSection title="Activity">
+      <Section title="Activity">
         {activityFilter}
-        <MobileCard style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>{activityList}</MobileCard>
-      </MobileSection>
+        {activityList(true)}
+        {olderLink}
+      </Section>
     ),
   };
 
-  const mobileBody = (
+  const phoneBody = (
     <>
-      <MobileCard
-        glow={hired}
-        aria-label="Profile"
-        style={{ display: 'flex', flexDirection: 'column', gap: 14 }}
-      >
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <span
-            className={hired ? 'm-tile m-tile--accent' : 'm-tile'}
-            aria-hidden="true"
-            style={{
-              width: 60,
-              height: 60,
-              borderRadius: 18,
-              flexShrink: 0,
-              boxShadow: hired ? '0 0 0 5px rgba(242,107,58,.12)' : undefined,
-            }}
-          >
-            <CrewIcon role={roleKey} size={26} />
-          </span>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-            <h1 className="mm-h1" style={{ fontSize: 23 }}>
-              {role.title}
-            </h1>
-            <Chip tone={chip.tone} dot={hired} style={{ alignSelf: 'flex-start' }}>
-              {chip.label}
-            </Chip>
-          </div>
-        </div>
-        <span style={{ fontSize: 13.5, lineHeight: 1.5, color: 'var(--text-2)' }}>
-          {profileLine(role.assists, role.job)}
-        </span>
-        <div className="m-cluster" style={{ gap: 6 }}>
-          <Chip tone="muted">{PACKAGE_LABEL[role.package]}</Chip>
-          {hired ? <Chip tone="muted">{approvalChip(roleKey, rules)}</Chip> : null}
-        </div>
-        {modeSwitch}
-      </MobileCard>
+      <h1 className="sr-only">{role.title}</h1>
       {hired ? (
         <>
-          <nav className="mm-seg" aria-label={`${role.title} sections`}>
-            {TABS.map((t) => (
-              <a
-                key={t.id}
-                href={tabHref(t.id)}
-                className={t.id === tab ? 'is-on' : undefined}
-                aria-current={t.id === tab ? 'page' : undefined}
-              >
-                {t.short}
-              </a>
-            ))}
-          </nav>
-          {mobileTab[tab]}
+          <Segmented
+            label={`${role.title} sections`}
+            value={tab}
+            fullWidth
+            options={TABS.map((t) => ({ value: t.id, label: t.short, href: tabHref(t.id) }))}
+          />
+          {proposalCards(true)}
+          {phoneTab[tab]}
         </>
       ) : (
-        notHiredBody
+        <>
+          {statusLine}
+          {notHiredBody}
+        </>
       )}
     </>
   );
@@ -807,12 +721,13 @@ export default async function CrewMemberPage({
   return (
     <AppScreen
       active="crew"
+      mainClassName="tight"
       desktop={desktop}
       mobile={{
         title: role.title,
-        subtitle: 'Your crew',
-        back: { href: '/app/crew', label: 'Your crew' },
-        body: mobileBody,
+        subtitle: role.assists.charAt(0).toUpperCase() + role.assists.slice(1),
+        back: { href: '/app/crew', label: 'Crew' },
+        body: phoneBody,
       }}
     />
   );

@@ -2,6 +2,7 @@ import { CREW_ROLE_KEYS } from '@marsa/core/crew';
 import { DEFAULT_RULES } from '@marsa/core/rules';
 import { describe, expect, it } from 'vitest';
 import {
+  activityWhen,
   approvalChip,
   codeActionLine,
   pricingOverview,
@@ -36,7 +37,7 @@ describe('crew member page', () => {
       },
     };
     expect(approvalChip('shipment_controller', rules)).toBe('Routine chases sent by policy');
-    expect(approvalChip('pricing_officer', rules)).toBe('Human approval on every quote');
+    expect(approvalChip('pricing_officer', rules)).toBe('A person approves every quote');
   });
 
   it('the Pricing Officer follows the margin settings', () => {
@@ -48,7 +49,7 @@ describe('crew member page', () => {
 
   it('the profile line joins "assists" and the job', () => {
     expect(profileLine('assists your pricing team', 'Turns quote requests into priced draft replies')).toBe(
-      'Assists your pricing team · turns quote requests into priced draft replies',
+      'Assists your pricing team. Turns quote requests into priced draft replies.',
     );
   });
 
@@ -105,30 +106,32 @@ describe('crew member page', () => {
   });
 
   it("the Pricing Officer's October: 352 of 386, 84%, 41 s, 34 handed over with the reasons", () => {
-    const stats = pricingOverview(
-      {
-        requests: 386,
-        handovers: [
-          { reason: 'Hazardous cargo', count: 8 },
-          { reason: 'Oversize piece (320 × 240 × 210 cm)', count: 6 },
-          { reason: 'No rate for this lane: priced by a person', count: 20 },
-        ],
-        medianDraftSeconds: 41,
-        unedited: 84,
-      },
-      { month: 'October', monthShort: 'Oct' },
-    );
+    const stats = pricingOverview({
+      requests: 386,
+      handovers: [
+        { reason: 'Hazardous cargo', count: 8 },
+        { reason: 'Oversize piece (320 × 240 × 210 cm)', count: 6 },
+        { reason: 'No rate for this lane: priced by a person', count: 20 },
+      ],
+      medianDraftSeconds: 41,
+      unedited: 84,
+    });
     expect(stats.map((s) => [s.label, s.value, s.note ?? null])).toEqual([
-      ['Quotes drafted, October', '352', 'of 386 requests'],
-      ['Approved without edits', '84%', null],
+      ['Quotes drafted', '352', 'of 386 requests'],
+      ['Approved without edits', '84%', 'sent as drafted'],
       ['Median time to draft', '41 s', 'from email arrival'],
       ['Handed to a person', '34', '8 hazardous · 6 oversize · 20 no rate'],
     ]);
     expect(
-      pricingOverview(
-        { requests: 0, handovers: [], medianDraftSeconds: null, unedited: null },
-        { month: 'October', monthShort: 'Oct' },
-      )[3]!.note,
+      pricingOverview({ requests: 0, handovers: [], medianDraftSeconds: null, unedited: null })[3]!.note,
     ).toBe('none this month');
+  });
+
+  it('activity reads the time today and the day before that, in the tenant timezone', () => {
+    const now = new Date('2026-10-27T10:00:00Z');
+    expect(activityWhen(new Date('2026-10-27T05:42:00Z'), now, 'Asia/Dubai')).toBe('09:42');
+    expect(activityWhen(new Date('2026-10-26T19:30:00Z'), now, 'Asia/Dubai')).toBe('26 Oct');
+    // 21:00 UTC on the 26th is already the 27th in Dubai.
+    expect(activityWhen(new Date('2026-10-26T21:00:00Z'), now, 'Asia/Dubai')).toBe('01:00');
   });
 });
