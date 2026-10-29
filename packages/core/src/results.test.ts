@@ -128,3 +128,24 @@ describe('periods', () => {
     expect(resultsPeriod('all', now, 'Asia/Dubai', '2026-09-22').label).toBe('Since go-live · 22 Sept');
   });
 });
+
+describe('results: the quieter cases', () => {
+  it('no baseline, a non-numeric one or no median says nothing; a small gain has no "faster"', () => {
+    expect(replyAgainstBaseline(null, 12_000)).toBeNull();
+    expect(replyAgainstBaseline(600, 'spot_checks')).toBeNull();
+    expect(replyAgainstBaseline(600, 0)).toBeNull();
+    expect(replyAgainstBaseline(600, 700)).toMatchObject({ faster: null });
+  });
+
+  it('a duration without a unit stays whole; no crew tasks means no shares; an empty period has no busiest day', () => {
+    expect(splitDuration('—')).toEqual(['—', '']);
+    expect(crewShares([{ key: 'a', label: 'A', tasks: 0 }])).toEqual([]);
+    expect(busiestDay([{ date: '2026-10-27', tasks: 0 }])).toBeNull();
+    expect(busiestDay([])).toBeNull();
+  });
+
+  it('since go-live before the go-live date starts today', () => {
+    const p = resultsPeriod('all', new Date('2026-10-27T05:46:00Z'), 'Asia/Dubai', '2026-11-05');
+    expect(p.label).toBe('Since go-live · 27 Oct');
+  });
+});

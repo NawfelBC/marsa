@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { fixedClock } from '../clock';
 import {
   alertDue,
+  clocksFromFacts,
   freeTimeChip,
   freeTimeEnds,
   freeTimeClocks,
   freeTimeLine,
+  freeTimePressure,
   mostPressing,
   perDayRateFromCharges,
   resolveFreeDays,
@@ -251,5 +253,122 @@ describe('per-day rate from the arrival notice charges', () => {
     expect(
       perDayRateFromCharges([{ description: 'Detention / day', amount: 300, currency: null }], 'detention'),
     ).toBeNull();
+  });
+});
+
+describe('lines, chips and clocks for every state', () => {
+  const day = (d: string) => d;
+
+  it('the key-date line in each state, with its source and rate', () => {
+    expect(freeTimeLine({ ...running(1), status: 'unknown', freeDays: null }, day)).toBe(
+      'Demurrage: free time unknown',
+    );
+    expect(freeTimeLine({ ...running(1), kind: 'detention', freeDays: null, lastFreeDay: null }, day)).toBe(
+      'Detention: not started',
+    );
+    expect(freeTimeLine(running(1), day)).toContain('1 day left');
+    expect(freeTimeLine(running(0), day)).toContain('· today ·');
+    expect(freeTimeLine(running(-1), day)).toContain('1 day over');
+    expect(freeTimeLine(running(-3), day)).toContain('3 days over');
+    expect(freeTimeLine({ ...running(-2), status: 'stopped', daysOver: 2 }, day)).toContain(
+      'ended 2 days over',
+    );
+    expect(freeTimeLine({ ...running(1), status: 'stopped', daysOver: 0 }, day)).toContain('ended in time');
+    expect(
+      freeTimeLine(
+        {
+          ...running(2),
+          freeDays: { days: 7, source: 'agreement' },
+          rate: { amountMinor: 45_000, currency: 'AED', source: 'agreement' },
+        },
+        day,
+      ),
+    ).toBe(
+      'Demurrage: Last free day 2026-10-29 · 2 days left · 7 free days from your agreement · AED 450 a day',
+    );
+  });
+
+  it('a stopped or unknown clock has no chip but unknown; null stays null', () => {
+    expect(freeTimeChip(null)).toBeNull();
+    expect(freeTimeChip({ ...running(2), daysLeft: null })).toBeNull();
+  });
+
+  it('per-day rates: only a per-day line that names the clock, with a currency; 3-decimal currencies', () => {
+    const line = (description: string, amount: number | null, currency: string | null) => ({
+      description,
+      amount,
+      currency,
+    });
+    expect(perDayRateFromCharges([line('Detention per day', 20, 'KWD')], 'detention')).toEqual({
+      amountMinor: 20_000,
+      currency: 'KWD',
+      source: 'arrival_notice',
+    });
+    expect(perDayRateFromCharges([line('Demurrage per day', 450, null)], 'demurrage')).toBeNull();
+    expect(perDayRateFromCharges([line('Demurrage per day', 0, 'AED')], 'demurrage')).toBeNull();
+    expect(perDayRateFromCharges([line('Demurrage per day', 450, 'dirham')], 'demurrage')).toBeNull();
+    expect(perDayRateFromCharges([line('Demurrage', 450, 'AED')], 'demurrage')).toBeNull();
+  });
+
+  const tracking = {
+    defaultFreeDays: null,
+    defaultDetentionFreeDays: 10,
+    freeTimeAlertDays: [3, 1, 0],
+    agreements: [
+      {
+        organizationId: 'carrier',
+        freeDays: 6,
+        detentionFreeDays: 12,
+        perDayRateMinor: 30_000,
+        currency: 'AED',
+      },
+    ],
+  };
+  const now = new Date('2026-10-27T05:46:00Z');
+
+  it("the carrier's agreement when the customer has none; its rate when the notice prints none", () => {
+    const clocks = clocksFromFacts({
+      containers: ['MSCU6612083', ''],
+      customerId: 'customer',
+      carrierId: 'carrier',
+      milestones: [m('discharged', '2026-10-24T06:00:00Z')],
+      destination: { code: 'AEJEA', name: 'Jebel Ali' },
+      notice: null,
+      tracking,
+      now,
+      timeZone: TZ,
+    });
+    expect(clocks).toHaveLength(2);
+    const dem = clocks.find((c) => c.kind === 'demurrage')!;
+    expect(dem.freeDays).toEqual({ days: 6, source: 'agreement' });
+    expect(dem.rate).toMatchObject({ amountMinor: 30_000, source: 'agreement' });
+    const det = clocks.find((c) => c.kind === 'detention')!;
+    expect(det.status).toBe('not_started');
+  });
+
+  it('a discharge at another port starts nothing (B181)', () => {
+    const elsewhere = {
+      ...m('discharged', '2026-10-24T06:00:00Z'),
+      locationCode: 'LKCMB',
+      locationName: 'Colombo',
+    };
+    const clocks = clocksFromFacts({
+      containers: ['MSCU6612083'],
+      customerId: null,
+      carrierId: null,
+      milestones: [elsewhere],
+      destination: { code: 'AEJEA', name: 'Jebel Ali' },
+      notice: { freeTimeDays: 5, charges: [] },
+      tracking: { ...tracking, agreements: [] },
+      now,
+      timeZone: TZ,
+    });
+    expect(clocks.every((c) => c.status === 'not_started')).toBe(true);
+  });
+
+  it('pressure only inside the alert window, and only for a running clock', () => {
+    expect(freeTimePressure([running(2)], [3, 1, 0])).toEqual({ daysLeft: 2, container: 'X' });
+    expect(freeTimePressure([running(5)], [3, 1, 0])).toBeNull();
+    expect(freeTimePressure([], [])).toBeNull();
   });
 });
