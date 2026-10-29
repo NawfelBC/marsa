@@ -1,7 +1,22 @@
-import { and, asc, desc, eq, gt, gte, ilike, inArray, isNotNull, lt, lte, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gt,
+  gte,
+  ilike,
+  inArray,
+  isNotNull,
+  lt,
+  lte,
+  ne,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { AiErrorKind, AuditActorType, ErrorGroupStatus } from '@marsa/core/enums';
 import type { AnyPgColumn } from 'drizzle-orm/pg-core';
-import type { CrewRoleKey } from '@marsa/core/crew';
+import type { CrewRoleKey, Package } from '@marsa/core/crew';
 import { unwrap, type OperatorDb } from '../scope';
 import {
   aiCalls,
@@ -21,6 +36,7 @@ import {
   schedules,
   shipments,
   supplierInvoices,
+  tenantCrew,
   tenants,
   users,
   workerHeartbeats,
@@ -86,6 +102,7 @@ export interface TenantOverviewRow {
   name: string;
   slug: string;
   isDemo: boolean;
+  package: Package;
   timezone: string;
   settings: Record<string, unknown>;
   aiConfig: Record<string, unknown>;
@@ -94,6 +111,9 @@ export interface TenantOverviewRow {
   ai15m: { calls: number; errors: number };
   ai24h: { calls: number; errors: number };
   spendMonthUsd: number;
+  spendTodayUsd: number;
+  /** Crew members on (enabled, not off). */
+  crewHired: number;
   pendingApprovals: number;
   oldestPendingAt: Date | null;
   needsReview: { messages: number; documents: number };
@@ -134,11 +154,14 @@ export async function queueByTenant(
   );
 }
 
-export async function overview(op: OperatorDb, now: Date): Promise<TenantOverviewRow[]> {
+/** `todayStart`: the start of the operator's day (the console's zone), for today's AI spend. */
+export async function overview(op: OperatorDb, now: Date, todayStart?: Date): Promise<TenantOverviewRow[]> {
   const db = unwrap(op);
   const day = new Date(now.getTime() - 86_400_000);
   const quarter = new Date(now.getTime() - 15 * 60_000);
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const dayStart =
+    todayStart ?? new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
   const [
     tenantRows,
     failed,
@@ -153,6 +176,7 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
     scheduleRows,
     connectionRows,
     queue,
+    crew,
   ] = await Promise.all([
     db
       .select({
@@ -160,6 +184,7 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
         name: tenants.name,
         slug: tenants.slug,
         isDemo: tenants.isDemo,
+        package: tenants.package,
         timezone: tenants.timezone,
         settings: tenants.settings,
         aiConfig: tenants.aiConfig,
@@ -189,10 +214,12 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
     db
       .select({
         tenantId: aiCalls.tenantId,
-        usd: sql<string>`coalesce(sum(${aiCalls.costUsd}), 0)`,
+        usd: sql<string>`coalesce(sum(${aiCalls.costUsd}) filter (where ${aiCalls.createdAt} >= ${monthStart}), 0)`,
+        today: sql<string>`coalesce(sum(${aiCalls.costUsd}) filter (where ${aiCalls.createdAt} >= ${dayStart}), 0)`,
       })
       .from(aiCalls)
-      .where(gte(aiCalls.createdAt, monthStart))
+      // The operator's day can start before the UTC month does (the 1st, before 04:00 in Dubai).
+      .where(gte(aiCalls.createdAt, monthStart < dayStart ? monthStart : dayStart))
       .groupBy(aiCalls.tenantId),
     db
       .select({
@@ -243,6 +270,11 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
       .from(connections)
       .orderBy(asc(connections.kind)),
     queueByTenant(op),
+    db
+      .select({ tenantId: tenantCrew.tenantId, count: sql<number>`count(*)::int` })
+      .from(tenantCrew)
+      .where(and(eq(tenantCrew.enabled, true), ne(tenantCrew.mode, 'off')))
+      .groupBy(tenantCrew.tenantId),
   ]);
   const f = byTenant(failed);
   const a = byTenant(ai);
@@ -254,6 +286,7 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
   const sy = byTenant(syncs);
   const br = byTenant(briefRows);
   const sc = byTenant(scheduleRows);
+  const cr = byTenant(crew);
   const date = (value: Date | string | null | undefined) => (value ? new Date(value) : null);
   const latest = (...dates: Array<Date | null>) =>
     dates.reduce<Date | null>((max, d) => (d && (!max || d > max) ? d : max), null);
@@ -264,6 +297,8 @@ export async function overview(op: OperatorDb, now: Date): Promise<TenantOvervie
     ai15m: { calls: a.get(t.id)?.calls15m ?? 0, errors: a.get(t.id)?.errors15m ?? 0 },
     ai24h: { calls: a.get(t.id)?.calls24h ?? 0, errors: a.get(t.id)?.errors24h ?? 0 },
     spendMonthUsd: Number(s.get(t.id)?.usd ?? 0),
+    spendTodayUsd: Number(s.get(t.id)?.today ?? 0),
+    crewHired: cr.get(t.id)?.count ?? 0,
     pendingApprovals: p.get(t.id)?.count ?? 0,
     oldestPendingAt: date(p.get(t.id)?.oldest),
     needsReview: { messages: rm.get(t.id)?.count ?? 0, documents: rd.get(t.id)?.count ?? 0 },
@@ -971,7 +1006,15 @@ const TAB_STATES: Record<JobTab, string[]> = {
 
 export async function listQueueJobs(
   op: OperatorDb,
-  options: { tab: JobTab; now: Date; tenantId?: string | null; name?: string | null; limit?: number },
+  options: {
+    tab: JobTab;
+    now: Date;
+    tenantId?: string | null;
+    name?: string | null;
+    /** A job id, or text in the payload (a trace's short code is the end of its id). */
+    search?: string | null;
+    limit?: number;
+  },
 ): Promise<QueueJob[]> {
   if (!(await queueTableExists(op))) return [];
   const states = TAB_STATES[options.tab];
@@ -987,6 +1030,11 @@ export async function listQueueJobs(
     )}) ${recent}
       ${options.tenantId ? sql`and data->>'tenantId' = ${options.tenantId}` : sql``}
       ${options.name ? sql`and name = ${options.name}` : sql``}
+      ${
+        options.search
+          ? sql`and (id::text = ${options.search.toLowerCase()} or data::text ilike ${`%${likeEscape(options.search)}%`})`
+          : sql``
+      }
     order by created_on desc limit ${Math.min(options.limit ?? 100, 500)}`);
   return result.rows.map(toQueueJob);
 }
@@ -1003,6 +1051,49 @@ export async function queueJobCounts(op: OperatorDb, now: Date): Promise<Record<
     if (tab) counts[tab] += r.count;
   }
   return counts;
+}
+
+export interface QueueSummary {
+  name: string;
+  queued: number;
+  retry: number;
+  active: number;
+  /** When the oldest due job became due (created or retry): delayed jobs are not a backlog. */
+  oldestQueuedAt: Date | null;
+  lastCompletedAt: Date | null;
+}
+
+/** Each job name's queue now (Overview and Jobs, design/screens/Ops "Job queues"). */
+export async function queueByName(
+  op: OperatorDb,
+  options: { tenantId?: string | null } = {},
+): Promise<QueueSummary[]> {
+  if (!(await queueTableExists(op))) return [];
+  const result = await unwrap(op).execute<{
+    name: string;
+    queued: number;
+    retry: number;
+    active: number;
+    oldest: Date | null;
+    last_completed: Date | null;
+  }>(sql`
+    select name,
+      count(*) filter (where state = 'created')::int as queued,
+      count(*) filter (where state = 'retry')::int as retry,
+      count(*) filter (where state = 'active')::int as active,
+      min(greatest(created_on, start_after)) filter (where state in ('created', 'retry') and start_after <= now()) as oldest,
+      max(completed_on) filter (where state = 'completed') as last_completed
+    from pgboss.job
+    ${options.tenantId ? sql`where data->>'tenantId' = ${options.tenantId}` : sql``}
+    group by name order by name`);
+  return result.rows.map((r) => ({
+    name: r.name,
+    queued: r.queued,
+    retry: r.retry,
+    active: r.active,
+    oldestQueuedAt: r.oldest ? new Date(r.oldest) : null,
+    lastCompletedAt: r.last_completed ? new Date(r.last_completed) : null,
+  }));
 }
 
 export async function getQueueJob(op: OperatorDb, id: string): Promise<QueueJob | null> {

@@ -1523,10 +1523,6 @@ button.side-user-row:hover {
   height: 36px;
   font-size: 12.5px;
 }
-.ops .tbl th:first-child,
-.ops .tbl td:first-child {
-  padding-left: 14px;
-}
 .ops .seg button,
 .ops .seg a {
   font-size: 12px;
@@ -8416,4 +8412,239 @@ a.nt-row:hover {
 /* The pinned sidebar and phone top bar sit under it. */
 :root:has(.opbar) {
   --sticky-top: 48px;
+}
+
+/* ---------- Operator console pages (design/screens/Ops*) ---------- */
+.ops .sec {
+  gap: 8px;
+}
+.ops-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ops-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ops-head-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+}
+.ops-head h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ops-head-actions,
+.ops-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ops-btns {
+  gap: 6px;
+}
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+/* A main column and a side column (design/screens/Ops, OpsDemo). */
+.ops-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+.ops-col-main {
+  flex: 999 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ops-col-side {
+  flex: 1 1 340px;
+  max-width: 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.ops-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Operator forms: the button and what the action answered on one line. */
+.ops-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.ops-form.inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ops-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ops .err {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--crit);
+}
+.ops-link {
+  word-break: break-all;
+}
+/* A control row's answer sits under its description. */
+.ctl > div:first-child {
+  min-width: 0;
+}
+.ctl .err,
+.ctl .ok-note {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+}
+.ctl .ok-note {
+  color: var(--text-2);
+}
+.ops-ctl-form {
+  padding: 0 14px 12px;
+}
+/* "Inject scenario" (design/screens/Ops): number, title, Run. */
+.ops-scn-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ops-scn {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12.5px;
+}
+.ops-scn:last-child {
+  border-bottom: 0;
+}
+.ops-scn:hover {
+  background: var(--subtle);
+}
+/* Each control row is its own form: the line between rows is drawn per form (design/screens/Ops). */
+.panel > form > .ctl {
+  border-bottom: 1px solid var(--line);
+}
+.panel > form:last-child > .ctl {
+  border-bottom: 0;
+}
+.ctl > :last-child {
+  flex: none;
+}
+.ops-btns {
+  flex-wrap: nowrap;
+}
+/* An empty console table says so in one row of the table's own height. */
+.ops .tbl .tbl-empty td,
+.ops .tbl .tbl-empty:hover td {
+  height: 36px;
+  padding: 8px 10px;
+  color: var(--muted);
+}
+/* A list's search and filters on one line, a note pushed right (design/screens/OpsJobs). */
+.ops-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ops-search {
+  width: 280px;
+  max-width: 100%;
+}
+.ops-search .field {
+  height: 28px;
+}
+.ops-filters-note {
+  margin-left: auto;
+}
+/* A row opened in place: its details below it, on the subtle ground. */
+.ops .tbl tr.open td {
+  background: var(--subtle);
+}
+.ops .tbl tr.detail td {
+  height: auto;
+  padding: 14px 16px 16px;
+  white-space: normal;
+  background: var(--subtle);
+}
+.ops .tbl td.strong a {
+  color: var(--text);
+}
+.ops-job-detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.ops-job-detail > .kv {
+  flex: 0 1 260px;
+  min-width: 0;
+  align-self: flex-start;
+}
+.ops-job-code {
+  flex: 1 1 300px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ops pre.code {
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  line-height: 1.65;
+  max-height: 320px;
+}
+.ops-job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ops-job-retry {
+  justify-content: flex-end;
+}
+.ops-job-retry .field {
+  width: 150px;
+}
+.ops .kv {
+  font-size: 12.5px;
+}
+.ops .kv dd {
+  overflow-wrap: anywhere;
 }
