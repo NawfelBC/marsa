@@ -1,6 +1,6 @@
 'use client';
 
-import { Button } from '@marsa/ui/legacy';
+import { Button } from '@marsa/ui';
 import { useActionState } from 'react';
 import { stopImpersonationAction, type PageLoadState } from '../ops/actions';
 import { usePageLoad } from './use-page-load';
@@ -17,29 +17,8 @@ export function ImpersonationBanner({
   const [state, action, pending] = useActionState<PageLoadState, FormData>(stopImpersonationAction, {});
   const leaving = usePageLoad(state.redirectTo);
   return (
-    <div
-      role="region"
-      aria-label="Operator view"
-      // The fixed height is what the pinned top bars offset by (--m-sticky-top in marsa-app.css).
-      className="m-opbar"
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 40,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: 12,
-        height: 48,
-        boxSizing: 'border-box',
-        padding: '0 16px',
-        background: 'var(--accent)',
-        color: 'var(--on-accent)',
-        fontSize: 13.5,
-        fontWeight: 700,
-      }}
-    >
-      <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+    <div role="region" aria-label="Operator view" className="opbar">
+      <span className="opbar-text">
         Viewing as {userName}
         {tenantName ? ` · ${tenantName}` : ''}
       </span>

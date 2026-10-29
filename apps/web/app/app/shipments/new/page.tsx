@@ -1,5 +1,5 @@
 import { organizationsRepo } from '@marsa/db';
-import { Breadcrumbs, Card, PageHead } from '@marsa/ui/legacy';
+import { Breadcrumbs } from '@marsa/ui';
 import type { Metadata } from 'next';
 import { shellData } from '../../_shell/data';
 import { AppScreen } from '../../_shell/screen';
@@ -13,21 +13,21 @@ export default async function NewShipmentPage() {
   return (
     <AppScreen
       active="shipments"
-      mobile={{ title: 'New shipment', back: { href: '/app/shipments', label: 'Back to shipments' } }}
+      mainClassName="tight"
+      mobile={{ title: 'New shipment', back: { href: '/app/shipments', label: 'Shipments' } }}
       shared={
         <>
           <div className="only-desktop">
-            <Breadcrumbs
-              items={[{ label: 'Shipments', href: '/app/shipments' }, { label: 'New shipment' }]}
-            />
+            <Breadcrumbs items={[{ label: 'Shipments', href: '/app/shipments' }, { label: 'New shipment' }]} />
           </div>
-          <PageHead
-            title="New shipment"
-            sub="Its document checklist is created from your requirement templates; your crew links emails to it from now on."
-          />
-          <Card style={{ maxWidth: 760 }}>
-            <NewShipmentForm customers={customers.map((c) => ({ value: c.id, label: c.name }))} />
-          </Card>
+          <header className="stack" style={{ gap: 4 }}>
+            <h1 className="h1 detail-title">New shipment</h1>
+            <span className="meta">
+              Its document checklist is created from your requirement templates; your crew links emails to it
+              from now on.
+            </span>
+          </header>
+          <NewShipmentForm customers={customers.map((c) => ({ value: c.id, label: c.name }))} />
         </>
       }
     />

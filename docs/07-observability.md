@@ -41,7 +41,7 @@ Implement in `packages/core/src/trace.ts` (types and ULID generation, no IO) and
 
 Every user-facing error (toast, error boundary, failed approval execution) shows:
 
-> Something went wrong. Your Marsa operator has been notified. Reference: **MR-7K2Q-9XH4**
+> Something went wrong on our side. Your data is safe. Try again, or send the trace code to your Marsa operator. Trace **MR-7K2Q-9XH4**
 
 The reference is a human-friendly rendering of the traceId: `MR-` + the last 8 characters of the ULID, grouped 4-4, uppercase, Crockford base32 (no I, L, O, U). The Trace view search accepts either the full ULID or the short code (lookup by suffix, scoped to the last 30 days; if several match, list them). The client can paste it in WhatsApp to Nawfel and he opens the full trace in one step.
 
