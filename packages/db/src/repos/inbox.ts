@@ -614,16 +614,11 @@ export async function listInbox(
   scope: TenantDb,
   options: { view: InboxView; page?: number; pageSize: number },
 ) {
-  const where = tenantWhere(
-    scope,
-    messages.tenantId,
-    eq(messages.direction, 'inbound'),
-    viewWhere(options.view),
-  );
+  const inView = and(eq(messages.direction, 'inbound'), viewWhere(options.view));
   const [{ n } = { n: 0 }] = await unwrap(scope)
     .select({ n: sql<number>`count(*)::int` })
     .from(messages)
-    .where(where);
+    .where(tenantWhere(scope, messages.tenantId, inView));
   const pageCount = Math.max(1, Math.ceil(n / options.pageSize));
   const page = Math.min(Math.max(1, options.page ?? 1), pageCount);
   const rows = await unwrap(scope)
@@ -648,7 +643,7 @@ export async function listInbox(
     .from(messages)
     .leftJoin(organizations, eq(organizations.id, messages.organizationId))
     .leftJoin(shipments, eq(shipments.id, messages.shipmentId))
-    .where(where)
+    .where(tenantWhere(scope, messages.tenantId, inView))
     .orderBy(sql`${messages.receivedAt} desc nulls last`, desc(messages.id))
     .limit(options.pageSize)
     .offset((page - 1) * options.pageSize);
