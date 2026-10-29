@@ -109,7 +109,8 @@ test.describe('Navigation', () => {
     if (isMobile(page)) {
       await nav.getByRole('link', { name: 'More' }).click();
       await expect(page).toHaveURL(/\/app\/more$/);
-      await expect(main(page)).toContainText('Week 43 · 3,412 tasks');
+      // PhoneMore: the Reports row names last week's report.
+      await expect(main(page).getByRole('link', { name: /Reports/ })).toContainText('Week 43');
       await nav.getByRole('link', { name: 'Home' }).click();
     } else {
       await nav.getByRole('link', { name: 'Home' }).click();
