@@ -1,8 +1,8 @@
 import type { ShipmentStage } from '@marsa/core/enums';
 import { dedupKey, type Milestone, type StoredMilestone } from '@marsa/core/tracking';
-import { asc, desc, eq, inArray, isNotNull, ne, notInArray, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, ne, notInArray, sql } from 'drizzle-orm';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
-import { documents, freeTimeAlerts, shipmentEvents, shipments, transportEvents } from '../schema';
+import { approvals, documents, freeTimeAlerts, shipmentEvents, shipments, transportEvents } from '../schema';
 
 // Transport milestones and free-time alerts (FEATURES-WOW §6). Every query is tenant-scoped. What a
 // milestone means for the shipment (dates, stage) is decided in @marsa/core/tracking; this only stores.
@@ -291,9 +291,15 @@ export async function alertsBetween(scope: TenantDb, period: { start: Date; end:
       clock: freeTimeAlerts.clock,
       threshold: freeTimeAlerts.threshold,
       createdAt: freeTimeAlerts.createdAt,
+      /** The customer note's approval, when one was drafted: what Results may say happened. */
+      approvalStatus: approvals.status,
     })
     .from(freeTimeAlerts)
     .innerJoin(shipments, eq(shipments.id, freeTimeAlerts.shipmentId))
+    .leftJoin(
+      approvals,
+      and(eq(approvals.id, freeTimeAlerts.approvalId), eq(approvals.tenantId, freeTimeAlerts.tenantId)),
+    )
     .where(
       tenantWhere(
         scope,

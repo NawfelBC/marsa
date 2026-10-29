@@ -52,6 +52,8 @@ export async function shipmentClocks(
     id: string;
     customerId: string | null;
     carrierId: string | null;
+    destinationCode: string | null;
+    destinationName: string | null;
     containers: Array<{ number: string }>;
   },
   now: Date,
@@ -66,6 +68,7 @@ export async function shipmentClocks(
     customerId: shipment.customerId,
     carrierId: shipment.carrierId,
     milestones,
+    destination: { code: shipment.destinationCode, name: shipment.destinationName },
     notice,
     tracking: rules.tracking,
     now,
@@ -109,19 +112,23 @@ async function scanShipment(deps: FreeTimeDeps, shipmentId: string): Promise<Fre
     });
     if (!alertId) continue;
     out.alerts++;
+    // Free time already over (a late discharge report): say so, never "last free day today".
     const left =
       c.daysLeft! > 1
         ? `${c.daysLeft} days of free time left`
         : c.daysLeft === 1
           ? '1 day of free time left'
-          : 'last free day today';
+          : c.daysLeft === 0
+            ? 'last free day today'
+            : `${-c.daysLeft!} ${c.daysLeft === -1 ? 'day' : 'days'} over free time`;
     const cost = c.rate ? ` After that ${formatMoney(c.rate.amountMinor, c.rate.currency)} a day.` : '';
     await notify(deps, recipients, {
       title: `${shipment.ref} · ${c.container}: ${left}`,
       body: `${c.kind === 'demurrage' ? 'Demurrage' : 'Detention'}: last free day ${day(c.lastFreeDay!)}.${cost}`,
       link: `/app/shipments/${shipment.ref}`,
     });
-    const approvalId = await draftForCustomer(deps, shipment, c);
+    // Asking the customer to act "by" a past date makes no sense: past free time is for the team to handle.
+    const approvalId = c.daysLeft! >= 0 ? await draftForCustomer(deps, shipment, c) : null;
     if (approvalId) {
       out.drafts.push(approvalId);
       await trackingRepo.setAlertApproval(scope, alertId, approvalId);

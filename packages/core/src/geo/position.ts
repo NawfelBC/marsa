@@ -1,5 +1,5 @@
 import type { Mode } from '../enums';
-import { MILESTONE_WORDS, SOURCE_WORDS, type StoredMilestone } from '../tracking/milestones';
+import { atPlace, MILESTONE_WORDS, SOURCE_WORDS, type StoredMilestone } from '../tracking/milestones';
 import { scheduleProgress } from './progress';
 
 // Where a shipment's marker sits on the map (FEATURES-WOW §5): the latest real milestone first (departed,
@@ -35,6 +35,8 @@ export function mapPosition(input: {
   ata: Date | null;
   originName: string | null;
   destinationName: string | null;
+  /** Only an arrival or discharge at the destination is "arrived" (B181). */
+  destinationCode?: string | null;
   now: Date;
   timeZone: string;
   live?: { progress: number; at: Date } | null;
@@ -52,15 +54,22 @@ export function mapPosition(input: {
     )
     .sort((a, b) => b.at.getTime() - a.at.getTime());
   const latest = actual[0];
-  const arrivedAt =
-    input.ata ?? (latest && ['arrived', 'discharged', 'delivered'].includes(latest.kind) ? latest.at : null);
+  const atDestination =
+    latest &&
+    (latest.kind === 'delivered' ||
+      (['arrived', 'discharged'].includes(latest.kind) &&
+        atPlace(latest, { code: input.destinationCode ?? null, name: input.destinationName })));
+  const arrivedAt = input.ata ?? (atDestination ? latest.at : null);
   if (arrivedAt) {
     const where = input.destinationName ?? latest?.locationName ?? '';
     const from = latest ? ` · from the ${SOURCE_WORDS[latest.source]}` : '';
+    // A date-only report has no time to show (never a made-up 16:00).
+    const dateOnly = !input.ata && latest?.dateOnly;
+    const when = dateOnly ? short(arrivedAt, tz) : hhmm(arrivedAt, tz);
     return {
       kind: 'arrived',
       progress: 1,
-      label: `Arrived ${where} ${hhmm(arrivedAt, tz)}${from}`.replace('  ', ' '),
+      label: `Arrived ${where} ${when}${from}`.replace('  ', ' '),
     };
   }
   const progress = scheduleProgress({ now, atd: input.atd, etd: input.etd, eta: input.eta });

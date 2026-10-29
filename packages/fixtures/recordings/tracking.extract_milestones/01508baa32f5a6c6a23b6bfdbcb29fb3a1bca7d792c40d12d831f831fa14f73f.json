@@ -1,0 +1,94 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "01508baa32f5a6c6a23b6bfdbcb29fb3a1bca7d792c40d12d831f831fa14f73f",
+  "inputPreview": "{\"bodyText\":\"Dear Sir/Madam, The delivery order for B/L MEDU7724519, container MSCU6612083, has been released on 27/10/2026 against payment of local charges. The container can be collected from Jebel Ali. MSC Gulf\",\"expectedRefs\":[],\"from\":{\"address\":\"documentation.jea@msc.example\",\"name\":\"MSC\"},\"me",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "sea_carrier",
+      "events": [
+        {
+          "status": "released",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-27",
+            "confidence": 1,
+            "source": {
+              "quote": "released on 27/10/2026",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "collected from Jebel Ali",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "MSCU6612083",
+            "confidence": 1,
+            "source": {
+              "quote": "container MSCU6612083",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"released\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-27\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"released on 27/10/2026\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"collected from Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"MSCU6612083\",\n        \"confidence\": 1.0,\n        \"source\": {\n          \"quote\": \"container MSCU6612083\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1219,
+    "outputTokens": 450
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T19:52:59.943Z",
+  "latencyMs": 1778,
+  "input": {
+    "bodyText": "Dear Sir/Madam, The delivery order for B/L MEDU7724519, container MSCU6612083, has been released on 27/10/2026 against payment of local charges. The container can be collected from Jebel Ali. MSC Gulf",
+    "expectedRefs": [],
+    "from": {
+      "address": "documentation.jea@msc.example",
+      "name": "MSC"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "Delivery order released - MEDU7724519"
+  }
+}

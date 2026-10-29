@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "status@hlag.example",
+    "name": "Hapag-Lloyd"
+  },
+  "subject": "Transhipment notice HLXU8203829",
+  "bodyText": "Please note container HLXU8203829 was discharged for transhipment at Salalah, Oman on 25 Oct 2026 at 11:06 and is booked on the connecting vessel AL MURAYKH 2243W. Estimated arrival Jebel Ali 29 Oct 2026.",
+  "messageDate": "2026-10-25 (Sunday)",
+  "expectedRefs": []
+}

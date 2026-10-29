@@ -1,0 +1,33 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "42d41e31408f4ac04b138ea3212fbe45ce6cf6bca450a81f839a6d2e29be2de7",
+  "inputPreview": "{\"bodyText\":\"Hello, please find our FAK rates for Jebel Ali to Mombasa valid until 30 Nov: USD 1,450 per 20GP, USD 2,300 per 40HC. Next sailing ETD 3 Nov, ETA Mombasa 14 Nov. Let us know your volumes.\",\"expectedRefs\":[],\"from\":{\"address\":\"sales@gulfnav.example\",\"name\":\"Gulf Navigation Sales\"},\"messa",
+  "response": {
+    "data": {
+      "isStatusUpdate": false,
+      "sourceKind": "unknown",
+      "events": [],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": false,\n  \"sourceKind\": \"unknown\",\n  \"events\": [],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1212,
+    "outputTokens": 41
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T19:53:01.154Z",
+  "latencyMs": 897,
+  "input": {
+    "bodyText": "Hello, please find our FAK rates for Jebel Ali to Mombasa valid until 30 Nov: USD 1,450 per 20GP, USD 2,300 per 40HC. Next sailing ETD 3 Nov, ETA Mombasa 14 Nov. Let us know your volumes.",
+    "expectedRefs": [],
+    "from": {
+      "address": "sales@gulfnav.example",
+      "name": "Gulf Navigation Sales"
+    },
+    "messageDate": "2026-10-27 (Tuesday)",
+    "subject": "Rates Jebel Ali to Mombasa, ETA next sailing"
+  }
+}

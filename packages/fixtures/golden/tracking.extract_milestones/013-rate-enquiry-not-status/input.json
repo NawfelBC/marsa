@@ -1,0 +1,10 @@
+{
+  "from": {
+    "address": "sales@gulfnav.example",
+    "name": "Gulf Navigation Sales"
+  },
+  "subject": "Rates Jebel Ali to Mombasa, ETA next sailing",
+  "bodyText": "Hello, please find our FAK rates for Jebel Ali to Mombasa valid until 30 Nov: USD 1,450 per 20GP, USD 2,300 per 40HC. Next sailing ETD 3 Nov, ETA Mombasa 14 Nov. Let us know your volumes.",
+  "messageDate": "2026-10-27 (Tuesday)",
+  "expectedRefs": []
+}

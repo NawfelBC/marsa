@@ -280,6 +280,29 @@ export function preferred<T extends Pick<StoredMilestone, 'source' | 'receivedAt
 
 // ---------- the shipment's dates and stage, in code ----------
 
+const placeWords = (v: string) =>
+  v
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+/**
+ * Whether a milestone happened at a place (B181): a different port code never does; with no code, a place
+ * name must match; a report that names no place at all counts (transhipment reports name their port).
+ * A transhipment port's "discharged" therefore never arrives the shipment or starts its free time.
+ */
+export function atPlace(
+  m: Pick<StoredMilestone, 'locationCode' | 'locationName'>,
+  place: { code: string | null; name: string | null },
+): boolean {
+  if (!place.code && !place.name) return true;
+  if (m.locationCode && place.code) return m.locationCode === place.code;
+  const name = m.locationName ? placeWords(m.locationName) : '';
+  if (!name) return !m.locationCode;
+  const want = place.name ? placeWords(place.name) : '';
+  return want !== '' && (name.includes(want) || want.includes(name));
+}
+
 export interface ShipmentDates {
   stage: ShipmentStage;
   etd: Date | null;
@@ -306,26 +329,28 @@ const FORWARD: ShipmentStage[] = [
 export function shipmentUpdate(
   current: ShipmentDates,
   milestones: StoredMilestone[],
-  route: { originCode: string | null; destinationCode: string | null },
+  route: {
+    originCode: string | null;
+    destinationCode: string | null;
+    originName?: string | null;
+    destinationName?: string | null;
+  },
 ): Partial<ShipmentDates> {
   const out: Partial<ShipmentDates> = {};
-  const at = (kinds: MilestoneKind[], classifier: MilestoneClassifier, where: string | null) =>
-    milestones.filter(
-      (m) =>
-        kinds.includes(m.kind) &&
-        m.classifier === classifier &&
-        (where === null || m.locationCode === null || m.locationCode === where),
-    );
-  const departed = at(['departed'], 'actual', route.originCode).sort(
-    (a, b) => a.at.getTime() - b.at.getTime(),
-  )[0];
+  const origin = { code: route.originCode, name: route.originName ?? null };
+  const destination = { code: route.destinationCode, name: route.destinationName ?? null };
+  const at = (
+    kinds: MilestoneKind[],
+    classifier: MilestoneClassifier,
+    where: { code: string | null; name: string | null },
+  ) => milestones.filter((m) => kinds.includes(m.kind) && m.classifier === classifier && atPlace(m, where));
+  // Reports that disagree: the document over the email, then the newer one (§6.1).
+  const departed = preferred(at(['departed'], 'actual', origin));
   if (departed && current.atd?.getTime() !== departed.at.getTime()) out.atd = departed.at;
-  const arrived = at(['arrived'], 'actual', route.destinationCode).sort(
-    (a, b) => a.at.getTime() - b.at.getTime(),
-  )[0];
+  const arrived = preferred(at(['arrived'], 'actual', destination));
   if (arrived && current.ata?.getTime() !== arrived.at.getTime()) out.ata = arrived.at;
   if (!arrived) {
-    const estimates = at(['arrived'], 'estimated', route.destinationCode);
+    const estimates = at(['arrived'], 'estimated', destination);
     // Document over plain email, then the newer report (§6.1).
     const newest = preferred(estimates);
     if (newest && current.eta?.getTime() !== newest.at.getTime()) out.eta = newest.at;
@@ -334,10 +359,7 @@ export function shipmentUpdate(
     (m) => m.classifier === 'actual' && (m.kind === 'delivered' || m.kind === 'empty_returned'),
   )
     ? 'delivered'
-    : arrived ||
-        milestones.some(
-          (m) => m.classifier === 'actual' && ['discharged', 'released', 'gate_out'].includes(m.kind),
-        )
+    : arrived || at(['discharged', 'released', 'gate_out'], 'actual', destination).length > 0
       ? 'arrived'
       : departed ||
           milestones.some(

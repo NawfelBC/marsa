@@ -237,7 +237,9 @@ export function quoteTraces(q: QuoteTraceInput): { sources: TraceSource[]; items
   }
 
   if (q.margin) {
-    const pct = q.options[0]?.markupPercent;
+    // One percentage for the rule only when every option was priced with it; otherwise none is traced.
+    const pcts = [...new Set(q.options.map((o) => o.markupPercent))];
+    const pct = pcts.length === 1 ? pcts[0] : undefined;
     sources.push({
       id: 'margin',
       kind: 'rule',

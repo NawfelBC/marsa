@@ -1,6 +1,6 @@
 import { formatMoney } from '../format';
 import { addDays, localDateString } from '../time';
-import type { StoredMilestone } from './milestones';
+import { atPlace, type StoredMilestone } from './milestones';
 
 // Free time, demurrage and detention (FEATURES-WOW §6.2, 03 §9), per container, in code:
 // - demurrage runs from the actual discharge to the full gate-out; last free day = discharge date + free days;
@@ -286,6 +286,8 @@ export function clocksFromFacts(input: {
   customerId: string | null;
   carrierId: string | null;
   milestones: StoredMilestone[];
+  /** The shipment's destination: only a discharge or gate-out there starts or stops its clocks (B181). */
+  destination: { code: string | null; name: string | null };
   notice: {
     freeTimeDays: number | null;
     charges: Array<{ description: string | null; amount: number | null; currency: string | null }>;
@@ -305,7 +307,9 @@ export function clocksFromFacts(input: {
       : null;
   return freeTimeClocks({
     containers: input.containers.filter(Boolean),
-    milestones: input.milestones,
+    milestones: input.milestones.filter(
+      (m) => (m.kind !== 'discharged' && m.kind !== 'gate_out') || atPlace(m, input.destination),
+    ),
     demurrage: {
       freeDays: resolveFreeDays({
         arrivalNotice: input.notice?.freeTimeDays ?? null,

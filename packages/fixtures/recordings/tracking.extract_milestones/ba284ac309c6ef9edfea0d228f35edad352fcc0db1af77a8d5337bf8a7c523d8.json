@@ -1,0 +1,94 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "ba284ac309c6ef9edfea0d228f35edad352fcc0db1af77a8d5337bf8a7c523d8",
+  "inputPreview": "{\"bodyText\":\"Dear Customer, Container CMAU3127450 (40HC) was gated in full at Jebel Ali Terminal 2 on 28 Oct 2026 at 10:15 for vessel CMA CGM TIGRIS, voyage 0FH3RW1MA. Booking: CMA0412983 Regards, CMA CGM Dubai\",\"expectedRefs\":[],\"from\":{\"address\":\"noreply@cma-cgm.example\",\"name\":\"CMA CGM\"},\"message",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "sea_carrier",
+      "events": [
+        {
+          "status": "gate_in",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-28T10:15",
+            "confidence": 1,
+            "source": {
+              "quote": "28 Oct 2026 at 10:15",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Jebel Ali Terminal 2",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali Terminal 2",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "CMAU3127450",
+            "confidence": 1,
+            "source": {
+              "quote": "Container CMAU3127450",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": "CMA CGM TIGRIS",
+            "confidence": 1,
+            "source": {
+              "quote": "CMA CGM TIGRIS",
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": "0FH3RW1MA",
+            "confidence": 1,
+            "source": {
+              "quote": "0FH3RW1MA",
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"gate_in\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-28T10:15\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"28 Oct 2026 at 10:15\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Jebel Ali Terminal 2\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali Terminal 2\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"CMAU3127450\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Container CMAU3127450\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"CMA CGM TIGRIS\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"CMA CGM TIGRIS\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": \"0FH3RW1MA\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"0FH3RW1MA\",\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1241,
+    "outputTokens": 483
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T19:52:50.992Z",
+  "latencyMs": 1794,
+  "input": {
+    "bodyText": "Dear Customer, Container CMAU3127450 (40HC) was gated in full at Jebel Ali Terminal 2 on 28 Oct 2026 at 10:15 for vessel CMA CGM TIGRIS, voyage 0FH3RW1MA. Booking: CMA0412983 Regards, CMA CGM Dubai",
+    "expectedRefs": [],
+    "from": {
+      "address": "noreply@cma-cgm.example",
+      "name": "CMA CGM"
+    },
+    "messageDate": "2026-10-28 (Wednesday)",
+    "subject": "Gate-in confirmation CMAU3127450"
+  }
+}

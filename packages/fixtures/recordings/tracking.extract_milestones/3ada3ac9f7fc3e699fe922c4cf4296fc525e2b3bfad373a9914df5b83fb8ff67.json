@@ -1,0 +1,154 @@
+{
+  "promptKey": "tracking.extract_milestones",
+  "promptVersion": 1,
+  "key": "3ada3ac9f7fc3e699fe922c4cf4296fc525e2b3bfad373a9914df5b83fb8ff67",
+  "inputPreview": "{\"bodyText\":\"B/L ONEYSZPU1882 ONEU1716059 LOADED ON BOARD ONE HARMONY 045E SHEKOU, CN 22-Oct-2026 18:40 Next: departure Shekou, ETA Jebel Ali 06-Nov-2026\",\"expectedRefs\":[],\"from\":{\"address\":\"tracking@one-line.example\",\"name\":\"ONE\"},\"messageDate\":\"2026-10-23 (Friday)\",\"subject\":\"Shipment status ONEY",
+  "response": {
+    "data": {
+      "isStatusUpdate": true,
+      "sourceKind": "sea_carrier",
+      "events": [
+        {
+          "status": "loaded",
+          "classifier": "actual",
+          "time": {
+            "value": "2026-10-22T18:40",
+            "confidence": 1,
+            "source": {
+              "quote": "22-Oct-2026 18:40",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "SHEKOU, CN",
+            "confidence": 1,
+            "source": {
+              "quote": "SHEKOU, CN",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": "ONEU1716059",
+            "confidence": 1,
+            "source": {
+              "quote": "ONEU1716059",
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": "ONE HARMONY",
+            "confidence": 1,
+            "source": {
+              "quote": "ONE HARMONY 045E",
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": "045E",
+            "confidence": 1,
+            "source": {
+              "quote": "045E",
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        },
+        {
+          "status": "eta_changed",
+          "classifier": "estimated",
+          "time": {
+            "value": "2026-11-06",
+            "confidence": 1,
+            "source": {
+              "quote": "06-Nov-2026",
+              "page": null
+            }
+          },
+          "location": {
+            "value": "Jebel Ali",
+            "confidence": 1,
+            "source": {
+              "quote": "Jebel Ali",
+              "page": null
+            }
+          },
+          "locode": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "containerNumber": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "vessel": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "voyage": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          },
+          "flight": {
+            "value": null,
+            "confidence": 0,
+            "source": {
+              "quote": null,
+              "page": null
+            }
+          }
+        }
+      ],
+      "language": "en",
+      "notes": null
+    },
+    "rawText": "{\n  \"isStatusUpdate\": true,\n  \"sourceKind\": \"sea_carrier\",\n  \"events\": [\n    {\n      \"status\": \"loaded\",\n      \"classifier\": \"actual\",\n      \"time\": {\n        \"value\": \"2026-10-22T18:40\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"22-Oct-2026 18:40\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"SHEKOU, CN\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"SHEKOU, CN\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": \"ONEU1716059\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"ONEU1716059\",\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": \"ONE HARMONY\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"ONE HARMONY 045E\",\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": \"045E\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"045E\",\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    },\n    {\n      \"status\": \"eta_changed\",\n      \"classifier\": \"estimated\",\n      \"time\": {\n        \"value\": \"2026-11-06\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"06-Nov-2026\",\n          \"page\": null\n        }\n      },\n      \"location\": {\n        \"value\": \"Jebel Ali\",\n        \"confidence\": 1,\n        \"source\": {\n          \"quote\": \"Jebel Ali\",\n          \"page\": null\n        }\n      },\n      \"locode\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"containerNumber\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"vessel\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"voyage\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      },\n      \"flight\": {\n        \"value\": null,\n        \"confidence\": 0,\n        \"source\": {\n          \"quote\": null,\n          \"page\": null\n        }\n      }\n    }\n  ],\n  \"language\": \"en\",\n  \"notes\": null\n}"
+  },
+  "usage": {
+    "inputTokens": 1225,
+    "outputTokens": 849
+  },
+  "model": "gemini-3.5-flash-lite",
+  "recordedAt": "2026-10-29T19:52:53.773Z",
+  "latencyMs": 2467,
+  "input": {
+    "bodyText": "B/L ONEYSZPU1882 ONEU1716059 LOADED ON BOARD ONE HARMONY 045E SHEKOU, CN 22-Oct-2026 18:40 Next: departure Shekou, ETA Jebel Ali 06-Nov-2026",
+    "expectedRefs": [],
+    "from": {
+      "address": "tracking@one-line.example",
+      "name": "ONE"
+    },
+    "messageDate": "2026-10-23 (Friday)",
+    "subject": "Shipment status ONEYSZPU1882"
+  }
+}

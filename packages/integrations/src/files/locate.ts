@@ -26,16 +26,22 @@ export interface PageText {
 export async function locateInPdf(
   bytes: Uint8Array,
   needles: Array<{ key: string; text: string; page?: number | null }>,
+  /** The document's pages within the file: a combined PDF's other documents are never searched. */
+  range?: { start: number; end: number },
 ): Promise<{ boxes: Map<string, FieldBox>; pages: PageText[] }> {
   const doc = await getDocumentProxy(new Uint8Array(bytes));
   const pages: Array<{
     page: number;
+    upright: boolean;
     items: Array<{ text: string; start: number; box: FieldBox['box'] }>;
     joined: string;
   }> = [];
-  for (let p = 1; p <= doc.numPages; p++) {
+  const first = Math.max(1, range?.start ?? 1);
+  const last = Math.min(doc.numPages, range?.end ?? doc.numPages);
+  for (let p = first; p <= last; p++) {
     const page = await doc.getPage(p);
-    const view = page.getViewport({ scale: 1, rotation: 0 });
+    // The page as it is shown (its own /Rotate applied), the way the viewer renders it.
+    const view = page.getViewport({ scale: 1 });
     const content = await page.getTextContent();
     const items: Array<{ text: string; start: number; box: FieldBox['box'] }> = [];
     let joined = '';
@@ -43,16 +49,19 @@ export async function locateInPdf(
       if (typeof raw.str !== 'string' || raw.str.length === 0) continue;
       const [, , , d = 0, e = 0, f = 0] = raw.transform;
       const h = Math.abs(raw.height || d) || 10;
-      // PDF space has its origin bottom-left; the box is top-left based and normalised to the page.
-      const x0 = (e - view.viewBox[0]!) / view.width;
-      const x1 = (e + raw.width - view.viewBox[0]!) / view.width;
-      const y1 = 1 - (f - view.viewBox[1]! - h * 0.25) / view.height;
-      const y0 = 1 - (f - view.viewBox[1]! + h) / view.height;
+      // The item's rectangle in PDF space (descender included), through the viewport to the shown page,
+      // top-left based and normalised.
+      const [ax, ay] = view.convertToViewportPoint(e, f - h * 0.25) as [number, number];
+      const [bx, by] = view.convertToViewportPoint(e + raw.width, f + h) as [number, number];
+      const x0 = Math.min(ax, bx) / view.width;
+      const x1 = Math.max(ax, bx) / view.width;
+      const y0 = Math.min(ay, by) / view.height;
+      const y1 = Math.max(ay, by) / view.height;
       if (joined) joined += ' ';
       items.push({ text: raw.str, start: joined.length, box: [x0, y0, x1, y1] });
       joined += raw.str;
     }
-    pages.push({ page: p, items, joined });
+    pages.push({ page: p, upright: view.rotation % 360 === 0, items, joined });
   }
   const boxes = new Map<string, FieldBox>();
   for (const n of needles) {
@@ -81,8 +90,13 @@ export async function locateInPdf(
       const first = hit[0]!;
       const last = hit.at(-1)!;
       const share = (it: (typeof hit)[number], pos: number) => (pos - it.start) / Math.max(it.text.length, 1);
-      const x0 = first.box[0] + (first.box[2] - first.box[0]) * Math.max(0, share(first, from));
-      const x1 = last.box[0] + (last.box[2] - last.box[0]) * Math.min(1, share(last, to + 1));
+      // On a turned page the text runs along y: the whole items are kept rather than a wrong slice.
+      const x0 = pg.upright
+        ? first.box[0] + (first.box[2] - first.box[0]) * Math.max(0, share(first, from))
+        : Math.min(...hit.map((h) => h.box[0]));
+      const x1 = pg.upright
+        ? last.box[0] + (last.box[2] - last.box[0]) * Math.min(1, share(last, to + 1))
+        : Math.max(...hit.map((h) => h.box[2]));
       boxes.set(n.key, {
         page: pg.page,
         box: [

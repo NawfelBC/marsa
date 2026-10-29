@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "isStatusUpdate": {
+      "value": true,
+      "scorer": "exact",
+      "critical": true
+    },
+    "sourceKind": {
+      "value": "sea_carrier",
+      "scorer": "exact"
+    },
+    "events.*.status": {
+      "value": ["gate_in"],
+      "scorer": "setMatch",
+      "critical": true
+    },
+    "events.*.time.value": {
+      "value": ["2026-10-28T10:15"],
+      "scorer": "setMatch",
+      "critical": true
+    }
+  },
+  "tags": ["en"]
+}

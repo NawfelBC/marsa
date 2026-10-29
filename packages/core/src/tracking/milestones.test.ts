@@ -8,6 +8,7 @@ import {
   preferred,
   ROAD_TABLE,
   SEA_TABLE,
+  atPlace,
   shipmentUpdate,
   toMilestone,
   translateStatus,
@@ -194,6 +195,54 @@ describe('shipment dates and stage from milestones', () => {
   it('a departure from a transhipment port is not the ATD', () => {
     const via = stored({ locationCode: 'SGSIN', locationName: 'Singapore' }, '2026-10-24T15:00:00Z');
     expect(shipmentUpdate(current, [via], route).atd).toBeUndefined();
+  });
+
+  it('a discharge at a transhipment port neither arrives the shipment nor counts as arrival (B181)', () => {
+    const colombo = stored(
+      { status: 'discharged', time: '2026-10-25T08:00:00Z', locationCode: 'LKCMB', locationName: 'Colombo' },
+      '2026-10-25T09:00:00Z',
+    );
+    expect(shipmentUpdate({ ...current, stage: 'in_transit' }, [colombo], route)).toEqual({});
+    // Named but not coded: the name decides; named nowhere: it counts.
+    const byName = stored(
+      {
+        status: 'discharged',
+        time: '2026-10-29T08:00:00Z',
+        locationCode: null,
+        locationName: 'Jebel Ali port',
+      },
+      '2026-10-29T09:00:00Z',
+    );
+    const destination = { ...route, destinationName: 'Jebel Ali' };
+    expect(shipmentUpdate({ ...current, stage: 'in_transit' }, [byName], destination).stage).toBe('arrived');
+    const nowhere = stored(
+      { status: 'discharged', time: '2026-10-29T08:00:00Z', locationCode: null, locationName: null },
+      '2026-10-29T09:00:00Z',
+    );
+    expect(shipmentUpdate({ ...current, stage: 'in_transit' }, [nowhere], destination).stage).toBe('arrived');
+  });
+
+  it('two reports of the same arrival: the arrival notice wins over an earlier email (§6.1)', () => {
+    const email = stored(
+      { status: 'vessel_arrived', time: '2026-10-26T05:00:00Z', locationCode: 'AEJEA' },
+      '2026-10-26T06:00:00Z',
+    );
+    const notice = stored(
+      { source: 'arrival_notice', status: 'arrived', time: '2026-10-27T05:00:00Z', locationCode: 'AEJEA' },
+      '2026-10-27T06:00:00Z',
+    );
+    expect(shipmentUpdate({ ...current, stage: 'in_transit' }, [email, notice], route).ata).toEqual(
+      new Date('2026-10-27T05:00:00Z'),
+    );
+  });
+
+  it('atPlace: a different code never matches; a name decides without one', () => {
+    const jea = { code: 'AEJEA', name: 'Jebel Ali' };
+    expect(atPlace({ locationCode: 'AEJEA', locationName: null }, jea)).toBe(true);
+    expect(atPlace({ locationCode: 'LKCMB', locationName: 'Jebel Ali' }, jea)).toBe(false);
+    expect(atPlace({ locationCode: null, locationName: 'JEBEL ALI, AE' }, jea)).toBe(true);
+    expect(atPlace({ locationCode: null, locationName: 'Salalah' }, jea)).toBe(false);
+    expect(atPlace({ locationCode: null, locationName: null }, jea)).toBe(true);
   });
 
   it('ETA shift in hours', () => {

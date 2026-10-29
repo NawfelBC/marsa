@@ -119,7 +119,7 @@ test.describe('Replay', () => {
     await signedIn(page, DEMO.faisal, `/app/approvals/${id}`);
     const m = main(page);
     if (desktop(info.project.name)) {
-      await m.getByRole('link', { name: 'Replay' }).click();
+      await m.getByRole('link', { name: /^Replay · / }).click();
       await page.waitForURL(`**/app/approvals/${id}/replay`);
     } else await page.goto(`/app/approvals/${id}/replay`);
     await expect(m.getByRole('heading', { level: 1, name: 'How the crew built quote Q-1194' })).toBeVisible();

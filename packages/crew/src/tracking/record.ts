@@ -69,14 +69,30 @@ export async function recordReport(deps: TrackingDeps, report: MilestoneReport):
     messageId: report.messageId ?? null,
     documentId: report.documentId ?? null,
   });
-  if (added.length === 0) return none;
-
   const all = await trackingRepo.milestonesOf(scope, shipment.id);
   const update = shipmentUpdate(
     { stage: shipment.stage, etd: shipment.etd, eta: shipment.eta, atd: shipment.atd, ata: shipment.ata },
     all,
-    { originCode: shipment.originCode, destinationCode: shipment.destinationCode },
+    {
+      originCode: shipment.originCode,
+      destinationCode: shipment.destinationCode,
+      originName: shipment.originName,
+      destinationName: shipment.destinationName,
+    },
   );
+  if (added.length === 0) {
+    // Nothing new, but a retry after a failure must still bring the shipment's dates and stage up to the
+    // stored milestones (no second timeline line, no second warning).
+    if (Object.keys(update).length > 0)
+      await trackingRepo.applyMilestones(scope, {
+        shipmentId: shipment.id,
+        update,
+        timeline: null,
+        actorRoleKey: 'operations_coordinator',
+      });
+    return none;
+  }
+
   const titles = added.map((m) => `${milestoneTitle(m)} ${when(m, timeZone)}`);
   await trackingRepo.applyMilestones(scope, {
     shipmentId: shipment.id,

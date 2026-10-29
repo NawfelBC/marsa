@@ -45,7 +45,13 @@ export async function loadHome(shell: ShellData, period: PeriodKind) {
   // D11: only "tasks since 07:00" starts at the workday; "today" figures count from local midnight.
   const statsPeriod = period === 'today' ? day : outputPeriod;
   const today = localDateString(now, tz);
-  const since30 = zonedTime(addDays(today, -29), '00:00', tz);
+  // The sparkline's 30 days, and the whole calendar month for "this month" (31-day months reach further).
+  const firstOfMonth = `${today.slice(0, 7)}-01`;
+  const since30 = zonedTime(
+    addDays(today, -29) < firstOfMonth ? addDays(today, -29) : firstOfMonth,
+    '00:00',
+    tz,
+  );
   const [
     rows,
     counts,

@@ -88,6 +88,7 @@ export async function loadMap(
       ata: p.ata,
       originName: r.originName,
       destinationName: r.destinationName,
+      destinationCode: p.destinationCode,
       now,
       timeZone: tz,
     });
