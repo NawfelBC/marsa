@@ -92,8 +92,8 @@ export function tracedCount(segments: Segment[]): { traced: number; total: numbe
 export interface QuoteTraceInput {
   currency: string;
   request: { fromName: string | null; bodyText: string | null } | null;
-  /** The extraction's fields with their evidence quotes (`quotes.extracted_evidence`). */
-  evidence: Record<string, { value?: unknown; source?: { quote?: string | null } | null } | undefined>;
+  /** The extraction's fields with their evidence quotes (`quotes.extracted_evidence`: { value, quote }). */
+  evidence: Record<string, { value?: unknown; quote?: string | null } | undefined>;
   chargeable: { kg: number; working: string } | null;
   options: Array<{
     id: string;
@@ -122,6 +122,7 @@ const longDate = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
     new Date(`${iso}T12:00:00Z`),
   );
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const weekday = (iso: string) =>
   new Intl.DateTimeFormat('en-GB', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 
@@ -134,7 +135,7 @@ export function quoteTraces(q: QuoteTraceInput): { sources: TraceSource[]; items
   // The customer's email: the lines that hold the phrases the crew used.
   const body = q.request?.bodyText ?? '';
   const phrases = Object.entries(q.evidence)
-    .map(([field, f]) => ({ field, quote: f?.source?.quote ?? null, value: f?.value }))
+    .map(([field, f]) => ({ field, quote: f?.quote ?? null, value: f?.value }))
     .filter(
       (p): p is { field: string; quote: string; value: unknown } => !!p.quote && body.includes(p.quote),
     );
@@ -146,19 +147,33 @@ export function quoteTraces(q: QuoteTraceInput): { sources: TraceSource[]; items
       rows: phrases.map((p) => ({ id: `email:${p.field}`, text: p.quote, phrase: p.quote })),
     });
     const weight = phrases.find((p) => p.field === 'grossWeight');
-    if (weight && typeof weight.value === 'number')
+    const unit =
+      typeof q.evidence.grossWeightUnit?.value === 'string' ? q.evidence.grossWeightUnit.value : 'kg';
+    const weightText =
+      typeof weight?.value === 'number' && unit === 'kg'
+        ? `${formatNumber(weight.value)} kg`
+        : typeof weight?.value === 'string' && /\d/.test(weight.value)
+          ? weight.value
+          : null;
+    if (weight && weightText)
       items.push({
         id: 'gross',
-        text: `${formatNumber(weight.value)} kg`,
+        text: weightText,
         sourceId: 'email',
         rowId: 'email:grossWeight',
         note: `Gross weight from ${from}'s email`,
       });
     const ready = phrases.find((p) => p.field === 'readyDate');
-    if (ready && typeof ready.value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(ready.value))
+    const readyDay =
+      typeof ready?.value === 'string'
+        ? /^\d{4}-\d{2}-\d{2}$/.test(ready.value)
+          ? weekday(ready.value)
+          : (WEEKDAYS.find((d) => d.slice(0, 3) === (ready.value as string).slice(0, 3)) ?? null)
+        : null;
+    if (ready && readyDay)
       items.push({
         id: 'ready',
-        text: weekday(ready.value),
+        text: readyDay,
         sourceId: 'email',
         rowId: 'email:readyDate',
         note: `Ready date from ${from}'s email`,
