@@ -27,11 +27,18 @@ a:hover{color:inherit}
 .ch{width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--hover);color:var(--text-2)}
 .did{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;margin-top:3px}
 .did i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+
+.light{--pg-grid:rgba(24,25,27,.05);--pg-glow:rgba(238,106,53,.11)}
+.dark{--pg-grid:rgba(255,255,255,.045);--pg-glow:rgba(242,117,63,.13)}
+.pg{--pg-base:var(--surface);background:radial-gradient(ellipse 900px 460px at 88% -8%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade,620px)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/40px 40px,var(--pg-base)}
+.pg.pg-phone{--pg-base:var(--bg);--pg-fade:380px;background:radial-gradient(ellipse 420px 300px at 92% -6%,var(--pg-glow),rgba(242,117,63,0) 72%),linear-gradient(to bottom,rgba(0,0,0,0) 0,var(--pg-base) var(--pg-fade)),linear-gradient(to right,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,linear-gradient(to bottom,var(--pg-grid) 1px,transparent 1px) 0 0/32px 32px,var(--pg-base)}
+.pg.pg-root{--pg-base:var(--bg)}
+.pg .grid-layer,.pg .glow{display:none}
 </style>
 </helmet>
-<div class="{{themeClass}}" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
+<div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
 
-  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); background: var(--bg)">
+  <header style="display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 4px; border-bottom: 1px solid var(--line); background: transparent">
     <a href="PhoneMore.dc.html" class="ib" aria-label="Back to More"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"></path></svg></a>
     <div style="display: flex; flex-direction: column; align-items: center"><span style="font-size: 15px; font-weight: 600">Inbox</span><span style="font-size: 12px; color: var(--muted)">312 linked today</span></div>
     <a href="PhoneSearch.dc.html" class="ib" aria-label="Search"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></a>

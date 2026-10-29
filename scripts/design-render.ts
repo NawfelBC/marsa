@@ -162,6 +162,8 @@ async function main(): Promise<void> {
           viewport: size,
           deviceScaleFactor: phone ? 2 : 1,
           colorScheme: theme,
+          // Animated designs (Live, Replay, X-ray, the globe) are compared at their final frame (FEATURES-WOW §10).
+          reducedMotion: 'reduce',
         });
         const page = await context.newPage();
         // tsx keeps function names with an injected __name helper, which the page does not have.
@@ -170,7 +172,7 @@ async function main(): Promise<void> {
         await page.goto(pathToFileURL(join(SCREENS, file)).href);
         await page.evaluate(expand, { theme, fontCss: FONT_CSS });
         await page.evaluate(() => document.fonts.ready.then(() => undefined));
-        await page.screenshot({ path: join(OUT, `${name}.${theme}.png`), fullPage: true });
+        await page.screenshot({ path: join(OUT, `${name}.${theme}.png`), fullPage: true, animations: 'disabled' });
         await context.close();
         process.stdout.write(`${name}.${theme}.png\n`);
       }
