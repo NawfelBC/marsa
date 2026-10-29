@@ -11581,6 +11581,11 @@ a.hm-cm:hover {
   color: var(--accent-text);
   font-weight: 500;
 }
+/* PhoneHome's rhythm: 16 px from the top bar, 12 px between blocks. */
+.mob-body.hm-pbody {
+  padding-top: 16px;
+  gap: 12px;
+}
 /* The glance card's three numbers in one row, and the attention cards as a swipe row. */
 .hm-g3 {
   display: grid;

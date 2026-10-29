@@ -507,7 +507,7 @@ export default async function HomePage({
       active="home"
       mainClassName="home"
       desktop={desktop}
-      mobile={{ title: tenant.name, body: mobileBody }}
+      mobile={{ title: tenant.name, body: mobileBody, bodyClassName: 'hm-pbody' }}
     />,
   );
 }
