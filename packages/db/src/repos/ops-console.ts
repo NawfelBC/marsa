@@ -927,6 +927,7 @@ export async function searchAuditForOps(
       summary: auditLog.summary,
       traceId: auditLog.traceId,
       ip: auditLog.ip,
+      details: auditLog.details,
     })
     .from(auditLog)
     .leftJoin(tenants, eq(tenants.id, auditLog.tenantId))

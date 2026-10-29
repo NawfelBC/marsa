@@ -8921,3 +8921,109 @@ a.trow:hover {
 .wf-keys .key.job {
   opacity: 1;
 }
+.ops .ok-note {
+  font-size: 12px;
+  color: var(--text-2);
+}
+.ops-fact-words {
+  font-size: 13px;
+  font-weight: 500;
+}
+.ops-side-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ops-side-form .h2 {
+  margin: 0;
+}
+/* A labelled control on one line: the label left, the control right (design/screens/OpsEvals "Provider"). */
+.ops-inline-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ops-inline-field legend {
+  float: left;
+  padding: 0;
+}
+/* A failed eval case: expected against what came back (design/screens/OpsEvals). */
+.ops-failed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ops-failed-case {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ops-failed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ops-failed-head .mono {
+  color: var(--text);
+}
+.diff {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-family: var(--font-mono), ui-monospace, Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  padding: 10px 12px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+.diff .k {
+  color: var(--muted);
+}
+.diff .exp {
+  color: var(--text);
+}
+.diff .del {
+  color: var(--crit);
+}
+/* Two sections side by side (design/screens/OpsQuality). */
+.ops-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.ops-pair > .sec {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+/* A rate with its bar (design/screens/OpsQuality "Approved without edits"). */
+.ops-bar-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ops-bar-cell .bar-track {
+  width: 64px;
+}
+.ops-bar-cell .bar-track > span {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ok);
+}
+/* Audit (design/screens/OpsAudit): who did it, and an accent edge on what the operator did. */
+.ops-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ops .tbl tr.op td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
+}

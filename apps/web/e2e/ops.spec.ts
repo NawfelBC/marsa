@@ -311,6 +311,7 @@ test.describe('Operator console', () => {
     await expect(page.getByRole('table', { name: 'Audit log' })).toContainText(
       'Owner created shipment E2E-OPS',
     );
+    await page.getByText('More filters').click();
     await page.getByLabel('Action').fill('operator.');
     await page.getByRole('button', { name: 'Filter' }).click();
     await expect(page.getByRole('table', { name: 'Audit log' })).not.toContainText('E2E-OPS');
