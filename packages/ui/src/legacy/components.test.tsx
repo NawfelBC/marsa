@@ -50,12 +50,11 @@ import {
 const html = (node: React.ReactElement) => renderToStaticMarkup(node);
 
 describe('desktop frame', () => {
-  it('renders the brand link and logo mark', () => {
+  it('renders the brand link with the logo', () => {
     const out = html(<Brand href="/app" />);
     expect(out).toContain('class="m-brand"');
     expect(out).toContain('href="/app"');
-    expect(out).toContain('class="m-logo"');
-    expect(out).toContain('Marsa');
+    expect(out).toContain('aria-label="Marsa"');
   });
 
   it('marks the active pill with aria-current and hides zero counts', () => {
@@ -411,13 +410,13 @@ describe('controls (server render)', () => {
 describe('phone shell', () => {
   it('top bar shows the logo on top-level screens and a back button on details', () => {
     expect(html(<MobileTopBar title="Mission Control" subtitle="Kanzara Cargo Services" />)).toContain(
-      'm-logo',
+      'logo-tile',
     );
     const detail = html(
       <MobileTopBar title="KCS-10318" back={{ href: '/app/shipments', label: 'Back to shipments' }} />,
     );
     expect(detail).toContain('aria-label="Back to shipments"');
-    expect(detail).not.toContain('m-logo');
+    expect(detail).not.toContain('logo-tile');
   });
 
   it('tab bar marks the active tab and shows the badge', () => {

@@ -1,5 +1,5 @@
 import { demoAdminRepo } from '@marsa/db';
-import { AppShell, Badge, LogoMark } from '@marsa/ui';
+import { AppShell, Badge, Logo } from '@marsa/ui';
 import { Search } from 'lucide-react';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
@@ -32,8 +32,8 @@ export default async function OpsLayout({ children }: { children: ReactNode }) {
       sidebar={
         <>
           <div className="ops-brand">
-            <LogoMark size={22} />
-            <span>Marsa Ops</span>
+            <Logo size={17} />
+            <span className="ops-brand-sub">Ops</span>
             {/* Which environment this console drives: production stands out. */}
             <Badge tone={e.APP_ENV === 'production' ? 'crit' : 'muted'}>{ENV_LABEL[e.APP_ENV]}</Badge>
           </div>

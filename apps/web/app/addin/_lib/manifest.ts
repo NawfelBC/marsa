@@ -22,8 +22,8 @@ export function manifestXml(appUrl: string, version: string): string {
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Marsa"/>
   <Description DefaultValue="See and approve your Marsa crew's work next to the email."/>
-  <IconUrl DefaultValue="${url('/icons/icon-64.png')}"/>
-  <HighResolutionIconUrl DefaultValue="${url('/icons/icon-128.png')}"/>
+  <IconUrl DefaultValue="${url('/brand/icon-64.png')}"/>
+  <HighResolutionIconUrl DefaultValue="${url('/brand/icon-128.png')}"/>
   <SupportUrl DefaultValue="${url('/')}"/>
   <AppDomains>
     <AppDomain>${domain}</AppDomain>
@@ -85,9 +85,9 @@ export function manifestXml(appUrl: string, version: string): string {
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="icon16" DefaultValue="${url('/icons/icon-16.png')}"/>
-        <bt:Image id="icon32" DefaultValue="${url('/icons/icon-32.png')}"/>
-        <bt:Image id="icon80" DefaultValue="${url('/icons/icon-80.png')}"/>
+        <bt:Image id="icon16" DefaultValue="${url('/brand/icon-16.png')}"/>
+        <bt:Image id="icon32" DefaultValue="${url('/brand/icon-32.png')}"/>
+        <bt:Image id="icon80" DefaultValue="${url('/brand/icon-80.png')}"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="paneUrl" DefaultValue="${url('/addin/outlook')}"/>

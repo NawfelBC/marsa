@@ -1,5 +1,5 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
-import { LogoMark, ThemeToggle } from '@marsa/ui';
+import { Logo, ThemeToggle } from '@marsa/ui';
 import { Lock } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { env } from '@/lib/server';
@@ -33,8 +33,7 @@ export async function AuthFrame({
     <div className="app auth">
       <header className="auth-top">
         <a href="/" className="auth-brand">
-          <LogoMark size={26} />
-          Marsa
+          <Logo size={24} />
         </a>
         <ThemeToggle initial={theme} />
       </header>
@@ -42,12 +41,10 @@ export async function AuthFrame({
         <div className="auth-col">
           <div className="auth-head">
             <span className="auth-mark">
-              <LogoMark size={40} />
+              <Logo size={18} />
             </span>
             <h1>{title}</h1>
-            {sub ? (
-              <p className={phoneSub ? 'only-desktop' : undefined}>{sub}</p>
-            ) : null}
+            {sub ? <p className={phoneSub ? 'only-desktop' : undefined}>{sub}</p> : null}
             {phoneSub ? <p className="only-mobile">{phoneSub}</p> : null}
           </div>
           {children}

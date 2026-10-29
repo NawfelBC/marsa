@@ -1,8 +1,9 @@
 import { DATA_LOCATION_STATEMENT } from '@marsa/core/copy';
-import { LogoMark } from '@marsa/ui/legacy';
+import { Logo } from '@marsa/ui';
 import { ArrowRight, ChevronDown, Menu } from 'lucide-react';
 import type { Metadata } from 'next';
 import { env } from '@/lib/server';
+import { plexArabic } from './fonts-arabic';
 import { MenuCloser } from './_components/menu-closer';
 import { SiteClip } from './_components/site-clip';
 import { SiteFooter } from './_components/site-footer';
@@ -74,11 +75,10 @@ export default function HomePage() {
     : null;
   const contactEmail = e.SITE_CONTACT_EMAIL;
   return (
-    <div className="l-page">
+    <div className={`l-page ${plexArabic.variable}`}>
       <header className="l-sec l-header">
         <a className="m-brand" href="#top">
-          <LogoMark />
-          Marsa
+          <Logo size={20} bilingual className="en-on-phone" />
         </a>
         <nav aria-label="Main" className="l-nav">
           {LINKS.map(([href, label]) => (

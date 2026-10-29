@@ -25,9 +25,9 @@
         gap: 12px;
         align-items: center;
       }
-      img {
-        width: 56px;
-        height: 56px;
+      svg {
+        width: 48px;
+        height: 48px;
       }
       h1 {
         margin: 0;
@@ -46,7 +46,11 @@
   </head>
   <body>
     <main>
-      <img src="/icons/icon-128.png" alt="" />
+      <!-- The logo mark inline, muted (nothing else is cached for offline use). -->
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M28.45 36.22A13 13 0 1 1 37 24" stroke="#8F929A" stroke-width="5" stroke-linecap="round" />
+        <circle cx="24" cy="24" r="4" fill="#F2753F" />
+      </svg>
       <h1>You are offline</h1>
       <p>Marsa needs a connection to show your crew's work. Nothing you approved is lost.</p>
       <a href="/app">Try again</a>

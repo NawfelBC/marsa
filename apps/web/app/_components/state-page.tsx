@@ -1,4 +1,4 @@
-import { LogoMark } from '@marsa/ui';
+import { Logo } from '@marsa/ui';
 import type { ReactNode } from 'react';
 
 /**
@@ -24,8 +24,7 @@ export function StatePage({
   return (
     <div className="app state-page">
       <a href="/" className="auth-brand state-brand">
-        <LogoMark size={26} />
-        Marsa
+        <Logo size={24} />
       </a>
       <main className="state-main">
         <div className="panel empty" role={alert ? 'alert' : undefined}>

@@ -31,7 +31,8 @@
     "db:roles": "pnpm --filter @marsa/db roles",
     "design:render": "tsx scripts/design-render.ts",
     "design:shots": "tsx scripts/design-shots.ts",
-    "design:serve": "tsx scripts/design-serve.ts"
+    "design:serve": "tsx scripts/design-serve.ts",
+    "brand:icons": "node scripts/brand/export-icons.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
@@ -41,12 +42,15 @@
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.3",
     "globals": "17.13.0",
+    "harfbuzzjs": "1.6.2",
     "pixelmatch": "8.0.0",
     "pngjs": "7.0.0",
     "prettier": "3.9.10",
+    "sharp": "0.35.5",
     "tsx": "4.23.15",
     "turbo": "2.11.10",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.72.0"
+    "typescript-eslint": "8.72.0",
+    "wawoff2": "2.0.1"
   }
 }

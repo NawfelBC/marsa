@@ -9,7 +9,7 @@ describe('Outlook add-in manifest', () => {
     expect(xml).toContain('<Version>1.2.0.0</Version>');
     expect(xml).toContain('<Permissions>ReadItem</Permissions>');
     expect(xml).not.toContain('localhost');
-    expect(xml.match(/https:\/\/app\.marsa\.example\/icons\/icon-\d+\.png/g)?.length).toBeGreaterThanOrEqual(
+    expect(xml.match(/https:\/\/app\.marsa\.example\/brand\/icon-\d+\.png/g)?.length).toBeGreaterThanOrEqual(
       5,
     );
   });

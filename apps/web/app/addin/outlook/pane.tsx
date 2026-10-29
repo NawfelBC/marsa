@@ -12,7 +12,7 @@ import {
   ErrorState,
   Label,
   LoadingRows,
-  LogoMark,
+  LogoTile,
   Select,
   Textarea,
   ThemeToggle,
@@ -418,7 +418,9 @@ export function Pane({ theme }: { theme: Theme }) {
                 <li key={d.filename}>
                   <span className="olk-opt-main">
                     <strong>{d.filename}</strong>
-                    <span className="meta">{d.types.length ? d.types.join(', ') : 'Not a shipping document'}</span>
+                    <span className="meta">
+                      {d.types.length ? d.types.join(', ') : 'Not a shipping document'}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -448,12 +450,18 @@ export function Pane({ theme }: { theme: Theme }) {
     <div className="app olk">
       <header className="olk-top">
         <span className="olk-brand">
-          <LogoMark size={22} />
+          <LogoTile size={20} />
           Marsa
         </span>
         <span className="olk-tools">
           <ThemeToggle initial={theme} onChange={rememberTheme} />
-          <a href={openHref} className="icon-btn" aria-label="Open in Marsa" title="Open in Marsa" {...external}>
+          <a
+            href={openHref}
+            className="icon-btn"
+            aria-label="Open in Marsa"
+            title="Open in Marsa"
+            {...external}
+          >
             <ExternalLink size={15} strokeWidth={1.8} aria-hidden />
           </a>
         </span>
