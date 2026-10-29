@@ -95,3 +95,9 @@ export {
   type WhatsAppInboundEvent,
   type WhatsAppMediaClient,
 } from './inbound/whatsapp-cloud';
+export {
+  fakeVesselPositions,
+  type VesselPosition,
+  type VesselPositionProvider,
+  type VesselQuery,
+} from './tracking/vessel-position';
