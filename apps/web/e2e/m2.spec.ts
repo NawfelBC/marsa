@@ -41,7 +41,7 @@ test.describe('Home (09 §1.5)', () => {
     await expect(m.getByRole('heading', { level: 1 })).toContainText('Good morning, Faisal');
     await expect(m).toContainText('138');
     await expect(m).toContainText('of 142');
-    await expect(m).toContainText('Money protected');
+    await expect(m).toContainText('protected today');
     await expect(m).toContainText('3,120');
     if (isMobile(page)) {
       await expect(m.getByRole('link', { name: 'Review 7 decisions' })).toBeVisible();
@@ -58,9 +58,10 @@ test.describe('Home (09 §1.5)', () => {
         'href',
         '/app/approvals',
       );
-      await expect(m).toContainText('4 need attention · 38 arriving this week');
+      await expect(m).toContainText('38 arriving this week');
+      await expect(m).toContainText('1 urgent · 2 to check · 1 waiting on you');
       // D11: "today" figures count from midnight (227 = 186 documents + 41 invoices).
-      await expect(m).toContainText('23quote requests today');
+      await expect(m).toContainText('21quote requests answered today');
       await expect(m).toContainText('12 minmedian first reply to quotes');
       await expect(m).toContainText('86%drafts approved without edits');
       await expect(m).toContainText('227documents checked');
@@ -84,7 +85,7 @@ test.describe('Home (09 §1.5)', () => {
     await signedIn(page, DEMO.faisal);
     await page.getByRole('group', { name: 'Period' }).getByRole('link', { name: 'Week' }).click();
     await expect(page).toHaveURL(/period=week/);
-    await expect(main(page)).toContainText('quote requests this week');
+    await expect(main(page)).toContainText('quote requests answered this week');
   });
 });
 
