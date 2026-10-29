@@ -1082,3 +1082,32 @@ Format: date · decision · reason · how to reverse.
   so a zoomed page scrolls inside it; at 100% on a 1440×900 screen it still fits without scrolling. Pages
   render sharp up to 250%. The phone layout is unchanged (the browser's own pinch zoom applies there). To
   reverse: drop the `pan` class and the pointer/wheel handlers in `xray-view.tsx`.
+- **B184 (2026-10-30, Home: "Today at a glance").** The new Home replaces the dot field and the money tile
+  with one panel (FEATURES-WOW §7): three headline numbers, the money chips and one caption, and one card per
+  shipment that needs attention. Decisions taken while building it:
+  - *Desktop design.* The phone file and §7 were updated, but `design/screens/Main.dc.html` arrived unchanged
+    (still the dot field). The desktop panel was added to Main from the phone's own classes (`.bcard`, the
+    route line, `.g3` numbers) and §7's words, then rendered; the references are that render. To reverse:
+    replace Main.dc.html with a designer's version and re-render.
+  - *Same rule as the tab.* "On track" and "need you" are computed over the Shipments rows with
+    `needsAttention`, and the cards are the "Needs attention" tab's first four rows in its order; an
+    integration test asserts the counts and refs agree on the demo. The split: urgency 3 (an approval tied to
+    the shipment) is "waiting on you", crit is "urgent", the rest "to check" (`needYou` in core `home.ts`).
+  - *Route badge.* The position is the Map's (`mapPosition`: the latest real milestone, else the schedule
+    estimate, clamped), so Home and the Map always agree; the line's title says "estimated position". Labels
+    come from code (`routeBadge` in core `geo/route-badge.ts`): "Sailed/Departed/Left <date>", "Loading" only
+    after a real gate-in or loading report, "At <place>" for a stop reported on the way or a truck's current
+    location, a dashed line while quoted. Dates within six days read "Thu 29", others "12 Oct".
+  - *Free-time fees avoided* stays a chip that sums `free_time` catches only. Nothing produces one yet:
+    a fee that was never charged has no invoice or amount to link to, and "what it would have cost" is an
+    estimate (B178 stands). A future source is demurrage or detention billed inside the free days, caught on
+    the supplier invoice. To reverse: emit `kind: 'free_time'` catches from that check.
+  - *"Quote requests answered today"* counts quotes whose first reply was sent in the period (21 on the
+    demo; 23 requests arrived and three drafts still wait), not requests received.
+  - *Captions* name the supplier ("flagged INV-20931 · Gulf Line Haulage"), as the design does, in the stored
+    list and the live event alike.
+  - *Data the design drew by hand and the seed does not repeat:* badge positions (KCS-10318 sits near 90%
+    from its real dates, the design draws 72%), "Left Sun 25" (the seeded departure; moving it to Monday
+    would change week 43's recorded report), today's split between the chips (AED 3,120 overcharges, AED 0
+    unbilled: INV-3307 is an overcharge, B178), "Weight mismatch on B/L" (the shared mismatch wording).
+    KCS-10342 gained a real gate-in carrier email (Mon 16:10) so its card reads "Loading".

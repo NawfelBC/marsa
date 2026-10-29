@@ -67,7 +67,8 @@ for (const theme of ['light', 'dark'] as const) {
     }
     const { percent, dy } = best;
     await info.attach(`diff-${theme}.png`, { body: PNG.sync.write(best.diff), contentType: 'image/png' });
-    console.log(`glance ${info.project.name} ${theme}: ${percent.toFixed(2)}% differ at ${dy} px`);
-    expect(percent).toBeLessThan(LIMIT[info.project.name]!);
+    const result = `${percent.toFixed(2)}% differ at ${dy} px`;
+    info.annotations.push({ type: 'glance diff', description: result });
+    expect(percent, result).toBeLessThan(LIMIT[info.project.name]!);
   });
 }
