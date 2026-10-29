@@ -41,7 +41,6 @@ export interface CustomerRow {
   contactsText: string;
   paymentTermsDays: number | null;
   activeShipments: number;
-  openQuotes: number;
   /** Quotes asked for since `yearStart`, and how many of them were won (the approval's "This customer"). */
   quotesThisYear: number;
   wonThisYear: number;
@@ -80,7 +79,6 @@ export async function listCustomers(
       // the subquery would bind to the inner table.
       contactsText: sql<string>`(select coalesce(string_agg(concat_ws(' ', c.name, c.email), ' '), '') from contacts c where c.tenant_id = organizations.tenant_id and c.organization_id = organizations.id)`,
       activeShipments: sql<number>`(select count(*)::int from shipments s where s.tenant_id = organizations.tenant_id and s.customer_id = organizations.id and s.stage not in ('closed', 'cancelled'))`,
-      openQuotes: sql<number>`(select count(*)::int from quotes q where q.tenant_id = organizations.tenant_id and q.customer_id = organizations.id and q.status in ('draft', 'sent'))`,
       quotesThisYear: sql<number>`(select count(*)::int from quotes q where q.tenant_id = organizations.tenant_id and q.customer_id = organizations.id and q.created_at >= ${yearStart}::timestamptz)`,
       wonThisYear: sql<number>`(select count(*)::int from quotes q where q.tenant_id = organizations.tenant_id and q.customer_id = organizations.id and q.created_at >= ${yearStart}::timestamptz and q.status = 'won')`,
       marginRules: sql<number>`(select count(*)::int from margin_rules m where m.tenant_id = organizations.tenant_id and m.customer_id = organizations.id)`,

@@ -205,8 +205,10 @@ export function NewQuoteForm({
 }) {
   const [state, action, pending] = useActionState(newQuoteAction, { error: null } as NewQuoteState);
   const err = (k: string) => state.fieldErrors?.[k];
+  const typed = (k: string) => state.submitted?.[k] || undefined;
   return (
-    <form action={action} className="form-cols">
+    // Re-keyed after a refused submit, so the fields start again from what was typed.
+    <form key={JSON.stringify(state.submitted ?? {})} action={action} className="form-cols">
       <input type="hidden" name="requestKey" value={requestKey} />
       <div className="form-main" role="group" aria-label="Quote details">
         <fieldset className="fs">
@@ -217,7 +219,7 @@ export function NewQuoteForm({
                 name="customerId"
                 required
                 placeholder="Choose…"
-                defaultValue={customerId}
+                defaultValue={typed('customerId') ?? customerId}
                 options={customers.map((c) => ({ value: c.id, label: c.name }))}
               />
             </Label>
@@ -227,7 +229,13 @@ export function NewQuoteForm({
             <div className="seg">
               {MODES.map((m, i) => (
                 <label key={m.value}>
-                  <input type="radio" name="mode" value={m.value} required={i === 0} />
+                  <input
+                    type="radio"
+                    name="mode"
+                    value={m.value}
+                    required={i === 0}
+                    defaultChecked={typed('mode') === m.value}
+                  />
                   {m.label}
                 </label>
               ))}
@@ -236,10 +244,22 @@ export function NewQuoteForm({
           </fieldset>
           <div className="grid2">
             <Label label="From" error={err('origin')}>
-              <Input name="origin" required maxLength={80} placeholder="Dubai (DXB)" />
+              <Input
+                name="origin"
+                required
+                maxLength={80}
+                placeholder="Dubai (DXB)"
+                defaultValue={typed('origin')}
+              />
             </Label>
             <Label label="To" error={err('destination')}>
-              <Input name="destination" required maxLength={80} placeholder="Frankfurt (FRA)" />
+              <Input
+                name="destination"
+                required
+                maxLength={80}
+                placeholder="Frankfurt (FRA)"
+                defaultValue={typed('destination')}
+              />
             </Label>
           </div>
         </fieldset>
@@ -257,6 +277,7 @@ export function NewQuoteForm({
               rows={4}
               maxLength={2000}
               placeholder="3 pallets 120x80x100 cm, total 420 kg, machine spare parts"
+              defaultValue={typed('cargo')}
             />
           </Label>
         </fieldset>
@@ -264,7 +285,7 @@ export function NewQuoteForm({
           <legend>Dates</legend>
           <div className="grid2">
             <Label label="Cargo ready" error={err('readyDate')} help="Optional">
-              <Input type="date" name="readyDate" />
+              <Input type="date" name="readyDate" defaultValue={typed('readyDate')} />
             </Label>
           </div>
         </fieldset>

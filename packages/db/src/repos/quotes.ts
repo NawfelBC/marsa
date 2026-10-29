@@ -1,6 +1,6 @@
 import type { Mode, QuoteStatus, ShipmentDirection } from '@marsa/core/enums';
 import { usuallyPicks, type UsualPick } from '@marsa/core/quotes';
-import { startOfLocalDay, localParts } from '@marsa/core/time';
+import { localParts, zonedTime } from '@marsa/core/time';
 import { and, asc, eq, gte, inArray, lt, or, sql } from 'drizzle-orm';
 import { writeAudit } from '../audit';
 import { inTransaction, tenantWhere, unwrap, type TenantDb } from '../scope';
@@ -71,7 +71,7 @@ export async function customerQuoteStats(
   options: { now: Date; timeZone: string },
 ): Promise<CustomerQuoteStats> {
   const year = localParts(options.now, options.timeZone).year;
-  const yearStart = startOfLocalDay(new Date(`${year}-01-01T12:00:00Z`), options.timeZone);
+  const yearStart = zonedTime(`${year}-01-01`, '00:00', options.timeZone);
   const rows = await unwrap(scope)
     .select({
       status: quotes.status,

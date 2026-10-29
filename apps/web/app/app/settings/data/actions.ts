@@ -16,8 +16,12 @@ export const saveRetentionAction = tracedAction(
       fields: ['aiCallInputsDays', 'rawEmailDays'],
       prefix: 'dataRetention.',
       done: 'Saved.',
-      build: (v) => {
-        const { numbers, errors } = readNumbers(v, { aiCallInputsDays: 'number', rawEmailDays: 'number' });
+      build: (v, { currency }) => {
+        const { numbers, errors } = readNumbers(
+          v,
+          { aiCallInputsDays: 'number', rawEmailDays: 'number' },
+          currency,
+        );
         if (Object.keys(errors).length) return { fieldErrors: errors };
         return { patch: { dataRetention: numbers } };
       },

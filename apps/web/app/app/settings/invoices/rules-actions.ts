@@ -41,8 +41,8 @@ export const saveInvoiceRulesAction = tracedAction(
       fields: FIELDS,
       prefix: 'invoices.',
       done: 'Saved. The next invoice is checked with it.',
-      build: (v, { operator }) => {
-        const { numbers, errors } = readNumbers(v, NUMBERS);
+      build: (v, { operator, currency }) => {
+        const { numbers, errors } = readNumbers(v, NUMBERS, currency);
         const rates = operator ? fxRates(v['fx.rates'] ?? '') : {};
         if (typeof rates === 'string') errors['fx.rates'] = rates;
         if (Object.keys(errors).length) return { fieldErrors: errors };

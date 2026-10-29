@@ -4,7 +4,7 @@ import { clockTime, shortDate } from '@marsa/core/metrics';
 import { displayOrganizationName } from '@marsa/core/names';
 import { canRecordQuoteOutcome, seesFinancials } from '@marsa/core/roles';
 import { grossMarginPercent, modeLabel, routeLabel } from '@marsa/core/shipments';
-import { localDateString, localParts, startOfLocalDay } from '@marsa/core/time';
+import { localDateString, localParts, zonedTime } from '@marsa/core/time';
 import {
   customersRepo,
   pipelineRepo,
@@ -88,7 +88,7 @@ export default async function CustomerPage({
     businessNow(scope),
   ]);
   const tz = tenant.timezone;
-  const yearStart = startOfLocalDay(new Date(`${localParts(now, tz).year}-01-01T12:00:00Z`), tz);
+  const yearStart = zonedTime(`${localParts(now, tz).year}-01-01`, '00:00', tz);
   const detail = await customersRepo.customerDetail(scope, id, localDateString(now, tz));
   if (!detail) notFound();
   const seesMoney = seesFinancials(user, rules.display.showFinancialsToOperations);

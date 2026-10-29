@@ -677,6 +677,13 @@ test.describe('Quotes (M9)', () => {
     await m.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Air' }).check();
     await m.getByLabel('From', { exact: true }).fill('Dubai');
     await m.getByLabel('To', { exact: true }).fill('Frankfurt');
+    // Refused by the server (too short a cargo): what was typed stays.
+    await m.getByRole('textbox', { name: 'Cargo', exact: true }).fill('ab');
+    await m.getByRole('button', { name: 'Create draft' }).click();
+    await expect(m.getByText('Describe the cargo: pieces, size and weight')).toBeVisible();
+    await expect(m.getByLabel('From', { exact: true })).toHaveValue('Dubai');
+    await expect(m.getByLabel('To', { exact: true })).toHaveValue('Frankfurt');
+    await expect(m.getByRole('group', { name: 'Mode' }).getByRole('radio', { name: 'Air' })).toBeChecked();
     await m.getByRole('textbox', { name: 'Cargo', exact: true }).fill('2 pallets 120x80x110 cm, 380 kg, phone accessories');
     await m.getByRole('button', { name: 'Create draft' }).click();
     await expect(page).toHaveURL(/\/app\/quotes\/[0-9a-f-]{36}$/);

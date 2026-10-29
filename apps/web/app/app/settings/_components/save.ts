@@ -4,10 +4,10 @@ import { canEditSettings } from '@marsa/core/roles';
 import { tenantsRepo } from '@marsa/db';
 import { revalidatePath } from 'next/cache';
 import { requireAppUser } from '@/lib/session';
-import { numberOf } from './numbers';
+import { numberOf, readNumbers } from './numbers';
 import type { SectionState } from './section-state';
 
-export { numberOf };
+export { numberOf, readNumbers };
 
 // One settings section saved as one audited change (02 §2.2): who may, the operator's confirmation when
 // acting as a client user, field errors back at the field, and the person's own values kept on refusal.
@@ -24,7 +24,7 @@ export async function saveSection(
     fields: readonly string[];
     /** The settings path the form's field names are relative to ("approvals."). */
     prefix: string;
-    build: (values: Record<string, string>, ctx: { operator: boolean }) => Built;
+    build: (values: Record<string, string>, ctx: { operator: boolean; currency: string }) => Built;
     done: string;
   },
 ): Promise<SectionState> {
@@ -34,7 +34,8 @@ export async function saveSection(
   if (operator && formData.get('operatorConfirmed') !== 'true')
     return { error: `Confirm that you are changing this as ${user.name}.` };
   const submitted = Object.fromEntries(opts.fields.map((k) => [k, String(formData.get(k) ?? '')]));
-  const built = opts.build(submitted, { operator });
+  const { currency } = await tenantsRepo.getTenant(scope);
+  const built = opts.build(submitted, { operator, currency });
   if ('fieldErrors' in built)
     return { error: 'Some values need a look.', fieldErrors: built.fieldErrors, submitted };
   const result = await tenantsRepo.updateSettings(scope, built.patch, built.replace ?? []);
@@ -58,16 +59,3 @@ export async function saveSection(
  * Reads numeric fields into `out` (amounts typed in major units become minor units); fields that are not
  * numbers come back as errors.
  */
-export function readNumbers(
-  values: Record<string, string>,
-  fields: Record<string, 'number' | 'money'>,
-): { numbers: Record<string, number>; errors: Record<string, string> } {
-  const numbers: Record<string, number> = {};
-  const errors: Record<string, string> = {};
-  for (const [key, kind] of Object.entries(fields)) {
-    const n = numberOf(values[key]);
-    if (n === null) errors[key] = 'Enter a number';
-    else numbers[key] = kind === 'money' ? Math.round(n * 100) : n;
-  }
-  return { numbers, errors };
-}
