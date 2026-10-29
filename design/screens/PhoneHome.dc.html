@@ -90,6 +90,46 @@ a:hover{color:inherit}
 .iss-crit{color:var(--crit)}.iss-warn{color:var(--warn)}.iss-info{color:var(--info)}
 .pcap span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4}
 .pcap{align-items:flex-start}
+
+.bcard{display:flex;flex-direction:column;gap:9px;padding:14px 14px 12px;border:1px solid var(--line);border-radius:10px;background:var(--subtle);min-width:0;transition:border-color .2s ease,transform .2s ease}
+.bcard:hover{border-color:var(--line-2);transform:translateY(-1px)}
+.bc1{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bref{display:inline-flex;align-items:center;gap:8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600;color:var(--text)}
+.bref .sd{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--tone)}
+.bmode{font-size:11.5px;color:var(--muted)}
+.broute{font-size:15px;font-weight:550;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.broute .arr{color:var(--muted);font-weight:400}
+.rt{position:relative;height:2px;margin:12px 6px 0;background:var(--line-2);border-radius:2px}
+.rt.dashed{background:repeating-linear-gradient(90deg,var(--line-2) 0 5px,transparent 5px 9px)}
+.rfill{position:absolute;left:0;top:0;bottom:0;background:var(--tone);border-radius:2px;opacity:.85}
+.rend{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--subtle);border:1.5px solid var(--line-2)}
+.rglyph{position:absolute;top:-12px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--surface);border:1px solid var(--line-2);color:var(--tone);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px var(--subtle)}
+.rglyph::after{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid var(--tone);animation:gpulse 3.2s ease-out infinite}
+.rlab{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11.5px;color:var(--muted);white-space:nowrap}
+.biss{font-size:13px;font-weight:500;line-height:1.35;color:var(--tone-t);min-height:35px}
+.bwho{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:9px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap}
+.bwho>span:first-child{overflow:hidden;text-overflow:ellipsis}
+.bopen{color:var(--accent-text);font-weight:500}
+.t-crit{--tone:var(--crit);--tone-t:var(--crit)}
+.t-warn{--tone:var(--warn);--tone-t:var(--warn)}
+.t-info{--tone:var(--info);--tone-t:var(--info)}
+.pcards{display:flex;gap:10px;overflow-x:auto;margin:0 -16px 0 0;padding:2px 16px 6px 0;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pcards::-webkit-scrollbar{display:none}
+.pcards .bcard{flex:0 0 264px;scroll-snap-align:start;background:var(--surface)}
+.pcards .rend{background:var(--surface)}
+.pcards .rglyph{box-shadow:0 0 0 4px var(--surface)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1.25fr;margin:10px 0 4px}
+.g3 .g{display:flex;flex-direction:column;gap:3px;padding:0 12px;min-width:0;color:inherit}
+.g3 .g:first-child{padding-left:0}
+.g3 .g+.g{border-left:1px solid var(--line)}
+.g3 b{font-size:34px;font-weight:600;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.g3 b small{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;margin-right:4px}
+.g3 span{font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.g3 .need b{color:var(--accent-text)}
+.g3 .money b{color:var(--ok)}
+@keyframes gpulse{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.7);opacity:0}}
+@media (prefers-reduced-motion:reduce){.rglyph::after{animation:none}}
+
 </style>
 </helmet>
 <div class="{{themeClass}} pg pg-phone" style="width: 390px; height: 844px; position: relative; overflow: hidden; display: flex; flex-direction: column">
@@ -114,25 +154,49 @@ a:hover{color:inherit}
     <a href="PhoneApprovals.dc.html" style="display: flex; align-items: center; justify-content: center; gap: 8px; height: 46px; border-radius: 10px; background: var(--ink); color: var(--on-ink); font-size: 15px; font-weight: 550">Review 7 decisions</a>
 
     <div class="hcard">
-      <div class="thd"><span class="lbl">Shipments on track</span><a href="PhoneMap.dc.html" style="font-size: 13px; color: var(--accent-text); font-weight: 500">Map</a></div>
-      <div class="pbig">138<small class="of">of 142</small></div>
-      <div class="pdots" role="img" aria-label="142 active shipments, 4 need attention"><i></i><i></i><i></i><i></i><i></i><i class="{{p0}}"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i class="a"></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i class="{{p1}}"></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="{{p2}}"></i><i></i><i></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i class="{{p3}}"></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i class="a"></i><i class="a"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="pchips">
-        <span class="{{c0}}" onClick="{{pick0}}"><i style="background: var(--crit)"></i>10318</span>
-        <span class="{{c1}}" onClick="{{pick1}}"><i style="background: var(--warn)"></i>10342</span>
-        <span class="{{c2}}" onClick="{{pick2}}"><i style="background: var(--info)"></i>10377</span>
-        <span class="{{c3}}" onClick="{{pick3}}"><i style="background: var(--warn)"></i>10291</span>
+      <div class="thd"><span class="lbl">Today at a glance</span><a href="PhoneMap.dc.html" style="font-size: 13px; color: var(--accent-text); font-weight: 500">Map</a></div>
+      <div class="g3">
+        <div class="g"><b>138</b><span>of 142 on track</span></div>
+        <a href="PhoneShipments.dc.html" class="g need"><b>4</b><span>need you</span></a>
+        <a href="PhoneResults.dc.html" class="g money"><b><small>AED</small>{{money}}</b><span>protected today</span></a>
       </div>
-      <p class="piss"><b class="{{sIssCls}}">{{sIssue}}</b> · {{sRoute}}</p>
-    </div>
-
-    <div class="hcard">
-      <div class="thd"><span class="lbl">Money protected<span class="tag">today</span></span><a href="PhoneResults.dc.html" style="font-size: 13px; color: var(--accent-text); font-weight: 500">Results</a></div>
-      <div class="pbig"><span class="cur">AED</span>{{money}}</div>
-      <p class="psub">AED {{month}} this month</p>
       <div class="{{mCls}}"><b>{{mAmt}}</b><span><strong>{{mWho}}</strong> {{mWhat}}</span></div>
     </div>
 
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Need you today</h2><a href="PhoneShipments.dc.html" style="font-size: 14px; color: var(--accent-text); font-weight: 500">All 4</a></div>
+      <div class="pcards" role="list">
+        <a href="PhoneShipmentDetail.dc.html" class="bcard t-crit">
+          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10318</span><span class="bmode">Sea FCL</span></span>
+          <span class="broute">Ningbo <span class="arr">→</span> Jebel Ali</span>
+          <span class="rt"><span class="rfill" style="width: 72%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 72%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2.5 5.5h-13z"></path><path d="M6 14V9.5h8.5L17.5 14"></path><path d="M9 9.5V6.5h3"></path></svg></span></span>
+          <span class="rlab"><span>Sailed 12 Oct</span><span>Arrives Thu 29</span></span>
+          <span class="biss">Commercial invoice missing</span>
+          <span class="bwho"><span>Shipment Controller</span><span class="bopen">Open →</span></span>
+        </a><a href="PhoneShipmentDetail.dc.html" class="bcard t-warn">
+          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10342</span><span class="bmode">Sea FCL</span></span>
+          <span class="broute">Jebel Ali <span class="arr">→</span> Mundra</span>
+          <span class="rt"><span class="rfill" style="width: 4%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 4%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h18l-2.5 5.5h-13z"></path><path d="M6 14V9.5h8.5L17.5 14"></path><path d="M9 9.5V6.5h3"></path></svg></span></span>
+          <span class="rlab"><span>Loading</span><span>Sails Fri 30</span></span>
+          <span class="biss">Weight mismatch on the draft B/L</span>
+          <span class="bwho"><span>Documentation Officer</span><span class="bopen">Open →</span></span>
+        </a><a href="PhoneShipmentDetail.dc.html" class="bcard t-info">
+          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10377</span><span class="bmode">Air</span></span>
+          <span class="broute">Dubai <span class="arr">→</span> Frankfurt</span>
+          <span class="rt dashed"><span class="rfill" style="width: 0%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 0%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path></svg></span></span>
+          <span class="rlab"><span>Ready Thu 29</span><span>Not booked yet</span></span>
+          <span class="biss">Quote Q-1194 waiting for your approval</span>
+          <span class="bwho"><span>Pricing Officer</span><span class="bopen">Open →</span></span>
+        </a><a href="PhoneShipmentDetail.dc.html" class="bcard t-warn">
+          <span class="bc1"><span class="bref"><i class="sd"></i>KCS-10291</span><span class="bmode">Road</span></span>
+          <span class="broute">Jebel Ali <span class="arr">→</span> Riyadh</span>
+          <span class="rt"><span class="rfill" style="width: 42%"></span><span class="rend a"></span><span class="rend b"></span><span class="rglyph" style="left: 42%"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h12v10H2z"></path><path d="M14 9.5h4.5L22 13v3h-8"></path><circle cx="6" cy="17.5" r="1.8"></circle><circle cx="17.5" cy="17.5" r="1.8"></circle></svg></span></span>
+          <span class="rlab"><span>Left Mon 26</span><span>At Batha border</span></span>
+          <span class="biss">Customs papers requested</span>
+          <span class="bwho"><span>Shipment Controller</span><span class="bopen">Open →</span></span>
+        </a>
+      </div>
+    </section>
 
     <section style="display: flex; flex-direction: column; gap: 8px">
       <div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 15px; font-weight: 600">Your crew right now</h2><a href="PhoneCrewLive.dc.html" style="font-size: 14px; color: var(--accent-text); font-weight: 500">Watch live</a></div>
