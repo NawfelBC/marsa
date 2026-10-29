@@ -1,7 +1,24 @@
 'use client';
 
-import { Brand, Button, CheckLine, Chip, Dialog, EmptyState, Label, Select, Textarea } from '@marsa/ui/legacy';
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { Theme } from '@marsa/core/enums';
+import {
+  applyTheme,
+  Badge,
+  Button,
+  CheckLine,
+  CheckList,
+  Dialog,
+  EmptyState,
+  ErrorState,
+  Label,
+  LoadingRows,
+  LogoMark,
+  Select,
+  Textarea,
+  ThemeToggle,
+} from '@marsa/ui';
+import { ExternalLink, Inbox, Mail, Package, TriangleAlert } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { AddinPanel } from '../../api/addin/_lib/panel';
 import { keepHyphenatedWords } from '../../../lib/text';
 
@@ -18,14 +35,28 @@ type Phase =
   | { kind: 'ready'; panel: Panel }
   | { kind: 'error'; message: string };
 
-const section: CSSProperties = {
-  fontSize: 12,
-  fontWeight: 700,
-  color: 'var(--faint)',
-  textTransform: 'uppercase',
-  letterSpacing: '.05em',
-  paddingTop: 4,
-};
+// Outlook on the web runs the pane in a third-party frame, where the theme cookie is not kept: the choice
+// is a local flag there instead (02 §2.15 allows a non-sensitive flag in localStorage).
+const THEME_FLAG = 'marsa-addin-theme';
+
+function rememberTheme(theme: Theme) {
+  try {
+    window.localStorage.setItem(THEME_FLAG, theme);
+  } catch {
+    // Storage blocked: the switch still applies to this pane.
+  }
+}
+
+function savedTheme(): Theme | null {
+  try {
+    const value = window.localStorage.getItem(THEME_FLAG);
+    return value === 'light' || value === 'dark' ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
 
 /** Outlook's reply form takes HTML: the plain draft is escaped and keeps its line breaks. */
 export function draftHtml(text: string): string {
@@ -56,7 +87,7 @@ function officeReady(): Promise<OfficeNamespace | null> {
   });
 }
 
-export function Pane() {
+export function Pane({ theme }: { theme: Theme }) {
   const [phase, setPhase] = useState<Phase>({ kind: 'waiting' });
   const [note, setNote] = useState<{ tone: 'ok' | 'warn' | 'crit'; text: string } | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -125,6 +156,11 @@ export function Pane() {
     if (!res.ok) return setPhase({ kind: 'error', message: 'Marsa could not load this email. Try again.' });
     setPhase({ kind: 'ready', panel: (await res.json()) as Panel });
   }, [call]);
+
+  useEffect(() => {
+    const saved = savedTheme();
+    if (saved) applyTheme(saved);
+  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -205,37 +241,53 @@ export function Pane() {
   const quote = panel?.quote ?? null;
   const pending = quote?.approval?.status === 'pending' ? quote.approval : null;
 
+  const openHref = pending
+    ? `/app/approvals/${pending.id}`
+    : quote
+      ? `/app/quotes/${quote.quoteId}`
+      : panel?.shipment
+        ? `/app/shipments/${panel.shipment.ref}`
+        : '/app';
+  const passed = quote?.checks.filter((c) => c.result === 'pass').length ?? 0;
+  const toLook = (quote?.checks.length ?? 0) - passed;
+
   let body: ReactNode;
   if (phase.kind === 'waiting' || phase.kind === 'loading') {
-    body = (
-      <p className="m-desc" role="status">
-        Loading…
-      </p>
-    );
+    body = <LoadingRows rows={4} label="Loading this email" />;
   } else if (phase.kind === 'no-office') {
     body = (
-      <EmptyState title="Open this from Outlook">
+      <EmptyState icon={<Mail size={18} aria-hidden />} title="Open this from Outlook">
         This panel works inside Outlook, next to an email.
       </EmptyState>
     );
   } else if (phase.kind === 'signed-out') {
     body = (
-      <EmptyState title="Sign in to Marsa" action={<Button onClick={() => void load()}>Sign in</Button>}>
+      <EmptyState
+        icon={<Mail size={18} aria-hidden />}
+        title="Sign in to Marsa"
+        action={
+          <Button variant="primary" onClick={() => void load()}>
+            Sign in
+          </Button>
+        }
+      >
         Marsa needs you to sign in to show this email.
       </EmptyState>
     );
   } else if (phase.kind === 'error') {
     body = (
-      <EmptyState
-        title="Something went wrong"
-        action={<Button onClick={() => void load()}>Try again</Button>}
+      <ErrorState
+        icon={<TriangleAlert size={18} aria-hidden />}
+        title="This email didn't load"
+        action={<Button onClick={() => void load()}>Retry</Button>}
       >
         {phase.message}
-      </EmptyState>
+      </ErrorState>
     );
   } else if (phase.panel.state === 'unknown') {
     body = (
       <EmptyState
+        icon={<Inbox size={18} aria-hidden />}
         title="Marsa hasn’t processed this email yet"
         action={
           <Button onClick={() => void processNow()} loading={busy === 'process'}>
@@ -246,184 +298,177 @@ export function Pane() {
         New emails reach Marsa within a few minutes.
       </EmptyState>
     );
-  } else if (panel!.message.nothingForCrew) {
-    body = <EmptyState title="Nothing for your crew here">This email is not about freight.</EmptyState>;
   } else {
+    const p = panel!;
     body = (
       <>
+        {p.message.from || p.message.snippet ? (
+          <div className="olk-mail">
+            <span className="meta">
+              {['This email', p.message.from, p.message.when].filter(Boolean).join(' · ')}
+            </span>
+            {p.message.snippet ? <span className="olk-snip">{p.message.snippet}</span> : null}
+          </div>
+        ) : null}
+        <div className="olk-tags">
+          <Badge tone={p.message.nothingForCrew ? 'muted' : 'accent'}>{p.message.label}</Badge>
+          {p.shipment ? (
+            <a href={`/app/shipments/${p.shipment.ref}`} className="badge b-muted" {...external}>
+              <Package size={12} strokeWidth={2} aria-hidden />
+              {p.shipment.ref}
+            </a>
+          ) : null}
+          {quote ? <span className="meta num olk-number">{quote.number}</span> : null}
+        </div>
+        {p.message.nothingForCrew ? (
+          <EmptyState title="Nothing for your crew here">This email is not about freight.</EmptyState>
+        ) : null}
         {quote ? (
           <>
-            <div
-              className="m-card m-glow"
-              style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 4, borderRadius: 16 }}
-            >
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-2)' }}>{quote.crewLine}</span>
-              <span style={{ fontSize: 17, fontWeight: 700 }}>{quote.title}</span>
-              <span style={{ fontSize: 12.5, color: 'var(--text-2)' }}>{quote.customerLine}</span>
+            <div className="olk-head">
+              <span className="meta">{quote.crewLine}</span>
+              <h1>{quote.title}</h1>
+              {quote.customerLine ? <span className="olk-sub">{quote.customerLine}</span> : null}
             </div>
             {quote.fields.length ? (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+              <dl className="olk-facts">
                 {quote.fields.map((f) => (
-                  <div key={f.label} className="m-field" style={{ padding: '10px 12px' }}>
-                    <span className="m-field-label">{f.label}</span>
-                    <span
-                      className="m-field-value"
-                      style={{ fontSize: 13.5, color: f.accent ? 'var(--accent-text)' : undefined }}
-                    >
-                      {f.value}
-                    </span>
+                  <div key={f.label}>
+                    <dt>{f.label}</dt>
+                    <dd className="num">{f.value}</dd>
                   </div>
                 ))}
-              </div>
+              </dl>
             ) : null}
             {quote.options.length ? (
-              <>
-                <h2 style={section}>Options</h2>
-                {quote.options.map((o) => (
-                  <div
-                    key={o.id}
-                    className={o.recommended ? 'm-row is-on' : 'm-row'}
-                    style={{ padding: '12px 14px' }}
-                  >
-                    <div className="m-row-main">
-                      <span className="m-title" style={{ fontSize: 14 }}>
-                        {o.label}
+              <section className="olk-sec" aria-labelledby="olk-options">
+                <h2 id="olk-options">Options</h2>
+                <ul className="olk-opts">
+                  {quote.options.map((o) => (
+                    <li key={o.id}>
+                      <span className="olk-opt-main">
+                        <strong>{o.label}</strong>
+                        <span className="meta num">
+                          {o.recommended ? 'Recommended · ' : ''}
+                          {o.margin}
+                        </span>
                       </span>
-                      <span className="m-desc">{o.margin}</span>
-                    </div>
-                    <span
-                      className="m-num"
-                      style={{
-                        fontSize: 15,
-                        fontWeight: 800,
-                        color: o.recommended ? 'var(--accent-text)' : undefined,
-                      }}
-                    >
-                      {o.total}
-                    </span>
-                  </div>
-                ))}
-              </>
+                      <span className={o.recommended ? 'num olk-total is-rec' : 'num olk-total'}>
+                        {o.total}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
             {quote.checks.length ? (
-              <div className="m-stack" style={{ gap: 8 }}>
-                {quote.checks.map((c) => (
-                  <CheckLine key={c.message} status={c.result}>
-                    {c.message}
-                  </CheckLine>
-                ))}
-              </div>
+              <section className="olk-sec" aria-labelledby="olk-checks">
+                <div className="olk-sec-head">
+                  <h2 id="olk-checks">Checks</h2>
+                  <Badge tone={toLook ? 'warn' : 'ok'}>
+                    {toLook ? `${toLook} to look at` : `${passed} passed`}
+                  </Badge>
+                </div>
+                <CheckList label="Checks">
+                  {quote.checks.map((c) => (
+                    <CheckLine
+                      key={c.message}
+                      status={c.result}
+                      icon={c.result === 'pass' ? undefined : <TriangleAlert size={15} aria-hidden />}
+                    >
+                      {c.message}
+                    </CheckLine>
+                  ))}
+                </CheckList>
+              </section>
             ) : null}
             {quote.draft ? (
-              <>
-                <h2 style={section}>Draft reply</h2>
-                <div
-                  className="m-inset"
-                  dir="auto"
-                  style={{
-                    padding: '12px 14px',
-                    fontSize: 13,
-                    lineHeight: 1.6,
-                    color: 'var(--text-2)',
-                    whiteSpace: 'pre-line',
-                  }}
-                >
-                  {keepHyphenatedWords(quote.draft)}
+              <section className="olk-sec" aria-labelledby="olk-draft">
+                <div className="olk-sec-head">
+                  <h2 id="olk-draft">Draft reply</h2>
+                  {pending ? (
+                    <a href={`/app/approvals/${pending.id}`} className="lnk" {...external}>
+                      Edit in Marsa
+                    </a>
+                  ) : null}
                 </div>
-              </>
+                <div className="olk-draft" dir="auto">
+                  {quote.draft.split(/\n{2,}/).map((para, i) => (
+                    <p key={i}>{keepHyphenatedWords(para)}</p>
+                  ))}
+                </div>
+              </section>
             ) : null}
             {quote.approval && !pending ? (
-              <Chip tone="muted">This quote was already decided ({quote.approval.status}).</Chip>
+              <p className="olk-note">This quote was already decided ({quote.approval.status}).</p>
             ) : null}
           </>
         ) : null}
-        {panel!.shipment ? (
-          <div className="m-row">
-            <div className="m-row-main">
-              <span className="m-title" style={{ fontSize: 14 }}>
-                {panel!.shipment.ref}
-              </span>
-              <span className="m-desc">
-                {[panel!.shipment.title, panel!.shipment.stage].filter(Boolean).join(' · ')}
-              </span>
-            </div>
+        {!quote && p.shipment ? (
+          <div className="olk-ship">
+            <strong className="num">{p.shipment.ref}</strong>
+            <span className="meta">{[p.shipment.title, p.shipment.stage].filter(Boolean).join(' · ')}</span>
           </div>
         ) : null}
-        {!quote && panel!.documents.length ? (
-          <>
-            <h2 style={section}>Attachments</h2>
-            {panel!.documents.map((d) => (
-              <div key={d.filename} className="m-row">
-                <div className="m-row-main">
-                  <span className="m-title" style={{ fontSize: 13.5 }}>
-                    {d.filename}
+        {!quote && p.documents.length ? (
+          <section className="olk-sec" aria-labelledby="olk-files">
+            <h2 id="olk-files">Attachments</h2>
+            <ul className="olk-opts">
+              {p.documents.map((d) => (
+                <li key={d.filename}>
+                  <span className="olk-opt-main">
+                    <strong>{d.filename}</strong>
+                    <span className="meta">{d.types.length ? d.types.join(', ') : 'Not a shipping document'}</span>
                   </span>
-                  <span className="m-desc">
-                    {d.types.length ? d.types.join(', ') : 'Not a shipping document'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
-        {!quote && panel!.checks.length ? (
-          <div className="m-stack" style={{ gap: 8 }}>
-            {panel!.checks.map((c) => (
-              <CheckLine key={c.message} status={c.result}>
-                {c.message}
-              </CheckLine>
-            ))}
-          </div>
+        {!quote && p.checks.length ? (
+          <section className="olk-sec" aria-labelledby="olk-checks">
+            <h2 id="olk-checks">Checks</h2>
+            <CheckList label="Checks">
+              {p.checks.map((c) => (
+                <CheckLine key={c.message} status={c.result} icon={<TriangleAlert size={15} aria-hidden />}>
+                  {c.message}
+                </CheckLine>
+              ))}
+            </CheckList>
+          </section>
         ) : null}
-        {!quote && !panel!.shipment && panel!.documents.length === 0 ? (
-          <EmptyState>Marsa read this email; there is nothing to decide here.</EmptyState>
+        {!quote && !p.message.nothingForCrew && !p.shipment && p.documents.length === 0 ? (
+          <p className="olk-note">Marsa read this email; there is nothing to decide here.</p>
         ) : null}
       </>
     );
   }
 
   return (
-    <div
-      className="m-page"
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        maxWidth: 480,
-        margin: '0 auto',
-      }}
-    >
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '14px 16px',
-          borderBottom: '1px solid var(--line)',
-        }}
-      >
-        <Brand />
-        {panel ? (
-          <Chip tone={panel.message.nothingForCrew ? 'muted' : 'ok'} dot>
-            {panel.message.label}
-          </Chip>
-        ) : null}
+    <div className="app olk">
+      <header className="olk-top">
+        <span className="olk-brand">
+          <LogoMark size={22} />
+          Marsa
+        </span>
+        <span className="olk-tools">
+          <ThemeToggle initial={theme} onChange={rememberTheme} />
+          <a href={openHref} className="icon-btn" aria-label="Open in Marsa" title="Open in Marsa" {...external}>
+            <ExternalLink size={15} strokeWidth={1.8} aria-hidden />
+          </a>
+        </span>
       </header>
-      <main style={{ flex: 1, padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-        <h1 className="m-sr">Marsa for this email</h1>
+      <main className="olk-body">
+        {quote && phase.kind === 'ready' ? null : <h1 className="sr-only">Marsa for this email</h1>}
         {body}
         {note ? (
-          <Chip tone={note.tone} role="status" style={{ alignSelf: 'flex-start' }}>
+          <p role="status" className={`olk-note ${note.tone}`}>
             {note.text}
-          </Chip>
+          </p>
         ) : null}
         {confirmChecks ? (
-          <div
-            className="m-inset"
-            role="alert"
-            style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}
-          >
-            <span style={{ fontSize: 13 }}>{confirmChecks.message}</span>
+          <div className="olk-box" role="alert">
+            <span>{confirmChecks.message}</span>
             <Button
               variant="primary"
               onClick={() =>
@@ -436,8 +481,7 @@ export function Pane() {
         ) : null}
         {escalating && pending ? (
           <form
-            className="m-inset m-stack"
-            style={{ padding: 12, gap: 10 }}
+            className="olk-box"
             onSubmit={(e) => {
               e.preventDefault();
               void escalate(pending.id, new FormData(e.currentTarget));
@@ -454,7 +498,7 @@ export function Pane() {
             <Label label="Note">
               <Textarea name="note" rows={2} maxLength={500} />
             </Label>
-            <div className="m-cluster" style={{ gap: 8, justifyContent: 'flex-end' }}>
+            <div className="olk-box-actions">
               <Button type="button" variant="ghost" onClick={() => setEscalating(false)}>
                 Cancel
               </Button>
@@ -466,18 +510,9 @@ export function Pane() {
         ) : null}
       </main>
       {pending && quote ? (
-        <footer
-          style={{
-            padding: '12px 16px 16px',
-            borderTop: '1px solid var(--line)',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 8,
-          }}
-        >
+        <footer className="olk-bar">
           <Button
             variant="primary"
-            size="lg"
             block
             loading={busy === 'approve'}
             onClick={() => setConfirmingSend(true)}
@@ -506,11 +541,15 @@ export function Pane() {
               </>
             }
           />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+          <div className="olk-bar-row">
             <Button loading={busy === 'insert'} onClick={() => void act('insert', pending.id, quote.draft)}>
               Insert into reply
             </Button>
-            <Button onClick={() => setEscalating(true)} disabled={panel!.managers.length === 0}>
+            <Button
+              variant="ghost"
+              onClick={() => setEscalating(true)}
+              disabledReason={panel!.managers.length === 0 ? 'No other manager to pass it to' : undefined}
+            >
               Escalate
             </Button>
           </div>

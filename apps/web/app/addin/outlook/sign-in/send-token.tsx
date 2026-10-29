@@ -21,13 +21,8 @@ export function SendToken({ token }: { token: string }) {
     return () => clearInterval(timer);
   }, [token]);
   return (
-    <main
-      className="m-page"
-      style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 24 }}
-    >
-      <p className="m-sub" role="status">
-        {sent ? 'Signed in. You can close this window.' : 'Signing you in to Marsa…'}
-      </p>
+    <main className="app olk-signin">
+      <p role="status">{sent ? 'Signed in. You can close this window.' : 'Signing you in to Marsa…'}</p>
     </main>
   );
 }

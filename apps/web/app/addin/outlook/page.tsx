@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import Script from 'next/script';
+import { requestTheme } from '@/lib/theme';
 import { Pane } from './pane';
 
 export const metadata: Metadata = { title: 'Marsa for Outlook' };
@@ -14,7 +15,7 @@ export default async function OutlookPanePage() {
         strategy="afterInteractive"
         nonce={(await headers()).get('x-nonce') ?? undefined}
       />
-      <Pane />
+      <Pane theme={await requestTheme()} />
     </>
   );
 }

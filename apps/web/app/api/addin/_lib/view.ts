@@ -2,7 +2,16 @@ import 'server-only';
 import { documentTitle } from '@marsa/core/shipments';
 import type { DocType, Mode } from '@marsa/core/enums';
 import { modeLabel, routeLabel } from '@marsa/core/shipments';
-import { addinRepo, documentsRepo, filesRepo, quotesRepo, usersRepo, type TenantDb } from '@marsa/db';
+import {
+  addinRepo,
+  documentsRepo,
+  filesRepo,
+  quotesRepo,
+  tenantsRepo,
+  usersRepo,
+  type TenantDb,
+} from '@marsa/db';
+import { businessNow } from '@/lib/server';
 import type { AddinUser } from '@/lib/addin-auth';
 import { messageHeader, quotePanel, type AddinPanel } from './panel';
 
@@ -14,10 +23,11 @@ export async function loadPanel(
 ): Promise<AddinPanel | { state: 'unknown' }> {
   const m = await addinRepo.messageByInternetId(scope, internetMessageId);
   if (!m) return { state: 'unknown' };
-  const [found, files, team] = await Promise.all([
+  const [found, files, team, tenant] = await Promise.all([
     addinRepo.quoteForMessage(scope, m.id),
     filesRepo.filesOfMessage(scope, m.id),
     usersRepo.listUsers(scope),
+    tenantsRepo.getTenant(scope),
   ]);
   let quote: AddinPanel['quote'] = null;
   if (found) {
@@ -29,9 +39,12 @@ export async function loadPanel(
       quote = quotePanel(
         {
           id: detail.id,
+          number: detail.number,
           mode: detail.mode,
           originCode: detail.originCode,
           destinationCode: detail.destinationCode,
+          originName: detail.originName,
+          destinationName: detail.destinationName,
           customerName: detail.customerName,
           cargo: detail.cargo as Record<string, unknown>,
           chargeableWeightKg: detail.chargeableWeightKg,
@@ -62,7 +75,7 @@ export async function loadPanel(
       : [];
   return {
     state: 'known',
-    message: messageHeader(m),
+    message: messageHeader(m, { now: await businessNow(scope), timeZone: tenant.timezone }),
     shipment: m.shipmentRef
       ? {
           ref: m.shipmentRef,
